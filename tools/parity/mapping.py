@@ -117,9 +117,9 @@ MAP = {
  "hide_discover_inbox": D("DisableDiscoverPeople", SMALL), "hide_discover_news": D("DisableDiscoverPeople", SMALL),
  "hide_discover_reels": D("DisableDiscoverPeople", SMALL), "hide_discover_search": D("DisableDiscoverPeople", SMALL),
  "hide_discover_stories": D("DisableDiscoverPeople", SMALL),
- "hide_interest_prompt": ("existing", "HideInterestPrompt (hide_interest_prompt)", "port", "ported in 0.10.0 batch 2 (catalog switch)"), "hide_ai_labeled": D("-", FILTER), "hide_paid_partnerships": D("AdBlocker", FILTER),
- "hide_caption_words": D("-", FILTER), "hide_chosen_accounts": D("-", FILTER),
- "content_filter_accounts": D("-", FILTER), "content_filter_words": D("-", FILTER),
+ "hide_interest_prompt": ("existing", "HideInterestPrompt (hide_interest_prompt)", "port", "ported in 0.10.0 batch 2 (catalog switch)"), "hide_ai_labeled": ("existing", "ContentFilter (hide_ai_labeled)", "port", "ported in parity-complete batch C (feed filter on HideSuggestedFeedItems path)"), "hide_paid_partnerships": ("existing", "ContentFilter (hide_paid_partnerships)", "port", "ported in parity-complete batch C (feed filter on HideSuggestedFeedItems path)"),
+ "hide_caption_words": ("existing", "ContentFilter (hide_caption_words)", "port", "ported in parity-complete batch C (feed filter on HideSuggestedFeedItems path)"), "hide_chosen_accounts": ("existing", "ContentFilter (hide_chosen_accounts)", "port", "ported in parity-complete batch C (feed filter on HideSuggestedFeedItems path)"),
+ "content_filter_accounts": ("existing", "ContentFilter (content_filter_accounts)", "port", "ported in parity-complete batch C (feed filter on HideSuggestedFeedItems path)"), "content_filter_words": ("existing", "ContentFilter (content_filter_words)", "port", "ported in parity-complete batch C (feed filter on HideSuggestedFeedItems path)"),
  "remove_posts": ("existing", "isDistractionFree: disableFeed", "keep", ""),
  "remove_reels": ("existing", "isDistractionFree: disableReels", "keep", ""),
  "remove_explore": ("existing", "isDistractionFree: disableExplore", "keep", ""),
@@ -313,3 +313,10 @@ for k in ["foldable_cover_compact_bar", "foldable_cover_reels_fit", "foldable_di
           "foldable_inner_layout", "foldable_inner_rotation", "foldable_keep_place", "foldable_media_backdrop",
           "foldable_navigation", "foldable_side_comments", "foldable_story_neighbours"]:
     MAP.setdefault(k, D("-", FOLD))
+
+# Parity-completion batches (docs/agent/PARITY_COMPLETION_PLAN.md): each batch owns one overrides file.
+import importlib as _il, os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+for _f in sorted(_os.listdir(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "overrides"))):
+    if _f.endswith(".py") and not _f.startswith("_"):
+        MAP.update(_il.import_module("overrides." + _f[:-3]).MAP)
