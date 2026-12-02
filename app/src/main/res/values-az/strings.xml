@@ -226,6 +226,8 @@
     <string name="ig_fancy_font_note">İngilis və yunan hərflərini və rəqəmləri hamının görəcəyi şəkildə bəzəyir. Üstündən xətt və alt xətt bütün dillərdə işləyir.</string>
     <string name="ig_profile_follows_you">Sizi izləyir</string>
     <string name="ig_profile_not_following_you">Sizi izləmir</string>
+    <string name="ig_profile_mutual">Qarşılıqlı</string>
+    <string name="ig_profile_not_following_back">Geri izləmir</string>
     <string name="ig_dialog_downloader_offer_media_info">Paylaşım Menyusuna Media Məlumatı Əlavə Et</string>
     <string name="ig_dialog_downloader_offer_speed">Paylaşım Menyusuna Oynatma Sürəti Əlavə Et</string>
     <string name="ig_dialog_downloader_reel_scrubber">Reels İrəliləmə Zolağını Həmişə Göstər</string>
@@ -672,4 +674,13 @@
     <string name="ie_pacing_stop">Dayandır</string>
     <string name="ie_pacing_hide">Gizlət</string>
     <string name="ie_pacing_stopped">%2$d-dən %1$d sonra dayandırıldı</string>
+    <string name="ig_dialog_confirm_follow">İzləmədən əvvəl soruş</string>
+    <string name="ig_dialog_confirm_unfollow">İzləməni dayandırmadan və ya sorğunu ləğv etmədən əvvəl soruş</string>
+    <string name="ig_confirm_follow_title">Bu profili izləmək?</string>
+    <string name="ig_confirm_unfollow_title">Bu profili izləməyi dayandırmaq?</string>
+    <string name="ig_confirm_cancel_request_title">İzləmə sorğusunu geri götürmək?</string>
+    <string name="ig_confirm_follow_action">İzlə</string>
+    <string name="ig_confirm_unfollow_action">İzləməni dayandır</string>
+    <string name="ig_confirm_cancel_request_action">Geri götür</string>
+    <string name="ig_confirm_follow_keep">İndi yox</string>
 </resources>

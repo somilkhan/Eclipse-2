@@ -2,6 +2,90 @@
 
 ## Unreleased
 
+## 0.10.0 (versionCode 25), for Instagram 457.0.0.55.73
+
+Release candidate. Checked offline against Instagram 457.0.0.55.73 and covered by 769 unit tests;
+not tested on a device yet (see `docs/testing/DEVICE_TEST_SCRIPTS.md`).
+
+### Framework
+- Eclipse 2 now runs on the modern libxposed **API 102** instead of the legacy Xposed API. It
+  needs an LSPosed build with API 102 support. The APK has no legacy Xposed code, `xposed_init` or
+  legacy metadata, and CI fails if any comes back.
+- Hook errors in one feature no longer affect others or Instagram. "Call original" skips the
+  module's own hooks, and unhooking works.
+- Settings reach Instagram through API 102 remote preferences, with an authenticated pull from the
+  companion app as a fallback.
+- Features → Run patch diagnostics shows, from inside Instagram, which features attached and
+  which failed.
+
+### Hook loader
+- Each hook installs on its own and is timed. If one feature crashes Instagram twice, it is
+  paused and the rest keep working. After 3 crashes within a minute of starting, Eclipse
+  starts in safe mode with only its menu. A new Instagram or Eclipse version clears the
+  pause list.
+- **Hook health** (Eclipse section) shows safe mode, paused features and the slowest
+  installs, with buttons to retry or leave safe mode.
+
+### New in Instagram
+- **"New" badge**: every feature added in this release has a yellow "New" pill in the
+  Instagram menu and the companion app. Sections that contain one show it too.
+- **Menu regrouped** into Privacy, Messages, Browsing, Media, Personal and Eclipse, plus a
+  new Gestures section.
+- **DM composer**: hide the camera, gallery, voice and sticker buttons (Messages).
+- **Profile tabs**: hide the Reels, Reposts and Tagged tabs (Profiles).
+- **Gestures**: disable pull to refresh on Home, Explore and Reels, disable
+  swiping between tabs, stop a Home re-tap from scrolling up and reloading, let Back on Home
+  close Instagram, disable pinch zoom, disable the long-press preview, turn off swipe up
+  to reply on stories.
+- **Reels**: turn off the HDR brightness boost (Android 15+ phones with HDR screens).
+- **Profiles**: hide the note bubble above profile pictures.
+- **Comments**: open comments without the keyboard popping up (Likes & comments).
+- **Feed**: hide the "Interested?" prompt card under posts.
+- **Messages**: hide the option to share posts and reels to Notes.
+- **Messages**: exact active time ("Active at 15:42") and accurate active status (no "Active now" after someone leaves).
+- **App**: "Open Instagram links here" opens Android's Open by default page for Instagram.
+- **Gestures**: confirm before a pull to refresh reloads Feed, Explore or Reels.
+- **Downloads**: sort downloads into Photos, Videos and Audio folders.
+- **Ads & tracking**: don't save recent searches (nothing is sent or added to Recent).
+- **Feed / Reels**: full screen Home and full screen Reels (system bars hidden; swipe from an edge to show them).
+- **Relationship label** on profiles: Mutual, Follows you, You follow, or nothing. It updates
+  after you follow or unfollow and never shows on the wrong profile. It replaces the old
+  "follows you" toast; your setting is migrated.
+- **Confirm before follow / unfollow / cancelling a request** (Profiles menu, off by default).
+- **Search in the Eclipse menu**: type part of a setting's name to jump to it.
+- Menu rows, switches and buttons are at least 48dp, and accent text meets 4.5:1 contrast.
+
+### Companion app
+- **Update manager** (Help → About → Check for updates): installed and latest version, release
+  notes before you download, stable or pre-release channel, progress with cancel and retry.
+  Before installing, the APK's SHA-256, package name, version and signing certificate are
+  checked; anything that fails is deleted. Android always asks you to confirm the install. The app
+  needs the "install unknown apps" permission for this and explains it when asked. "Later" on the
+  start-up prompt waits 3 days.
+- **Community card** on the Help screen: Star on GitHub and Join Telegram.
+- Accessibility: every button is at least 48dp, text contrast is at least 4.5:1 in light and
+  dark themes, and nothing clips at large font sizes. Quick-shortcut rows read as one switch in
+  TalkBack.
+
+### Fixes
+- 30 feature-registry inconsistencies resolved (wrong or missing preference keys and hook
+  reporting). Every feature now reports its hook state in the load toast.
+- Fixed blank labels in the injected media menu, the reel download option on Instagram 458 and
+  downloader quality selection under API 102.
+- Developer options now open. Instagram's developer settings screen checks its own copy of the
+  employee flag instead of the shared check Eclipse unlocked, so it stayed closed. Eclipse now
+  learns that flag's id the first time the shared check runs, caches it per Instagram build and
+  answers it everywhere. New in Eclipse → Dev options: "Open Instagram developer options".
+- Eclipse's rows in post, reel and other "..." menus no longer show the Meta logo (e.g. on Copy
+  caption, Download, Copy link). The icon fix now also works in sheets that use other layouts.
+- Clearer menu icons: Dev options (terminal), Distraction-free (moon), Profiles (@) and Post menu
+  no longer reuse other rows' icons.
+
+### Project
+- Every MyInsta 27.1.1 feature (358 items) has a documented Eclipse 2 decision
+  (`docs/parity/MYINSTA_PARITY.md`), checked in CI together with the feature registry and the
+  menu index.
+
 ## 0.9.1 - 2026-11-28
 
 ### Features

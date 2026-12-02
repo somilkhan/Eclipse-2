@@ -364,6 +364,8 @@
     <string name="ig_fancy_font_note">Stilizza lettere latine e greche e numeri, visibili a tutti. Barrato e sottolineato funzionano in ogni lingua.</string>
     <string name="ig_profile_follows_you">Ti segue</string>
     <string name="ig_profile_not_following_you">Non ti segue</string>
+    <string name="ig_profile_mutual">Reciproco</string>
+    <string name="ig_profile_not_following_back">Non ricambia il follow</string>
     <string name="ig_dialog_downloader_offer_media_info">Aggiungi Info media al menu del post</string>
     <string name="ig_dialog_downloader_offer_speed">Aggiungi Velocità di riproduzione al menu del post</string>
     <string name="ig_dialog_downloader_reel_scrubber">Mostra sempre la barra di avanzamento dei Reel</string>
@@ -605,4 +607,13 @@ Resta su questa schermata fino al termine.</string>
     <string name="ie_pacing_stop">Ferma</string>
     <string name="ie_pacing_hide">Nascondi</string>
     <string name="ie_pacing_stopped">Fermato dopo %1$d di %2$d</string>
+    <string name="ig_dialog_confirm_follow">Chiedi prima di seguire</string>
+    <string name="ig_dialog_confirm_unfollow">Chiedi prima di smettere di seguire o annullare una richiesta</string>
+    <string name="ig_confirm_follow_title">Seguire questo profilo?</string>
+    <string name="ig_confirm_unfollow_title">Smettere di seguire questo profilo?</string>
+    <string name="ig_confirm_cancel_request_title">Ritirare la richiesta di follow?</string>
+    <string name="ig_confirm_follow_action">Segui</string>
+    <string name="ig_confirm_unfollow_action">Non seguire più</string>
+    <string name="ig_confirm_cancel_request_action">Ritira</string>
+    <string name="ig_confirm_follow_keep">Non ora</string>
 </resources>

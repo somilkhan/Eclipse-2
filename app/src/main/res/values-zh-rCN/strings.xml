@@ -263,6 +263,8 @@
     <string name="ig_fancy_font_note">为英文、希腊字母和数字套用所有人都能看到的样式。删除线和下划线适用于任何语言。</string>
     <string name="ig_profile_follows_you">关注了你</string>
     <string name="ig_profile_not_following_you">未关注你</string>
+    <string name="ig_profile_mutual">互相关注</string>
+    <string name="ig_profile_not_following_back">未回关</string>
     <string name="ig_dialog_downloader_offer_media_info">在帖子菜单中添加“媒体信息”</string>
     <string name="ig_dialog_downloader_offer_speed">在帖子菜单中添加“播放速度”</string>
     <string name="ig_dialog_downloader_reel_scrubber">始终显示连续短片进度条</string>
@@ -702,4 +704,13 @@
     <string name="ie_pacing_stop">停止</string>
     <string name="ie_pacing_hide">隐藏</string>
     <string name="ie_pacing_stopped">已在 %1$d / %2$d 后停止</string>
+    <string name="ig_dialog_confirm_follow">关注前询问</string>
+    <string name="ig_dialog_confirm_unfollow">取消关注或撤回请求前询问</string>
+    <string name="ig_confirm_follow_title">关注此主页？</string>
+    <string name="ig_confirm_unfollow_title">取消关注此主页？</string>
+    <string name="ig_confirm_cancel_request_title">撤回关注请求？</string>
+    <string name="ig_confirm_follow_action">关注</string>
+    <string name="ig_confirm_unfollow_action">取消关注</string>
+    <string name="ig_confirm_cancel_request_action">撤回</string>
+    <string name="ig_confirm_follow_keep">暂不</string>
 </resources>

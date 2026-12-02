@@ -364,6 +364,8 @@
     <string name="ig_fancy_font_note">Stylizuje litery łacińskie i greckie oraz cyfry tak, by każdy je widział. Przekreślenie i podkreślenie działają w każdym języku.</string>
     <string name="ig_profile_follows_you">Obserwuje Cię</string>
     <string name="ig_profile_not_following_you">Nie obserwuje Cię</string>
+    <string name="ig_profile_mutual">Wzajemnie</string>
+    <string name="ig_profile_not_following_back">Nie obserwuje cię nawzajem</string>
     <string name="ig_dialog_downloader_offer_media_info">Dodaj Informacje o multimediach do menu posta</string>
     <string name="ig_dialog_downloader_offer_speed">Dodaj Prędkość odtwarzania do menu posta</string>
     <string name="ig_dialog_downloader_reel_scrubber">Zawsze pokazuj pasek przewijania rolek</string>
@@ -719,4 +721,13 @@ Pozostań na tym ekranie do zakończenia.</string>
     <string name="ie_pacing_stop">Zatrzymaj</string>
     <string name="ie_pacing_hide">Ukryj</string>
     <string name="ie_pacing_stopped">Zatrzymano po %1$d z %2$d</string>
+    <string name="ig_dialog_confirm_follow">Pytaj przed obserwowaniem</string>
+    <string name="ig_dialog_confirm_unfollow">Pytaj przed przestaniem obserwowania lub anulowaniem prośby</string>
+    <string name="ig_confirm_follow_title">Obserwować ten profil?</string>
+    <string name="ig_confirm_unfollow_title">Przestać obserwować ten profil?</string>
+    <string name="ig_confirm_cancel_request_title">Wycofać prośbę o obserwowanie?</string>
+    <string name="ig_confirm_follow_action">Obserwuj</string>
+    <string name="ig_confirm_unfollow_action">Przestań obserwować</string>
+    <string name="ig_confirm_cancel_request_action">Wycofaj</string>
+    <string name="ig_confirm_follow_keep">Nie teraz</string>
 </resources>

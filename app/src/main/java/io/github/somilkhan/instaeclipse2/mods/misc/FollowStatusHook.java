@@ -1,6 +1,6 @@
 package io.github.somilkhan.instaeclipse2.mods.misc;
 
-import android.app.AndroidAppHelper;
+import io.github.somilkhan.instaeclipse2.compat.AndroidAppHelper;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
@@ -13,8 +13,8 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
+import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
+import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
 import io.github.somilkhan.instaeclipse2.R;
 import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
 import io.github.somilkhan.instaeclipse2.utils.toast.CustomToast;
@@ -86,7 +86,7 @@ public class FollowStatusHook {
                             Boolean followedBy = parseFollowedBy(arg);
                             if (followedBy != null) {
                                 sPendingCallbacks.remove(hash);
-                                io.github.somilkhan.instaeclipse2.mods.ui.ProfileFollowsYouHook.onFollowResult(uid, followedBy);
+                                io.github.somilkhan.instaeclipse2.mods.ui.ProfileFollowsYouHook.onFollowResult(uid, parseFollowing(arg), followedBy);
                                 showFollowToast(uid, followedBy);
                                 return;
                             }
@@ -97,7 +97,7 @@ public class FollowStatusHook {
                         Boolean followedByFromObj = parseFollowedBy(p.thisObject);
                         if (followedByFromObj != null) {
                             sPendingCallbacks.remove(hash);
-                            io.github.somilkhan.instaeclipse2.mods.ui.ProfileFollowsYouHook.onFollowResult(uid, followedByFromObj);
+                            io.github.somilkhan.instaeclipse2.mods.ui.ProfileFollowsYouHook.onFollowResult(uid, parseFollowing(p.thisObject), followedByFromObj);
                             showFollowToast(uid, followedByFromObj);
                         }
                     }
@@ -111,6 +111,11 @@ public class FollowStatusHook {
      * which may be a String, byte[], or object with a body-accessor method.
      * Returns null if the argument doesn't contain friendship data.
      */
+    /** "following" (you follow them) from the same friendship body, or null when absent. */
+    private static Boolean parseFollowing(Object arg) {
+        return io.github.somilkhan.instaeclipse2.mods.ui.Relationship.parseFollowing(toJsonString(arg, 3));
+    }
+
     private static Boolean parseFollowedBy(Object arg) {
         // Depth 3: Callback -> Response Wrapper -> Payload/Body
         String body = toJsonString(arg, 3);
@@ -185,7 +190,8 @@ public class FollowStatusHook {
                         ? I18n.t(ctx, R.string.ig_toast_follows_you)
                         : I18n.t(ctx, R.string.ig_toast_not_follows_you);
 
-                if (FeatureFlags.showFollowerToast)
+                if (io.github.somilkhan.instaeclipse2.utils.core.FollowsLabelMigration.showLegacyToast(
+                        FeatureFlags.showFollowerToast, FeatureFlags.profileFollowsYouLabel))
                     CustomToast.showCustomToast(ctx, "(" + userId + ") " + statusStr);
 
                 // Clear tracker so we don't process duplicate callback triggers

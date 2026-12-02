@@ -551,6 +551,8 @@
     <string name="ig_fancy_font_note">Latin ve Yunan harflerini ve rakamları herkesin göreceği şekilde süsler. Üstü çizili ve altı çizili her dilde çalışır.</string>
     <string name="ig_profile_follows_you">Seni takip ediyor</string>
     <string name="ig_profile_not_following_you">Seni takip etmiyor</string>
+    <string name="ig_profile_mutual">Karşılıklı</string>
+    <string name="ig_profile_not_following_back">Geri takip etmiyor</string>
     <string name="ig_dialog_downloader_offer_media_info">Gönderi Menüsüne Medya Bilgisi Ekle</string>
     <string name="ig_dialog_downloader_offer_speed">Gönderi Menüsüne Oynatma Hızı Ekle</string>
     <string name="ig_dialog_downloader_reel_scrubber">Reels İlerleme Çubuğunu Her Zaman Göster</string>
@@ -709,4 +711,13 @@
     <string name="ie_pacing_stop">Durdur</string>
     <string name="ie_pacing_hide">Gizle</string>
     <string name="ie_pacing_stopped">%2$d öğeden %1$d sonra durduruldu</string>
+    <string name="ig_dialog_confirm_follow">Takip etmeden önce sor</string>
+    <string name="ig_dialog_confirm_unfollow">Takipten çıkmadan veya isteği iptal etmeden önce sor</string>
+    <string name="ig_confirm_follow_title">Bu profili takip et?</string>
+    <string name="ig_confirm_unfollow_title">Bu profili takipten çık?</string>
+    <string name="ig_confirm_cancel_request_title">Takip isteğin geri çekilsin mi?</string>
+    <string name="ig_confirm_follow_action">Takip et</string>
+    <string name="ig_confirm_unfollow_action">Takipten çık</string>
+    <string name="ig_confirm_cancel_request_action">Geri çek</string>
+    <string name="ig_confirm_follow_keep">Şimdi değil</string>
 </resources>

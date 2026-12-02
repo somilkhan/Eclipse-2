@@ -11,8 +11,8 @@ android {
         applicationId "io.github.somilkhan.instaeclipse2"
         minSdkVersion 28
         targetSdk 36
-        versionCode 24
-        versionName '0.9.1'
+        versionCode 25
+        versionName '0.10.0'
 
         // Single source of truth for the GitHub "owner/name" of this project.
         // Everything in code derives its links from RepoLinks, which reads this field.
@@ -113,10 +113,11 @@ dependencies {
     testImplementation 'org.robolectric:robolectric:4.14.1'
     testImplementation 'androidx.test:core:1.6.1'
     testImplementation 'androidx.test.ext:junit:1.2.1'
-    testRuntimeOnly files('libs/api-82.jar')
     androidTestImplementation libs.ext.junit
     androidTestImplementation libs.espresso.core.v361
 
-    // Compile-only dependency
-    compileOnly files('libs/api-82.jar')
+    // libxposed API 102 is supplied by the framework at runtime.
+    compileOnly 'io.github.libxposed:api:102.0.0'
+    // Same pinned artifact on the JVM test classpath, for the adapter contract tests.
+    testImplementation 'io.github.libxposed:api:102.0.0'
 }

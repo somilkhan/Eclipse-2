@@ -64,9 +64,9 @@ import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.concurrent.ExecutorService;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.XposedHelpers;
+import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
+import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
+import io.github.somilkhan.instaeclipse2.compat.XposedHelpers;
 import io.github.somilkhan.instaeclipse2.R;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.core.IgModels;
@@ -2445,15 +2445,11 @@ public class FeedVideoDownloadHook {
      * FeatureFlags — callers decide what to do with the value.
      */
     private static String readCompanionUri() {
-        try {
-            de.robv.android.xposed.XSharedPreferences cp =
-                    new de.robv.android.xposed.XSharedPreferences(
-                            "io.github.somilkhan.instaeclipse2", "instaeclipse_cache");
-            cp.reload();
-            return cp.getString("downloaderCustomUri", "");
-        } catch (Throwable t) {
-            return "";
-        }
+        // API 102: the companion never writes framework remote prefs, so read through the
+        // companion's trusted provider pull (CompanionSync) instead of XSharedPreferences.
+        android.content.Context ctx = io.github.somilkhan.instaeclipse2.compat.AndroidAppHelper.currentApplication();
+        if (ctx == null) return "";
+        return io.github.somilkhan.instaeclipse2.utils.core.CompanionSync.readCompanionString(ctx, "downloaderCustomUri", "");
     }
 
     /**

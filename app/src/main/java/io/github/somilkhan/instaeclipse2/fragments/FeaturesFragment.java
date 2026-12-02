@@ -24,6 +24,7 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -95,6 +96,8 @@ public class FeaturesFragment extends Fragment {
     /** Nonce of the last ACTION_REQUEST_PREFS; replies without it are ignored (IpcSecurity). */
     private String prefsNonce;
     private io.github.somilkhan.instaeclipse2.utils.ipc.ModuleReplies.Pending prefsReply, configReply;
+    private io.github.somilkhan.instaeclipse2.utils.ipc.ModuleReplies.Pending diagnosticReply;
+    private String diagnosticNonce;
 
     private final BroadcastReceiver prefsReceiver = new BroadcastReceiver() {
         @Override
@@ -422,6 +425,8 @@ public class FeaturesFragment extends Fragment {
 
         /** Secondary line under the title (e.g. "3 on" on main-menu category rows). */
         public String subtitle;
+        /** Added in this release: the title gets the "New" pill. */
+        public boolean isNew;
         /** Subtitle drawn in the accent (primary) colour instead of the muted variant colour. */
         public boolean subtitleActive;
         /** Row navigates into a sub-menu: shows a trailing chevron. */
@@ -531,7 +536,10 @@ public class FeaturesFragment extends Fragment {
             } else if (holder instanceof ItemViewHolder) {
                 ItemViewHolder itemHolder = (ItemViewHolder) holder;
 
-                itemHolder.tvTitle.setText(item.title);
+                itemHolder.tvTitle.setText(item.isNew
+                        ? io.github.somilkhan.instaeclipse2.utils.ui.NewBadge.append(item.title, getString(R.string.badge_new),
+                                itemHolder.itemView.getResources().getDisplayMetrics().density)
+                        : item.title);
                 bindIcon(itemHolder.ivIcon, item.iconRes, item.accentColor);
 
                 // Glass grouped rows: master switches stand out with accent bold text.
@@ -894,14 +902,105 @@ public class FeaturesFragment extends Fragment {
         return item;
     }
 
+    private void runPatchDiagnostics() {
+        if (!isAdded()) return;
+        if (diagnosticReply != null) {
+            Toast.makeText(requireContext(), R.string.patch_diagnostics_running, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String target = null;
+        for (String pkg : io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.SUPPORTED_PACKAGES) {
+            try {
+                requireContext().getPackageManager().getPackageInfo(pkg, 0);
+                target = pkg;
+                break;
+            } catch (android.content.pm.PackageManager.NameNotFoundException ignored) { }
+        }
+        if (target == null) {
+            new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.patch_diagnostics_title)
+                    .setMessage(R.string.patch_diagnostics_no_instagram)
+                    .setPositiveButton(android.R.string.ok, null).show();
+            return;
+        }
+        if (diagnosticReply != null) diagnosticReply.cancel();
+        diagnosticNonce = io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.newNonce();
+        Intent request = new Intent(io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.ACTION_REQUEST_DIAGNOSTICS)
+                .setPackage(target)
+                .putExtra(io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.EXTRA_NONCE, diagnosticNonce);
+        Toast.makeText(requireContext(), R.string.patch_diagnostics_running, Toast.LENGTH_SHORT).show();
+        final io.github.somilkhan.instaeclipse2.utils.ipc.ModuleReplies.Pending[] pendingHolder =
+                new io.github.somilkhan.instaeclipse2.utils.ipc.ModuleReplies.Pending[1];
+        BroadcastReceiver diagnosticReceiver = new BroadcastReceiver() {
+            @Override public void onReceive(Context context, Intent intent) {
+                if (!io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.nonceMatches(diagnosticNonce, intent)) return;
+                diagnosticReply = null;
+                String report = intent.getStringExtra(io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.EXTRA_DIAGNOSTICS_REPORT);
+                showDiagnosticReport(report == null || report.trim().isEmpty() ? getString(R.string.patch_diagnostics_no_reply) : report);
+            }
+        };
+        diagnosticReply = io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.requestReply(requireContext(), request,
+                io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.ACTION_DIAGNOSTICS_REPLY, diagnosticReceiver);
+        pendingHolder[0] = diagnosticReply;
+        if (diagnosticReply == null) {
+            new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.patch_diagnostics_title)
+                    .setMessage(R.string.patch_diagnostics_no_reply)
+                    .setPositiveButton(android.R.string.ok, null).show();
+        } else {
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                if (diagnosticReply == pendingHolder[0]) {
+                    diagnosticReply.cancel();
+                    diagnosticReply = null;
+                    if (isAdded()) {
+                        new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.patch_diagnostics_title)
+                                .setMessage(R.string.patch_diagnostics_no_reply)
+                                .setPositiveButton(android.R.string.ok, null).show();
+                    }
+                }
+            }, 10_000L);
+        }
+    }
+
+    private void showDiagnosticReport(String report) {
+        if (!isAdded()) return;
+        TextView body = new TextView(requireContext());
+        body.setText(report);
+        body.setTextIsSelectable(true);
+        body.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        body.setPadding(24, 8, 24, 8);
+        ScrollView scroll = new ScrollView(requireContext());
+        scroll.addView(body);
+        final String finalReport = report;
+        new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.patch_diagnostics_title).setView(scroll)
+                .setNegativeButton(R.string.logging_copy, (dialog, which) -> {
+                    android.content.ClipboardManager clipboard = (android.content.ClipboardManager)
+                            requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
+                    if (clipboard != null) {
+                        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Eclipse 2 diagnostics", finalReport));
+                        Toast.makeText(requireContext(), R.string.patch_diagnostics_copied, Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNeutralButton("Share", (dialog, which) -> {
+                    Intent share = new Intent(Intent.ACTION_SEND);
+                    share.setType("text/plain");
+                    share.putExtra(Intent.EXTRA_TEXT, finalReport);
+                    startActivity(Intent.createChooser(share, getString(R.string.patch_diagnostics_title)));
+                })
+                .setPositiveButton(android.R.string.ok, null).show();
+    }
+
     private FeatureItem createSwitch(String title, String prefKey) {
         FeatureItem item = new FeatureItem();
         item.type = FeatureItem.TYPE_SWITCH;
         item.title = io.github.somilkhan.instaeclipse2.utils.feature.RestartRequired.withNote(
                 title, prefKey, getString(R.string.ig_feat_restart_needed));
         item.prefKey = prefKey;
+        item.isNew = NEW_FLAGS.contains(prefKey);
         return item;
     }
+
+    /** Switches added in this release (catalog entries carry their own "since"). */
+    private static final java.util.Set<String> NEW_FLAGS = java.util.Collections.unmodifiableSet(new java.util.HashSet<>(
+            java.util.Arrays.asList("profileFollowsYouLabel", "confirmFollow", "confirmUnfollow")));
 
     private FeatureItem createSwitch(int iconRes, String accentHex, String title, String prefKey) {
         FeatureItem item = createSwitch(title, prefKey);
@@ -994,16 +1093,17 @@ public class FeaturesFragment extends Fragment {
         c.add(new Category("lock", GROUP_PRIVACY, R.drawable.ic_ui_shield, A_PRIVACY, getString(R.string.ig_dialog_misc_lock_section), this::buildLockDefs, this::loadLockMenu));
         c.add(new Category("ads", GROUP_PRIVACY, R.drawable.ic_ui_block, A_PRIVACY, getString(R.string.menu_ads_tracking), this::buildAdsDefs, this::loadAdsMenu));
         c.add(new Category("location", GROUP_PRIVACY, R.drawable.ic_ui_pin, A_PRIVACY, getString(R.string.ig_dialog_menu_location), this::buildLocationDefs, this::loadLocationMenu));
-        c.add(new Category("distract", GROUP_PRIVACY, R.drawable.ic_ui_notification, A_PRIVACY, getString(R.string.ig_dialog_menu_distraction_free), this::buildDistractionDefs, this::loadDistractionMenu));
+        c.add(new Category("distract", GROUP_PRIVACY, R.drawable.ic_ui_moon, A_PRIVACY, getString(R.string.ig_dialog_menu_distraction_free), this::buildDistractionDefs, this::loadDistractionMenu));
 
         c.add(new Category("downloader", GROUP_MEDIA, R.drawable.ic_ui_download, A_MEDIA, getString(R.string.ig_dialog_menu_downloader), this::buildDownloaderDefs, this::loadDownloaderMenu));
-        c.add(new Category("postmenu", GROUP_MEDIA, R.drawable.ic_ui_save, A_MEDIA, getString(R.string.menu_post_menu), this::buildPostMenuDefs, this::loadPostMenuMenu));
+        c.add(new Category("postmenu", GROUP_MEDIA, R.drawable.ic_ui_features, A_MEDIA, getString(R.string.menu_post_menu), this::buildPostMenuDefs, this::loadPostMenuMenu));
 
         c.add(new Category("interactions", GROUP_SOCIAL, R.drawable.ic_ui_heart, A_SOCIAL, getString(R.string.menu_likes_comments), this::buildInteractionsDefs, this::loadInteractionsMenu));
-        c.add(new Category("profiles", GROUP_SOCIAL, R.drawable.ic_ui_eye, A_SOCIAL, getString(R.string.menu_profiles), this::buildProfilesDefs, this::loadProfilesMenu));
+        c.add(new Category("profiles", GROUP_SOCIAL, R.drawable.ic_ui_at, A_SOCIAL, getString(R.string.menu_profiles), this::buildProfilesDefs, this::loadProfilesMenu));
+        c.add(new Category("gestures", GROUP_SOCIAL, R.drawable.ic_ui_tune, A_SOCIAL, getString(R.string.cat_section_gestures), this::buildGesturesDefs, this::loadGesturesMenu));
 
         c.add(new Category("app", GROUP_TOOLS, R.drawable.ic_ui_settings_gear, A_TOOLS, getString(R.string.menu_app), this::buildAppDefs, this::loadAppMenu));
-        c.add(new Category("dev", GROUP_TOOLS, R.drawable.ic_ui_tune, A_TOOLS, getString(R.string.ig_dialog_menu_dev_options), this::buildDevDefs, this::loadDevMenu));
+        c.add(new Category("dev", GROUP_TOOLS, R.drawable.ic_ui_terminal, A_TOOLS, getString(R.string.ig_dialog_menu_dev_options), this::buildDevDefs, this::loadDevMenu));
 
         // Quick toggles live inside Ghost Mode; searchable, but not a main-menu row.
         c.add(new Category("qt", GROUP_HIDDEN, R.drawable.ic_ui_tune, A_PRIVACY, getString(R.string.ig_dialog_section_quick_toggle), this::buildQuickTogglesDefs, this::loadQuickTogglesMenu));
@@ -1035,6 +1135,7 @@ public class FeaturesFragment extends Fragment {
             if (g == GROUP_TOOLS) {
                 rows.add(createTool(R.drawable.ic_ui_save, "#30D158", getString(R.string.ig_dialog_backup_settings), getString(R.string.tool_backup_sub), this::backupSettings));
                 rows.add(createTool(R.drawable.ic_ui_folder, "#0A84FF", getString(R.string.ig_dialog_restore_settings), getString(R.string.tool_restore_sub), this::restoreSettings));
+                rows.add(createTool(R.drawable.ic_ui_info, "#64D2FF", getString(R.string.tool_patch_diagnostics), getString(R.string.tool_patch_diagnostics_sub), this::runPatchDiagnostics));
                 rows.add(createTool(R.drawable.ic_ui_restart, "#FF9F0A", getString(R.string.ig_dialog_menu_restart), getString(R.string.tool_restart_sub), this::restartInstagram));
                 rows.add(createTool(R.drawable.ic_ui_shield, "#FF453A", getString(R.string.root_menu_title), rootMenuSubtitle(), this::loadRootMenu));
                 rows.add(createTool(R.drawable.ic_ui_info, "#BF5AF2", getString(R.string.ig_dialog_menu_about), getString(R.string.tool_about_sub), this::showAboutDialog));
@@ -1070,6 +1171,7 @@ public class FeaturesFragment extends Fragment {
         Set<String> seen = new HashSet<>();
         int on = 0;
         for (FeatureItem fi : flattenItems(cat.builder.build())) {
+            if (fi.isNew) nav.isNew = true;
             if (fi.type != FeatureItem.TYPE_SWITCH || fi.prefKey == null || !seen.add(fi.prefKey)) continue;
             if (getCurrentState(fi.prefKey)) on++;
         }
@@ -1172,7 +1274,7 @@ public class FeaturesFragment extends Fragment {
         List<Object> defs = new ArrayList<>();
 
         defs.add(getString(R.string.feat_features));
-        defs.add(Arrays.asList(createSwitch(R.drawable.ic_ui_tune, "#0A84FF", getString(R.string.ig_dialog_dev_enable), "isDevEnabled")));
+        defs.add(Arrays.asList(createSwitch(R.drawable.ic_ui_terminal, "#0A84FF", getString(R.string.ig_dialog_dev_enable), "isDevEnabled")));
 
         defs.add(getString(R.string.feat_config));
         defs.add(Arrays.asList(
@@ -1258,6 +1360,7 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_ui_chat, "#5E5CE6", getString(R.string.ig_feat_mark_read_after_reply), "markReadAfterReply")
         ));
 
+        addCatalog(defs, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_MESSAGES, A_PRIVACY);
         return defs;
     }
 
@@ -1316,6 +1419,7 @@ public class FeaturesFragment extends Fragment {
                 createExtrasSwitch("#FF453A", "hideOnboardingPrompts")
         ));
 
+        addCatalog(defs, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PRIVACY, A_PRIVACY);
         return defs;
     }
 
@@ -1356,6 +1460,7 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_ui_movie, "#64D2FF", getString(R.string.ig_dialog_misc_disable_video_autoplay), "disableVideoAutoPlay")
         ));
 
+        addCatalog(defs, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_FEED, A_APPEARANCE);
         return defs;
     }
 
@@ -1710,7 +1815,36 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_ui_content_copy, A_SOCIAL, getString(R.string.ig_dialog_misc_copy_caption), "enableCaptionCopy")
         ));
 
+        addCatalog(defs, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_LIKES, A_SOCIAL);
         return defs;
+    }
+
+    /** Catalog switches of {@code section} under a "More" header; same entries as the in-Instagram menu. */
+    private void addCatalog(List<Object> defs, String section, String accentHex) {
+        List<FeatureItem> items = new ArrayList<>();
+        for (io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.Entry e : io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.section(section)) {
+            if (e.type != io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.Type.BOOL) continue; // value rows are edited in Instagram's menu
+            FeatureItem item = e.parent == null
+                    ? createSwitch(e.icon, accentHex, getString(e.label), e.key)
+                    : createSwitchWithDependency(e.icon, accentHex, getString(e.label), e.key, e.parent);
+            if (e.summary != 0) item.subtitle = getString(e.summary);
+            item.isNew = e.isNew();
+            items.add(item);
+        }
+        if (items.isEmpty()) return;
+        defs.add(getString(R.string.cat_more_options));
+        defs.add(items);
+    }
+
+    private List<Object> buildGesturesDefs() {
+        List<Object> defs = new ArrayList<>();
+        addCatalog(defs, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_GESTURES, A_SOCIAL);
+        return defs;
+    }
+
+    private void loadGesturesMenu() {
+        showMenu(getString(R.string.cat_section_gestures), buildGesturesDefs());
+        currentMenu = "gestures";
     }
 
     private void loadProfilesMenu() {
@@ -1726,12 +1860,12 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_ui_notification, A_SOCIAL, getString(R.string.ig_dialog_misc_profile_follows_label), "profileFollowsYouLabel"),
                 createSwitch(R.drawable.ic_ui_notification, A_SOCIAL, getString(R.string.ig_dialog_fancy_bio_font), "fancyBioFont"),
                 createSwitch(R.drawable.ic_ui_block, A_SOCIAL, getString(R.string.ig_dialog_hide_threads_button), "hideThreadsButton"),
-                createSwitch(R.drawable.ic_ui_notification, A_SOCIAL, getString(R.string.ig_dialog_misc_show_follower_toast), "showFollowerToast"),
                 createSwitch(R.drawable.ic_ui_download, A_SOCIAL, getString(R.string.ig_dialog_misc_follow_export), "followListExport"),
                 createSwitch(R.drawable.ic_ui_eye, A_SOCIAL, getString(R.string.ig_feat_followers_history), "followersHistory"),
                 createSwitch(R.drawable.ic_ui_save, A_SOCIAL, getString(R.string.ig_saved_on_profile), "savedOnProfile")
         ));
 
+        addCatalog(defs, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PROFILES, A_SOCIAL);
         return defs;
     }
 
@@ -2318,6 +2452,7 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_ui_movie, "#32D74B", getString(R.string.ig_feat_resume_reels), "resumeReels")
         ));
 
+        addCatalog(defs, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_REELS, A_APPEARANCE);
         return defs;
     }
 
@@ -2438,15 +2573,12 @@ public class FeaturesFragment extends Fragment {
                 createClickable(R.drawable.ic_ui_folder, "#FF9F0A", folderTitle, this::pickDownloadFolder),
                 createClickable(R.drawable.ic_ui_delete, "#FF453A", getString(R.string.feat_downloader_reset_folder), this::resetDownloadFolder)
         ));
+        addCatalog(defs, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_DOWNLOADS, A_MEDIA);
 
         return defs;
     }
 
     private void chooseDownloadQuality() {
-        if (getCurrentState("downloaderUseOriginal")) {
-            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), getString(R.string.ie_downloader_mode_hint), Toast.LENGTH_LONG).show();
-            return;
-        }
         int[] values = {0, 2160, 1440, 1080, 720, 480};
         String[] labels = new String[values.length];
         int current = localCache.getInt("downloaderQualityMaxShortSide", 0), selected = 0;
@@ -2456,6 +2588,11 @@ public class FeaturesFragment extends Fragment {
         }
         new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.ie_download_quality)
                 .setSingleChoiceItems(labels, selected, (dialog, which) -> {
+                    // Choosing an explicit quality opts into the custom downloader; the
+                    // original mode has no quality ceiling to apply.
+                    if (getCurrentState("downloaderUseOriginal")) {
+                        putBoolPref("downloaderUseOriginal", false);
+                    }
                     putIntPref("downloaderQualityMaxShortSide", values[which]);
                     dialog.dismiss(); loadDownloaderMenu();
                 }).setNegativeButton(android.R.string.cancel, null).show();
@@ -3030,5 +3167,6 @@ public class FeaturesFragment extends Fragment {
         super.onPause();
         if (prefsReply != null) { prefsReply.cancel(); prefsReply = null; }
         if (configReply != null) { configReply.cancel(); configReply = null; }
+        if (diagnosticReply != null) { diagnosticReply.cancel(); diagnosticReply = null; }
     }
 }

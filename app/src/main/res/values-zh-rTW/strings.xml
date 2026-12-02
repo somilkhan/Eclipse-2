@@ -225,6 +225,8 @@
     <string name="ig_fancy_font_note">為英文、希臘字母和數字套用所有人都看得到的樣式。刪除線和底線適用於任何語言。</string>
     <string name="ig_profile_follows_you">追蹤你</string>
     <string name="ig_profile_not_following_you">沒有追蹤你</string>
+    <string name="ig_profile_mutual">互相追蹤</string>
+    <string name="ig_profile_not_following_back">未回追</string>
     <string name="ig_dialog_downloader_offer_media_info">在貼文選單中加入「媒體資訊」</string>
     <string name="ig_dialog_downloader_offer_speed">在貼文選單中加入「播放速度」</string>
     <string name="ig_dialog_downloader_reel_scrubber">一律顯示 Reels 進度列</string>
@@ -670,4 +672,13 @@
     <string name="ie_pacing_stop">停止</string>
     <string name="ie_pacing_hide">隱藏</string>
     <string name="ie_pacing_stopped">已在 %1$d / %2$d 後停止</string>
+    <string name="ig_dialog_confirm_follow">追蹤前詢問</string>
+    <string name="ig_dialog_confirm_unfollow">取消追蹤或撤回要求前詢問</string>
+    <string name="ig_confirm_follow_title">追蹤此個人檔案？</string>
+    <string name="ig_confirm_unfollow_title">取消追蹤此個人檔案？</string>
+    <string name="ig_confirm_cancel_request_title">撤回追蹤要求？</string>
+    <string name="ig_confirm_follow_action">追蹤</string>
+    <string name="ig_confirm_unfollow_action">取消追蹤</string>
+    <string name="ig_confirm_cancel_request_action">撤回</string>
+    <string name="ig_confirm_follow_keep">暫時不要</string>
 </resources>
