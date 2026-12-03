@@ -51,6 +51,12 @@ Hide active status, Hide suggestions (follower lists, Home, profiles), Anonymous
 | c | Scroll a long profile up and down, open 5 profiles quickly, go back | The label never shows on the wrong profile (recycled header) | |
 | d | Follow / unfollow B from their profile | The label updates without reopening the profile | |
 | e | Upgrade from 0.9.1 with the old toast option enabled | The setting is migrated; no duplicate toast + label | |
+| f | Open your own **Following** list | Only the accounts that don't follow you back are marked ("Doesn't follow back"), in the same colour as the profile header; mutuals are not marked | |
+| g | Scroll fast through 100+ rows of that list | Labels follow the right row (no label left on a recycled row), no stacked labels like "· Doesn't follow back · Doesn't follow back" | |
+| h | Open your own **Followers** list | No rows are marked (everyone there follows you) | |
+| i | Unfollow a marked account from inside the list, scroll away and back | The label goes away with the row's state | |
+| j | Switch the setting off while a list is open | The labels disappear from the rows (Instagram's own names stay intact) | |
+| k | Watch the Logs tab while opening a list | One `(IE|FollowsList) ✅ Hooked …onViewCreated` line; no per-scroll warnings | |
 
 ### 3.2 Confirm follow / unfollow / cancel request
 | # | Steps | Expected | Result |

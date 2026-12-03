@@ -139,6 +139,93 @@ public class DexKitCache {
         return prefs.getString("s_" + key, null);
     }
 
+    // ── Cached lookups ───────────────────────────────────────────────────────
+    // A hook that wraps its DexKit lookup in one of these does no DexKit work on a launch where
+    // the lookup is already cached, which is what keeps utils/core/Dex from opening the bridge
+    // (and parsing every dex file of the Instagram APK) at all. {@code find} runs only on a miss.
+
+    /**
+     * A DexKit lookup. Separate from {@link java.util.function.Supplier} so a lookup body can keep
+     * throwing {@code NoSuchMethodException} / {@code ClassNotFoundException} as it did before it
+     * moved into a lambda: the throw reaches the hook's own try/catch unchanged.
+     */
+    public interface Lookup<T> {
+        T get() throws Throwable;
+    }
+
+    private static <T> T resolve(Lookup<T> find) {
+        try {
+            return find.get();
+        } catch (Throwable t) {
+            return sneakyThrow(t);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T, E extends Throwable> T sneakyThrow(Throwable t) throws E {
+        throw (E) t;
+    }
+
+    /** A lookup that found nothing is remembered under this suffix, not re-run every launch. */
+    private static final String MISS = "#miss";
+
+    private static boolean missed(String key) {
+        return isCacheValid() && "1".equals(loadString(key + MISS));
+    }
+
+    /**
+     * A miss is deterministic for a given APK (DexKit reads the APK, not loaded classes), so a
+     * feature this Instagram build does not have must not cost a dex scan on every launch.
+     */
+    private static void rememberMiss(String key) {
+        saveString(key + MISS, "1");
+        ModuleLog.line("(DexKitCache) " + key + " not found in this Instagram version");
+    }
+
+    /** Cached single-method lookup. Returns null when the lookup finds nothing. */
+    public static Method method(String key, ClassLoader loader, Lookup<Method> find) {
+        if (isCacheValid()) {
+            Method cached = loadMethod(key, loader);
+            if (cached != null) return cached;
+            if (missed(key)) return null;
+        }
+        Method found = resolve(find);
+        if (found != null) saveMethod(key, found); else rememberMiss(key);
+        return found;
+    }
+
+    /** Cached multi-method lookup. Returns an empty list when the lookup finds nothing. */
+    public static List<Method> methods(String key, ClassLoader loader, Lookup<List<Method>> find) {
+        if (isCacheValid()) {
+            List<Method> cached = loadMethods(key, loader);
+            if (cached != null && !cached.isEmpty()) return cached;
+            if (missed(key)) return new ArrayList<>();
+        }
+        List<Method> found = resolve(find);
+        if (found == null) found = new ArrayList<>();
+        if (!found.isEmpty()) saveMethods(key, found); else rememberMiss(key);
+        return found;
+    }
+
+    /** Cached class lookup, stored by name. Returns null when the lookup finds nothing. */
+    public static Class<?> type(String key, ClassLoader loader, Lookup<Class<?>> find) {
+        if (isCacheValid()) {
+            String name = loadString(key);
+            if (name != null) {
+                try {
+                    return Class.forName(name, false, loader);
+                } catch (Throwable ignored) {
+                    // stale name (Instagram changed): fall through to the lookup
+                }
+            } else if (missed(key)) {
+                return null;
+            }
+        }
+        Class<?> found = resolve(find);
+        if (found != null) saveString(key, found.getName()); else rememberMiss(key);
+        return found;
+    }
+
     // ── Encoding / Decoding ──────────────────────────────────────────────────
 
     private static String encode(Method m) {

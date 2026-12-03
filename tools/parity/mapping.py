@@ -89,7 +89,7 @@ MAP = {
  "hidden_chats_enabled": ("existing", "HideSpecificChats", "keep", ""),
 
  # Relationship / follows
- "add_follows_indicator": ("partial", "ProfileFollowsYou (profileFollowsYouLabel)", "improve", "Phase 3 done: four inline states + recycled-view fix + toast duplicate replaced; marking rows in the Following list deferred (needs follow-list row binder on 457)"),
+ "add_follows_indicator": ("existing", "ProfileFollowsYou + FollowListLabels (profileFollowsYouLabel)", "improve", "four inline states on the profile header, and Following-list rows that do not follow back are marked, which is MyInsta's own scope for the setting (FollowListLabels: IG row ids, relationship read off the row's user model, no DexKit). 457 fix: the viewed User is found by a bounded search from the fragment (ProfileUserFinder) because 457's UserDetailViewModel has no field of the User type, which is why the label never appeared on the owner's device. NONE now reads 'You don't follow each other' (it means neither direction)"),
  "follow_back_tracking": ("existing", "FollowersHistory", "keep", ""),
  "recent_unfollowers": ("existing", "FollowersHistory", "keep", ""),
  "analyzer_open": ("partial", "FollowersHistory + FollowListExport", "keep", "Eclipse compares lists you scroll yourself"),
@@ -133,7 +133,7 @@ MAP = {
  "back_leaves_home": ("existing", "BackLeavesHome (back_leaves_home)", "port", "ported in 0.10.0 batch 1 (catalog switch)"), "comments_without_keyboard": ("existing", "CommentsWithoutKeyboard (comments_without_keyboard)", "port", "ported in 0.10.0 batch 2 (catalog switch)"), "comment_gif_name": D("-", SMALL),
  "disable_long_press_preview": ("existing", "DisableLongPressPreview (disable_long_press_preview)", "port", "ported in 0.10.0 batch 1 (catalog switch)"), "disable_pinch_zoom": ("existing", "DisablePinchZoom (disable_pinch_zoom)", "port", "ported in 0.10.0 batch 1 (catalog switch)"),
  "disable_swipe_to_navigate": ("existing", "DisableSwipeNavigation (disable_swipe_to_navigate)", "port", "ported in 0.10.0 batch 1 (catalog switch)"), "disable_story_swipe_reply": ("existing", "DisableStorySwipeReply (disable_story_swipe_reply)", "port", "ported in 0.10.0 batch 2 (catalog switch)"),
- "disable_hdr_boost": ("existing", "DisableHdrBoost (disable_hdr_boost)", "port", "ported in 0.10.0 batch 2 (catalog switch)"), "data_saver_mobile": D("ForceReelQuality", "needs metered-network check + rendition cap on 457 player"),
+ "disable_hdr_boost": ("existing", "DisableHdrBoost (disable_hdr_boost)", "port", "ported in 0.10.0 batch 2 (catalog switch)"), "data_saver_mobile": ("existing", "ForceReelQuality (data_saver_mobile)", "port", "ported: metered-network check (ConnectivityManager) lowers the existing ForceReelQuality cap; same 457 hook"),
  "exact_post_dates": ("existing", "ExactTimestamps", "keep", ""),
  "exact_post_date_format": ("partial", "ExactTimestamps (TimestampFormat)", "keep", "fixed format; chooser deferred (low impact)"),
  "post_date_format": ("partial", "ExactTimestamps (TimestampFormat)", "keep", "fixed format"),

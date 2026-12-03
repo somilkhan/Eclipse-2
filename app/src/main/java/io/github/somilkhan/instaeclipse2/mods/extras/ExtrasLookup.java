@@ -13,6 +13,7 @@ import java.util.function.Predicate;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.core.StringTables;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * DexKit lookups shared by the "Extras" hooks: resolve once, cache the result per IG version,
@@ -26,26 +27,18 @@ final class ExtrasLookup {
 
     private ExtrasLookup() {}
 
-    /** Cached method for {@code key}; runs {@code finder} on a cache miss. Null when not found. */
+    /**
+     * Cached method for {@code key}; runs {@code finder} on a cache miss, and remembers a miss.
+     * Thin wrapper over {@link DexKitCache#method} (one copy of that logic), kept because the
+     * Extras hooks swallow a throwing lookup rather than letting it reach their caller.
+     */
     static Method method(String key, ClassLoader cl, Finder finder) {
-        if (DexKitCache.isCacheValid()) {
-            Method cached = DexKitCache.loadMethod(key, cl);
-            if (cached != null) return cached;
-            if ("missing".equals(DexKitCache.loadString(key))) return null;
-        }
-        Method m = null;
         try {
-            m = finder.find();
+            return DexKitCache.method(key, cl, finder::find);
         } catch (Throwable t) {
             ModuleLog.line("(InstaEclipse | Extras): " + key + " lookup failed: " + t);
+            return null;
         }
-        if (m != null) {
-            DexKitCache.saveMethod(key, m);
-        } else {
-            DexKitCache.saveString(key, "missing");
-            ModuleLog.line("(InstaEclipse | Extras): " + key + " not found in this Instagram version");
-        }
-        return m;
     }
 
     /**
@@ -54,7 +47,7 @@ final class ExtrasLookup {
      */
     static List<MethodData> byStrings(DexKitBridge bridge, String... strings) {
         List<MethodData> direct = StringTables.withoutTables(
-                bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create().usingStrings(strings))));
+                Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create().usingStrings(strings))));
         if (direct.isEmpty()) return StringTables.findMethodUsingStrings(bridge, null, strings);
         if (strings.length != 1) return direct;
         // 457 keeps some inline copies of a string and routes others through the shared table

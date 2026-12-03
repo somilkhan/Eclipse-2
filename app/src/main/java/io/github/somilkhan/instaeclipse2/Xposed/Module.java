@@ -73,6 +73,7 @@ public class Module extends io.github.libxposed.api.XposedModule {
             new java.util.concurrent.atomic.AtomicBoolean();
     /** Process-local: a new Instagram process creates a fresh coordinator and reinstalls hooks. */
     private static final HookInstallCoordinator INSTALL_COORDINATOR = new HookInstallCoordinator();
+    /** The process DexKit bridge, or null until a lookup opens it. Owned by {@link io.github.somilkhan.instaeclipse2.utils.core.Dex}; read it through {@code Dex.kit()}. */
     public static DexKitBridge dexKitBridge;
     public static ClassLoader hostClassLoader;
     public static String moduleSourceDir;
@@ -138,17 +139,11 @@ public class Module extends io.github.libxposed.api.XposedModule {
             // Earliest point: catches crashes during our own hook setup too.
             io.github.somilkhan.instaeclipse2.utils.crash.CrashReporter.install(lpparam.packageName);
             try {
-                if (dexKitBridge == null) {
-                    // Load the .so file from your module (if not already loaded)
-                    System.load(moduleLibDir + "/libdexkit.so");
-                    // ModuleLog.line("libdexkit.so loaded successfully.");
-
-                    // Initialize DexKitBridge with the target app's APK
-                    dexKitBridge = DexKitBridge.create(lpparam.appInfo.sourceDir);
-                    // 457+: strings moved into shared switch tables; StringTables reads them from the APK.
-                    io.github.somilkhan.instaeclipse2.utils.core.StringTables.init(lpparam.appInfo.sourceDir);
-                    // ModuleLog.line("DexKitBridge initialized with target APK: " + lpparam.appInfo.sourceDir);
-                }
+                // DexKit is opened by the first hook that actually misses its cache entry
+                // (utils/core/Dex). Opening it here cost a full dex parse of the Instagram APK on
+                // every launch, including launches where every lookup was already cached.
+                io.github.somilkhan.instaeclipse2.utils.core.Dex.configure(
+                        lpparam.appInfo.sourceDir, moduleLibDir);
 
                 if (!INSTALL_COORDINATOR.tryClaimEntry()) {
                     android.util.Log.i("InstaEclipse", "entry hooks already installed in this process; ignoring "
@@ -161,13 +156,8 @@ public class Module extends io.github.libxposed.api.XposedModule {
                 // Call the method to hook the target app
                 hookInstagram(lpparam);
 
-            } catch (UnsatisfiedLinkError e) {
-                // An Error, not an Exception: e.g. a native lib the kernel's page size can't map
-                // (16 KB-page devices need 16 KB-aligned segments). Log it instead of failing silently.
-                ModuleLog.line("(InstaEclipse): ❌ libdexkit.so failed to load for " + lpparam.packageName
-                        + " (no features will work): " + e);
             } catch (Throwable e) {
-                ModuleLog.line("(InstaEclipse): ❌ Failed to initialize DexKitBridge for " + lpparam.packageName + ": " + e);
+                ModuleLog.line("(InstaEclipse): ❌ Failed to install hooks for " + lpparam.packageName + ": " + e);
             }
         }
     }
@@ -195,16 +185,35 @@ public class Module extends io.github.libxposed.api.XposedModule {
         ModuleLog.line("(Eclipse 2) session start: module "
                 + io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_NAME + " ("
                 + io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_CODE + "), "
-                + context.getPackageName() + " " + ig);
+                + context.getPackageName() + " " + ig
+                + " build=" + io.github.somilkhan.instaeclipse2.BuildConfig.GIT_SHA);
     }
 
     /** Discovery sweep reached its end normally; this is not a persistent hook-installed flag. */
     private static final String CACHE_COMPLETE_KEY = "InstallSweepReachedEnd_v2";
 
+    /**
+     * DexKit steps resolved in parallel on a cold launch (see StartupScheduler). Only steps whose
+     * install does nothing but look up and hook: no receivers, lifecycle callbacks or static
+     * "already hooked" guards (grep-audited, docs/agent/batches/hook-loading.md). Not listed
+     * means resolved on the startup thread as before.
+     */
+    private static final java.util.List<String> PREFETCH_STEPS = java.util.List.of(
+            "FeedVideoDownloadHook.videoUrlCapture", "StoryInfoHook", "metaAi.reels", "StoryDownloadHook",
+            "ReelsControlsHook", "AccountLimitHook", "DisappearingSwipeHook", "PostDownloadContextMenuHook",
+            "ReelDownloadHook", "DevOptionsUnlockHook", "HideSuggestedFeedItemsHook", "StoryMentionHook",
+            "StoryLinksHook", "GhostEphemeralKeepHook", "DisableRepostHook", "MaxUploadQualityHook",
+            "StoryViewerSearchHook", "GhostDMSeenHook", "GhostTypingIndicatorHook",
+            "GhostScreenshotDetectionHook", "GhostViewOnceHook", "AdBlocker");
+    /** Late prefetch workers only keep filling caches; the apply pass never waits longer than this. */
+    private static final long PREFETCH_TIMEOUT_MS = 20_000;
+
     private static java.util.Set<String> skipped;
 
     /** Debug bisect switch: `setprop debug.instaeclipse.skip A,B` skips those hook installs. */
     static boolean skip(String name) {
+        // Prefetch worker: run only the steps it owns (installs and their try-blocks key on skip()).
+        if (!io.github.somilkhan.instaeclipse2.utils.hooks.StartupScheduler.wants(name)) return true;
         if (skipped == null) {
             skipped = new java.util.HashSet<>();
             for (String prop : new String[]{"skip", "skip2", "skip3", "skip4", "skip5", "skip6"}) // props max 91 chars each
@@ -219,6 +228,12 @@ public class Module extends io.github.libxposed.api.XposedModule {
      * so a throw only loses that hook and the log names it with the cause.
      */
     private static void isolatedInstall(String name, Runnable install) {
+        if (io.github.somilkhan.instaeclipse2.utils.hooks.StartupScheduler.resolveOnly()) { // prefetch: lookups only
+            if (io.github.somilkhan.instaeclipse2.utils.hooks.StartupScheduler.wants(name)) {
+                try { install.run(); } catch (Throwable ignored) { }
+            }
+            return;
+        }
         int dot = name.indexOf('.');
         if (skip(name) || (dot > 0 && skip(name.substring(0, dot)))) {
             io.github.somilkhan.instaeclipse2.utils.feature.DiagnosticTracker.skipped(name, "debug skip");
@@ -249,7 +264,10 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     // Install CommentCopyButtonHook BEFORE Instagram's Application.attach() runs
                     // so we catch any ViewBinding pre-inflation that happens during attach()
                     Context context = (Context) param.args[0];
-                    application = context instanceof android.app.Application ? (android.app.Application) context : context.getApplicationContext() instanceof android.app.Application ? (android.app.Application) context.getApplicationContext() : application;
+                    // The hooked method's receiver IS the Application (attach(Context) is its own method); the
+                    // argument is the base context, whose getApplicationContext() is still null here.
+                    if (param.thisObject instanceof android.app.Application) application = (android.app.Application) param.thisObject;
+                    else application = context instanceof android.app.Application ? (android.app.Application) context : context.getApplicationContext() instanceof android.app.Application ? (android.app.Application) context.getApplicationContext() : application;
                     SettingsManager.init(context);
                     SettingsManager.loadAllFlags(context);
 
@@ -262,7 +280,9 @@ public class Module extends io.github.libxposed.api.XposedModule {
                         // Key = Instagram build + this exact module APK. Keyed on Instagram alone, a
                         // module update kept replaying descriptors resolved by the older lookup code
                         // (and debug rebuilds share one versionCode), so fixed hooks still failed.
-                        DexKitCache.init(context, String.valueOf(vc) + "|" + moduleBuildId());
+                        // Also keyed on base.apk path/size/mtime (CacheKey), so a rebuilt or moved APK misses.
+                        DexKitCache.init(context, io.github.somilkhan.instaeclipse2.utils.core.CacheKey.of(
+                                vc, context.getApplicationInfo().sourceDir, moduleBuildId()));
                         // Crash guard: same key, so a new Instagram or module build clears quarantine.
                         io.github.somilkhan.instaeclipse2.utils.hooks.HookLoader.init(context, String.valueOf(vc) + "|" + moduleBuildId());
                     } catch (Throwable e) {
@@ -428,8 +448,10 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     }
 
                     try {
-                        io.github.somilkhan.instaeclipse2.utils.ghost.CurrentConversation.install(dexKitBridge, lpparam.classLoader);
-                        io.github.somilkhan.instaeclipse2.mods.ghost.ConversationMenuHook.install();
+                        if (!io.github.somilkhan.instaeclipse2.utils.hooks.StartupScheduler.resolveOnly()) {
+                            io.github.somilkhan.instaeclipse2.utils.ghost.CurrentConversation.install(dexKitBridge, lpparam.classLoader);
+                            io.github.somilkhan.instaeclipse2.mods.ghost.ConversationMenuHook.install();
+                        }
                         if (!skip("KeepUnsentMessagesHook")) new KeepUnsentMessagesHook().install(dexKitBridge, lpparam.classLoader); // Keep Unsent
                     } catch (Throwable ignored) {
                         ModuleLog.line("(InstaEclipse | KeepUnsent): ❌ Failed to hook");
@@ -574,6 +596,9 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     } catch (Throwable ignored) {
                         ModuleLog.line("(InstaEclipse | FollowsYou): ❌ Failed to hook");
                     }
+
+                    // The same label on followers / following rows (MyInsta add_follows_indicator)
+                    isolatedInstall("FollowListLabels", () -> io.github.somilkhan.instaeclipse2.mods.ui.FollowListLabels.install(dexKitBridge, hostClassLoader));
 
                     // Playback speed for feed videos + forced reel seek bar (#247)
                     try {
@@ -864,7 +889,8 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     }
 
                     // Every lookup is cached now: later launches take the warm path.
-                    DexKitCache.saveString(CACHE_COMPLETE_KEY, "1");
+                    if (!io.github.somilkhan.instaeclipse2.utils.hooks.StartupScheduler.resolveOnly())
+                        DexKitCache.saveString(CACHE_COMPLETE_KEY, "1");
                     };
 
                     boolean warm = DexKitCache.isCacheValid() && "1".equals(DexKitCache.loadString(CACHE_COMPLETE_KEY));
@@ -874,9 +900,10 @@ public class Module extends io.github.libxposed.api.XposedModule {
                         // Instagram was closed or crashed before the background pass got to the end.
                         ModuleLog.line("(InstaEclipse): first launch for this Instagram version ("
                                 + (DexKitCache.isCacheValid() ? "previous run unfinished" : "cache reset")
-                                + ") — installing hooks in background");
+                                + ") — installing hooks in background (one time; later launches reuse the lookups)");
                     }
-                    Thread t = new Thread(() -> {
+                    final long[] prefetchMs = {0};
+                    final Runnable sweep = () -> {
                         if (!INSTALL_COORDINATOR.tryStart()) {
                             ModuleLog.line("(InstaEclipse): duplicate hook sweep ignored; state="
                                     + INSTALL_COORDINATOR.getState());
@@ -893,26 +920,49 @@ public class Module extends io.github.libxposed.api.XposedModule {
                             ModuleLog.line("(InstaEclipse): ❌ background install: " + e);
                         }
                         long took = android.os.SystemClock.elapsedRealtime() - start;
+                        // Startup timing: one line, from timings HookLoader already records per step.
                         ModuleLog.line("(InstaEclipse): " + (warm ? "cached" : "cold")
                                 + " hook sweep state=" + INSTALL_COORDINATOR.getState()
-                                + " duration=" + took + " ms");
-                    }, "InstaEclipse-Init");
-                    // DexKit runs each query on every core by default, which starved Instagram's
-                    // own startup ("failed to complete startup" ANR). Keep half the cores free.
-                    try {
-                        int cores = Runtime.getRuntime().availableProcessors();
-                        dexKitBridge.setThreadNum(Math.max(1, cores / 2));
-                    } catch (Throwable ignored) { }
-                    if (warm) {
-                        // Cached discovery still runs in the worker: per-process Xposed callbacks
-                        // must be reinstalled, and the cache is not proof that hooks are live.
-                        t.setPriority(Thread.NORM_PRIORITY - 1);
-                    } else {
-                        // First launch: full DexKit discovery can take many seconds. Start the
-                        // worker immediately after attach returns; all discovery remains off UI.
-                        t.setPriority(Thread.MIN_PRIORITY);
+                                + " duration=" + took + " ms (prefetch " + prefetchMs[0] + " ms, steps "
+                                + io.github.somilkhan.instaeclipse2.utils.hooks.HookLoader.totalInstallMs()
+                                + " ms) slowest: " + io.github.somilkhan.instaeclipse2.utils.hooks.HookLoader.slowest(5));
+                        ModuleLog.line("(InstaEclipse): DexKit "
+                                + io.github.somilkhan.instaeclipse2.utils.core.Dex.report());
+                    };
+                    int cores = Runtime.getRuntime().availableProcessors();
+                    // Device evidence (Xiaomi 2602BPC18I, IG 457): even a warm sweep spends 30-50 s in class loading and
+                    // uncached DexKit queries (GestureHooks.home, MarkReadAfterReply, ...). On the attach thread that is
+                    // a startup ANR ("failed to complete startup", 06:14:59 trace). So every launch uses the worker thread
+                    // by default. debug.instaeclipse.warmsync=1 / coldsync=1 force the synchronous paths for testing.
+                    boolean forceSync = warm ? "1".equals(debugProp("debug.instaeclipse.warmsync"))
+                            : "1".equals(debugProp("debug.instaeclipse.coldsync"));
+                    if ("1".equals(debugProp("debug.instaeclipse.bgsweep")) || !forceSync) {
+                        Thread t = new Thread(sweep, "InstaEclipse-Init");
+                        t.setPriority(warm ? Thread.NORM_PRIORITY - 1 : Thread.MIN_PRIORITY);
+                        t.start();
+                        return;
                     }
-                    t.start();
+                    // Startup: every hook is applied here, on the attach thread, before Instagram's own
+                    // Application code runs. Warm launches only replay cached lookups (cheap). A cold launch
+                    // (new Instagram/module build) first resolves the slow DexKit steps in parallel.
+                    if (!warm && cores > 1 && !"1".equals(debugProp("debug.instaeclipse.noprefetch"))) {
+                        long p0 = android.os.SystemClock.elapsedRealtime();
+                        try {
+                            skip(""); // build the debug-skip set once, before the workers share it
+                            io.github.somilkhan.instaeclipse2.utils.core.IgModels.ensure(
+                                    io.github.somilkhan.instaeclipse2.utils.core.Dex.kit(), hostClassLoader);
+                            int workers = Math.min(4, cores);
+                            boolean done = io.github.somilkhan.instaeclipse2.utils.hooks.StartupScheduler.runParallel(
+                                    io.github.somilkhan.instaeclipse2.utils.hooks.StartupScheduler.partition(PREFETCH_STEPS, workers),
+                                    chunk -> io.github.somilkhan.instaeclipse2.utils.hooks.StartupScheduler.asResolveOnly(chunk, installFeatureHooks),
+                                    PREFETCH_TIMEOUT_MS);
+                            if (!done) ModuleLog.line("(InstaEclipse): prefetch timed out; remaining lookups resolve while hooks apply");
+                        } catch (Throwable e) {
+                            ModuleLog.line("(InstaEclipse): prefetch failed, applying without it: " + e);
+                        }
+                        prefetchMs[0] = android.os.SystemClock.elapsedRealtime() - p0;
+                    }
+                    sweep.run();
                 }
 
             });

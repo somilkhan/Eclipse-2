@@ -16,6 +16,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Forces reel/video playback to a specific quality by hooking LiveTreeMediaDict's
@@ -113,14 +114,15 @@ public class ForceReelQualityHook {
             XposedBridge.hookMethod(videoVersionsGetter, new XC_MethodHook() {
                 @Override
                 protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                    if (FeatureFlags.forceReelQuality <= 0 || RAW.get() != null) return;
+                    final int want = DataSaver.height();
+                    if (want <= 0 || RAW.get() != null) return;
                     try {
                         Object result = param.getResult();
                         if (!(result instanceof List)) return;
                         List<?> versions = (List<?>) result;
                         if (versions.size() <= 1) return;
 
-                        Object chosen = pickBestQuality(versions, FeatureFlags.forceReelQuality, finalHeightGetterName);
+                        Object chosen = pickBestQuality(versions, want, finalHeightGetterName);
                         Object one = chosen == null ? null
                                 : singleton(chosen, ((Method) param.method).getReturnType());
                         if (one != null) param.setResult(one);
@@ -171,11 +173,12 @@ public class ForceReelQualityHook {
                     @Override
                     protected void afterHookedMethod(MethodHookParam param) {
                         if ((Integer) param.args[0] != VIDEO_VERSIONS_HASH) return;
-                        if (FeatureFlags.forceReelQuality <= 0 || RAW.get() != null) return;
+                        final int want = DataSaver.height();
+                        if (want <= 0 || RAW.get() != null) return;
                         try {
                             Object result = param.getResult();
                             if (!(result instanceof List<?> versions) || versions.size() <= 1) return;
-                            Object chosen = pickBestQuality(versions, FeatureFlags.forceReelQuality, heightGetterName);
+                            Object chosen = pickBestQuality(versions, want, heightGetterName);
                             Object one = chosen == null ? null
                                     : singleton(chosen, ((Method) param.method).getReturnType());
                             if (one != null) param.setResult(one);
@@ -216,7 +219,7 @@ public class ForceReelQualityHook {
     private static Method resolveVideoVersionsGetter(DexKitBridge bridge, ClassLoader classLoader) {
         for (String dictClass : DICT_CLASS_CANDIDATES) {
             try {
-                List<MethodData> results = bridge.findMethod(FindMethod.create()
+                List<MethodData> results = Dex.kit().findMethod(FindMethod.create()
                         .matcher(MethodMatcher.create()
                                 .declaredClass(dictClass)
                                 .paramCount(0)
@@ -239,7 +242,7 @@ public class ForceReelQualityHook {
     private static String resolveHeightGetterName(DexKitBridge bridge, ClassLoader classLoader) {
         for (String versionClass : VIDEO_VERSION_CLASS_CANDIDATES) {
             try {
-                List<MethodData> results = bridge.findMethod(FindMethod.create()
+                List<MethodData> results = Dex.kit().findMethod(FindMethod.create()
                         .matcher(MethodMatcher.create()
                                 .declaredClass(versionClass)
                                 .paramCount(0)

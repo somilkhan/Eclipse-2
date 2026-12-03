@@ -26,6 +26,7 @@ import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * "Follows you" label on profiles (#239), instead of only the follower toast.
@@ -53,9 +54,9 @@ public class ProfileFollowsYouHook {
             Method updated = DexKitCache.isCacheValid() ? DexKitCache.loadMethod("FollowsYou_onUserUpdated", cl) : null;
             followedByGetter = DexKitCache.isCacheValid() ? DexKitCache.loadMethod("FollowsYou_followedBy", cl) : null;
             if (updated == null || followedByGetter == null) {
-                List<MethodData> u = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                List<MethodData> u = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                         .declaredClass(FRAGMENT).usingStrings("UserDetailFragment.onUserUpdated")));
-                List<MethodData> f = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                List<MethodData> f = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                         .declaredClass(IgModels.userClassName()).paramCount(0).returnType("java.lang.Boolean")
                         .usingEqStrings(java.util.List.of("followed_by"))));
                 // IG 458+: typed getter is gone; read "followed_by" through the User accessor.
@@ -79,6 +80,11 @@ public class ProfileFollowsYouHook {
                     if (frag == null) for (Object a : param.args) if (a != null && a.getClass().getName().equals(FRAGMENT)) frag = a;
                     if (frag == null) return;
                     lastFragment = new java.lang.ref.WeakReference<>(frag);
+                    // The update callback usually carries the user it is updating: keep it, the
+                    // field search below found nothing on the owner's 457 device log.
+                    for (Object a : param.args) {
+                        if (IgModels.isUser(a)) { lastUser = new java.lang.ref.WeakReference<>(a); break; }
+                    }
                     apply(frag, null);
                 }
             });
@@ -130,8 +136,7 @@ public class ProfileFollowsYouHook {
         if (frag == null) return;
         new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
             try {
-                Object vm = fieldOfType(frag, VIEW_MODEL);
-                Object user = vm != null ? fieldOfType(vm, IgModels.userClassName()) : null;
+                Object user = viewedUser(frag);
                 if (user != null && sameUser(user, userId)) apply(frag, state);
             } catch (Throwable t) {
                 ModuleLog.line(TAG + "⚠️ follow result: " + t);
@@ -139,16 +144,36 @@ public class ProfileFollowsYouHook {
         });
     }
 
-    private static void apply(Object frag, Relationship.State known) {
+    private static boolean loggedNoState, loggedNoName;
+    private static volatile java.lang.ref.WeakReference<Object> lastUser;
+    /** Re-tries after the first miss: the profile state often arrives after the screen opens. */
+    private static final int MAX_ATTEMPTS = 4;
+
+    private static void apply(Object frag, Relationship.State known) { apply(frag, known, 0); }
+
+    private static void apply(Object frag, Relationship.State known, int attempt) {
         try {
             View root = (View) frag.getClass().getMethod("getView").invoke(frag);
             if (root == null) return;
             Relationship.State st = known != null ? known : modelState(frag);
             if (st == null) st = cachedResult(frag);
             if (st == null) {
-                // result may still be on its way: look again shortly
-                final Object f = frag;
-                root.postDelayed(() -> { Relationship.State c = cachedResult(f); if (c != null) apply(f, c); }, 1500);
+                if (!loggedNoState) {
+                    loggedNoState = true;
+                    Object found = viewedUser(frag);
+                    ModuleLog.line(TAG + "no relationship state yet: viewModel="
+                            + (fieldOfType(frag, VIEW_MODEL) != null)
+                            + " user=" + (found != null ? found.getClass().getName() : "none")
+                            + " friendship=" + (found != null ? String.valueOf(UserRelationship.of(found)) : "-")
+                            + " results=" + RESULTS.size()
+                            + " search=" + ProfileUserFinder.lastVisits + (ProfileUserFinder.lastExhausted ? "(budget hit)" : "")
+                            + " userClass=" + IgModels.userClassName());
+                }
+                // Neither the model nor the network result is there yet: look again, a few times.
+                if (attempt < MAX_ATTEMPTS) {
+                    final Object f = frag;
+                    root.postDelayed(() -> apply(f, null, attempt + 1), 1500L * (attempt + 1));
+                }
                 return;
             }
             final Relationship.State fm = st;
@@ -163,17 +188,18 @@ public class ProfileFollowsYouHook {
                     // re-renders with the new state instead of the one captured first.
                     boolean firstTime = !(tv.getTag(R.id.ie_follows_you_tag) instanceof Relationship.State);
                     tv.setTag(R.id.ie_follows_you_tag, fm);
-                    label(tv, fm);
+                    RelationshipLabel.apply(tv, fm);
                     if (firstTime) {
                         tv.addOnLayoutChangeListener((w, l, t, r, b, ol, ot, or, ob) -> w.post(() -> {
                             Object cur = w.getTag(R.id.ie_follows_you_tag);
                             if (FeatureFlags.profileFollowsYouLabel && cur instanceof Relationship.State cs)
-                                label((TextView) w, cs);
+                                RelationshipLabel.apply((TextView) w, cs);
                         }));
                     }
                     return;
                 }
             }
+            if (!loggedNoName) { loggedNoName = true; ModuleLog.line(TAG + "name view not visible; state=" + fm); }
             // No visible display name: show the label on its own in the (hidden/empty) name view.
             for (String idName : new String[]{"profile_header_full_name_above_vanity", "profile_header_full_name"}) {
                 @SuppressWarnings("DiscouragedApi")
@@ -190,7 +216,7 @@ public class ProfileFollowsYouHook {
     }
 
     private static void standalone(TextView tv, Relationship.State st) {
-        String text = labelText(tv.getContext(), st);
+        String text = RelationshipLabel.text(tv.getContext(), st);
         SpannableStringBuilder sb = new SpannableStringBuilder(text);
         boolean dark = Relationship.isLight(tv.getCurrentTextColor());
         sb.setSpan(new ForegroundColorSpan(Relationship.color(st, dark)), 0, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -201,8 +227,7 @@ public class ProfileFollowsYouHook {
 
     private static Relationship.State cachedResult(Object frag) {
         try {
-            Object vm = fieldOfType(frag, VIEW_MODEL);
-            Object user = vm != null ? fieldOfType(vm, IgModels.userClassName()) : null;
+            Object user = viewedUser(frag);
             if (user == null) return null;
             for (java.util.Map.Entry<String, Relationship.State> e : RESULTS.entrySet())
                 if (sameUserStrict(user, e.getKey())) return e.getValue();
@@ -218,42 +243,6 @@ public class ProfileFollowsYouHook {
                 try { f.setAccessible(true); if (userId.equals(f.get(user))) return true; } catch (Throwable ignored) {}
             }
         return false;
-    }
-
-    private static String labelText(Context ctx, Relationship.State st) {
-        switch (st) {
-            case MUTUAL: return I18n.t(ctx, R.string.ig_profile_mutual);
-            case FOLLOWS_YOU: return I18n.t(ctx, R.string.ig_profile_follows_you);
-            case YOU_FOLLOW: return I18n.t(ctx, R.string.ig_profile_not_following_back);
-            case NONE:
-            default: return I18n.t(ctx, R.string.ig_profile_not_following_you);
-        }
-    }
-
-    /** Every label we may have appended earlier, so a state change replaces rather than stacks. */
-    private static java.util.List<String> allLabels(Context ctx) {
-        java.util.List<String> out = new java.util.ArrayList<>();
-        for (Relationship.State st : Relationship.State.values()) out.add(labelText(ctx, st));
-        return out;
-    }
-
-    private static void label(TextView tv, Relationship.State st) {
-        CharSequence cur = tv.getText();
-        if (cur == null || cur.length() == 0) return;
-        Context ctx = tv.getContext();
-        String want = labelText(ctx, st);
-        String s = cur.toString();
-        if (s.endsWith(Relationship.MARK + want)) return;
-        String base = Relationship.strip(s, allLabels(ctx));
-        // Keep IG's own spans on the name when nothing of ours is there yet.
-        SpannableStringBuilder sb = base.length() == s.length()
-                ? new SpannableStringBuilder(cur) : new SpannableStringBuilder(cur.subSequence(0, base.length()));
-        int start = sb.length();
-        sb.append(Relationship.MARK).append(want);
-        boolean dark = Relationship.isLight(tv.getCurrentTextColor());
-        sb.setSpan(new ForegroundColorSpan(Relationship.color(st, dark)), start, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        sb.setSpan(new RelativeSizeSpan(0.8f), start, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        tv.setText(sb);
     }
 
     /**
@@ -280,22 +269,24 @@ public class ProfileFollowsYouHook {
 
     /** Relationship from the viewed User model, or null when followed_by is unknown. */
     private static Relationship.State modelState(Object frag) throws Exception {
-        Object vm = fieldOfType(frag, VIEW_MODEL);
-        Object user = vm != null ? fieldOfType(vm, IgModels.userClassName()) : null;
+        Object user = viewedUser(frag);
         if (user == null) return null;
+        // Same reader the follow-list rows use: handles the three model shapes on 457.
+        Relationship.State st = UserRelationship.of(user);
+        if (st != null) return st;
+        // followed_by only reachable through the getter this hook resolved with DexKit.
         Boolean followedBy = followedBy(frag);
         if (followedBy == null) return null;
         Object following = null;
-        try { following = IgModels.read(IgModels.read(user, "friendship_status"), "following"); } catch (Throwable ignored) {}
+        try { following = IgModels.read(IgModels.read(user, "friendship_status"), "following"); } catch (Throwable ignored) { }
         if (!(following instanceof Boolean)) {
-            try { following = IgModels.read(user, "following"); } catch (Throwable ignored) {}
+            try { following = IgModels.read(user, "following"); } catch (Throwable ignored) { }
         }
         return Relationship.of(following instanceof Boolean b ? b : null, followedBy);
     }
 
     private static Boolean followedBy(Object frag) throws Exception {
-        Object vm = fieldOfType(frag, VIEW_MODEL);
-        Object user = vm != null ? fieldOfType(vm, IgModels.userClassName()) : null;
+        Object user = viewedUser(frag);
         if (user == null) return null;
         Method getter = followedByGetter;
         Object r = getter != null ? getter.invoke(user) : IgModels.read(user, "followed_by");
@@ -304,6 +295,27 @@ public class ProfileFollowsYouHook {
             r = IgModels.read(IgModels.read(user, "friendship_status"), "followed_by");
         }
         return r instanceof Boolean b ? b : null;
+    }
+
+    /**
+     * The viewed User model. Was "a field of the view model whose type is User", which 457 does not
+     * have (device log: {@code viewModel=true user=false}); now a bounded search from the fragment.
+     */
+    private static Object viewedUser(Object frag) {
+        if (frag == null) return null;
+        Class<?> userClass = null;
+        try {
+            String name = IgModels.userClassName();
+            if (name != null) userClass = Class.forName(name, false, io.github.somilkhan.instaeclipse2.Xposed.Module.hostClassLoader);
+        } catch (Throwable ignored) {
+            return null;
+        }
+        Object found = ProfileUserFinder.find(frag, userClass);
+        if (found != null) return found;
+        // Fall back to the user the update callback handed us, for this same fragment only.
+        java.lang.ref.WeakReference<Object> lf = lastFragment;
+        java.lang.ref.WeakReference<Object> lu = lastUser;
+        return (lf != null && lf.get() == frag && lu != null) ? lu.get() : null;
     }
 
     private static Object fieldOfType(Object o, String type) throws IllegalAccessException {
