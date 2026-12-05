@@ -50,16 +50,6 @@
             android:textAppearance="@style/TextAppearance.IE.Subhead"
             android:textColor="?attr/colorOnSurfaceVariant" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/home_check_updates_button"
-            style="@style/Widget.IE.Button.Tonal"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_marginBottom="16dp"
-            android:text="@string/update_check_button"
-            app:icon="@drawable/ic_ui_download"
-            app:iconSize="18dp" />
 
         <!-- ============ STATUS HERO ============
              Grouped inset card: identity header, then hairline-separated status rows. -->
