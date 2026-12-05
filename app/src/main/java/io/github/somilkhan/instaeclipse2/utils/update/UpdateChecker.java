@@ -3,6 +3,9 @@ package io.github.somilkhan.instaeclipse2.utils.update;
 import android.app.Activity;
 import android.content.Intent;
 
+import androidx.lifecycle.Lifecycle;
+import androidx.lifecycle.LifecycleOwner;
+
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.lang.ref.WeakReference;
@@ -33,7 +36,8 @@ public final class UpdateChecker {
                 if (ctl.state == UpdateController.State.CHECKING || ctl.state == UpdateController.State.IDLE) return;
                 Activity a = ref.get();
                 if (a == null || a.isFinishing() || a.isDestroyed()
-                        || !a.getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return;
+                        || !(a instanceof LifecycleOwner)
+                        || !((LifecycleOwner) a).getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) return;
                 ctl.setListener(null);
                 if (ctl.state == UpdateController.State.AVAILABLE && ctl.shouldAutoPrompt(ctl.target)) prompt(a, ctl);
             }
