@@ -50,7 +50,6 @@
             android:textAppearance="@style/TextAppearance.IE.Subhead"
             android:textColor="?attr/colorOnSurfaceVariant" />
 
-
         <!-- ============ STATUS HERO ============
              Grouped inset card: identity header, then hairline-separated status rows. -->
         <io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView
