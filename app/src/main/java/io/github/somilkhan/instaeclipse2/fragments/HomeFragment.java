@@ -230,6 +230,8 @@ public class HomeFragment extends Fragment {
         shortcutsEmpty = view.findViewById(R.id.home_shortcuts_empty);
         shortcutsHint = view.findViewById(R.id.home_shortcuts_hint);
         ((TextView) view.findViewById(R.id.home_app_version)).setText(getString(R.string.home_status_version, io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_NAME));
+        view.findViewById(R.id.home_check_updates_button).setOnClickListener(v -> startActivity(
+                new Intent(requireContext(), io.github.somilkhan.instaeclipse2.utils.update.UpdateManagerActivity.class)));
 
         int primary = primary();
         applyTonalSquare(view.findViewById(R.id.home_features_icon_container),
