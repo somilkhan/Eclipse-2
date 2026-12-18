@@ -10,7 +10,7 @@ the over-the-air tool takes no update without it.
 import argparse, glob, hashlib, json, os, re, sys, zipfile
 
 BASELINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "hook-verify", "baseline")
-CONFIG = b"Lps/reso/instaeclipse/BuildConfig;"
+CONFIG = b"Lio/github/somilkhan/instaeclipse2/BuildConfig;"
 
 
 def read(p):

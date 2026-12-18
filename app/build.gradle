@@ -16,12 +16,12 @@ def gitShortSha = {
 }()
 
 android {
-    namespace 'ps.reso.instaeclipse'
+    namespace 'io.github.somilkhan.instaeclipse2'
     compileSdk 35
     buildFeatures { buildConfig true; resValues true }
 
     defaultConfig {
-        applicationId "ps.reso.instaeclipse"
+        applicationId "io.github.somilkhan.instaeclipse2"
         minSdkVersion 28
         targetSdk 36
         versionCode 102

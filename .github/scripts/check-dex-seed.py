@@ -27,7 +27,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-CACHE_JAVA = ROOT / "app/src/main/java/ps/reso/instaeclipse/utils/core/DexKitCache.java"
+CACHE_JAVA = ROOT / "app/src/main/java/io/github/somilkhan/instaeclipse2/utils/core/DexKitCache.java"
 SEED = ROOT / "app/src/main/assets/instaeclipse_dexkit_seed.json"
 
 # DexKitQueryCache.key(): "q_" + kind + "_" + 40 lowercase hex chars (SHA-1), stored with the

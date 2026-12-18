@@ -17,7 +17,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-IMPORT = "import ps.reso.instaeclipse.utils.core.DexQuery;"
+IMPORT = "import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;"
 CALL = re.compile(r"\bbridge\.findMethod\s*\(")
 DEXQUERY_FILE = "DexQuery.java"
 
@@ -79,7 +79,7 @@ def cache_key(query: str) -> str:
 
 
 def add_import(text: str) -> str:
-    if IMPORT in text or "package ps.reso.instaeclipse.utils.core;" in text:
+    if IMPORT in text or "package io.github.somilkhan.instaeclipse2.utils.core;" in text:
         return text
     lines = text.splitlines(keepends=True)
     insert_at = next((i + 1 for i, line in enumerate(lines) if line.startswith("package ")), 0)

@@ -60,11 +60,11 @@ public final class Runner {
         try {
             ClassLoader cl = Runner.class.getClassLoader();
             Class<?> bridgeCls = Class.forName(
-                    "ps.reso.instaeclipse.xposedcompat.XposedBridge", true, cl);
+                    "io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge", true, cl);
             Class<?> backendCls = Class.forName(
-                    "ps.reso.instaeclipse.xposedcompat.HookBackend", false, cl);
+                    "io.github.somilkhan.instaeclipse2.xposedcompat.HookBackend", false, cl);
             Class<?> unhookCls = Class.forName(
-                    "ps.reso.instaeclipse.xposedcompat.XC_MethodHook$Unhook", false, cl);
+                    "io.github.somilkhan.instaeclipse2.xposedcompat.XC_MethodHook$Unhook", false, cl);
             Object backend = java.lang.reflect.Proxy.newProxyInstance(cl, new Class<?>[]{backendCls},
                     (proxy, method, args) -> {
                         if (method.getName().equals("hashCode")) return System.identityHashCode(proxy);
@@ -148,7 +148,7 @@ public final class Runner {
     /** Flags on (so every feature's install path runs), statics the hooks read from Module. */
     private void prepareModuleState() throws Exception {
         Api102Shim.attach(moduleLoader);
-        Class<?> flags = Class.forName("ps.reso.instaeclipse.utils.feature.FeatureFlags", true, moduleLoader);
+        Class<?> flags = Class.forName("io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags", true, moduleLoader);
         int on = 0;
         for (Field f : flags.getDeclaredFields()) {
             if (!Modifier.isStatic(f.getModifiers()) || Modifier.isFinal(f.getModifiers())) continue;
@@ -157,14 +157,14 @@ public final class Runner {
         System.out.println("[hook-verify] FeatureFlags: " + on + " boolean flags forced on");
         // Register every feature as enabled, like FeatureManager does on the device at startup, so
         // that a feature which neither hooks nor reports itself broken shows up as SILENT.
-        Class.forName("ps.reso.instaeclipse.utils.feature.FeatureManager", true, moduleLoader)
+        Class.forName("io.github.somilkhan.instaeclipse2.utils.feature.FeatureManager", true, moduleLoader)
                 .getMethod("refreshFeatureStatus").invoke(null);
-        Class<?> module = Class.forName("ps.reso.instaeclipse.Xposed.Module", true, moduleLoader);
+        Class<?> module = Class.forName("io.github.somilkhan.instaeclipse2.Xposed.Module", true, moduleLoader);
         setStatic(module, "dexKitBridge", bridge);
         setStatic(module, "hostClassLoader", igLoader);
         setStatic(module, "moduleSourceDir", moduleSource);
         try { // same as Module.handleLoadPackage on the device
-            Class.forName("ps.reso.instaeclipse.utils.core.StringTables", true, moduleLoader)
+            Class.forName("io.github.somilkhan.instaeclipse2.utils.core.StringTables", true, moduleLoader)
                     .getMethod("init", String.class).invoke(null, apk);
         } catch (ClassNotFoundException ignored) {}
     }
@@ -172,7 +172,7 @@ public final class Runner {
     @SuppressWarnings("unchecked")
     private void collectFeatureStatus() {
         try {
-            Class<?> t = Class.forName("ps.reso.instaeclipse.utils.feature.FeatureStatusTracker", true, moduleLoader);
+            Class<?> t = Class.forName("io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker", true, moduleLoader);
             java.util.Map<String, Boolean> status = (java.util.Map<String, Boolean>) t.getMethod("getStatus").invoke(null);
             Field fh = t.getDeclaredField("hooked"), fb = t.getDeclaredField("broken"), fm = t.getDeclaredField("missing");
             fm.setAccessible(true);
@@ -230,7 +230,7 @@ public final class Runner {
         if (varTypes.containsKey(q)) q = varTypes.get(q);
         if (q.contains(".")) return q;
         if (imports.containsKey(q)) return imports.get(q);
-        return "ps.reso.instaeclipse.Xposed." + q;
+        return "io.github.somilkhan.instaeclipse2.Xposed." + q;
     }
 
     /** Supplies an argument for a helper's declared parameter type (nested-call args). */
@@ -264,7 +264,7 @@ public final class Runner {
                 // de.robv's. Build whichever the module has so both branches stay checkable.
                 try {
                     Class<?> c = Class.forName(
-                            "ps.reso.instaeclipse.compat.callbacks.XC_LoadPackage$LoadPackageParam",
+                            "io.github.somilkhan.instaeclipse2.compat.callbacks.XC_LoadPackage$LoadPackageParam",
                             true, moduleLoader);
                     Object p = c.getDeclaredConstructor().newInstance();
                     c.getField("packageName").set(p, "com.instagram.android");
@@ -290,7 +290,7 @@ public final class Runner {
                     String inner = a.substring(a.indexOf('(') + 1, a.lastIndexOf(')')).trim();
                     try {
                         Class<?> moduleCls = Class.forName(
-                                "ps.reso.instaeclipse.Xposed.Module", true, moduleLoader);
+                                "io.github.somilkhan.instaeclipse2.Xposed.Module", true, moduleLoader);
                         for (Method cand : moduleCls.getDeclaredMethods()) {
                             if (!Modifier.isStatic(cand.getModifiers()) || !cand.getName().equals(fn)
                                     || cand.getParameterCount() != 1) continue;

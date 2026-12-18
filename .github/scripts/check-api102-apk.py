@@ -30,17 +30,17 @@ PKG_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$")
 
 # Legacy-entry surface allowlist (B3 item 3.2). Keep in sync with scan-apk.py.
 # assets/xposed_init may name exactly this entry and nothing else:
-ALLOWED_XPOSED_INIT = "ps.reso.instaeclipse.Xposed.LegacyEntry"
+ALLOWED_XPOSED_INIT = "io.github.somilkhan.instaeclipse2.Xposed.LegacyEntry"
 # Only these classes may reference de.robv.android.xposed. Enumerated from the
 # built APKs (debug + release): LegacyEntry implements the legacy hook
 # interfaces; LegacyBackend calls the legacy API directly plus its two
 # anonymous classes ($1 = XC_MethodHook subclass, $2 = Unhook wrapper holding
 # a de.robv Unhook). No de.robv class is defined in the APK.
 ALLOWED_LEGACY_CLASSES = {
-    "Lps/reso/instaeclipse/Xposed/LegacyEntry;",
-    "Lps/reso/instaeclipse/xposedcompat/LegacyBackend;",
-    "Lps/reso/instaeclipse/xposedcompat/LegacyBackend$1;",
-    "Lps/reso/instaeclipse/xposedcompat/LegacyBackend$2;",
+    "Lio/github/somilkhan/instaeclipse2/Xposed/LegacyEntry;",
+    "Lio/github/somilkhan/instaeclipse2/xposedcompat/LegacyBackend;",
+    "Lio/github/somilkhan/instaeclipse2/xposedcompat/LegacyBackend$1;",
+    "Lio/github/somilkhan/instaeclipse2/xposedcompat/LegacyBackend$2;",
 }
 LEGACY_STRINGS = ("de.robv.android.xposed", "de/robv/android/xposed")
 

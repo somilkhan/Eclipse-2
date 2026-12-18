@@ -225,7 +225,7 @@ jobs:
             exit 1
           fi
           xposed_tag="${version_code}-${VERSION}"
-          xposed_repo="Xposed-Modules-Repo/ps.reso.instaeclipse"
+          xposed_repo="Xposed-Modules-Repo/io.github.somilkhan.instaeclipse2"
 
           if gh release view "$xposed_tag" --repo "$xposed_repo" >/dev/null 2>&1; then
             gh release edit "$xposed_tag" --repo "$xposed_repo" \

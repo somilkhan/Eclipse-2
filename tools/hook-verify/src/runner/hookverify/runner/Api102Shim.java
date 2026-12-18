@@ -33,7 +33,7 @@ final class Api102Shim {
             api = Class.forName("io.github.libxposed.api.XposedInterface", false, moduleLoader);
             builder = Class.forName("io.github.libxposed.api.XposedInterface$HookBuilder", false, moduleLoader);
             handle = Class.forName("io.github.libxposed.api.XposedInterface$HookHandle", false, moduleLoader);
-            bridge = Class.forName("ps.reso.instaeclipse.compat.XposedBridge", true, moduleLoader);
+            bridge = Class.forName("io.github.somilkhan.instaeclipse2.compat.XposedBridge", true, moduleLoader);
         } catch (ClassNotFoundException e) {
             System.out.println("[hook-verify] API 102 shim: not attached (" + e.getMessage() + " missing; legacy module)");
             return false;

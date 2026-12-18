@@ -1,0 +1,3575 @@
+package io.github.somilkhan.instaeclipse2.fragments;
+
+import io.github.somilkhan.instaeclipse2.utils.dialog.LimitDialogs;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs;
+
+import android.app.Activity;
+import android.content.BroadcastReceiver;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.transition.AutoTransition;
+import android.transition.TransitionManager;
+import android.util.TypedValue;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.color.MaterialColors;
+import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
+import io.github.somilkhan.instaeclipse2.ui.glass.AppearanceActivity;
+import io.github.somilkhan.instaeclipse2.ui.glass.Motion;
+import io.github.somilkhan.instaeclipse2.ui.kit.PageTurn;
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
+import com.google.android.material.materialswitch.MaterialSwitch;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Scanner;
+import java.util.Set;
+
+import io.github.somilkhan.instaeclipse2.R;
+import io.github.somilkhan.instaeclipse2.ui.kit.RowGroup;
+import io.github.somilkhan.instaeclipse2.ui.kit.Ui;
+import io.github.somilkhan.instaeclipse2.mods.location.LocationPickerActivity;
+import io.github.somilkhan.instaeclipse2.ui.theme.ThemeCustomizerActivity;
+
+public class FeaturesFragment extends Fragment {
+
+    private SharedPreferences localCache;
+    private View fragmentView;
+    private RecyclerView recyclerFeatures;
+    private FeatureAdapter adapter;
+    private TextView tvHeaderTitle;
+    private TextView tvHeaderSubtitle;
+    private ImageButton btnBack;
+    private View searchRow;
+    private TextInputEditText etSearch;
+    /** True while the search text is being changed programmatically (skip re-filtering). */
+    private boolean suppressSearchWatcher = false;
+    private ActivityResultLauncher<Uri> dirPickerLauncher;
+    private ActivityResultLauncher<Uri> crashDirPickerLauncher;
+    private ActivityResultLauncher<String[]> restoreFileLauncher;
+    private ActivityResultLauncher<String> notifPermLauncher;
+    private String pendingNotificationFeatureKey;
+    private ActivityResultLauncher<Intent> locationPickerLauncher;
+    private ActivityResultLauncher<Intent> themeCustomizerLauncher;
+
+    private String currentMenu = "main";
+
+    /** Search rebuilds are debounced so fast typing does not rebuild per keystroke. */
+    private final android.os.Handler searchHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private String pendingSearchQuery = "";
+    private final Runnable searchTask = () -> {
+        if (!isAdded() || etSearch == null || etSearch.getText() == null) return;
+        // A navigation in the debounce window clears the field silently; don't
+        // let the stale task pull the user back to the search results.
+        if (!pendingSearchQuery.equals(etSearch.getText().toString())) return;
+        // Android restoring the empty field also lands here: an open section stays open.
+        if (pendingSearchQuery.trim().isEmpty() && !"main".equals(currentMenu)) return;
+        runSearch(pendingSearchQuery);
+    };
+    // STAGING SYSTEM: Holds changes before applying
+
+    /** Nonce of the last ACTION_REQUEST_PREFS; replies without it are ignored (IpcSecurity). */
+    private String prefsNonce;
+    private io.github.somilkhan.instaeclipse2.utils.ipc.ModuleReplies.Pending prefsReply, configReply;
+    private io.github.somilkhan.instaeclipse2.utils.ipc.ModuleReplies.Pending diagnosticReply;
+    private String diagnosticNonce;
+
+    /** Settings the Instagram on this phone has nothing for (SupportMemory): shown greyed out. */
+    private Set<String> unsupported = java.util.Collections.emptySet();
+    /** The Instagram the settings were last asked from. */
+    private String askedPackage;
+
+    private void readSupport() {
+        unsupported = io.github.somilkhan.instaeclipse2.utils.core.SupportMemory.unsupported(requireContext(),
+                io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.activeInstagramPackage(requireContext()));
+    }
+
+    private boolean isSupported(FeatureItem item) {
+        if (item.childKeys != null) return !unsupported.containsAll(item.childKeys);
+        String key = item.supportKey != null ? item.supportKey : item.prefKey;
+        return key == null || !unsupported.contains(key);
+    }
+
+    private final BroadcastReceiver prefsReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if ("io.github.somilkhan.instaeclipse2.ACTION_SEND_PREFS".equals(intent.getAction())
+                    && io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.nonceMatches(prefsNonce, intent)) {
+                Bundle bundle = intent.getExtras();
+                if (bundle != null) {
+                    io.github.somilkhan.instaeclipse2.utils.core.SupportMemory.remember(context, askedPackage, bundle);
+                    // Older builds stored the reply's nonce extra as if it were a setting.
+                    localCache.edit().remove("pathJustSetLocally")
+                            .remove(io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.EXTRA_NONCE).apply();
+                    // Instagram's values, minus the ones this app changed more recently (pending
+                    // in Instagram, such as a folder just picked): see PrefsMerge.
+                    io.github.somilkhan.instaeclipse2.utils.core.InstagramCopies.received(context, askedPackage, bundle);
+                    // Rebuild downloader/reels menus so the current value reflects immediately
+                    readSupport();
+                    if ("downloader".equals(currentMenu)) {
+                        loadDownloaderMenu();
+                    } else if ("reels".equals(currentMenu)) {
+                        loadReelsMenu();
+                    } else {
+                        // Also recomputes the main-menu "N on" counts
+                        refreshVisibleMenu();
+                    }
+                }
+            }
+        }
+    };
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        restoreFileLauncher = registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
+            if (uri == null) return;
+            // Bounded read (BrokerPayload.readConfig caps the size) instead of slurping an arbitrary
+            // picked file into memory; only known, correctly typed settings are applied.
+            try (InputStream is = requireContext().getContentResolver().openInputStream(uri)) {
+                String json = io.github.somilkhan.instaeclipse2.utils.ipc.BrokerPayload.readConfig(is);
+                Map<String, Object> parsed = io.github.somilkhan.instaeclipse2.utils.backup.SettingsRestore.parse(json);
+                Map<String, Object> local = io.github.somilkhan.instaeclipse2.utils.backup.SettingsRestore.parseCompanionLocal(json);
+                if (parsed.isEmpty() && local.isEmpty()) throw new IllegalArgumentException(getString(R.string.json_not_valid));
+                // Extreme Mode locks the distraction switches until reinstall (or the Focus Lock
+                // ends): an older backup must not switch them back on.
+                boolean locked = io.github.somilkhan.instaeclipse2.utils.backup.SettingsRestore.isLocked(
+                        localCache.getBoolean("isExtremeMode", false),
+                        localCache.getString("focusLockUntil", ""), System.currentTimeMillis());
+                Map<String, Object> restored = io.github.somilkhan.instaeclipse2.utils.backup.SettingsRestore.filterLocked(parsed, locked);
+                // Keys kept out by Extreme Mode / Focus Lock are reported in the
+                // confirm dialog, before anything is applied.
+                int lockedSkipped = parsed.size() - restored.size();
+                String restoreMessage = getString(R.string.restore_confirm_message, restored.size() + local.size());
+                if (lockedSkipped > 0) {
+                    restoreMessage += " " + getString(R.string.restore_locked_skipped, lockedSkipped);
+                }
+                io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs.builder(requireContext())
+                        .setTitle(R.string.restore_confirm_title)
+                        .setMessage(restoreMessage)
+                        .setPositiveButton(android.R.string.ok, (dialog, which) -> applyRestore(local, restored))
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
+            } catch (Exception e) {
+                io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), e.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        notifPermLauncher = registerForActivityResult(
+                new ActivityResultContracts.RequestPermission(), granted -> {
+                    String key = pendingNotificationFeatureKey;
+                    pendingNotificationFeatureKey = null;
+                    if (key == null || !isAdded()) return;
+                    if (granted) applySwitches(true, key);
+                    else io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(
+                            requireContext(), R.string.feat_download_notifications_denied, Toast.LENGTH_SHORT).show();
+                    refreshVisibleMenu();
+                });
+
+        locationPickerLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(), result -> {
+                    if (result == null || result.getData() == null) return;
+                    Intent data = result.getData();
+                    double lat = data.getDoubleExtra(LocationPickerActivity.RESULT_LAT, 0.0);
+                    double lng = data.getDoubleExtra(LocationPickerActivity.RESULT_LNG, 0.0);
+                    SharedPreferences.Editor ed = localCache.edit();
+                    ed.putString("spoofLat", String.valueOf(lat));
+                    ed.putString("spoofLng", String.valueOf(lng));
+                    ed.commit();
+                    makeLocalCacheWorldReadable();
+
+                    Intent b1 = new Intent("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF_STRING");
+                    b1.putExtra("key", "spoofLat");
+                    b1.putExtra("value", String.valueOf(lat));
+                    io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), b1);
+
+                    Intent b2 = new Intent("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF_STRING");
+                    b2.putExtra("key", "spoofLng");
+                    b2.putExtra("value", String.valueOf(lng));
+                    io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), b2);
+
+                    if ("location".equals(currentMenu)) loadLocationMenu();
+                });
+
+        themeCustomizerLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(), result -> {
+                    if ("theme".equals(currentMenu)) loadThemeMenu();
+                });
+
+        // Crash-report folder: only the companion writes there (CrashReportProvider), so it is
+        // not pushed to Instagram.
+        crashDirPickerLauncher = registerForActivityResult(new ActivityResultContracts.OpenDocumentTree(), uri -> {
+            if (uri == null) return;
+            android.content.ContentResolver cr = requireContext().getContentResolver();
+            if (!io.github.somilkhan.instaeclipse2.utils.download.SafGrants.take(cr, uri)) {
+                io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), getString(R.string.ie_crash_folder_failed), Toast.LENGTH_SHORT).show();
+                return;
+            }
+            io.github.somilkhan.instaeclipse2.utils.download.SafGrants.releaseReplaced(cr, localCache,
+                    localCache.getString(io.github.somilkhan.instaeclipse2.utils.crash.CrashReportProvider.PREF_URI, ""),
+                    uri.toString(), localCache.getString("downloaderCustomUri", ""));
+            String path = uri.getPath();
+            path = path != null
+                    ? path.replace("/tree/primary:", "/storage/emulated/0/").replace("/document/primary:", "/storage/emulated/0/")
+                    : uri.toString();
+            localCache.edit()
+                    .putString(io.github.somilkhan.instaeclipse2.utils.crash.CrashReportProvider.PREF_URI, uri.toString())
+                    .putString(io.github.somilkhan.instaeclipse2.utils.crash.CrashReportProvider.PREF_PATH, path)
+                    .commit();
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), getString(R.string.ie_crash_folder_updated), Toast.LENGTH_SHORT).show();
+            if ("app".equals(currentMenu)) loadAppMenu();
+        });
+
+        dirPickerLauncher = registerForActivityResult(new ActivityResultContracts.OpenDocumentTree(), uri -> {
+            if (uri != null) {
+                android.content.ContentResolver cr = requireContext().getContentResolver();
+                if (!io.github.somilkhan.instaeclipse2.utils.download.SafGrants.take(cr, uri)) {
+                    // Some providers return a tree without a persistable grant; it would be lost
+                    // on the next reboot, so don't save it (this used to crash the companion).
+                    io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), getString(R.string.ie_crash_folder_failed), Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                io.github.somilkhan.instaeclipse2.utils.download.SafGrants.releaseReplaced(cr, localCache,
+                        localCache.getString("downloaderCustomUri", ""), uri.toString(),
+                        localCache.getString(io.github.somilkhan.instaeclipse2.utils.crash.CrashReportProvider.PREF_URI, ""));
+
+                String uriString = uri.toString();
+                String path = uri.getPath();
+
+                if (path != null) {
+                    path = path.replace("/tree/primary:", "/storage/emulated/0/");
+                    path = path.replace("/document/primary:", "/storage/emulated/0/");
+                } else {
+                    path = uriString;
+                }
+
+                // The stamp sent below keeps Instagram's next answer from bringing the old path back.
+                // commit() (not apply()) ensures the XML is flushed to disk before we make it
+                // world-readable so the module's XSharedPreferences can pick it up on cold start.
+                SharedPreferences.Editor editor = localCache.edit();
+                editor.putString("downloaderCustomUri", uriString);
+                editor.putString("downloaderCustomPath", path);
+                editor.commit();
+                io.github.somilkhan.instaeclipse2.utils.core.BackgroundAccess.askIfNeeded(requireContext(), localCache, true);
+                makeLocalCacheWorldReadable();
+
+                Intent intentUri = new Intent("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF_STRING");
+                intentUri.putExtra("key", "downloaderCustomUri");
+                intentUri.putExtra("value", uriString);
+                io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), intentUri);
+
+                Intent intentPath = new Intent("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF_STRING");
+                intentPath.putExtra("key", "downloaderCustomPath");
+                intentPath.putExtra("value", path);
+                io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), intentPath);
+
+                io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), getString(R.string.ig_toast_download_folder_updated), Toast.LENGTH_SHORT).show();
+
+                if ("downloader".equals(currentMenu)) {
+                    loadDownloaderMenu();
+                }
+            }
+        });
+    }
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        String restoredMenu = null;
+        if (savedInstanceState != null) {
+            restoredMenu = savedInstanceState.getString("current_menu");
+        }
+        fragmentView = inflater.inflate(R.layout.fragment_features, container, false);
+        localCache = io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.companionCache(requireContext());
+        io.github.somilkhan.instaeclipse2.utils.core.SettingsManager.migrateInstantsHistory(localCache);
+        readSupport();
+        if (io.github.somilkhan.instaeclipse2.utils.core.BackgroundAccess.needsStoragePermission()
+                && ContextCompat.checkSelfPermission(requireContext(), android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{android.Manifest.permission.WRITE_EXTERNAL_STORAGE}, 0x5E);
+        }
+        // Downloads to a chosen folder need this app to start from Instagram, and the folder's grant.
+        String folder = localCache.getString("downloaderCustomUri", "");
+        if (io.github.somilkhan.instaeclipse2.utils.core.BackgroundAccess.folderGrantLost(requireContext(), folder))
+            io.github.somilkhan.instaeclipse2.utils.core.BackgroundAccess.askToRechooseFolder(requireContext(), () -> dirPickerLauncher.launch(null));
+        else if (!folder.isEmpty())
+            io.github.somilkhan.instaeclipse2.utils.core.BackgroundAccess.askIfNeeded(requireContext(), localCache, false);
+
+        recyclerFeatures = fragmentView.findViewById(R.id.recycler_features);
+        recyclerFeatures.setLayoutManager(new androidx.recyclerview.widget.LinearLayoutManager(requireContext()));
+        recyclerFeatures.addItemDecoration(new RecyclerView.ItemDecoration() {
+            @Override public void getItemOffsets(@NonNull android.graphics.Rect out, @NonNull View view,
+                                                 @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
+                int at = parent.getChildAdapterPosition(view);
+                if (at >= 0 && adapter.items.get(at).segmentPosition > 0) out.top = Ui.dp(view.getContext(), 3);
+            }
+        });
+        // Disable change animations so conditional enabled/alpha updates are instant, not crossfaded
+        recyclerFeatures.setItemAnimator(null);
+        adapter = new FeatureAdapter();
+        recyclerFeatures.setAdapter(adapter);
+
+        tvHeaderTitle = fragmentView.findViewById(R.id.tv_header_title);
+        tvHeaderSubtitle = fragmentView.findViewById(R.id.tv_header_subtitle);
+        btnBack = fragmentView.findViewById(R.id.btn_back);
+
+        searchRow = fragmentView.findViewById(R.id.search_row);
+        etSearch = fragmentView.findViewById(R.id.et_search);
+        etSearch.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (suppressSearchWatcher) return;
+                pendingSearchQuery = s.toString();
+                searchHandler.removeCallbacks(searchTask);
+                searchHandler.postDelayed(searchTask, 120);
+            }
+        });
+        etSearch.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                hideKeyboard();
+                etSearch.clearFocus();
+                return true;
+            }
+            return false;
+        });
+        // Dismiss the keyboard once the user starts scrolling through results
+        recyclerFeatures.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrollStateChanged(@NonNull RecyclerView rv, int newState) {
+                if (newState == RecyclerView.SCROLL_STATE_DRAGGING && etSearch.hasFocus()) {
+                    hideKeyboard();
+                    etSearch.clearFocus();
+                }
+            }
+        });
+
+        btnBack.setOnClickListener(v -> leaveSection());
+
+        requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(), new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                // Tabs stay STARTED while hidden, so this callback also sees Back on other tabs.
+                if (isHidden()) {
+                    passThrough();
+                } else if (!"main".equals(currentMenu)) {
+                    leaveSection();
+                } else if (isSearching()) {
+                    // Back while searching clears the query (the watcher restores the main menu)
+                    etSearch.setText("");
+                    etSearch.clearFocus();
+                    hideKeyboard();
+                } else {
+                    passThrough();
+                }
+            }
+
+            /** Lets the activity handle Back, then re-arms: on API 31+ a task's first activity is only moved
+             *  to the back, so leaving this disabled would break Back in sub-menus afterwards. */
+            private void passThrough() {
+                setEnabled(false);
+                requireActivity().getOnBackPressedDispatcher().onBackPressed();
+                setEnabled(true);
+            }
+        });
+
+
+        // openSection() may have asked for a section before this view existed.
+        restoreInitialMenu(restoredMenu != null ? restoredMenu : currentMenu);
+
+        return fragmentView;
+    }
+
+    // =========================================================
+    // MENU DATA MODEL & ADAPTER
+    // =========================================================
+
+    public static class FeatureItem {
+        public static final int TYPE_HEADER = 0;
+        public static final int TYPE_SWITCH = 1;
+        public static final int TYPE_CLICKABLE = 2;
+        public static final int TYPE_MASTER_SWITCH = 3;
+        public static final int TYPE_SPACER = 4;
+        public static final int TYPE_EMPTY = 5;
+        /** The download folder card: title is the path, onClick changes it. */
+        public static final int TYPE_FOLDER = 6;
+
+        public int type;
+        public String title;
+        public String prefKey;
+        public Runnable onClick;
+        public int textColor;
+        public int iconRes;
+        public int accentColor;
+        public boolean isExtreme;
+        public List<String> childKeys;
+        /** When this switch is turned ON, also stage this key as true (parent dependency). */
+        public String dependsOn;
+        /** When this switch is turned OFF, also stage this key as false (child cascade). */
+        public String cascadeOffKey;
+        /** Switch is only enabled when at least one key in this list is currently true. */
+        public List<String> requiresAnyOf;
+        /** Switch is locked (disabled) when this key is currently true. */
+        public String disabledWhenTrue;
+
+        public int segmentPosition;
+        public int segmentSize;
+
+        /** Setting whose support greys the row, for rows without a switch (default: prefKey). */
+        public String supportKey;
+
+        /** Secondary line under the title (e.g. "3 on" on main-menu category rows). */
+        public String subtitle;
+        /** Long description shown in a popup from the row's (i) button, when set. */
+        public String info;
+        /** Short state at the end of the row, e.g. "3 on". */
+        public String end;
+        /** Icon of a row on the main list; rows inside sections have none. */
+        public int menuIcon;
+        /** Added in this release: the title gets the "New" pill. */
+        public boolean isNew;
+        /** Row navigates into a sub-menu: shows a trailing chevron. */
+        public boolean isNav;
+        /** Sub-menu this main-menu row opens (used to recompute its count). */
+        Category category;
+        /**
+         * Companion-only switch: its state comes
+         * from {@link #localChecked} and a toggle calls {@link #onLocalToggle} right away.
+         */
+        java.util.function.BooleanSupplier localChecked;
+        java.util.function.Consumer<Boolean> onLocalToggle;
+    }
+
+    static class HeaderViewHolder extends RecyclerView.ViewHolder {
+        final TextView tvHeader;
+        HeaderViewHolder(View v) {
+            super(v);
+            tvHeader = v.findViewById(R.id.tv_header);
+        }
+    }
+
+    static class ItemViewHolder extends RecyclerView.ViewHolder {
+        final TextView tvTitle, tvNew, tvSubtitle, tvEnd;
+        final ImageView ivIcon, ivChevron, ivInfo;
+        final MaterialSwitch swToggle;
+        ItemViewHolder(View v) {
+            super(v);
+            tvTitle = v.findViewById(R.id.tv_title);
+            tvNew = v.findViewById(R.id.tv_new_pill);
+            tvSubtitle = v.findViewById(R.id.tv_subtitle);
+            tvEnd = v.findViewById(R.id.tv_end);
+            ivIcon = v.findViewById(R.id.iv_icon);
+            ivChevron = v.findViewById(R.id.iv_chevron);
+            ivInfo = v.findViewById(R.id.iv_info);
+            swToggle = v.findViewById(R.id.sw_toggle);
+            // The whole row is the switch: one touch target and one TalkBack item.
+            v.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+                @Override public void onInitializeAccessibilityNodeInfo(@NonNull View host,
+                        @NonNull android.view.accessibility.AccessibilityNodeInfo info) {
+                    super.onInitializeAccessibilityNodeInfo(host, info);
+                    boolean sw = swToggle.getVisibility() == View.VISIBLE;
+                    info.setClassName(sw ? android.widget.Switch.class.getName() : android.widget.Button.class.getName());
+                    info.setCheckable(sw);
+                    if (sw) info.setChecked(swToggle.isChecked());
+                }
+            });
+        }
+    }
+
+    /** The download folder at the top of the Downloader. */
+    static class FolderViewHolder extends RecyclerView.ViewHolder {
+        final TextView path;
+        final View change;
+        FolderViewHolder(View v) {
+            super(v);
+            path = v.findViewById(R.id.folder_path);
+            change = v.findViewById(R.id.folder_change);
+        }
+    }
+
+    static class EmptyViewHolder extends RecyclerView.ViewHolder {
+        final TextView title;
+        final TextView body;
+        EmptyViewHolder(View view) {
+            super(view);
+            title = view.findViewById(R.id.empty_title);
+            body = view.findViewById(R.id.empty_body);
+        }
+    }
+
+    private class FeatureAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+        List<FeatureItem> items = new ArrayList<>();
+
+        public void setItems(List<FeatureItem> items) {
+            this.items = items;
+            notifyDataSetChanged();
+        }
+
+        @Override
+        public int getItemViewType(int position) {
+            switch (items.get(position).type) {
+                case FeatureItem.TYPE_HEADER: return 0;
+                case FeatureItem.TYPE_SPACER: return 2;
+                case FeatureItem.TYPE_EMPTY: return 3;
+                case FeatureItem.TYPE_FOLDER: return 4;
+                default: return 1;
+            }
+        }
+
+        @NonNull
+        @Override
+        public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+            switch (viewType) {
+                case 0: return new HeaderViewHolder(inflater.inflate(R.layout.item_feature_header, parent, false));
+                case 2:
+                    View space = new View(parent.getContext());
+                    space.setLayoutParams(new RecyclerView.LayoutParams(
+                            RecyclerView.LayoutParams.MATCH_PARENT, Ui.dp(parent.getContext(), 12)));
+                    return new RecyclerView.ViewHolder(space) {};
+                case 3: return new EmptyViewHolder(inflater.inflate(R.layout.item_feature_empty, parent, false));
+                case 4: return new FolderViewHolder(inflater.inflate(R.layout.item_feature_folder, parent, false));
+                default: return new ItemViewHolder(inflater.inflate(R.layout.item_feature, parent, false));
+            }
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+            FeatureItem item = items.get(position);
+            if (holder instanceof HeaderViewHolder) {
+                ((HeaderViewHolder) holder).tvHeader.setText(item.title);
+            } else if (holder instanceof EmptyViewHolder) {
+                ((EmptyViewHolder) holder).title.setText(item.title);
+                ((EmptyViewHolder) holder).title.setVisibility(item.title == null ? View.GONE : View.VISIBLE);
+                ((EmptyViewHolder) holder).body.setText(item.subtitle);
+            } else if (holder instanceof FolderViewHolder) {
+                FolderViewHolder folder = (FolderViewHolder) holder;
+                Context ctx = folder.itemView.getContext();
+                RowGroup.shape(folder.itemView, Appearance.color(ctx,
+                        com.google.android.material.R.attr.colorPrimaryContainer), 0, true, true);
+                folder.path.setText(item.title);
+                folder.change.setOnClickListener(v -> item.onClick.run());
+            } else if (holder instanceof ItemViewHolder) {
+                bindRow((ItemViewHolder) holder, item);
+            }
+        }
+
+        private void bindRow(ItemViewHolder row, FeatureItem item) {
+            Context ctx = row.itemView.getContext();
+            boolean master = item.type == FeatureItem.TYPE_MASTER_SWITCH;
+            RowGroup.shape(row.itemView,
+                    master ? Appearance.color(ctx, com.google.android.material.R.attr.colorPrimaryContainer) : Ui.rowColor(ctx),
+                    Ui.ripple(ctx), item.segmentPosition == 0, item.segmentPosition >= item.segmentSize - 1);
+            row.tvTitle.setText(item.title);
+            row.tvTitle.setTextColor(Appearance.color(ctx, master
+                    ? com.google.android.material.R.attr.colorOnPrimaryContainer
+                    : com.google.android.material.R.attr.colorOnSurface));
+            row.tvNew.setVisibility(showsPill(item) ? View.VISIBLE : View.GONE);
+            // Only the list of sections has icons; inside a section the words are enough.
+            row.ivIcon.setVisibility(item.menuIcon != 0 ? View.VISIBLE : View.GONE);
+            if (item.menuIcon != 0) row.ivIcon.setImageResource(item.menuIcon);
+
+            boolean supported = isSupported(item);
+            if (!supported) row.tvTitle.setTextColor(Appearance.color(ctx,
+                    com.google.android.material.R.attr.colorOnSurfaceVariant));
+            String subtitle = supported ? item.subtitle : getString(R.string.feature_unsupported);
+            row.tvSubtitle.setText(subtitle);
+            row.tvSubtitle.setVisibility(subtitle == null || subtitle.isEmpty() ? View.GONE : View.VISIBLE);
+            row.tvEnd.setText(item.end);
+            row.tvEnd.setVisibility(item.end == null ? View.GONE : View.VISIBLE);
+            row.ivChevron.setVisibility(item.isNav ? View.VISIBLE : View.GONE);
+            row.ivInfo.setVisibility(item.info != null ? View.VISIBLE : View.GONE);
+            row.ivInfo.setOnClickListener(item.info == null ? null : v -> GlassDialogs.builder(ctx)
+                    .setTitle(item.title).setMessage(item.info)
+                    .setPositiveButton(android.R.string.ok, null).show());
+
+            boolean enabled = true;
+            if (item.requiresAnyOf != null) {
+                enabled = false;
+                for (String k : item.requiresAnyOf) {
+                    if (getCurrentState(k)) { enabled = true; break; }
+                }
+            }
+            if (item.disabledWhenTrue != null && getCurrentState(item.disabledWhenTrue)) enabled = false;
+            row.itemView.setEnabled(enabled && supported);
+            row.swToggle.setEnabled(enabled && supported);
+            // Not faded when unsupported: the reason has to stay readable.
+            row.itemView.setAlpha(enabled || !supported ? 1f : 0.45f);
+
+            row.swToggle.setOnCheckedChangeListener(null);
+            if (item.type == FeatureItem.TYPE_CLICKABLE) {
+                row.swToggle.setVisibility(View.GONE);
+                row.itemView.setOnClickListener(v -> { if (item.onClick != null) item.onClick.run(); });
+                return;
+            }
+            row.swToggle.setVisibility(View.VISIBLE);
+            row.itemView.setOnClickListener(v -> row.swToggle.toggle());
+            boolean on;
+            if (item.onLocalToggle != null) {
+                on = item.localChecked != null && item.localChecked.getAsBoolean();
+            } else if (master) {
+                on = false;
+                for (String key : item.childKeys) {
+                    if (unsupported.contains(key)) continue;
+                    on = getCurrentState(key);
+                    if (!on) break;
+                }
+            } else {
+                on = item.prefKey != null && getCurrentState(item.prefKey);
+            }
+            boolean moved = row.swToggle.isChecked() != on;
+            row.swToggle.setChecked(on);
+            // A recycled row shows its own state at once instead of sliding from the last one's.
+            if (moved) row.swToggle.jumpDrawablesToCurrentState();
+            row.swToggle.setOnCheckedChangeListener((btn, checked) -> {
+                if (item.onLocalToggle != null) item.onLocalToggle.accept(checked);
+                else toggled(row, item, btn, checked);
+            });
+        }
+
+        private void toggled(ItemViewHolder row, FeatureItem item, android.widget.CompoundButton btn, boolean checked) {
+            if (checked && isDownloadFeature(item.prefKey) && needsNotificationPermission()) {
+                requestNotificationPermission(item.prefKey);
+                btn.setChecked(false);
+                return;
+            }
+            if (item.isExtreme && checked) {
+                GlassDialogs.builder(row.itemView.getContext())
+                        .setTitle(getString(R.string.ig_dialog_distraction_extreme_title))
+                        .setMessage(getString(R.string.ig_dialog_distraction_extreme_message))
+                        .setPositiveButton(getString(R.string.ig_dialog_yes), (dialog, which) -> {
+                            applySwitches(true, item.prefKey);
+                            applySwitches(true, "isDistractionFree");
+                            putStringPref("focusLockUntil", ""); // permanent, no end time
+                            updateMasterSwitches();
+                            refreshConditionalItems();
+                        })
+                        .setNegativeButton(getString(R.string.ig_dialog_cancel),
+                                (dialog, which) -> row.swToggle.setChecked(false))
+                        // Back / tap outside = Cancel, so the switch never shows on while it isn't
+                        .setOnCancelListener(dialog -> row.swToggle.setChecked(false))
+                        .show();
+                return;
+            }
+            if (item.type == FeatureItem.TYPE_MASTER_SWITCH) {
+                applySwitches(checked, item.childKeys.toArray(new String[0]));
+                for (int i = 0; i < items.size(); i++) {
+                    if (items.get(i).type == FeatureItem.TYPE_SWITCH) notifyItemChanged(i);
+                }
+                refreshConditionalItems();
+            } else if (item.prefKey != null) {
+                applySwitches(checked, item.prefKey);
+                // Auto-enable parent dependency (e.g. disableReels when disableReelsExceptDM is on)
+                if (checked && item.dependsOn != null) {
+                    applySwitches(true, item.dependsOn);
+                    refreshRowByKey(item.dependsOn);
+                }
+                // Auto-disable child when parent is turned off
+                if (!checked && item.cascadeOffKey != null) {
+                    applySwitches(false, item.cascadeOffKey);
+                    refreshRowByKey(item.cascadeOffKey);
+                }
+                updateMasterSwitches();
+                refreshConditionalItems();
+            }
+        }
+
+        private void refreshRowByKey(String prefKey) {
+            for (int i = 0; i < items.size(); i++) {
+                if (prefKey.equals(items.get(i).prefKey)) {
+                    notifyItemChanged(i);
+                    break;
+                }
+            }
+        }
+
+        /** Refreshes any item whose enabled state depends on runtime conditions. */
+        void refreshConditionalItems() {
+            for (int i = 0; i < items.size(); i++) {
+                FeatureItem fi = items.get(i);
+                if (fi.requiresAnyOf != null || fi.disabledWhenTrue != null) notifyItemChanged(i);
+            }
+        }
+
+        private void updateMasterSwitches() {
+            for (int i = 0; i < items.size(); i++) {
+                if (items.get(i).type == FeatureItem.TYPE_MASTER_SWITCH) notifyItemChanged(i);
+            }
+        }
+
+        @Override
+        public int getItemCount() {
+            return items.size();
+        }
+    }
+
+    // =========================================================
+    // MENU BUILDING HELPERS
+    // =========================================================
+
+    private void showMenu(String menu, String title, List<Object> definitions) {
+        showMenu(menu, title, definitions, true);
+    }
+
+    /** @param animate false for live search updates. */
+    private void showMenu(String menu, String title, List<Object> definitions, boolean animate) {
+        // A page drawn again after one of its settings changed is not a step anywhere: it stays put.
+        if (!"main".equals(menu) && menu.equals(currentMenu) && adapter.getItemCount() > 0) {
+            int[] at = listPosition();
+            showMenu(menu, title, definitions, false, at == null ? -1 : at[0], at == null ? 0 : at[1]);
+            return;
+        }
+        showMenu(menu, title, definitions, animate && !menu.equals(currentMenu), -1, 0);
+    }
+
+    /** First visible row and its offset, or null for an empty list. */
+    @Nullable
+    private int[] listPosition() {
+        if (!(recyclerFeatures.getLayoutManager() instanceof androidx.recyclerview.widget.LinearLayoutManager lm)) return null;
+        int first = lm.findFirstVisibleItemPosition();
+        View v = first >= 0 ? lm.findViewByPosition(first) : null;
+        return first < 0 ? null : new int[]{first, v == null ? 0 : v.getTop() - recyclerFeatures.getPaddingTop()};
+    }
+
+    /**
+     * Fills the page: title, what it is for, rows.
+     * @param restoreFirst >= 0 restores that scroll position instead of jumping to the top.
+     */
+    private void showMenu(String menu, String title, List<Object> definitions, boolean animate, int restoreFirst, int restoreTop) {
+        boolean isMain = "main".equals(menu);
+
+        // Remember where the main list was, so Back from a section returns to the same spot.
+        if (!isMain && "main".equals(currentMenu) && !isSearching()) {
+            int[] at = listPosition();
+            if (at != null) mainListState = at;
+        }
+        PageTurn turn = animate && Appearance.screenAnimations(requireContext()) && !Motion.reduceMotion()
+                ? PageTurn.from((ViewGroup) fragmentView) : null;
+
+        List<FeatureItem> displayList = new ArrayList<>();
+        for (int di = 0; di < definitions.size(); di++) {
+            Object def = definitions.get(di);
+            if (def instanceof String) {
+                FeatureItem header = new FeatureItem();
+                header.type = FeatureItem.TYPE_HEADER;
+                header.title = (String) def;
+                displayList.add(header);
+            } else if (def instanceof FeatureItem) {
+                displayList.add((FeatureItem) def);
+            } else if (def instanceof List) {
+                @SuppressWarnings("unchecked")
+                List<FeatureItem> group = (List<FeatureItem>) def;
+                for (int i = 0; i < group.size(); i++) {
+                    FeatureItem item = group.get(i);
+                    item.segmentPosition = i;
+                    item.segmentSize = group.size();
+                    displayList.add(item);
+                }
+                if (di < definitions.size() - 1) {
+                    FeatureItem spacer = new FeatureItem();
+                    spacer.type = FeatureItem.TYPE_SPACER;
+                    displayList.add(spacer);
+                }
+            }
+        }
+
+        tvHeaderTitle.setText(title);
+        btnBack.setVisibility(isMain ? View.GONE : View.VISIBLE);
+        // A section's title sits beside its back button, so the rows start higher up.
+        tvHeaderTitle.setTextAppearance(isMain ? R.style.TextAppearance_IE_M3_ScreenTitle : R.style.TextAppearance_IE_M3_AppName);
+        searchRow.setVisibility(isMain ? View.VISIBLE : View.GONE);
+        if (!isMain) clearSearchSilently();
+        boolean back = isMain || "qt".equals(currentMenu);
+        if (!menu.equals(currentMenu)) pillsShown.clear(); // a pill seen in the last list is gone in this one
+        currentMenu = menu;
+        String about = isMain ? null : menuDescription(menu);
+        tvHeaderSubtitle.setText(about);
+        tvHeaderSubtitle.setVisibility(about == null ? View.GONE : View.VISIBLE);
+        adapter.setItems(displayList);
+        if (restoreFirst >= 0 && recyclerFeatures.getLayoutManager() instanceof androidx.recyclerview.widget.LinearLayoutManager lm) {
+            lm.scrollToPositionWithOffset(Math.min(restoreFirst, Math.max(0, adapter.getItemCount() - 1)), restoreTop);
+        } else {
+            recyclerFeatures.scrollToPosition(0);
+        }
+
+        // In from the end for a section, from the start on the way back.
+        if (turn != null) turn.to(back ? -1 : 1);
+    }
+
+    /** Translated one-line description for a sub-menu, or null. */
+    private String menuDescription(String key) {
+        if (key == null) return null;
+        switch (key) {
+            case "ghost": return getString(R.string.menu_desc_ghost);
+            case "hidechats": return getString(R.string.menu_desc_hidechats);
+            case "lock": return getString(R.string.menu_desc_lock);
+            case "ads": return getString(R.string.menu_desc_ads);
+            case "location": return getString(R.string.menu_desc_location);
+            case "messages": return getString(R.string.menu_desc_messages);
+            case "feed": return getString(R.string.menu_desc_feed);
+            case "navigation": return getString(R.string.menu_desc_navigation);
+            case "reels": return getString(R.string.menu_desc_reels);
+            case "stories": return getString(R.string.menu_desc_stories);
+            case "profiles": return getString(R.string.menu_desc_profiles);
+            case "interactions": return getString(R.string.menu_desc_interactions);
+            case "postmenu": return getString(R.string.menu_desc_postmenu);
+            case "quality": return getString(R.string.menu_desc_quality);
+            case "theme": return getString(R.string.menu_desc_theme);
+            case "distract": return getString(R.string.menu_desc_distract);
+            case "app": return getString(R.string.menu_desc_app);
+            case "dev": return getString(R.string.menu_desc_dev);
+            default: return null;
+        }
+    }
+
+    private FeatureItem createNav(String title, Runnable navAction) {
+        FeatureItem item = new FeatureItem();
+        item.type = FeatureItem.TYPE_CLICKABLE;
+        item.title = title;
+        item.onClick = navAction;
+        item.isNav = true;
+        return item;
+    }
+
+    private FeatureItem createNav(int iconRes, String accentHex, String title, Runnable navAction) {
+        FeatureItem item = createNav(title, navAction);
+        item.iconRes = iconRes;
+        item.accentColor = Color.parseColor(accentHex);
+        return item;
+    }
+
+    private FeatureItem createClickable(String title, int color, Runnable onClick) {
+        FeatureItem item = new FeatureItem();
+        item.type = FeatureItem.TYPE_CLICKABLE;
+        item.title = title;
+        item.textColor = color;
+        item.onClick = onClick;
+        return item;
+    }
+
+    private FeatureItem createClickable(int iconRes, String accentHex, String title, Runnable onClick) {
+        FeatureItem item = createClickable(title, Color.parseColor(accentHex), onClick);
+        item.iconRes = iconRes;
+        item.accentColor = Color.parseColor(accentHex);
+        return item;
+    }
+
+    /** Tools action row: own accent, normal title colour, a one-line description and an arrow. */
+    private FeatureItem createTool(int iconRes, String accentHex, String title, String subtitle, Runnable onClick) {
+        FeatureItem item = createNav(iconRes, accentHex, title, onClick);
+        item.subtitle = subtitle;
+        return item;
+    }
+
+    /** Analyzer switches: keep track of the own lists, and the optional slow full update. */
+    private FeatureItem ownAnalyzerSwitch(boolean full) {
+        FeatureItem item = full
+                ? createSwitchWithDependency(R.drawable.ic_ui_timer, A_SOCIAL, getString(R.string.an_full_enable), "ownAnalyzerFullUpdate", "ownAnalyzer")
+                : createSwitchWithCascadeOff(R.drawable.ic_ui_chart_analyzer, A_SOCIAL, getString(R.string.an_enable), "ownAnalyzer", "ownAnalyzerFullUpdate");
+        item.subtitle = getString(full ? R.string.an_full_enable_sub : R.string.an_enable_sub);
+        return item;
+    }
+
+    /** Safe pacing for bulk actions (default ON); synced to Instagram like every other switch. */
+    private FeatureItem safePacingSwitch() {
+        FeatureItem item = createSwitch(R.drawable.ic_ui_timer, "#0A84FF", getString(R.string.ie_safe_pacing), "safePacing");
+        item.subtitle = getString(R.string.ie_safe_pacing_hint);
+        return item;
+    }
+
+    private FeatureItem autoFixesSwitch() {
+        FeatureItem item = createSwitch(R.drawable.ic_ui_timer, "#0A84FF", getString(R.string.ie_auto_fixes), "autoFixes");
+        item.subtitle = getString(R.string.ie_auto_fixes_hint);
+        return item;
+    }
+
+    private void runPatchDiagnostics() {
+        if (!isAdded()) return;
+        if (diagnosticReply != null) {
+            Toast.makeText(requireContext(), R.string.patch_diagnostics_running, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String target = HomeFragment.chosenInstagram(requireContext());
+        if (target == null) {
+            GlassDialogs.builder(requireContext()).setTitle(R.string.patch_diagnostics_title)
+                    .setMessage(R.string.patch_diagnostics_no_instagram)
+                    .setPositiveButton(android.R.string.ok, null).show();
+            return;
+        }
+        if (diagnosticReply != null) diagnosticReply.cancel();
+        diagnosticNonce = io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.newNonce();
+        Intent request = new Intent(io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.ACTION_REQUEST_DIAGNOSTICS)
+                .setPackage(target)
+                .putExtra(io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.EXTRA_NONCE, diagnosticNonce);
+        Toast.makeText(requireContext(), R.string.patch_diagnostics_running, Toast.LENGTH_SHORT).show();
+        final io.github.somilkhan.instaeclipse2.utils.ipc.ModuleReplies.Pending[] pendingHolder =
+                new io.github.somilkhan.instaeclipse2.utils.ipc.ModuleReplies.Pending[1];
+        BroadcastReceiver diagnosticReceiver = new BroadcastReceiver() {
+            @Override public void onReceive(Context context, Intent intent) {
+                if (!io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.nonceMatches(diagnosticNonce, intent)) return;
+                diagnosticReply = null;
+                String report = intent.getStringExtra(io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.EXTRA_DIAGNOSTICS_REPORT);
+                showDiagnosticReport(report == null || report.trim().isEmpty() ? getString(R.string.patch_diagnostics_no_reply) : report);
+            }
+        };
+        diagnosticReply = io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.requestReply(requireContext(), request,
+                io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.ACTION_DIAGNOSTICS_REPLY, diagnosticReceiver);
+        pendingHolder[0] = diagnosticReply;
+        if (diagnosticReply == null) {
+            GlassDialogs.builder(requireContext()).setTitle(R.string.patch_diagnostics_title)
+                    .setMessage(R.string.patch_diagnostics_no_reply)
+                    .setPositiveButton(android.R.string.ok, null).show();
+        } else {
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                if (diagnosticReply == pendingHolder[0]) {
+                    diagnosticReply.cancel();
+                    diagnosticReply = null;
+                    if (isAdded()) {
+                        GlassDialogs.builder(requireContext()).setTitle(R.string.patch_diagnostics_title)
+                                .setMessage(R.string.patch_diagnostics_no_reply)
+                                .setPositiveButton(android.R.string.ok, null).show();
+                    }
+                }
+            }, 10_000L);
+        }
+    }
+
+    private void showDiagnosticReport(String report) {
+        if (!isAdded()) return;
+        TextView body = new TextView(requireContext());
+        body.setText(report);
+        body.setTextIsSelectable(true);
+        body.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        float dd = getResources().getDisplayMetrics().density;
+        body.setPadding(Math.round(16 * dd), Math.round(8 * dd), Math.round(16 * dd), Math.round(8 * dd));
+        ScrollView scroll = new ScrollView(requireContext());
+        scroll.addView(body);
+        final String finalReport = report;
+        GlassDialogs.builder(requireContext()).setTitle(R.string.patch_diagnostics_title).setView(scroll)
+                .setNegativeButton(R.string.logging_copy, (dialog, which) -> {
+                    android.content.ClipboardManager clipboard = (android.content.ClipboardManager)
+                            requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
+                    if (clipboard != null) {
+                        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("InstaEclipse diagnostics", finalReport));
+                        Toast.makeText(requireContext(), R.string.patch_diagnostics_copied, Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNeutralButton(R.string.patch_diagnostics_share, (dialog, which) -> {
+                    Intent share = new Intent(Intent.ACTION_SEND);
+                    share.setType("text/plain");
+                    share.putExtra(Intent.EXTRA_TEXT, finalReport);
+                    startActivity(Intent.createChooser(share, getString(R.string.patch_diagnostics_title)));
+                })
+                .setPositiveButton(android.R.string.ok, null).show();
+    }
+
+    private FeatureItem createSwitch(String title, String prefKey) {
+        FeatureItem item = new FeatureItem();
+        item.type = FeatureItem.TYPE_SWITCH;
+        item.title = io.github.somilkhan.instaeclipse2.utils.feature.RestartRequired.withNote(
+                title, prefKey, getString(R.string.ig_feat_restart_needed));
+        item.prefKey = prefKey;
+        item.isNew = NEW_FLAGS.contains(prefKey);
+        return item;
+    }
+
+    // ── "New" pills: shown until the row has been on screen once (see NewSeen) ──
+
+    /** Pills drawn in the list on screen now: they stay until the user leaves it. */
+    private final Set<String> pillsShown = new HashSet<>();
+    private final Set<String> seenPending = new HashSet<>();
+    private final Runnable sendSeen = this::sendSeen;
+
+    private String seenNew() {
+        return localCache == null ? "" : localCache.getString(io.github.somilkhan.instaeclipse2.utils.feature.NewSeen.KEY, "");
+    }
+
+    /** A switch's pill while unseen, a section's while it holds an unseen one; marks a shown switch seen. */
+    private boolean showsPill(FeatureItem item) {
+        if (!item.isNew) return false;
+        String pillKey = item.prefKey != null ? item.prefKey
+                : item.category != null ? "nav:" + item.category.key : null;
+        if (pillKey == null) return true;
+        if (pillsShown.contains(pillKey)) return true;
+        if (item.prefKey != null && io.github.somilkhan.instaeclipse2.utils.feature.NewSeen.isSeen(seenNew(), item.prefKey)) return false;
+        pillsShown.add(pillKey);
+        if (item.prefKey != null) markSeen(item.prefKey);
+        return true;
+    }
+
+    private void markSeen(String key) {
+        if (localCache == null) return;
+        String next = io.github.somilkhan.instaeclipse2.utils.feature.NewSeen.add(seenNew(), java.util.Collections.singleton(key));
+        if (next == null) return;
+        localCache.edit().putString(io.github.somilkhan.instaeclipse2.utils.feature.NewSeen.KEY, next).apply();
+        seenPending.add(key);
+        searchHandler.removeCallbacks(sendSeen);
+        searchHandler.postDelayed(sendSeen, 600); // one message for a whole screen of rows
+    }
+
+    /** Tells Instagram (its menu drops the same pills); it merges, so nothing it saw is lost. */
+    private void sendSeen() {
+        Context ctx = getContext();
+        if (ctx == null || seenPending.isEmpty()) return;
+        seenPending.clear();
+        Intent b = new Intent("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF_STRING");
+        b.putExtra("key", io.github.somilkhan.instaeclipse2.utils.feature.NewSeen.KEY);
+        b.putExtra("value", seenNew());
+        io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(ctx, b);
+        makeLocalCacheWorldReadable();
+    }
+
+    /** Switches added in this release (catalog entries carry their own "since"). */
+    private static final java.util.Set<String> NEW_FLAGS = io.github.somilkhan.instaeclipse2.utils.feature.NewSeen.NEW_FLAGS;
+
+    private FeatureItem createSwitch(int iconRes, String accentHex, String title, String prefKey) {
+        FeatureItem item = createSwitch(title, prefKey);
+        item.iconRes = iconRes;
+        item.accentColor = Color.parseColor(accentHex);
+        return item;
+    }
+
+    private FeatureItem createSwitchWithDependency(String title, String prefKey, String dependsOn) {
+        FeatureItem item = createSwitch(title, prefKey);
+        item.dependsOn = dependsOn;
+        return item;
+    }
+
+    private FeatureItem createSwitchWithDependency(int iconRes, String accentHex, String title, String prefKey, String dependsOn) {
+        FeatureItem item = createSwitchWithDependency(title, prefKey, dependsOn);
+        item.iconRes = iconRes;
+        item.accentColor = Color.parseColor(accentHex);
+        return item;
+    }
+
+    private FeatureItem createSwitchWithCascadeOff(String title, String prefKey, String cascadeOffKey) {
+        FeatureItem item = createSwitch(title, prefKey);
+        item.cascadeOffKey = cascadeOffKey;
+        return item;
+    }
+
+    private FeatureItem createSwitchWithCascadeOff(int iconRes, String accentHex, String title, String prefKey, String cascadeOffKey) {
+        FeatureItem item = createSwitchWithCascadeOff(title, prefKey, cascadeOffKey);
+        item.iconRes = iconRes;
+        item.accentColor = Color.parseColor(accentHex);
+        return item;
+    }
+
+    private FeatureItem createMasterSwitch(String title, List<String> childKeys) {
+        FeatureItem item = new FeatureItem();
+        item.type = FeatureItem.TYPE_MASTER_SWITCH;
+        item.title = title;
+        item.childKeys = childKeys;
+        return item;
+    }
+
+    // =========================================================
+    // MENUS
+    // =========================================================
+
+    private static final String A_APPEARANCE = "#FF375F", A_PRIVACY = "#5E5CE6", A_MEDIA = "#FF9F0A", A_SOCIAL = "#BF5AF2", A_TOOLS = "#8E8E93";
+    // The one green (B8 dedupe): this value is the dark-context accent every
+    // surface already uses for these rows; the other green spelling in the
+    // Reels/Stories rows was the same accent, inconsistent. Mirrors
+    // @color/ie_accent_green.
+    private static final String A_GREEN = "#30D158";
+    private static final int GROUP_APPEARANCE = 0, GROUP_PRIVACY = 1, GROUP_MEDIA = 2, GROUP_SOCIAL = 3, GROUP_TOOLS = 4;
+    /** Searchable category that is not listed on the main menu (reached from inside another sub-menu). */
+    private static final int GROUP_HIDDEN = -1;
+
+    /** Builds a sub-menu's definitions (section header Strings + List of FeatureItem) without showing it. */
+    private interface DefsBuilder {
+        List<Object> build();
+    }
+
+    /** One sub-menu: used for the main-menu nav row, its "N on" count, and global search. */
+    static final class Category {
+        final String key;
+        final int group;
+        final int iconRes;
+        final String accentHex;
+        final String title;
+        final DefsBuilder builder;
+        final Runnable loader;
+
+        Category(String key, int group, int iconRes, String accentHex, String title, DefsBuilder builder, Runnable loader) {
+            this.key = key;
+            this.group = group;
+            this.iconRes = iconRes;
+            this.accentHex = accentHex;
+            this.title = title;
+            this.builder = builder;
+            this.loader = loader;
+        }
+    }
+
+    /** All sub-menus, in main-menu order. Grouped to match the in-IG dialog: Appearance / Privacy / Media / Social / Tools. */
+    private List<Category> getCategories() {
+        List<Category> c = new ArrayList<>();
+        c.add(new Category("theme", GROUP_APPEARANCE, R.drawable.ic_palette, A_APPEARANCE, getString(R.string.ig_dialog_menu_theme), this::buildThemeDefs, this::loadThemeMenu));
+        c.add(new Category("feed", GROUP_APPEARANCE, R.drawable.ic_sparkle, A_APPEARANCE, getString(R.string.menu_feed), this::buildFeedDefs, this::loadFeedMenu));
+        c.add(new Category("navigation", GROUP_APPEARANCE, R.drawable.ic_tune, A_APPEARANCE, getString(R.string.menu_navigation), this::buildNavigationDefs, this::loadNavigationMenu));
+        c.add(new Category("reels", GROUP_APPEARANCE, R.drawable.ic_movie, A_APPEARANCE, getString(R.string.menu_reels), this::buildReelsDefs, this::loadReelsMenu));
+        c.add(new Category("stories", GROUP_APPEARANCE, R.drawable.ic_story_ring, A_APPEARANCE, getString(R.string.menu_stories), this::buildStoriesDefs, this::loadStoriesMenu));
+
+        c.add(new Category("ghost", GROUP_PRIVACY, R.drawable.ic_eye, A_PRIVACY, getString(R.string.ig_dialog_menu_ghost_settings), this::buildGhostDefs, this::loadGhostMenu));
+        c.add(new Category("messages", GROUP_PRIVACY, R.drawable.ic_chat, A_PRIVACY, getString(R.string.menu_messages), this::buildMessagesDefs, this::loadMessagesMenu));
+        c.add(new Category("hidechats", GROUP_PRIVACY, R.drawable.ic_eye_off, A_PRIVACY, getString(R.string.ig_hide_chats_title), this::buildHideChatsDefs, this::loadHideChatsMenu));
+        c.add(new Category("lock", GROUP_PRIVACY, R.drawable.ic_shield, A_PRIVACY, getString(R.string.ig_dialog_misc_lock_section), this::buildLockDefs, this::loadLockMenu));
+        c.add(new Category("ads", GROUP_PRIVACY, R.drawable.ic_block, A_PRIVACY, getString(R.string.menu_ads_tracking), this::buildAdsDefs, this::loadAdsMenu));
+        c.add(new Category("location", GROUP_PRIVACY, R.drawable.ic_pin, A_PRIVACY, getString(R.string.ig_dialog_menu_location), this::buildLocationDefs, this::loadLocationMenu));
+        c.add(new Category("distract", GROUP_PRIVACY, R.drawable.ic_notification, A_PRIVACY, getString(R.string.ig_dialog_menu_distraction_free), this::buildDistractionDefs, this::loadDistractionMenu));
+
+        c.add(new Category("downloader", GROUP_MEDIA, R.drawable.ic_download, A_MEDIA, getString(R.string.ig_dialog_menu_downloader), this::buildDownloaderDefs, this::loadDownloaderMenu));
+        c.add(new Category("postmenu", GROUP_MEDIA, R.drawable.ic_save, A_MEDIA, getString(R.string.menu_post_menu), this::buildPostMenuDefs, this::loadPostMenuMenu));
+        c.add(new Category("quality", GROUP_MEDIA, R.drawable.ic_ui_gauge, A_MEDIA, getString(R.string.menu_quality), this::buildQualityDefs, this::loadQualityMenu));
+        c.add(new Category("interactions", GROUP_SOCIAL, R.drawable.ic_heart, A_SOCIAL, getString(R.string.menu_likes_comments), this::buildInteractionsDefs, this::loadInteractionsMenu));
+        c.add(new Category("profiles", GROUP_SOCIAL, R.drawable.ic_ui_person, A_SOCIAL, getString(R.string.menu_profiles), this::buildProfilesDefs, this::loadProfilesMenu));
+
+        c.add(new Category("app", GROUP_TOOLS, R.drawable.ic_settings_gear, A_TOOLS, getString(R.string.menu_app), this::buildAppDefs, this::loadAppMenu));
+        c.add(new Category("dev", GROUP_TOOLS, R.drawable.ic_ui_terminal, A_TOOLS, getString(R.string.ig_dialog_menu_dev_options), this::buildDevDefs, this::loadDevMenu));
+
+        // Quick toggles live inside Ghost Mode; searchable, but not a main-menu row.
+        c.add(new Category("qt", GROUP_HIDDEN, R.drawable.ic_tune, A_PRIVACY, getString(R.string.ig_dialog_section_quick_toggle), this::buildQuickTogglesDefs, this::loadQuickTogglesMenu));
+        // Only for search: the main list has its own Appearance row.
+        c.add(new Category("appstyle", GROUP_APPEARANCE, R.drawable.ic_ui_layers_tray, A_APPEARANCE, getString(R.string.feat_appstyle_title), this::buildAppStyleDefs, this::openAppearanceSettings));
+        return c;
+    }
+
+
+    /** Scroll state of the main list, saved when a section opens and restored on Back. */
+    private int[] mainListState;
+
+    /** Rotation/relaunch: reopen the sub-menu that was open (see onSaveInstanceState). */
+    private void restoreInitialMenu(@Nullable String menu) {
+        if (menu == null || "main".equals(menu)) {
+            loadMainMenu();
+            return;
+        }
+        switch (menu) {
+            case "dev": loadDevMenu(); break;
+            case "ghost": loadGhostMenu(); break;
+            case "messages": loadMessagesMenu(); break;
+            case "qt": loadQuickTogglesMenu(); break;
+            case "ads": loadAdsMenu(); break;
+            case "feed": loadFeedMenu(); break;
+            case "distract": loadDistractionMenu(); break;
+            case "navigation": loadNavigationMenu(); break;
+            case "interactions": loadInteractionsMenu(); break;
+            case "profiles": loadProfilesMenu(); break;
+            case "app": loadAppMenu(); break;
+            case "lock": loadLockMenu(); break;
+            case "hidechats": loadHideChatsMenu(); break;
+            case "location": loadLocationMenu(); break;
+            case "theme": loadThemeMenu(); break;
+            case "reels": loadReelsMenu(); break;
+            case "stories": loadStoriesMenu(); break;
+            case "quality": loadQualityMenu(); break;
+            case "downloader": loadDownloaderMenu(); break;
+            case "postmenu": loadPostMenuMenu(); break;
+            case "backup": loadBackupMenu(); break;
+            default: loadMainMenu(); break;
+        }
+    }
+
+    /** One step back: quick toggles open from Ghost mode, everything else from the main list. */
+    private void leaveSection() {
+        if ("qt".equals(currentMenu)) loadGhostMenu();
+        else loadMainMenu();
+    }
+
+    private void loadMainMenu() {
+        final boolean fromSection = !"main".equals(currentMenu);
+        final int[] saved = mainListState;
+        if (fromSection && saved != null) {
+            showMenu("main", getString(R.string.features), buildMainDefs(), true, saved[0], saved[1]);
+        } else {
+            showMenu("main", getString(R.string.features), buildMainDefs());
+        }
+        if (!fromSection) mainListState = null;
+    }
+
+    private List<Object> buildMainDefs() {
+        List<Object> defs = new ArrayList<>();
+        int[] groupTitles = {
+                R.string.feat_group_appearance, R.string.feat_group_privacy,
+                R.string.feat_group_media, R.string.feat_group_social, R.string.feat_group_tools
+        };
+        List<Category> categories = getCategories();
+        for (int g = 0; g < groupTitles.length; g++) {
+            List<FeatureItem> rows = new ArrayList<>();
+            for (Category cat : categories) {
+                if (cat.group != g || "appstyle".equals(cat.key)) continue;
+                FeatureItem nav = createNav(cat.title, cat.loader);
+                nav.menuIcon = menuIcon(cat.key);
+                nav.category = cat;
+                applyCategorySubtitle(nav);
+                rows.add(nav);
+            }
+            if (g == GROUP_TOOLS) {
+                rows.add(menuRow(R.drawable.m3_save, R.string.ig_dialog_section_backup_restore, this::loadBackupMenu));
+                rows.add(menuRow(R.drawable.m3_moon, R.string.feat_appstyle_title, this::openAppearanceSettings));
+                rows.add(menuRow(R.drawable.m3_restart, R.string.home_restart_instagram, this::restartInstagram));
+                FeatureItem dexkit = menuRow(R.drawable.m3_broom, R.string.igtool_dexkit,
+                        () -> InstagramTools.clearDexKitCache(requireContext()));
+                dexkit.subtitle = getString(R.string.igtool_dexkit_sub);
+                rows.add(dexkit);
+                FeatureItem crashes = menuRow(R.drawable.m3_warn, R.string.igtool_crashes,
+                        () -> InstagramTools.saveCrashReports(requireContext()));
+                crashes.subtitle = getString(R.string.igtool_crashes_sub);
+                rows.add(crashes);
+                rows.add(menuRow(R.drawable.m3_info, R.string.help_about_credits, this::showAboutDialog));
+            }
+            defs.add(getString(groupTitles[g]));
+            defs.add(rows);
+        }
+        return defs;
+    }
+
+    private FeatureItem menuRow(int icon, int title, Runnable action) {
+        FeatureItem item = createNav(getString(title), action);
+        item.menuIcon = icon;
+        return item;
+    }
+
+    private static int menuIcon(String key) {
+        switch (key) {
+            case "theme": return R.drawable.m3_paint;
+            case "feed": return R.drawable.m3_feed;
+            case "navigation": return R.drawable.m3_home;
+            case "reels": return R.drawable.m3_reel;
+            case "stories": return R.drawable.m3_story;
+            case "ghost": return R.drawable.m3_eye;
+            case "messages": return R.drawable.m3_chat;
+            case "hidechats": return R.drawable.m3_user;
+            case "lock": return R.drawable.m3_lock;
+            case "ads": return R.drawable.m3_block;
+            case "location": return R.drawable.m3_pin;
+            case "distract": return R.drawable.m3_moon;
+            case "downloader": return R.drawable.m3_down;
+            case "postmenu": return R.drawable.m3_share;
+            case "quality": return R.drawable.m3_sliders;
+            case "interactions": return R.drawable.m3_heart;
+            case "profiles": return R.drawable.m3_user;
+            case "dev": return R.drawable.m3_code;
+            default: return R.drawable.m3_tune;
+        }
+    }
+
+    private void loadBackupMenu() {
+        FeatureItem backup = createNav(getString(R.string.ig_dialog_backup_settings), this::backupSettings);
+        backup.subtitle = getString(R.string.tool_backup_sub);
+        FeatureItem restore = createNav(getString(R.string.ig_dialog_restore_settings), this::restoreSettings);
+        restore.subtitle = getString(R.string.tool_restore_sub);
+        List<Object> defs = new ArrayList<>();
+        defs.add(Arrays.asList(backup, restore));
+        showMenu("backup", getString(R.string.ig_dialog_section_backup_restore), defs);
+    }
+
+    /** Opens a section from another screen, also before this tab has been shown. */
+    public void openSection(@NonNull String key) {
+        if (fragmentView == null) currentMenu = key;
+        else restoreInitialMenu(key);
+    }
+
+    /** Flattens a builder's definitions into its FeatureItems (section headers dropped). */
+    private static List<FeatureItem> flattenItems(List<Object> defs) {
+        List<FeatureItem> out = new ArrayList<>();
+        for (Object def : defs) {
+            if (def instanceof List) {
+                for (Object o : (List<?>) def) {
+                    if (o instanceof FeatureItem) out.add((FeatureItem) o);
+                }
+            }
+        }
+        return out;
+    }
+
+    /**
+     * "N on" at the end of a section's row: the plain switches in it that are on,
+     * each key once and "enable all" rows not at all. Nothing is shown when none are.
+     */
+    private void applyCategorySubtitle(FeatureItem nav) {
+        Category cat = nav.category;
+        if (cat == null) return;
+        Set<String> seen = new HashSet<>();
+        int on = 0;
+        String seenNew = seenNew();
+        nav.isNew = false;
+        for (FeatureItem fi : flattenItems(cat.builder.build())) {
+            // The section keeps its pill while it holds a new switch the user hasn't seen.
+            if (fi.isNew && fi.prefKey != null && !io.github.somilkhan.instaeclipse2.utils.feature.NewSeen.isSeen(seenNew, fi.prefKey)) nav.isNew = true;
+            if (fi.type != FeatureItem.TYPE_SWITCH || fi.prefKey == null || !seen.add(fi.prefKey)) continue;
+            if (getCurrentState(fi.prefKey) && !unsupported.contains(fi.prefKey)) on++;
+        }
+        nav.end = on > 0 ? getString(R.string.features_on, on) : null;
+        // A changed tab order is a choice, not a switch, so the count leaves it out.
+        nav.subtitle = "navigation".equals(cat.key)
+                && io.github.somilkhan.instaeclipse2.mods.ui.DistractionFreeUIHook.isCustomTabOrder(localCache.getString("navTabOrder", ""))
+                ? getString(R.string.nav_tab_order_changed) : null;
+    }
+
+    /** Recomputes the category counts when the main menu is showing, then rebinds the visible rows. */
+    private void refreshVisibleMenu() {
+        if (adapter == null || localCache == null || !isAdded()) return;
+        readSupport();
+        if ("main".equals(currentMenu)) {
+            for (FeatureItem fi : adapter.items) {
+                if (fi.category != null) applyCategorySubtitle(fi);
+            }
+        }
+        adapter.notifyDataSetChanged();
+    }
+
+    // =========================================================
+    // SEARCH
+    // =========================================================
+
+    private boolean isSearching() {
+        return etSearch != null && etSearch.getText() != null && etSearch.getText().toString().trim().length() > 0;
+    }
+
+    /** Clears the search field without re-rendering (used when navigating away from the main menu). */
+    private void clearSearchSilently() {
+        if (etSearch == null) return;
+        if (etSearch.getText() != null && etSearch.getText().length() > 0) {
+            suppressSearchWatcher = true;
+            etSearch.setText("");
+            suppressSearchWatcher = false;
+        }
+        if (etSearch.hasFocus()) {
+            etSearch.clearFocus();
+            hideKeyboard();
+        }
+    }
+
+    private void hideKeyboard() {
+        if (etSearch == null) return;
+        InputMethodManager imm = (InputMethodManager) requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (imm != null) imm.hideSoftInputFromWindow(etSearch.getWindowToken(), 0);
+    }
+
+    /**
+     * Searches every switch / clickable row of every sub-menu. Rows come straight from the same
+     * builders the sub-menus use, so toggling here goes through the exact same staging, dependsOn,
+     * cascade-off and locked-by-extreme logic. A query matching a category name lists all its rows.
+     */
+    private void runSearch(String raw) {
+        String q = raw == null ? "" : raw.trim();
+        if (q.isEmpty()) {
+            loadMainMenu();
+            return;
+        }
+        List<Object> defs = new ArrayList<>();
+        for (Category cat : getCategories()) {
+            boolean categoryMatch = io.github.somilkhan.instaeclipse2.utils.dialog.MenuSearch.matches(q, cat.title, "");
+            List<FeatureItem> hits = new ArrayList<>();
+            List<FeatureItem> items;
+            try { items = flattenItems(cat.builder.build()); } catch (Throwable t) { continue; } // one broken section must not kill the search
+            for (FeatureItem fi : items) {
+                if (fi.type != FeatureItem.TYPE_SWITCH && fi.type != FeatureItem.TYPE_CLICKABLE) continue;
+                if (fi.title == null) continue;
+                if (categoryMatch || io.github.somilkhan.instaeclipse2.utils.dialog.MenuSearch.matches(q, fi.title, cat.title)) hits.add(fi);
+            }
+            if (!hits.isEmpty()) {
+                defs.add(cat.title);
+                defs.add(hits);
+            }
+        }
+        if (defs.isEmpty()) {
+            FeatureItem empty = new FeatureItem();
+            empty.type = FeatureItem.TYPE_EMPTY;
+            empty.title = getString(R.string.feat_search_no_results);
+            empty.subtitle = getString(R.string.feat_search_empty_body);
+            defs.add(empty);
+        }
+        showMenu("main", getString(R.string.features), defs, false);
+    }
+
+    private void loadDevMenu() {
+        showMenu("dev", getString(R.string.ig_dialog_section_dev_options), buildDevDefs());
+    }
+
+    private List<Object> buildDevDefs() {
+        List<Object> defs = new ArrayList<>();
+
+        defs.add(getString(R.string.feat_features));
+        defs.add(Arrays.asList(createSwitch(R.drawable.ic_tune, "#0A84FF", getString(R.string.ig_dialog_dev_enable), "isDevEnabled")));
+
+        defs.add(getString(R.string.feat_config));
+        defs.add(Arrays.asList(
+                createClickable(R.drawable.ic_download, A_GREEN, getString(R.string.ig_dialog_dev_import), this::importDevConfig),
+                createClickable(R.drawable.ic_upload, "#0A84FF", getString(R.string.ig_dialog_dev_export), this::exportDevConfig),
+                createClickable(R.drawable.ic_restart, "#FF9F0A", getString(R.string.ig_dialog_dev_restore_default_config), this::restoreDefaultConfig)
+        ));
+
+        defs.add(getString(R.string.feat_options));
+        defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_ui_cancel, "#FF453A", getString(R.string.ig_dialog_dev_remove_build_expired), "removeBuildExpiredPopup")));
+
+        return defs;
+    }
+
+
+    private void loadGhostMenu() {
+        showMenu("ghost", getString(R.string.ig_dialog_section_ghost_mode), buildGhostDefs());
+    }
+
+    private List<Object> buildGhostDefs() {
+        List<Object> defs = new ArrayList<>();
+
+        defs.add(getString(R.string.feat_quick_toggle));
+        defs.add(Arrays.asList(createNav(R.drawable.ic_tune, "#5E5CE6", getString(R.string.ig_dialog_customize_quick_toggle), this::loadQuickTogglesMenu)));
+
+        defs.add(getString(R.string.feat_features));
+        defs.add(Arrays.asList(
+                createMasterSwitch(getString(R.string.ig_dialog_enable_disable_all), Arrays.asList(
+                        "isGhostSeen", "isGhostTyping", "isGhostStory", "isGhostLive",
+                        "isGhostScreenshot"
+                )),
+                createSwitch(R.drawable.ic_eye_off, "#5E5CE6", getString(R.string.ig_dialog_ghost_hide_dm_seen), "isGhostSeen"),
+                createSwitch(R.drawable.ic_chat, "#5E5CE6", getString(R.string.ig_dialog_ghost_hide_typing), "isGhostTyping"),
+                createSwitch(R.drawable.ic_story_ring, "#5E5CE6", getString(R.string.ig_dialog_ghost_hide_story_views), "isGhostStory"),
+                createSwitch(R.drawable.ic_live, "#5E5CE6", getString(R.string.ig_dialog_ghost_hide_live_presence), "isGhostLive"),
+                withInfo(createSwitch(R.drawable.ic_camera, "#5E5CE6", getString(R.string.ig_dialog_ghost_bypass_screenshot), "isGhostScreenshot"), R.string.ie_info_bypass_screenshot)
+        ));
+
+        // Outside the master switch
+        defs.add(getString(R.string.feat_options));
+        defs.add(Arrays.asList(
+                markReadLocalItem(),
+                createSwitch(R.drawable.ic_eye, "#5E5CE6", getString(R.string.ig_dialog_ghost_read_receipt_chats), "readReceiptChats"),
+                createSwitch(R.drawable.ic_ui_eye_off, "#5E5CE6", getString(R.string.ig_dialog_misc_spoof_last_seen), "spoofLastSeen"),
+                createExtrasSwitch("#5E5CE6", "airplaneMode")
+        ));
+
+        return defs;
+    }
+
+
+    /** A switch for an {@link io.github.somilkhan.instaeclipse2.utils.feature.ExtrasFeatures} flag, with its label and icon. */
+    private FeatureItem createExtrasSwitch(String accentHex, String flag) {
+        io.github.somilkhan.instaeclipse2.utils.feature.ExtrasFeatures.Entry e = io.github.somilkhan.instaeclipse2.utils.feature.ExtrasFeatures.entry(flag);
+        if (e == null) throw new IllegalArgumentException("Not an Extras flag: " + flag);
+        return createSwitch(e.icon, accentHex, getString(e.label), flag);
+    }
+
+    /** Child of Hide DM Seen: the chat still reads as opened on this phone. */
+    private FeatureItem markReadLocalItem() {
+        FeatureItem item = createSwitchWithDependency(R.drawable.ic_eye, "#5E5CE6", getString(R.string.ig_dialog_ghost_mark_read_local),
+                "markSeenReadLocally", "isGhostSeen");
+        item.subtitle = getString(R.string.ig_dialog_ghost_mark_read_local_hint);
+        return item;
+    }
+
+    /** Incoming call blocker: who may call, and the account list the two list modes use. */
+    @android.annotation.SuppressLint("ResourceType") // the choices use their position as id
+    private void showCallBlockerDialog() {
+        int[] modes = {R.string.ig_call_block_mode_everyone, R.string.ig_call_block_mode_nobody,
+                R.string.ig_call_block_mode_only, R.string.ig_call_block_mode_except};
+        android.widget.LinearLayout box = dialogBox();
+        android.widget.RadioGroup group = new android.widget.RadioGroup(requireContext());
+        int current = Math.max(0, Math.min(modes.length - 1, localCache.getInt("callBlockMode", 0)));
+        for (int i = 0; i < modes.length; i++) {
+            android.widget.RadioButton option = new android.widget.RadioButton(requireContext());
+            option.setId(i + 1);
+            option.setText(modes[i]);
+            group.addView(option);
+        }
+        group.check(current + 1);
+        box.addView(group);
+        android.widget.EditText accounts = linesInput(R.string.ig_call_block_accounts_hint, "callBlockAccounts");
+        box.addView(accounts);
+        android.widget.ScrollView scroll = new android.widget.ScrollView(requireContext());
+        scroll.addView(box);
+        // setMessage and setView together: the note sits above the options.
+        GlassDialogs.builder(requireContext()).setTitle(R.string.ig_call_block_title)
+                .setMessage(R.string.ig_call_block_note).setView(scroll)
+                .setPositiveButton(R.string.ig_profile_spoofer_save, (d, w) -> {
+                    putStringPref("callBlockAccounts", accounts.getText().toString().trim());
+                    putIntPref("callBlockMode", Math.max(0, group.getCheckedRadioButtonId() - 1));
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+    private void loadMessagesMenu() {
+        showMenu("messages", getString(R.string.menu_messages), buildMessagesDefs());
+    }
+
+    private List<Object> buildMessagesDefs() {
+        List<Object> defs = new ArrayList<>();
+
+        defs.add(getString(R.string.ie_msg_group_view_once));
+        defs.add(Arrays.asList(
+                withInfo(createSwitch(R.drawable.ic_eye_off, "#5E5CE6", getString(R.string.ig_dialog_ghost_hide_view_once), "isGhostViewOnce"), R.string.ie_info_hide_view_once),
+                withInfo(createSwitch(R.drawable.ic_eye, "#5E5CE6", getString(R.string.ig_dialog_ghost_permanent_view_once), "permanentViewMode"), R.string.ie_info_permanent_view)
+        ));
+
+        defs.add(getString(R.string.ie_msg_group_vanish));
+        defs.add(Arrays.asList(
+                withInfo(createSwitch(R.drawable.ic_timer, "#5E5CE6", getString(R.string.ig_dialog_ghost_keep_disappearing), "keepEphemeralMessages"), R.string.ie_info_keep_disappearing)
+        ));
+
+        defs.add(getString(R.string.ie_msg_group_unsend));
+        defs.add(Arrays.asList(
+                withInfo(createSwitch(R.drawable.ic_chat, "#5E5CE6", getString(R.string.ig_dialog_ghost_keep_unsent), "keepUnsentMessages"), R.string.ie_info_keep_unsent),
+                withInfo(createSwitch(R.drawable.ic_chat, "#5E5CE6", getString(R.string.ie_keep_unsent_in_chat), "keepUnsentInChat"), R.string.ie_keep_unsent_in_chat_hint),
+                createSwitch(R.drawable.ic_eye_off, "#5E5CE6", getString(R.string.ie_hide_unsent_label), "hideUnsentLabel"),
+                createSwitch(R.drawable.ic_delete, "#5E5CE6", getString(R.string.ie_show_deleted_button), "showDeletedMessagesButton")
+        ));
+
+        defs.add(getString(R.string.ie_msg_group_edits));
+        defs.add(Arrays.asList(
+                withInfo(createSwitch(R.drawable.ic_chat, "#5E5CE6", getString(R.string.ig_dialog_ghost_edit_history), "keepEditHistory"), R.string.ie_info_edit_history)
+        ));
+
+        defs.add(getString(R.string.ie_msg_group_screenshots));
+        FeatureItem allowScreenshots = withInfo(createSwitch(R.drawable.ic_camera, "#5E5CE6", getString(R.string.ig_dialog_ghost_allow_screenshots_dms), "allowScreenshots"), R.string.ie_info_allow_screenshots);
+        allowScreenshots.subtitle = getString(R.string.ie_msg_screenshots_hint);
+        defs.add(Arrays.asList(allowScreenshots));
+
+        defs.add(getString(R.string.ie_msg_group_chat_tools));
+        FeatureItem callBlocker = createClickable(R.drawable.ic_block, "#5E5CE6", getString(R.string.ig_call_block_title), this::showCallBlockerDialog);
+        callBlocker.supportKey = "callBlockMode";
+        defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_jump_first, "#5E5CE6", getString(R.string.ig_dialog_ghost_jump_first), "jumpToFirstMessage"),
+                withInfo(createSwitch(R.drawable.ic_ui_phone_check, "#5E5CE6", getString(R.string.ig_call_confirm), "confirmCalls"), R.string.ie_info_confirm_calls),
+                callBlocker,
+                createSwitch(R.drawable.ic_chat, "#5E5CE6", getString(R.string.ig_dialog_translate_messages), "translateMessages"),
+                createSwitch(R.drawable.ic_chat, "#5E5CE6", getString(R.string.ig_dialog_bulk_unsend), "bulkUnsend"),
+                createSwitch(R.drawable.ic_ui_save, "#5E5CE6", getString(R.string.ig_dialog_ghost_chat_export), "chatExport"),
+                createSwitch(R.drawable.ic_mic, "#5E5CE6", getString(R.string.ig_dialog_voice_messages_list), "voiceMessagesList")
+        ));
+
+        defs.add(getString(R.string.ie_msg_group_inbox));
+        defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_ui_eye_off, "#5E5CE6", getString(R.string.ig_dialog_distraction_hide_notes_tray), "hideNotesTray"),
+                withInfo(createSwitch(R.drawable.ic_ui_person, "#5E5CE6", getString(R.string.ig_hide_dm_suggestions), "hideDmSuggestions"), R.string.ie_info_hide_dm_suggestions),
+                createSwitch(R.drawable.ic_ui_chat, "#5E5CE6", getString(R.string.ig_dialog_hide_dm_blend), "hideDmBlend"),
+                createSwitch(R.drawable.ic_block, "#5E5CE6", getString(R.string.ig_dialog_misc_hide_share_create_group), "hideShareCreateGroup")
+        ));
+
+        return defs;
+    }
+
+
+    private void loadQuickTogglesMenu() {
+        showMenu("qt", getString(R.string.ig_dialog_section_quick_toggle), buildQuickTogglesDefs());
+    }
+
+    private List<Object> buildQuickTogglesDefs() {
+        List<Object> defs = new ArrayList<>();
+
+        defs.add(getString(R.string.feat_features));
+        defs.add(Arrays.asList(
+                createMasterSwitch(getString(R.string.ig_dialog_enable_disable_all), Arrays.asList(
+                        "quickToggleSeen", "quickToggleTyping", "quickToggleScreenshot",
+                        "quickToggleViewOnce", "quickToggleStory", "quickToggleLive",
+                        "quickToggleEphemeral", "quickTogglePermanentView",
+                        "quickToggleAllowScreenshots"
+                )),
+                createSwitch(R.drawable.ic_eye_off, "#5E5CE6", getString(R.string.ig_dialog_quick_hide_seen), "quickToggleSeen"),
+                createSwitch(R.drawable.ic_chat, "#5E5CE6", getString(R.string.ig_dialog_quick_hide_typing), "quickToggleTyping"),
+                createSwitch(R.drawable.ic_camera, "#5E5CE6", getString(R.string.ig_dialog_quick_disable_screenshot), "quickToggleScreenshot"),
+                createSwitch(R.drawable.ic_eye_off, "#5E5CE6", getString(R.string.ig_dialog_quick_hide_view_once), "quickToggleViewOnce"),
+                createSwitch(R.drawable.ic_story_ring, "#5E5CE6", getString(R.string.ig_dialog_quick_hide_story_seen), "quickToggleStory"),
+                createSwitch(R.drawable.ic_live, "#5E5CE6", getString(R.string.ig_dialog_quick_hide_live_seen), "quickToggleLive"),
+                createSwitch(R.drawable.ic_timer, "#5E5CE6", getString(R.string.ig_dialog_quick_keep_ephemeral), "quickToggleEphemeral"),
+                createSwitch(R.drawable.ic_eye, "#5E5CE6", getString(R.string.ig_dialog_quick_permanent_view), "quickTogglePermanentView"),
+                createSwitch(R.drawable.ic_camera, "#5E5CE6", getString(R.string.ig_dialog_quick_allow_screenshots), "quickToggleAllowScreenshots")
+        ));
+
+        return defs;
+    }
+
+
+    private void loadAdsMenu() {
+        showMenu("ads", getString(R.string.menu_ads_tracking), buildAdsDefs());
+    }
+
+    private List<Object> buildAdsDefs() {
+        List<Object> defs = new ArrayList<>();
+
+        defs.add(getString(R.string.feat_features));
+        defs.add(Arrays.asList(
+                createMasterSwitch(getString(R.string.ig_dialog_enable_disable_all), Arrays.asList("isAdBlockEnabled", "isAnalyticsBlocked", "disableTrackingLinks")),
+                createSwitch(R.drawable.ic_shield, "#FF453A", getString(R.string.ig_dialog_ad_block_ads), "isAdBlockEnabled"),
+                createSwitch(R.drawable.ic_shield, "#FF453A", getString(R.string.ig_dialog_ad_block_analytics), "isAnalyticsBlocked"),
+                createSwitch(R.drawable.ic_ui_shield, "#FF453A", getString(R.string.ig_dialog_ad_disable_tracking), "disableTrackingLinks")
+        ));
+        // Outside the master switch: what Instagram keeps about your searches (#280)
+        defs.add(getString(R.string.feat_options));
+        defs.add(Arrays.asList(
+                withInfo(createSwitch(R.drawable.ic_ui_search_off, "#FF453A", getString(R.string.ig_disable_search_history), "disableSearchHistory"), R.string.ie_info_disable_search_history)
+        ));
+
+        return defs;
+    }
+
+
+    private void loadFeedMenu() {
+        showMenu("feed", getString(R.string.menu_feed), buildFeedDefs());
+    }
+
+    private List<Object> buildFeedDefs() {
+        List<Object> defs = new ArrayList<>();
+
+        defs.add(getString(R.string.ig_dialog_menu_clean_feed));
+        defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_ui_funnel, "#64D2FF", getString(R.string.ig_dialog_clean_feed_hide_suggested), "hideSuggestionsInFeed"),
+                createSwitch(R.drawable.ic_ui_at, "#64D2FF", getString(R.string.ig_dialog_clean_feed_hide_threads), "hideThreadsSuggestions"),
+                createSwitch(R.drawable.ic_sparkle, "#64D2FF", getString(R.string.ig_dialog_clean_feed_hide_suggested_reels), "hideSuggestionsInReels"),
+                createSwitch(R.drawable.ic_block, "#64D2FF", getString(R.string.ig_dialog_clean_feed_hide_paid), "hidePaidPartnerships"),
+                createSwitch(R.drawable.ic_ui_heart, "#64D2FF", getString(R.string.ig_dialog_clean_feed_hide_liked), "hideLikedPosts"),
+                createSwitch(R.drawable.ic_ui_chat, "#64D2FF", getString(R.string.ig_dialog_clean_feed_hide_community_notes), "hideCommunityNotes"),
+                createSwitch(R.drawable.ic_ui_person, "#64D2FF", getString(R.string.ig_dialog_clean_feed_following_only), "followingOnlyFeed"),
+                createSwitch(R.drawable.ic_ui_search_off, "#64D2FF", getString(R.string.ig_dialog_misc_disable_discover_people), "disableDiscoverPeople")
+        ));
+
+        defs.add(getString(R.string.ig_dialog_menu_explore));
+        defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_search, "#64D2FF", getString(R.string.ig_explore_hide_grid), "hideExploreGrid"),
+                createSwitch(R.drawable.ic_search, "#64D2FF", getString(R.string.ig_explore_no_personalization), "exploreNoPersonalization"),
+                createSwitch(R.drawable.ic_search, "#64D2FF", getString(R.string.ig_explore_hide_search_suggestions), "hideSearchSuggestions")
+        ));
+
+        defs.add(getString(R.string.feat_options));
+        defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_ui_expand_more, "#64D2FF", getString(R.string.ig_dialog_clean_feed_expand_captions), "expandCaptions"),
+                createSwitch(R.drawable.ic_timer, "#64D2FF", getString(R.string.ig_dialog_misc_exact_timestamps), "exactTimestamps"),
+                timestampFormatItem(),
+                createSwitch(R.drawable.ic_search, "#64D2FF", getString(R.string.ig_dialog_misc_photo_zoom), "enablePhotoZoom"),
+                createSwitch(R.drawable.ic_ui_block, "#64D2FF", getString(R.string.ig_dialog_misc_disable_video_autoplay), "disableVideoAutoPlay"),
+                withInfo(createSwitch(R.drawable.ic_restart, "#64D2FF", getString(R.string.ig_confirm_refresh), "confirmFeedRefresh"), R.string.ie_info_confirm_refresh),
+                createClickable(R.drawable.ic_sparkle, "#64D2FF", feedCornerText(), this::chooseFeedCorner)
+        ));
+
+        defs.add(getString(R.string.ig_dialog_feed_declutter));
+        defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_eye_off, "#64D2FF", getString(R.string.ig_feat_hide_feed_follow), "hideFeedFollowButton")
+        ));
+
+        defs.add(getString(R.string.ig_dialog_feed_video_controls));
+        defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_movie, "#64D2FF", getString(R.string.ig_dialog_feed_video_seek_bar), "feedVideoSeekBar"),
+                createSwitch(R.drawable.ic_movie, "#64D2FF", getString(R.string.ig_dialog_feed_video_hold_2x), "feedVideoHold2x"),
+                createSwitch(R.drawable.ic_movie, "#64D2FF", getString(R.string.ig_dialog_feed_video_double_tap_skip), "feedVideoDoubleTapSkip"),
+                createClickable(R.drawable.ic_timer, "#64D2FF", feedSkipText(), this::chooseFeedSkip)
+        ));
+
+        return defs;
+    }
+
+
+    private void loadDistractionMenu() {
+        showMenu("distract", getString(R.string.ig_dialog_section_distraction_free), buildDistractionDefs());
+    }
+
+    private List<Object> buildDistractionDefs() {
+        List<Object> defs = new ArrayList<>();
+
+        List<String> distractionKeys = Arrays.asList(
+                "disableStories", "disableFeed", "disableReels",
+                "disableReelsExceptDM", "disableExplore", "disableComments"
+        );
+
+        // Extreme Mode: only enabled once the user has selected at least one feature
+        FeatureItem extreme = createSwitch(R.drawable.ic_block, "#FF453A", getString(R.string.ig_dialog_distraction_extreme_mode), "isExtremeMode");
+        extreme.textColor = 0xFFFF453A;
+        extreme.isExtreme = true;
+        extreme.requiresAnyOf = distractionKeys;
+
+        defs.add(getString(R.string.feat_danger_zone));
+        defs.add(Arrays.asList(extreme, focusLockItem(), focusScheduleItem()));
+
+        // Master switch and all feature toggles: locked once extreme mode is active
+        FeatureItem masterSwitch = createMasterSwitch(getString(R.string.ig_dialog_enable_disable_all), distractionKeys);
+        masterSwitch.disabledWhenTrue = "isExtremeMode";
+
+        FeatureItem disableReels = createSwitchWithCascadeOff(R.drawable.ic_movie, A_GREEN, getString(R.string.ig_dialog_distraction_disable_reels), "disableReels", "disableReelsExceptDM");
+        disableReels.disabledWhenTrue = "isExtremeMode";
+
+        FeatureItem disableReelsExceptDM = createSwitchWithDependency(R.drawable.ic_movie, A_GREEN, getString(R.string.ig_dialog_distraction_disable_reels_except_dm), "disableReelsExceptDM", "disableReels");
+        disableReelsExceptDM.disabledWhenTrue = "isExtremeMode";
+
+        defs.add(getString(R.string.feat_features));
+        defs.add(Arrays.asList(
+                masterSwitch,
+                createSwitchLockedByExtreme(R.drawable.ic_story_ring, A_GREEN, getString(R.string.ig_dialog_distraction_disable_stories), "disableStories"),
+                createSwitchLockedByExtreme(R.drawable.ic_block, A_GREEN, getString(R.string.ig_dialog_distraction_disable_feed), "disableFeed"),
+                disableReels,
+                disableReelsExceptDM,
+                createSwitchLockedByExtreme(R.drawable.ic_search, A_GREEN, getString(R.string.ig_dialog_distraction_disable_explore), "disableExplore"),
+                createSwitchLockedByExtreme(R.drawable.ic_chat, A_GREEN, getString(R.string.ig_dialog_distraction_disable_comments), "disableComments")
+        ));
+        // Outside extreme mode: parts of the app removed (Meta AI, prompts, upsells)
+        defs.add(getString(R.string.feat_options));
+        defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_ui_cancel, A_GREEN, getString(R.string.ig_dialog_misc_remove_meta_ai), "removeMetaAI"),
+                createExtrasSwitch(A_GREEN, "hideOnboardingPrompts"),
+                createSwitch(R.drawable.ic_ui_block, A_GREEN, getString(R.string.ig_dialog_clean_feed_hide_plus), "hidePlusUpsells"),
+                withInfo(createSwitch(R.drawable.ic_ui_bolt_off, A_GREEN, getString(R.string.ig_hide_instants), "hideInstants"), R.string.ie_info_hide_instants)
+        ));
+        return defs;
+    }
+
+
+    /** Navigation (#238): hide and reorder the bottom-nav tabs, startup tab and gestures. */
+    private void loadNavigationMenu() {
+        showMenu("navigation", getString(R.string.menu_navigation), buildNavigationDefs());
+    }
+
+    private List<Object> buildNavigationDefs() {
+        List<Object> defs = new ArrayList<>();
+
+        defs.add(getString(R.string.menu_nav_tabs));
+        defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_block, A_GREEN, getString(R.string.ig_nav_tab_home), "hideTabHome"),
+                createSwitch(R.drawable.ic_block, A_GREEN, getString(R.string.ig_nav_tab_reels), "hideTabReels"),
+                createSwitch(R.drawable.ic_block, A_GREEN, getString(R.string.ig_nav_tab_create), "hideTabCreate"),
+                createSwitch(R.drawable.ic_block, A_GREEN, getString(R.string.ig_nav_tab_messages), "hideTabMessages"),
+                createSwitch(R.drawable.ic_block, A_GREEN, getString(R.string.ig_nav_tab_activity), "hideTabActivity"),
+                createSwitch(R.drawable.ic_block, A_GREEN, getString(R.string.ig_nav_tab_profile), "hideTabProfile")
+        ));
+
+        defs.add(getString(R.string.menu_nav_order));
+        defs.add(Arrays.asList(
+                createClickable(R.drawable.ic_tune, A_GREEN, getString(R.string.ig_nav_tab_order), this::showTabOrderDialog),
+                createClickable(R.drawable.ic_tune, A_GREEN, startupTabLabel(), this::showStartupTabDialog)
+        ));
+
+        defs.add(getString(R.string.menu_nav_gestures));
+        defs.add(Arrays.asList(createExtrasSwitch(A_GREEN, "disableSwipeToCamera"),
+                withInfo(createSwitch(R.drawable.ic_home, A_GREEN, getString(R.string.ig_back_leaves_home), "backLeavesHome"), R.string.ie_info_back_leaves_home)));
+
+        return defs;
+    }
+
+
+    /** #238: reorder the bottom-nav tabs (saved as the "navTabOrder" string pref). */
+    private void showTabOrderDialog() {
+        final String[] ids = io.github.somilkhan.instaeclipse2.mods.ui.DistractionFreeUIHook.ORDERABLE_TABS;
+        final java.util.Map<String, String> labels = new java.util.HashMap<>();
+        labels.put("feed_tab", getString(R.string.ig_nav_name_home));
+        labels.put("clips_tab", getString(R.string.ig_nav_name_reels));
+        labels.put("search_tab", getString(R.string.ig_nav_name_search));
+        labels.put("creation_tab", getString(R.string.ig_nav_name_create));
+        labels.put("direct_tab", getString(R.string.ig_nav_name_messages));
+        labels.put("news_tab", getString(R.string.ig_nav_name_activity));
+        labels.put("profile_tab", getString(R.string.ig_nav_name_profile));
+        final java.util.List<String> order = new java.util.ArrayList<>();
+        for (String n : localCache.getString("navTabOrder", "").split(","))
+            if (java.util.Arrays.asList(ids).contains(n.trim()) && !order.contains(n.trim())) order.add(n.trim());
+        for (String n : ids) if (!order.contains(n)) order.add(n);
+
+        final android.widget.LinearLayout list = new android.widget.LinearLayout(requireContext());
+        list.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int pad = (int) (16 * getResources().getDisplayMetrics().density);
+        list.setPadding(pad, pad / 2, pad, 0);
+        final Runnable[] render = new Runnable[1];
+        render[0] = () -> {
+            list.removeAllViews();
+            for (int i = 0; i < order.size(); i++) {
+                final int idx = i;
+                android.widget.LinearLayout row = new android.widget.LinearLayout(requireContext());
+                row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+                android.widget.TextView name = new android.widget.TextView(requireContext());
+                name.setText((i + 1) + ".  " + labels.get(order.get(i)));
+                name.setTextSize(16);
+                row.addView(name, new android.widget.LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                for (final int dir : new int[]{-1, 1}) {
+                    android.widget.Button b = new android.widget.Button(requireContext(), null, android.R.attr.borderlessButtonStyle);
+                    b.setText(dir < 0 ? "↑" : "↓");
+                    b.setEnabled(dir < 0 ? idx > 0 : idx < order.size() - 1);
+                    b.setOnClickListener(v -> {
+                        java.util.Collections.swap(order, idx, idx + dir);
+                        render[0].run();
+                    });
+                    row.addView(b, new android.widget.LinearLayout.LayoutParams(
+                            (int) (48 * getResources().getDisplayMetrics().density), ViewGroup.LayoutParams.WRAP_CONTENT));
+                }
+                list.addView(row);
+            }
+        };
+        render[0].run();
+        android.widget.TextView hint = new android.widget.TextView(requireContext());
+        hint.setText(R.string.ig_nav_tab_order_hint);
+        hint.setPadding(0, pad / 2, 0, 0);
+        android.widget.LinearLayout box = new android.widget.LinearLayout(requireContext());
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        box.addView(list);
+        box.addView(hint);
+        box.setPadding(pad, 0, pad, 0);
+        GlassDialogs.builder(requireContext())
+                .setTitle(R.string.ig_nav_tab_order)
+                .setView(box)
+                .setPositiveButton(android.R.string.ok, (d, w) -> saveTabOrder(String.join(",", order)))
+                .setNeutralButton(R.string.ig_nav_tab_order_reset, (d, w) -> saveTabOrder(""))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private String shareDomainLabel() {
+        String d = localCache.getString("customShareDomain", "");
+        return getString(R.string.ig_dialog_extras_share_domain) + "  ·  "
+                + (d.isEmpty() ? getString(R.string.ig_dialog_extras_share_domain_off) : d);
+    }
+
+    /** Custom share domain (saved as the "customShareDomain" string pref). */
+    private void showShareDomainDialog() {
+        final android.widget.EditText input = new android.widget.EditText(requireContext());
+        input.setSingleLine(true);
+        input.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_URI);
+        input.setHint("ddinstagram.com");
+        input.setText(localCache.getString("customShareDomain", ""));
+        int pad = (int) (20 * getResources().getDisplayMetrics().density);
+        android.widget.FrameLayout box = new android.widget.FrameLayout(requireContext());
+        box.setPadding(pad, pad / 2, pad, 0);
+        box.addView(input);
+        GlassDialogs.builder(requireContext())
+                .setTitle(R.string.ig_dialog_extras_share_domain)
+                .setMessage(R.string.ig_dialog_extras_share_domain_hint)
+                .setView(box)
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    String domain = io.github.somilkhan.instaeclipse2.mods.ads.ShareDomain.normalize(input.getText().toString());
+                    if (domain == null) {
+                        io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), R.string.ig_dialog_extras_share_domain_invalid,
+                                android.widget.Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    localCache.edit().putString("customShareDomain", domain).commit();
+                    makeLocalCacheWorldReadable();
+                    Intent b = new Intent("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF_STRING");
+                    b.putExtra("key", "customShareDomain");
+                    b.putExtra("value", domain);
+                    io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), b);
+                    loadAdsMenu();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private String[] startupTabNames() {
+        return new String[]{
+                getString(R.string.ig_dialog_extras_share_domain_off),
+                getString(R.string.ig_nav_name_home),
+                getString(R.string.ig_nav_name_reels),
+                getString(R.string.ig_nav_name_messages),
+                getString(R.string.ig_nav_name_search),
+                getString(R.string.ig_nav_name_profile),
+                getString(R.string.ig_nav_name_activity)};
+    }
+
+    /** Date format row: greyed out until "Show exact dates" is on (#265). */
+    private FeatureItem timestampFormatItem() {
+        FeatureItem item = createClickable(R.drawable.ic_ui_timer, "#64D2FF",
+                getString(R.string.ig_timestamp_format) + "  ·  " + timestampFormatName(localCache.getString("exactTimestampFormat", "")),
+                this::showTimestampFormatDialog);
+        item.requiresAnyOf = Arrays.asList("exactTimestamps");
+        return item;
+    }
+
+    private String timestampFormatName(String pattern) {
+        String sample = io.github.somilkhan.instaeclipse2.utils.text.TimestampFormat.format(pattern, new java.util.Date(), java.util.Locale.getDefault());
+        return pattern.isEmpty() ? getString(R.string.ig_timestamp_format_default) + "  ·  " + sample : sample;
+    }
+
+    /** Presets shown as today's date in that format, plus a custom pattern with a live preview. */
+    private void showTimestampFormatDialog() {
+        String[] presets = io.github.somilkhan.instaeclipse2.utils.text.TimestampFormat.PRESETS;
+        String current = localCache.getString("exactTimestampFormat", "");
+        String[] rows = new String[presets.length + 1];
+        int checked = presets.length;
+        for (int i = 0; i < presets.length; i++) {
+            rows[i] = timestampFormatName(presets[i]);
+            if (presets[i].equals(current)) checked = i;
+        }
+        rows[presets.length] = checked == presets.length
+                ? getString(R.string.ig_timestamp_format_custom) + "  ·  " + timestampFormatName(current)
+                : getString(R.string.ig_timestamp_format_custom);
+        GlassDialogs.builder(requireContext())
+                .setTitle(R.string.ig_timestamp_format)
+                .setSingleChoiceItems(rows, checked, (d, which) -> {
+                    d.dismiss();
+                    if (which == presets.length) showCustomTimestampFormat();
+                    else saveTimestampFormat(presets[which]);
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void showCustomTimestampFormat() {
+        android.content.Context c = requireContext();
+        int pad = (int) (20 * getResources().getDisplayMetrics().density);
+        android.widget.LinearLayout box = new android.widget.LinearLayout(c);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        box.setPadding(pad, pad / 2, pad, 0);
+        final android.widget.EditText input = new android.widget.EditText(c);
+        input.setSingleLine(true);
+        String current = localCache.getString("exactTimestampFormat", "");
+        input.setText(current.isEmpty() ? "yyyy-MM-dd HH:mm:ss" : current);
+        final android.widget.TextView preview = new android.widget.TextView(c);
+        preview.setPadding(0, pad / 2, 0, 0);
+        preview.setTextSize(16);
+        box.addView(input);
+        box.addView(preview);
+        Runnable update = () -> {
+            String p = input.getText().toString();
+            preview.setText(io.github.somilkhan.instaeclipse2.utils.text.TimestampFormat.isValid(p) && !p.isEmpty()
+                    ? io.github.somilkhan.instaeclipse2.utils.text.TimestampFormat.format(p, new java.util.Date(), java.util.Locale.getDefault())
+                    : getString(R.string.ig_timestamp_format_invalid));
+        };
+        input.addTextChangedListener(new android.text.TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int a, int b, int n) {}
+            public void onTextChanged(CharSequence s, int a, int b, int n) {}
+            public void afterTextChanged(android.text.Editable s) { update.run(); }
+        });
+        update.run();
+        GlassDialogs.builder(c)
+                .setTitle(R.string.ig_timestamp_format_custom)
+                .setMessage(R.string.ig_timestamp_format_custom_hint)
+                .setView(box)
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    String p = input.getText().toString().trim();
+                    if (!io.github.somilkhan.instaeclipse2.utils.text.TimestampFormat.isValid(p)) {
+                        io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(c, R.string.ig_timestamp_format_invalid,
+                                android.widget.Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    saveTimestampFormat(p);
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void saveTimestampFormat(String pattern) {
+        localCache.edit().putString("exactTimestampFormat", pattern).commit();
+        makeLocalCacheWorldReadable();
+        Intent b = new Intent("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF_STRING");
+        b.putExtra("key", "exactTimestampFormat");
+        b.putExtra("value", pattern);
+        io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), b);
+        loadFeedMenu();
+    }
+
+    private String startupTabLabel() {
+        int i = Arrays.asList(io.github.somilkhan.instaeclipse2.mods.ui.StartupTabHook.TABS).indexOf(localCache.getString("startupTab", ""));
+        return getString(R.string.ig_dialog_extras_startup_tab) + "  ·  " + startupTabNames()[Math.max(i, 0)];
+    }
+
+    /** Which tab Instagram opens on (saved as the "startupTab" string pref). */
+    private void showStartupTabDialog() {
+        String[] tabs = io.github.somilkhan.instaeclipse2.mods.ui.StartupTabHook.TABS;
+        int current = Math.max(Arrays.asList(tabs).indexOf(localCache.getString("startupTab", "")), 0);
+        GlassDialogs.builder(requireContext())
+                .setTitle(R.string.ig_dialog_extras_startup_tab)
+                .setSingleChoiceItems(startupTabNames(), current, (d, which) -> {
+                    localCache.edit().putString("startupTab", tabs[which]).commit();
+                    makeLocalCacheWorldReadable();
+                    Intent b = new Intent("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF_STRING");
+                    b.putExtra("key", "startupTab");
+                    b.putExtra("value", tabs[which]);
+                    io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), b);
+                    d.dismiss();
+                    loadNavigationMenu();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void saveTabOrder(String value) {
+        localCache.edit().putString("navTabOrder", value).commit();
+        makeLocalCacheWorldReadable();
+        Intent b = new Intent("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF_STRING");
+        b.putExtra("key", "navTabOrder");
+        b.putExtra("value", value);
+        io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), b);
+    }
+
+    private FeatureItem createSwitchLockedByExtreme(String title, String prefKey) {
+        FeatureItem item = createSwitch(title, prefKey);
+        item.disabledWhenTrue = "isExtremeMode";
+        return item;
+    }
+
+    private FeatureItem createSwitchLockedByExtreme(int iconRes, String accentHex, String title, String prefKey) {
+        FeatureItem item = createSwitchLockedByExtreme(title, prefKey);
+        item.iconRes = iconRes;
+        item.accentColor = Color.parseColor(accentHex);
+        return item;
+    }
+
+    private void loadInteractionsMenu() {
+        showMenu("interactions", getString(R.string.menu_likes_comments), buildInteractionsDefs());
+    }
+
+    private List<Object> buildInteractionsDefs() {
+        List<Object> defs = new ArrayList<>();
+
+        defs.add(getString(R.string.feat_features));
+        defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_heart, A_SOCIAL, getString(R.string.ig_dialog_misc_disable_double_tap_like), "disableDoubleTapLike"),
+                createSwitch(R.drawable.ic_heart, A_SOCIAL, getString(R.string.ig_dialog_misc_like_undo), "likeUndo"),
+                withInfo(createSwitch(R.drawable.ic_heart, A_SOCIAL, getString(R.string.ig_confirm_likes), "confirmLikes"), R.string.ie_info_confirm_likes),
+                createSwitch(R.drawable.ic_content_copy, A_SOCIAL, getString(R.string.ig_dialog_misc_copy_comment), "enableCopyComment"),
+                createSwitch(R.drawable.ic_search, A_SOCIAL, getString(R.string.ig_dialog_misc_comment_search), "commentSearch"),
+                createSwitch(R.drawable.ic_content_copy, A_SOCIAL, getString(R.string.ig_dialog_misc_copy_caption), "enableCaptionCopy"),
+                createSwitch(R.drawable.ic_block, A_SOCIAL, getString(R.string.ig_dialog_misc_disable_repost), "disableRepost")
+        ));
+
+        return defs;
+    }
+
+
+    /** Catalog switches of {@code section} under a "More" header; same entries as the in-Instagram menu. */
+    private void addCatalog(List<Object> defs, String section, String accentHex) {
+        List<FeatureItem> items = new ArrayList<>();
+        for (io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.Entry e : io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.section(section)) {
+            if (e.type != io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.Type.BOOL) continue; // value rows are edited in Instagram's menu
+            FeatureItem item = e.parent == null
+                    ? createSwitch(e.icon, accentHex, getString(e.label), e.key)
+                    : createSwitchWithDependency(e.icon, accentHex, getString(e.label), e.key, e.parent);
+            if (e.summary != 0) item.subtitle = getString(e.summary);
+            item.isNew = e.isNew();
+            items.add(item);
+        }
+        if (items.isEmpty()) return;
+        defs.add(getString(R.string.cat_more_options));
+        defs.add(items);
+    }
+
+
+
+
+
+    private void loadProfilesMenu() {
+        showMenu("profiles", getString(R.string.menu_profiles), buildProfilesDefs());
+    }
+
+    private List<Object> buildProfilesDefs() {
+        List<Object> defs = new ArrayList<>();
+
+        defs.add(getString(R.string.feat_features));
+        defs.add(Arrays.asList(
+                withInfo(createSwitch(R.drawable.ic_content_copy, A_SOCIAL, getString(R.string.ig_profile_menu_tools), "profileMenuTools"), R.string.ie_info_profile_menu_tools),
+                withInfo(createSwitch(R.drawable.ic_heart, A_SOCIAL, getString(R.string.ig_post_counts_feature), "postCountSpoof"), R.string.ig_post_counts_hint),
+                withInfo(createSwitch(R.drawable.ic_eye, A_SOCIAL, getString(R.string.ig_profile_spoofer), "profileSpoofer"), R.string.ig_profile_spoofer_note),
+                profileSpoofItem(),
+                withInfo(createSwitch(R.drawable.ic_search, A_SOCIAL, getString(R.string.ig_profile_analyzer), "profileAnalyzer"), R.string.ie_info_profile_analyzer),
+                createTool(R.drawable.ic_ui_chart_analyzer, A_SOCIAL, getString(R.string.an_open), getString(R.string.an_open_sub),
+                        () -> startActivity(new android.content.Intent(requireContext(),
+                                io.github.somilkhan.instaeclipse2.ui.analyzer.AnalyzerActivity.class))),
+                ownAnalyzerSwitch(false),
+                ownAnalyzerSwitch(true),
+                withInfo(createSwitch(R.drawable.ic_notification, A_SOCIAL, getString(R.string.ig_confirm_follows), "confirmFollows"), R.string.ie_info_confirm_follows),
+                createSwitch(R.drawable.ic_notification, A_SOCIAL, getString(R.string.ig_dialog_misc_profile_follows_label), "profileFollowsYouLabel"),
+                createSwitch(R.drawable.ic_notification, A_SOCIAL, getString(R.string.ig_dialog_fancy_bio_font), "fancyBioFont"),
+                createSwitch(R.drawable.ic_block, A_SOCIAL, getString(R.string.ig_dialog_hide_threads_button), "hideThreadsButton"),
+                createSwitch(R.drawable.ic_notification, A_SOCIAL, getString(R.string.ig_dialog_misc_show_follower_toast), "showFollowerToast"),
+                createSwitch(R.drawable.ic_download, A_SOCIAL, getString(R.string.ig_dialog_misc_follow_export), "followListExport"),
+                createSwitch(R.drawable.ic_eye, A_SOCIAL, getString(R.string.ig_feat_followers_history), "followersHistory"),
+                createSwitch(R.drawable.ic_save, A_SOCIAL, getString(R.string.ig_saved_on_profile), "savedOnProfile"),
+                createSwitch(R.drawable.ic_story_ring, A_SOCIAL, getString(R.string.ig_dialog_hide_profile_highlights), "hideProfileHighlights"),
+                createSwitch(R.drawable.ic_block, A_SOCIAL, getString(R.string.ig_dialog_hide_profile_banners), "hideProfileBanners")
+        ));
+
+        return defs;
+    }
+
+
+    private void loadAppMenu() {
+        showMenu("app", getString(R.string.menu_app), buildAppDefs());
+    }
+
+    private List<Object> buildAppDefs() {
+        List<Object> defs = new ArrayList<>();
+
+        defs.add(getString(R.string.feat_features));
+        defs.add(Arrays.asList(
+                createExtrasSwitch("#0A84FF", "unlimitedAccounts"),
+                createExtrasSwitch("#0A84FF", "fixNotificationRegistration"),
+                safePacingSwitch(),
+                createSwitch(R.drawable.ic_notification, "#0A84FF", getString(R.string.ig_notif_group_title), "groupNotifications"),
+                createSwitch(R.drawable.ic_notification, "#0A84FF", getString(R.string.ig_notif_group_by_type), "groupNotificationsByType"),
+                createSwitch(R.drawable.ic_notification, "#0A84FF", getString(R.string.ig_dialog_misc_show_feature_toasts), "showFeatureToasts"),
+                createSwitch(R.drawable.ic_ui_external, "#0A84FF", getString(R.string.ig_dialog_open_links_externally), "openLinksExternally"),
+                createSwitch(R.drawable.ic_timer, "#0A84FF", getString(R.string.ig_stop_background_heartbeat), "stopBackgroundHeartbeat"),
+                createSwitch(R.drawable.ic_timer, "#0A84FF", getString(R.string.ig_stop_upload_alarm), "stopUploadAlarm"),
+                createSwitch(R.drawable.ic_timer, "#0A84FF", getString(R.string.ig_stop_background_prefetch), "stopBackgroundPrefetch"),
+                createClickable(R.drawable.ic_link, "#0A84FF", shareDomainLabel(), this::showShareDomainDialog)
+        ));
+        if (io.github.somilkhan.instaeclipse2.ota.Ota.available()) {
+            defs.add(getString(R.string.ie_updates));
+            defs.add(Arrays.asList(autoFixesSwitch()));
+        }
+        // Copies not signed by Instagram get no downloads or settings until the user trusts their key.
+        List<Object> clones = new ArrayList<>();
+        for (String pkg : io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.installedClones(requireContext())) {
+            FeatureItem clone = createNav(appLabel(pkg), () -> showCloneTrustDialog(pkg));
+            clone.subtitle = getString(io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.isTrusted(requireContext(), pkg)
+                    ? R.string.clone_trusted
+                    : io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.hasSharedKey(requireContext(), pkg)
+                    ? R.string.clone_shared_key : R.string.clone_untrusted);
+            clones.add(clone);
+        }
+        if (!clones.isEmpty()) {
+            defs.add(getString(R.string.clone_section));
+            defs.add(clones);
+        }
+        // Auto-clear cache (mirrors the in-IG dialog's Tools section).
+        defs.add(getString(R.string.ig_dialog_section_auto_clear_cache));
+        defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_timer, "#FF9F0A", getString(R.string.ig_dialog_auto_clear_cache), "autoClearCache"),
+                createClickable(R.drawable.ic_folder, "#FF9F0A",
+                        getString(R.string.ig_dialog_auto_clear_cache_size, localCache.getInt("autoClearCacheSizeMb", 100)),
+                        this::pickAutoClearSize)
+        ));
+
+        // Instagram-side patch diagnostics: the same row the Tools group carried before the
+        // menu rebuild, next to the other Instagram-runtime actions.
+        defs.add(getString(R.string.feat_group_tools));
+        defs.add(Arrays.asList(
+                createTool(R.drawable.ic_terminal, "#64D2FF", getString(R.string.tool_patch_diagnostics),
+                        getString(R.string.tool_patch_diagnostics_sub), this::runPatchDiagnostics),
+                createTool(R.drawable.ic_ui_shield, "#64D2FF", getString(R.string.ie_crash_raw),
+                        getString(rawCrashFileWanted() ? R.string.ie_crash_raw_on : R.string.ie_crash_raw_off), this::toggleRawCrashFile)
+        ));
+
+        return defs;
+    }
+
+
+    private boolean rawCrashFileWanted() {
+        return localCache.getBoolean(io.github.somilkhan.instaeclipse2.utils.crash.CrashReportProvider.PREF_RAW_ONCE, false);
+    }
+
+    /** For one report only: the raw file can hold private data, so it is never saved without asking. */
+    private void toggleRawCrashFile() {
+        if (rawCrashFileWanted()) {
+            setRawCrashFile(false);
+            return;
+        }
+        GlassDialogs.builder(requireContext()).setTitle(R.string.ie_crash_raw).setMessage(R.string.ie_crash_raw_warning)
+                .setPositiveButton(R.string.ie_crash_raw_allow, (d, w) -> setRawCrashFile(true))
+                .setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    private void setRawCrashFile(boolean on) {
+        localCache.edit().putBoolean(io.github.somilkhan.instaeclipse2.utils.crash.CrashReportProvider.PREF_RAW_ONCE, on).apply();
+        if ("app".equals(currentMenu)) loadAppMenu();
+    }
+
+    private String appLabel(String pkg) {
+        try {
+            android.content.pm.PackageManager pm = requireContext().getPackageManager();
+            return String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)));
+        } catch (Exception e) { return pkg; }
+    }
+
+    private void showCloneTrustDialog(String pkg) {
+        Context ctx = requireContext();
+        boolean trusted = io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.isTrusted(ctx, pkg);
+        if (!trusted && io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.hasSharedKey(ctx, pkg)) {
+            // Its key is public, so there is nothing to trust until it is patched again.
+            startActivity(new Intent(ctx, io.github.somilkhan.instaeclipse2.utils.patcher.PatcherActivity.class)
+                    .putExtra(io.github.somilkhan.instaeclipse2.utils.patcher.PatcherActivity.EXTRA_USE_INSTALLED, true));
+            return;
+        }
+        String sha = io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.signerSha256(ctx, pkg);
+        MaterialAlertDialogBuilder b = GlassDialogs.builder(ctx)
+                .setTitle(appLabel(pkg))
+                .setMessage(getString(R.string.ie_clone_dialog, pkg,
+                        io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.pretty(sha)))
+                .setNegativeButton(android.R.string.cancel, null);
+        if (trusted) {
+            b.setPositiveButton(R.string.ie_clone_untrust, (d, w) -> {
+                io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.untrust(ctx, pkg);
+                if ("app".equals(currentMenu)) loadAppMenu();
+            });
+        } else if (sha != null) {
+            b.setPositiveButton(R.string.ie_clone_trust, (d, w) -> {
+                boolean ok = io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.trust(ctx, pkg);
+                io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx,
+                        getString(ok ? R.string.ie_clone_trusted_toast : R.string.ie_clone_trust_failed), Toast.LENGTH_LONG).show();
+                if ("app".equals(currentMenu)) loadAppMenu();
+            });
+        }
+        b.show();
+    }
+
+    private void resetCrashFolder() {
+        // Give the folder grant back (unless downloads still use it); it used to be kept forever
+        // and count against the per-app limit of persisted grants.
+        io.github.somilkhan.instaeclipse2.utils.download.SafGrants.releaseReplaced(requireContext().getContentResolver(), localCache,
+                localCache.getString(io.github.somilkhan.instaeclipse2.utils.crash.CrashReportProvider.PREF_URI, ""),
+                null, localCache.getString("downloaderCustomUri", ""));
+        localCache.edit()
+                .remove(io.github.somilkhan.instaeclipse2.utils.crash.CrashReportProvider.PREF_URI)
+                .remove(io.github.somilkhan.instaeclipse2.utils.crash.CrashReportProvider.PREF_PATH)
+                .commit();
+        if ("app".equals(currentMenu)) loadAppMenu();
+    }
+
+    private void openInstagram() {
+        Intent launch = requireContext().getPackageManager()
+                .getLaunchIntentForPackage(io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.activeInstagramPackage(requireContext()));
+        if (launch != null) startActivity(launch);
+        else io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(),
+                getString(R.string.not_installed_instagram), Toast.LENGTH_SHORT).show();
+    }
+
+    /** Saves a string setting locally and pushes it to Instagram. */
+    private void putStringPref(String key, String value) {
+        localCache.edit().putString(key, value).commit();
+        makeLocalCacheWorldReadable();
+        Intent b = new Intent("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF_STRING");
+        b.putExtra("key", key);
+        b.putExtra("value", value);
+        io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), b);
+    }
+
+    /** Saves a boolean setting locally and pushes it to Instagram. */
+    private void putBoolPref(String key, boolean value) {
+        localCache.edit().putBoolean(key, value).commit();
+        makeLocalCacheWorldReadable();
+        Intent b = new Intent("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF");
+        b.putExtra("key", key);
+        b.putExtra("value", value);
+        io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), b);
+    }
+
+    // ── Piko ports (batch 2): pickers ──────────────────────────────────────────
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    /** One-line text setting (usernames list or package name). */
+    private void editStringPref(int titleRes, int hintRes, String key, Runnable reload) {
+        final android.widget.EditText input = new android.widget.EditText(requireContext());
+        input.setSingleLine(true);
+        input.setHint(hintRes);
+        input.setText(localCache.getString(key, ""));
+        int pad = (int) (20 * getResources().getDisplayMetrics().density);
+        android.widget.FrameLayout box = new android.widget.FrameLayout(requireContext());
+        box.setPadding(pad, pad / 2, pad, 0);
+        box.addView(input);
+        GlassDialogs.builder(requireContext())
+                .setTitle(titleRes)
+                .setView(box)
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    String v = input.getText().toString().trim();
+                    putStringPref(key, v);
+                    reload.run();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    // ── Focus Lock (Piko port): Extreme Mode with an end time ──────────────────
+
+    private long focusLockLeft() {
+        return io.github.somilkhan.instaeclipse2.utils.feature.FocusLock.until(localCache.getString("focusLockUntil", ""))
+                - System.currentTimeMillis();
+    }
+
+    /** A finished lock releases Extreme Mode (the chosen switches stay as they are). */
+    private void expireFocusLockLocal() {
+        if (!io.github.somilkhan.instaeclipse2.utils.feature.FocusLock.isExpired(
+                localCache.getString("focusLockUntil", ""), System.currentTimeMillis())) return;
+        putStringPref("focusLockUntil", "");
+        putBoolPref("isExtremeMode", false);
+    }
+
+    /** Two switches; each one's number, and the break, show only while they matter. */
+    private List<FeatureItem> reelsLimitItems() {
+        boolean count = getCurrentState("reelsLimitByCount"), time = getCurrentState("reelsLimitByTime");
+        List<FeatureItem> rows = new ArrayList<>();
+        rows.add(limitSwitch(R.drawable.ic_movie, R.string.ig_reels_limit_by_count, "reelsLimitByCount"));
+        if (count) rows.add(limitNumber(LimitDialogs.countLabel(requireContext(), localCache.getInt("reelsLimitCount", 30)),
+                R.string.ig_reels_limit_count_label, "reelsLimitCount", 30, LimitDialogs.MAX_REELS));
+        rows.add(limitSwitch(R.drawable.ic_ui_timer, R.string.ig_reels_limit_by_time, "reelsLimitByTime"));
+        if (time) rows.add(limitNumber(LimitDialogs.minutesLabel(requireContext(), localCache.getInt("reelsLimitMinutes", 15)),
+                R.string.ig_reels_limit_time_label, "reelsLimitMinutes", 15, LimitDialogs.MAX_MINUTES));
+        if (count || time) rows.add(limitNumber(LimitDialogs.breakLabel(requireContext(), localCache.getInt("reelsBreakMinutes", 5)),
+                R.string.ig_reels_break, "reelsBreakMinutes", 5, LimitDialogs.MAX_BREAK));
+        return rows;
+    }
+
+    private FeatureItem limitSwitch(int icon, int label, String key) {
+        FeatureItem item = createSwitch(icon, A_GREEN, getString(label), key);
+        item.localChecked = () -> getCurrentState(key);
+        item.onLocalToggle = on -> {
+            putBoolPref(key, on);
+            // After the thumb has moved, else the new rows cut its slide short.
+            if (getView() != null) getView().postDelayed(() -> {
+                if (isAdded() && "reels".equals(currentMenu)) loadReelsMenu();
+            }, 220);
+        };
+        return item;
+    }
+
+    private FeatureItem limitNumber(String label, int title, String key, int def, int max) {
+        return createClickable(R.drawable.ic_tune, A_GREEN, label, () ->
+                LimitDialogs.number(requireContext(), title, !"reelsLimitCount".equals(key), localCache.getInt(key, def), max, 5, n -> {
+                    putIntPref(key, n);
+                    loadReelsMenu();
+                }));
+    }
+
+    private FeatureItem focusScheduleItem() {
+        String saved = localCache.getString("focusSchedule", "");
+        return createClickable(R.drawable.ic_ui_timer, "#FF9F0A", LimitDialogs.scheduleLabel(requireContext(), saved),
+                () -> LimitDialogs.schedule(requireContext(), saved, s -> {
+                    putStringPref("focusSchedule", s);
+                    loadDistractionMenu();
+                }));
+    }
+
+    private FeatureItem focusLockItem() {
+        long left = focusLockLeft();
+        boolean locked = getCurrentState("isExtremeMode") && left > 0;
+        String title = getString(R.string.ig_focus_lock) + (locked ? "  ·  " + getString(R.string.ig_focus_lock_active,
+                io.github.somilkhan.instaeclipse2.utils.feature.FocusLock.format(left)) : "");
+        return createClickable(R.drawable.ic_ui_timer, "#FF9F0A", title, this::showFocusLockDialog);
+    }
+
+    private void showFocusLockDialog() {
+        expireFocusLockLocal();
+        if (getCurrentState("isExtremeMode")) {
+            long left = focusLockLeft();
+            if (left > 0) io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), getString(R.string.ig_focus_lock_locked_toast,
+                    io.github.somilkhan.instaeclipse2.utils.feature.FocusLock.format(left)), Toast.LENGTH_SHORT).show();
+            return;
+        }
+        boolean any = false;
+        for (String k : Arrays.asList("disableStories", "disableFeed", "disableReels", "disableReelsExceptDM", "disableExplore", "disableComments"))
+            if (getCurrentState(k)) { any = true; break; }
+        if (!any) {
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), getString(R.string.ig_focus_lock_none), Toast.LENGTH_SHORT).show();
+            return;
+        }
+        long[] durations = io.github.somilkhan.instaeclipse2.utils.feature.FocusLock.DURATIONS_MS;
+        String[] labels = new String[durations.length];
+        for (int i = 0; i < durations.length; i++) labels[i] = io.github.somilkhan.instaeclipse2.utils.feature.FocusLock.format(durations[i]);
+        GlassDialogs.builder(requireContext())
+                .setTitle(R.string.ig_focus_lock_pick)
+                .setItems(labels, (d, which) -> GlassDialogs.builder(requireContext())
+                        .setTitle(R.string.ig_focus_lock)
+                        .setMessage(getString(R.string.ig_focus_lock_confirm, labels[which]))
+                        .setPositiveButton(R.string.ig_focus_lock_start, (d2, w2) -> {
+                            putStringPref("focusLockUntil", io.github.somilkhan.instaeclipse2.utils.feature.FocusLock.endFor(
+                                    System.currentTimeMillis(), durations[which]));
+                            putBoolPref("isDistractionFree", true);
+                            putBoolPref("isExtremeMode", true);
+                            loadDistractionMenu();
+                        })
+                        .setNegativeButton(R.string.ig_dialog_cancel, null)
+                        .show())
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    /** Saves an int setting locally and pushes it to Instagram. */
+    private void putIntPref(String key, int value) {
+        localCache.edit().putInt(key, value).commit();
+        makeLocalCacheWorldReadable();
+        Intent b = new Intent("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF_INT");
+        b.putExtra("key", key);
+        b.putExtra("value", value);
+        io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), b);
+    }
+
+    private void pickAutoClearSize() {
+        // Same reachable presets as the in-IG dialog (IG's real cache is small).
+        final int[] values = {50, 100, 200, 500};
+        int current = localCache.getInt("autoClearCacheSizeMb", 100);
+        String[] labels = new String[values.length];
+        int sel = 0;
+        for (int i = 0; i < values.length; i++) {
+            labels[i] = values[i] + " MB";
+            if (values[i] == current) sel = i;
+        }
+        GlassDialogs.builder(requireContext())
+                .setTitle(getString(R.string.ig_dialog_section_auto_clear_cache))
+                .setSingleChoiceItems(labels, sel, (dialog, which) -> {
+                    putIntPref("autoClearCacheSizeMb", values[which]);
+                    dialog.dismiss();
+                    loadAppMenu();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    /** Lock (Privacy). Companion app only toggles the persisted flags - the passcode itself is set
+     *  from inside Instagram (the module has no passcode field here). */
+    private void loadLockMenu() {
+        showMenu("lock", getString(R.string.ig_dialog_misc_lock_section), buildLockDefs());
+    }
+
+    private List<Object> buildLockDefs() {
+        List<Object> defs = new ArrayList<>();
+
+        defs.add(getString(R.string.feat_features));
+        defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_shield, "#5E5CE6", getString(R.string.ig_dialog_misc_lock_dms), "lockDirectMessages"),
+                createSwitch(R.drawable.ic_shield, "#5E5CE6", getString(R.string.ig_dialog_misc_lock_dms_always), "lockDirectAlways"),
+                createSwitch(R.drawable.ic_shield, "#5E5CE6", getString(R.string.ig_dialog_misc_lock_whole_app), "lockWholeApp"),
+                createSwitch(R.drawable.ic_shield, "#5E5CE6", getString(R.string.ig_locked_coll_setting), "lockSavedCollections"),
+                createSwitch(R.drawable.ic_shield, "#5E5CE6", getString(R.string.ig_dialog_misc_lock_fingerprint), "lockUseFingerprint")
+        ));
+
+        // The passcode is set from inside Instagram (stored hashed in IG's own prefs), so the app
+        // only points there; tapping opens Instagram.
+        defs.add(Arrays.asList(
+                createTool(R.drawable.ic_shield, "#5E5CE6", getString(R.string.ig_dialog_misc_lock_dms_set),
+                        getString(R.string.lock_code_set_in_ig), this::openInstagram)
+        ));
+
+        return defs;
+    }
+
+
+    /** Hide Specific Chats (Privacy). The companion app toggles the feature; hiding/unhiding a
+     *  specific chat is done from inside Instagram. */
+    private void loadHideChatsMenu() {
+        showMenu("hidechats", getString(R.string.ig_hide_chats_title), buildHideChatsDefs());
+    }
+
+    private List<Object> buildHideChatsDefs() {
+        List<Object> defs = new ArrayList<>();
+
+        defs.add(getString(R.string.feat_features));
+        defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_eye_off, "#5E5CE6", getString(R.string.ig_dialog_misc_hide_chats), "hideSpecificChats"),
+                createSwitch(R.drawable.ic_eye_off, "#5E5CE6", getString(R.string.ie_show_hide_button), "showHideChatButton")
+        ));
+
+        // Note: hiding/unhiding a specific chat is done from inside Instagram.
+
+        return defs;
+    }
+
+
+    private void loadLocationMenu() {
+        showMenu("location", getString(R.string.ig_dialog_section_location), buildLocationDefs());
+    }
+
+    private List<Object> buildLocationDefs() {
+        List<Object> defs = new ArrayList<>();
+
+        defs.add(getString(R.string.feat_features));
+        defs.add(Arrays.asList(createSwitch(R.drawable.ic_pin, "#FFD60A", getString(R.string.ig_dialog_location_spoof_enable), "spoofLocation")));
+
+        double lat = 0.0, lng = 0.0;
+        try { lat = Double.parseDouble(localCache.getString("spoofLat", "0")); } catch (Throwable ignored) {}
+        try { lng = Double.parseDouble(localCache.getString("spoofLng", "0")); } catch (Throwable ignored) {}
+        String label = localCache.getString("spoofLabel", "");
+        String place = !io.github.somilkhan.instaeclipse2.mods.location.LocationPresets.valid(lat, lng)
+                ? getString(R.string.ig_dialog_location_unset)
+                : !label.isEmpty() ? label : io.github.somilkhan.instaeclipse2.mods.location.LocationPresets.coords(lat, lng);
+
+        final double curLat = lat, curLng = lng;
+        defs.add(getString(R.string.ig_dialog_location_current_title));
+        defs.add(Arrays.asList(createNav(R.drawable.ic_search, "#FFD60A", place, () -> {
+            Intent i = new Intent(requireContext(), LocationPickerActivity.class);
+            i.putExtra(LocationPickerActivity.EXTRA_LAT, curLat);
+            i.putExtra(LocationPickerActivity.EXTRA_LNG, curLng);
+            locationPickerLauncher.launch(i);
+        })));
+
+        List<io.github.somilkhan.instaeclipse2.mods.location.LocationPresets.Preset> recent =
+                io.github.somilkhan.instaeclipse2.mods.location.LocationPresets.parse(localCache.getString("spoofRecent", ""));
+        if (!recent.isEmpty()) {
+            List<FeatureItem> rows = new ArrayList<>();
+            for (io.github.somilkhan.instaeclipse2.mods.location.LocationPresets.Preset p : recent) {
+                rows.add(createNav(R.drawable.ic_timer, "#FFD60A", p.title(), () -> {
+                    io.github.somilkhan.instaeclipse2.mods.location.LocationPresets.applyFromCompanion(requireContext(), p);
+                    io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), R.string.ig_dialog_location_applied, Toast.LENGTH_SHORT).show();
+                    loadLocationMenu();
+                }));
+            }
+            defs.add(getString(R.string.ig_dialog_location_recent));
+            defs.add(rows);
+        }
+
+        return defs;
+    }
+
+
+    private void loadThemeMenu() {
+        showMenu("theme", getString(R.string.theme_title), buildThemeDefs());
+    }
+
+    private List<Object> buildThemeDefs() {
+        List<Object> defs = new ArrayList<>();
+
+        defs.add(getString(R.string.ig_app_icon_title));
+        defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_palette, "#FF375F", getString(R.string.ig_free_app_icons), "freeAppIcons")));
+
+        defs.add(getString(R.string.ig_glass_tab_bar_section));
+        defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_tune, "#FF375F", getString(R.string.ig_glass_tab_bar), "glassTabBar"),
+                createSwitch(R.drawable.ic_tune, "#FF375F", getString(R.string.ig_edge_to_edge), "edgeToEdge")));
+
+        defs.add(getString(R.string.theme_section_colors));
+        defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_palette, "#FF375F", getString(R.string.theme_enable), "customThemeEnabled"),
+                createClickable(R.drawable.ic_palette, "#FF375F", getString(R.string.theme_customize), () ->
+                        themeCustomizerLauncher.launch(new Intent(requireContext(), ThemeCustomizerActivity.class))),
+                // Follows the phone's mode, like the customizer and the in-IG dialog.
+                isNightMode()
+                        ? createClickable(R.drawable.ic_palette, "#FF375F",
+                                getString(R.string.theme_dark_mode) + ": " + darkModeLabel(localCache.getInt("themePresetId", 1)),
+                                this::pickDarkModeTheme)
+                        : createClickable(R.drawable.ic_palette, "#FF375F",
+                                getString(R.string.theme_light_mode) + ": " + lightModeLabel(localCache.getInt("themeLightPresetId", -1)),
+                                this::pickLightModeTheme)
+        ));
+
+        // Theme extras: Material You accent + OLED surfaces layer on the custom theme; accent-only
+        // recolor works on its own. The accent color itself is picked inside Instagram.
+        defs.add(getString(R.string.theme_section_extras));
+        defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_palette, "#FF375F", getString(R.string.theme_dynamic_accent), "themeDynamicAccent"),
+                createSwitch(R.drawable.ic_palette, "#FF375F", getString(R.string.theme_oled_surfaces), "themeOledSurfaces"),
+                createSwitch(R.drawable.ic_palette, "#FF375F", getString(R.string.theme_accent_only), "themeAccentOnly")
+        ));
+
+        // Fonts & Emoji now live under Custom Theme (mirrors the in-IG dialog). File pickers run
+        // inside Instagram; here the companion app only toggles the flags.
+        defs.add(getString(R.string.theme_section_fonts));
+        defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_ui_text_aa, "#FF375F", getString(R.string.ig_dialog_misc_custom_font), "customFontEnabled"),
+                createSwitch(R.drawable.ic_ui_sticker_face, "#FF375F", getString(R.string.ig_dialog_misc_custom_emoji), "customEmojiEnabled")
+        ));
+        // Note: font & emoji files are picked from inside Instagram.
+
+        return defs;
+    }
+
+
+    /** Found by search; on the main list this is the Appearance row. */
+    private List<Object> buildAppStyleDefs() {
+        List<Object> defs = new ArrayList<>();
+        defs.add(java.util.Collections.singletonList(createNav(getString(R.string.look_title), this::openAppearanceSettings)));
+        return defs;
+    }
+
+    /** Theme, colours and text size of this app. */
+    private void openAppearanceSettings() {
+        startActivity(new Intent(requireContext(), AppearanceActivity.class));
+    }
+
+    private String lightModeLabel(int value) {
+        if (value == 0) return getString(R.string.theme_light_same);
+        if (value == -1) return getString(R.string.theme_light_stock);
+        return io.github.somilkhan.instaeclipse2.mods.ui.theme.ThemePresets.getDisplayName(requireContext(), value);
+    }
+
+    private boolean isNightMode() {
+        return (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    private String darkModeLabel(int value) {
+        if (value == 0) return getString(R.string.theme_section_custom);
+        return io.github.somilkhan.instaeclipse2.mods.ui.theme.ThemePresets.getDisplayName(requireContext(), value);
+    }
+
+    /** Dark-mode theme: one of the dark presets, or the custom palette when that is in use. */
+    private void pickDarkModeTheme() {
+        int current = localCache.getInt("themePresetId", 1);
+        int[] presets = io.github.somilkhan.instaeclipse2.ui.theme.CuratedPresets.filter(
+                io.github.somilkhan.instaeclipse2.mods.ui.theme.ThemePresets.darkModeChoices(), current);
+        final int[] values;
+        if (current == 0) {
+            values = new int[presets.length + 1];
+            System.arraycopy(presets, 0, values, 1, presets.length);
+        } else {
+            values = presets;
+        }
+        String[] labels = new String[values.length];
+        int sel = 0;
+        for (int i = 0; i < values.length; i++) {
+            labels[i] = darkModeLabel(values[i]);
+            if (values[i] == current) sel = i;
+        }
+        GlassDialogs.builder(requireContext())
+                .setTitle(getString(R.string.theme_dark_mode))
+                .setSingleChoiceItems(labels, sel, (dialog, which) -> {
+                    putIntPref("themePresetId", values[which]);
+                    dialog.dismiss();
+                    loadThemeMenu();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    /** Light-mode behaviour of the custom theme (#251). */
+    private void pickLightModeTheme() {
+        int current = localCache.getInt("themeLightPresetId", -1);
+        final int[] values = io.github.somilkhan.instaeclipse2.ui.theme.CuratedPresets.filter(
+                io.github.somilkhan.instaeclipse2.mods.ui.theme.ThemePresets.lightModeChoices(), current);
+        String[] labels = new String[values.length];
+        int sel = 0;
+        for (int i = 0; i < values.length; i++) {
+            labels[i] = lightModeLabel(values[i]);
+            if (values[i] == current) sel = i;
+        }
+        GlassDialogs.builder(requireContext())
+                .setTitle(getString(R.string.theme_light_mode))
+                .setSingleChoiceItems(labels, sel, (dialog, which) -> {
+                    int value = values[which];
+                    SharedPreferences.Editor ed = localCache.edit();
+                    ed.putInt("themeLightPresetId", value);
+                    ed.commit();
+                    makeLocalCacheWorldReadable();
+
+                    Intent b = new Intent("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF_INT");
+                    b.putExtra("key", "themeLightPresetId");
+                    b.putExtra("value", value);
+                    io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), b);
+
+                    dialog.dismiss();
+                    loadThemeMenu();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private String qualityLabel(int h) {
+        if (h == 360) return getString(R.string.ig_dialog_quality_360);
+        if (h == 480) return getString(R.string.ig_dialog_quality_480);
+        if (h == 720) return getString(R.string.ig_dialog_quality_720);
+        if (h == 1080) return getString(R.string.ig_dialog_quality_1080);
+        if (h == Integer.MAX_VALUE) return getString(R.string.ig_dialog_quality_max);
+        return getString(R.string.ig_dialog_quality_auto);
+    }
+
+    private void loadReelsMenu() {
+        showMenu("reels", getString(R.string.menu_reels), buildReelsDefs());
+    }
+
+    private void loadStoriesMenu() {
+        showMenu("stories", getString(R.string.menu_stories), buildStoriesDefs());
+    }
+
+    private List<Object> buildReelsDefs() {
+        List<Object> defs = new ArrayList<>();
+        defs.add(Arrays.asList(
+                createExtrasSwitch(A_GREEN, "reelsAutoScroll"),
+                createExtrasSwitch(A_GREEN, "reelsLockScroll"),
+                createSwitch(R.drawable.ic_movie, A_GREEN, getString(R.string.ig_dialog_downloader_reel_scrubber), "forceReelScrubber"),
+                createSwitch(R.drawable.ic_ui_timer, A_GREEN, getString(R.string.ig_dialog_reels_hold_left_slow), "holdLeftSlowMotion"),
+                createSwitch(R.drawable.ic_movie, A_GREEN, getString(R.string.ig_dialog_downloader_offer_speed), "offerPlaybackSpeed"),
+                createSwitch(R.drawable.ic_movie, A_GREEN, getString(R.string.ig_background_play_title), "keepVideoPlayingBackground"),
+                pipItem(),
+                createExtrasSwitch(A_GREEN, "reelsBlurBars"),
+                createExtrasSwitch(A_GREEN, "roundReelCorners")
+        ));
+
+        defs.add(getString(R.string.ig_reels_limit));
+        defs.add(reelsLimitItems());
+
+        defs.add(getString(R.string.ig_dialog_reels_clean_up));
+        defs.add(Arrays.asList(
+                createExtrasSwitch(A_GREEN, "reelsHideFollow"),
+                createExtrasSwitch(A_GREEN, "reelsHideMetaAi"),
+                createExtrasSwitch(A_GREEN, "reelsHidePills"),
+                createExtrasSwitch(A_GREEN, "reelsHideCommentBar")
+        ));
+        defs.add(getString(R.string.ig_reels_filter_section));
+        defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_movie, A_GREEN, getString(R.string.ig_reels_filter_caption), "hideReelsByCaption"),
+                createClickable(R.drawable.ic_search, A_GREEN, getString(R.string.ig_reels_filter_caption_title),
+                        () -> editLinesPref(R.string.ig_reels_filter_caption_title, R.string.ig_reels_filter_caption_hint, "reelsBlockedWords")),
+                createSwitch(R.drawable.ic_movie, A_GREEN, getString(R.string.ig_reels_filter_language), "hideReelsByLanguage"),
+                createClickable(R.drawable.ic_search, A_GREEN, getString(R.string.ig_reels_filter_language_title),
+                        () -> editLinesPref(R.string.ig_reels_filter_language_title, R.string.ig_reels_filter_language_hint, "reelsBlockedLanguages")),
+                createSwitch(R.drawable.ic_movie, A_GREEN, getString(R.string.ig_reels_filter_low_views), "hideLowViewReels"),
+                createClickable(R.drawable.ic_movie, A_GREEN, getString(R.string.ig_reels_filter_threshold_title), this::editReelThresholds)
+        ));
+        return defs;
+    }
+
+
+    /** Reels floating window: Instagram only opens it on Android 15+. */
+    private FeatureItem pipItem() {
+        FeatureItem item = createSwitch(R.drawable.ic_movie, A_GREEN, getString(R.string.ig_video_pip_title), "videoPictureInPicture");
+        if (Build.VERSION.SDK_INT < 35) item.subtitle = getString(R.string.requires_android_15);
+        return item;
+    }
+
+    private android.widget.LinearLayout dialogBox() {
+        android.widget.LinearLayout box = new android.widget.LinearLayout(requireContext());
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int pad = (int) (20 * getResources().getDisplayMetrics().density);
+        box.setPadding(pad, pad / 2, pad, 0);
+        return box;
+    }
+
+    private android.widget.EditText linesInput(int hintRes, String key) {
+        android.widget.EditText input = new android.widget.EditText(requireContext());
+        input.setSingleLine(false);
+        input.setMinLines(3);
+        input.setGravity(android.view.Gravity.TOP | android.view.Gravity.START);
+        input.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        input.setHint(hintRes);
+        input.setText(localCache.getString(key, ""));
+        return input;
+    }
+
+    /** Multi-line text setting (one entry per line). */
+    private void editLinesPref(int titleRes, int hintRes, String key) {
+        android.widget.EditText input = linesInput(hintRes, key);
+        android.widget.LinearLayout box = dialogBox();
+        box.addView(input);
+        GlassDialogs.builder(requireContext()).setTitle(titleRes).setView(box)
+                .setPositiveButton(R.string.ig_profile_spoofer_save, (d, w) -> putStringPref(key, input.getText().toString().trim()))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    /** Minimum view and like counts for the low-view reel filter (0 = ignore that count). */
+    private void editReelThresholds() {
+        String[] keys = {"reelMinViews", "reelMinLikes"};
+        int[] hints = {R.string.ig_reels_filter_min_views, R.string.ig_reels_filter_min_likes};
+        android.widget.EditText[] inputs = new android.widget.EditText[2];
+        android.widget.LinearLayout box = dialogBox();
+        for (int i = 0; i < 2; i++) {
+            TextView label = new TextView(requireContext());
+            label.setText(hints[i]);
+            box.addView(label);
+            inputs[i] = new android.widget.EditText(requireContext());
+            inputs[i].setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+            inputs[i].setText(String.valueOf(localCache.getInt(keys[i], 0)));
+            box.addView(inputs[i]);
+        }
+        GlassDialogs.builder(requireContext()).setTitle(R.string.ig_reels_filter_threshold_title).setView(box)
+                .setPositiveButton(R.string.ig_profile_spoofer_save, (d, w) -> {
+                    for (int i = 0; i < 2; i++) {
+                        putIntPref(keys[i], Math.max(0, io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils
+                                .parseSpoofCount(inputs[i].getText().toString())));
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+    private List<Object> buildStoriesDefs() {
+        List<Object> defs = new ArrayList<>();
+        defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_story_ring, A_GREEN, getString(R.string.ig_dialog_misc_disable_story_autoswipe), "disableStoryFlipping"),
+                createSwitch(R.drawable.ic_at, A_GREEN, getString(R.string.ig_dialog_misc_view_story_mentions), "enableStoryMentions"),
+                createSwitch(R.drawable.ic_link, A_GREEN, getString(R.string.ig_dialog_misc_story_links), "storyLinks"),
+                createSwitch(R.drawable.ic_info, A_GREEN, getString(R.string.ig_dialog_misc_story_info), "storyInfo"),
+                createSwitch(R.drawable.ic_ui_person, A_GREEN, getString(R.string.ig_dialog_misc_viewer_search), "storyViewerSearch"),
+                createExtrasSwitch(A_GREEN, "hideStoriesTray")
+        ));
+        defs.add(Arrays.asList(
+                createClickable(R.drawable.ic_story_ring, A_GREEN,
+                        getString(R.string.ig_story_tray_size) + "  ·  " + localCache.getInt("storyTrayScale", 100) + "%",
+                        this::chooseStoryTraySize),
+                createClickable(R.drawable.ic_palette, A_GREEN, storyRingColorText(), this::chooseStoryRingColor)
+        ));
+
+        return defs;
+    }
+
+
+    private void loadQualityMenu() {
+        showMenu("quality", getString(R.string.menu_quality), buildQualityDefs());
+    }
+
+    private List<Object> buildQualityDefs() {
+        List<Object> defs = new ArrayList<>();
+        int current = localCache.getInt("forceReelQuality", 0);
+        defs.add(Arrays.asList(
+                createClickable(R.drawable.ic_movie, "#FF9F0A",
+                        getString(R.string.ig_dialog_quality_force_reels) + ": " + qualityLabel(current), () -> pickQuality(current)),
+                createExtrasSwitch("#FF9F0A", "highResolutionImages"),
+                createSwitch(R.drawable.ic_upload, "#FF9F0A", getString(R.string.ig_dialog_max_upload_quality), "maxUploadQuality"),
+                createClickable(R.drawable.ic_movie, "#FF9F0A", spoofDeviceLabel(), this::showSpoofDeviceDialog)
+        ));
+        return defs;
+    }
+
+
+    private String[] spoofDeviceNames() {
+        String[] ids = io.github.somilkhan.instaeclipse2.mods.misc.DeviceSpoofHook.DEVICES;
+        String[] names = new String[ids.length];
+        for (int i = 0; i < ids.length; i++) {
+            String n = io.github.somilkhan.instaeclipse2.mods.misc.DeviceSpoofHook.deviceName(ids[i]);
+            names[i] = n != null ? n : getString(R.string.ig_dialog_extras_share_domain_off);
+        }
+        return names;
+    }
+
+    private String spoofDeviceLabel() {
+        int i = Arrays.asList(io.github.somilkhan.instaeclipse2.mods.misc.DeviceSpoofHook.DEVICES).indexOf(localCache.getString("spoofDevice", ""));
+        return getString(R.string.ig_spoof_device) + "  \u00b7  " + spoofDeviceNames()[Math.max(i, 0)];
+    }
+
+    private void showSpoofDeviceDialog() {
+        String[] ids = io.github.somilkhan.instaeclipse2.mods.misc.DeviceSpoofHook.DEVICES;
+        int current = Math.max(Arrays.asList(ids).indexOf(localCache.getString("spoofDevice", "")), 0);
+        GlassDialogs.builder(requireContext())
+                .setTitle(R.string.ig_spoof_device)
+                .setSingleChoiceItems(spoofDeviceNames(), current, (d, which) -> {
+                    localCache.edit().putString("spoofDevice", ids[which]).commit();
+                    makeLocalCacheWorldReadable();
+                    Intent b = new Intent("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF_STRING");
+                    b.putExtra("key", "spoofDevice");
+                    b.putExtra("value", ids[which]);
+                    io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), b);
+                    d.dismiss();
+                    loadQualityMenu();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    /** The open spoofer editor, so a picked photo lands in it. */
+    private io.github.somilkhan.instaeclipse2.utils.dialog.ProfileSpoofEditor profileSpoofEditor;
+    private final ActivityResultLauncher<String> profilePhotoLauncher =
+            registerForActivityResult(new ActivityResultContracts.GetContent(), this::onProfilePhotoPicked);
+    private FeatureItem withInfo(FeatureItem item, int infoRes) {
+        item.info = getString(infoRes);
+        return item;
+    }
+    private String feedSkipText() {
+        int s = localCache.getInt("feedVideoSkipSeconds", 10);
+        return getString(R.string.ig_feed_video_skip_seconds) + "  ·  " + s + "s";
+    }
+
+    private void chooseFeedSkip() {
+        int[] secs = io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.FEED_SKIP_SECONDS;
+        String[] labels = new String[secs.length];
+        int current = localCache.getInt("feedVideoSkipSeconds", 10), selected = 0;
+        for (int i = 0; i < secs.length; i++) {
+            labels[i] = secs[i] + "s";
+            if (secs[i] == current) selected = i;
+        }
+        GlassDialogs.builder(requireContext()).setTitle(R.string.ig_feed_video_skip_seconds)
+                .setSingleChoiceItems(labels, selected, (dialog, which) -> {
+                    putIntPref("feedVideoSkipSeconds", secs[which]);
+                    dialog.dismiss(); loadFeedMenu();
+                }).setNegativeButton(android.R.string.cancel, null).show();
+    }
+    private String feedCornerText() {
+        int dp = localCache.getInt("feedCornerRadius", 0);
+        return getString(R.string.ig_feed_corner_radius) + "  ·  "
+                + (dp <= 0 ? getString(R.string.ig_dialog_extras_share_domain_off) : dp + " dp");
+    }
+    private void chooseFeedCorner() {
+        int[] radii = io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.FEED_CORNER_RADII;
+        String[] labels = new String[radii.length];
+        int current = localCache.getInt("feedCornerRadius", 0), selected = 0;
+        for (int i = 0; i < radii.length; i++) {
+            labels[i] = radii[i] <= 0 ? getString(R.string.ig_dialog_extras_share_domain_off) : radii[i] + " dp";
+            if (radii[i] == current) selected = i;
+        }
+        GlassDialogs.builder(requireContext()).setTitle(R.string.ig_feed_corner_radius)
+                .setSingleChoiceItems(labels, selected, (dialog, which) -> {
+                    putIntPref("feedCornerRadius", radii[which]);
+                    dialog.dismiss(); loadFeedMenu();
+                }).setNegativeButton(android.R.string.cancel, null).show();
+    }
+    private String downloadModeLabel() {
+        if (getCurrentState("downloaderUseOriginal")) return getString(R.string.ie_downloader_original);
+        int ceiling = localCache.getInt("downloaderQualityMaxShortSide", 0);
+        return ceiling <= 0 ? getString(R.string.ie_download_best) : getString(R.string.ie_download_ceiling, ceiling);
+    }
+    private FeatureItem profileSpoofItem() {
+        FeatureItem item = createClickable(R.drawable.ic_tune, A_SOCIAL, getString(R.string.ig_profile_spoofer_edit), this::showProfileSpoofDialog);
+        item.requiresAnyOf = Arrays.asList("profileSpoofer");
+        return item;
+    }
+    private void showProfileSpoofDialog() {
+        Context c = requireContext();
+        io.github.somilkhan.instaeclipse2.utils.dialog.ProfileSpoofEditor.Values v = new io.github.somilkhan.instaeclipse2.utils.dialog.ProfileSpoofEditor.Values();
+        v.username = localCache.getString("spoofUsername", "");
+        v.name = localCache.getString("spoofName", "");
+        v.bio = localCache.getString("spoofBio", "");
+        v.avatar = localCache.getString("spoofAvatar", "");
+        v.targetId = localCache.getString("spoofTargetId", "");
+        v.posts = localCache.getInt("spoofPosts", -1);
+        v.followers = localCache.getInt("spoofFollowers", -1);
+        v.following = localCache.getInt("spoofFollowing", -1);
+        v.verified = localCache.getBoolean("spoofVerified", false);
+        int text = com.google.android.material.color.MaterialColors.getColor(c, com.google.android.material.R.attr.colorOnSurface, Color.WHITE);
+        int sub = com.google.android.material.color.MaterialColors.getColor(c, com.google.android.material.R.attr.colorOnSurfaceVariant, Color.GRAY);
+        int field = com.google.android.material.color.MaterialColors.getColor(c, com.google.android.material.R.attr.colorSurfaceContainerHighest, Color.DKGRAY);
+        int accent = com.google.android.material.color.MaterialColors.getColor(c, androidx.appcompat.R.attr.colorPrimary, 0xFF0095F6);
+        int border = com.google.android.material.color.MaterialColors.getColor(c, com.google.android.material.R.attr.colorOutlineVariant, 0x33808080);
+        io.github.somilkhan.instaeclipse2.utils.dialog.ProfileSpoofEditor editor = new io.github.somilkhan.instaeclipse2.utils.dialog.ProfileSpoofEditor(c, v,
+                new io.github.somilkhan.instaeclipse2.utils.dialog.ProfileSpoofEditor.Palette(text, sub, field, accent, border),
+                () -> profilePhotoLauncher.launch("image/*"), null, null);
+        profileSpoofEditor = editor;
+        android.widget.ScrollView scroll = new android.widget.ScrollView(c);
+        int pad = Math.round(20 * getResources().getDisplayMetrics().density);
+        editor.view().setPadding(pad, pad / 2, pad, 0);
+        scroll.addView(editor.view());
+        GlassDialogs.builder(c)
+                .setTitle(R.string.ig_profile_spoofer_editor_title)
+                .setView(scroll)
+                .setPositiveButton(R.string.ig_profile_spoofer_save, (d, w) -> saveProfileSpoof(v, editor.values()))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setOnDismissListener(d -> { if (profileSpoofEditor == editor) profileSpoofEditor = null; })
+                .show();
+    }
+    private void saveProfileSpoof(io.github.somilkhan.instaeclipse2.utils.dialog.ProfileSpoofEditor.Values old,
+                                  io.github.somilkhan.instaeclipse2.utils.dialog.ProfileSpoofEditor.Values now) {
+        if (!now.username.equals(old.username)) putStringPref("spoofUsername", now.username);
+        if (!now.name.equals(old.name)) putStringPref("spoofName", now.name);
+        if (!now.bio.equals(old.bio)) putStringPref("spoofBio", now.bio);
+        if (!now.avatar.equals(old.avatar)) putStringPref("spoofAvatar", now.avatar);
+        if (!now.targetId.equals(old.targetId)) {
+            putStringPref("spoofTargetId", now.targetId);
+            if (now.targetId.isEmpty())
+                io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(),
+                        getString(R.string.ig_profile_spoofer_restart_toast), Toast.LENGTH_LONG).show();
+        }
+        if (now.posts != old.posts) putIntPref("spoofPosts", now.posts);
+        if (now.followers != old.followers) putIntPref("spoofFollowers", now.followers);
+        if (now.following != old.following) putIntPref("spoofFollowing", now.following);
+        if (now.verified != old.verified) putBoolPref("spoofVerified", now.verified);
+    }
+    private void onProfilePhotoPicked(Uri uri) {
+        if (uri == null || !isAdded()) return;
+        Context app = requireContext().getApplicationContext();
+        new Thread(() -> {
+            String b64 = io.github.somilkhan.instaeclipse2.utils.profile.SpoofAvatar.encode(app.getContentResolver(), uri);
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                if (b64 == null) {
+                    io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(app,
+                            app.getString(R.string.ig_profile_spoofer_photo_failed), Toast.LENGTH_SHORT).show();
+                } else if (profileSpoofEditor != null) {
+                    profileSpoofEditor.setAvatar(b64);
+                }
+            });
+        }, "IE-ProfilePhoto").start();
+    }
+    private void chooseStoryTraySize() {
+        int[] sizes = io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.STORY_TRAY_SIZES;
+        String[] labels = new String[sizes.length];
+        int current = localCache.getInt("storyTrayScale", 100), selected = 0;
+        for (int i = 0; i < sizes.length; i++) {
+            labels[i] = sizes[i] + "%";
+            if (sizes[i] == current) selected = i;
+        }
+        GlassDialogs.builder(requireContext()).setTitle(R.string.ig_story_tray_size)
+                .setSingleChoiceItems(labels, selected, (dialog, which) -> {
+                    putIntPref("storyTrayScale", sizes[which]);
+                    dialog.dismiss(); loadStoriesMenu();
+                }).setNegativeButton(android.R.string.cancel, null).show();
+    }
+    private String storyRingColorText() {
+        String v = localCache.getString("storyRingColor", "");
+        return getString(R.string.ig_story_ring_color) + "  ·  "
+                + (v.isEmpty() ? getString(R.string.ig_story_ring_default) : v.replace(",", " → "));
+    }
+    private void chooseStoryRingColor() {
+        Context ctx = requireContext();
+        String[] picked = {localCache.getString("storyRingColor", "")};
+        int text = com.google.android.material.color.MaterialColors.getColor(ctx, com.google.android.material.R.attr.colorOnSurface, Color.WHITE);
+        int sub = com.google.android.material.color.MaterialColors.getColor(ctx, com.google.android.material.R.attr.colorOnSurfaceVariant, Color.GRAY);
+        int field = com.google.android.material.color.MaterialColors.getColor(ctx, com.google.android.material.R.attr.colorSurfaceContainerHighest, Color.DKGRAY);
+        int accent = com.google.android.material.color.MaterialColors.getColor(ctx, androidx.appcompat.R.attr.colorPrimary, 0xFF0095F6);
+        View picker = io.github.somilkhan.instaeclipse2.utils.dialog.RingColorPicker.build(ctx, picked[0],
+                new io.github.somilkhan.instaeclipse2.utils.dialog.RingColorPicker.Palette(text, sub, field, accent), v -> picked[0] = v);
+        android.widget.ScrollView scroll = new android.widget.ScrollView(ctx);
+        int pad = Math.round(20 * getResources().getDisplayMetrics().density);
+        picker.setPadding(pad, pad / 2, pad, 0);
+        scroll.addView(picker);
+        GlassDialogs.builder(ctx).setTitle(R.string.ig_story_ring_color)
+                .setView(scroll)
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    putStringPref("storyRingColor", picked[0]);
+                    loadStoriesMenu();
+                })
+                .setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    private void pickQuality(int current) {
+        String[] labels = {
+                getString(R.string.ig_dialog_quality_auto), getString(R.string.ig_dialog_quality_360),
+                getString(R.string.ig_dialog_quality_480), getString(R.string.ig_dialog_quality_720),
+                getString(R.string.ig_dialog_quality_1080), getString(R.string.ig_dialog_quality_max)
+        };
+        int[] values = {0, 360, 480, 720, 1080, Integer.MAX_VALUE};
+
+        int sel = 0;
+        for (int i = 0; i < values.length; i++) {
+            if (values[i] == current) { sel = i; break; }
+        }
+
+        GlassDialogs.builder(requireContext())
+                .setTitle(getString(R.string.ig_dialog_quality_force_reels))
+                .setSingleChoiceItems(labels, sel, (dialog, which) -> {
+                    int value = values[which];
+                    SharedPreferences.Editor ed = localCache.edit();
+                    ed.putInt("forceReelQuality", value);
+                    ed.commit();
+                    makeLocalCacheWorldReadable();
+
+                    Intent b = new Intent("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF_INT");
+                    b.putExtra("key", "forceReelQuality");
+                    b.putExtra("value", value);
+                    io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), b);
+
+                    dialog.dismiss();
+                    loadQualityMenu();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void loadDownloaderMenu() {
+        showMenu("downloader", getString(R.string.ig_dialog_section_downloader), arrangeDownloader(buildDownloaderDefs()));
+    }
+
+    /**
+     * Puts the Downloader's rows under the headings of the Downloader screen, with shorter names
+     * that make sense under them. Rows this doesn't know go under "More", so none can get lost.
+     */
+    private List<Object> arrangeDownloader(List<Object> defs) {
+        java.util.LinkedHashMap<String, FeatureItem> rows = new java.util.LinkedHashMap<>();
+        List<FeatureItem> more = new ArrayList<>();
+        String reset = getString(R.string.feat_downloader_reset_folder);
+        for (FeatureItem item : flattenItems(defs)) {
+            // Replaced by the card at the top and the row under "More".
+            if (item.onClick != null && (reset.equals(item.title) || item.iconRes == R.drawable.ic_folder)) continue;
+            if (item.type == FeatureItem.TYPE_MASTER_SWITCH) continue;
+            if (item.prefKey != null) rows.put(item.prefKey, item);
+            else if (getString(R.string.ie_download_quality).equals(item.title)) rows.put("quality", item);
+            else more.add(item);
+        }
+
+        List<Object> out = new ArrayList<>();
+        FeatureItem folder = new FeatureItem();
+        folder.type = FeatureItem.TYPE_FOLDER;
+        folder.title = io.github.somilkhan.instaeclipse2.utils.core.CompanionPrefs.downloadFolder(requireContext());
+        folder.onClick = this::pickDownloadFolder;
+        out.add(folder);
+        FeatureItem space = new FeatureItem();
+        space.type = FeatureItem.TYPE_SPACER;
+        out.add(space);
+
+        // Media Center: everything downloaded, in the app
+        FeatureItem keep = createSwitch(R.drawable.ic_ui_save, "#FF9F0A", getString(R.string.mc_keep), "mediaCenter");
+        keep.subtitle = getString(R.string.mc_keep_sub);
+        FeatureItem byAccount = createSwitch(R.drawable.ic_ui_person, "#FF9F0A", getString(R.string.mc_by_account), "mediaCenterByAccount");
+        byAccount.subtitle = getString(R.string.mc_by_account_sub);
+        out.add(getString(R.string.mc_section));
+        out.add(new ArrayList<>(Arrays.asList(
+                createTool(R.drawable.ic_ui_gallery, "#FF9F0A", getString(R.string.mc_open), getString(R.string.mc_open_sub),
+                        () -> startActivity(new android.content.Intent(requireContext(),
+                                io.github.somilkhan.instaeclipse2.ui.mediacenter.MediaCenterActivity.class))),
+                keep, byAccount)));
+
+        Object[][] sections = {
+                {R.string.dl_where, "enablePostDownload", R.string.dl_posts, 0, "enableStoryDownload", R.string.dl_stories, 0,
+                        "enableReelDownload", R.string.dl_reels, 0, "enableProfileDownload", R.string.dl_profiles, 0},
+                {R.string.dl_chats, "enableDmMediaDownload", R.string.dl_media, 0, "enableVoiceDownload", R.string.dl_voice, 0,
+                        "enableStickerDownload", R.string.dl_stickers, 0},
+                {R.string.dl_quality, "quality", R.string.dl_video_quality, R.string.dl_video_quality_sub,
+                        "downloaderCompatibility", R.string.dl_compat, R.string.dl_compat_sub,
+                        "downloaderAllowFallback", R.string.dl_lower, R.string.dl_lower_sub,
+                        "offerAudioDownload", R.string.dl_audio, R.string.dl_audio_sub},
+                {R.string.dl_files, "downloaderUsernameFolder", R.string.dl_folder_each, 0,
+                        "downloaderAddTimestamp", R.string.dl_date, 0},
+                {R.string.dl_keep, "saveInstants", R.string.dl_instants, R.string.dl_instants_sub,
+                        "keepInstantHistory", R.string.dl_instants_history, R.string.dl_instants_history_sub,
+                        "cacheStories", R.string.dl_stories_kept, R.string.dl_stories_kept_sub}};
+        for (Object[] section : sections) {
+            List<FeatureItem> group = new ArrayList<>();
+            for (int i = 1; i < section.length; i += 3) {
+                FeatureItem item = rows.remove((String) section[i]);
+                if (item == null) continue;
+                if ("quality".equals(section[i])) {
+                    item.end = item.subtitle; // the current choice
+                    item.isNav = false;
+                    item.subtitle = null;
+                }
+                String title = getString((Integer) section[i + 1]);
+                item.title = item.prefKey == null ? title
+                        : io.github.somilkhan.instaeclipse2.utils.feature.RestartRequired.withNote(
+                                title, item.prefKey, getString(R.string.ig_feat_restart_needed));
+                if ((Integer) section[i + 2] != 0) item.subtitle = getString((Integer) section[i + 2]);
+                group.add(item);
+            }
+            if (group.isEmpty()) continue;
+            out.add(getString((Integer) section[0]));
+            out.add(group);
+        }
+        more.addAll(0, rows.values());
+        if (!localCache.getString("downloaderCustomPath", "").isEmpty()) {
+            more.add(createClickable(getString(R.string.dl_reset), 0, this::resetDownloadFolder));
+        }
+        if (!more.isEmpty()) {
+            out.add(getString(R.string.dl_more));
+            out.add(more);
+        }
+        return out;
+    }
+
+    private List<Object> buildDownloaderDefs() {
+        List<Object> defs = new ArrayList<>();
+
+        defs.add(getString(R.string.feat_features));
+        defs.add(Arrays.asList(
+                createMasterSwitch(getString(R.string.ig_dialog_enable_disable_all), Arrays.asList(
+                        "enablePostDownload", "enableStoryDownload", "enableReelDownload", "enableProfileDownload"
+                )),
+                createSwitch(R.drawable.ic_ui_gallery, "#FF9F0A", getString(R.string.ig_dialog_downloader_posts), "enablePostDownload"),
+                createSwitch(R.drawable.ic_ui_story_ring, "#FF9F0A", getString(R.string.ig_dialog_downloader_stories), "enableStoryDownload"),
+                createSwitch(R.drawable.ic_ui_movie, "#FF9F0A", getString(R.string.ig_dialog_downloader_reels), "enableReelDownload"),
+                createSwitch(R.drawable.ic_ui_person, "#FF9F0A", getString(R.string.ig_dialog_downloader_profiles), "enableProfileDownload")
+        ));
+
+        defs.add(getString(R.string.feat_options));
+        defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_folder, "#FF9F0A", getString(R.string.ig_dialog_downloader_username_subfolder), "downloaderUsernameFolder"),
+                createSwitch(R.drawable.ic_timer, "#FF9F0A", getString(R.string.ig_dialog_downloader_add_timestamp), "downloaderAddTimestamp"),
+                createSwitch(R.drawable.ic_download, "#FF9F0A", getString(R.string.ig_dialog_downloader_voice), "enableVoiceDownload"),
+                withInfo(createSwitch(R.drawable.ic_download, "#FF9F0A", getString(R.string.ig_dialog_downloader_stickers), "enableStickerDownload"), R.string.ie_info_sticker_download),
+                createSwitch(R.drawable.ic_download, "#FF9F0A", getString(R.string.ig_dialog_downloader_dm_media), "enableDmMediaDownload"),
+                createSwitch(R.drawable.ic_download, "#FF9F0A", getString(R.string.ig_dialog_downloader_offer_audio), "offerAudioDownload"),
+                createSwitch(R.drawable.ic_download, "#FF9F0A", getString(R.string.ig_dialog_misc_save_instants), "saveInstants"),
+                createSwitch(R.drawable.ic_download, "#FF9F0A", getString(R.string.ig_instant_history_title), "keepInstantHistory"),
+                createSwitch(R.drawable.ic_download, "#FF9F0A", getString(R.string.ig_dialog_misc_cache_stories), "cacheStories")
+        ));
+
+        defs.add(getString(R.string.menu_quality));
+        List<FeatureItem> quality = new ArrayList<>();
+        quality.add(createTool(R.drawable.ic_download, "#FF9F0A", getString(R.string.ie_download_quality),
+                downloadModeLabel(), this::chooseDownloadQuality));
+        // "Play everywhere" works in both modes (#309, #311); the lower-quality fallback only in Best.
+        quality.add(createSwitch(R.drawable.ic_tune, "#FF9F0A", getString(R.string.ie_download_compatibility), "downloaderCompatibility"));
+        if (!getCurrentState("downloaderUseOriginal")) {
+            quality.add(createSwitch(R.drawable.ic_download, "#FF9F0A", getString(R.string.ie_download_fallback), "downloaderAllowFallback"));
+        }
+        defs.add(quality);
+
+        String customPath = localCache.getString("downloaderCustomPath", "");
+        String folderTitle = customPath.isEmpty()
+                ? getString(R.string.feat_downloader_set_folder)
+                : getString(R.string.feat_downloader_selected, customPath);
+
+        defs.add(getString(R.string.feat_download_folder));
+        defs.add(Arrays.asList(
+                createClickable(R.drawable.ic_folder, "#FF9F0A", folderTitle, this::pickDownloadFolder),
+                createClickable(R.drawable.ic_delete, "#FF453A", getString(R.string.feat_downloader_reset_folder), this::resetDownloadFolder)
+        ));
+
+        return defs;
+    }
+
+
+    /** One choice for both: Standard, or Best with no cap / up to a resolution. */
+    private void chooseDownloadQuality() {
+        int[] values = {-1, 0, 2160, 1440, 1080, 720, 480}; // -1 = Standard
+        String[] labels = new String[values.length];
+        boolean standard = getCurrentState("downloaderUseOriginal");
+        int current = localCache.getInt("downloaderQualityMaxShortSide", 0), selected = 0;
+        for (int i=0; i<values.length; i++) {
+            labels[i] = values[i] < 0 ? getString(R.string.ie_downloader_original)
+                    : values[i] == 0 ? getString(R.string.ie_download_best) : getString(R.string.ie_download_ceiling, values[i]);
+            if (!standard && values[i] == current) selected = i;
+        }
+        GlassDialogs.builder(requireContext()).setTitle(R.string.ie_download_quality)
+                .setSingleChoiceItems(labels, selected, (dialog, which) -> {
+                    putBoolPref("downloaderUseOriginal", values[which] < 0);
+                    if (values[which] >= 0) putIntPref("downloaderQualityMaxShortSide", values[which]);
+                    dialog.dismiss(); loadDownloaderMenu();
+                }).setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    private void loadPostMenuMenu() {
+        showMenu("postmenu", getString(R.string.menu_post_menu), buildPostMenuDefs());
+    }
+
+    private List<Object> buildPostMenuDefs() {
+        List<Object> defs = new ArrayList<>();
+
+        defs.add(getString(R.string.feat_features));
+        defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_ui_content_copy, "#FF9F0A", getString(R.string.ig_dialog_downloader_copy_link), "copyMediaLink"),
+                createSwitch(R.drawable.ic_content_copy, "#FF9F0A", getString(R.string.ig_dialog_downloader_offer_copy_image), "offerCopyImage"),
+                createSwitch(R.drawable.ic_ui_info, "#FF9F0A", getString(R.string.ig_dialog_downloader_offer_media_info), "offerMediaInfo")
+        ));
+        defs.add(getString(R.string.feat_options));
+        defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_upload, "#FF9F0A", getString(R.string.ig_dialog_misc_upload_instants), "uploadInstants")
+        ));
+
+        return defs;
+    }
+
+
+    // =========================================================
+    // TOOLS ACTIONS & HANDLERS
+    // =========================================================
+
+    /**
+     * Makes the localCache SharedPreferences file world-readable so the module can
+     * access it via XSharedPreferences on a cold Instagram start (when the sync
+     * broadcast was never delivered because Instagram wasn't running at the time).
+     * Apps are allowed to change permissions on their own files.
+     */
+    private void makeLocalCacheWorldReadable() {
+        try {
+            java.io.File prefsFile = new java.io.File(
+                    requireContext().getApplicationInfo().dataDir + "/shared_prefs/instaeclipse_cache.xml");
+            prefsFile.setReadable(true, false);
+        } catch (Throwable ignored) {}
+    }
+
+    private void pickDownloadFolder() {
+        dirPickerLauncher.launch(null);
+    }
+
+    private void resetDownloadFolder() {
+        // Release the folder grant unless crash reports still use it (it used to be kept forever).
+        io.github.somilkhan.instaeclipse2.utils.download.SafGrants.releaseReplaced(requireContext().getContentResolver(), localCache,
+                localCache.getString("downloaderCustomUri", ""), null,
+                localCache.getString(io.github.somilkhan.instaeclipse2.utils.crash.CrashReportProvider.PREF_URI, ""));
+        SharedPreferences.Editor editor = localCache.edit();
+        editor.remove("pathJustSetLocally");
+        editor.putString("downloaderCustomUri", "");
+        editor.putString("downloaderCustomPath", "");
+        editor.commit();
+        makeLocalCacheWorldReadable();
+
+        Intent intentUri = new Intent("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF_STRING");
+        intentUri.putExtra("key", "downloaderCustomUri");
+        intentUri.putExtra("value", "");
+        io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), intentUri);
+
+        Intent intentPath = new Intent("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF_STRING");
+        intentPath.putExtra("key", "downloaderCustomPath");
+        intentPath.putExtra("value", "");
+        io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), intentPath);
+
+        io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), getString(R.string.ig_toast_download_folder_reset), Toast.LENGTH_SHORT).show();
+
+        if ("downloader".equals(currentMenu)) {
+            loadDownloaderMenu();
+        }
+    }
+
+    private void backupSettings() {
+        try {
+            JSONObject settings = new JSONObject();
+            // Every known setting of any stored type (Boolean, Integer, String), not only switches;
+            // sync stamps and device-specific / secret keys are left out (SettingsRestore).
+            for (Map.Entry<String, Object> entry : io.github.somilkhan.instaeclipse2.utils.backup.SettingsRestore
+                    .backupEntries(localCache.getAll()).entrySet()) {
+                settings.put(entry.getKey(), entry.getValue());
+            }
+            JSONObject root = new JSONObject();
+            root.put("version", 1);
+            root.put("settings", settings);
+            Intent exportIntent = new Intent();
+            exportIntent.setComponent(new ComponentName(requireContext(), "io.github.somilkhan.instaeclipse2.mods.devops.config.JsonExportActivity"));
+            exportIntent.putExtra("json_content", root.toString(2));
+            exportIntent.putExtra("file_name", "instaeclipse_settings.json");
+            startActivity(exportIntent);
+        } catch (JSONException e) {
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void restoreSettings() {
+        restoreFileLauncher.launch(new String[]{"application/json"});
+    }
+
+    /** Same as the Home tab: Instagram quits itself and the app opens it again. It restarts the one picked on Home. */
+    private void restartInstagram() {
+        java.util.List<String> targets = InstagramTools.installedTargets(requireContext(), false);
+        if (targets.isEmpty()) {
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), getString(R.string.not_installed_instagram), Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String active = io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.activeInstagramPackage(requireContext());
+        String pkg = active != null && targets.contains(active) ? active : targets.get(0);
+        // Restarting kills the running app: confirm instead of doing it on one
+        // tap, like the Home tab's restart button.
+        io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs.builder(requireContext())
+                .setTitle(R.string.home_action_restart)
+                .setMessage(R.string.home_restart_confirm)
+                .setPositiveButton(android.R.string.ok, (dialog, which) ->
+                        InstagramTools.restart(requireContext(), pkg, null))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void importDevConfig() {
+        Intent importIntent = new Intent();
+        importIntent.setComponent(new ComponentName(requireContext(), "io.github.somilkhan.instaeclipse2.mods.devops.config.JsonImportActivity"));
+        importIntent.putExtra("target_package", io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.activeInstagramPackage(requireContext()));
+        startActivity(importIntent);
+    }
+
+    private void exportDevConfig() {
+        final String nonce = io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.newNonce();
+        BroadcastReceiver configReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                if (!io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.nonceMatches(nonce, intent)) return;
+                if (configReply != null) { configReply.cancel(); configReply = null; }
+                Activity activity = getActivity();
+                if (activity == null || activity.isFinishing()) return;
+                String error = intent.getStringExtra("error");
+                if (error != null) {
+                    io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(activity, error, Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                String json = intent.getStringExtra("json_content");
+                if (json == null || json.isEmpty()) {
+                    io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(activity, getString(R.string.export_no_config_data), Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                Intent exportIntent = new Intent();
+                exportIntent.setComponent(new ComponentName(activity, "io.github.somilkhan.instaeclipse2.mods.devops.config.JsonExportActivity"));
+                exportIntent.putExtra("json_content", json);
+                startActivity(exportIntent);
+            }
+        };
+        IntentFilter filter = new IntentFilter("io.github.somilkhan.instaeclipse2.ACTION_SEND_CONFIG");
+        if (configReply != null) configReply.cancel();
+        Intent request = new Intent("io.github.somilkhan.instaeclipse2.ACTION_EXPORT_CONFIG");
+        request.putExtra(io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.EXTRA_NONCE, nonce);
+        request.setPackage(io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.activeInstagramPackage(requireContext()));
+        configReply = io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.requestReply(requireContext(), request, "io.github.somilkhan.instaeclipse2.ACTION_SEND_CONFIG", configReceiver);
+    }
+
+    private void restoreDefaultConfig() {
+        GlassDialogs.builder(requireContext())
+                .setTitle(getString(R.string.ig_dialog_dev_restore_default_config))
+                .setMessage(getString(R.string.ig_dialog_dev_restore_default_config_confirm))
+                .setPositiveButton(getString(R.string.ig_dialog_yes), (dialog, which) -> {
+                    try (InputStream is = requireContext().getAssets().open("default_mc_overrides.json");
+                         Scanner scanner = new Scanner(is, "UTF-8").useDelimiter("\\A")) {
+                        String json = scanner.hasNext() ? scanner.next() : "";
+                        if (json.isEmpty()) {
+                            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), getString(R.string.ig_toast_config_import_failed), Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        Intent broadcast = new Intent("io.github.somilkhan.instaeclipse2.ACTION_IMPORT_CONFIG");
+                        broadcast.setPackage(io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.activeInstagramPackage(requireContext()));
+                        broadcast.putExtra("json_content", json);
+                        io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), broadcast);
+                        io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), getString(R.string.ig_toast_default_config_restored), Toast.LENGTH_SHORT).show();
+                    } catch (Exception e) {
+                        io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), e.getMessage(), Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton(getString(R.string.ig_dialog_cancel), null)
+                .show();
+    }
+
+    private void showAboutDialog() {
+        startActivity(new Intent(requireContext(), io.github.somilkhan.instaeclipse2.ui.screens.AboutActivity.class));
+    }
+
+    // =========================================================
+    // STAGING LOGIC
+    // =========================================================
+
+    private boolean isDownloadFeature(String key) {
+        return "enablePostDownload".equals(key) || "enableStoryDownload".equals(key)
+                || "enableReelDownload".equals(key) || "enableProfileDownload".equals(key);
+    }
+
+    private boolean needsNotificationPermission() {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && ContextCompat.checkSelfPermission(requireContext(), android.Manifest.permission.POST_NOTIFICATIONS)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void requestNotificationPermission(String key) {
+        pendingNotificationFeatureKey = key;
+        GlassDialogs.builder(requireContext())
+                .setTitle(R.string.feat_download_notifications_title)
+                .setMessage(R.string.feat_download_notifications_body)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    if (notifPermLauncher != null) notifPermLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS);
+                })
+                .setNegativeButton(R.string.ig_dialog_cancel, (dialog, which) -> pendingNotificationFeatureKey = null)
+                .setOnCancelListener(dialog -> pendingNotificationFeatureKey = null)
+                .show();
+    }
+
+    /** A switch takes effect at once: saved here first, then sent to Instagram. */
+    private void applySwitches(boolean isChecked, String... keys) {
+        Map<String, Boolean> changed = new java.util.LinkedHashMap<>();
+        for (String key : keys) {
+            // A greyed switch keeps its saved state, also when "enable all" is used.
+            if (getCurrentState(key) != isChecked && !unsupported.contains(key)) changed.put(key, isChecked);
+        }
+        if (changed.isEmpty()) return;
+        SharedPreferences.Editor editor = localCache.edit();
+        for (String key : changed.keySet()) editor.putBoolean(key, isChecked);
+        // Instagram derives the Ghost Mode master state on its own, so it is only cached here.
+        for (String key : io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags.GHOST_MASTER_KEYS) {
+            if (!changed.containsKey(key)) continue;
+            editor.putBoolean("isGhostModeEnabled", io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags.ghostMasterState(
+                    k -> changed.containsKey(k) ? changed.get(k) : getCurrentState(k)));
+            break;
+        }
+        editor.commit();
+        for (String key : changed.keySet()) {
+            io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(),
+                    new Intent("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF").putExtra("key", key).putExtra("value", isChecked));
+        }
+        refreshVisibleMenu();
+    }
+
+    /** Applies a confirmed restore: writes first, then tells Instagram. */
+    private void applyRestore(Map<String, Object> local, Map<String, Object> restored) {
+        try {
+            if (!isAdded() || localCache == null) return;
+            SharedPreferences.Editor editor = localCache.edit();
+            // Companion-only prefs (crash reports, pinned shortcuts): stored here, never broadcast.
+            for (Map.Entry<String, Object> entry : local.entrySet()) {
+                if (entry.getValue() instanceof Boolean) editor.putBoolean(entry.getKey(), (Boolean) entry.getValue());
+                else editor.putString(entry.getKey(), (String) entry.getValue());
+            }
+            java.util.List<Intent> toBroadcast = new java.util.ArrayList<>();
+            for (Map.Entry<String, Object> entry : restored.entrySet()) {
+                String key = entry.getKey();
+                Object val = entry.getValue();
+                Intent intent = new Intent(io.github.somilkhan.instaeclipse2.utils.backup.SettingsRestore.actionFor(val));
+                intent.putExtra("key", key);
+                if (val instanceof Boolean) {
+                    editor.putBoolean(key, (Boolean) val);
+                    intent.putExtra("value", (boolean) (Boolean) val);
+                } else if (val instanceof Integer) {
+                    editor.putInt(key, (Integer) val);
+                    intent.putExtra("value", (int) (Integer) val);
+                } else {
+                    editor.putString(key, (String) val);
+                    intent.putExtra("value", (String) val);
+                }
+                toBroadcast.add(intent);
+            }
+            // Write first, then tell Instagram: if the process dies right after, the
+            // cache must already match what Instagram was told. No broadcast is
+            // sent unless the write succeeded.
+            if (!editor.commit()) {
+                io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), getString(R.string.restore_save_failed), Toast.LENGTH_SHORT).show();
+                return;
+            }
+            for (Intent intent : toBroadcast) {
+                io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), intent);
+            }
+            refreshVisibleMenu();
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), getString(R.string.ig_toast_settings_restored), Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private boolean getCurrentState(String prefKey) {
+        if (prefKey == null) return false;
+        return localCache.getBoolean(prefKey, io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags.defaultOn(prefKey));
+    }
+
+    // =========================================================
+    // LIFECYCLE BROADCAST REGISTRATION
+    // =========================================================
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        IntentFilter filter = new IntentFilter("io.github.somilkhan.instaeclipse2.ACTION_SEND_PREFS");
+        if (prefsReply != null) prefsReply.cancel();
+        prefsNonce = io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.newNonce();
+        askedPackage = io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.activeInstagramPackage(requireContext());
+        prefsReply = io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.requestReply(requireContext(),
+                new Intent("io.github.somilkhan.instaeclipse2.ACTION_REQUEST_PREFS").setPackage(askedPackage)
+                        .putExtra(io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.EXTRA_NONCE, prefsNonce),
+                "io.github.somilkhan.instaeclipse2.ACTION_SEND_PREFS", prefsReceiver);
+        // Prefs may have changed while away (e.g. toggled from inside Instagram): refresh counts
+        refreshVisibleMenu();
+    }
+
+    @Override
+    public void onDestroyView() {
+        searchHandler.removeCallbacksAndMessages(null);
+        fragmentView = null;
+        super.onDestroyView();
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString("current_menu", currentMenu);
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        if (prefsReply != null) { prefsReply.cancel(); prefsReply = null; }
+        if (configReply != null) { configReply.cancel(); configReply = null; }
+        if (diagnosticReply != null) { diagnosticReply.cancel(); diagnosticReply = null; }
+        searchHandler.removeCallbacks(sendSeen);
+        sendSeen();
+    }
+}
