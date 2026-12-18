@@ -19,6 +19,7 @@ import com.google.android.material.button.MaterialButton;
 
 import io.github.somilkhan.instaeclipse2.R;
 import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassStyle;
 import io.github.somilkhan.instaeclipse2.utils.toast.IeToast;
 
 /** Small building blocks shared by the companion's screens. */
@@ -44,7 +45,13 @@ public final class Ui {
     }
 
     public static int rowColor(@NonNull Context ctx) {
+        if (GlassStyle.enabled(ctx)) return Appearance.color(ctx, R.attr.ieGlassFill);
         return Appearance.color(ctx, com.google.android.material.R.attr.colorSurfaceContainer);
+    }
+
+    /** Hairline around a row in Glass design; 0 in the stock look. */
+    public static int rowOutline(@NonNull Context ctx) {
+        return GlassStyle.enabled(ctx) ? Appearance.color(ctx, R.attr.ieGlassRim) : 0;
     }
 
     public static int ripple(@NonNull Context ctx) {
@@ -53,7 +60,7 @@ public final class Ui {
     }
 
     public static RowGroup group(@NonNull Context ctx) {
-        return new RowGroup(ctx, rowColor(ctx), ripple(ctx));
+        return new RowGroup(ctx, rowColor(ctx), ripple(ctx), rowOutline(ctx));
     }
 
     /** Section label above a group; TalkBack can jump between these. */

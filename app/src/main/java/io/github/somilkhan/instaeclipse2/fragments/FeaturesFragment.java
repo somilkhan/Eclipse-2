@@ -601,7 +601,8 @@ public class FeaturesFragment extends Fragment {
             boolean master = item.type == FeatureItem.TYPE_MASTER_SWITCH;
             RowGroup.shape(row.itemView,
                     master ? Appearance.color(ctx, com.google.android.material.R.attr.colorPrimaryContainer) : Ui.rowColor(ctx),
-                    Ui.ripple(ctx), item.segmentPosition == 0, item.segmentPosition >= item.segmentSize - 1);
+                    Ui.ripple(ctx), Ui.rowOutline(ctx),
+                    item.segmentPosition == 0, item.segmentPosition >= item.segmentSize - 1);
             row.tvTitle.setText(item.title);
             row.tvTitle.setTextColor(Appearance.color(ctx, master
                     ? com.google.android.material.R.attr.colorOnPrimaryContainer
@@ -701,6 +702,10 @@ public class FeaturesFragment extends Fragment {
                 refreshConditionalItems();
             } else if (item.prefKey != null) {
                 applySwitches(checked, item.prefKey);
+                // The Glass design restyles the whole screen, so rebuild it once the change is saved.
+                if ("glassDesign".equals(item.prefKey)) {
+                    row.itemView.post(() -> { if (isAdded()) requireActivity().recreate(); });
+                }
                 // Auto-enable parent dependency (e.g. disableReels when disableReelsExceptDM is on)
                 if (checked && item.dependsOn != null) {
                     applySwitches(true, item.dependsOn);
@@ -2562,6 +2567,7 @@ public class FeaturesFragment extends Fragment {
 
         defs.add(getString(R.string.ig_glass_tab_bar_section));
         defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_tune, "#FF375F", getString(R.string.glass_design), "glassDesign"),
                 createSwitch(R.drawable.ic_tune, "#FF375F", getString(R.string.ig_glass_tab_bar), "glassTabBar"),
                 createSwitch(R.drawable.ic_tune, "#FF375F", getString(R.string.ig_edge_to_edge), "edgeToEdge")));
 

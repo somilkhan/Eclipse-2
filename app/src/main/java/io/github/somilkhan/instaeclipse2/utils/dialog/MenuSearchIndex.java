@@ -147,6 +147,7 @@ final class MenuSearchIndex {
         {R.string.ig_notif_group_by_type, "groupNotificationsByType", "showAppOptions"},
         {R.string.ie_show_hide_button, "showHideChatButton", "showHideChatsOptions"},
         {R.string.ig_free_app_icons, "freeAppIcons", "showThemeOptions"},
+        {R.string.glass_design, "glassDesign", "showThemeOptions"},
         {R.string.ig_glass_tab_bar, "glassTabBar", "showThemeOptions"},
         {R.string.ig_edge_to_edge, "edgeToEdge", "showThemeOptions"},
         {R.string.theme_dynamic_accent, "themeDynamicAccent", "showThemeOptions"},

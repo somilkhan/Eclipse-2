@@ -66,6 +66,9 @@ public class DialogUtils {
     private static final int C_SHEET      = 0xFF12171C;
     private static final int C_CARD       = 0xFF1C2126; // rows
     private static final int C_HIGH       = 0xFF2A3036; // search field, restart bar, pressed rows
+    /** Glass design: translucent row over the sheet, with a hairline rim. */
+    private static final int C_CARD_GLASS = 0x2EFFFFFF;
+    private static final int C_RIM_GLASS  = 0x2EFFFFFF;
     private static final int C_LINE       = 0xFF8B9299; // outline of a switch that is off
     private static final int C_GRAB       = 0xFF6D757D;
     private static final int C_TEXT       = 0xFFF5F5F5;
@@ -980,7 +983,7 @@ public class DialogUtils {
                     boolean joined = row && !gap && prev != null && isRow(prev);
                     ((LayoutParams) v.getLayoutParams()).topMargin = dp(getContext(),
                             joined ? 3 : prev == null ? 4 : prev instanceof SectionHeader ? 0 : 16);
-                    if (row) io.github.somilkhan.instaeclipse2.ui.kit.RowGroup.shape(v, C_CARD, C_HIGH, !joined, !joinsNext(i));
+                    if (row) io.github.somilkhan.instaeclipse2.ui.kit.RowGroup.shape(v, cardColor(), C_HIGH, cardOutline(), !joined, !joinsNext(i));
                 }
                 prev = v;
                 gap = false;
@@ -1484,9 +1487,20 @@ public class DialogUtils {
         }
     }
 
+    /** Row fill: translucent in Glass design, the opaque card colour otherwise. */
+    private static int cardColor() {
+        return FeatureFlags.glassDesign ? C_CARD_GLASS : C_CARD;
+    }
+
+    /** Hairline around rows in Glass design; 0 in the stock sheet. */
+    private static int cardOutline() {
+        return FeatureFlags.glassDesign ? C_RIM_GLASS : 0;
+    }
+
     /** A group of rows; the group gives each row its background and corners. */
     private static LinearLayout card(Context ctx) {
-        LinearLayout group = new io.github.somilkhan.instaeclipse2.ui.kit.RowGroup(ctx, C_CARD, C_HIGH);
+        LinearLayout group = new io.github.somilkhan.instaeclipse2.ui.kit.RowGroup(ctx,
+                cardColor(), C_HIGH, cardOutline());
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         lp.topMargin = dp(ctx, 16);
@@ -3878,6 +3892,7 @@ public class DialogUtils {
         // ---- Navigation bar: floating glass tab bar (#281), applies on the next Instagram start ----
         layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_glass_tab_bar_section)));
         layout.addView(cardOf(context,
+                flagSwitch(context, R.drawable.ic_tune, A_THEME, R.string.glass_design, "glassDesign"),
                 flagSwitch(context, R.drawable.ic_tune, A_THEME, R.string.ig_glass_tab_bar, "glassTabBar"),
                 flagSwitch(context, R.drawable.ic_tune, A_THEME, R.string.ig_edge_to_edge, "edgeToEdge")));
 
@@ -5323,9 +5338,16 @@ public class DialogUtils {
     /** Sheet background shared by the main menu and section pages: C_SHEET, rounded top corners only. */
     private static GradientDrawable sheetTopBackground(Context context) {
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(C_SHEET);
         float r = dp(context, 28);
         bg.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
+        if (FeatureFlags.glassDesign) {
+            // Glass design: a lit sheet that fades into the dark base, with a hairline rim.
+            bg.setOrientation(GradientDrawable.Orientation.TOP_BOTTOM);
+            bg.setColors(new int[]{0xFF1B222B, C_SHEET});
+            bg.setStroke(Math.max(1, dp(context, 1)), C_RIM_GLASS);
+        } else {
+            bg.setColor(C_SHEET);
+        }
         return bg;
     }
 

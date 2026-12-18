@@ -20,6 +20,9 @@ import com.google.android.material.materialswitch.MaterialSwitch;
 
 import io.github.somilkhan.instaeclipse2.R;
 import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassPress;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassStyle;
+import io.github.somilkhan.instaeclipse2.ui.glass.IosSwitch;
 
 /** One list row of the companion: optional icon, title, optional second line, one thing at the end. */
 @SuppressLint("ViewConstructor")
@@ -126,6 +129,7 @@ public final class Row extends LinearLayout {
 
     public Row tap(@NonNull Runnable action) {
         setOnClickListener(v -> action.run());
+        if (GlassStyle.enabled(getContext())) GlassPress.attach(this, GlassPress.SCALE);
         setAccessibilityDelegate(new AccessibilityDelegate() {
             @Override public void onInitializeAccessibilityNodeInfo(@NonNull View host, @NonNull AccessibilityNodeInfo info) {
                 super.onInitializeAccessibilityNodeInfo(host, info);
@@ -137,7 +141,10 @@ public final class Row extends LinearLayout {
 
     /** The whole row is the switch: one touch target and one TalkBack item. */
     public Row toggle(boolean on, @NonNull OnToggle listener) {
-        MaterialSwitch sw = new MaterialSwitch(getContext());
+        // Glass design draws its iOS-style toggle; it extends MaterialSwitch, so everything below
+        // (checked state, listeners, accessibility) stays the same.
+        MaterialSwitch sw = GlassStyle.enabled(getContext())
+                ? new IosSwitch(getContext()) : new MaterialSwitch(getContext());
         toggle = sw;
         // The row is the touch target; the switch's own 48dp would make these rows taller than the rest.
         sw.setMinHeight(0);

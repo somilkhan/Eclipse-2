@@ -15,7 +15,9 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.widget.NestedScrollView;
 
+import io.github.somilkhan.instaeclipse2.R;
 import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassStyle;
 
 /**
  * A screen opened from a tab: back button, title, optional one-line explanation, then sections.
@@ -52,6 +54,7 @@ public abstract class SubScreenActivity extends AppCompatActivity {
                 ViewGroup.LayoutParams.WRAP_CONTENT));
         FrameLayout root = new FrameLayout(this);
         root.addView(scroll);
+        if (GlassStyle.enabled(this)) root.setBackgroundResource(R.drawable.bg_glass_mesh);
         setContentView(root);
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()

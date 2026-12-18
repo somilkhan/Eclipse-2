@@ -306,6 +306,10 @@ public final class Appearance {
         if (amoled(activity) && night) {
             activity.getTheme().applyStyle(R.style.ThemeOverlay_IE_Amoled, true);
         }
+        // The optional Glass design renders the same screens with translucent surfaces.
+        if (GlassStyle.enabled(activity)) {
+            activity.getTheme().applyStyle(R.style.ThemeOverlay_IE_GlassDesign, true);
+        }
     }
 
     /** Wallpaper colours (when chosen), then {@link #applyTheme}. Call before inflating content. */

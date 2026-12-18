@@ -26,12 +26,19 @@ public class RowGroup extends LinearLayout {
     private final float density;
     private final int rowColor;
     private final int rippleColor;
+    private final int outlineColor;
 
     public RowGroup(@NonNull Context context, int rowColor, int rippleColor) {
+        this(context, rowColor, rippleColor, 0);
+    }
+
+    /** @param outlineColor hairline around each row, or 0 for none (the stock look). */
+    public RowGroup(@NonNull Context context, int rowColor, int rippleColor, int outlineColor) {
         super(context);
         density = context.getResources().getDisplayMetrics().density;
         this.rowColor = rowColor;
         this.rippleColor = rippleColor;
+        this.outlineColor = outlineColor;
         setOrientation(VERTICAL);
         setDividerDrawable(new ColorDrawable(0) {
             @Override public int getIntrinsicHeight() { return Math.round(GAP_DP * density); }
@@ -43,18 +50,20 @@ public class RowGroup extends LinearLayout {
     @Override
     public void onViewAdded(View child) {
         super.onViewAdded(child);
-        if (!(child.getBackground() instanceof RowBackground)) setRow(child, rowColor, rippleColor);
+        if (!(child.getBackground() instanceof RowBackground))
+            setRow(child, rowColor, rippleColor, outlineColor);
     }
 
     /** A row in another colour than the rest of the group. */
     public static void tint(@NonNull View row, int color, int ripple) {
-        setRow(row, color, ripple);
+        setRow(row, color, ripple, 0);
     }
 
-    private static RowBackground setRow(View row, int color, int ripple) {
+    private static RowBackground setRow(View row, int color, int ripple, int outline) {
         int l = row.getPaddingLeft(), t = row.getPaddingTop();
         int r = row.getPaddingRight(), b = row.getPaddingBottom();
-        RowBackground bg = new RowBackground(color, ripple);
+        RowBackground bg = new RowBackground(color, ripple, outline,
+                row.getResources().getDisplayMetrics().density);
         row.setBackground(bg);
         row.setPadding(l, t, r, b);
         return bg;
@@ -78,9 +87,14 @@ public class RowGroup extends LinearLayout {
 
     /** Gives a recycled row its place in a block. */
     public static void shape(@NonNull View row, int color, int ripple, boolean first, boolean last) {
+        shape(row, color, ripple, 0, first, last);
+    }
+
+    /** Same, with a hairline outline (0 for none). */
+    public static void shape(@NonNull View row, int color, int ripple, int outline, boolean first, boolean last) {
         RowBackground bg = row.getBackground() instanceof RowBackground
                 && ((RowBackground) row.getBackground()).color == color
-                ? (RowBackground) row.getBackground() : setRow(row, color, ripple);
+                ? (RowBackground) row.getBackground() : setRow(row, color, ripple, outline);
         bg.corners(row.getResources().getDisplayMetrics().density, first, last);
     }
 
@@ -89,15 +103,16 @@ public class RowGroup extends LinearLayout {
         final int color;
         private int key = -1;
 
-        RowBackground(int color, int ripple) {
-            this(new GradientDrawable(), color, ripple);
+        RowBackground(int color, int ripple, int outline, float density) {
+            this(new GradientDrawable(), color, ripple, outline, density);
         }
 
-        private RowBackground(GradientDrawable shape, int color, int ripple) {
+        private RowBackground(GradientDrawable shape, int color, int ripple, int outline, float density) {
             super(ColorStateList.valueOf(ripple), shape, null);
             this.shape = shape;
             this.color = color;
             shape.setColor(color);
+            if (outline != 0) shape.setStroke(Math.max(1, Math.round(density)), outline);
         }
 
         void corners(float density, boolean first, boolean last) {

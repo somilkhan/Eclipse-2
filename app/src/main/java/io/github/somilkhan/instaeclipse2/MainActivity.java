@@ -24,6 +24,7 @@ import io.github.somilkhan.instaeclipse2.fragments.HomeFragment;
 import io.github.somilkhan.instaeclipse2.fragments.LoggingFragment;
 import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
 import io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassStyle;
 import io.github.somilkhan.instaeclipse2.ui.glass.Motion;
 import io.github.somilkhan.instaeclipse2.ui.kit.PageTurn;
 
@@ -63,6 +64,9 @@ public class MainActivity extends AppCompatActivity {
 
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_main);
+        if (GlassStyle.enabled(this)) {
+            findViewById(R.id.main).setBackgroundResource(R.drawable.bg_glass_mesh);
+        }
         nav = findViewById(R.id.bottom_navigation);
         Appearance.applySystemBars(this);
         Appearance.applyStatusBarVisibility(this);
@@ -179,7 +183,8 @@ public class MainActivity extends AppCompatActivity {
     /** What this instance was themed with; a difference on return means it must be rebuilt. */
     private String appearanceSignature() {
         return Appearance.themeMode(this).name() + '|' + Appearance.interfaceSize(this) + '|'
-                + Appearance.amoled(this) + '|' + Appearance.dynamicColor(this);
+                + Appearance.amoled(this) + '|' + Appearance.dynamicColor(this) + '|'
+                + GlassStyle.enabled(this);
     }
 
     @Override

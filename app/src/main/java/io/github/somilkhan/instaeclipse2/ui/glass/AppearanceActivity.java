@@ -23,6 +23,13 @@ public final class AppearanceActivity extends SubScreenActivity {
 
     @Override
     protected void build(@NonNull LinearLayout screen, @Nullable Bundle state) {
+        RowGroup style = Ui.section(screen, getString(R.string.look_style));
+        style.addView(new Row(this).title(R.string.glass_design).support(R.string.glass_design_sub)
+                .toggle(GlassStyle.enabled(this), on -> {
+                    GlassStyle.setEnabled(this, on);
+                    recreate();
+                }));
+
         RowGroup theme = Ui.section(screen, getString(R.string.look_theme));
         choice(theme, R.string.look_system, Appearance.ThemeMode.SYSTEM);
         choice(theme, R.string.look_light, Appearance.ThemeMode.LIGHT);

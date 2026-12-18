@@ -314,6 +314,9 @@
     <string name="look_wallpaper">Use wallpaper colors</string>
     <string name="look_black">Pure black background</string>
     <string name="look_black_sub">When the theme is dark</string>
+    <string name="look_style">Style</string>
+    <string name="glass_design">Glass design</string>
+    <string name="glass_design_sub">Translucent glass surfaces and switches</string>
     <string name="look_screen">Screen</string>
     <string name="look_text_size">Text size</string>
     <string name="look_text_size_value">%1$d%%</string>
