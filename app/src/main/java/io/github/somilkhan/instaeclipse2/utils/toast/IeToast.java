@@ -22,7 +22,7 @@ import io.github.somilkhan.instaeclipse2.Xposed.Module;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 /**
- * The module's toast: a rounded card in the IeDialog palette (dark / light) with the InstaEclipse
+ * The module's toast: a rounded card in the IeDialog palette (dark / light) with the Eclipse 2
  * mark on the left, faded and slid up as it appears. Drop-in for Toast.makeText(…).show(), safe
  * to call from any thread and from both Instagram's process and the companion app.
  */
@@ -56,7 +56,7 @@ public final class IeToast {
     /**
      * Companion side: a toast from the companion's background service can only be a plain grey
      * one on Android 11+. Instagram is usually what is on screen, so each trusted Instagram (the
-     * official app or an approved clone) is asked to show the InstaEclipse toast instead; if none
+     * official app or an approved clone) is asked to show the Eclipse 2 toast instead; if none
      * answers (closed, in the background, older build) the companion shows its own as before.
      */
     public static void relayFromCompanion(Context ctx, CharSequence text, int duration) {
@@ -92,7 +92,7 @@ public final class IeToast {
                 else Toast.makeText(ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx,
                         text, duration).show();
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | Toast) fallback: " + t);
+                ModuleLog.line("(Eclipse 2 | Toast) fallback: " + t);
                 try { Toast.makeText(ctx, text, duration).show(); } catch (Throwable ignored) {}
             }
         };
@@ -130,7 +130,7 @@ public final class IeToast {
         card.setBackground(shape);
         card.setElevation(6 * d);
 
-        // Accent badge with the InstaEclipse mark.
+        // Accent badge with the Eclipse 2 mark.
         ImageView mark = new ImageView(app);
         GradientDrawable badge = new GradientDrawable();
         badge.setShape(GradientDrawable.OVAL);

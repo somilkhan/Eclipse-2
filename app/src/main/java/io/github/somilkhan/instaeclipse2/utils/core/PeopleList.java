@@ -64,7 +64,7 @@ public final class PeopleList {
             try {
                 fetch(app, () -> SignedFile.download(NAME), BuildConfig.OTA_KEY);
             } catch (Exception e) {
-                android.util.Log.i("InstaEclipse", "people list: " + e);
+                android.util.Log.i("Eclipse 2", "people list: " + e);
             }
         }, "ie-people").start();
     }

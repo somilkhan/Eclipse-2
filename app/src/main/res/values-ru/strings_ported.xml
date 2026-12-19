@@ -3,9 +3,9 @@
     <string name="background_access_allow">Разрешить</string>
     <string name="background_access_later">Позже</string>
     <string name="background_access_message">Загрузки в вашу папку сохраняет это приложение, запускаемое из Instagram. Если телефон его усыпляет, они попадают в Download. Разрешите работу без ограничений. На Samsung уберите его из спящих приложений, на Xiaomi включите автозапуск.</string>
-    <string name="background_access_title">Разрешите InstaEclipse работать в фоне</string>
+    <string name="background_access_title">Разрешите Eclipse 2 работать в фоне</string>
     <string name="folder_access_lost_choose">Выбрать папку</string>
-    <string name="folder_access_lost_message">У InstaEclipse больше нет доступа к папке загрузок (так бывает после переустановки или очистки данных), поэтому загрузки идут в Download. Выберите папку снова.</string>
+    <string name="folder_access_lost_message">У Eclipse 2 больше нет доступа к папке загрузок (так бывает после переустановки или очистки данных), поэтому загрузки идут в Download. Выберите папку снова.</string>
     <string name="folder_access_lost_title">Выберите папку загрузок снова</string>
     <string name="ie_unsent_label">Отозвано</string>
     <string name="ig_app_icon_applied">Значок сменится на %1$s, когда вы выйдете из Instagram</string>

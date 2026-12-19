@@ -27,7 +27,7 @@ import io.github.somilkhan.instaeclipse2.utils.toast.IeToast;
  * a profile still plays during a break; swiping on from it does not. Needs no hook, only view ids.
  */
 public final class ReelsLimiter {
-    private static final String TAG = "(InstaEclipse | ReelsLimit) ";
+    private static final String TAG = "(Eclipse 2 | ReelsLimit) ";
     private static final long TICK = 500;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final ReelsLimit STATE = new ReelsLimit();

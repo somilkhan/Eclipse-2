@@ -8,7 +8,7 @@
     <string name="menu_health_installed">Installed; awaiting a runtime signal (%1$d)</string>
     <string name="menu_health_unverified">Not yet exercised or verified (%1$d)</string>
     <string name="menu_health_failed">Failed (%1$d)</string>
-    <string name="menu_health_note">Working means Instagram has used this feature. Ready means it is set up but hasn\'t been used yet. Not checked means there is no sign of it working yet; try it in Instagram. Failed means it couldn\'t be set up; Logs in the InstaEclipse app say why.</string>
+    <string name="menu_health_note">Working means Instagram has used this feature. Ready means it is set up but hasn\'t been used yet. Not checked means there is no sign of it working yet; try it in Instagram. Failed means it couldn\'t be set up; Logs in the Eclipse 2 app say why.</string>
     <string name="menu_health_state_runtime">Runtime observed</string>
     <string name="menu_health_state_installed">Installed; awaiting a runtime signal</string>
     <string name="menu_health_state_unverified">Not yet exercised or verified</string>
@@ -27,6 +27,6 @@
     <string name="patch_diagnostics_share">Share</string>
     <string name="patch_diagnostics_running">Testing patches inside Instagram…</string>
     <string name="patch_diagnostics_no_instagram">Install or start Instagram first, then run diagnostics again.</string>
-    <string name="patch_diagnostics_no_reply">Instagram did not reply. Force-stop and restart Instagram with InstaEclipse enabled, then try again.</string>
+    <string name="patch_diagnostics_no_reply">Instagram did not reply. Force-stop and restart Instagram with Eclipse 2 enabled, then try again.</string>
     <string name="patch_diagnostics_copied">Diagnostic report copied</string>
 </resources>

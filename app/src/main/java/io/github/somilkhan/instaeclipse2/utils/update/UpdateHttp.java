@@ -17,7 +17,7 @@ import java.util.Locale;
 final class UpdateHttp {
     static final int TIMEOUT_MS = 15_000;
     static final int MAX_REDIRECTS = 5;
-    static final String UA = "InstaEclipse-UpdateManager";
+    static final String UA = "Eclipse 2-UpdateManager";
 
     private UpdateHttp() {}
 

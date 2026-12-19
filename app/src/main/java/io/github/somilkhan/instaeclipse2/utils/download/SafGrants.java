@@ -32,7 +32,7 @@ public final class SafGrants {
     /**
      * Releases {@code oldUri} after it was replaced by {@code newUri}, unless still in use: by the
      * settings in {@code stillUsed} or by the Media Center ({@code prefs}' folders), which may hold
-     * the very same folder (Download/InstaEclipse). Releasing it there left the Media Center unable
+     * the very same folder (Download/Eclipse 2). Releasing it there left the Media Center unable
      * to open the files it had listed.
      */
     public static void releaseReplaced(ContentResolver cr, android.content.SharedPreferences prefs,

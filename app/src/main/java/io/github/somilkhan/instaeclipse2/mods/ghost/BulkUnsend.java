@@ -72,7 +72,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public final class BulkUnsend {
 
-    private static final String TAG = "(InstaEclipse | BulkUnsend) ";
+    private static final String TAG = "(Eclipse 2 | BulkUnsend) ";
     private static final String DTK = "com.instagram.model.direct.DirectThreadKey";
     private static final String SESSION = "com.instagram.common.session.UserSession";
 

@@ -50,7 +50,7 @@ import io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge;
  */
 public class FollowConfirmHook {
 
-    private static final String TAG = "(InstaEclipse | FollowConfirm): ";
+    private static final String TAG = "(Eclipse 2 | FollowConfirm): ";
     private static final String SENDER_KEY = "FollowManagerSender";
     private static final String SETTER_KEY = "FollowManagerSetStatus";
     private static final ThreadLocal<Boolean> REPLAYING = new ThreadLocal<>();
@@ -256,7 +256,7 @@ public class FollowConfirmHook {
                         Method method = (Method) param.method;
                         Object self = param.thisObject;
                         Object[] args = param.args.clone();
-                        param.setThrowable(new java.util.concurrent.CancellationException("follow held by InstaEclipse"));
+                        param.setThrowable(new java.util.concurrent.CancellationException("follow held by Eclipse 2"));
                         MAIN.post(() -> confirm(act, io.github.somilkhan.instaeclipse2.mods.ui.ProfileMenuHook.profileUsername(act), () -> resend(method, self, args),
                                 () -> reset(self, args, managerClass)));
                     }
@@ -292,7 +292,7 @@ public class FollowConfirmHook {
                 switch (m.getName()) {
                     case "equals": return proxy == a[0];
                     case "hashCode": return System.identityHashCode(proxy);
-                    default: return "InstaEclipse follow";
+                    default: return "Eclipse 2 follow";
                 }
             }
             if (m.getParameterCount() == 0) return m.invoke(original); // the coroutine context

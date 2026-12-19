@@ -46,7 +46,7 @@ import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
  */
 public class HideReelsItemsHook {
 
-    private static final String TAG = "(InstaEclipse | ReelsFilter): ";
+    private static final String TAG = "(Eclipse 2 | ReelsFilter): ";
 
     /** > 0 while a clips list response is being parsed on this thread. */
     private static final ThreadLocal<int[]> LIST_DEPTH = ThreadLocal.withInitial(() -> new int[1]);

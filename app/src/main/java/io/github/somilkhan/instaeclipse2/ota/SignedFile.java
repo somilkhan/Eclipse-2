@@ -67,7 +67,7 @@ public final class SignedFile {
         c.setInstanceFollowRedirects(false);
         c.setConnectTimeout(15_000);
         c.setReadTimeout(30_000);
-        c.setRequestProperty("User-Agent", "InstaEclipse");
+        c.setRequestProperty("User-Agent", "Eclipse 2");
         int code = c.getResponseCode();
         if (code != HttpURLConnection.HTTP_OK) {
             c.disconnect();

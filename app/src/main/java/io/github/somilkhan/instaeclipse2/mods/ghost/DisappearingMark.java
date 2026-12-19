@@ -64,7 +64,7 @@ final class DisappearingMark {
                     if (m.getReturnType() == boolean.class && m.getParameterCount() == 0 && !Modifier.isStatic(m.getModifiers())
                             && m.getDeclaringClass().isAssignableFrom(message) && m.getDeclaringClass() != Object.class) methods.add(m);
                 }
-            ModuleLog.line("(InstaEclipse | KeepUnsent) disappearing messages: fields=" + fields.size() + " checks=" + methods.size());
+            ModuleLog.line("(Eclipse 2 | KeepUnsent) disappearing messages: fields=" + fields.size() + " checks=" + methods.size());
             if (fields.size() != 1 || methods.size() != 1) return null;
             Field field = fields.iterator().next();
             Method method = methods.iterator().next();
@@ -72,7 +72,7 @@ final class DisappearingMark {
             DexKitCache.saveMethod(KEY + "Method", method);
             return new DisappearingMark(field, method);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | KeepUnsent) disappearing messages: " + t);
+            ModuleLog.line("(Eclipse 2 | KeepUnsent) disappearing messages: " + t);
             return null;
         }
     }

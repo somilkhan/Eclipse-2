@@ -13,7 +13,7 @@ import java.io.File;
 /**
  * A11 §5: hands a verified APK to the system installer via a FileProvider ACTION_VIEW intent.
  * Never silent: Android always shows its own confirmation. If "install unknown apps" is off for
- * InstaEclipse, the caller explains why and opens the matching settings page.
+ * Eclipse 2, the caller explains why and opens the matching settings page.
  */
 public final class UpdateInstaller {
     public enum Result { STARTED, NEEDS_PERMISSION, NO_INSTALLER, MISSING_FILE }
@@ -41,7 +41,7 @@ public final class UpdateInstaller {
         }
     }
 
-    /** Opens "Install unknown apps" for InstaEclipse. Returns false if the page is unavailable. */
+    /** Opens "Install unknown apps" for Eclipse 2. Returns false if the page is unavailable. */
     public static boolean openPermissionSettings(Activity a) {
         try {
             a.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.getPackageName())));

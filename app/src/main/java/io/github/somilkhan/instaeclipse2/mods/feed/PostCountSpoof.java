@@ -44,7 +44,7 @@ import io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge;
  */
 public final class PostCountSpoof {
 
-    private static final String TAG = "(InstaEclipse | PostCounts) ";
+    private static final String TAG = "(Eclipse 2 | PostCounts) ";
     public static final String FILE = "ie_post_counts.json";
     static final String[] FIELDS = {"likes", "comments", "reposts", "shares"};
     private static final String[][] KEYS = {
@@ -505,7 +505,7 @@ public final class PostCountSpoof {
                     log.append(' ').append(FIELDS[i]);
                     break;
                 }
-        ModuleLog.line("(InstaEclipse | PostCounts): real counts read:" + (log.length() == 0 ? " none" : log));
+        ModuleLog.line("(Eclipse 2 | PostCounts): real counts read:" + (log.length() == 0 ? " none" : log));
     }
 
     private static void remember(Object media, int which, int real) {

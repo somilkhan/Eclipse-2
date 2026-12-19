@@ -92,7 +92,7 @@ public final class CompanionPrefs {
     /** The chosen download folder in short form, or the normal one. */
     public static String downloadFolder(@NonNull Context ctx) {
         String path = get(ctx).getString("downloaderCustomPath", "");
-        if (path == null || path.isEmpty()) return "Download/InstaEclipse";
+        if (path == null || path.isEmpty()) return "Download/Eclipse 2";
         String internal = "/storage/emulated/0/";
         return path.startsWith(internal) && path.length() > internal.length()
                 ? path.substring(internal.length()) : path;

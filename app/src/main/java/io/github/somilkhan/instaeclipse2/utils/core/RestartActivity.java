@@ -15,7 +15,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 /**
  * Opens Instagram again after "Restart app" in Instagram's menu. Android doesn't let a closing app
- * come back to the front by itself, so Instagram starts this screen of the InstaEclipse app and
+ * come back to the front by itself, so Instagram starts this screen of the Eclipse 2 app and
  * quits. The screen shows nothing: it waits until that Instagram is gone, then opens it.
  */
 public class RestartActivity extends Activity {
@@ -46,8 +46,8 @@ public class RestartActivity extends Activity {
                     .putExtras(extras)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION));
         } catch (RuntimeException e) {
-            // The InstaEclipse app isn't there or is older: all that is left is opening itself.
-            ModuleLog.line("(InstaEclipse) restart without the app: " + e);
+            // The Eclipse 2 app isn't there or is older: all that is left is opening itself.
+            ModuleLog.line("(Eclipse 2) restart without the app: " + e);
             Intent launch = app.getPackageManager().getLaunchIntentForPackage(pkg);
             if (launch != null) app.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
             wait = 0;

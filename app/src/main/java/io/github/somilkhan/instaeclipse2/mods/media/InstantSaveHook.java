@@ -65,7 +65,7 @@ public class InstantSaveHook {
         try {
             Class<?> lambda = resolveViewerLambda(cl);
             if (lambda == null) {
-                ModuleLog.line("(InstaEclipse | InstantSave) ⚠️ viewer cache: viewer lambda not found");
+                ModuleLog.line("(Eclipse 2 | InstantSave) ⚠️ viewer cache: viewer lambda not found");
                 FeatureStatusTracker.setMissing("KeepInstantHistory", "the Instants viewer was not found in this Instagram version");
                 return;
             }
@@ -86,9 +86,9 @@ public class InstantSaveHook {
                 });
             }
             FeatureStatusTracker.setHooked("KeepInstantHistory");
-            ModuleLog.line("(InstaEclipse | InstantSave) ✅ viewer cache hooked: " + lambda.getName());
+            ModuleLog.line("(Eclipse 2 | InstantSave) ✅ viewer cache hooked: " + lambda.getName());
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | InstantSave) ⚠️ viewer cache: " + t.getMessage());
+            ModuleLog.line("(Eclipse 2 | InstantSave) ⚠️ viewer cache: " + t.getMessage());
         }
     }
 
@@ -115,7 +115,7 @@ public class InstantSaveHook {
                 } catch (Throwable ignored) {}
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | InstantSave) ⚠️ viewer lambda search: " + t.getMessage());
+            ModuleLog.line("(Eclipse 2 | InstantSave) ⚠️ viewer lambda search: " + t.getMessage());
         }
         return null;
     }
@@ -176,7 +176,7 @@ public class InstantSaveHook {
                 io.github.somilkhan.instaeclipse2.utils.media.InstantHistory.capture(id, author, url,
                         FeedVideoDownloadHook.isVideoUrl(url), 0);
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | InstantSave) history capture failed: " + t);
+                ModuleLog.line("(Eclipse 2 | InstantSave) history capture failed: " + t);
             }
         });
     }
@@ -218,9 +218,9 @@ public class InstantSaveHook {
                 });
             }
             FeatureStatusTracker.setHooked("SaveInstants");
-            ModuleLog.line("(InstaEclipse | InstantSave) ✅ long-press hooked");
+            ModuleLog.line("(Eclipse 2 | InstantSave) ✅ long-press hooked");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | InstantSave) ⚠️ long-press: " + t.getMessage());
+            ModuleLog.line("(Eclipse 2 | InstantSave) ⚠️ long-press: " + t.getMessage());
         }
     }
 
@@ -254,7 +254,7 @@ public class InstantSaveHook {
                 try {
                     f.setAccessible(true);
                     if (f.get(p.thisObject) == longPress) {
-                        ModuleLog.line("(InstaEclipse | InstantSave) long-press field = " + f.getName());
+                        ModuleLog.line("(Eclipse 2 | InstantSave) long-press field = " + f.getName());
                         return longPressField = f;
                     }
                 } catch (Throwable ignored) {}
@@ -262,7 +262,7 @@ public class InstantSaveHook {
         }
         if (!longPressMissLogged) {
             longPressMissLogged = true;
-            ModuleLog.line("(InstaEclipse | InstantSave) ⚠️ long-press field not found (Function1 args: " + seen + ")");
+            ModuleLog.line("(Eclipse 2 | InstantSave) ⚠️ long-press field not found (Function1 args: " + seen + ")");
         }
         return null;
     }
@@ -305,7 +305,7 @@ public class InstantSaveHook {
                         FeedVideoDownloadHook.mainHandler.post(() ->
                                 io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_instant_save_none), Toast.LENGTH_SHORT).show());
                     } else {
-                        ModuleLog.line("(InstaEclipse | InstantSave) keep-viewed: no media url, skipped");
+                        ModuleLog.line("(Eclipse 2 | InstantSave) keep-viewed: no media url, skipped");
                     }
                     return;
                 }
@@ -327,7 +327,7 @@ public class InstantSaveHook {
                             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_instant_saved), Toast.LENGTH_SHORT).show());
                 }
             } catch (Throwable e) {
-                ModuleLog.line("(InstaEclipse | InstantSave) ❌ save failed: " + e);
+                ModuleLog.line("(Eclipse 2 | InstantSave) ❌ save failed: " + e);
             }
         });
     }

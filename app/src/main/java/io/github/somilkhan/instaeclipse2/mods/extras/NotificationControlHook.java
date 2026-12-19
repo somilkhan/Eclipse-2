@@ -100,7 +100,7 @@ public final class NotificationControlHook {
                 String.class, int.class, new CancelHook(true));
 
         FeatureStatusTracker.setHooked("groupNotifications");
-        ModuleLog.line("(InstaEclipse | NotificationControl): ✅ hooked");
+        ModuleLog.line("(Eclipse 2 | NotificationControl): ✅ hooked");
     }
 
     /** True when there is nothing to do, so the original call should run untouched (fail-open). */
@@ -170,7 +170,7 @@ public final class NotificationControlHook {
             String channel = notification == null ? null : notification.getChannelId();
             if (channel != null && muted().contains(channel)) {
                 if (mutedLogged.add(channel)) {
-                    ModuleLog.line("(InstaEclipse | NotificationControl): muted " + channel.replaceAll("\\d{5,}", "#")
+                    ModuleLog.line("(Eclipse 2 | NotificationControl): muted " + channel.replaceAll("\\d{5,}", "#")
                             + ", kept a notification out of the shade");
                 }
                 return; // dropped: never shown, never counted toward a group
@@ -247,7 +247,7 @@ public final class NotificationControlHook {
         Notification copy = Notification.Builder.recoverBuilder(context, owned).setGroup(group).build();
         if (!logged) {
             logged = true;
-            ModuleLog.line("(InstaEclipse | NotificationControl): posted a notification in " + String.valueOf(group).replaceAll("\\d{5,}", "#"));
+            ModuleLog.line("(Eclipse 2 | NotificationControl): posted a notification in " + String.valueOf(group).replaceAll("\\d{5,}", "#"));
         }
         return copy;
     }
@@ -369,12 +369,12 @@ public final class NotificationControlHook {
             inside.set(Boolean.TRUE);
             try {
                 int gone = clearSummaries(manager);
-                if (gone > 0) ModuleLog.line("(InstaEclipse | NotificationControl): took down " + gone + " summaries");
+                if (gone > 0) ModuleLog.line("(Eclipse 2 | NotificationControl): took down " + gone + " summaries");
             } catch (Throwable ignored) {
             } finally {
                 inside.set(Boolean.FALSE);
             }
-        }, "InstaEclipse-NotifCleanup").start();
+        }, "Eclipse 2-NotifCleanup").start();
     }
 
     private static void remember(String tag, int id, Notification notification, String generation) {

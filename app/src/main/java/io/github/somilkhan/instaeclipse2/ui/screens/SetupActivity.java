@@ -22,7 +22,7 @@ import io.github.somilkhan.instaeclipse2.utils.patcher.InstalledInstagram;
 import io.github.somilkhan.instaeclipse2.utils.patcher.PatcherActivity;
 import io.github.somilkhan.instaeclipse2.utils.patcher.SetupAdvice;
 
-/** Looks at the phone, recommends one way to get InstaEclipse running, and lists the others. */
+/** Looks at the phone, recommends one way to get Eclipse 2 running, and lists the others. */
 public final class SetupActivity extends SubScreenActivity {
     private static final String VECTOR = "https://github.com/JingMatrix/LSPosed/releases/latest";
 

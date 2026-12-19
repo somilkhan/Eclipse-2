@@ -98,7 +98,7 @@ public final class ViewPager2Input {
 
     /**
      * One-shot background resolve, following the sweep's own one-shot thread pattern
-     * (Module's "InstaEclipse-Init"): no pool is kept for this, the thread ends with
+     * (Module's "Eclipse 2-Init"): no pool is kept for this, the thread ends with
      * the scan. Deduped by {@link #BG_RESOLVE_SCHEDULED}; only the class objects
      * captured on the calling thread cross over, no View is touched off-thread.
      */
@@ -110,7 +110,7 @@ public final class ViewPager2Input {
             } finally {
                 BG_RESOLVE_SCHEDULED.set(false);
             }
-        }, "InstaEclipse-ViewPager2Resolve");
+        }, "Eclipse 2-ViewPager2Resolve");
         t.setDaemon(true);
         t.start();
     }
@@ -132,17 +132,17 @@ public final class ViewPager2Input {
                         Field f = vp.getDeclaredField(fd.getFieldName());
                         f.setAccessible(true);
                         DexKitCache.saveString(CACHE_PAGER_INPUT, f.getName());
-                        ModuleLog.line("(InstaEclipse | ViewPager2) user-input field = " + f.getName());
+                        ModuleLog.line("(Eclipse 2 | ViewPager2) user-input field = " + f.getName());
                         userInputField = f;
                         userInputFieldTried = true;
                         return f;
                     }
                 }
             }
-            ModuleLog.line("(InstaEclipse | ViewPager2) user-input field not found");
+            ModuleLog.line("(Eclipse 2 | ViewPager2) user-input field not found");
             userInputFieldTried = true;
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | ViewPager2) user-input field: " + t);
+            ModuleLog.line("(Eclipse 2 | ViewPager2) user-input field: " + t);
         }
         return null;
     }
@@ -179,7 +179,7 @@ public final class ViewPager2Input {
             m.setAccessible(true);
             return setter = m;
         } catch (NoSuchMethodException e) {
-            ModuleLog.line("(InstaEclipse | ViewPager2) setUserInputEnabled missing: using the field");
+            ModuleLog.line("(Eclipse 2 | ViewPager2) setUserInputEnabled missing: using the field");
             return null;
         }
     }

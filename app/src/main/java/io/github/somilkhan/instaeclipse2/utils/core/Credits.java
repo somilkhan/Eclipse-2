@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
 
 import io.github.somilkhan.instaeclipse2.BuildConfig;
 
-/** Who made InstaEclipse. Everyone but the owner is in {@code people.json}, see {@link PeopleList}. */
+/** Who made Eclipse 2. Everyone but the owner is in {@code people.json}, see {@link PeopleList}. */
 public final class Credits {
     private static final Pattern GITHUB = Pattern.compile("[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})");
     private static final String GIT_SITE = "https://git.eclipsemods.com/";

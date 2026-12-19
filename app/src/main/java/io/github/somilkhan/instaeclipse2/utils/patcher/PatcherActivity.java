@@ -42,7 +42,7 @@ import io.github.somilkhan.instaeclipse2.utils.links.AppLinks;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 /**
- * Builds InstaEclipse into the Instagram file the user picks and installs the result, for phones
+ * Builds Eclipse 2 into the Instagram file the user picks and installs the result, for phones
  * without root. Installing starts with a tap here; Android asks too unless root or Shizuku is on.
  * An Instagram that can't be updated is only removed after a warning and Android's own question.
  */
@@ -248,7 +248,7 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
         keyButton = keyRow.button(getString(R.string.key_back_up), false, () ->
                 askPassword(R.string.key_title, R.string.key_password_new, PatchKey.MIN_PASSWORD, pw -> {
                     keyPassword = pw;
-                    launch(keySaver, "InstaEclipse-key.p12");
+                    launch(keySaver, "Eclipse 2-key.p12");
                 }));
         keys.addView(keyRow);
         restoreRow = new Row(this).title(R.string.key_restore).support(R.string.key_restore_sub);

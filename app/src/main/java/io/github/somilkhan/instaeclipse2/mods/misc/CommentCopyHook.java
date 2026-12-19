@@ -93,7 +93,7 @@ public class CommentCopyHook {
                 }
             });
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | CopyComment): ⚠️ Activity tracker – " + t);
+            ModuleLog.line("(Eclipse 2 | CopyComment): ⚠️ Activity tracker – " + t);
         }
 
         // Cache path - try the new mechanism's cache, then the old mechanism's
@@ -105,7 +105,7 @@ public class CommentCopyHook {
                 resolverMethod = cachedResolver;
                 resolverMethod.setAccessible(true);
                 XposedBridge.hookMethod(cachedFmj, SHOW_MENU_HOOK);
-                ModuleLog.line("(InstaEclipse | CopyComment): ✅ Hooked (cached, new) "
+                ModuleLog.line("(Eclipse 2 | CopyComment): ✅ Hooked (cached, new) "
                         + cachedFmj.getDeclaringClass().getName() + "." + cachedFmj.getName());
                 FeatureStatusTracker.setHooked("CopyComment");
                 return;
@@ -117,7 +117,7 @@ public class CommentCopyHook {
                 for (java.lang.reflect.Method m : cachedLongPress) {
                     XposedBridge.hookMethod(m, LONG_PRESS_HOOK);
                 }
-                ModuleLog.line("(InstaEclipse | CopyComment): ✅ Hooked (cached, legacy) – "
+                ModuleLog.line("(Eclipse 2 | CopyComment): ✅ Hooked (cached, legacy) – "
                         + cachedLongPress.size() + " method(s)");
                 FeatureStatusTracker.setHooked("CopyComment");
                 return;
@@ -127,14 +127,14 @@ public class CommentCopyHook {
         try {
             if (findAndHookNew(bridge, classLoader)) return;
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | CopyComment): ⚠️ new-architecture path failed, "
+            ModuleLog.line("(Eclipse 2 | CopyComment): ⚠️ new-architecture path failed, "
                     + "falling back to legacy – " + t);
         }
 
         try {
             findAndHookOld(bridge, classLoader);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | CopyComment): ❌ install – " + t.getMessage());
+            ModuleLog.line("(Eclipse 2 | CopyComment): ❌ install – " + t.getMessage());
         }
     }
 
@@ -158,14 +158,14 @@ public class CommentCopyHook {
             }
 
             if (fmj == null) {
-                ModuleLog.line("(InstaEclipse | CopyComment): ❌ Dcq.FmJ-equivalent not found "
+                ModuleLog.line("(Eclipse 2 | CopyComment): ❌ Dcq.FmJ-equivalent not found "
                         + "(older Instagram version? falling back to legacy)");
                 return false;
             }
             fmj.setAccessible(true);
 
             if (!resolveRepoField(fmj.getDeclaringClass())) {
-                ModuleLog.line("(InstaEclipse | CopyComment): ❌ repository field not found on "
+                ModuleLog.line("(Eclipse 2 | CopyComment): ❌ repository field not found on "
                         + fmj.getDeclaringClass().getName());
                 return false;
             }
@@ -189,7 +189,7 @@ public class CommentCopyHook {
             }
 
             if (resolverMethod == null) {
-                ModuleLog.line("(InstaEclipse | CopyComment): ❌ resolver method not found among FmJ's callees");
+                ModuleLog.line("(Eclipse 2 | CopyComment): ❌ resolver method not found among FmJ's callees");
                 return false;
             }
 
@@ -197,12 +197,12 @@ public class CommentCopyHook {
             DexKitCache.saveMethod(CACHE_KEY, fmj);
             DexKitCache.saveMethod(CACHE_RESOLVER_KEY, resolverMethod);
             FeatureStatusTracker.setHooked("CopyComment");
-            ModuleLog.line("(InstaEclipse | CopyComment): ✅ Hooked " + fmj.getDeclaringClass().getName()
+            ModuleLog.line("(Eclipse 2 | CopyComment): ✅ Hooked " + fmj.getDeclaringClass().getName()
                     + "." + fmj.getName() + " (resolver=" + resolverMethod.getDeclaringClass().getName()
                     + "." + resolverMethod.getName() + ")");
             return true;
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | CopyComment): ❌ findAndHookNew – " + t);
+            ModuleLog.line("(Eclipse 2 | CopyComment): ❌ findAndHookNew – " + t);
             return false;
         }
     }
@@ -245,7 +245,7 @@ public class CommentCopyHook {
         }
 
         if (found.isEmpty()) {
-            ModuleLog.line("(InstaEclipse | CopyComment): ❌ legacy onLongPress not found via DexKit either");
+            ModuleLog.line("(Eclipse 2 | CopyComment): ❌ legacy onLongPress not found via DexKit either");
             return;
         }
 
@@ -255,10 +255,10 @@ public class CommentCopyHook {
                 java.lang.reflect.Method m = md.getMethodInstance(classLoader);
                 XposedBridge.hookMethod(m, LONG_PRESS_HOOK);
                 hooked.add(m);
-                ModuleLog.line("(InstaEclipse | CopyComment): ✅ Hooked (legacy) "
+                ModuleLog.line("(Eclipse 2 | CopyComment): ✅ Hooked (legacy) "
                         + md.getClassName() + ".onLongPress");
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | CopyComment): ❌ legacy hook – " + t.getMessage());
+                ModuleLog.line("(Eclipse 2 | CopyComment): ❌ legacy hook – " + t.getMessage());
             }
         }
 
@@ -281,7 +281,7 @@ public class CommentCopyHook {
 
                 showCopyPopup(ctx, text.trim());
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | CopyComment): ❌ legacy hook body – " + t);
+                ModuleLog.line("(Eclipse 2 | CopyComment): ❌ legacy hook body – " + t);
             }
         }
     };
@@ -350,7 +350,7 @@ public class CommentCopyHook {
                     if (found != null) {
                         DexKitCache.saveString(CACHE_ITEM_CLASS, item.getClass().getName());
                         DexKitCache.saveString(CACHE_TEXT_FIELD, found[0]);
-                        ModuleLog.line("(InstaEclipse | CopyComment): cached (legacy) "
+                        ModuleLog.line("(Eclipse 2 | CopyComment): cached (legacy) "
                                 + item.getClass().getName() + "." + found[0]);
                         return found[1];
                     }
@@ -358,7 +358,7 @@ public class CommentCopyHook {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | CopyComment): ❌ legacy discover – " + t);
+            ModuleLog.line("(Eclipse 2 | CopyComment): ❌ legacy discover – " + t);
         }
         return null;
     }
@@ -460,7 +460,7 @@ public class CommentCopyHook {
                         : io.github.somilkhan.instaeclipse2.mods.media.CommentMedia.names(comment, mediaId, heldValue, repo, param.thisObject);
                 showCopyPopup(ctx, text == null ? "" : text.trim(), media, commentId, names);
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | CopyComment): ❌ hook body – " + t);
+                ModuleLog.line("(Eclipse 2 | CopyComment): ❌ hook body – " + t);
             }
         }
     };
@@ -521,7 +521,7 @@ public class CommentCopyHook {
                 dlg.choices(labels.toArray(new CharSequence[0]), -1, which -> actions.get(which).run());
                 dlg.show();
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | CopyComment): ❌ Popup – " + t.getMessage());
+                ModuleLog.line("(Eclipse 2 | CopyComment): ❌ Popup – " + t.getMessage());
             }
         });
     }
@@ -541,7 +541,7 @@ public class CommentCopyHook {
                 dlg.show();
                 et.requestFocus();
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | CopyComment): ❌ SelectDialog – " + t.getMessage());
+                ModuleLog.line("(Eclipse 2 | CopyComment): ❌ SelectDialog – " + t.getMessage());
             }
         });
     }
@@ -559,7 +559,7 @@ public class CommentCopyHook {
                                 Toast.LENGTH_SHORT).show());
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | CopyComment): ❌ Copy – " + t.getMessage());
+            ModuleLog.line("(Eclipse 2 | CopyComment): ❌ Copy – " + t.getMessage());
         }
     }
 }

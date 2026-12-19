@@ -60,7 +60,7 @@ public final class ResourceDiagnostics {
     private static void probe(String tag, Resources res) {
         if (res == null) return;
         int[] ids = {
-                R.string.ig_dialog_title,        // expect "InstaEclipse 🌘"
+                R.string.ig_dialog_title,        // expect "Eclipse 2 🌘"
                 R.string.ig_dialog_subtitle,    // expect "Tap a section to configure"
                 R.string.menu_feed,              // expect "Feed"
                 R.string.feat_group_appearance,  // expect "Appearance"
@@ -110,6 +110,6 @@ public final class ResourceDiagnostics {
     }
 
     private static void log(String s) {
-        android.util.Log.i("InstaEclipse", "(I18n diag) " + s);
+        android.util.Log.i("Eclipse 2", "(I18n diag) " + s);
     }
 }

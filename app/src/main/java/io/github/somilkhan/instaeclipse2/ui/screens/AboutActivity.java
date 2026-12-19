@@ -19,7 +19,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.RepoLinks;
 import io.github.somilkhan.instaeclipse2.utils.update.UpdateManagerActivity;
 import io.github.somilkhan.instaeclipse2.utils.update.UpdateSource;
 
-/** Version, updates, source and the people behind InstaEclipse. */
+/** Version, updates, source and the people behind Eclipse 2. */
 public final class AboutActivity extends SubScreenActivity {
 
     @NonNull @Override protected CharSequence title() { return getString(R.string.help_about_credits); }
@@ -68,7 +68,7 @@ public final class AboutActivity extends SubScreenActivity {
         box.addView(icon, lp);
         LinearLayout texts = new LinearLayout(this);
         texts.setOrientation(LinearLayout.VERTICAL);
-        texts.addView(Ui.text(this, R.style.TextAppearance_IE_M3_AppName, "InstaEclipse"), Ui.matchWrap());
+        texts.addView(Ui.text(this, R.style.TextAppearance_IE_M3_AppName, "Eclipse 2"), Ui.matchWrap());
         android.widget.TextView tag = Ui.text(this, R.style.TextAppearance_IE_M3_Note, getString(R.string.about_tagline));
         tag.setTextColor(io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(this,
                 com.google.android.material.R.attr.colorOnSurfaceVariant));

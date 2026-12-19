@@ -94,9 +94,9 @@ public final class StopWakeupsHook {
                             }
                         }
                     });
-            ModuleLog.line("(InstaEclipse | StopWakeups): ✅ tagging heartbeat/upload PendingIntents");
+            ModuleLog.line("(Eclipse 2 | StopWakeups): ✅ tagging heartbeat/upload PendingIntents");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | StopWakeups): ⚠️ could not hook PendingIntent.getBroadcast: " + t);
+            ModuleLog.line("(Eclipse 2 | StopWakeups): ⚠️ could not hook PendingIntent.getBroadcast: " + t);
         }
     }
 
@@ -146,9 +146,9 @@ public final class StopWakeupsHook {
         if (n > 0) {
             FeatureStatusTracker.setHooked("StopBackgroundHeartbeat");
             FeatureStatusTracker.setHooked("StopUploadAlarm");
-            ModuleLog.line("(InstaEclipse | StopWakeups): ✅ AlarmManager set* hooks: " + n);
+            ModuleLog.line("(Eclipse 2 | StopWakeups): ✅ AlarmManager set* hooks: " + n);
         } else {
-            ModuleLog.line("(InstaEclipse | StopWakeups): ⚠️ no AlarmManager set* overloads hooked");
+            ModuleLog.line("(Eclipse 2 | StopWakeups): ⚠️ no AlarmManager set* overloads hooked");
             FeatureStatusTracker.setBroken("StopBackgroundHeartbeat", "Android's alarm methods could not be hooked");
             FeatureStatusTracker.setBroken("StopUploadAlarm", "Android's alarm methods could not be hooked");
         }
@@ -203,9 +203,9 @@ public final class StopWakeupsHook {
         }
         if (n > 0) {
             FeatureStatusTracker.setHooked("StopBackgroundPrefetch");
-            ModuleLog.line("(InstaEclipse | StopWakeups): ✅ JobScheduler hooks: " + n);
+            ModuleLog.line("(Eclipse 2 | StopWakeups): ✅ JobScheduler hooks: " + n);
         } else {
-            ModuleLog.line("(InstaEclipse | StopWakeups): ⚠️ could not hook JobScheduler.schedule");
+            ModuleLog.line("(Eclipse 2 | StopWakeups): ⚠️ could not hook JobScheduler.schedule");
             FeatureStatusTracker.setBroken("StopBackgroundPrefetch", "Android's job scheduler could not be hooked");
         }
     }

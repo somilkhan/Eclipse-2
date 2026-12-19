@@ -68,7 +68,7 @@ import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
  * is guarded: a failed lookup logs and leaves Instagram's bar as it is.
  */
 public final class GlassTabBarHook {
-    private static final String TAG = "(InstaEclipse | GlassTabBar) ";
+    private static final String TAG = "(Eclipse 2 | GlassTabBar) ";
     private static final String MAIN_ACTIVITY = "com.instagram.mainactivity.InstagramMainActivity";
     private static final String SESSION = "com.instagram.common.session.UserSession";
     private static final String CACHE_GATE = "GlassTabBarGate";

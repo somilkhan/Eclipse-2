@@ -88,7 +88,7 @@ android {
             // Never an applicationIdSuffix: the module and Instagram find the app by its id.
             versionNameSuffix ' Debug'
             // The name under the icon; see src/debug/AndroidManifest.xml.
-            resValue "string", "app_label_debug", "InstaEclipse Debug"
+            resValue "string", "app_label_debug", "Eclipse 2 Debug"
             buildConfigField "boolean", "VERBOSE_LOG", "true"
             // Test key: debug builds try updates from a folder on the phone (see ota/Ota.java).
             buildConfigField "String", "OTA_KEY", '"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE+bg3RA5kbgAZzdiW7IPsqdwFDQRYfORl0BQfHlQv+M+bau2YX0knOM0usj3WODUqqScJ3ONUAh2GU25Kshauig=="'
@@ -111,7 +111,7 @@ android {
             initWith release
             matchingFallbacks = ['release']
             versionNameSuffix ' Debug'
-            resValue "string", "app_label_debug", "InstaEclipse Debug"
+            resValue "string", "app_label_debug", "Eclipse 2 Debug"
             buildConfigField "boolean", "VERBOSE_LOG", "true"
         }
     }

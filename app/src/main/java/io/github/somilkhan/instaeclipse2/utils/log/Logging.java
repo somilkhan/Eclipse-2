@@ -164,7 +164,7 @@ public final class Logging {
                     try { pfd.close(); } catch (Throwable ignored) {}
                 }
             } catch (Throwable t) {
-                Log.w("InstaEclipse", "[Logging] log mirror unavailable (" + t.getClass().getSimpleName() + ")");
+                Log.w("Eclipse 2", "[Logging] log mirror unavailable (" + t.getClass().getSimpleName() + ")");
             }
             closeMirror();
             if (fresh != null) {
@@ -251,7 +251,7 @@ public final class Logging {
 
     private static void ensureIoThread() {
         if (ioThread != null) return;
-        ioThread = new HandlerThread("InstaEclipse-Logging-IO");
+        ioThread = new HandlerThread("Eclipse 2-Logging-IO");
         ioThread.start();
         ioHandler = new Handler(ioThread.getLooper());
     }

@@ -122,7 +122,7 @@
     <string name="ig_profile_dl_number_hint">Anzahl der neuesten Beiträge</string>
     <string name="ig_profile_dl_started">%1$d Beiträge werden heruntergeladen…</string>
     <string name="ig_profile_download_all">Alle Beiträge herunterladen</string>
-    <string name="ig_profile_spoofer_photo_in_app">Öffnet die InstaEclipse-App, um das Foto auszuwählen.</string>
+    <string name="ig_profile_spoofer_photo_in_app">Öffnet die Eclipse 2-App, um das Foto auszuwählen.</string>
     <string name="ig_profile_spoofer_photo_saved">Profilbild festgelegt</string>
     <string name="ig_story_ring_gradient">Verlauf</string>
     <string name="ig_story_ring_solid">Eine Farbe</string>

@@ -54,7 +54,7 @@ public class CustomFontHook {
         if (FeatureFlags.customFontEnabled || FeatureFlags.customEmojiEnabled) installTypefaceHooks();
         installPickResultHook();
         FeatureStatusTracker.setHooked("CustomFont");
-        ModuleLog.line("(InstaEclipse | Font) ✅ installed");
+        ModuleLog.line("(Eclipse 2 | Font) ✅ installed");
     }
 
     private void installTypefaceHooks() {
@@ -156,7 +156,7 @@ public class CustomFontHook {
             }
             try {
                 XposedHelpers.callStaticMethod(Typeface.class, "setDefault", Typeface.DEFAULT);
-            } catch (Throwable t) { ModuleLog.line("(InstaEclipse | Font) setDefault: " + t); }
+            } catch (Throwable t) { ModuleLog.line("(Eclipse 2 | Font) setDefault: " + t); }
             try {
                 @SuppressWarnings("unchecked")
                 java.util.Map<String, Typeface> orig = (java.util.Map<String, Typeface>)
@@ -173,11 +173,11 @@ public class CustomFontHook {
                     n++;
                 }
                 XposedHelpers.setStaticObjectField(Typeface.class, "sSystemFontMap", map);
-            } catch (Throwable t) { ModuleLog.line("(InstaEclipse | Font) system map: " + t); }
+            } catch (Throwable t) { ModuleLog.line("(Eclipse 2 | Font) system map: " + t); }
         } finally {
             loading.set(Boolean.FALSE);
         }
-        ModuleLog.line("(InstaEclipse | Font) system defaults replaced: " + n);
+        ModuleLog.line("(Eclipse 2 | Font) system defaults replaced: " + n);
     }
 
     private void installPickResultHook() {
@@ -214,11 +214,11 @@ public class CustomFontHook {
                                     io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(act,
                                             "Couldn't load that font file", android.widget.Toast.LENGTH_SHORT).show();
                                 }
-                            } catch (Throwable t) { ModuleLog.line("(InstaEclipse | Font) result: " + t); }
+                            } catch (Throwable t) { ModuleLog.line("(Eclipse 2 | Font) result: " + t); }
                         }
                     });
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Font) ⚠️ font/emoji picker result hook failed, picked files won't be saved: " + t);
+            ModuleLog.line("(Eclipse 2 | Font) ⚠️ font/emoji picker result hook failed, picked files won't be saved: " + t);
         }
     }
 
@@ -231,7 +231,7 @@ public class CustomFontHook {
             userFont = Typeface.createFromFile(path);
             loadedFrom = path;
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Font) load failed: " + t);
+            ModuleLog.line("(Eclipse 2 | Font) load failed: " + t);
             userFont = null;
         } finally {
             loading.set(Boolean.FALSE);
@@ -285,7 +285,7 @@ public class CustomFontHook {
             }
             comboKey = key;
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Emoji) combo build failed: " + t);
+            ModuleLog.line("(Eclipse 2 | Emoji) combo build failed: " + t);
             combo = getUserFont();
         }
         return combo;
@@ -320,7 +320,7 @@ public class CustomFontHook {
             loadedFrom = FeatureFlags.customFontPath;
             return true;
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Font) saveFont: " + t);
+            ModuleLog.line("(Eclipse 2 | Font) saveFont: " + t);
             return false;
         }
     }
@@ -366,7 +366,7 @@ public class CustomFontHook {
         // Version-proof: the androidx.emoji2 FontRequestMetadataLoader worker run() is anchored by
         // emoji2's own library strings (X.00aO.run on IG 451). The old hardcoded X.00aC#EXz path
         // matched a single build only (an ANR reporter on 447.0.0.1, absent on 451), so it is gone.
-        if (!installEmojiWorkerHook(cl)) ModuleLog.line("(InstaEclipse | Emoji) ⚠️ emoji2 loader worker not found");
+        if (!installEmojiWorkerHook(cl)) ModuleLog.line("(Eclipse 2 | Emoji) ⚠️ emoji2 loader worker not found");
     }
 
     private boolean installEmojiWorkerHook(final ClassLoader cl) {
@@ -387,7 +387,7 @@ public class CustomFontHook {
                         try {
                             if (failEmojiLoad(p.thisObject, 0)) {
                                 p.setResult(null);
-                                ModuleLog.line("(InstaEclipse | Emoji) EmojiCompat disabled: emoji via font fallback");
+                                ModuleLog.line("(Eclipse 2 | Emoji) EmojiCompat disabled: emoji via font fallback");
                             }
                         } catch (Throwable ignored) {}
                     }
@@ -396,10 +396,10 @@ public class CustomFontHook {
             }
             if (n == 0) return false;
             FeatureStatusTracker.setHooked("CustomEmoji");
-            ModuleLog.line("(InstaEclipse | Emoji) ✅ hook installed (emoji2 loader worker x" + n + ")");
+            ModuleLog.line("(Eclipse 2 | Emoji) ✅ hook installed (emoji2 loader worker x" + n + ")");
             return true;
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Emoji) ⚠️ worker hook: " + t.getMessage());
+            ModuleLog.line("(Eclipse 2 | Emoji) ⚠️ worker hook: " + t.getMessage());
             return false;
         }
     }
@@ -452,7 +452,7 @@ public class CustomFontHook {
             combo = null; // force rebuild with the new emoji font
             return true;
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Emoji) saveEmoji: " + t);
+            ModuleLog.line("(Eclipse 2 | Emoji) saveEmoji: " + t);
             return false;
         }
     }

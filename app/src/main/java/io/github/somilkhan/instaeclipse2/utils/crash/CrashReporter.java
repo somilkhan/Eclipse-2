@@ -97,7 +97,7 @@ public final class CrashReporter {
                 prefs.edit().putInt(KEY_SAVED, 0).apply();
                 if (saved > 0) notifySaved(app, saved);
             } catch (Throwable ignored) { }
-        }, "InstaEclipse-CrashScan");
+        }, "Eclipse 2-CrashScan");
         worker.setDaemon(true);
         worker.start();
     }
@@ -136,7 +136,7 @@ public final class CrashReporter {
                     prefs.edit().putInt(KEY_SAVED, prefs.getInt(KEY_SAVED, 0) + 1).commit();
                 }
             } catch (Throwable ignored) { }
-        }, "InstaEclipse-CrashReport");
+        }, "Eclipse 2-CrashReport");
         helper.setDaemon(true);
         helper.start();
         try { helper.join(DELIVERY_WAIT_MS); } catch (InterruptedException ignored) { }
@@ -235,7 +235,7 @@ public final class CrashReporter {
 
     private static StringBuilder header(Context ctx, String kind, long when) {
         StringBuilder r = new StringBuilder(16 * 1024);
-        r.append("InstaEclipse crash report\n======================\n");
+        r.append("Eclipse 2 crash report\n======================\n");
         r.append("Type: ").append(kind).append('\n');
         r.append("Time: ").append(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.ROOT).format(new Date(when))).append('\n');
         r.append("App: ").append(ctx.getPackageName());
@@ -244,7 +244,7 @@ public final class CrashReporter {
             r.append(' ').append(pi.versionName).append(" (").append(pi.getLongVersionCode()).append(')');
         } catch (Throwable ignored) { }
         r.append('\n');
-        r.append("Module: InstaEclipse ").append(io.github.somilkhan.instaeclipse2.ota.OtaVersion.running(ctx)).append(" (").append(BuildConfig.VERSION_CODE).append(")\n");
+        r.append("Module: Eclipse 2 ").append(io.github.somilkhan.instaeclipse2.ota.OtaVersion.running(ctx)).append(" (").append(BuildConfig.VERSION_CODE).append(")\n");
         r.append("Device: ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL)
                 .append(" (").append(Build.DEVICE).append(")\n");
         r.append("Android: ").append(Build.VERSION.RELEASE).append(" (API ").append(Build.VERSION.SDK_INT).append(")\n");
@@ -260,7 +260,7 @@ public final class CrashReporter {
             if (log == null || log.isEmpty()) return;
             String[] lines = log.split("\n");
             int from = Math.max(0, lines.length - LOG_TAIL_LINES);
-            r.append("── InstaEclipse log (last ").append(lines.length - from).append(" lines) ──\n");
+            r.append("── Eclipse 2 log (last ").append(lines.length - from).append(" lines) ──\n");
             // Lines are redacted on append; re-apply for anything that bypassed it.
             for (int i = from; i < lines.length; i++) r.append(LogRedact.line(lines[i])).append('\n');
         } catch (Throwable ignored) { }
@@ -343,8 +343,8 @@ public final class CrashReporter {
         new Handler(Looper.getMainLooper()).post(() -> {
             try {
                 android.widget.Toast.makeText(ctx, count == 1
-                        ? "InstaEclipse saved a crash report from the last session"
-                        : "InstaEclipse saved " + count + " crash reports", android.widget.Toast.LENGTH_LONG).show();
+                        ? "Eclipse 2 saved a crash report from the last session"
+                        : "Eclipse 2 saved " + count + " crash reports", android.widget.Toast.LENGTH_LONG).show();
             } catch (Throwable ignored) { }
         });
     }

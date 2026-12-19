@@ -36,12 +36,12 @@ public class CallBlockChatHook {
             try {
                 LifecycleHookUtil.hookAfter(classLoader, act, "onResume", (a, param) -> a.runOnUiThread(() -> register(a)));
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | CallBlockChat) ⚠️ hook " + act + ": " + t);
+                ModuleLog.line("(Eclipse 2 | CallBlockChat) ⚠️ hook " + act + ": " + t);
             }
         }
         CurrentThreadTracker.install(classLoader);
         CurrentThreadTracker.addListener((a, threadId) -> register(a));
-        ModuleLog.line("(InstaEclipse | CallBlockChat) ✅ installed");
+        ModuleLog.line("(Eclipse 2 | CallBlockChat) ✅ installed");
     }
 
     @SuppressLint("DiscouragedApi")
@@ -64,7 +64,7 @@ public class CallBlockChatHook {
                 }
             });
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | CallBlockChat) ⚠️ register: " + t);
+            ModuleLog.line("(Eclipse 2 | CallBlockChat) ⚠️ register: " + t);
         }
     }
 

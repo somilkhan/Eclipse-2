@@ -24,7 +24,7 @@ import io.github.somilkhan.instaeclipse2.BuildConfig;
 public final class Ota {
     /** What the loader offers an update. Raise it when {@link HostBridge} or {@code Boot.startUpdate} gains something. */
     public static final int LOADER = 1;
-    private static final String TAG = "InstaEclipse";
+    private static final String TAG = "Eclipse 2";
     /**
      * Instagram has to stay up this long for a start to count as good. Longer than the hooks need on
      * the first start after an update (about 40 s), and longer than the check for a newer list.
@@ -171,5 +171,5 @@ public final class Ota {
         }
     }
 
-    static void log(String s) { Log.i(TAG, "(InstaEclipse | OTA) " + s); }
+    static void log(String s) { Log.i(TAG, "(Eclipse 2 | OTA) " + s); }
 }

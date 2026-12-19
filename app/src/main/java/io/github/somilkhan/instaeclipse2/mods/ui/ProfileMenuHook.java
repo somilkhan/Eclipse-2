@@ -53,7 +53,7 @@ import io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge;
  */
 public final class ProfileMenuHook {
 
-    private static final String TAG = "(InstaEclipse | ProfileMenu) ";
+    private static final String TAG = "(Eclipse 2 | ProfileMenu) ";
     private static final String ROW_TAG = "ie_profile_menu_row";
     private static Method bioGetter;
 
@@ -889,7 +889,7 @@ public final class ProfileMenuHook {
     private static void copy(Context ctx, String text) {
         ClipboardManager cm = (ClipboardManager) ctx.getSystemService(Context.CLIPBOARD_SERVICE);
         if (cm == null) return;
-        cm.setPrimaryClip(ClipData.newPlainText("InstaEclipse", text));
+        cm.setPrimaryClip(ClipData.newPlainText("Eclipse 2", text));
         io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_toast_comment_copied), Toast.LENGTH_SHORT).show();
     }
 

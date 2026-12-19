@@ -835,7 +835,7 @@ public class LoggingFragment extends Fragment {
     private void copyLogEntry(View v, Entry e) {
         ClipboardManager cm = (ClipboardManager) v.getContext().getSystemService(Context.CLIPBOARD_SERVICE);
         if (cm != null) {
-            cm.setPrimaryClip(ClipData.newPlainText("InstaEclipse log entry", LogExport.redacted(e.full)));
+            cm.setPrimaryClip(ClipData.newPlainText("Eclipse 2 log entry", LogExport.redacted(e.full)));
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(v.getContext(), R.string.logs_entry_copied, Toast.LENGTH_SHORT).show();
         }
     }
@@ -850,7 +850,7 @@ public class LoggingFragment extends Fragment {
         }
         ClipboardManager clipboard = (ClipboardManager) ctx.getSystemService(Context.CLIPBOARD_SERVICE);
         if (clipboard == null) return;
-        clipboard.setPrimaryClip(ClipData.newPlainText("InstaEclipse logs", text));
+        clipboard.setPrimaryClip(ClipData.newPlainText("Eclipse 2 logs", text));
         io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, R.string.logs_copied, Toast.LENGTH_SHORT).show();
     }
 
@@ -909,7 +909,7 @@ public class LoggingFragment extends Fragment {
             writeFullLog(app, raw, replies, companionTitle);
             return file;
         } catch (Exception e) {
-            android.util.Log.w("InstaEclipse", "[Logs] share failed", e);
+            android.util.Log.w("Eclipse 2", "[Logs] share failed", e);
             return null;
         }
     }
@@ -965,7 +965,7 @@ public class LoggingFragment extends Fragment {
             writeFullLog(app, raw, replies, companionTitle);
             return true;
         } catch (Throwable t) {
-            android.util.Log.w("InstaEclipse", "[Logs] save to storage failed", t);
+            android.util.Log.w("Eclipse 2", "[Logs] save to storage failed", t);
             return false;
         }
     }

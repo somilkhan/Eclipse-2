@@ -38,7 +38,7 @@ final class ExtrasLookup {
         try {
             m = finder.find();
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Extras): " + key + " lookup failed: " + t);
+            ModuleLog.line("(Eclipse 2 | Extras): " + key + " lookup failed: " + t);
             io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.lookupFailed();
             return null; // not remembered: the next start looks again
         }
@@ -46,7 +46,7 @@ final class ExtrasLookup {
             DexKitCache.saveMethod(key, m);
         } else {
             DexKitCache.saveMissing(key);
-            ModuleLog.line("(InstaEclipse | Extras): " + key + " not found in this Instagram version");
+            ModuleLog.line("(Eclipse 2 | Extras): " + key + " not found in this Instagram version");
         }
         return m;
     }

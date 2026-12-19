@@ -17,7 +17,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 /**
- * Things the InstaEclipse app asks the module inside Instagram to do, without any special rights:
+ * Things the Eclipse 2 app asks the module inside Instagram to do, without any special rights:
  * restart (optionally clearing its DexKit cache first) and save the crash reports still waiting
  * there. Sent to Instagram's companion-only receiver (signature permission, checked against our
  * signed companion at every command); answered over a private Binder reply.
@@ -33,7 +33,7 @@ public final class HostCommands {
     static final String EXTRA_ALIVE = "alive";
     static final String EXTRA_SAVED = "saved";
 
-    /** A running Instagram with this InstaEclipse answers at once. */
+    /** A running Instagram with this Eclipse 2 answers at once. */
     private static final long ANSWER_MS = 1500;
     /** Open it anyway after this, if the end of the old process was never seen. */
     private static final long GIVE_UP_MS = 5000;
@@ -50,7 +50,7 @@ public final class HostCommands {
     public enum Outcome { RESTARTED, OPENED, NOT_RUNNING }
 
     /**
-     * Companion: restarts {@code pkg}. No answer (not running, or an older InstaEclipse inside a
+     * Companion: restarts {@code pkg}. No answer (not running, or an older Eclipse 2 inside a
      * patched Instagram that doesn't know this command): opens it ({@link Outcome#OPENED}), or with
      * {@code clearDexKit} leaves it closed ({@link Outcome#NOT_RUNNING}: only a running Instagram
      * can clear its own cache). {@code done} runs on the main thread.
@@ -63,7 +63,7 @@ public final class HostCommands {
             if (over[0]) return;
             over[0] = true;
             if (pending[0] != null) pending[0].cancel();
-            ModuleLog.line("(InstaEclipse) restart " + pkg + ": no answer (not running, or an older module)");
+            ModuleLog.line("(Eclipse 2) restart " + pkg + ": no answer (not running, or an older module)");
             if (!clearDexKit) open(app, pkg);
             if (done != null) done.accept(clearDexKit ? Outcome.NOT_RUNNING : Outcome.OPENED);
         };
@@ -75,7 +75,7 @@ public final class HostCommands {
                 if (over[0]) return;
                 over[0] = true;
                 MAIN.removeCallbacks(noAnswer);
-                ModuleLog.line("(InstaEclipse) restart " + pkg + ": quitting" + (clearDexKit ? " after clearing its cache" : ""));
+                ModuleLog.line("(Eclipse 2) restart " + pkg + ": quitting" + (clearDexKit ? " after clearing its cache" : ""));
                 reopenWhenGone(app, pkg, data.getBinder(EXTRA_ALIVE));
                 if (done != null) done.accept(Outcome.RESTARTED);
             });
@@ -106,7 +106,7 @@ public final class HostCommands {
         try {
             app.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
         } catch (RuntimeException e) {
-            ModuleLog.line("(InstaEclipse) could not open " + pkg + ": " + e);
+            ModuleLog.line("(Eclipse 2) could not open " + pkg + ": " + e);
         }
     }
 
@@ -146,7 +146,7 @@ public final class HostCommands {
         if (intent.getBooleanExtra(EXTRA_CLEAR_DEXKIT, false)) {
             try { io.github.somilkhan.instaeclipse2.utils.core.DexKitCache.clearCache(); } catch (Throwable ignored) { }
         }
-        ModuleLog.line("(InstaEclipse) restart asked by the app" + (intent.getBooleanExtra(EXTRA_CLEAR_DEXKIT, false) ? " (cache cleared)" : ""));
+        ModuleLog.line("(Eclipse 2) restart asked by the app" + (intent.getBooleanExtra(EXTRA_CLEAR_DEXKIT, false) ? " (cache cleared)" : ""));
         if (alive == null) alive = new Binder();
         Bundle b = new Bundle();
         b.putBinder(EXTRA_ALIVE, alive);

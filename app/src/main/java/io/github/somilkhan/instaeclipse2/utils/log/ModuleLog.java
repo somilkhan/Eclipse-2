@@ -5,7 +5,7 @@ import android.util.Log;
 /**
  * Drop-in replacement for direct XposedBridge.log(...) calls: prefixes the caller's
  * class/method/line, still logs to logcat, and additionally appends to Logging's in-memory
- * ring buffer so the message shows up in InstaEclipse's in-app log viewer, not just adb logcat.
+ * ring buffer so the message shows up in Eclipse 2's in-app log viewer, not just adb logcat.
  *
  * Logs to logcat via android.util.Log rather than XposedBridge.log: LSPosed refuses to let a
  * module hook XposedBridge's own methods ("Do not allow hooking inner methods"), which is
@@ -16,7 +16,7 @@ import android.util.Log;
  */
 public final class ModuleLog {
 
-    private static final String TAG = "InstaEclipse";
+    private static final String TAG = "Eclipse 2";
 
     /** Verbose/debug logging. Off by default so per-event PROBE/DEBUG chatter and the stack-walk
      *  they trigger don't ship in release; tester builds turn it on. Normal status lines (line()) always log. */

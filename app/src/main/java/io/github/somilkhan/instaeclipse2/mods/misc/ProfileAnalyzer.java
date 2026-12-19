@@ -54,7 +54,7 @@ import io.github.somilkhan.instaeclipse2.utils.users.WatchlistStore;
  */
 public final class ProfileAnalyzer {
 
-    private static final String TAG = "(InstaEclipse | ProfileAnalyzer) ";
+    private static final String TAG = "(Eclipse 2 | ProfileAnalyzer) ";
     private static final String PILL_TAG = "ie_profile_analyze";
     private static final int GREEN = 0xFF34C759, RED = 0xFFFF453A;
     private static final Handler H = new Handler(Looper.getMainLooper());
@@ -590,7 +590,7 @@ public final class ProfileAnalyzer {
     private static void copy(Context ctx, String text) {
         ClipboardManager cm = (ClipboardManager) ctx.getSystemService(Context.CLIPBOARD_SERVICE);
         if (cm == null) return;
-        cm.setPrimaryClip(ClipData.newPlainText("InstaEclipse", text));
+        cm.setPrimaryClip(ClipData.newPlainText("Eclipse 2", text));
         toast(ctx, I18n.t(ctx, R.string.ig_toast_comment_copied));
     }
 

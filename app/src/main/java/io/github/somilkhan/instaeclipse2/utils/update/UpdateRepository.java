@@ -40,7 +40,7 @@ public final class UpdateRepository {
     private static final String KEY_SOURCE = "source";
     private static final String KEY_RL_ATTEMPTED_AT = "rateLimitAttemptedAt";
     private static final String KEY_RL_RESET_SEC = "rateLimitResetSec";
-    private static final String TAG = "(InstaEclipse | Update) ";
+    private static final String TAG = "(Eclipse 2 | Update) ";
 
     private UpdateRepository() {}
 

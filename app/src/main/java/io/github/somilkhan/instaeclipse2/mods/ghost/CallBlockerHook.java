@@ -31,7 +31,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public final class CallBlockerHook {
 
-    private static final String TAG = "(InstaEclipse | CallBlocker) ";
+    private static final String TAG = "(Eclipse 2 | CallBlocker) ";
     private static final String CACHE_KEY = "CallBlocker_ring";
     private static final String CACHE_KEY_ARG = "CallBlocker_ring_arg";
 

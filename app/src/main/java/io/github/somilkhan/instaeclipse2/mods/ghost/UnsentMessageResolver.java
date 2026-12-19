@@ -82,7 +82,7 @@ final class UnsentMessageResolver {
         if (DexKitCache.isCacheValid()) {
             UnsentMessageResolver restored = restore(loader);
             if (restored != null) {
-                ModuleLog.line("(InstaEclipse | UnsentBinding-v1) restored from cache");
+                ModuleLog.line("(Eclipse 2 | UnsentBinding-v1) restored from cache");
                 return restored;
             }
         }
@@ -169,13 +169,13 @@ final class UnsentMessageResolver {
             single.persist();
             return single;
         } catch (Throwable failure) {
-            ModuleLog.line("(InstaEclipse | UnsentBinding-v1) stage=" + stage + " failure=" + failure.getClass().getSimpleName());
+            ModuleLog.line("(Eclipse 2 | UnsentBinding-v1) stage=" + stage + " failure=" + failure.getClass().getSimpleName());
             return null;
         }
     }
 
     private static void diagnostic(String stage, int candidates, int matches) {
-        ModuleLog.line("(InstaEclipse | UnsentBinding-v1) stage=" + stage + " candidates=" + candidates + " matches=" + matches);
+        ModuleLog.line("(Eclipse 2 | UnsentBinding-v1) stage=" + stage + " candidates=" + candidates + " matches=" + matches);
     }
 
     Class<?> entryType() { return entryLookup.getReturnType(); }
@@ -438,7 +438,7 @@ final class UnsentMessageResolver {
             if (comparatorField != null) o.put("comparator", DexKitCache.encodeField(comparatorField));
             DexKitCache.saveString("Unsent.resolved", o.toString());
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | UnsentBinding-v1) cache save failed: " + t);
+            ModuleLog.line("(Eclipse 2 | UnsentBinding-v1) cache save failed: " + t);
         }
     }
 
@@ -475,7 +475,7 @@ final class UnsentMessageResolver {
             restored.comparatorField = comparatorField;
             return restored;
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | UnsentBinding-v1) cache restore failed: " + t);
+            ModuleLog.line("(Eclipse 2 | UnsentBinding-v1) cache restore failed: " + t);
             return null;
         }
     }

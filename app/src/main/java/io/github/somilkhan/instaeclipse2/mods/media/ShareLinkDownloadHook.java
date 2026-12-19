@@ -23,7 +23,7 @@ import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 /**
- * Download a post/reel from a link shared to InstaEclipse in another app (#236).
+ * Download a post/reel from a link shared to Eclipse 2 in another app (#236).
  *
  * The companion app's share target ({@code ShareDownloadActivity}) opens the link in Instagram
  * with {@link #EXTRA}. Here, once Instagram has loaded that post into its session MediaCache, its
@@ -32,7 +32,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * module to make authenticated API calls of its own.)
  */
 public class ShareLinkDownloadHook {
-    private static final String TAG = "(InstaEclipse | ShareDL) ";
+    private static final String TAG = "(Eclipse 2 | ShareDL) ";
     private static final Pattern SHORTCODE = Pattern.compile("/(?:p|reel|reels|tv)/([A-Za-z0-9_-]+)");
     private static final String ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
     private static final long TIMEOUT_MS = 25_000, STEP_MS = 500;

@@ -3,9 +3,9 @@
     <string name="background_access_allow">Zezwól</string>
     <string name="background_access_later">Później</string>
     <string name="background_access_message">Pobrania do Twojego folderu zapisuje ta aplikacja uruchamiana z Instagrama. Jeśli telefon ją usypia, trafiają do Download. Zezwól na działanie bez ograniczeń. Na Samsungu usuń ją z uśpionych aplikacji, na Xiaomi włącz autostart.</string>
-    <string name="background_access_title">Pozwól InstaEclipse działać w tle</string>
+    <string name="background_access_title">Pozwól Eclipse 2 działać w tle</string>
     <string name="folder_access_lost_choose">Wybierz folder</string>
-    <string name="folder_access_lost_message">InstaEclipse nie ma już dostępu do folderu pobierania (po ponownej instalacji lub wyczyszczeniu danych), więc pobrania trafiają do Download. Wybierz folder ponownie.</string>
+    <string name="folder_access_lost_message">Eclipse 2 nie ma już dostępu do folderu pobierania (po ponownej instalacji lub wyczyszczeniu danych), więc pobrania trafiają do Download. Wybierz folder ponownie.</string>
     <string name="folder_access_lost_title">Wybierz ponownie folder pobierania</string>
     <string name="ie_unsent_label">Cofnięto</string>
     <string name="ig_app_icon_applied">Ikona zmieni się na %1$s po wyjściu z Instagrama</string>

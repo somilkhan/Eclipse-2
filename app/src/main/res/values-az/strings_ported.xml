@@ -3,9 +3,9 @@
     <string name="background_access_allow">İcazə ver</string>
     <string name="background_access_later">Sonra</string>
     <string name="background_access_message">Qovluğunuza yükləmələri Instagram-dan başladılan bu tətbiq saxlayır. Telefon onu yuxuda saxlasa, Download-a düşür. Məhdudiyyətsiz işləməyə icazə verin. Samsung-da Yuxu tətbiqlərindən çıxarın, Xiaomi-də Avtomatik başlamanı açın.</string>
-    <string name="background_access_title">InstaEclipse-ə arxa fonda işləməyə icazə verin</string>
+    <string name="background_access_title">Eclipse 2-ə arxa fonda işləməyə icazə verin</string>
     <string name="folder_access_lost_choose">Qovluq seç</string>
-    <string name="folder_access_lost_message">InstaEclipse-in yükləmə qovluğunuza girişi yoxdur (yenidən quraşdırma və ya məlumat silinməsindən sonra olur), ona görə yükləmələr Download-a gedir. Düzəltmək üçün qovluğu yenidən seçin.</string>
+    <string name="folder_access_lost_message">Eclipse 2-in yükləmə qovluğunuza girişi yoxdur (yenidən quraşdırma və ya məlumat silinməsindən sonra olur), ona görə yükləmələr Download-a gedir. Düzəltmək üçün qovluğu yenidən seçin.</string>
     <string name="folder_access_lost_title">Yükləmə qovluğunu yenidən seçin</string>
     <string name="ie_unsent_label">Geri götürülüb</string>
     <string name="ig_app_icon_applied">Instagram-dan çıxanda ikon %1$s olacaq</string>

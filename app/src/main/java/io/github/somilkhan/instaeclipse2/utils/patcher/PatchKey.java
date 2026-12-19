@@ -95,7 +95,7 @@ public final class PatchKey {
             generator.initialize(2048);
             KeyPair pair = generator.generateKeyPair();
             long now = System.currentTimeMillis();
-            X500Name name = new X500Name("CN=InstaEclipse patch key");
+            X500Name name = new X500Name("CN=Eclipse 2 patch key");
             byte[] encoded = new JcaX509v3CertificateBuilder(name,
                     new BigInteger(63, new SecureRandom()).add(BigInteger.ONE),
                     new Date(now - DAY), new Date(now + 40L * 365 * DAY), name, pair.getPublic())

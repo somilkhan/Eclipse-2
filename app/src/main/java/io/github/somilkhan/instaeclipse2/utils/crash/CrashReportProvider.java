@@ -30,7 +30,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.CommonUtils;
  * Lives in the companion app. A hooked Instagram process hands it a finished crash report
  * (see {@link CrashReporter}) and the companion writes it into the folder the user picked
  * ({@code crashReportUri}), else the download folder ({@code downloaderCustomUri}), else
- * {@code Download/InstaEclipse/Crash reports}.
+ * {@code Download/Eclipse 2/Crash reports}.
  *
  * <p>Only supported Instagram packages may call it, by package name like {@code LogMirrorProvider}:
  * the worst a caller can do is drop a size-capped text file into the crash folder.
@@ -129,7 +129,7 @@ public class CrashReportProvider extends ContentProvider {
     }
 
     private static void warn(String msg, @Nullable Throwable t) {
-        android.util.Log.w("InstaEclipse", "[CrashReports] " + msg, t);
+        android.util.Log.w("Eclipse 2", "[CrashReports] " + msg, t);
         try {
             io.github.somilkhan.instaeclipse2.utils.log.ModuleLog.line("(CrashReports) " + msg, t);
         } catch (Throwable ignored) {
@@ -201,7 +201,7 @@ public class CrashReportProvider extends ContentProvider {
 
     @Nullable
     private static String saveToDownloads(Context ctx, String name, byte[] body, @Nullable byte[] raw) {
-        String rel = Environment.DIRECTORY_DOWNLOADS + "/InstaEclipse/" + SUBFOLDER;
+        String rel = Environment.DIRECTORY_DOWNLOADS + "/Eclipse 2/" + SUBFOLDER;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             ContentResolver cr = ctx.getContentResolver();
             if (!insertDownload(cr, rel, name + ".txt", "text/plain", body)) return null;

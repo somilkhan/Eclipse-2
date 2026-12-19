@@ -65,7 +65,7 @@ import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
  */
 final class UnsentMarkerHook {
 
-    private static final String TAG = "(InstaEclipse | UnsentMarker) ";
+    private static final String TAG = "(Eclipse 2 | UnsentMarker) ";
     private static final String BIND_ANCHOR = "RV onBindViewHolder type=0x%X";
     private static final String CACHE_KEY = "UnsentMarker_bind";
     private static final String SESSION = "com.instagram.common.session.UserSession";

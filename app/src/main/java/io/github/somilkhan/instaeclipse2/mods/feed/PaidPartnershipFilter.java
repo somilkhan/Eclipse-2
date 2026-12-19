@@ -34,7 +34,7 @@ import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
  */
 public final class PaidPartnershipFilter {
 
-    private static final String TAG = "(InstaEclipse | PaidPartnership): ";
+    private static final String TAG = "(Eclipse 2 | PaidPartnership): ";
     private static final String[] OWNERS = {"com.instagram.feed.media.Media",
             "com.instagram.feed.media.LiveTreeMediaDict"};
 

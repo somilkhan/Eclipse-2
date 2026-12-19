@@ -61,7 +61,7 @@ public class BottomSheetHookUtil {
             }
 
         } catch (Throwable e) {
-            ModuleLog.line("(InstaEclipse | BottomSheet): ❌ DexKit exception: " + e.getMessage());
+            ModuleLog.line("(Eclipse 2 | BottomSheet): ❌ DexKit exception: " + e.getMessage());
         }
     }
 
@@ -75,11 +75,11 @@ public class BottomSheetHookUtil {
             XposedBridge.hookMethod(reflectMethod, new XC_MethodHook() { });
         } catch (Throwable t) {
             // Never let a failed hook install kill the host process (this runs
-            // on the background InstaEclipse-Init thread during startup).
-            ModuleLog.line("(InstaEclipse | BottomSheet): ❌ Hook failed: " + t);
+            // on the background Eclipse 2-Init thread during startup).
+            ModuleLog.line("(Eclipse 2 | BottomSheet): ❌ Hook failed: " + t);
             return;
         }
-        ModuleLog.line("(InstaEclipse | BottomSheet): ✅ Hooked: " + reflectMethod.getDeclaringClass().getName() + "." + reflectMethod.getName());
+        ModuleLog.line("(Eclipse 2 | BottomSheet): ✅ Hooked: " + reflectMethod.getDeclaringClass().getName() + "." + reflectMethod.getName());
     }
 }
 

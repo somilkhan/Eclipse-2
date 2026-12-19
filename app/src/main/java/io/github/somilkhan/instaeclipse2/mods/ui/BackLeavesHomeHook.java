@@ -27,7 +27,7 @@ import io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge;
  */
 public final class BackLeavesHomeHook {
 
-    private static final String TAG = "(InstaEclipse | BackLeavesHome) ";
+    private static final String TAG = "(Eclipse 2 | BackLeavesHome) ";
     private static final String MAIN_CLASS = "com.instagram.mainactivity.InstagramMainActivity";
     private static final String FEED_LIST = "MainFeedRecyclerView";
     private static int sheetId = -1;

@@ -37,7 +37,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 final class ComposeChatRows {
 
-    private static final String TAG = "(InstaEclipse | ComposeChat) ";
+    private static final String TAG = "(Eclipse 2 | ComposeChat) ";
     private static final String ROW_KEY = "DIRECT_THREAD_MESSAGE_LIST:DIRECT_THREAD_MESSAGE_ROW:";
     private static final String CACHE_KEY = "ComposeChat_visibleRows";
     private static final String FUNCTION1 = "kotlin.jvm.functions.Function1";

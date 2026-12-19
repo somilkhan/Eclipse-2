@@ -127,7 +127,7 @@
     <string name="ig_profile_dl_number_hint">最新帖子数量</string>
     <string name="ig_profile_dl_started">正在下载 %1$d 个帖子…</string>
     <string name="ig_profile_download_all">下载全部帖子</string>
-    <string name="ig_profile_spoofer_photo_in_app">将打开 InstaEclipse 应用来选择照片。</string>
+    <string name="ig_profile_spoofer_photo_in_app">将打开 Eclipse 2 应用来选择照片。</string>
     <string name="ig_profile_spoofer_photo_saved">已设置头像</string>
     <string name="ig_story_ring_gradient">渐变</string>
     <string name="ig_story_ring_solid">单色</string>

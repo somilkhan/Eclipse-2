@@ -66,7 +66,7 @@ public class CacheAutoClear {
             @Override public void onActivitySaveInstanceState(Activity a, Bundle b) {}
             @Override public void onActivityDestroyed(Activity a) {}
         });
-        ModuleLog.line("(InstaEclipse | CacheAutoClear) background listener installed");
+        ModuleLog.line("(Eclipse 2 | CacheAutoClear) background listener installed");
     }
 
     private static void onAppBackgrounded(Context app) {
@@ -89,16 +89,16 @@ public class CacheAutoClear {
                 // Include the junk-data dirs (app_analytics etc.) the OS cache figure leaves out.
                 long measured = Math.max(osCache, dirTotal);
 
-                ModuleLog.line("(InstaEclipse | CacheAutoClear) backgrounded: cache=" + (measured / (1024 * 1024))
+                ModuleLog.line("(Eclipse 2 | CacheAutoClear) backgrounded: cache=" + (measured / (1024 * 1024))
                         + "MB (limit " + limitMb + "MB)");
 
                 if (measured >= limit) {
                     long freed = 0;
                     for (File t : targets) { freed += dirSize(t); clearContents(t); }
-                    ModuleLog.line("(InstaEclipse | CacheAutoClear) ✅ cleared ~" + (freed / (1024 * 1024)) + "MB");
+                    ModuleLog.line("(Eclipse 2 | CacheAutoClear) ✅ cleared ~" + (freed / (1024 * 1024)) + "MB");
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | CacheAutoClear) ❌ " + t);
+                ModuleLog.line("(Eclipse 2 | CacheAutoClear) ❌ " + t);
             }
         }, "ie-cacheclear").start();
     }

@@ -61,7 +61,7 @@ import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
  */
 public class FeedVideoControlsHook {
 
-    private static final String TAG = "(InstaEclipse | FeedVideo): ";
+    private static final String TAG = "(Eclipse 2 | FeedVideo): ";
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     /** Feed-player static play: {@code A03(player, "start", false, false, false)} on X.05fU. */

@@ -23,7 +23,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 /**
  * Caches DexKit-resolved method signatures in SharedPreferences, keyed by
- * Instagram's version code <em>and</em> the InstaEclipse module build. On the
+ * Instagram's version code <em>and</em> the Eclipse 2 module build. On the
  * first run (or after an IG / module update), DexKit runs as normal and saves
  * each resolved {@link Method} descriptor. On every subsequent launch of the
  * same pair, the saved descriptor is used via reflection - skipping DexKit.
@@ -102,7 +102,7 @@ public class DexKitCache {
     }
 
     /**
-     * Same as {@link #init(Context, String)}, also keyed by the InstaEclipse
+     * Same as {@link #init(Context, String)}, also keyed by the Eclipse 2
      * {@code moduleVersion} (typically {@code BuildConfig.VERSION_CODE}). A module
      * update with the same Instagram build still invalidates the cache so new
      * DexKit matchers are not skipped via stale descriptors.

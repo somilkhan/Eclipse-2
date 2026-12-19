@@ -44,7 +44,7 @@ import io.github.somilkhan.instaeclipse2.utils.toast.IeToast;
  * reinstall: deleted (unsent) messages, analyzed profiles (watchlist), followers history, hidden
  * chats and chat names.
  *
- * <p>Backup: one zip saved from Instagram's process to Download/InstaEclipse (no size limit).
+ * <p>Backup: one zip saved from Instagram's process to Download/Eclipse 2 (no size limit).
  * Restore: the companion's picker (DataImportActivity) reads the zip and sends it here in Base64
  * pieces, since one broadcast can't carry more than about a megabyte. Deleted messages are merged
  * with what's on the phone; the other files are put back as they were. Instagram then restarts so
@@ -52,7 +52,7 @@ import io.github.somilkhan.instaeclipse2.utils.toast.IeToast;
  */
 public final class DataBackup {
 
-    private static final String TAG = "(InstaEclipse | DataBackup) ";
+    private static final String TAG = "(Eclipse 2 | DataBackup) ";
     public static final String ACTION_RESTORE = "io.github.somilkhan.instaeclipse2.ACTION_RESTORE_DATA";
     private static final String MANIFEST = "instaeclipse_data.json";
     private static final String UNSENT = "ie_unsent_log.json";
@@ -86,7 +86,7 @@ public final class DataBackup {
                         count++;
                     }
                     JSONObject m = new JSONObject();
-                    m.put("app", "InstaEclipse");
+                    m.put("app", "Eclipse 2");
                     m.put("type", "data");
                     m.put("version", 1);
                     m.put("created", System.currentTimeMillis());
@@ -97,7 +97,7 @@ public final class DataBackup {
                 String name = "instaeclipse_data_" + new SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(new Date()) + ".zip";
                 DownloadPublisher.save(app, zip, name, "application/zip", "", "", false, new DownloadEngine.Cancellation());
                 ModuleLog.line(TAG + "backup saved: " + count + " files, " + zip.length() + " bytes");
-                toast(app, I18n.t(app, R.string.ig_data_backup_saved, "Download/InstaEclipse/" + name), true);
+                toast(app, I18n.t(app, R.string.ig_data_backup_saved, "Download/Eclipse 2/" + name), true);
             } catch (Throwable t) {
                 ModuleLog.line(TAG + "backup failed: " + t);
                 toast(app, I18n.t(app, R.string.ig_data_backup_failed), true);
@@ -186,7 +186,7 @@ public final class DataBackup {
             byte[] zip = Base64.decode(b64.toString(), Base64.NO_WRAP);
             Map<String, byte[]> files = unzip(zip);
             if (!files.containsKey(MANIFEST) || !"data".equals(new JSONObject(new String(files.get(MANIFEST), StandardCharsets.UTF_8)).optString("type")))
-                throw new IllegalArgumentException("not an InstaEclipse data backup");
+                throw new IllegalArgumentException("not an Eclipse 2 data backup");
             File dir = app.getFilesDir();
             int restored = 0;
             for (Map.Entry<String, byte[]> e : files.entrySet()) {

@@ -1,5 +1,5 @@
 /*
- * HushGram-derived fetch/join engine, adapted for InstaEclipse. GPL-3.0-only.
+ * HushGram-derived fetch/join engine, adapted for Eclipse 2. GPL-3.0-only.
  * See third-party/HushGram/NOTICE.md. No Morphe runtime dependency.
  */
 package io.github.somilkhan.instaeclipse2.utils.download;

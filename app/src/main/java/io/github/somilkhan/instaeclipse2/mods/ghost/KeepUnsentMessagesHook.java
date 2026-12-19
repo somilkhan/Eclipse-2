@@ -118,9 +118,9 @@ public class KeepUnsentMessagesHook {
                 if (!found.isEmpty()) DexKitCache.saveMethods("KeepUnsent_localDelete", found);
             }
             for (Method m : found) XposedBridge.hookMethod(m, mark);
-            ModuleLog.line("(InstaEclipse | KeepUnsent) local delete hooked " + found.size());
+            ModuleLog.line("(Eclipse 2 | KeepUnsent) local delete hooked " + found.size());
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | KeepUnsent) local delete lookup failed: " + t.getMessage());
+            ModuleLog.line("(Eclipse 2 | KeepUnsent) local delete lookup failed: " + t.getMessage());
         }
     }
     public void install(DexKitBridge bridge, ClassLoader classLoader) {
@@ -137,7 +137,7 @@ public class KeepUnsentMessagesHook {
         } else {
             FeatureStatusTracker.setBroken("HideUnsentLabel", "messages can't be kept in the chat on this Instagram version");
         }
-        ModuleLog.line("(InstaEclipse | KeepUnsent) sender binding=" + (ownership != null)
+        ModuleLog.line("(Eclipse 2 | KeepUnsent) sender binding=" + (ownership != null)
                 + "; optional in-chat binding=" + retentionReady);
         resolveEntryClass(bridge, classLoader);
         hookRemovePrimitive(bridge, classLoader);
@@ -179,9 +179,9 @@ public class KeepUnsentMessagesHook {
                 try { XposedBridge.hookMethod(md.getMethodInstance(classLoader), hook); n++; }
                 catch (Throwable ignored) {}
             }
-            ModuleLog.line("(InstaEclipse | KeepUnsent) current-thread tracker hooked " + n + " method(s)");
+            ModuleLog.line("(Eclipse 2 | KeepUnsent) current-thread tracker hooked " + n + " method(s)");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | KeepUnsent) ⚠️ current-thread tracker: " + t.getMessage());
+            ModuleLog.line("(Eclipse 2 | KeepUnsent) ⚠️ current-thread tracker: " + t.getMessage());
         }
     }
 
@@ -406,7 +406,7 @@ public class KeepUnsentMessagesHook {
             if (cached != null && !cached.isEmpty()) {
                 for (Method m : cached) XposedBridge.hookMethod(m, hook);
                 FeatureStatusTracker.setHooked("KeepUnsentMessages");
-                ModuleLog.line("(InstaEclipse | KeepUnsent) ✅ remove hooked (cached) " + cached.size());
+                ModuleLog.line("(Eclipse 2 | KeepUnsent) ✅ remove hooked (cached) " + cached.size());
                 return;
             }
         }
@@ -435,16 +435,16 @@ public class KeepUnsentMessagesHook {
                         m.setAccessible(true);
                         XposedBridge.hookMethod(m, hook);
                         hooked.add(m);
-                        ModuleLog.line("(InstaEclipse | KeepUnsent) ✅ remove hook → " + store.getName() + "." + m.getName() + " (" + p.length + "-arg)");
-                    } catch (Throwable t) { ModuleLog.line("(InstaEclipse | KeepUnsent) ⚠️ " + t.getMessage()); }
+                        ModuleLog.line("(Eclipse 2 | KeepUnsent) ✅ remove hook → " + store.getName() + "." + m.getName() + " (" + p.length + "-arg)");
+                    } catch (Throwable t) { ModuleLog.line("(Eclipse 2 | KeepUnsent) ⚠️ " + t.getMessage()); }
                 }
                 if (!hooked.isEmpty()) break;
             }
-            if (hooked.isEmpty()) { ModuleLog.line("(InstaEclipse | KeepUnsent) ❌ remove primitive not found"); if (!retentionReady) FeatureStatusTracker.setMissing("KeepUnsentMessages"); return; }
+            if (hooked.isEmpty()) { ModuleLog.line("(Eclipse 2 | KeepUnsent) ❌ remove primitive not found"); if (!retentionReady) FeatureStatusTracker.setMissing("KeepUnsentMessages"); return; }
             DexKitCache.saveMethods(CACHE_KEY, hooked);
             FeatureStatusTracker.setHooked("KeepUnsentMessages");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | KeepUnsent) ❌ remove: " + t);
+            ModuleLog.line("(Eclipse 2 | KeepUnsent) ❌ remove: " + t);
         }
     }
 
@@ -524,12 +524,12 @@ public class KeepUnsentMessagesHook {
                                 }
                             }, only);
                             if (!missing.isEmpty()) {
-                                ModuleLog.line("(InstaEclipse | KeepUnsent) kept " + missing.size() + " message(s) missing from the server's page");
+                                ModuleLog.line("(Eclipse 2 | KeepUnsent) kept " + missing.size() + " message(s) missing from the server's page");
                                 UnsentMarkerHook.refreshVisible();
                             }
                         }
                     } catch (Throwable failure) {
-                        ModuleLog.line("(InstaEclipse | KeepUnsent) optional reconcile declined incompatible data");
+                        ModuleLog.line("(Eclipse 2 | KeepUnsent) optional reconcile declined incompatible data");
                     }
                 }
             });
@@ -542,7 +542,7 @@ public class KeepUnsentMessagesHook {
                 });
             return true;
         } catch (Throwable failure) {
-            ModuleLog.line("(InstaEclipse | KeepUnsent) optional reconcile binding unavailable");
+            ModuleLog.line("(Eclipse 2 | KeepUnsent) optional reconcile binding unavailable");
             return false;
         }
     }
@@ -575,12 +575,12 @@ public class KeepUnsentMessagesHook {
             for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create()
                     .matcher(MethodMatcher.create().usingStrings(RECONCILE_ANCHOR)))) {
                 entryClass = md.getMethodInstance(classLoader).getDeclaringClass();
-                ModuleLog.line("(InstaEclipse | KeepUnsent) ✅ thread entry → " + entryClass.getName());
+                ModuleLog.line("(Eclipse 2 | KeepUnsent) ✅ thread entry → " + entryClass.getName());
                 return;
             }
-            ModuleLog.line("(InstaEclipse | KeepUnsent) ❌ thread entry not found");
+            ModuleLog.line("(Eclipse 2 | KeepUnsent) ❌ thread entry not found");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | KeepUnsent) ❌ thread entry: " + t);
+            ModuleLog.line("(Eclipse 2 | KeepUnsent) ❌ thread entry: " + t);
         }
     }
 
@@ -623,7 +623,7 @@ public class KeepUnsentMessagesHook {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | KeepUnsent) local history lookup unavailable");
+            ModuleLog.line("(Eclipse 2 | KeepUnsent) local history lookup unavailable");
         }
     }
 
@@ -635,7 +635,7 @@ public class KeepUnsentMessagesHook {
         loggedIds.add(identity);
         io.github.somilkhan.instaeclipse2.utils.ghost.UnsentLog.add(threadId, messageId, ThreadNames.resolve(threadId), body);
         durableIdsDirty = true; // the durable-mark cache picks up this new entry
-        ModuleLog.line("(InstaEclipse | KeepUnsent) saved local history entry; thread resolved=" + (threadId != null));
+        ModuleLog.line("(Eclipse 2 | KeepUnsent) saved local history entry; thread resolved=" + (threadId != null));
     }
 
     /** Fallback when Instagram's serializer was not found: the longest human-looking String in the

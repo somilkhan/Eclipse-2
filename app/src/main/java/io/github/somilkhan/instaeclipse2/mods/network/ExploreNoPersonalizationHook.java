@@ -45,7 +45,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public final class ExploreNoPersonalizationHook {
 
-    private static final String TAG = "(InstaEclipse | ExploreNoPersonalization) ";
+    private static final String TAG = "(Eclipse 2 | ExploreNoPersonalization) ";
     private static final String CACHE_KEY = "ExploreNoPersonalization_builder";
     private static final String SETTER_CACHE_KEY = "ExploreNoPersonalization_setter";
     private static final String ANCHOR = "is_nonpersonalized_explore";

@@ -54,7 +54,7 @@ public final class CompanionTrust {
         }
         if (problem != null && !reported) {
             reported = true;
-            ModuleLog.line("(InstaEclipse | Companion): not used: " + problem);
+            ModuleLog.line("(Eclipse 2 | Companion): not used: " + problem);
         }
         return problem == null;
     }
@@ -79,7 +79,7 @@ public final class CompanionTrust {
                     : archive(pm, module);
             return signer = pi == null || !COMPANION.equals(pi.packageName) ? null : certificate(pi);
         } catch (Exception e) {
-            ModuleLog.line("(InstaEclipse | Companion): module certificate: " + e);
+            ModuleLog.line("(Eclipse 2 | Companion): module certificate: " + e);
             return null;
         }
     }

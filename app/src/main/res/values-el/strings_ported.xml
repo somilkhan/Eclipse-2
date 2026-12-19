@@ -3,9 +3,9 @@
     <string name="background_access_allow">Να επιτρέπεται</string>
     <string name="background_access_later">Αργότερα</string>
     <string name="background_access_message">Οι λήψεις στον φάκελό σας αποθηκεύονται από αυτή την εφαρμογή, που ξεκινά από το Instagram. Αν το τηλέφωνο την κρατά σε αδράνεια, πάνε στο Download. Επιτρέψτε απεριόριστη λειτουργία. Στη Samsung βγάλτε την από τις εφαρμογές σε αδράνεια· στη Xiaomi ενεργοποιήστε την αυτόματη εκκίνηση.</string>
-    <string name="background_access_title">Επιτρέψτε στο InstaEclipse να λειτουργεί στο παρασκήνιο</string>
+    <string name="background_access_title">Επιτρέψτε στο Eclipse 2 να λειτουργεί στο παρασκήνιο</string>
     <string name="folder_access_lost_choose">Επιλογή φακέλου</string>
-    <string name="folder_access_lost_message">Το InstaEclipse δεν έχει πια πρόσβαση στον φάκελο λήψεων (συμβαίνει μετά από επανεγκατάσταση ή διαγραφή δεδομένων), οπότε οι λήψεις πάνε στο Download. Επιλέξτε ξανά τον φάκελο.</string>
+    <string name="folder_access_lost_message">Το Eclipse 2 δεν έχει πια πρόσβαση στον φάκελο λήψεων (συμβαίνει μετά από επανεγκατάσταση ή διαγραφή δεδομένων), οπότε οι λήψεις πάνε στο Download. Επιλέξτε ξανά τον φάκελο.</string>
     <string name="folder_access_lost_title">Επιλέξτε ξανά τον φάκελο λήψεων</string>
     <string name="ie_unsent_label">Αναιρέθηκε</string>
     <string name="ig_app_icon_applied">Το εικονίδιο θα γίνει %1$s όταν βγεις από το Instagram</string>

@@ -7,7 +7,7 @@
         <item quantity="other">%1$d files · %2$s</item>
     </plurals>
     <string name="mc_open">Open Media Center</string>
-    <string name="mc_open_sub">Everything InstaEclipse saved, newest first, with who posted it, when, and the downloads that failed</string>
+    <string name="mc_open_sub">Everything Eclipse 2 saved, newest first, with who posted it, when, and the downloads that failed</string>
     <string name="mc_keep">Keep a list of downloads</string>
     <string name="mc_keep_sub">Only on this phone. Off: new downloads aren\'t added to the Media Center.</string>
     <string name="mc_by_account">Each account sees its own</string>
@@ -32,7 +32,7 @@
     <string name="mc_type_profile">Profile picture</string>
     <string name="mc_type_other">File</string>
     <string name="mc_access_title">Show what Instagram saved itself</string>
-    <string name="mc_access_text">Without a download folder, Instagram saves into Download/InstaEclipse. Let InstaEclipse open that folder once and those files show here too.</string>
+    <string name="mc_access_text">Without a download folder, Instagram saves into Download/Eclipse 2. Let Eclipse 2 open that folder once and those files show here too.</string>
     <string name="mc_access_button">Choose the folder</string>
     <string name="mc_rescan">Look for files again</string>
     <string name="mc_scanning">Looking for files…</string>
@@ -48,9 +48,9 @@
     <string name="mc_delete_text">They are removed from the phone, not only from this list.</string>
     <string name="mc_deleted">%d deleted</string>
     <string name="mc_delete_some">%1$d deleted, %2$d could not be: choose their folder first</string>
-    <string name="mc_cant_open">InstaEclipse can\'t open this file.</string>
-    <string name="mc_allow_text">Instagram saved this file itself. Let InstaEclipse open its download folder once to show it here.</string>
-    <string name="mc_allow_folder">Allow access to the InstaEclipse folder</string>
+    <string name="mc_cant_open">Eclipse 2 can\'t open this file.</string>
+    <string name="mc_allow_text">Instagram saved this file itself. Let Eclipse 2 open its download folder once to show it here.</string>
+    <string name="mc_allow_folder">Allow access to the Eclipse 2 folder</string>
     <string name="mc_allow_short">Allow access</string>
     <string name="mc_file_gone">This file can\'t be found. It may have been moved or deleted.</string>
     <string name="mc_open_post">Open in Instagram</string>

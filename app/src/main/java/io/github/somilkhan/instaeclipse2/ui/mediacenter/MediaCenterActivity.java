@@ -71,7 +71,7 @@ import io.github.somilkhan.instaeclipse2.ui.kit.Ui;
 import io.github.somilkhan.instaeclipse2.utils.core.CommonUtils;
 
 /**
- * Media Center: everything InstaEclipse downloaded, newest first, by day, as a grid. Filters,
+ * Media Center: everything Eclipse 2 downloaded, newest first, by day, as a grid. Filters,
  * search, favourites, failed downloads with Try again, select to share or delete, and a viewer.
  * Reads the companion's own index (MediaIndexDb) and the folders it may open (MediaFolders).
  */
@@ -111,7 +111,7 @@ public final class MediaCenterActivity extends AppCompatActivity {
     private RecyclerView grid;
     private Adapter adapter;
     private boolean scanned;
-    /** Whether the companion may open Download/InstaEclipse (checked at each reload). */
+    /** Whether the companion may open Download/Eclipse 2 (checked at each reload). */
     private volatile boolean folderHeld;
     private final Runnable refreshTiles = () -> { if (adapter != null) adapter.notifyDataSetChanged(); };
     private ActivityResultLauncher<Uri> pickFolder;

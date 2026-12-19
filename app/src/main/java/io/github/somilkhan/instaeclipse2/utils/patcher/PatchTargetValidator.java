@@ -96,7 +96,7 @@ public final class PatchTargetValidator {
      * enough that the two never collide in the same folder.
      */
     public static String patchedFileName(String sourceName, int patchVersionCode) {
-        return patchedBaseName(sourceName, patchVersionCode) + "-InstaEclipse.apk";
+        return patchedBaseName(sourceName, patchVersionCode) + "-Eclipse 2.apk";
     }
 
     /**
@@ -106,7 +106,7 @@ public final class PatchTargetValidator {
      * the picked bundle arrived with.
      */
     public static String patchedBundleFileName(String sourceName, int patchVersionCode) {
-        return patchedBaseName(sourceName, patchVersionCode) + "-InstaEclipse.apks";
+        return patchedBaseName(sourceName, patchVersionCode) + "-Eclipse 2.apks";
     }
 
     private static String patchedBaseName(String sourceName, int patchVersionCode) {

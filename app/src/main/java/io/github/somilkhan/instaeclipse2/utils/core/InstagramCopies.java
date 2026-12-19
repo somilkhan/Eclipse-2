@@ -61,7 +61,7 @@ public final class InstagramCopies {
             e.commit();
 
             String picked = CommonUtils.activeInstagramPackage(ctx);
-            // When the picked one never reported, InstaEclipse may only be in the other: show that one.
+            // When the picked one never reported, Eclipse 2 may only be in the other: show that one.
             if (!pkg.equals(picked) && !part(store, picked + "|").isEmpty()) return showPicked(ctx);
             return show(ctx, pkg);
         }

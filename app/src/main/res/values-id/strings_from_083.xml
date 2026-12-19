@@ -126,7 +126,7 @@
     <string name="ig_profile_dl_number_hint">Jumlah postingan terbaru</string>
     <string name="ig_profile_dl_started">Mengunduh %1$d postingan…</string>
     <string name="ig_profile_download_all">Unduh semua postingan</string>
-    <string name="ig_profile_spoofer_photo_in_app">Membuka aplikasi InstaEclipse untuk memilih foto.</string>
+    <string name="ig_profile_spoofer_photo_in_app">Membuka aplikasi Eclipse 2 untuk memilih foto.</string>
     <string name="ig_profile_spoofer_photo_saved">Foto profil diatur</string>
     <string name="ig_story_ring_gradient">Gradien</string>
     <string name="ig_story_ring_solid">Satu warna</string>

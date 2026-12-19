@@ -75,7 +75,7 @@ public final class AvatarLoader {
             conn.setInstanceFollowRedirects(true); // github.com/<user>.png 302s to the CDN
             conn.setConnectTimeout(8000);
             conn.setReadTimeout(8000);
-            conn.setRequestProperty("User-Agent", "InstaEclipse");
+            conn.setRequestProperty("User-Agent", "Eclipse 2");
             if (conn.getResponseCode() != HttpURLConnection.HTTP_OK) return null;
             try (InputStream in = conn.getInputStream()) {
                 Bitmap b = BitmapFactory.decodeStream(in);

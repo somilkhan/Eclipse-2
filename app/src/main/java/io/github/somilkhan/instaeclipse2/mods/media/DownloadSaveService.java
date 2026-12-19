@@ -100,7 +100,7 @@ public class DownloadSaveService extends Service {
         final File cacheDir = getCacheDir();
         jobs.submit(() -> {
             if (!FrameSessionCache.cleanupOrphans(cacheDir))
-                ModuleLog.line("(InstaEclipse | Frame) Startup cache cleanup incomplete");
+                ModuleLog.line("(Eclipse 2 | Frame) Startup cache cleanup incomplete");
         });
         nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         ensureChannel();
@@ -198,7 +198,7 @@ public class DownloadSaveService extends Service {
                         // The toast gets the short form ("1080p video"); the details stay in the notification and log.
                         showToast(getString(result.lowerFallback ? R.string.ie_download_fallback_used
                                 : R.string.ie_download_verified, shortSummary(result)));
-                        ModuleLog.line("(InstaEclipse | Download) SAF published " + result.summary);
+                        ModuleLog.line("(Eclipse 2 | Download) SAF published " + result.summary);
                     }
                     return;
                 }
@@ -211,7 +211,7 @@ public class DownloadSaveService extends Service {
                                 : downloadAndSave(fUrl, fFile, fMime, fSave, fUser, fUF);
                     } catch (Exception failedUpgrade) {
                         DownloadFiles.check(cancellation);
-                        ModuleLog.line("(InstaEclipse | DL) Original DASH failed; using captured progressive fallback");
+                        ModuleLog.line("(Eclipse 2 | DL) Original DASH failed; using captured progressive fallback");
                         saved = downloadAndSave(fallbackUrl, fFile, fMime, fSave, fUser, fUF);
                         showToast(getString(R.string.ie_download_original_fell_back, shortName(saved.filename)));
                     }
@@ -221,7 +221,7 @@ public class DownloadSaveService extends Service {
                 }
                 postDoneNotification(notificationId, "Saved: " + saved.filename, saved.mimeType, saved.uri);
                 showToast(getString(R.string.ig_toast_file_saved, shortName(saved.filename)));
-                ModuleLog.line("(InstaEclipse | Download) SAF published type=" + saved.mimeType);
+                ModuleLog.line("(Eclipse 2 | Download) SAF published type=" + saved.mimeType);
             } catch (Throwable e) {
                 String reason = cancellation.isCancelled() ? getString(R.string.ie_download_cancelled)
                         : e instanceof DownloadEngine.Failure failure ? failure.getMessage() : "Could not save download";
@@ -233,7 +233,7 @@ public class DownloadSaveService extends Service {
                 if (!cancellation.isCancelled()) indexFailure(captured, original, reason);
                 String diagnostic = e instanceof DownloadEngine.Failure failure
                         && !failure.diagnostic.isEmpty() ? " " + failure.diagnostic : "";
-                ModuleLog.line("(InstaEclipse | Download) " + (cancellation.isCancelled() ? "cancelled" : "failed")
+                ModuleLog.line("(Eclipse 2 | Download) " + (cancellation.isCancelled() ? "cancelled" : "failed")
                         + " fallbackAvailable=" + (retry != null) + diagnostic);
             } finally {
                 Logging.flush();
@@ -286,7 +286,7 @@ public class DownloadSaveService extends Service {
                 }
             });
             MediaTypeDetector.Result detected = MediaTypeDetector.verified(responseType, filename);
-            ModuleLog.line("(InstaEclipse | DL | Type) detected=" + detected.kind);
+            ModuleLog.line("(Eclipse 2 | DL | Type) detected=" + detected.kind);
             pushProgress("Saving…", 97, 100, false);
             Uri uri = writeViaSaf(tmp, detected.filename, detected.mimeType,
                     saveUri, username, usernameFolder);
@@ -551,13 +551,13 @@ public class DownloadSaveService extends Service {
                 }
                 final int fSaved = saved;
                 DownloadFiles.check(cancellation);
-                ModuleLog.line("(InstaEclipse | Export | Service) saved media=" + fSaved + "/" + total);
+                ModuleLog.line("(Eclipse 2 | Export | Service) saved media=" + fSaved + "/" + total);
                 String done = missing.isEmpty() ? getString(R.string.ig_export_media_saved, fSaved, subdir)
                         : getString(R.string.ig_export_media_partly, fSaved, missing.size());
                 postDoneNotification(notificationId, done, "text/html", htmlUri, true);
                 showToast(done);
             } catch (Throwable e) {
-                ModuleLog.line("(InstaEclipse | ChatExport | Service) failed type=" + e.getClass().getSimpleName());
+                ModuleLog.line("(Eclipse 2 | ChatExport | Service) failed type=" + e.getClass().getSimpleName());
                 postDoneNotification(notificationId, "Export failed", null, null);
                 showToast(getString(R.string.ig_toast_download_failed, "Export failed"));
             } finally {
@@ -798,7 +798,7 @@ public class DownloadSaveService extends Service {
             startForeground(NOTIF_ID, buildProgressNotification("Starting…", 0, 0, true));
             return true;
         } catch (RuntimeException refused) { // ForegroundServiceStartNotAllowedException (API 31+)
-            ModuleLog.line("(InstaEclipse | Download) foreground start refused: " + refused.getClass().getSimpleName());
+            ModuleLog.line("(Eclipse 2 | Download) foreground start refused: " + refused.getClass().getSimpleName());
             return false;
         }
     }
@@ -824,7 +824,7 @@ public class DownloadSaveService extends Service {
      * compileSdk 34; the framework still dispatches to it on API 35+.
      */
     public void onTimeout(int startId, int fgsType) {
-        ModuleLog.line("(InstaEclipse | Download) foreground time limit reached; cancelling active downloads");
+        ModuleLog.line("(Eclipse 2 | Download) foreground time limit reached; cancelling active downloads");
         for (DownloadEngine.Cancellation cancellation : cancellations.values()) cancellation.cancel();
         try { stopForeground(STOP_FOREGROUND_REMOVE); } catch (RuntimeException ignored) { }
         stopSelf();

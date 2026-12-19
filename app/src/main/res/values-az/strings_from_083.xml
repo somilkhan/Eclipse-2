@@ -126,7 +126,7 @@
     <string name="ig_profile_dl_number_hint">Ən yeni paylaşımların sayı</string>
     <string name="ig_profile_dl_started">%1$d paylaşım yüklənir…</string>
     <string name="ig_profile_download_all">Bütün paylaşımları yüklə</string>
-    <string name="ig_profile_spoofer_photo_in_app">Şəkli seçmək üçün InstaEclipse tətbiqini açır.</string>
+    <string name="ig_profile_spoofer_photo_in_app">Şəkli seçmək üçün Eclipse 2 tətbiqini açır.</string>
     <string name="ig_profile_spoofer_photo_saved">Profil şəkli təyin edildi</string>
     <string name="ig_story_ring_gradient">Qradiyent</string>
     <string name="ig_story_ring_solid">Tək rəng</string>

@@ -55,7 +55,7 @@ public class FeedPhotoZoomHook {
         try {
             ViewBinding binding = ViewBinding.resolve(classLoader, VIEW_CLASSES);
             if (binding == null) {
-                ModuleLog.line("(InstaEclipse | PhotoZoom) compatible image wrapper not found");
+                ModuleLog.line("(Eclipse 2 | PhotoZoom) compatible image wrapper not found");
                 FeatureStatusTracker.setMissing("PhotoZoom");
                 return;
             }
@@ -71,7 +71,7 @@ public class FeedPhotoZoomHook {
                     try {
                         synchronized (PHOTOS) { PHOTOS.add((View) param.thisObject); }
                     } catch (Throwable t) {
-                        ModuleLog.line("(InstaEclipse | PhotoZoom) ❌ attach hook: " + t);
+                        ModuleLog.line("(Eclipse 2 | PhotoZoom) ❌ attach hook: " + t);
                     }
                 }
             });
@@ -91,9 +91,9 @@ public class FeedPhotoZoomHook {
             });
 
             FeatureStatusTracker.setHooked("PhotoZoom");
-            ModuleLog.line("(InstaEclipse | PhotoZoom) ✅ hook installed on " + binding.attach.getDeclaringClass().getName());
+            ModuleLog.line("(Eclipse 2 | PhotoZoom) ✅ hook installed on " + binding.attach.getDeclaringClass().getName());
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | PhotoZoom) ❌ install: " + t);
+            ModuleLog.line("(Eclipse 2 | PhotoZoom) ❌ install: " + t);
             FeatureStatusTracker.setBroken("PhotoZoom");
         }
     }
@@ -171,7 +171,7 @@ public class FeedPhotoZoomHook {
             v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
             showZoomOverlay(v.getContext(), snapshot);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | PhotoZoom) ❌ long-press: " + t);
+            ModuleLog.line("(Eclipse 2 | PhotoZoom) ❌ long-press: " + t);
         }
     }
 
@@ -257,7 +257,7 @@ public class FeedPhotoZoomHook {
                 }
                 dialog.show();
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | PhotoZoom) ❌ overlay: " + t);
+                ModuleLog.line("(Eclipse 2 | PhotoZoom) ❌ overlay: " + t);
             }
         });
     }

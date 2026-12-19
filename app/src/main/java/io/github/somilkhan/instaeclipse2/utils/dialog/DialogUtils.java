@@ -240,7 +240,7 @@ public class DialogUtils {
             d.getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                     android.window.OnBackInvokedDispatcher.PRIORITY_OVERLAY, () -> go.accept(d));
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Menu) back: " + t);
+            ModuleLog.line("(Eclipse 2 | Menu) back: " + t);
         }
     }
 
@@ -402,7 +402,7 @@ public class DialogUtils {
             dlg.primary(I18n.t(context, R.string.ig_dialog_ok), null);
             dlg.show();
         } catch (Throwable t) {
-            ModuleLog.line("InstaEclipse: info dialog failed to show", t);
+            ModuleLog.line("Eclipse 2: info dialog failed to show", t);
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context,
                     I18n.t(context, R.string.ig_dialog_unable_open_ui), Toast.LENGTH_LONG).show();
         }
@@ -744,7 +744,7 @@ public class DialogUtils {
             case "showSafetyPauseSection": showSafetyPauseSection(context); break;
             case "showStoriesOptions": showStoriesOptions(context); break;
             case "showThemeOptions": showThemeOptions(context); break;
-            default: ModuleLog.line("(InstaEclipse | Menu): unknown section " + name);
+            default: ModuleLog.line("(Eclipse 2 | Menu): unknown section " + name);
         }
     }
 
@@ -758,7 +758,7 @@ public class DialogUtils {
         box.setPadding(dp(context, 12), 0, dp(context, 12), dp(context, 10));
         box.setTag(TAG_STATUS_CHIPS);
         LinearLayout versions = new ChipRow(context);
-        versions.addView(chip(context, "InstaEclipse " + io.github.somilkhan.instaeclipse2.ota.OtaVersion.build(io.github.somilkhan.instaeclipse2.ota.OtaVersion.base(context)), C_TEXT2));
+        versions.addView(chip(context, "Eclipse 2 " + io.github.somilkhan.instaeclipse2.ota.OtaVersion.build(io.github.somilkhan.instaeclipse2.ota.OtaVersion.base(context)), C_TEXT2));
         versions.addView(chip(context, "Instagram " + hostVersion(context), C_TEXT2));
         box.addView(versions);
         LinearLayout second = new ChipRow(context);
@@ -1206,7 +1206,7 @@ public class DialogUtils {
         return group;
     }
 
-    /** InstaEclipse's version, with the over-the-air update when one is running. */
+    /** Eclipse 2's version, with the over-the-air update when one is running. */
     private static String moduleVersion(Context context) {
         return io.github.somilkhan.instaeclipse2.ota.OtaVersion.running(context);
     }
@@ -1527,7 +1527,7 @@ public class DialogUtils {
             }
         } catch (Exception e) {
             String packageName = context.getPackageName();
-            ModuleLog.line("InstaEclipse: Restart failed for " + packageName + " - " + e.getMessage());
+            ModuleLog.line("Eclipse 2: Restart failed for " + packageName + " - " + e.getMessage());
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context, I18n.t(context, R.string.ig_dialog_restart_failed, e.getMessage()), Toast.LENGTH_LONG).show();
         }
     }
@@ -1542,12 +1542,12 @@ public class DialogUtils {
             File cacheDir = context.getCacheDir();
             if (cacheDir != null && cacheDir.isDirectory()) {
                 deleteRecursive(cacheDir);
-                ModuleLog.line("InstaEclipse: Cache cleared for " + context.getPackageName());
+                ModuleLog.line("Eclipse 2: Cache cleared for " + context.getPackageName());
             } else {
-                ModuleLog.line("InstaEclipse: Cache directory not found for " + context.getPackageName());
+                ModuleLog.line("Eclipse 2: Cache directory not found for " + context.getPackageName());
             }
         } catch (Exception e) {
-            ModuleLog.line("InstaEclipse: Failed to clear cache for " + context.getPackageName() + " - " + e.getMessage());
+            ModuleLog.line("Eclipse 2: Failed to clear cache for " + context.getPackageName() + " - " + e.getMessage());
         }
     }
 
@@ -1590,7 +1590,7 @@ public class DialogUtils {
             i.setPackage(activity.getPackageName());
             activity.startActivity(i);
         } catch (Throwable t) {
-            ModuleLog.line("InstaEclipse | ❌ Failed to open Instagram developer options: " + t);
+            ModuleLog.line("Eclipse 2 | ❌ Failed to open Instagram developer options: " + t);
             showSimpleDialog(context, I18n.t(context, R.string.ig_dialog_error), I18n.t(context, R.string.ig_dialog_unable_open_ui));
         }
     }
@@ -1624,7 +1624,7 @@ public class DialogUtils {
                 try {
                     io.github.somilkhan.instaeclipse2.utils.ipc.CompanionBridge.launchActivity(instagramActivity, importIntent);
                 } catch (Exception e) {
-                    ModuleLog.line("InstaEclipse | ❌ Failed to start JsonImportActivity: " + e.getMessage());
+                    ModuleLog.line("Eclipse 2 | ❌ Failed to start JsonImportActivity: " + e.getMessage());
                     showSimpleDialog(context, I18n.t(context, R.string.ig_dialog_error), I18n.t(context, R.string.ig_dialog_unable_open_ui));
                 }
             } else {
@@ -1684,7 +1684,7 @@ public class DialogUtils {
     /** Viewer for the persistent Unsent Messages log (captured by KeepUnsentMessagesHook). */
     public static void showThreadUnsent(Context context, String threadId) { showThreadUnsent(context, threadId, null); }
 
-    /** Port: {@code onBack} variant. InstaEclipse's section-dialog back stack handles Back,
+    /** Port: {@code onBack} variant. Eclipse 2's section-dialog back stack handles Back,
      *  so this delegates to the 3-arg viewer (the callback is accepted for API compatibility). */
     public static void showThreadUnsent(Context context, String threadId, String chatName, Runnable onBack) {
         showThreadUnsent(context, threadId, chatName);
@@ -1812,7 +1812,7 @@ public class DialogUtils {
         showSectionDialog(context, who != null && !who.isEmpty() ? who : I18n.t(context, R.string.ig_dialog_unsent_title), layout, () -> {});
     }
 
-    /** Write the thread's unsent messages as JSON into Download/InstaEclipse/<chat>/ ; returns a
+    /** Write the thread's unsent messages as JSON into Download/Eclipse 2/<chat>/ ; returns a
      *  display path, or null on failure. Uses MediaStore on API 29+, direct file otherwise. */
     private static String exportUnsentJson(Context context, String chatName,
                                            java.util.List<io.github.somilkhan.instaeclipse2.utils.ghost.UnsentLog.Entry> entries) {
@@ -1837,7 +1837,7 @@ public class DialogUtils {
             }
             root.put("messages", arr);
             byte[] data = root.toString(2).getBytes(java.nio.charset.StandardCharsets.UTF_8);
-            String relDir = "Download/InstaEclipse/" + safe;
+            String relDir = "Download/Eclipse 2/" + safe;
 
             if (android.os.Build.VERSION.SDK_INT >= 29) {
                 android.content.ContentValues cv = new android.content.ContentValues();
@@ -1856,7 +1856,7 @@ public class DialogUtils {
             // Fallback: direct file into public Downloads.
             java.io.File dir = new java.io.File(
                     android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS),
-                    "InstaEclipse/" + safe);
+                    "Eclipse 2/" + safe);
             if (dir.exists() || dir.mkdirs()) {
                 java.io.File out = new java.io.File(dir, fileName);
                 try (java.io.FileOutputStream fos = new java.io.FileOutputStream(out)) { fos.write(data); }
@@ -1864,7 +1864,7 @@ public class DialogUtils {
             }
             return null;
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | UnsentExport) ❌ " + t.getMessage());
+            ModuleLog.line("(Eclipse 2 | UnsentExport) ❌ " + t.getMessage());
             return null;
         }
     }
@@ -2125,7 +2125,7 @@ public class DialogUtils {
             dlg.primary(context.getString(android.R.string.ok), () -> saveStoryRingColor(context, picked[0], label));
             dlg.show();
         } catch (Throwable t) {
-            ModuleLog.line("InstaEclipse: story ring colour picker failed to open", t);
+            ModuleLog.line("Eclipse 2: story ring colour picker failed to open", t);
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context,
                     I18n.t(context, R.string.ig_dialog_unable_open_ui), Toast.LENGTH_LONG).show();
         }
@@ -2173,7 +2173,7 @@ public class DialogUtils {
             dlg.primary(I18n.t(context, R.string.ig_profile_spoofer_save), () -> saveProfileSpoof(editor[0].values()));
             dlg.show();
         } catch (Throwable t) {
-            ModuleLog.line("InstaEclipse: profile spoofer editor failed to open", t);
+            ModuleLog.line("Eclipse 2: profile spoofer editor failed to open", t);
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context,
                     I18n.t(context, R.string.ig_dialog_unable_open_ui), Toast.LENGTH_LONG).show();
         }
@@ -3398,7 +3398,7 @@ public class DialogUtils {
         return createActionRow(context, iconRes, label, accentHex, v -> onTap.run());
     }
 
-    /** App & Account: account limit, notification fix, InstaEclipse's own toasts. */
+    /** App & Account: account limit, notification fix, Eclipse 2's own toasts. */
     private static void showAppOptions(Context context) {
         LinearLayout layout = createSwitchLayout(context);
         layout.addView(cardOf(context,
@@ -4234,10 +4234,10 @@ public class DialogUtils {
         // Where and how files are saved.
         String folderRaw = FeatureFlags.downloaderCustomPath.isEmpty()
                 ? android.os.Environment.getExternalStorageDirectory().getAbsolutePath()
-                        + "/Download/InstaEclipse"
+                        + "/Download/Eclipse 2"
                 : FeatureFlags.downloaderCustomPath;
         // Strip everything up to and including the primary storage root ("…/0/")
-        // so "/storage/emulated/0/Download/InstaEclipse" → "Download/InstaEclipse"
+        // so "/storage/emulated/0/Download/Eclipse 2" → "Download/Eclipse 2"
         String folderDisplay = folderRaw.replaceFirst("^.*/0/", "");
         layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_dialog_section_downloader_settings)));
         // The folder is picked with the system folder picker, which only the companion app can run.
@@ -4576,7 +4576,7 @@ public class DialogUtils {
         }
         LinearLayout names = new LinearLayout(context);
         names.setOrientation(LinearLayout.VERTICAL);
-        TextView name = rowTitle(context, "InstaEclipse");
+        TextView name = rowTitle(context, "Eclipse 2");
         name.setTextSize(22f);
         name.setTypeface(Typeface.create(Typeface.DEFAULT, 600, false));
         names.addView(name);
@@ -5284,7 +5284,7 @@ public class DialogUtils {
             } catch (Throwable second) {
                 if (!iconFailureLogged) {
                     iconFailureLogged = true;
-                    ModuleLog.line("(InstaEclipse | Menu): module icons unavailable: " + first
+                    ModuleLog.line("(Eclipse 2 | Menu): module icons unavailable: " + first
                             + " / " + second);
                 }
             }
@@ -5305,7 +5305,7 @@ public class DialogUtils {
         if (dialog == null) return false;
         if (isHostGone(dialog)) {
             try { dialog.dismiss(); } catch (Throwable ignored) { }
-            android.util.Log.e("InstaEclipse", "menu page not shown: host activity finishing/destroyed");
+            android.util.Log.e("Eclipse 2", "menu page not shown: host activity finishing/destroyed");
             if (currentDialog == dialog) currentDialog = null;
             return false;
         }
@@ -5314,7 +5314,7 @@ public class DialogUtils {
             return true;
         } catch (Throwable t) {
             try { dialog.dismiss(); } catch (Throwable ignored) { }
-            android.util.Log.e("InstaEclipse", "menu page failed to show", t);
+            android.util.Log.e("Eclipse 2", "menu page failed to show", t);
             if (currentDialog == dialog) currentDialog = null;
             return false;
         }

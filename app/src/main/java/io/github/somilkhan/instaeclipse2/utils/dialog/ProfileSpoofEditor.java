@@ -23,7 +23,7 @@ import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
 import io.github.somilkhan.instaeclipse2.utils.profile.SpoofAvatar;
 
 /**
- * The profile spoofer's editor, shared by Instagram's InstaEclipse menu (in an IeDialog) and the
+ * The profile spoofer's editor, shared by Instagram's Eclipse 2 menu (in an IeDialog) and the
  * companion app (in a Material dialog): a live preview styled like Instagram's profile header
  * (picture, username with the badge, posts / followers / following, name, bio) above grouped
  * inputs (Identity, Stats, Badge, Picture) and "Reset all". An empty field keeps the real value.
@@ -65,7 +65,7 @@ public final class ProfileSpoofEditor {
 
     /**
      * @param onChoosePhoto opens a picker; its result goes to {@link #setAvatar}
-     * @param photoNote     shown under the picture buttons (e.g. "opens the InstaEclipse app"), or null
+     * @param photoNote     shown under the picture buttons (e.g. "opens the Eclipse 2 app"), or null
      * @param knownUsername your real username for the preview, or null
      */
     public ProfileSpoofEditor(Context ctx, Values v, Palette p, Runnable onChoosePhoto, String photoNote, String knownUsername) {

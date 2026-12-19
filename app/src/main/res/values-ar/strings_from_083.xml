@@ -124,7 +124,7 @@
     <string name="ig_profile_dl_number_hint">عدد أحدث المنشورات</string>
     <string name="ig_profile_dl_started">جارٍ تنزيل %1$d منشور…</string>
     <string name="ig_profile_download_all">تنزيل كل المنشورات</string>
-    <string name="ig_profile_spoofer_photo_in_app">يفتح تطبيق InstaEclipse لاختيار الصورة.</string>
+    <string name="ig_profile_spoofer_photo_in_app">يفتح تطبيق Eclipse 2 لاختيار الصورة.</string>
     <string name="ig_profile_spoofer_photo_saved">تم تعيين صورة الملف الشخصي</string>
     <string name="ig_story_ring_gradient">تدرّج</string>
     <string name="ig_story_ring_solid">لون واحد</string>

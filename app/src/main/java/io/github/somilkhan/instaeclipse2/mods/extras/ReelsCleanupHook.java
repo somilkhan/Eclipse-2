@@ -59,7 +59,7 @@ import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
  */
 public class ReelsCleanupHook {
 
-    private static final String TAG = "(InstaEclipse | ReelsCleanup): ";
+    private static final String TAG = "(Eclipse 2 | ReelsCleanup): ";
     private static final String P2 = "android_purge_26_q2_";
     private static final String P3 = "android_purge_26_q3_";
 

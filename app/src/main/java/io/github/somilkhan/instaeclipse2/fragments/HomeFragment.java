@@ -458,7 +458,7 @@ public class HomeFragment extends Fragment {
     }
 
     /**
-     * A running Instagram with InstaEclipse loaded answers; silence only means it isn't running.
+     * A running Instagram with Eclipse 2 loaded answers; silence only means it isn't running.
      * The answer proves the module works. After that it is asked which features failed.
      */
     private void askInstagram() {

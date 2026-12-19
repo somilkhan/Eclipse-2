@@ -73,7 +73,7 @@ public class StoryMentionHook {
             if (g != null && c != null) {
                 rawMentionsGetter = g;
                 mentionsConverter = c;
-                ModuleLog.line("(InstaEclipse | Mention) ✅ pipeline resolved from cache");
+                ModuleLog.line("(Eclipse 2 | Mention) ✅ pipeline resolved from cache");
                 return;
             }
         }
@@ -116,11 +116,11 @@ public class StoryMentionHook {
                 Class<?> media = IgModels.mediaClass(classLoader);
                 hashedMentions = media != null && IgModels.accessor(media) != null;
                 ModuleLog.line(hashedMentions
-                        ? "(InstaEclipse | Mention) ✅ reel_mentions via hashed accessor"
-                        : "(InstaEclipse | Mention) ❌ rawMentionsGetter not found");
+                        ? "(Eclipse 2 | Mention) ✅ reel_mentions via hashed accessor"
+                        : "(Eclipse 2 | Mention) ❌ rawMentionsGetter not found");
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Mention) ❌ rawMentionsGetter query failed: " + t);
+            ModuleLog.line("(Eclipse 2 | Mention) ❌ rawMentionsGetter query failed: " + t);
         }
 
         try {
@@ -155,13 +155,13 @@ public class StoryMentionHook {
                     } catch (Throwable ignored) {}
                 }
             }
-            if (mentionsConverter == null) ModuleLog.line("(InstaEclipse | Mention) ❌ mentionsConverter not found");
+            if (mentionsConverter == null) ModuleLog.line("(Eclipse 2 | Mention) ❌ mentionsConverter not found");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Mention) ❌ mentionsConverter query failed: " + t);
+            ModuleLog.line("(Eclipse 2 | Mention) ❌ mentionsConverter query failed: " + t);
         }
 
         if ((rawMentionsGetter != null || hashedMentions) && mentionsConverter != null) {
-            ModuleLog.line("(InstaEclipse | Mention) ✅ pipeline resolved: "
+            ModuleLog.line("(Eclipse 2 | Mention) ✅ pipeline resolved: "
                     + (rawMentionsGetter != null ? rawMentionsGetter.getName() : "hash(reel_mentions)")
                     + " -> " + mentionsConverter.getName());
         }
@@ -210,12 +210,12 @@ public class StoryMentionHook {
                 builders = new java.util.ArrayList<>(
                         io.github.somilkhan.instaeclipse2.mods.media.StoryDownloadHook.storyOptionBuilders(methods, classLoader));
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | Mention) ❌ button hook DexKit: " + t);
+                ModuleLog.line("(Eclipse 2 | Mention) ❌ button hook DexKit: " + t);
             }
         }
 
         if (builders == null || builders.isEmpty()) {
-            ModuleLog.line("(InstaEclipse | Mention) ❌ button builder not found");
+            ModuleLog.line("(Eclipse 2 | Mention) ❌ button builder not found");
             return;
         }
         DexKitCache.saveMethods("MentionButtons", builders);
@@ -239,9 +239,9 @@ public class StoryMentionHook {
         int hooked = 0;
         for (Method m : builders) {
             try { XposedBridge.hookMethod(m, mentionHook); hooked++; }
-            catch (Throwable t) { ModuleLog.line("(InstaEclipse | Mention) ❌ button hook: " + t); }
+            catch (Throwable t) { ModuleLog.line("(Eclipse 2 | Mention) ❌ button hook: " + t); }
         }
-        ModuleLog.line("(InstaEclipse | Mention) ✅ button hook installed on " + hooked + " builder(s)");
+        ModuleLog.line("(Eclipse 2 | Mention) ✅ button hook installed on " + hooked + " builder(s)");
     }
 
     // ── Hook 2: handle "View Mentions" tap ───────────────────────────────────
@@ -252,7 +252,7 @@ public class StoryMentionHook {
     private void installClickHook(DexKitBridge bridge, ClassLoader classLoader) {
         List<Method> dispatchers = io.github.somilkhan.instaeclipse2.mods.media.StoryDownloadHook.storyClickDispatchers(bridge, classLoader);
         if (dispatchers.isEmpty()) {
-            ModuleLog.line("(InstaEclipse | Mention) ❌ click handler not found");
+            ModuleLog.line("(Eclipse 2 | Mention) ❌ click handler not found");
             return;
         }
         try {
@@ -286,19 +286,19 @@ public class StoryMentionHook {
                         }
 
                         if (ctx == null) ctx = io.github.somilkhan.instaeclipse2.mods.ui.UIHookManager.getCurrentActivity();
-                        if (ctx == null) { ModuleLog.line("(InstaEclipse | Mention) ❌ context not found"); return; }
-                        if (media == null) { ModuleLog.line("(InstaEclipse | Mention) ❌ Media not found"); return; }
+                        if (ctx == null) { ModuleLog.line("(Eclipse 2 | Mention) ❌ context not found"); return; }
+                        if (media == null) { ModuleLog.line("(Eclipse 2 | Mention) ❌ Media not found"); return; }
 
                         showMentionsDialog(ctx, resolveMentions(media));
                     } catch (Throwable t) {
-                        ModuleLog.line("(InstaEclipse | Mention) ❌ click handler: " + t);
+                        ModuleLog.line("(Eclipse 2 | Mention) ❌ click handler: " + t);
                     }
                 }
             };
             for (Method m : dispatchers) XposedBridge.hookMethod(m, clickHook);
-            ModuleLog.line("(InstaEclipse | Mention) ✅ click hook installed");
+            ModuleLog.line("(Eclipse 2 | Mention) ✅ click hook installed");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Mention) ❌ click hook: " + t);
+            ModuleLog.line("(Eclipse 2 | Mention) ❌ click hook: " + t);
         }
     }
 
@@ -309,7 +309,7 @@ public class StoryMentionHook {
         List<String> usernames = new ArrayList<>();
         try {
             if ((rawMentionsGetter == null && !hashedMentions) || mentionsConverter == null) {
-                ModuleLog.line("(InstaEclipse | Mention) ❌ mention pipeline not resolved");
+                ModuleLog.line("(Eclipse 2 | Mention) ❌ mention pipeline not resolved");
                 return usernames;
             }
 
@@ -324,7 +324,7 @@ public class StoryMentionHook {
                 Class<?> owner = rawMentionsGetter.getDeclaringClass();
                 Object receiver = owner.isInstance(media) ? media : findFieldByType(media, owner.getName());
                 if (receiver == null) {
-                    ModuleLog.line("(InstaEclipse | Mention) ❌ mention receiver (" + owner.getName() + ") not found on media");
+                    ModuleLog.line("(Eclipse 2 | Mention) ❌ mention receiver (" + owner.getName() + ") not found on media");
                     return usernames;
                 }
                 rawResult = rawMentionsGetter.invoke(receiver);
@@ -346,7 +346,7 @@ public class StoryMentionHook {
                 if (username != null && !username.isEmpty()) usernames.add(username);
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Mention) resolveMentions exception: " + t);
+            ModuleLog.line("(Eclipse 2 | Mention) resolveMentions exception: " + t);
         }
         return usernames;
     }
@@ -425,7 +425,7 @@ public class StoryMentionHook {
                                     .setPackage(ctx.getPackageName())
                                     .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
                         } catch (Throwable t) {
-                            ModuleLog.line("(InstaEclipse | Mention) open profile: " + t);
+                            ModuleLog.line("(Eclipse 2 | Mention) open profile: " + t);
                         }
                         return true;
                     });
@@ -447,7 +447,7 @@ public class StoryMentionHook {
                 }
                 dlg.show();
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | Mention) ❌ showMentionsDialog: " + t);
+                ModuleLog.line("(Eclipse 2 | Mention) ❌ showMentionsDialog: " + t);
             }
         });
     }

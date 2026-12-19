@@ -127,7 +127,7 @@
     <string name="ig_profile_dl_number_hint">En yeni gönderi sayısı</string>
     <string name="ig_profile_dl_started">%1$d gönderi indiriliyor…</string>
     <string name="ig_profile_download_all">Tüm gönderileri indir</string>
-    <string name="ig_profile_spoofer_photo_in_app">Fotoğrafı seçmek için InstaEclipse uygulamasını açar.</string>
+    <string name="ig_profile_spoofer_photo_in_app">Fotoğrafı seçmek için Eclipse 2 uygulamasını açar.</string>
     <string name="ig_profile_spoofer_photo_saved">Profil fotoğrafı ayarlandı</string>
     <string name="ig_story_ring_gradient">Gradyan</string>
     <string name="ig_story_ring_solid">Tek renk</string>

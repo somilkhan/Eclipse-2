@@ -44,7 +44,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * Main thread only.
  */
 public final class EdgeToEdgeHook {
-    private static final String TAG = "(InstaEclipse | EdgeToEdge) ";
+    private static final String TAG = "(Eclipse 2 | EdgeToEdge) ";
     private static final Map<String, Integer> ids = new HashMap<>();
     private static final Map<View, Screen> screens = new WeakHashMap<>();
     /** Height of the navigation bar, for the space Instagram leaves under its floating tab bar. */

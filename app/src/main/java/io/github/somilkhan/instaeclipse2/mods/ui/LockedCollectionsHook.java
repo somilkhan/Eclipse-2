@@ -27,7 +27,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 /**
  * Locked Saved collections (#219): a 🔒 button in a saved collection's action bar locks it;
- * opening a locked collection then asks for the InstaEclipse passcode (or fingerprint, like Lock
+ * opening a locked collection then asks for the Eclipse 2 passcode (or fingerprint, like Lock
  * DMs) every time, and leaving the prompt closes the collection again.
  *
  * A collection screen is a fragment whose arguments carry SaveFragment.ARGUMENT_SAVED_* keys
@@ -35,7 +35,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * or the SavedCollection parcelable. Locked ids are the "lockedCollections" pref.
  */
 public class LockedCollectionsHook {
-    private static final String TAG = "(InstaEclipse | LockedColl) ";
+    private static final String TAG = "(Eclipse 2 | LockedColl) ";
     private static final String BTN_TAG = "ie_lock_collection_btn";
     private static final String ARG_PREFIX = "SaveFragment.ARGUMENT_SAVED_";
     private static boolean prompting;

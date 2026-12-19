@@ -14,7 +14,7 @@ import io.github.somilkhan.instaeclipse2.R;
 import io.github.somilkhan.instaeclipse2.mods.media.DataBackup;
 
 /**
- * Picks an InstaEclipse data backup (zip) and sends it to Instagram in pieces
+ * Picks an Eclipse 2 data backup (zip) and sends it to Instagram in pieces
  * (DataBackup.ACTION_RESTORE), where it is put back. Only an Instagram variant can be the target.
  */
 public class DataImportActivity extends Activity {
@@ -30,9 +30,9 @@ public class DataImportActivity extends Activity {
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType("*/*");
         intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/zip", "application/x-zip-compressed", "application/octet-stream"});
-        // Opens where backups are saved (Download/InstaEclipse).
+        // Opens where backups are saved (Download/Eclipse 2).
         intent.putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI, android.provider.DocumentsContract.buildDocumentUri(
-                "com.android.externalstorage.documents", "primary:Download/InstaEclipse"));
+                "com.android.externalstorage.documents", "primary:Download/Eclipse 2"));
         startActivityForResult(intent, PICK);
     }
 

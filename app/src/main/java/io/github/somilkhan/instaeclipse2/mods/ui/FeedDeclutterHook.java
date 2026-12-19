@@ -48,7 +48,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * Fails open: anything thrown while resolving or hiding is swallowed, so the feed never crashes.
  */
 public class FeedDeclutterHook {
-    private static final String TAG = "(InstaEclipse | FeedDeclutter) ";
+    private static final String TAG = "(Eclipse 2 | FeedDeclutter) ";
     private static final Set<View> watched = Collections.newSetFromMap(new WeakHashMap<>());
 
     private static boolean resolved;

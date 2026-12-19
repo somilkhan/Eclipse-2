@@ -33,7 +33,7 @@ public class GhostTypingIndicatorHook {
             Method cached = DexKitCache.loadMethod("GhostTyping", Module.hostClassLoader);
             if (cached != null) {
                 XposedBridge.hookMethod(cached, hook);
-                ModuleLog.line("(InstaEclipse | TypingBlock): ✅ Hooked (dynamic check): " + cached.getDeclaringClass().getName() + "." + cached.getName());
+                ModuleLog.line("(Eclipse 2 | TypingBlock): ✅ Hooked (dynamic check): " + cached.getDeclaringClass().getName() + "." + cached.getName());
                 FeatureStatusTracker.setHooked("GhostTyping");
                 return;
             }
@@ -45,7 +45,7 @@ public class GhostTypingIndicatorHook {
                     .matcher(MethodMatcher.create().usingStrings("is_typing_indicator_enabled")));
 
             if (methods.isEmpty()) {
-                ModuleLog.line("(InstaEclipse | TypingBlock): ❌ No methods found containing 'is_typing_indicator_enabled'");
+                ModuleLog.line("(Eclipse 2 | TypingBlock): ❌ No methods found containing 'is_typing_indicator_enabled'");
                 FeatureStatusTracker.setMissing("GhostTyping");
                 return;
             }
@@ -84,23 +84,23 @@ public class GhostTypingIndicatorHook {
                         DexKitCache.saveMethod("GhostTyping", reflectMethod);
                         XposedBridge.hookMethod(reflectMethod, hook);
 
-                        ModuleLog.line("(InstaEclipse | TypingBlock): ✅ Hooked (dynamic check): " +
+                        ModuleLog.line("(Eclipse 2 | TypingBlock): ✅ Hooked (dynamic check): " +
                                 method.getClassName() + "." + method.getName());
                         FeatureStatusTracker.setHooked("GhostTyping");
                         return;
 
                     } catch (Throwable e) {
-                        ModuleLog.line("(InstaEclipse | TypingBlock): ❌ Hook error: " + e.getMessage());
+                        ModuleLog.line("(Eclipse 2 | TypingBlock): ❌ Hook error: " + e.getMessage());
                         FeatureStatusTracker.setBroken("GhostTyping", String.valueOf(e));
                     }
                 }
             }
 
-            ModuleLog.line("(InstaEclipse | TypingBlock): ❌ No candidate matched the expected method shape");
+            ModuleLog.line("(Eclipse 2 | TypingBlock): ❌ No candidate matched the expected method shape");
             FeatureStatusTracker.setMissing("GhostTyping");
 
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | TypingBlock): ❌ Exception: " + t.getMessage());
+            ModuleLog.line("(Eclipse 2 | TypingBlock): ❌ Exception: " + t.getMessage());
         }
     }
 }

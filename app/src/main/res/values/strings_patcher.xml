@@ -10,12 +10,12 @@
     <string name="patcher_status_cancelling">Cancelling…</string>
     <string name="patcher_status_failed">Patching failed. Pick a clean Instagram apk or .apks bundle and try again.</string>
     <string name="patcher_status_failed_detail">%1$s\n(%2$s)</string>
-    <string name="patcher_status_module_missing">InstaEclipse could not find its own apk to embed. Reinstall InstaEclipse and try again.</string>
+    <string name="patcher_status_module_missing">Eclipse 2 could not find its own apk to embed. Reinstall Eclipse 2 and try again.</string>
     <string name="patcher_stage_reading">Reading Instagram…</string>
     <string name="patcher_stage_signing">Signing the patched apk…</string>
     <string name="patcher_stage_rewriting">Rewriting the app manifest…</string>
     <string name="patcher_stage_injecting">Adding the loader…</string>
-    <string name="patcher_stage_embedding">Embedding InstaEclipse…</string>
+    <string name="patcher_stage_embedding">Embedding Eclipse 2…</string>
     <string name="patcher_stage_writing">Writing the patched apk…</string>
     <string name="patcher_stage_packing">Packing split…</string>
     <string name="patcher_stage_done">Finishing…</string>

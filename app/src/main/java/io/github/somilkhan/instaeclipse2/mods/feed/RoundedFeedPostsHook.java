@@ -42,9 +42,9 @@ public final class RoundedFeedPostsHook {
                 }
             });
             FeatureStatusTracker.setHooked("RoundedFeedPosts");
-            ModuleLog.line("(InstaEclipse | RoundedPosts) ✅ hooked " + MEDIA_FRAME);
+            ModuleLog.line("(Eclipse 2 | RoundedPosts) ✅ hooked " + MEDIA_FRAME);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | RoundedPosts) ❌ " + t);
+            ModuleLog.line("(Eclipse 2 | RoundedPosts) ❌ " + t);
         }
     }
 

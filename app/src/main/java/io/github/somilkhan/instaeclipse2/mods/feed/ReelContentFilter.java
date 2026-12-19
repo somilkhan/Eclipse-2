@@ -44,7 +44,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public final class ReelContentFilter {
 
-    private static final String TAG = "(InstaEclipse | ReelContentFilter): ";
+    private static final String TAG = "(Eclipse 2 | ReelContentFilter): ";
     private static final String MEDIA = "com.instagram.feed.media.Media";
 
     private static volatile Method likeGetter;    // like_count     -> Integer

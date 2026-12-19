@@ -65,7 +65,7 @@ final class ThreadHeaderMenu {
             m.put(key, new Entry(label, action));
             return true;
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | ThreadMenu) ⚠️ add " + key + ": " + t);
+            ModuleLog.line("(Eclipse 2 | ThreadMenu) ⚠️ add " + key + ": " + t);
             return false;
         }
     }
@@ -116,9 +116,9 @@ final class ThreadHeaderMenu {
                             }
                         }
                     });
-            ModuleLog.line("(InstaEclipse | ThreadMenu) header long-press fallback installed");
+            ModuleLog.line("(Eclipse 2 | ThreadMenu) header long-press fallback installed");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | ThreadMenu) ⚠️ long-press install: " + t);
+            ModuleLog.line("(Eclipse 2 | ThreadMenu) ⚠️ long-press install: " + t);
         }
     }
 
@@ -133,7 +133,7 @@ final class ThreadHeaderMenu {
                 .title(I18n.t(ctx, R.string.ig_thread_menu))
                 .choices(labels, -1, which -> {
                     try { list.get(which).action().run(); }
-                    catch (Throwable t) { ModuleLog.line("(InstaEclipse | ThreadMenu) ⚠️ action: " + t); }
+                    catch (Throwable t) { ModuleLog.line("(Eclipse 2 | ThreadMenu) ⚠️ action: " + t); }
                 })
                 .show();
     }
@@ -191,7 +191,7 @@ final class ThreadHeaderMenu {
         keep(a, btn);
         try { target.addView(btn, Math.min(insertAt, target.getChildCount())); }
         catch (Throwable t) { target.addView(btn); }
-        ModuleLog.line("(InstaEclipse | ThreadMenu) ✅ button injected in " + target.getClass().getSimpleName());
+        ModuleLog.line("(Eclipse 2 | ThreadMenu) ✅ button injected in " + target.getClass().getSimpleName());
         return btn;
     }
 
@@ -213,7 +213,7 @@ final class ThreadHeaderMenu {
                         if (fresh != null) {
                             Map<String, Entry> m = entries.get(btn);
                             if (m != null) entries.put(fresh, m);
-                            ModuleLog.line("(InstaEclipse | ThreadMenu) button back after the header was rebuilt");
+                            ModuleLog.line("(Eclipse 2 | ThreadMenu) button back after the header was rebuilt");
                         } else if (++tries < 240) decor.postDelayed(this, 500);
                     }
                 }, 300);
@@ -288,7 +288,7 @@ final class ThreadHeaderMenu {
                 .title(I18n.t(btn.getContext(), R.string.ig_thread_menu))
                 .choices(labels, -1, which -> {
                     try { list.get(which).action().run(); }
-                    catch (Throwable t) { ModuleLog.line("(InstaEclipse | ThreadMenu) ⚠️ action: " + t); }
+                    catch (Throwable t) { ModuleLog.line("(Eclipse 2 | ThreadMenu) ⚠️ action: " + t); }
                 })
                 .show();
     }

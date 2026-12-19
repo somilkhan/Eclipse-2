@@ -257,7 +257,7 @@ public class HideSuggestedFeedItemsHook {
             } else if (consecutiveSuggestionNulls >= MAX_CONSECUTIVE_SUGGESTION_NULLS) {
                 valveUntilNanos = now + VALVE_WINDOW_NANOS;
                 consecutiveSuggestionNulls = 0;
-                logLine = "(InstaEclipse | HideSuggested): ⚠️ safety valve tripped after "
+                logLine = "(Eclipse 2 | HideSuggested): ⚠️ safety valve tripped after "
                         + MAX_CONSECUTIVE_SUGGESTION_NULLS + " consecutive suggestion nulls (last kind="
                         + kind + ", marker=" + marker + ", total=" + suggestionNullCount
                         + "); passing units through untouched for 3s";
@@ -267,7 +267,7 @@ public class HideSuggestedFeedItemsHook {
                 suggestionNullCount++;
                 allowed = true;
                 logFirstHit(kind + "|" + marker,
-                        "(InstaEclipse | HideSuggested): hiding kind=" + kind + " marker=" + marker
+                        "(Eclipse 2 | HideSuggested): hiding kind=" + kind + " marker=" + marker
                                 + " consecutive=" + consecutiveSuggestionNulls
                                 + " total=" + suggestionNullCount);
             }
@@ -385,7 +385,7 @@ public class HideSuggestedFeedItemsHook {
                     }
                     if (explorePassWhy != null) {
                         logFirstHit("PASS|EXPLORE_STORY|" + explorePassWhy,
-                                "(InstaEclipse | HideSuggested): EXPLORE_STORY passed (marker absent: "
+                                "(Eclipse 2 | HideSuggested): EXPLORE_STORY passed (marker absent: "
                                         + explorePassWhy + ") kind=EXPLORE_STORY");
                     }
                     noteSuggestionPass();
@@ -435,7 +435,7 @@ public class HideSuggestedFeedItemsHook {
                     markHookedForEnabledFlags();
                     return;
                 } catch (Throwable t) {
-                    ModuleLog.line("(InstaEclipse | HideSuggested): ⚠️ Cache hook failed: " + t.getMessage());
+                    ModuleLog.line("(Eclipse 2 | HideSuggested): ⚠️ Cache hook failed: " + t.getMessage());
                 }
             }
         }
@@ -461,7 +461,7 @@ public class HideSuggestedFeedItemsHook {
             }
 
             if (methods.isEmpty()) {
-                ModuleLog.line("(InstaEclipse | HideSuggested): ❌ FeedItem parser not found.");
+                ModuleLog.line("(Eclipse 2 | HideSuggested): ❌ FeedItem parser not found.");
                 FeatureStatusTracker.setMissing("HideSuggestionsInFeed");
                 FeatureStatusTracker.setMissing("HideThreadsSuggestions");
                 FeatureStatusTracker.setMissing("HideLikedPosts");
@@ -477,7 +477,7 @@ public class HideSuggestedFeedItemsHook {
                 }
             }
             if (targetClass == null) {
-                ModuleLog.line("(InstaEclipse | HideSuggested): ❌ FeedItem parser not found ("
+                ModuleLog.line("(Eclipse 2 | HideSuggested): ❌ FeedItem parser not found ("
                         + methods.size() + " candidates without a parser bridge).");
                         FeatureStatusTracker.setMissing("HideSuggestionsInFeed");
                         FeatureStatusTracker.setMissing("HideThreadsSuggestions");
@@ -488,10 +488,10 @@ public class HideSuggestedFeedItemsHook {
             DexKitCache.saveString(CACHE_KEY_PARSER, targetClass);
             hookBridgeMethod(targetClass, classLoader, filterHook);
             markHookedForEnabledFlags();
-            ModuleLog.line("(InstaEclipse | HideSuggested): ✅ Hooked: " + targetClass);
+            ModuleLog.line("(Eclipse 2 | HideSuggested): ✅ Hooked: " + targetClass);
 
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | HideSuggested): ❌ Exception: " + t.getMessage());
+            ModuleLog.line("(Eclipse 2 | HideSuggested): ❌ Exception: " + t.getMessage());
         }
     }
 
@@ -517,21 +517,21 @@ public class HideSuggestedFeedItemsHook {
                 m.setAccessible(true);
                 hasLikedGetter = m;
                 DexKitCache.saveMethod(CACHE_KEY_HAS_LIKED, m);
-                ModuleLog.line("(InstaEclipse | HideLiked): ✅ has_liked getter " + owner + "." + m.getName());
+                ModuleLog.line("(Eclipse 2 | HideLiked): ✅ has_liked getter " + owner + "." + m.getName());
                 return;
             }
             try {
                 Class<?> media = IgModels.mediaClass(classLoader);
                 if (media != null && IgModels.accessor(media) != null) {
                     hashedMediaClass = media;
-                    ModuleLog.line("(InstaEclipse | HideLiked): ✅ has_liked via " + IgModels.accessor(media).getName() + "(hash)");
+                    ModuleLog.line("(Eclipse 2 | HideLiked): ✅ has_liked via " + IgModels.accessor(media).getName() + "(hash)");
                     return;
                 }
             } catch (Throwable ignored) {
             }
-            ModuleLog.line("(InstaEclipse | HideLiked): ❌ has_liked getter not found");
+            ModuleLog.line("(Eclipse 2 | HideLiked): ❌ has_liked getter not found");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | HideLiked): ❌ " + t.getMessage());
+            ModuleLog.line("(Eclipse 2 | HideLiked): ❌ " + t.getMessage());
         }
     }
 

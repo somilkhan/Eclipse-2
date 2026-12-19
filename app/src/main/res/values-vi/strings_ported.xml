@@ -3,9 +3,9 @@
     <string name="background_access_allow">Cho phép</string>
     <string name="background_access_later">Để sau</string>
     <string name="background_access_message">Ứng dụng này lưu tệp tải vào thư mục của bạn khi được Instagram khởi động. Nếu điện thoại cho nó ngủ, tệp sẽ vào Download. Hãy cho phép chạy không hạn chế. Trên Samsung bỏ khỏi Ứng dụng ngủ; trên Xiaomi bật Tự khởi động.</string>
-    <string name="background_access_title">Cho phép InstaEclipse chạy nền</string>
+    <string name="background_access_title">Cho phép Eclipse 2 chạy nền</string>
     <string name="folder_access_lost_choose">Chọn thư mục</string>
-    <string name="folder_access_lost_message">InstaEclipse không còn quyền truy cập thư mục tải xuống của bạn (xảy ra sau khi cài lại hoặc xóa dữ liệu), nên tệp tải vào Download. Hãy chọn lại thư mục.</string>
+    <string name="folder_access_lost_message">Eclipse 2 không còn quyền truy cập thư mục tải xuống của bạn (xảy ra sau khi cài lại hoặc xóa dữ liệu), nên tệp tải vào Download. Hãy chọn lại thư mục.</string>
     <string name="folder_access_lost_title">Chọn lại thư mục tải xuống</string>
     <string name="ie_unsent_label">Đã thu hồi</string>
     <string name="ig_app_icon_applied">Biểu tượng sẽ đổi thành %1$s khi bạn thoát Instagram</string>

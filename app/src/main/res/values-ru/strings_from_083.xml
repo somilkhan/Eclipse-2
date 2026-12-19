@@ -127,7 +127,7 @@
     <string name="ig_profile_dl_number_hint">Число последних публикаций</string>
     <string name="ig_profile_dl_started">Скачивание публикаций: %1$d…</string>
     <string name="ig_profile_download_all">Скачать все публикации</string>
-    <string name="ig_profile_spoofer_photo_in_app">Открывает приложение InstaEclipse для выбора фото.</string>
+    <string name="ig_profile_spoofer_photo_in_app">Открывает приложение Eclipse 2 для выбора фото.</string>
     <string name="ig_profile_spoofer_photo_saved">Фото профиля установлено</string>
     <string name="ig_story_ring_gradient">Градиент</string>
     <string name="ig_story_ring_solid">Один цвет</string>

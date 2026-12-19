@@ -39,7 +39,7 @@
     <string name="home_links_some">Some Instagram links open in the browser</string>
     <string name="home_links_off">Instagram links open in the browser</string>
     <string name="home_patch_sub">For phones without root</string>
-    <string name="home_broken_body">This part of Instagram changed, so it works as usual without this feature. A fix has to come with an InstaEclipse update.</string>
+    <string name="home_broken_body">This part of Instagram changed, so it works as usual without this feature. A fix has to come with an Eclipse 2 update.</string>
     <plurals name="home_broken_more">
         <item quantity="one">%1$s and %2$d more</item>
         <item quantity="other">%1$s and %2$d more</item>
@@ -49,7 +49,7 @@
 
     <!-- Get Instagram -->
     <string name="get_title">Get Instagram</string>
-    <string name="get_tested_with">Tested with InstaEclipse %1$s</string>
+    <string name="get_tested_with">Tested with Eclipse 2 %1$s</string>
     <string name="get_alpha">%1$s alpha</string>
     <string name="get_you_have">You have %1$s</string>
     <string name="get_you_have_same">You have this one</string>
@@ -115,7 +115,7 @@
 
     <!-- Patch Instagram -->
     <string name="patch_title">Patch Instagram</string>
-    <string name="patch_note">Builds InstaEclipse into Instagram, so it works without root.</string>
+    <string name="patch_note">Builds Eclipse 2 into Instagram, so it works without root.</string>
     <string name="patch_file">Instagram file</string>
     <string name="patch_file_none">.apk, .apkm or .apks</string>
     <string name="patch_no_file">No file yet?</string>
@@ -133,20 +133,20 @@
     <string name="patch_installing">Handing it to Android, %1$d%%</string>
     <string name="patch_installed">Installed. Open Instagram and sign in.</string>
     <string name="patch_allow">Let it keep your settings</string>
-    <string name="patch_allow_sub">Allows the patched Instagram to talk to InstaEclipse</string>
+    <string name="patch_allow_sub">Allows the patched Instagram to talk to Eclipse 2</string>
     <string name="patch_allow_button">Allow</string>
     <string name="patch_remove_body">The patched Instagram has a different signature, so Android can\'t put it over this one. Removing it signs you out and deletes drafts.</string>
     <string name="patch_cancel">Stop</string>
     <string name="patch_use_phone">Use the one on this phone</string>
     <string name="patch_use_phone_meta">Instagram %1$s, no download needed</string>
-    <string name="patch_use_phone_again">Instagram %1$s, updates InstaEclipse inside it</string>
+    <string name="patch_use_phone_again">Instagram %1$s, updates Eclipse 2 inside it</string>
     <string name="patch_old_key">Patched with a key anyone has. Choose the Instagram file once more to give it your phone\'s own; you stay signed in.</string>
     <string name="patch_mod_title">This isn\'t Instagram\'s own app</string>
-    <string name="patch_mod">%1$s was made by someone else, and InstaEclipse can\'t check what they changed. It will see your account and messages. Only continue if you trust where you got it.\n\nSigned by\n%2$s</string>
+    <string name="patch_mod">%1$s was made by someone else, and Eclipse 2 can\'t check what they changed. It will see your account and messages. Only continue if you trust where you got it.\n\nSigned by\n%2$s</string>
     <string name="patch_mod_ok">Continue</string>
     <string name="patch_err_signature">Part of this file isn\'t from Instagram, so it was not patched. Download it from APKMirror.</string>
     <string name="patch_err_mixed">The parts of this file come from different makers, so it was not patched.</string>
-    <string name="install_allow_title">Let InstaEclipse install apps</string>
+    <string name="install_allow_title">Let Eclipse 2 install apps</string>
     <string name="install_allow">Turn on \"Allow from this source\" on the next screen, then come back.</string>
     <string name="install_allow_open">Open settings</string>
     <string name="patch_use">Use</string>
@@ -173,7 +173,7 @@
     <string name="key_broken">The key on this phone is damaged. Restore your backup.</string>
     <string name="key_back_up">Back up</string>
     <string name="key_restore">Restore a key</string>
-    <string name="key_restore_sub">From another phone, or after reinstalling InstaEclipse</string>
+    <string name="key_restore_sub">From another phone, or after reinstalling Eclipse 2</string>
     <string name="key_password">Password</string>
     <string name="key_password_new">Pick a password for this backup. You need it to restore the key.</string>
     <string name="key_password_old">The password you picked when you backed it up.</string>
@@ -186,28 +186,28 @@
     <string name="key_replace_ok">Replace</string>
 
     <!-- Set up -->
-    <string name="setup_title">Set up InstaEclipse</string>
+    <string name="setup_title">Set up Eclipse 2</string>
     <string name="setup_home_sub">Shows the way that fits your phone</string>
     <string name="setup_for_you">For your phone</string>
     <string name="setup_phone">This phone</string>
     <string name="setup_other">Other ways</string>
     <string name="setup_checking">Checking your phone</string>
     <string name="setup_ready">Nothing to install</string>
-    <string name="setup_ready_sub">Your Xposed framework runs InstaEclipse. If Home says it isn\'t working, tick Instagram in the framework\'s scope and restart Instagram.</string>
+    <string name="setup_ready_sub">Your Xposed framework runs Eclipse 2. If Home says it isn\'t working, tick Instagram in the framework\'s scope and restart Instagram.</string>
     <string name="setup_get">Install Instagram</string>
     <string name="setup_get_sub">Your Xposed framework is ready. Only Instagram is missing.</string>
     <string name="setup_patch">Patch Instagram</string>
-    <string name="setup_patch_sub">InstaEclipse isn\'t running in an Xposed framework here. It is built into Instagram and you sign in once more.</string>
+    <string name="setup_patch_sub">Eclipse 2 isn\'t running in an Xposed framework here. It is built into Instagram and you sign in once more.</string>
     <string name="setup_patched">Already patched</string>
-    <string name="setup_patched_sub">InstaEclipse is inside your Instagram and up to date.</string>
+    <string name="setup_patched_sub">Eclipse 2 is inside your Instagram and up to date.</string>
     <string name="setup_again">Update the patched Instagram</string>
-    <string name="setup_again_sub">InstaEclipse is newer than the one inside Instagram. Patch it again; you stay signed in.</string>
+    <string name="setup_again_sub">Eclipse 2 is newer than the one inside Instagram. Patch it again; you stay signed in.</string>
     <string name="setup_new_key">Patch Instagram once more</string>
     <string name="setup_new_key_sub">Yours was patched with a key anyone has, so a fake update could replace it. This gives it a key only your phone has. You stay signed in.</string>
     <string name="setup_start">Start</string>
     <string name="setup_instagram">Instagram</string>
     <string name="setup_by_meta">%1$s, not patched</string>
-    <string name="setup_by_us">%1$s, patched with InstaEclipse</string>
+    <string name="setup_by_us">%1$s, patched with Eclipse 2</string>
     <string name="setup_by_other">%1$s, changed by another app</string>
     <string name="setup_shizuku_on">Used for installing</string>
     <string name="setup_shizuku_ask">Running. With it, Android doesn\'t ask before each install.</string>
@@ -223,13 +223,13 @@
     <!-- Help -->
     <string name="help_wrong">Something wrong?</string>
     <string name="help_crash">Instagram crashes or won\'t open</string>
-    <string name="help_crash_body">Restart Instagram first. After repeated crashes InstaEclipse pauses its own features, so Instagram can open again.\n\nIf it still crashes, switch InstaEclipse off in Vector or LSPosed. If Instagram then opens, report the problem and attach the log.</string>
-    <string name="help_not_loading">InstaEclipse isn\'t loading</string>
-    <string name="help_not_loading_body">With root: open Vector, switch InstaEclipse on, tick Instagram, then restart Instagram.\n\nWithout root: the normal Instagram can\'t load InstaEclipse. Use Patch Instagram.</string>
+    <string name="help_crash_body">Restart Instagram first. After repeated crashes Eclipse 2 pauses its own features, so Instagram can open again.\n\nIf it still crashes, switch Eclipse 2 off in Vector or LSPosed. If Instagram then opens, report the problem and attach the log.</string>
+    <string name="help_not_loading">Eclipse 2 isn\'t loading</string>
+    <string name="help_not_loading_body">With root: open Vector, switch Eclipse 2 on, tick Instagram, then restart Instagram.\n\nWithout root: the normal Instagram can\'t load Eclipse 2. Use Patch Instagram.</string>
     <string name="help_one">One feature stopped working</string>
-    <string name="help_one_body">Restart Instagram, some changes only apply then.\n\nIf it still does nothing, Instagram\'s own settings may block it. In Developer options, restore the default config.\n\nAfter an Instagram update a feature can break until InstaEclipse is updated. Home shows which one.</string>
+    <string name="help_one_body">Restart Instagram, some changes only apply then.\n\nIf it still does nothing, Instagram\'s own settings may block it. In Developer options, restore the default config.\n\nAfter an Instagram update a feature can break until Eclipse 2 is updated. Home shows which one.</string>
     <string name="help_text">Text is missing in the menu</string>
-    <string name="help_text_body">Switch Hide My Applist off for Instagram. InstaEclipse reads its text from its own app, and that app hides it.</string>
+    <string name="help_text_body">Switch Hide My Applist off for Instagram. Eclipse 2 reads its text from its own app, and that app hides it.</string>
     <string name="help_stuck">Still stuck</string>
     <string name="help_stuck_body">Ask in the Telegram group. Say which Instagram version you have and attach the log from the Logs tab.</string>
     <string name="help_open_logs">Open Logs</string>
@@ -255,7 +255,7 @@
     <string name="menu_active">%1$d/%2$d active</string>
     <string name="menu_tested_with">Tested with Instagram %1$s</string>
     <string name="logs_share">Share</string>
-    <string name="logs_share_subject">InstaEclipse log</string>
+    <string name="logs_share_subject">Eclipse 2 log</string>
     <string name="clone_section">Instagram copies</string>
     <string name="clone_home">This Instagram isn\'t from Meta</string>
     <string name="clone_untrusted">Not trusted yet: no downloads or settings sync</string>
@@ -264,7 +264,7 @@
     <string name="about_telegram">Telegram group</string>
     <string name="about_support">Support development</string>
     <string name="about_support_sub">Tips pay for hosting and AI tools</string>
-    <string name="about_owner_role">Creator and owner of InstaEclipse</string>
+    <string name="about_owner_role">Creator and owner of Eclipse 2</string>
     <string name="about_thanks">Special thanks</string>
 
     <!-- Features -->

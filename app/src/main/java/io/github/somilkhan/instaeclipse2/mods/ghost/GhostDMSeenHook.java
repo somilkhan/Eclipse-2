@@ -71,10 +71,10 @@ public class GhostDMSeenHook {
             localSeenMode = hookExecutor(bridge);
         } catch (Throwable t) {
             localSeenMode = false;
-            ModuleLog.line("(InstaEclipse | GhostModeSeen): ⚠️ executor lookup failed: " + t);
+            ModuleLog.line("(Eclipse 2 | GhostModeSeen): ⚠️ executor lookup failed: " + t);
         }
         if (!localSeenMode) {
-            ModuleLog.line("(InstaEclipse | GhostModeSeen): ⚠️ seen executor not found, blocking the sender (chats stay unread locally)");
+            ModuleLog.line("(Eclipse 2 | GhostModeSeen): ⚠️ seen executor not found, blocking the sender (chats stay unread locally)");
         }
 
         XC_MethodHook hook = new XC_MethodHook() {
@@ -112,7 +112,7 @@ public class GhostDMSeenHook {
             Method cached = DexKitCache.loadMethod("GhostSeen", Module.hostClassLoader);
             if (cached != null) {
                 XposedBridge.hookMethod(cached, hook);
-                ModuleLog.line("(InstaEclipse | GhostModeSeen): ✅ Hooked: " + cached.getDeclaringClass().getName() + "." + cached.getName());
+                ModuleLog.line("(Eclipse 2 | GhostModeSeen): ✅ Hooked: " + cached.getDeclaringClass().getName() + "." + cached.getName());
                 FeatureStatusTracker.setHooked("GhostSeen");
                 return;
             }
@@ -124,7 +124,7 @@ public class GhostDMSeenHook {
                     .matcher(MethodMatcher.create().usingStrings("mark_thread_seen-")));
 
             if (methods.isEmpty()) {
-                ModuleLog.line("(InstaEclipse | GhostModeSeen): ❌ No methods found using 'mark_thread_seen-'");
+                ModuleLog.line("(Eclipse 2 | GhostModeSeen): ❌ No methods found using 'mark_thread_seen-'");
                 // The executor alone already stops the receipt.
                 if (!localSeenMode) FeatureStatusTracker.setMissing("GhostSeen");
                 return;
@@ -152,19 +152,19 @@ public class GhostDMSeenHook {
                         DexKitCache.saveMethod("GhostSeen", reflectMethod);
                         XposedBridge.hookMethod(reflectMethod, hook);
 
-                        ModuleLog.line("(InstaEclipse | GhostModeSeen): ✅ Hooked: " +
+                        ModuleLog.line("(Eclipse 2 | GhostModeSeen): ✅ Hooked: " +
                                 method.getClassName() + "." + method.getName());
                         FeatureStatusTracker.setHooked("GhostSeen");
                         return;
 
                     } catch (Throwable e) {
-                        ModuleLog.line("(InstaEclipse | GhostModeSeen): ❌ Hook error: " + e.getMessage());
+                        ModuleLog.line("(Eclipse 2 | GhostModeSeen): ❌ Hook error: " + e.getMessage());
                     }
                 }
             }
 
         } catch (Throwable e) {
-            ModuleLog.line("(InstaEclipse | GhostModeSeen): ❌ DexKit exception: " + e.getMessage());
+            ModuleLog.line("(Eclipse 2 | GhostModeSeen): ❌ DexKit exception: " + e.getMessage());
         }
     }
 
@@ -184,10 +184,10 @@ public class GhostDMSeenHook {
         try {
             m.setAccessible(true);
             m.invoke(null, args);
-            ModuleLog.line("(InstaEclipse | GhostModeSeen): sent held-back seen for thread " + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(threadId));
+            ModuleLog.line("(Eclipse 2 | GhostModeSeen): sent held-back seen for thread " + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(threadId));
             return true;
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | GhostModeSeen): ⚠️ replay failed: " + t);
+            ModuleLog.line("(Eclipse 2 | GhostModeSeen): ⚠️ replay failed: " + t);
             return false;
         } finally {
             FORCE_SEND.remove();
@@ -239,15 +239,15 @@ public class GhostDMSeenHook {
                     // "uploaded" and commits the seen state locally.
                     done.invoke(callback, null, null);
                     param.setResult(null);
-                    ModuleLog.line("(InstaEclipse | GhostModeSeen): kept seen local for thread " + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(threadId));
+                    ModuleLog.line("(Eclipse 2 | GhostModeSeen): kept seen local for thread " + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(threadId));
                 } catch (Throwable t) {
                     // Never let the receipt go out because of a failure here.
                     param.setResult(null);
-                    ModuleLog.line("(InstaEclipse | GhostModeSeen): ⚠️ executor hook: " + t);
+                    ModuleLog.line("(Eclipse 2 | GhostModeSeen): ⚠️ executor hook: " + t);
                 }
             }
         });
-        ModuleLog.line("(InstaEclipse | GhostModeSeen): ✅ Hooked executor: "
+        ModuleLog.line("(Eclipse 2 | GhostModeSeen): ✅ Hooked executor: "
                 + exec.getDeclaringClass().getName() + "." + exec.getName());
         return true;
     }

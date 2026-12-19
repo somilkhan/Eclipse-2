@@ -68,7 +68,7 @@ public final class MediaInfo {
     private MediaInfo() {}
 
     static void show(Context ctx, Object media, Object clickHandler) {
-        ModuleLog.line("(InstaEclipse | MediaInfo) requested for " + (media == null ? "null" : media.getClass().getName()));
+        ModuleLog.line("(Eclipse 2 | MediaInfo) requested for " + (media == null ? "null" : media.getClass().getName()));
         FeedVideoDownloadHook.executor.submit(() -> {
             String text;
             String[] mediaUrl = new String[1];
@@ -76,7 +76,7 @@ public final class MediaInfo {
                 text = build(ctx, media, clickHandler, mediaUrl);
             } catch (Throwable t) {
                 text = String.valueOf(t);
-                ModuleLog.line("(InstaEclipse | MediaInfo) ❌ " + t);
+                ModuleLog.line("(Eclipse 2 | MediaInfo) ❌ " + t);
             }
             final String body = text;
             FeedVideoDownloadHook.mainHandler.post(() -> {
@@ -84,7 +84,7 @@ public final class MediaInfo {
                     // The menu's context may belong to a sheet that has closed by now; show on the
                     // Activity under it (a post opened from a profile has its own, above the main one).
                     Context host = io.github.somilkhan.instaeclipse2.mods.ui.UIHookManager.dialogHost(ctx);
-                    ModuleLog.line("(InstaEclipse | MediaInfo) showing (" + body.length() + " chars) on " + host.getClass().getSimpleName());
+                    ModuleLog.line("(Eclipse 2 | MediaInfo) showing (" + body.length() + " chars) on " + host.getClass().getSimpleName());
                     io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog dlg = new io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog(host)
                             .title(I18n.t(ctx, R.string.ig_media_info_title));
                     // one rounded "label · value" card per line
@@ -125,7 +125,7 @@ public final class MediaInfo {
                     dlg.primary(I18n.t(ctx, R.string.ig_dialog_ok), null);
                     dlg.show();
                 } catch (Throwable t) {
-                    ModuleLog.line("(InstaEclipse | MediaInfo) dialog: " + t);
+                    ModuleLog.line("(Eclipse 2 | MediaInfo) dialog: " + t);
                 }
             });
         });
@@ -143,7 +143,7 @@ public final class MediaInfo {
             if (!(host instanceof android.app.Activity)) chooser.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
             host.startActivity(chooser);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | MediaInfo) open with: " + t);
+            ModuleLog.line("(Eclipse 2 | MediaInfo) open with: " + t);
         }
     }
 
@@ -306,7 +306,7 @@ public final class MediaInfo {
                 m = found.get(0).getMethodInstance(Module.hostClassLoader);
             } catch (Throwable t) {
                 // Transient (bridge/class-loader hiccup): mark nothing, next attempt retries.
-                ModuleLog.line("(InstaEclipse | MediaInfo) resolve " + key + ": " + t);
+                ModuleLog.line("(Eclipse 2 | MediaInfo) resolve " + key + ": " + t);
                 return null;
             }
             DexKitCache.saveMethod("MediaInfo_" + key, m);
@@ -332,7 +332,7 @@ public final class MediaInfo {
             try {
                 resolveGetter(key, spec.getValue());
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | MediaInfo) ❌ pre-resolve " + key + ": " + t);
+                ModuleLog.line("(Eclipse 2 | MediaInfo) ❌ pre-resolve " + key + ": " + t);
             }
         }
     }

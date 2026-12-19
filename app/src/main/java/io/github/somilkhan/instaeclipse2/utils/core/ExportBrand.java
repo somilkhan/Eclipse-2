@@ -5,13 +5,13 @@ import java.util.Date;
 import java.util.Locale;
 
 /**
- * InstaEclipse branding shared by every export (chat HTML, comments HTML, follow-list CSV):
+ * Eclipse 2 branding shared by every export (chat HTML, comments HTML, follow-list CSV):
  * a banner at the top and a footer at the end of HTML pages, a trailing line in CSV files.
  * Inline styles only, so it looks the same whatever page it is put in.
  */
 public final class ExportBrand {
 
-    public static final String NAME = "InstaEclipse";
+    public static final String NAME = "Eclipse 2";
 
     private ExportBrand() {}
 

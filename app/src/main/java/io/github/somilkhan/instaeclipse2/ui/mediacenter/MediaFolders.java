@@ -22,13 +22,13 @@ import io.github.somilkhan.instaeclipse2.utils.core.CommonUtils;
 
 /**
  * The folders the Media Center may read: the download folder chosen in the app and any folder the
- * user let it open (Download/InstaEclipse, where Instagram saves when no folder is chosen). All
+ * user let it open (Download/Eclipse 2, where Instagram saves when no folder is chosen). All
  * through the folder permission Android gave for that folder (no storage permission).
  */
 final class MediaFolders {
 
     static final String PREF = io.github.somilkhan.instaeclipse2.utils.download.SafGrants.MEDIA_CENTER_FOLDERS;
-    /** Download/InstaEclipse on the phone's own storage, to open the folder picker there. */
+    /** Download/Eclipse 2 on the phone's own storage, to open the folder picker there. */
     static final Uri DEFAULT_FOLDER = Uri.parse(
             "content://com.android.externalstorage.documents/document/primary%3ADownload%2FInstaEclipse");
     private static final Set<String> SKIP = new HashSet<>(java.util.Arrays.asList("exports", "chats", "comments", "backups"));
@@ -56,12 +56,12 @@ final class MediaFolders {
         prefs.edit().putStringSet(PREF, s).apply();
     }
 
-    /** True once the companion may open Download/InstaEclipse (or a folder holding it). */
+    /** True once the companion may open Download/Eclipse 2 (or a folder holding it). */
     static boolean holdsDefault(Context ctx) {
         for (Uri t : trees(ctx)) {
             try {
                 String id = DocumentsContract.getTreeDocumentId(t);
-                if (id != null && ("primary:Download/InstaEclipse".equalsIgnoreCase(id)
+                if (id != null && ("primary:Download/Eclipse 2".equalsIgnoreCase(id)
                         || "primary:Download".equalsIgnoreCase(id) || "primary:".equalsIgnoreCase(id))) return true;
             } catch (Throwable ignored) { }
         }

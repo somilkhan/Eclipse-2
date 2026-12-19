@@ -127,7 +127,7 @@
     <string name="ig_profile_dl_number_hint">最新貼文數量</string>
     <string name="ig_profile_dl_started">正在下載 %1$d 則貼文…</string>
     <string name="ig_profile_download_all">下載全部貼文</string>
-    <string name="ig_profile_spoofer_photo_in_app">會開啟 InstaEclipse 應用程式來選擇相片。</string>
+    <string name="ig_profile_spoofer_photo_in_app">會開啟 Eclipse 2 應用程式來選擇相片。</string>
     <string name="ig_profile_spoofer_photo_saved">已設定大頭貼</string>
     <string name="ig_story_ring_gradient">漸層</string>
     <string name="ig_story_ring_solid">單色</string>

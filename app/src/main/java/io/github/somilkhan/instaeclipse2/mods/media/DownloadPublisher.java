@@ -59,7 +59,7 @@ public final class DownloadPublisher {
             } catch (IOException failure) { DownloadFiles.check(cancellation); /* existing MediaStore path fallback */ }
         }
         if (Build.VERSION.SDK_INT < 29) {
-            saveRaw(ctx, source, new File(Environment.getExternalStorageDirectory(), "InstaEclipse"),
+            saveRaw(ctx, source, new File(Environment.getExternalStorageDirectory(), "Eclipse 2"),
                     filename, mime, owner, usernameFolder, cancellation);
             return;
         }
@@ -145,7 +145,7 @@ public final class DownloadPublisher {
     }
 
     static String mediaStorePath(String customPath, String externalRoot, String owner, boolean usernameFolder) {
-        String base = "Download/InstaEclipse";
+        String base = "Download/Eclipse 2";
         if (!customPath.isEmpty() && !customPath.startsWith("content://")
                 && customPath.startsWith(externalRoot + "/")) {
             String relative = customPath.substring(externalRoot.length() + 1);
@@ -202,7 +202,7 @@ public final class DownloadPublisher {
     /** Downloads run in Instagram's process, where the catalog values are loaded. */
     public static void markReady() {
         io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setHooked("SplitMediaByType");
-        io.github.somilkhan.instaeclipse2.utils.log.ModuleLog.line("(InstaEclipse | Downloads): ✅ framework-only: sort by type ready");
+        io.github.somilkhan.instaeclipse2.utils.log.ModuleLog.line("(Eclipse 2 | Downloads): ✅ framework-only: sort by type ready");
     }
 
     private static boolean splitByType() {

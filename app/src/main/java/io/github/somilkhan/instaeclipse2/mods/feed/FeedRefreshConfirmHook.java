@@ -29,7 +29,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public final class FeedRefreshConfirmHook {
 
-    private static final String TAG = "(InstaEclipse | RefreshConfirm) ";
+    private static final String TAG = "(Eclipse 2 | RefreshConfirm) ";
     private static final String CONTAINER = "com.instagram.ui.widget.refresh.RefreshableNestedScrollingParent";
 
     private static int trayId = -1;

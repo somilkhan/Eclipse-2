@@ -38,7 +38,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * from a story is unaffected) and links/song still exist in the data, they are only not drawn.
  */
 public class ProfileDeclutterHook {
-    private static final String TAG = "(InstaEclipse | ProfileDeclutter) ";
+    private static final String TAG = "(Eclipse 2 | ProfileDeclutter) ";
     private static final Set<View> watched = Collections.newSetFromMap(new WeakHashMap<>());
 
     // Resource ids, resolved once from the first profile/activity we see (0 = not found in this build).

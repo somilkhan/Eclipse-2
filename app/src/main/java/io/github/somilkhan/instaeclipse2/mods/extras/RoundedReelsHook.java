@@ -27,7 +27,7 @@ import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
  */
 public final class RoundedReelsHook {
 
-    private static final String TAG = "(InstaEclipse | RoundedReels): ";
+    private static final String TAG = "(Eclipse 2 | RoundedReels): ";
     private static final int DEFAULT_DP = 24;
     /** Tag storing the radius (px) currently applied to a host, so we don't re-set it each layout. */
     private static final int RADIUS_TAG = 0x7e1e0451;

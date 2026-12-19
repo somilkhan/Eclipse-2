@@ -47,7 +47,7 @@ import io.github.somilkhan.instaeclipse2.utils.toast.IeToast;
  * Instagram's own listener is kept and used again when the switch is off.
  */
 public final class AppIconPickerHook {
-    private static final String TAG = "(InstaEclipse | AppIcon) ";
+    private static final String TAG = "(Eclipse 2 | AppIcon) ";
     private static final String BASE = "com.instagram.android.activity.MainTabActivity";
     /** alias suffix (empty = the default icon), mipmap name, label */
     private static final String[][] ICONS = {

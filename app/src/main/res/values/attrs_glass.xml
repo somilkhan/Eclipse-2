@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Companion palette tokens. Theme.InstaEclipse maps each attr to the default
+    <!-- Companion palette tokens. Theme.Eclipse 2 maps each attr to the default
          ie_* color; Appearance palette overlays remap them per palette. Code and
          layouts must resolve these attrs (never R.color.ie_*) so palettes apply. -->
     <attr name="iePrimary" format="reference" />

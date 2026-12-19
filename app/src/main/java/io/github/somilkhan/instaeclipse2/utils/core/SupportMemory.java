@@ -15,7 +15,7 @@ import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureSupport;
 
 /**
- * Which settings the Instagram on this phone has nothing for, as told by InstaEclipse inside it.
+ * Which settings the Instagram on this phone has nothing for, as told by Eclipse 2 inside it.
  * Instagram sends the list with its settings and answers; the companion keeps it per Instagram
  * package. The list only counts for the exact Instagram version and module build it was made by,
  * so another Instagram version, an app update or an over-the-air update starts without grey rows

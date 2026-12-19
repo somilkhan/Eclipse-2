@@ -71,7 +71,7 @@ public class DisableRepostHook {
         total += installFeedCommit(classLoader);
 
         if (total > 0) FeatureStatusTracker.setHooked("DisableRepost");
-        ModuleLog.line("(InstaEclipse | Repost) ✅ installed: " + total + " method(s)");
+        ModuleLog.line("(Eclipse 2 | Repost) ✅ installed: " + total + " method(s)");
     }
 
     // Reels + profile path - swallow the shared handler's void entry points entirely.
@@ -81,7 +81,7 @@ public class DisableRepostHook {
             protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                 if (FeatureFlags.disableRepost) {
                     param.setResult(null); // void method → skip original entirely
-                    ModuleLog.line("(InstaEclipse | Repost) neutralized repost action");
+                    ModuleLog.line("(Eclipse 2 | Repost) neutralized repost action");
                 }
             }
         };
@@ -100,7 +100,7 @@ public class DisableRepostHook {
                     } catch (Throwable ignored) {}
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | Repost) ⚠️ anchor " + anchor + ": " + t.getMessage());
+                ModuleLog.line("(Eclipse 2 | Repost) ⚠️ anchor " + anchor + ": " + t.getMessage());
             }
         }
         return total;
@@ -113,7 +113,7 @@ public class DisableRepostHook {
             protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                 if (FeatureFlags.disableRepost) {
                     param.setResult(null); // void launcher → coroutine never built/launched
-                    ModuleLog.line("(InstaEclipse | Repost) neutralized FEED repost (postRepost)");
+                    ModuleLog.line("(Eclipse 2 | Repost) neutralized FEED repost (postRepost)");
                 }
             }
         };
@@ -137,7 +137,7 @@ public class DisableRepostHook {
             }
 
             if (owner == null) {
-                ModuleLog.line("(InstaEclipse | Repost) ⚠️ RepostsRepository owner not resolved");
+                ModuleLog.line("(Eclipse 2 | Repost) ⚠️ RepostsRepository owner not resolved");
                 return 0;
             }
 
@@ -149,12 +149,12 @@ public class DisableRepostHook {
                     total++;
                 } catch (Throwable ignored) {}
             }
-            if (total == 0) ModuleLog.line("(InstaEclipse | Repost) ⚠️ postRepost launcher not found on "
+            if (total == 0) ModuleLog.line("(Eclipse 2 | Repost) ⚠️ postRepost launcher not found on "
                     + owner.getName());
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Repost) ⚠️ feed postRepost hook: " + t.getMessage());
+            ModuleLog.line("(Eclipse 2 | Repost) ⚠️ feed postRepost hook: " + t.getMessage());
         }
-        ModuleLog.line("(InstaEclipse | Repost) feed postRepost launcher: " + total + " method(s)");
+        ModuleLog.line("(Eclipse 2 | Repost) feed postRepost launcher: " + total + " method(s)");
         return total;
     }
 

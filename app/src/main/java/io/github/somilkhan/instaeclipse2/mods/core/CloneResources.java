@@ -49,13 +49,13 @@ public final class CloneResources {
                             param.setResult(id);
                             if (!logged) {
                                 logged = true;
-                                ModuleLog.line("(InstaEclipse | Clone) " + param.args[0] + " is only there under the original name");
+                                ModuleLog.line("(Eclipse 2 | Clone) " + param.args[0] + " is only there under the original name");
                             }
                         }
                     });
-            ModuleLog.line("(InstaEclipse | Clone) ✅ views of " + packageName + " are also looked up under the original name");
+            ModuleLog.line("(Eclipse 2 | Clone) ✅ views of " + packageName + " are also looked up under the original name");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Clone) ❌ resource lookup not hooked: " + t);
+            ModuleLog.line("(Eclipse 2 | Clone) ❌ resource lookup not hooked: " + t);
         }
     }
 }

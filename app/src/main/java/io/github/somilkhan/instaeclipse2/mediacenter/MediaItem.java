@@ -7,7 +7,7 @@ public final class MediaItem {
     public static final int FAILED = 1;
 
     public long id;
-    /** File name; the index key (InstaEclipse never overwrites, so a name is one file). */
+    /** File name; the index key (Eclipse 2 never overwrites, so a name is one file). */
     public String name;
     /** Where the companion can read the file (a SAF document), or null when it can't (yet). */
     public String uri;

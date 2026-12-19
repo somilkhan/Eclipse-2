@@ -124,7 +124,7 @@
     <string name="ig_profile_dl_number_hint">מספר הפוסטים האחרונים</string>
     <string name="ig_profile_dl_started">מוריד %1$d פוסטים…</string>
     <string name="ig_profile_download_all">הורדת כל הפוסטים</string>
-    <string name="ig_profile_spoofer_photo_in_app">פותח את אפליקציית InstaEclipse לבחירת התמונה.</string>
+    <string name="ig_profile_spoofer_photo_in_app">פותח את אפליקציית Eclipse 2 לבחירת התמונה.</string>
     <string name="ig_profile_spoofer_photo_saved">תמונת הפרופיל הוגדרה</string>
     <string name="ig_story_ring_gradient">מעבר צבעים</string>
     <string name="ig_story_ring_solid">צבע אחד</string>

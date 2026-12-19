@@ -6,7 +6,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Reads what a download's file name says about it. InstaEclipse names every download
+ * Reads what a download's file name says about it. Eclipse 2 names every download
  * {@code <author>_<type>_<media id>[_<yyyyMMdd_HHmmss>][_<n>of<m>][_original|_custom][_audio].<ext>}
  * (see FeedVideoDownloadHook.buildFilename), so files saved before the Media Center existed, or
  * whose index entry was lost, still show with their author, type, post link and album place.
@@ -55,7 +55,7 @@ public final class MediaName {
         this.stamp = stamp;
     }
 
-    /** Never null: a name InstaEclipse didn't write still gives its kind from the extension. */
+    /** Never null: a name Eclipse 2 didn't write still gives its kind from the extension. */
     public static MediaName parse(String fileName) {
         if (fileName == null) fileName = "";
         String base = fileName;

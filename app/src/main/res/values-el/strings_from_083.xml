@@ -125,7 +125,7 @@
     <string name="ig_profile_dl_number_hint">Αριθμός νεότερων δημοσιεύσεων</string>
     <string name="ig_profile_dl_started">Λήψη %1$d δημοσιεύσεων…</string>
     <string name="ig_profile_download_all">Λήψη όλων των δημοσιεύσεων</string>
-    <string name="ig_profile_spoofer_photo_in_app">Ανοίγει την εφαρμογή InstaEclipse για να επιλέξεις τη φωτογραφία.</string>
+    <string name="ig_profile_spoofer_photo_in_app">Ανοίγει την εφαρμογή Eclipse 2 για να επιλέξεις τη φωτογραφία.</string>
     <string name="ig_profile_spoofer_photo_saved">Ορίστηκε η φωτογραφία προφίλ</string>
     <string name="ig_story_ring_gradient">Διαβάθμιση</string>
     <string name="ig_story_ring_solid">Ένα χρώμα</string>

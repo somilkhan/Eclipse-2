@@ -30,7 +30,7 @@ public class SettingsManager {
         // A dialog can save before init() ran in this process (the Call Blocker did): don't crash.
         if (prefs == null && appContext != null) prefs = appContext.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         if (prefs == null) {
-            io.github.somilkhan.instaeclipse2.utils.log.ModuleLog.line("(InstaEclipse) settings not saved: not loaded yet");
+            io.github.somilkhan.instaeclipse2.utils.log.ModuleLog.line("(Eclipse 2) settings not saved: not loaded yet");
             return;
         }
         // Snapshot to stamp the keys this save changes (see CompanionSync).
@@ -707,7 +707,7 @@ public class SettingsManager {
 
         for (String flag : ExtrasFeatures.flags()) ExtrasFeatures.set(flag, prefs.getBoolean(flag, false));
 
-        // Legacy hooks read confirmFollows/confirmFeedRefresh; InstaEclipse's catalog/companion
+        // Legacy hooks read confirmFollows/confirmFeedRefresh; Eclipse 2's catalog/companion
         // toggles write confirmFollow/confirmUnfollow/confirm_refresh. Either switch enables it.
         FeatureFlags.confirmFollows = FeatureFlags.confirmFollows || FeatureFlags.confirmFollow || FeatureFlags.confirmUnfollow;
         FeatureFlags.confirmFeedRefresh = FeatureFlags.confirmFeedRefresh || prefs.getBoolean("confirm_refresh", false);

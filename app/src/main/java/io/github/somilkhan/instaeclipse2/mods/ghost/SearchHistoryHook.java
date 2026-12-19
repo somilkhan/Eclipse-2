@@ -28,7 +28,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
  */
 public final class SearchHistoryHook {
 
-    private static final String TAG = "(InstaEclipse | SearchHistory) ";
+    private static final String TAG = "(Eclipse 2 | SearchHistory) ";
     private static final String CACHE_KEY = "RecentSearchCache_add";
 
     private SearchHistoryHook() {}

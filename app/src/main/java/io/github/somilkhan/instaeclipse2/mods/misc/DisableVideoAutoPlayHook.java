@@ -62,7 +62,7 @@ public class DisableVideoAutoPlayHook {
         try {
             findAndHookDynamicMethod(bridge);
         } catch (Exception e) {
-            ModuleLog.line("(InstaEclipse | AutoPlayDisable): Error: " + e.getMessage());
+            ModuleLog.line("(Eclipse 2 | AutoPlayDisable): Error: " + e.getMessage());
         }
     }
 
@@ -77,7 +77,7 @@ public class DisableVideoAutoPlayHook {
 
             if (methods.isEmpty()) {
                 if (findAndHookChecker(bridge)) return;
-                ModuleLog.line("(InstaEclipse | AutoPlayDisable): ❌ No matching methods found.");
+                ModuleLog.line("(Eclipse 2 | AutoPlayDisable): ❌ No matching methods found.");
                 io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setMissing("DisableVideoAutoPlay", "No matching methods found");
                 return;
             }
@@ -93,10 +93,10 @@ public class DisableVideoAutoPlayHook {
                 }
             }
 
-            ModuleLog.line("(InstaEclipse | AutoPlayDisable): ❌ No matching methods with correct signature.");
+            ModuleLog.line("(Eclipse 2 | AutoPlayDisable): ❌ No matching methods with correct signature.");
             io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setMissing("DisableVideoAutoPlay", "No matching methods with correct signature");
         } catch (Exception e) {
-            ModuleLog.line("(InstaEclipse | AutoPlayDisable): ❌ Error during method discovery: " + e.getMessage());
+            ModuleLog.line("(Eclipse 2 | AutoPlayDisable): ❌ Error during method discovery: " + e.getMessage());
         }
     }
 
@@ -129,7 +129,7 @@ public class DisableVideoAutoPlayHook {
                     if (FeatureFlags.disableVideoAutoPlay) param.setResult(blocked);
                 }
             });
-            ModuleLog.line("(InstaEclipse | AutoPlayDisable): ✅ Hooked autoplay check: "
+            ModuleLog.line("(Eclipse 2 | AutoPlayDisable): ✅ Hooked autoplay check: "
                     + check.getDeclaringClass().getName() + "." + check.getName() + " -> " + blocked);
         }
         io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setHooked("DisableVideoAutoPlay");
@@ -153,10 +153,10 @@ public class DisableVideoAutoPlayHook {
             Method targetMethod = method.getMethodInstance(Module.hostClassLoader);
             DexKitCache.saveMethod("AutoPlayDisable", targetMethod);
             hookMethod(targetMethod);
-            ModuleLog.line("(InstaEclipse | AutoPlayDisable): ✅ Hooked (dynamic check): " +
+            ModuleLog.line("(Eclipse 2 | AutoPlayDisable): ✅ Hooked (dynamic check): " +
                     method.getClassName() + "." + method.getName());
         } catch (Exception e) {
-            ModuleLog.line("(InstaEclipse | AutoPlayDisable): ❌ Error hooking method: " + e.getMessage());
+            ModuleLog.line("(Eclipse 2 | AutoPlayDisable): ❌ Error hooking method: " + e.getMessage());
         }
     }
 
@@ -181,9 +181,9 @@ public class DisableVideoAutoPlayHook {
             hookPlayDrawableLoads();
             hookPlayImageBinding();
             hookPlayOverlayClicks();
-            ModuleLog.line("(InstaEclipse | AutoPlayDisable): Hooked manual play overlay lifecycle.");
+            ModuleLog.line("(Eclipse 2 | AutoPlayDisable): Hooked manual play overlay lifecycle.");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | AutoPlayDisable): Error hooking play overlay lifecycle: " + t.getMessage());
+            ModuleLog.line("(Eclipse 2 | AutoPlayDisable): Error hooking play overlay lifecycle: " + t.getMessage());
         }
     }
 

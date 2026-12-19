@@ -60,7 +60,7 @@ import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
  */
 public class ReelsBlurBarsHook {
 
-    private static final String TAG = "(InstaEclipse | ReelsBlur): ";
+    private static final String TAG = "(Eclipse 2 | ReelsBlur): ";
     private static final String CACHE_KEY = "Extras_ReelsVideoLayoutClass";
     private static final int SCALE = 8;
 

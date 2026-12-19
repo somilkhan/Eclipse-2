@@ -52,7 +52,7 @@ import io.github.somilkhan.instaeclipse2.compat.XposedHelpers;
  */
 public class BackgroundPlayHook {
 
-    private static final String TAG = "(InstaEclipse | BackgroundPlay): ";
+    private static final String TAG = "(Eclipse 2 | BackgroundPlay): ";
     private static final String REASON_FRAGMENT_PAUSED = "fragment_paused";
 
     /** True while the user is leaving the app, so a fragment-driven pause should be held. */

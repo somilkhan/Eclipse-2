@@ -124,7 +124,7 @@
     <string name="ig_profile_dl_number_hint">Número de posts mais recentes</string>
     <string name="ig_profile_dl_started">Baixando %1$d posts…</string>
     <string name="ig_profile_download_all">Baixar todos os posts</string>
-    <string name="ig_profile_spoofer_photo_in_app">Abre o app InstaEclipse para escolher a foto.</string>
+    <string name="ig_profile_spoofer_photo_in_app">Abre o app Eclipse 2 para escolher a foto.</string>
     <string name="ig_profile_spoofer_photo_saved">Foto de perfil definida</string>
     <string name="ig_story_ring_gradient">Degradê</string>
     <string name="ig_story_ring_solid">Uma cor</string>

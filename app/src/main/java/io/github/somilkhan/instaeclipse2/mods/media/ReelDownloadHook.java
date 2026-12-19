@@ -57,7 +57,7 @@ public class ReelDownloadHook {
                         onOptionsBuilt(param);
                     }
                 });
-                ModuleLog.line("(InstaEclipse | Reel) ✅ hooked: " + hookMethod.getDeclaringClass().getName() + "." + hookMethod.getName());
+                ModuleLog.line("(Eclipse 2 | Reel) ✅ hooked: " + hookMethod.getDeclaringClass().getName() + "." + hookMethod.getName());
                 return;
             }
         }
@@ -68,7 +68,7 @@ public class ReelDownloadHook {
                             .usingStrings("ClipsOrganicMediaItemViewMoreOptionsController")));
 
             if (methods.isEmpty()) {
-                ModuleLog.line("(InstaEclipse | Reel) ❌ ClipsOrganicMediaItemViewMoreOptionsController not found");
+                ModuleLog.line("(Eclipse 2 | Reel) ❌ ClipsOrganicMediaItemViewMoreOptionsController not found");
                 return;
             }
 
@@ -79,7 +79,7 @@ public class ReelDownloadHook {
                 try { candidates.add(md.getMethodInstance(classLoader).getDeclaringClass()); }
                 catch (Throwable ignored) {}
             }
-            ModuleLog.line("(InstaEclipse | Reel) string matches=" + methods.size()
+            ModuleLog.line("(Eclipse 2 | Reel) string matches=" + methods.size()
                     + " candidateClasses=" + candidates.size());
             installEligibilityGate457(bridge, classLoader, candidates);
 
@@ -101,7 +101,7 @@ public class ReelDownloadHook {
                     if (hasButtonAdderMethod(params[1])) { target = m; break; }
                 }
                 if (voidMedia > 0) {
-                    ModuleLog.line("(InstaEclipse | Reel) candidate " + cand.getName()
+                    ModuleLog.line("(Eclipse 2 | Reel) candidate " + cand.getName()
                             + " void(Media,X)=" + voidMedia);
                 }
                 if (target != null) { controllerClass = cand; break; }
@@ -114,7 +114,7 @@ public class ReelDownloadHook {
             if (target == null) {
                 // 457+: no (Media, ButtonAdder) builder any more - rows are added one by one.
                 if (installSheetRowInjection(bridge, classLoader, candidates)) return;
-                ModuleLog.line("(InstaEclipse | Reel) ❌ hook method (Media, ButtonAdder)V not found");
+                ModuleLog.line("(Eclipse 2 | Reel) ❌ hook method (Media, ButtonAdder)V not found");
                 return;
             }
 
@@ -130,10 +130,10 @@ public class ReelDownloadHook {
                     onOptionsBuilt(param);
                 }
             });
-            ModuleLog.line("(InstaEclipse | Reel) ✅ hooked: " + hookMethod.getDeclaringClass().getName() + "." + hookMethod.getName());
+            ModuleLog.line("(Eclipse 2 | Reel) ✅ hooked: " + hookMethod.getDeclaringClass().getName() + "." + hookMethod.getName());
 
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Reel) ❌ install: " + t);
+            ModuleLog.line("(Eclipse 2 | Reel) ❌ install: " + t);
         }
     }
 
@@ -183,7 +183,7 @@ public class ReelDownloadHook {
                 opts[2] = mediaOption(classLoader, PostDownloadContextMenuHook.MEDIA_INFO_CARRIER); // #231
                 opts[3] = mediaOption(classLoader, PostDownloadContextMenuHook.SPEED_CARRIER);      // #247
                 if (opts[0] == null && opts[1] == null)
-                    ModuleLog.line("(InstaEclipse | Reel) ❌ DOWNLOAD/COPY_LINK enum values not found");
+                    ModuleLog.line("(Eclipse 2 | Reel) ❌ DOWNLOAD/COPY_LINK enum values not found");
             };
 
             XC_MethodHook hook = new XC_MethodHook() {
@@ -210,7 +210,7 @@ public class ReelDownloadHook {
                             if (wantExternal && !mutable.contains(external)) mutable.add(external);
                         }
                     } catch (Throwable t) {
-                        ModuleLog.line("(InstaEclipse | Reel) ❌ options-list patch failed: " + t);
+                        ModuleLog.line("(Eclipse 2 | Reel) ❌ options-list patch failed: " + t);
                     }
                 }
             };
@@ -232,7 +232,7 @@ public class ReelDownloadHook {
                             .addUsingField(optionDesc + "->UNSAVE:" + optionDesc)));
 
             if (methods.isEmpty()) {
-                ModuleLog.line("(InstaEclipse | Reel) ⚠️ Reduced options-list builder not found");
+                ModuleLog.line("(Eclipse 2 | Reel) ⚠️ Reduced options-list builder not found");
                 return;
             }
 
@@ -241,11 +241,11 @@ public class ReelDownloadHook {
             XposedBridge.hookMethod(target, hook);
             DexKitCache.saveMethod("ReelOptionsListBuilder", target);
             FeatureStatusTracker.setHooked("ReelDownload");
-            ModuleLog.line("(InstaEclipse | Reel) ✅ Options-list patch hooked: " +
+            ModuleLog.line("(Eclipse 2 | Reel) ✅ Options-list patch hooked: " +
                     target.getDeclaringClass().getName() + "." + target.getName());
 
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Reel) ❌ installReduceOptionsListPatch: " + t);
+            ModuleLog.line("(Eclipse 2 | Reel) ❌ installReduceOptionsListPatch: " + t);
         }
     }
 
@@ -348,7 +348,7 @@ public class ReelDownloadHook {
                         }
                         SHEET.set(new Object[]{media, controller, Boolean.FALSE});
                         if (SHEET_TRACE_COUNT.getAndIncrement() < 20) {
-                            ModuleLog.line("(InstaEclipse | Reel | DEBUG) sheet builder fired method=" + param.method
+                            ModuleLog.line("(Eclipse 2 | Reel | DEBUG) sheet builder fired method=" + param.method
                                     + " args=" + describeArgs(param.args)
                                     + " media=" + (media == null ? "null" : media.getClass().getName())
                                     + " flags=reel:" + FeatureFlags.enableReelDownload);
@@ -384,7 +384,7 @@ public class ReelDownloadHook {
                             Object[] sheet = SHEET.get();
                             Object holder = param.args[holderIdx];
                             if (SHEET_TRACE_COUNT.getAndIncrement() < 20) {
-                                ModuleLog.line("(InstaEclipse | Reel | DEBUG) row-adder fired method=" + param.method
+                                ModuleLog.line("(Eclipse 2 | Reel | DEBUG) row-adder fired method=" + param.method
                                         + " enum=" + (param.args[optIdx] == null ? "null" : ((Enum<?>) param.args[optIdx]).name())
                                         + " sheet=" + (sheet != null)
                                         + " holder=" + (holder == null ? "null" : holder.getClass().getName()));
@@ -401,7 +401,7 @@ public class ReelDownloadHook {
                                 if (media == null) media = findMedia(param.thisObject);
                                 if (media == null) media = findMedia(holder);
                                 if (media == null) {
-                                    ModuleLog.line("(InstaEclipse | Reel) ⚠️ row reached but Media was not found; holder="
+                                    ModuleLog.line("(Eclipse 2 | Reel) ⚠️ row reached but Media was not found; holder="
                                             + holder.getClass().getName());
                                     return;
                                 }
@@ -410,7 +410,7 @@ public class ReelDownloadHook {
                                 if (act == null) act = findActivity(holder);
                                 if (act == null && controller != param.thisObject) act = findActivity(controller);
                                 if (act == null) {
-                                    ModuleLog.line("(InstaEclipse | Reel) ⚠️ row reached but Activity was not found; holder="
+                                    ModuleLog.line("(Eclipse 2 | Reel) ⚠️ row reached but Activity was not found; holder="
                                             + holder.getClass().getName());
                                     return;
                                 }
@@ -422,22 +422,22 @@ public class ReelDownloadHook {
                                 addExtraReelRows(add, holder, activityCopy, mediaCopy, controllerCopy);
                                 ROWS_ADDED.add(holder);
                                 if (sheet != null) sheet[2] = Boolean.TRUE;
-                                ModuleLog.line("(InstaEclipse | Reel) ✅ Download row injected; holder="
+                                ModuleLog.line("(Eclipse 2 | Reel) ✅ Download row injected; holder="
                                         + holder.getClass().getName());
                             } catch (Throwable t) {
-                                ModuleLog.line("(InstaEclipse | Reel) ❌ add download row: " + t);
+                                ModuleLog.line("(Eclipse 2 | Reel) ❌ add download row: " + t);
                             }
                         }
                     });
                 }
                 controllerClass = ctrl;
                 FeatureStatusTracker.setHooked("ReelDownload");
-                ModuleLog.line("(InstaEclipse | Reel) ✅ sheet row injection: " + ctrlName + " builders=" + hooked
+                ModuleLog.line("(Eclipse 2 | Reel) ✅ sheet row injection: " + ctrlName + " builders=" + hooked
                         + " rowAdders=" + rowAdders.size());
                 return true;
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Reel) ❌ installSheetRowInjection: " + t);
+            ModuleLog.line("(Eclipse 2 | Reel) ❌ installSheetRowInjection: " + t);
         }
         return false;
     }
@@ -491,7 +491,7 @@ public class ReelDownloadHook {
                     }
                 });
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | Reel) ⚠️ row colour: " + t);
+                ModuleLog.line("(Eclipse 2 | Reel) ⚠️ row colour: " + t);
             }
         }
     }
@@ -575,9 +575,9 @@ public class ReelDownloadHook {
                 }
             });
             FeatureStatusTracker.setHooked("ReelDownload");
-            ModuleLog.line("(InstaEclipse | Reel) ✅ 457 eligibility gate: " + gate.getDeclaringClass().getName() + "." + gate.getName());
+            ModuleLog.line("(Eclipse 2 | Reel) ✅ 457 eligibility gate: " + gate.getDeclaringClass().getName() + "." + gate.getName());
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Reel) ❌ 457 eligibility gate: " + t);
+            ModuleLog.line("(Eclipse 2 | Reel) ❌ 457 eligibility gate: " + t);
         }
     }
 
@@ -637,7 +637,7 @@ public class ReelDownloadHook {
         XC_MethodHook hook = new XC_MethodHook() {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                ModuleLog.line("(InstaEclipse | Reel | DEBUG) gate fired: " + cacheKey + " enabled=" + FeatureFlags.enableReelDownload);
+                ModuleLog.line("(Eclipse 2 | Reel | DEBUG) gate fired: " + cacheKey + " enabled=" + FeatureFlags.enableReelDownload);
                 if (FeatureFlags.enableReelDownload) param.setResult(forcedResult);
             }
         };
@@ -658,7 +658,7 @@ public class ReelDownloadHook {
                             .usingNumbers(configId)));
 
             if (methods.isEmpty()) {
-                ModuleLog.line("(InstaEclipse | Reel) gate config " + configId + " absent (pre-457 gate; 457 uses the sheet row injection)");
+                ModuleLog.line("(Eclipse 2 | Reel) gate config " + configId + " absent (pre-457 gate; 457 uses the sheet row injection)");
                 return;
             }
 
@@ -667,11 +667,11 @@ public class ReelDownloadHook {
             XposedBridge.hookMethod(target, hook);
             DexKitCache.saveMethod(cacheKey, target);
             FeatureStatusTracker.setHooked("ReelDownload");
-            ModuleLog.line("(InstaEclipse | Reel) ✅ Gate unlocked: " +
+            ModuleLog.line("(Eclipse 2 | Reel) ✅ Gate unlocked: " +
                     target.getDeclaringClass().getName() + "." + target.getName() + " -> " + forcedResult);
 
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Reel) ❌ installGateHook(" + cacheKey + "): " + t);
+            ModuleLog.line("(Eclipse 2 | Reel) ❌ installGateHook(" + cacheKey + "): " + t);
         }
     }
 
@@ -864,7 +864,7 @@ public class ReelDownloadHook {
                 }
             }
             if (activityField == null) {
-                ModuleLog.line("(InstaEclipse | Reel) ❌ no Activity field on controller");
+                ModuleLog.line("(Eclipse 2 | Reel) ❌ no Activity field on controller");
                 return;
             }
 
@@ -885,7 +885,7 @@ public class ReelDownloadHook {
                 }
             }
             if (buttonAdderMethod == null) {
-                ModuleLog.line("(InstaEclipse | Reel) ❌ buttonAdderMethod not found");
+                ModuleLog.line("(Eclipse 2 | Reel) ❌ buttonAdderMethod not found");
                 return;
             }
 
@@ -899,7 +899,7 @@ public class ReelDownloadHook {
                     v -> startReelDownload(actCopy, mediaCopy, controllerCopy));
 
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Reel) ❌ onOptionsBuilt: " + t);
+            ModuleLog.line("(Eclipse 2 | Reel) ❌ onOptionsBuilt: " + t);
         }
     }
 
@@ -975,7 +975,7 @@ public class ReelDownloadHook {
         try {
             invokeRowAdder(add, holder, act, I18n.t(act, title), optionIcon(act, iconOf), click);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Reel) ⚠️ extra row failed: " + t);
+            ModuleLog.line("(Eclipse 2 | Reel) ⚠️ extra row failed: " + t);
         }
     }
 
@@ -1014,7 +1014,7 @@ public class ReelDownloadHook {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Reel) ⚠️ DOWNLOAD icon lookup failed: " + t.getClass().getSimpleName());
+            ModuleLog.line("(Eclipse 2 | Reel) ⚠️ DOWNLOAD icon lookup failed: " + t.getClass().getSimpleName());
         }
         return 0;
     }

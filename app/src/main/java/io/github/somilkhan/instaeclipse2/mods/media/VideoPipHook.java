@@ -40,7 +40,7 @@ import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
  */
 public class VideoPipHook {
 
-    private static final String TAG = "(InstaEclipse | VideoPiP): ";
+    private static final String TAG = "(Eclipse 2 | VideoPiP): ";
 
     /** IG's own log markers for the two reel-PiP gate checks (stable across obfuscated builds). */
     private static final String[] MARKERS = {

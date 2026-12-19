@@ -25,7 +25,7 @@ public class GhostViewOnceHook {
             Method cached = DexKitCache.loadMethod("GhostViewOnce", Module.hostClassLoader);
             if (cached != null) {
                 XposedBridge.hookMethod(cached, buildViewOnceHook());
-                ModuleLog.line("(InstaEclipse | ViewOnce): ✅ Hooked (cached): "
+                ModuleLog.line("(Eclipse 2 | ViewOnce): ✅ Hooked (cached): "
                         + cached.getDeclaringClass().getName() + "." + cached.getName());
                 FeatureStatusTracker.setHooked("GhostViewOnce");
                 return;
@@ -52,7 +52,7 @@ public class GhostViewOnceHook {
             return;
         }
 
-        ModuleLog.line("(InstaEclipse | ViewOnce): ❌ No view-once seen-reporter method found");
+        ModuleLog.line("(Eclipse 2 | ViewOnce): ❌ No view-once seen-reporter method found");
         FeatureStatusTracker.setMissing("GhostViewOnce");
     }
 
@@ -76,13 +76,13 @@ public class GhostViewOnceHook {
 
                 DexKitCache.saveMethod("GhostViewOnce", reflectMethod);
                 XposedBridge.hookMethod(reflectMethod, buildViewOnceHook());
-                ModuleLog.line("(InstaEclipse | ViewOnce): ✅ Hooked (" + tag + "): "
+                ModuleLog.line("(Eclipse 2 | ViewOnce): ✅ Hooked (" + tag + "): "
                         + method.getClassName() + "." + method.getName());
                 FeatureStatusTracker.setHooked("GhostViewOnce");
                 return true;
             }
         } catch (Throwable e) {
-            ModuleLog.line("(InstaEclipse | ViewOnce): ❌ Exception (" + tag + "): " + e.getMessage());
+            ModuleLog.line("(Eclipse 2 | ViewOnce): ❌ Exception (" + tag + "): " + e.getMessage());
             FeatureStatusTracker.setBroken("GhostViewOnce", String.valueOf(e));
         }
         return false;

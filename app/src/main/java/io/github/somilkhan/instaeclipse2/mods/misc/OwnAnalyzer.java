@@ -55,7 +55,7 @@ import io.github.somilkhan.instaeclipse2.utils.users.UserUtils;
  */
 public final class OwnAnalyzer {
 
-    private static final String TAG = "(InstaEclipse | Analyzer) ";
+    private static final String TAG = "(Eclipse 2 | Analyzer) ";
     private static final String PILL_TAG = "ie_own_full_update";
     private static final Handler H = new Handler(Looper.getMainLooper());
     private static final int CHUNK = 500;

@@ -102,9 +102,9 @@ public final class CurrentThreadTracker {
                 }
             });
             sInstalled = true;
-            ModuleLog.line("(InstaEclipse | ThreadTracker) ✅ Fragment onResume/onPause hooked");
+            ModuleLog.line("(Eclipse 2 | ThreadTracker) ✅ Fragment onResume/onPause hooked");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | ThreadTracker) ❌ install: " + t);
+            ModuleLog.line("(Eclipse 2 | ThreadTracker) ❌ install: " + t);
         }
     }
 

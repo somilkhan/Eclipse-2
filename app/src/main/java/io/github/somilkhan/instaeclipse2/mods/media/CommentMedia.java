@@ -71,7 +71,7 @@ public final class CommentMedia {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | CommentMedia) ⚠️ " + t);
+            ModuleLog.line("(Eclipse 2 | CommentMedia) ⚠️ " + t);
         }
         return out;
     }
@@ -145,13 +145,13 @@ public final class CommentMedia {
                         Object m = firstOfType(p.thisObject, IgModels.mediaClassName(), 3, null);
                         sheetMedia = new java.lang.ref.WeakReference<>(m);
                         sheetMediaId = mediaIdFromArgs(p.thisObject);
-                        ModuleLog.line("(InstaEclipse | CommentMedia) sheet media=" + (m != null) + " id=" + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(sheetMediaId));
+                        ModuleLog.line("(Eclipse 2 | CommentMedia) sheet media=" + (m != null) + " id=" + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(sheetMediaId));
                     }
                 });
                 return;
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | CommentMedia) sheet hook: " + t);
+            ModuleLog.line("(Eclipse 2 | CommentMedia) sheet hook: " + t);
         }
     }
 
@@ -181,9 +181,9 @@ public final class CommentMedia {
                 if (m != null) author = FeedVideoDownloadHook.extractUsernameFromMediaObject(m);
             }
             if (author == null && sheetMedia.get() != null) author = FeedVideoDownloadHook.extractUsernameFromMediaObject(sheetMedia.get());
-            if (author == null) ModuleLog.line("(InstaEclipse | CommentMedia) post author not found for " + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(mediaId) + " session=" + (session != null));
+            if (author == null) ModuleLog.line("(Eclipse 2 | CommentMedia) post author not found for " + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(mediaId) + " session=" + (session != null));
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | CommentMedia) names: " + t);
+            ModuleLog.line("(Eclipse 2 | CommentMedia) names: " + t);
         }
         return new String[]{commenter, author};
     }
@@ -244,7 +244,7 @@ public final class CommentMedia {
                     android.widget.Toast.LENGTH_SHORT).show();
             new Thread(() -> {
                 try { FeedVideoDownloadHook.downloadAndSave(ctx, url, fn, false, "comment"); }
-                catch (Throwable t) { ModuleLog.line("(InstaEclipse | CommentMedia) download: " + t); }
+                catch (Throwable t) { ModuleLog.line("(Eclipse 2 | CommentMedia) download: " + t); }
             }).start();
             return;
         }

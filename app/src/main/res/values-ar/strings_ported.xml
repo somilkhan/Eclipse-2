@@ -3,9 +3,9 @@
     <string name="background_access_allow">سماح</string>
     <string name="background_access_later">لاحقًا</string>
     <string name="background_access_message">يحفظ هذا التطبيق التنزيلات في مجلدك عند تشغيله من إنستغرام. إذا أبقاه الهاتف نائمًا، تُحفظ في Download بدلًا من ذلك. اسمح له بالعمل دون قيود. على سامسونج أبعده عن التطبيقات النائمة، وعلى شاومي فعّل التشغيل التلقائي.</string>
-    <string name="background_access_title">السماح لـ InstaEclipse بالعمل في الخلفية</string>
+    <string name="background_access_title">السماح لـ Eclipse 2 بالعمل في الخلفية</string>
     <string name="folder_access_lost_choose">اختيار المجلد</string>
-    <string name="folder_access_lost_message">لم يعد لدى InstaEclipse وصول إلى مجلد التنزيل (يحدث هذا بعد إعادة التثبيت أو مسح البيانات)، لذا تُحفظ التنزيلات في Download. اختر المجلد مرة أخرى لإصلاح ذلك.</string>
+    <string name="folder_access_lost_message">لم يعد لدى Eclipse 2 وصول إلى مجلد التنزيل (يحدث هذا بعد إعادة التثبيت أو مسح البيانات)، لذا تُحفظ التنزيلات في Download. اختر المجلد مرة أخرى لإصلاح ذلك.</string>
     <string name="folder_access_lost_title">اختر مجلد التنزيل مرة أخرى</string>
     <string name="ie_unsent_label">أُلغي إرسالها</string>
     <string name="ig_app_icon_applied">ستتغيّر الأيقونة إلى %1$s عند مغادرة Instagram</string>

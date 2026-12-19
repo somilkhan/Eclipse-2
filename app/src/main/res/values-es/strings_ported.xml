@@ -3,9 +3,9 @@
     <string name="background_access_allow">Permitir</string>
     <string name="background_access_later">Más tarde</string>
     <string name="background_access_message">Las descargas a tu carpeta las guarda esta app, iniciada desde Instagram. Si el teléfono la mantiene dormida, van a Download. Permite que funcione sin restricciones. En Samsung sácala de Apps en suspensión; en Xiaomi activa el inicio automático.</string>
-    <string name="background_access_title">Deja que InstaEclipse funcione en segundo plano</string>
+    <string name="background_access_title">Deja que Eclipse 2 funcione en segundo plano</string>
     <string name="folder_access_lost_choose">Elegir carpeta</string>
-    <string name="folder_access_lost_message">InstaEclipse ya no tiene acceso a tu carpeta de descargas (pasa tras reinstalar o borrar datos), así que las descargas van a Download. Vuelve a elegir la carpeta.</string>
+    <string name="folder_access_lost_message">Eclipse 2 ya no tiene acceso a tu carpeta de descargas (pasa tras reinstalar o borrar datos), así que las descargas van a Download. Vuelve a elegir la carpeta.</string>
     <string name="folder_access_lost_title">Vuelve a elegir tu carpeta de descargas</string>
     <string name="ie_unsent_label">Anulado</string>
     <string name="ig_app_icon_applied">El icono cambiará a %1$s cuando salgas de Instagram</string>

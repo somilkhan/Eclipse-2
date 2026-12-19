@@ -3,9 +3,9 @@
     <string name="background_access_allow">לאפשר</string>
     <string name="background_access_later">מאוחר יותר</string>
     <string name="background_access_message">הורדות לתיקייה שלך נשמרות על ידי האפליקציה הזו, שמופעלת מאינסטגרם. אם הטלפון מרדים אותה, הן נשמרות ב-Download. אפשר לה לפעול ללא הגבלה. בסמסונג הוצא אותה מאפליקציות רדומות; בשיאומי הפעל הפעלה אוטומטית.</string>
-    <string name="background_access_title">לאפשר ל-InstaEclipse לפעול ברקע</string>
+    <string name="background_access_title">לאפשר ל-Eclipse 2 לפעול ברקע</string>
     <string name="folder_access_lost_choose">בחירת תיקייה</string>
-    <string name="folder_access_lost_message">ל-InstaEclipse כבר אין גישה לתיקיית ההורדות (קורה אחרי התקנה מחדש או מחיקת נתונים), ולכן ההורדות נשמרות ב-Download. בחר שוב את התיקייה כדי לתקן.</string>
+    <string name="folder_access_lost_message">ל-Eclipse 2 כבר אין גישה לתיקיית ההורדות (קורה אחרי התקנה מחדש או מחיקת נתונים), ולכן ההורדות נשמרות ב-Download. בחר שוב את התיקייה כדי לתקן.</string>
     <string name="folder_access_lost_title">בחר שוב את תיקיית ההורדות</string>
     <string name="ie_unsent_label">בוטלה השליחה</string>
     <string name="ig_app_icon_applied">הסמל ישתנה ל-%1$s כשתצא מ-Instagram</string>

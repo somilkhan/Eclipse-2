@@ -14,7 +14,7 @@ import io.github.somilkhan.instaeclipse2.R;
 import io.github.somilkhan.instaeclipse2.mods.media.ShareLinkDownloadHook;
 
 /**
- * "Download with InstaEclipse" in the Android share sheet (#236): takes a shared Instagram
+ * "Download with Eclipse 2" in the Android share sheet (#236): takes a shared Instagram
  * post/reel link and opens it in Instagram with a marker; the module (running in Instagram)
  * then saves the media and sends Instagram back to the background. No UI of its own.
  */

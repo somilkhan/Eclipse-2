@@ -356,7 +356,7 @@ public class IeDialog {
             dialog.show();
         } catch (Throwable t) {
             try { dialog.dismiss(); } catch (Throwable ignored) { }
-            android.util.Log.e("InstaEclipse", "dialog failed to show", t);
+            android.util.Log.e("Eclipse 2", "dialog failed to show", t);
             return dialog;
         }
         Window w = dialog.getWindow();

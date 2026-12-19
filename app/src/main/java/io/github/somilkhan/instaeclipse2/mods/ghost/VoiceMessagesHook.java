@@ -72,7 +72,7 @@ import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
  */
 public class VoiceMessagesHook {
 
-    private static final String TAG = "(InstaEclipse | VoiceList) ";
+    private static final String TAG = "(Eclipse 2 | VoiceList) ";
     private static final String ROW_TAG = "ie_voice_messages_row";
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 

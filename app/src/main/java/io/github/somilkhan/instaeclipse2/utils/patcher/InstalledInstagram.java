@@ -47,7 +47,7 @@ public final class InstalledInstagram {
     public final Maker maker;
     @Nullable public final String version;
     public final long versionCode;
-    /** InstaEclipse was updated after this Instagram was patched, so an older one is inside it. */
+    /** Eclipse 2 was updated after this Instagram was patched, so an older one is inside it. */
     public final boolean outdated;
 
     InstalledInstagram(String pkg, Maker maker, @Nullable String version, long versionCode, boolean outdated) {

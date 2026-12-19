@@ -15,7 +15,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.CommonUtils;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 /**
- * Loads string resources from the InstaEclipse module APK while running inside
+ * Loads string resources from the Eclipse 2 module APK while running inside
  * the host app (Instagram) process.
  *
  * createPackageContext already inherits the device's current locale/configuration,
@@ -64,7 +64,7 @@ public final class I18n {
         } catch (Exception e) {
             if (!resourceFailureLogged) {
                 resourceFailureLogged = true;
-                ModuleLog.line("(InstaEclipse | I18n) ❌ module string lookup failed: " + e);
+                ModuleLog.line("(Eclipse 2 | I18n) ❌ module string lookup failed: " + e);
             }
             // A blank menu row is worse than an English fallback: it is invisible and cannot
             // be tapped reliably. Keep the downloader labels usable even if a framework hides
@@ -110,7 +110,7 @@ public final class I18n {
                         CommonUtils.MY_PACKAGE_NAME, Context.CONTEXT_IGNORE_SECURITY).getResources();
                 if (tableMatches(installed)) return installed;
                 installedFallback = installed;
-                android.util.Log.w("InstaEclipse", "(I18n) installed package "
+                android.util.Log.w("Eclipse 2", "(I18n) installed package "
                         + CommonUtils.MY_PACKAGE_NAME + " has a mismatched resource table - "
                         + "using the embedded module APK instead");
             } catch (Exception e) {
@@ -140,7 +140,7 @@ public final class I18n {
                 // against. Keep it (it is the only module table we have) but stop trusting
                 // raw ids and make the failure visible in logcat.
                 nameMode = true;
-                android.util.Log.e("InstaEclipse", "(I18n) ⚠️ module resource table mismatch for "
+                android.util.Log.e("Eclipse 2", "(I18n) ⚠️ module resource table mismatch for "
                         + apk + ": resolving strings by name from now on");
             }
             apkConfig = new Configuration(cfg);

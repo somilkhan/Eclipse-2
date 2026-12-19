@@ -83,9 +83,9 @@ public class IGNetworkInterceptor {
                 XposedBridge.hookMethod(m, dropHook);
                 n++;
             }
-            ModuleLog.line("(InstaEclipse | Interceptor): chain-entry hooks: " + n);
+            ModuleLog.line("(Eclipse 2 | Interceptor): chain-entry hooks: " + n);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Interceptor): ⚠️ chain-entry hook: " + t.getMessage());
+            ModuleLog.line("(Eclipse 2 | Interceptor): ⚠️ chain-entry hook: " + t.getMessage());
         }
     }
 
@@ -108,7 +108,7 @@ public class IGNetworkInterceptor {
             final Class<?> statusEnum = XposedHelpers.findClassIfExists(
                     "com.facebook.presence.model.upi.PresenceStatus", classLoader);
             if (writeRequest == null || statusEnum == null) {
-                ModuleLog.line("(InstaEclipse | Interceptor): ⚠️ active-status: presence classes not found");
+                ModuleLog.line("(Eclipse 2 | Interceptor): ⚠️ active-status: presence classes not found");
                 return;
             }
             XC_MethodHook swap = new XC_MethodHook() {
@@ -151,7 +151,7 @@ public class IGNetworkInterceptor {
                 n++;
             }
             if (n > 0 && FeatureFlags.spoofLastSeen) markHookedOnce("SpoofLastSeen");
-            ModuleLog.line("(InstaEclipse | Interceptor): active-status (presence write) ctor hooks: " + n);
+            ModuleLog.line("(Eclipse 2 | Interceptor): active-status (presence write) ctor hooks: " + n);
 
             // The green "active now" dot is driven by the realtime connection's foreground app-state,
             // not only the presence write. RealtimeClientManager.updateAppStateInternal(boolean) reports
@@ -171,12 +171,12 @@ public class IGNetworkInterceptor {
                         }
                     }
                 });
-                ModuleLog.line("(InstaEclipse | Interceptor): hooked updateAppStateInternal");
+                ModuleLog.line("(Eclipse 2 | Interceptor): hooked updateAppStateInternal");
             } else {
-                ModuleLog.line("(InstaEclipse | Interceptor): ⚠️ RealtimeClientManager not found");
+                ModuleLog.line("(Eclipse 2 | Interceptor): ⚠️ RealtimeClientManager not found");
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Interceptor): ⚠️ active-status hook: " + t.getMessage());
+            ModuleLog.line("(Eclipse 2 | Interceptor): ⚠️ active-status hook: " + t.getMessage());
         }
     }
 
@@ -425,11 +425,11 @@ public class IGNetworkInterceptor {
                 FeatureStatusTracker.setHooked("HideSearchSuggestions");
                 hookChainEntry(classLoader, random_param_1, random_param_2, random_param_3, dropHook);
             } else {
-                ModuleLog.line("(InstaEclipse | Interceptor): Could not resolve required classes or fields.");
+                ModuleLog.line("(Eclipse 2 | Interceptor): Could not resolve required classes or fields.");
             }
 
         } catch (Exception e) {
-            ModuleLog.line("(InstaEclipse | Interceptor): ❌ " + e.getMessage());
+            ModuleLog.line("(Eclipse 2 | Interceptor): ❌ " + e.getMessage());
         }
     }
 
@@ -443,7 +443,7 @@ public class IGNetworkInterceptor {
                 if (uri.equals(f.get(request))) f.set(request, next);
             }
         }
-        ModuleLog.line("(InstaEclipse | ProfileSpoof) read redirected: " + what);
+        ModuleLog.line("(Eclipse 2 | ProfileSpoof) read redirected: " + what);
         return next;
     }
 
@@ -467,12 +467,12 @@ public class IGNetworkInterceptor {
                         // Reads only: a mutation always goes out as sent.
                         if (text.toLowerCase(java.util.Locale.ROOT).contains("mutation")) continue;
                         bf.set(holder, text.replace(self, target).getBytes(java.nio.charset.StandardCharsets.ISO_8859_1));
-                        ModuleLog.line("(InstaEclipse | ProfileSpoof) read redirected: graphql body");
+                        ModuleLog.line("(Eclipse 2 | ProfileSpoof) read redirected: graphql body");
                     }
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | ProfileSpoof) body swap failed: " + t.getMessage());
+            ModuleLog.line("(Eclipse 2 | ProfileSpoof) body swap failed: " + t.getMessage());
         }
     }
 
@@ -501,7 +501,7 @@ public class IGNetworkInterceptor {
                 return moveRequest(request, uri, path.replace("/" + self + "/", "/" + target + "/"), read);
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | ProfileSpoof) redirect failed: " + t.getMessage());
+            ModuleLog.line("(Eclipse 2 | ProfileSpoof) redirect failed: " + t.getMessage());
         }
         return uri;
     }

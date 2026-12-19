@@ -59,7 +59,7 @@ public final class MediaGrants {
                     b.putStringArrayList(EXTRA_GRANTED, granted);
                     if (nonce != null && nonce.matches("[0-9a-f]{32}")) b.putString(IpcSecurity.EXTRA_NONCE, nonce);
                     ModuleReplies.reply(intent, b);
-                    ModuleLog.line("(InstaEclipse | MediaCenter) gave back access to " + granted.size() + " of " + asked.size() + " files");
+                    ModuleLog.line("(Eclipse 2 | MediaCenter) gave back access to " + granted.size() + " of " + asked.size() + " files");
                 }, "IE-MediaGrants");
                 t.setDaemon(true);
                 t.start();
@@ -96,7 +96,7 @@ public final class MediaGrants {
             String name = c.getString(0), second = c.getString(1);
             if (name == null || MediaName.parse(name).type == null) return false; // named like our downloads
             if (scoped) return app.getPackageName().equals(second);
-            return second != null && second.replace('\\', '/').contains("/Download/InstaEclipse/");
+            return second != null && second.replace('\\', '/').contains("/Download/Eclipse 2/");
         }
     }
 }

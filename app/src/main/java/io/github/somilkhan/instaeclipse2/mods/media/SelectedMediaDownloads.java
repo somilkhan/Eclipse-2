@@ -262,7 +262,7 @@ final class SelectedMediaDownloads {
     /**
      * The companion can't be reached (Instagram can't bind to it: autostart / background limits on
      * some phones, or the app missing). The file is saved by Instagram itself instead, to
-     * Download/InstaEclipse, since the folder chosen in the companion is only writable there.
+     * Download/Eclipse 2, since the folder chosen in the companion is only writable there.
      */
     static boolean companionUnreachable(String error) {
         return error != null && (error.startsWith("Companion connection") || error.startsWith("Companion unavailable")
@@ -371,7 +371,7 @@ final class SelectedMediaDownloads {
                 if (!batch || result.lowerFallback)
                     toast(ctx, I18n.t(ctx, result.lowerFallback ? R.string.ie_download_fallback_used
                             : R.string.ie_download_verified, result.summary));
-                ModuleLog.line("(InstaEclipse | Download) published " + result.summary);
+                ModuleLog.line("(Eclipse 2 | Download) published " + result.summary);
             } catch (DownloadEngine.Failure failure) {
                 if (cancel.isCancelled()) toast(ctx, I18n.t(ctx, R.string.ie_download_cancelled));
                 else if (failure.canOfferFallback && !request.options.allowFallback && canShow(ctx)) {
@@ -438,7 +438,7 @@ final class SelectedMediaDownloads {
     }
 
     static void unavailable(Context ctx, Throwable error) {
-        ModuleLog.line("(InstaEclipse | MediaAdapter) capture unavailable"
+        ModuleLog.line("(Eclipse 2 | MediaAdapter) capture unavailable"
                 + (error == null ? "" : " (" + error.getClass().getSimpleName()
                 + (error.getMessage() == null ? "" : ": " + error.getMessage()) + ")"));
         toast(ctx, I18n.t(ctx, R.string.ie_download_unavailable));

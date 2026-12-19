@@ -53,7 +53,7 @@ public final class CustomToast {
         try {
             activity.runOnUiThread(() -> showFeatureSummaryOnUi(activity, title, status));
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Toast) health summary dispatch failed: " + t);
+            ModuleLog.line("(Eclipse 2 | Toast) health summary dispatch failed: " + t);
             showFallback(activity, title);
         }
     }
@@ -134,7 +134,7 @@ public final class CustomToast {
                     showFeatureDetails(current, status);
                     container.removeView(card);
                 } catch (Throwable t) {
-                    ModuleLog.line("(InstaEclipse | Toast) health details callback failed: " + t);
+                    ModuleLog.line("(Eclipse 2 | Toast) health details callback failed: " + t);
                 }
             });
             banner.addView(details, new LinearLayout.LayoutParams(
@@ -154,7 +154,7 @@ public final class CustomToast {
                         updateBottomMargin(container, view);
                     }
                 } catch (Throwable t) {
-                    ModuleLog.line("(InstaEclipse | Toast) health banner insets failed: " + t);
+                    ModuleLog.line("(Eclipse 2 | Toast) health banner insets failed: " + t);
                 }
                 return insets;
             });
@@ -166,7 +166,7 @@ public final class CustomToast {
                         container.removeView(card);
                     }
                 } catch (Throwable t) {
-                    ModuleLog.line("(InstaEclipse | Toast) health banner dismissal failed: " + t);
+                    ModuleLog.line("(Eclipse 2 | Toast) health banner dismissal failed: " + t);
                 }
             };
             banner.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
@@ -181,7 +181,7 @@ public final class CustomToast {
                         view.requestApplyInsets();
                         view.postDelayed(dismiss, timeout);
                     } catch (Throwable t) {
-                        ModuleLog.line("(InstaEclipse | Toast) health banner attachment failed: " + t);
+                        ModuleLog.line("(Eclipse 2 | Toast) health banner attachment failed: " + t);
                         try {
                             if (view.getParent() == container) container.removeView(view);
                         } catch (Throwable ignored) {}
@@ -196,13 +196,13 @@ public final class CustomToast {
                         details.setOnClickListener(null);
                         view.removeOnAttachStateChangeListener(this);
                     } catch (Throwable t) {
-                        ModuleLog.line("(InstaEclipse | Toast) health banner detachment failed: " + t);
+                        ModuleLog.line("(Eclipse 2 | Toast) health banner detachment failed: " + t);
                     }
                 }
             });
             root.addView(banner);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Toast) compact health summary failed: " + t);
+            ModuleLog.line("(Eclipse 2 | Toast) compact health summary failed: " + t);
             if (banner != null && root != null && banner.getParent() == root) {
                 try { root.removeView(banner); } catch (Throwable ignored) {}
             }
@@ -242,7 +242,7 @@ public final class CustomToast {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Toast) accessibility timeout unavailable: " + t);
+            ModuleLog.line("(Eclipse 2 | Toast) accessibility timeout unavailable: " + t);
         }
         return timeout;
     }
@@ -260,7 +260,7 @@ public final class CustomToast {
         try {
             IeToast.makeText(activity, text, Toast.LENGTH_LONG).show();
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Toast) health summary fallback failed: " + t);
+            ModuleLog.line("(Eclipse 2 | Toast) health summary fallback failed: " + t);
         }
     }
 
@@ -400,7 +400,7 @@ public final class CustomToast {
                     Math.round(activity.getResources().getDisplayMetrics().heightPixels * 0.84f));
         } catch (Throwable t) {
             if (dialog[0] != null && dialog[0].isShowing()) dialog[0].dismiss();
-            ModuleLog.line("(InstaEclipse | Toast) health details failed: " + t);
+            ModuleLog.line("(Eclipse 2 | Toast) health details failed: " + t);
         }
     }
 
