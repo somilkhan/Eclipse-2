@@ -1,6 +1,6 @@
 # hook-verify - offline check of every hook against an Instagram APK
 
-Runs InstaEclipse's **real** hook-install code (the same `install(...)` calls `Xposed/Module.java`
+Runs Eclipse 2's **real** hook-install code (the same `install(...)` calls `Xposed/Module.java`
 makes on the phone) on a Linux host, against a given Instagram APK, and reports for every feature
 which DexKit lookups resolved and which methods would be hooked. No phone, emulator or root needed.
 

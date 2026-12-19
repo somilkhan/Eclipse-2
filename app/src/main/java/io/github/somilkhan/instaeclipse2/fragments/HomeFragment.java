@@ -318,7 +318,7 @@ public class HomeFragment extends Fragment {
         lp.topMargin = Ui.dp(ctx, 4);
         screen.addView(header, lp);
         quick = Ui.group(ctx);
-        screen.addView(quick, Ui.matchWrap());
+        screen.addView(Ui.card(ctx, quick), Ui.matchWrap());
     }
 
     private void buildSetup(Context ctx) {

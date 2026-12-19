@@ -63,6 +63,20 @@ public final class Ui {
         return new RowGroup(ctx, rowColor(ctx), ripple(ctx), rowOutline(ctx));
     }
 
+    /**
+     * Glass design: puts a block on a {@link io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView}
+     * so it reads as a pane of glass. Stock design returns the block unchanged.
+     */
+    public static View card(@NonNull Context ctx, @NonNull View content) {
+        if (!GlassStyle.enabled(ctx)) return content;
+        io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView card =
+                new io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView(ctx);
+        card.setRadius(dp(ctx, 24));
+        card.setCardElevation(0);
+        card.addView(content, matchWrap());
+        return card;
+    }
+
     /** Section label above a group; TalkBack can jump between these. */
     public static TextView label(@NonNull Context ctx, @NonNull CharSequence text) {
         TextView v = text(ctx, R.style.TextAppearance_IE_M3_Section, text);
@@ -84,7 +98,7 @@ public final class Ui {
         RowGroup g = group(ctx);
         LinearLayout.LayoutParams lp = matchWrap();
         lp.topMargin = gap;
-        screen.addView(g, lp);
+        screen.addView(card(ctx, g), lp);
         return g;
     }
 

@@ -1,6 +1,6 @@
 # Over-the-air updates
 
-Fixes and new features reach Instagram at its next start, without reinstalling InstaEclipse or patching Instagram again.
+Fixes and new features reach Instagram at its next start, without reinstalling Eclipse 2 or patching Instagram again.
 
 ## How it works
 - An update is this module's own APK built with `-Pie.ota=N`, minus the patcher. Hooks, menu, texts and pictures all come along.

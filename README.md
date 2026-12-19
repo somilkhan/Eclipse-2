@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="assets/logo.png" alt="InstaEclipse" width="120" />
-  <h1>InstaEclipse</h1>
+  <img src="assets/logo.png" alt="Eclipse 2" width="120" />
+  <h1>Eclipse 2</h1>
   <p><b>Instagram, the way you want it.</b><br/>
   A Vector (Xposed) module for privacy, downloads, a cleaner feed, smarter stories and DMs, and your own look. Everything is a switch inside Instagram.</p>
 
@@ -26,7 +26,7 @@
 
 <div align="center">
 
-<img src="assets/screens.png" width="820" alt="The InstaEclipse app, all features, and the menu inside Instagram"/>
+<img src="assets/screens.png" width="820" alt="The Eclipse 2 app, all features, and the menu inside Instagram"/>
 
 </div>
 
@@ -34,13 +34,13 @@
 
 ## What is it
 
-InstaEclipse is a module for [Vector](https://github.com/JingMatrix/Vector), the Xposed framework formerly known as LSPosed (rooted phones), and [LSPatch](https://github.com/JingMatrix/LSPatch) (no root). Long press the Explore (search) tab inside Instagram and the InstaEclipse menu slides up. Flip what you want, and most things apply right away.
+Eclipse 2 is a module for [Vector](https://github.com/JingMatrix/Vector), the Xposed framework formerly known as LSPosed (rooted phones), and [LSPatch](https://github.com/JingMatrix/LSPatch) (no root). Long press the Explore (search) tab inside Instagram and the Eclipse 2 menu slides up. Flip what you want, and most things apply right away.
 
 It comes with a companion app too. That is where you see whether the module is running, read its logs, back up your settings, edit themes, and get help.
 
-Under the hood, InstaEclipse uses [DexKit](https://github.com/LuckyPray/DexKit) to find what it needs inside Instagram every time Instagram updates, instead of relying on names that change with each build. So when Instagram ships a new version, most features keep working without waiting for a module update.
+Under the hood, Eclipse 2 uses [DexKit](https://github.com/LuckyPray/DexKit) to find what it needs inside Instagram every time Instagram updates, instead of relying on names that change with each build. So when Instagram ships a new version, most features keep working without waiting for a module update.
 
-> InstaEclipse is a personal, educational project. It is not affiliated with Meta or Instagram. See the [Disclaimer](DISCLAIMER.md).
+> Eclipse 2 is a personal, educational project. It is not affiliated with Meta or Instagram. See the [Disclaimer](DISCLAIMER.md).
 
 ---
 
@@ -56,7 +56,7 @@ Everything here is a switch in the menu. Tap a section to open it.
 | Feature | What it does |
 |---|---|
 | Hide DM seen | Read messages without sending a read receipt |
-| Read receipts for specific chats | Keep Hide DM seen on for everyone, but still send "Seen" in the chats you pick (set it from the chat's InstaEclipse menu) |
+| Read receipts for specific chats | Keep Hide DM seen on for everyone, but still send "Seen" in the chats you pick (set it from the chat's Eclipse 2 menu) |
 | Hide typing indicator | Type without the other person seeing the dots |
 | Hide story views | Watch stories without appearing in the viewer list |
 | Mark a story as seen | Send the view for one story on purpose, from the story menu |
@@ -86,7 +86,7 @@ Everything here is a switch in the menu. Tap a section to open it.
 | Unlock view once and view twice | Replay view once media instead of it disappearing |
 | Voice message downloads | Save voice messages, named by sender |
 | Sticker and GIF downloads | Save stickers and GIFs from chats in their original format, named by sender |
-| DM photos and videos | Instagram's Save on a photo or video in a chat goes through InstaEclipse: named after the sender, in their folder, at the best quality |
+| DM photos and videos | Instagram's Save on a photo or video in a chat goes through Eclipse 2: named after the sender, in their folder, at the best quality |
 | Translate messages | Send a message to your translator app from its long press menu (under More) |
 | Unsend multiple messages | Long press one of your messages, then More, Unsend multiple: check your messages right in the chat and unsend them all at once |
 | Hide specific chats | Hide chats from your inbox and manage them later |
@@ -95,7 +95,7 @@ Everything here is a switch in the menu. Tap a section to open it.
 | Hide Blend in chats | Remove the Blend button from the chat header |
 | Hide "Create group" | Remove it from the share sheet |
 
-All chat tools live in one InstaEclipse button in the chat header, next to the back arrow.
+All chat tools live in one Eclipse 2 button in the chat header, next to the back arrow.
 
 </details>
 
@@ -150,13 +150,13 @@ All chat tools live in one InstaEclipse button in the chat header, next to the b
 | Copy media link | Copy the direct link for a post, reel or a single carousel slide |
 | Copy image | Copy a photo straight to the clipboard |
 | Media info | Resolution, file size, the song with streaming links, and an option to open the file in another app |
-| Download with InstaEclipse | Share a post or reel link from any app to download it |
+| Download with Eclipse 2 | Share a post or reel link from any app to download it |
 | Story cache | Keep stories you watched for 24 hours, so you can save ones that expired |
-| Media Center | Everything InstaEclipse saved, newest first: photos, videos and albums with who posted them, when, the caption, and the downloads that failed with Try again. Search, filter by type or account, share or delete, right in the app or from Instagram |
+| Media Center | Everything Eclipse 2 saved, newest first: photos, videos and albums with who posted them, when, the caption, and the downloads that failed with Try again. Search, filter by type or account, share or delete, right in the app or from Instagram |
 | Save Instants | Long press an Instant to save it |
 | Instants history | Keep the Instants you open, privately on your phone, and look back at them later |
 | Upload Instant from gallery | Send a picture from your gallery as an Instant |
-| Download folder | Choose the folder, sort into a folder per account, and add the date to file names. If the InstaEclipse app can't be reached (asleep or not allowed to autostart), downloads still save: to your folder when it's inside Download, otherwise to Download |
+| Download folder | Choose the folder, sort into a folder per account, and add the date to file names. If the Eclipse 2 app can't be reached (asleep or not allowed to autostart), downloads still save: to your folder when it's inside Download, otherwise to Download |
 
 </details>
 
@@ -269,7 +269,7 @@ All chat tools live in one InstaEclipse button in the chat header, next to the b
 | Custom theme | Presets or your own colors for every part of the app, applied live |
 | Light and dark themes | Every theme has both versions and follows your phone |
 | Edge to edge | Instagram uses the whole screen, also behind the clock and the navigation buttons |
-| Themed menus | InstaEclipse's own menus, toggles and dialogs use your theme's accent color |
+| Themed menus | Eclipse 2's own menus, toggles and dialogs use your theme's accent color |
 | Custom font | Use any .ttf or .otf across the app |
 | Custom emoji | Swap in another emoji font |
 
@@ -354,20 +354,20 @@ Download the latest APK from [**get.eclipsemods.com**](https://get.eclipsemods.c
 
 > Needs [Vector](https://github.com/JingMatrix/Vector/releases/latest) 2.2 or newer, JingMatrix's Xposed framework.
 
-1. **Install InstaEclipse** from the APK you downloaded.
-2. **Enable the module.** In the Vector manager, open Modules, enable InstaEclipse and tick Instagram.
+1. **Install Eclipse 2** from the APK you downloaded.
+2. **Enable the module.** In the Vector manager, open Modules, enable Eclipse 2 and tick Instagram.
 3. **Restart Instagram.** Force stop it and open it again.
 4. **Open the menu.** Long press the Explore (search) tab.
 
 > [!CAUTION]
-> Using Hide My Applist? Do not hide InstaEclipse from Instagram. Instagram needs to see it, or the menu text goes missing and features stop working.
+> Using Hide My Applist? Do not hide Eclipse 2 from Instagram. Instagram needs to see it, or the menu text goes missing and features stop working.
 
 ### No root, in one tap (built in)
 
-> No extra app needed. InstaEclipse patches Instagram for you. The patched app has its own signature, so the official Instagram has to be removed first.
+> No extra app needed. Eclipse 2 patches Instagram for you. The patched app has its own signature, so the official Instagram has to be removed first.
 
-1. **Install InstaEclipse** from the APK.
-2. **Open Patch Instagram.** In the InstaEclipse app, go to Help and tap **No root: patch Instagram**.
+1. **Install Eclipse 2** from the APK.
+2. **Open Patch Instagram.** In the Eclipse 2 app, go to Help and tap **No root: patch Instagram**.
 3. **Pick your Instagram file**: a base APK, a split set, or an `.apkm` / `.apks` / `.xapk` bundle.
 4. **Patch and install.** Watch the steps, then confirm the install prompt.
 5. **Open the menu.** Long press the Explore (search) tab.
@@ -380,11 +380,11 @@ Download the latest APK from [**get.eclipsemods.com**](https://get.eclipsemods.c
 
 > Prefer to patch yourself? Needs [JingMatrix's LSPatch](https://github.com/JingMatrix/LSPatch/releases/latest) 1.0 or newer.
 
-1. **Install InstaEclipse** from the APK.
+1. **Install Eclipse 2** from the APK.
 2. **Install LSPatch** (the JingMatrix fork).
 3. **Patch Instagram.** In LSPatch, tap **+**, pick the Instagram APK or the installed app, choose **Local Patch Mode**, turn on **Inject loader dex**, set **Signature bypass** to the level that keeps the original signature, then tap **Start Patch**.
 4. **Install the patched APK** and log in.
-5. **Enable the module.** In LSPatch, open Manage, pick Instagram, open Modules and enable InstaEclipse.
+5. **Enable the module.** In LSPatch, open Manage, pick Instagram, open Modules and enable Eclipse 2.
 6. **Open the menu.** Long press the Explore (search) tab.
 
 There is also a [step by step guide](https://t.me/EclipseMods_Discussion) in the community.
@@ -395,7 +395,7 @@ There is also a [step by step guide](https://t.me/EclipseMods_Discussion) in the
 
 - **Open the menu:** long press the Explore (search) tab inside Instagram.
 - **Find things:** sections are grouped into Appearance, Privacy, Media, Social and Tools. Each shows how many of its switches are on.
-- **Chat tools:** open any chat and tap the InstaEclipse button next to the back arrow.
+- **Chat tools:** open any chat and tap the Eclipse 2 button next to the back arrow.
 - **Story tools:** open a story and tap its ⋯ menu for Story Info, links, mentions and results.
 - **Back:** the phone's back button steps back one page at a time.
 
@@ -406,8 +406,8 @@ There is also a [step by step guide](https://t.me/EclipseMods_Discussion) in the
 **A feature is not doing anything.**
 Disable and enable the module again in Vector or LSPatch, then force stop and reopen Instagram.
 
-**The text in the InstaEclipse menus is missing.**
-Turn off Hide My Applist (HMA) for Instagram. InstaEclipse reads its text from its own app, and HMA hides it.
+**The text in the Eclipse 2 menus is missing.**
+Turn off Hide My Applist (HMA) for Instagram. Eclipse 2 reads its text from its own app, and HMA hides it.
 
 **Some features will not work even when they are on.**
 Instagram's own config can block them. Open Developer Options and choose Restore Default Config. The same config is also on [Telegram](https://t.me/Eclipse_mods_a).
@@ -437,7 +437,7 @@ Ask on [Discord](https://discord.gg/4WQdnRy5pq) or in the [Telegram group](https
 
 ## Support the project
 
-InstaEclipse is free, and every feature stays free. If it's useful to you, you can [**leave a tip on Ko-fi**](https://ko-fi.com/eclipsemodsdev). Tips pay for hosting and AI tools. AI helps us automate the work, reverse engineer apps in depth and build more advanced features.
+Eclipse 2 is free, and every feature stays free. If it's useful to you, you can [**leave a tip on Ko-fi**](https://ko-fi.com/eclipsemodsdev). Tips pay for hosting and AI tools. AI helps us automate the work, reverse engineer apps in depth and build more advanced features.
 
 | Tier | Price | What it means |
 |---|---|---|
@@ -474,7 +474,7 @@ Each tier has its own role on our Discord. To get it, connect Discord to your Ko
 
 <br/>
 
-**Thank you** to b4lol for the extras, security and performance work in this release, to [izadiegizabal](https://github.com/izadiegizabal) for own story downloads, and to everyone who translated InstaEclipse into their language.
+**Thank you** to b4lol for the extras, security and performance work in this release, to [izadiegizabal](https://github.com/izadiegizabal) for own story downloads, and to everyone who translated Eclipse 2 into their language.
 
 </div>
 
@@ -498,6 +498,6 @@ Pull requests, bug reports, ideas and translations are all welcome.
 ---
 
 <div align="center">
-  <sub>Made with care by the InstaEclipse community.</sub><br/>
+  <sub>Made with care by the Eclipse 2 community.</sub><br/>
   <sub>Not affiliated with Meta or Instagram. See the <a href="DISCLAIMER.md">Disclaimer</a>.</sub>
 </div>

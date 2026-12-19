@@ -1,6 +1,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- app wide -->
     <string name="app_name">Eclipse 2</string>
+    <string name="nav_theme_switch_dark">Switch to dark theme</string>
+    <string name="nav_theme_switch_light">Switch to light theme</string>
     <string name="home_compat_msg_checked_offline" tools:ignore="MissingTranslation">Eclipse 2 %3$s\'s hooks were checked offline on this exact Instagram version (%1$s): every lookup was run against this APK with the hook checker. It has not been tested on a device yet, so a feature can still misbehave. If something breaks, look for ❌ lines in Logs.</string>
     <string name="home_compat_dialog_title" tools:ignore="MissingTranslation">Instagram %1$s</string>
     <string name="home_compat_msg_tested" tools:ignore="MissingTranslation">Eclipse 2 %3$s was tested on a device with this exact Instagram version (%1$s). Every hook should load.</string>

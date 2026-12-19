@@ -1,6 +1,6 @@
 # Instagram compatibility matrix
 
-Which Instagram versions InstaEclipse **1.0.0** was checked on. Last updated 2026-12-17.
+Which Instagram versions Eclipse 2 **1.0.0** was checked on. Last updated 2026-12-17.
 
 **Made for Instagram 459.0.0.39.68** (APKMirror beta). An over-the-air update is refused if a feature that worked on one of
 the versions with a baseline is lost (`tools/hook-verify/gate.py`, [OTA.md](OTA.md)).

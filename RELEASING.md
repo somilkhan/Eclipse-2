@@ -1,4 +1,4 @@
-# Releasing InstaEclipse
+# Releasing Eclipse 2
 
 The owner builds and signs every release in Android Studio. The signing key is never committed, uploaded or given to CI.
 Nothing goes online without the owner's yes.

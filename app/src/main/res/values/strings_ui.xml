@@ -315,8 +315,8 @@
     <string name="look_black">Pure black background</string>
     <string name="look_black_sub">When the theme is dark</string>
     <string name="look_style">Style</string>
-    <string name="glass_design">Glass design</string>
-    <string name="glass_design_sub">Translucent glass surfaces and switches</string>
+    <string name="glass_design">Glass design (Eclipse 2 style)</string>
+    <string name="glass_design_sub">Brings back the old Eclipse 2 glass look: glass cards, a floating glass navigation pill, backdrop blur, iOS-style switches and glass dialogs. Off keeps the stock Eclipse 2 interface.</string>
     <string name="look_screen">Screen</string>
     <string name="look_text_size">Text size</string>
     <string name="look_text_size_value">%1$d%%</string>

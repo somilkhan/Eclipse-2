@@ -1,12 +1,12 @@
-# Contributing to InstaEclipse
+# Contributing to Eclipse 2
 
-Thanks for helping out. InstaEclipse is created and maintained by ReSo7200 (see [MAINTAINERS.md](MAINTAINERS.md)).
+Thanks for helping out. Eclipse 2 is created and maintained by ReSo7200 (see [MAINTAINERS.md](MAINTAINERS.md)).
 
 ## Reporting a bug
 
 1. Search the open issues first. If your bug is already there, add your details to it.
 2. Otherwise open a bug report and include:
-   - the InstaEclipse, Instagram and framework versions
+   - the Eclipse 2, Instagram and framework versions
    - your phone, its Android version, and whether it is rooted
    - what you did, what you expected and what happened
    - a log: in the app, open **Logs** and share it as a file. Read it first and remove anything private.
@@ -73,6 +73,6 @@ Set your picture, website and bio under **Settings > Profile**. Add or change yo
 
 ## License
 
-InstaEclipse is licensed under the GNU General Public License v3.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)).
+Eclipse 2 is licensed under the GNU General Public License v3.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)).
 By opening a pull request you agree to release your work under GPL-3.0-only. If you use code from another project,
 make sure its license allows it, say where it came from and keep its copyright notice.

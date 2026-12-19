@@ -38,6 +38,9 @@ public class MainActivity extends AppCompatActivity {
     private static final int[] TABS = {R.id.nav_home, R.id.nav_features, R.id.nav_logs, R.id.nav_help};
 
     private BottomNavigationView nav;
+    private io.github.somilkhan.instaeclipse2.ui.glass.GlassNavPill glassNav;
+    private io.github.somilkhan.instaeclipse2.ui.glass.ScrollEdgeEffect edge;
+    private boolean glassDesign;
     private int currentTab = R.id.nav_home;
     private String appliedSignature;
 
@@ -64,13 +67,15 @@ public class MainActivity extends AppCompatActivity {
 
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_main);
-        if (GlassStyle.enabled(this)) {
+        glassDesign = GlassStyle.enabled(this);
+        if (glassDesign) {
             findViewById(R.id.main).setBackgroundResource(R.drawable.bg_glass_mesh);
         }
         nav = findViewById(R.id.bottom_navigation);
         Appearance.applySystemBars(this);
         Appearance.applyStatusBarVisibility(this);
         applyInsets();
+        if (glassDesign) installGlassNav();
 
         if (savedInstanceState != null) {
             currentTab = savedInstanceState.getInt(STATE_TAB, R.id.nav_home);
@@ -79,11 +84,42 @@ public class MainActivity extends AppCompatActivity {
             // Inflate the other tabs once the first frame is up, so the first tap on one is instant.
             if (prewarmTabs) nav.postDelayed(this::prewarmNextTab, PREWARM_DELAY_MS);
         }
-        nav.setOnItemSelectedListener(item -> {
-            if (getSupportFragmentManager().isStateSaved()) return false;
-            showTab(item.getItemId(), true);
-            return true;
+        if (glassDesign) {
+            glassNav.setSelectedItemIdSilent(currentTab);
+        } else {
+            nav.setOnItemSelectedListener(item -> {
+                if (getSupportFragmentManager().isStateSaved()) return false;
+                showTab(item.getItemId(), true);
+                return true;
+            });
+        }
+    }
+
+    /**
+     * Glass design: the stock bar gives way to the floating glass pill, which blurs the content
+     * behind it. Content gets bottom room so nothing hides under the pill. The top scroll edge
+     * is a real backdrop blur too (library blur on API 31+, {@code BackdropBlurLayout} otherwise).
+     */
+    private void installGlassNav() {
+        nav.setVisibility(View.GONE);
+        glassNav = new io.github.somilkhan.instaeclipse2.ui.glass.GlassNavPill(this);
+        android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+                android.view.Gravity.BOTTOM);
+        addContentView(glassNav, lp);
+        glassNav.setBlurSource(findViewById(R.id.fragment_container));
+        glassNav.setOnItemSelectedListener(id -> {
+            if (getSupportFragmentManager().isStateSaved()) return;
+            showTab(id, true);
         });
+        View decor = findViewById(android.R.id.content);
+        if (decor instanceof android.view.ViewGroup) {
+            edge = io.github.somilkhan.instaeclipse2.ui.glass.ScrollEdgeEffect.install(
+                    (android.view.ViewGroup) decor, findViewById(R.id.fragment_container));
+            edge.setProgress(1f);
+        }
+        ViewCompat.requestApplyInsets(findViewById(R.id.main));
     }
 
     private void applyInsets() {
@@ -96,8 +132,26 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(bars.left, bars.top, bars.right, 0);
             // The navigation bar pads itself above the gesture area. With the keyboard up it is
             // hidden, so a search keeps its results visible.
-            nav.setVisibility(ime > 0 ? View.GONE : View.VISIBLE);
-            content.setPadding(0, 0, 0, ime);
+            if (glassDesign) {
+                nav.setVisibility(View.GONE);
+                if (glassNav != null) {
+                    android.widget.FrameLayout.LayoutParams lp =
+                            (android.widget.FrameLayout.LayoutParams) glassNav.getLayoutParams();
+                    int wanted = bars.bottom;
+                    if (lp.bottomMargin != wanted) {
+                        lp.bottomMargin = wanted;
+                        glassNav.setLayoutParams(lp);
+                    }
+                    glassNav.setVisibility(ime > 0 ? View.GONE : View.VISIBLE);
+                    content.setPadding(0, 0, 0, ime > 0 ? ime
+                            : io.github.somilkhan.instaeclipse2.ui.glass.GlassNavPill.heightFor(v.getContext())
+                                    + bars.bottom);
+                }
+            } else {
+                nav.setVisibility(ime > 0 ? View.GONE : View.VISIBLE);
+                content.setPadding(0, 0, 0, ime);
+            }
+            if (edge != null) edge.setHeight(bars.top + Math.round(Motion.dp(v.getContext(), 56)));
             return insets;
         });
     }
@@ -161,7 +215,11 @@ public class MainActivity extends AppCompatActivity {
     /** Selects a tab exactly like a tap on it. */
     public void selectTab(int navId) {
         // Selecting the open tab again counts as a second tap, which goes back to its top level.
-        if (nav.getSelectedItemId() != navId) nav.setSelectedItemId(navId);
+        if (glassDesign) {
+            if (glassNav != null) glassNav.setSelectedItemId(navId);
+        } else if (nav.getSelectedItemId() != navId) {
+            nav.setSelectedItemId(navId);
+        }
     }
 
     /** Opens Logs and Android's share sheet with the whole log. */

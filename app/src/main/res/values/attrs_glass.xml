@@ -1,5 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <declare-styleable name="GlassCardView">
+        <!-- Start inset of the bottom separator when the card is a non-last row of a group. -->
+        <attr name="ieSeparatorInset" format="dimension" />
+        <!-- Soft inner top glow (hero cards). -->
+        <attr name="ieSheen" format="boolean" />
+    </declare-styleable>
+    <declare-styleable name="BackdropBlurLayout">
+        <!-- Corner radius; negative = capsule (height / 2). -->
+        <attr name="ieCornerRadius" format="dimension" />
+        <attr name="ieBlurRadius" format="dimension" />
+        <!-- Lens rim: content near the edge is refracted inward (fallback of the real lens). -->
+        <attr name="ieRefraction" format="boolean" />
+        <!-- Scroll edge effect: blur + tint fade out towards the bottom edge, no rim. -->
+        <attr name="ieEdgeFade" format="boolean" />
+    </declare-styleable>
+    <declare-styleable name="GlassNavPill">
+        <attr name="ieMenu" format="reference" />
+        <!-- Solid finish (Material mode): opaque ieOnSurface fill, no blur. -->
+        <attr name="ieSolid" format="boolean" />
+    </declare-styleable>
     <!-- Companion palette tokens. Theme.Eclipse 2 maps each attr to the default
          ie_* color; Appearance palette overlays remap them per palette. Code and
          layouts must resolve these attrs (never R.color.ie_*) so palettes apply. -->

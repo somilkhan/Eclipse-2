@@ -8,7 +8,7 @@ Don't post the details in public before a fix is out.
 
 Tell us:
 
-- your InstaEclipse, Instagram and framework versions
+- your Eclipse 2, Instagram and framework versions
 - what an attacker could do, and the steps to reproduce it
 - a log if it helps, with anything private removed
 
@@ -20,7 +20,7 @@ Only the latest release gets security fixes. Please update before you report.
 
 ## What counts
 
-InstaEclipse runs inside your own Instagram, because you installed it there. A security problem goes beyond that.
+Eclipse 2 runs inside your own Instagram, because you installed it there. A security problem goes beyond that.
 For example: another app can read or change your settings, a backup or theme file can run code, or data from one
 account reaches another.
 
