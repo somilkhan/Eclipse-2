@@ -2,7 +2,7 @@
 
 | Who | Role |
 |---|---|
-| **ReSo7200** | Creator and owner of Eclipse 2: direction, reviews, releases and the signing key |
+| **Somil Khan** | Creator and owner of Eclipse 2: direction, reviews, releases and the signing key |
 
 ## Contributors
 

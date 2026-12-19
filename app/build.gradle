@@ -35,8 +35,8 @@ android {
         // Where updates are hosted, if not on GitHub: an https folder holding releases.json and
         // the APKs it lists (see UpdateSource). Comes before GITHUB_REPO when both are set.
         buildConfigField "String", "UPDATE_URL", "\"https://get.eclipsemods.com/instaeclipse\""
-        // Discord invite, never expires. Empty hides every Discord row. Don't delete it on Discord: the apps out there use it.
-        buildConfigField "String", "DISCORD_URL", '"https://discord.gg/4WQdnRy5pq"'
+        // Discord invite. Empty for now: the About and Help rows say "Coming soon" until it is set.
+        buildConfigField "String", "DISCORD_URL", '""'
         // Over-the-air updates: the https folder holding updates.json, and the public keys that sign it.
         // Either one empty = off. OTA_KEY holds two keys, "everyday,spare": either may sign (see docs/OTA.md).
         // The private keys never go near this repository or the server.

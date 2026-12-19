@@ -43,17 +43,31 @@ public final class AboutActivity extends SubScreenActivity {
 
         app.addView(new Row(this).title(R.string.about_telegram)
                 .opens(() -> Ui.openUrl(this, RepoLinks.TELEGRAM_URL)));
-        if (RepoLinks.hasDiscord()) {
-            app.addView(new Row(this).title("Discord").opens(() -> Ui.openUrl(this, RepoLinks.DISCORD_URL)));
-        } else {
-            app.addView(new Row(this).title("Discord").support(R.string.discord_soon));
-        }
+        app.addView(channelRow());
+        app.addView(linkRow("Discord", RepoLinks.DISCORD_URL));
         app.addView(new Row(this).title(R.string.about_support).support(R.string.about_support_sub)
                 .opens(() -> startActivity(new Intent(this, SupportActivity.class))));
 
-        Ui.section(screen, getString(R.string.about_people)).addView(new Row(this)
+        Row owner = new Row(this)
                 .picture(getApplicationInfo().loadIcon(getPackageManager())).title(Credits.OWNER.name)
-                .support(R.string.about_owner_role).opens(() -> Ui.openUrl(this, Credits.OWNER.link())));
+                .support(R.string.about_owner_role);
+        if (Credits.OWNER.link() != null) owner.opens(() -> Ui.openUrl(this, Credits.OWNER.link()));
+        Ui.section(screen, getString(R.string.about_people)).addView(owner);
+    }
+
+    /** A link row when there is an address, else a greyed "Coming soon" row that does nothing. */
+    private Row linkRow(CharSequence title, String url) {
+        Row row = new Row(this).title(title);
+        if (url.isEmpty()) {
+            row.support(R.string.link_soon).setEnabled(false);
+        } else {
+            row.opens(() -> Ui.openUrl(this, url));
+        }
+        return row;
+    }
+
+    private Row channelRow() {
+        return linkRow(getString(R.string.about_telegram_channel), RepoLinks.CHANNEL_URL);
     }
 
     /** App icon, name and what it is. */

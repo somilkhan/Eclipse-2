@@ -457,7 +457,7 @@ Each tier has its own role on our Discord. To get it, connect Discord to your Ko
 
 ### Creator and owner
 
-<a href="https://git.eclipsemods.com/ReSo7200"><img src="people/ReSo7200.webp" width="80" height="80" alt=""/><br/><b>ReSo7200</b></a>
+<a href="https://github.com/somilkhan"><img src="people/somilkhan.jpg" width="80" height="80" alt=""/><br/><b>Somil Khan</b></a>
 
 <br/><br/>
 

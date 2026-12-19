@@ -33,6 +33,8 @@ import io.github.somilkhan.instaeclipse2.MainActivity;
 import io.github.somilkhan.instaeclipse2.R;
 import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
 import io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassPress;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassStyle;
 import io.github.somilkhan.instaeclipse2.ui.kit.PeopleStrip;
 import io.github.somilkhan.instaeclipse2.ui.kit.Row;
 import io.github.somilkhan.instaeclipse2.ui.kit.RowGroup;
@@ -155,6 +157,7 @@ public class HomeFragment extends Fragment {
             new Quick("confirmFeedRefresh", R.string.ig_confirm_refresh, R.drawable.m3_restart));
 
     private SharedPreferences prefs;
+    private boolean glass;
     private LinearLayout screen;
     private TextView statusTitle, statusText;
     private ImageButton restart;
@@ -179,6 +182,7 @@ public class HomeFragment extends Fragment {
                              @Nullable Bundle savedInstanceState) {
         Context ctx = requireContext();
         prefs = CompanionPrefs.get(ctx);
+        glass = GlassStyle.enabled(ctx);
         TabPage page = new TabPage(ctx, getString(R.string.app_name));
         screen = page.screen;
         buildStatus(ctx);
@@ -224,18 +228,24 @@ public class HomeFragment extends Fragment {
     // ------------------------------------------------------------------ views
 
     private void buildStatus(Context ctx) {
-        int onColor = Appearance.color(ctx, com.google.android.material.R.attr.colorOnPrimaryContainer);
+        int onColor = Appearance.color(ctx, glass
+                ? com.google.android.material.R.attr.colorOnSurface
+                : com.google.android.material.R.attr.colorOnPrimaryContainer);
+        int subColor = glass
+                ? Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurfaceVariant) : onColor;
         LinearLayout status = new LinearLayout(ctx);
         status.setGravity(Gravity.CENTER_VERTICAL);
         status.setPaddingRelative(Ui.dp(ctx, 20), Ui.dp(ctx, 12), Ui.dp(ctx, 12), Ui.dp(ctx, 12));
-        RowGroup.shape(status, Appearance.color(ctx, com.google.android.material.R.attr.colorPrimaryContainer),
-                Ui.ripple(ctx), true, true);
+        if (!glass) {
+            RowGroup.shape(status, Appearance.color(ctx, com.google.android.material.R.attr.colorPrimaryContainer),
+                    Ui.ripple(ctx), true, true);
+        }
         LinearLayout words = new LinearLayout(ctx);
         words.setOrientation(LinearLayout.VERTICAL);
         statusTitle = Ui.text(ctx, R.style.TextAppearance_IE_M3_Status, "");
         statusText = Ui.text(ctx, R.style.TextAppearance_IE_M3_Support, "");
         statusTitle.setTextColor(onColor);
-        statusText.setTextColor(onColor);
+        statusText.setTextColor(subColor);
         words.addView(statusTitle, Ui.matchWrap());
         words.addView(statusText, Ui.matchWrap());
         LinearLayout buttons = status;
@@ -260,7 +270,9 @@ public class HomeFragment extends Fragment {
         olp.setMarginStart(Ui.dp(ctx, 4));
         buttons.addView(open, olp);
         status.setOnClickListener(v -> explainStatus());
-        screen.addView(status, Ui.matchWrap());
+        View block = glass ? Ui.card(ctx, status, true) : status;
+        if (glass) GlassPress.attach(block, GlassPress.SCALE_KPI);
+        screen.addView(block, Ui.matchWrap());
     }
 
     private void buildBroken(Context ctx) {
@@ -268,8 +280,10 @@ public class HomeFragment extends Fragment {
         broken.setOrientation(LinearLayout.VERTICAL);
         int p = Ui.dp(ctx, 18);
         broken.setPadding(p, p, p, p);
-        RowGroup.shape(broken, Appearance.color(ctx, com.google.android.material.R.attr.colorSurfaceContainerHigh),
-                0, true, true);
+        RowGroup.shape(broken, glass
+                        ? Appearance.color(ctx, R.attr.ieGlassFill)
+                        : Appearance.color(ctx, com.google.android.material.R.attr.colorSurfaceContainerHigh),
+                0, glass ? Appearance.color(ctx, R.attr.ieGlassRim) : 0, true, true);
         brokenTitle = Ui.text(ctx, R.style.TextAppearance_IE_M3_Status, "");
         ViewCompat.setAccessibilityHeading(brokenTitle, true);
         broken.addView(brokenTitle, Ui.matchWrap());
@@ -315,7 +329,8 @@ public class HomeFragment extends Fragment {
         change.setOnClickListener(v -> chooseQuick());
         header.addView(change);
         LinearLayout.LayoutParams lp = Ui.matchWrap();
-        lp.topMargin = Ui.dp(ctx, 4);
+        lp.topMargin = glass
+                ? ctx.getResources().getDimensionPixelSize(R.dimen.glass_v6_section_gap) : Ui.dp(ctx, 4);
         screen.addView(header, lp);
         quick = Ui.group(ctx);
         screen.addView(Ui.card(ctx, quick), Ui.matchWrap());

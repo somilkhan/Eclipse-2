@@ -56,7 +56,7 @@
     <string name="home_compat_msg_older">你使用的是 %1$s，比 Eclipse 2 %3$s 檢查過的版本更舊。部分功能可能無法載入。為獲得最佳效果，請安裝 %2$s。</string>
     <string name="home_compat_msg_unknown">Eclipse 2 %3$s 無法讀取 Instagram 版本（%1$s）。檢查時使用的版本為 %2$s。</string>
     <string name="home_compat_get_tested">取得 %1$s</string>
-    <string name="discord_soon">即將開放</string>
+    <string name="link_soon">即將開放</string>
     <string name="home_which">選擇 Instagram</string>
     <string name="home_which_now">使用 %1$s · 已安裝 %2$d 個</string>
     <string name="ie_updates">更新</string>

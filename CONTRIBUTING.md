@@ -1,6 +1,6 @@
 # Contributing to Eclipse 2
 
-Thanks for helping out. Eclipse 2 is created and maintained by ReSo7200 (see [MAINTAINERS.md](MAINTAINERS.md)).
+Thanks for helping out. Eclipse 2 is created and maintained by Somil Khan (see [MAINTAINERS.md](MAINTAINERS.md)).
 
 ## Reporting a bug
 

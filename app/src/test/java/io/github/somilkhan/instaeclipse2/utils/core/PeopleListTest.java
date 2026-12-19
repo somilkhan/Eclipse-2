@@ -62,7 +62,7 @@ public class PeopleListTest {
         assertTrue(PeopleList.due(ctx));
         PeopleList.fetch(ctx, signed(NEW), pub);
         assertEquals(2, shown().size());
-        assertEquals("ReSo7200", shown().get(0).name);
+        assertEquals("Somil Khan", shown().get(0).name);
         assertEquals("https://github.com/nova", shown().get(1).github);
         assertFalse(PeopleList.due(ctx));
         CompanionPrefs.setOta(ctx, 7, null);
@@ -99,7 +99,7 @@ public class PeopleListTest {
         assertNull(p.get(1).discord);
         assertEquals("some.one", p.get(1).discordName);
         assertNull(p.get(2).discordName);
-        assertTrue(Credits.OWNER.link().startsWith("https://discord.com/users/"));
+        assertNull(Credits.OWNER.link());
     }
 
     @Test public void gitProfilesShowOnceTheServerIsPublic() throws Exception {
@@ -108,7 +108,7 @@ public class PeopleListTest {
         assertNull(before.get(0).git);
         assertNull(before.get(1).git);
         List<Credits.Person> after = Credits.everyone(new JSONObject("{\"git\":true," + people));
-        assertEquals("https://git.eclipsemods.com/ReSo7200", after.get(0).git);
+        assertEquals("https://git.eclipsemods.com/somilkhan", after.get(0).git);
         assertTrue(after.get(0).isOwner());
         assertEquals("https://git.eclipsemods.com/a.b", after.get(1).git);
         assertNull(after.get(2).git);

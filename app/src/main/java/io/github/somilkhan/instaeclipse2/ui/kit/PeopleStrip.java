@@ -25,6 +25,7 @@ import java.util.List;
 
 import io.github.somilkhan.instaeclipse2.R;
 import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassStyle;
 import io.github.somilkhan.instaeclipse2.ui.glass.Motion;
 import io.github.somilkhan.instaeclipse2.utils.core.Credits;
 import io.github.somilkhan.instaeclipse2.utils.ui.AvatarLoader;
@@ -68,11 +69,14 @@ public final class PeopleStrip extends HorizontalScrollView {
     /** Adds a labelled strip to a screen. */
     public static void add(@NonNull LinearLayout screen, @NonNull CharSequence label, @NonNull List<Credits.Person> people) {
         Context ctx = screen.getContext();
+        boolean glass = GlassStyle.enabled(ctx);
         LinearLayout.LayoutParams lp = Ui.matchWrap();
         lp.topMargin = Ui.dp(ctx, 20);
         screen.addView(Ui.label(ctx, label), lp);
         FrameLayout panel = new FrameLayout(ctx);
-        panel.setBackground(rounded(ctx, com.google.android.material.R.attr.colorSurfaceContainer, 24));
+        panel.setBackground(rounded(ctx,
+                glass ? R.attr.ieGlassFill : com.google.android.material.R.attr.colorSurfaceContainer,
+                glass ? ctx.getResources().getDimensionPixelSize(R.dimen.glass_card_radius) : Ui.dp(ctx, 24)));
         panel.setClipToOutline(true);
         int pad = Ui.dp(ctx, 14);
         panel.setPadding(0, pad, 0, pad);
@@ -83,19 +87,22 @@ public final class PeopleStrip extends HorizontalScrollView {
         screen.addView(panel, Ui.matchWrap());
     }
 
-    private static GradientDrawable rounded(Context ctx, int colorAttr, int radius) {
+    private static GradientDrawable rounded(Context ctx, int colorAttr, int radiusPx) {
         GradientDrawable d = new GradientDrawable();
-        d.setCornerRadius(Ui.dp(ctx, radius));
+        d.setCornerRadius(radiusPx);
         d.setColor(Appearance.color(ctx, colorAttr));
         return d;
     }
 
     private static View card(Context ctx, Credits.Person p) {
+        boolean glass = GlassStyle.enabled(ctx);
         LinearLayout card = new LinearLayout(ctx);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setGravity(Gravity.CENTER_HORIZONTAL);
         card.setPadding(Ui.dp(ctx, 8), Ui.dp(ctx, 16), Ui.dp(ctx, 8), Ui.dp(ctx, 8));
-        card.setBackground(rounded(ctx, com.google.android.material.R.attr.colorSurfaceContainerHigh, 22));
+        card.setBackground(rounded(ctx,
+                glass ? R.attr.ieGlassFillRaised : com.google.android.material.R.attr.colorSurfaceContainerHigh,
+                glass ? ctx.getResources().getDimensionPixelSize(R.dimen.glass_group_radius) : Ui.dp(ctx, 22)));
 
         FrameLayout picture = new FrameLayout(ctx);
         TextView letter = Ui.text(ctx, R.style.TextAppearance_IE_M3_Status, p.name.substring(0, 1).toUpperCase(java.util.Locale.ROOT));
@@ -103,7 +110,7 @@ public final class PeopleStrip extends HorizontalScrollView {
         letter.setTextAlignment(TEXT_ALIGNMENT_CENTER);
         letter.setTextColor(Appearance.color(ctx, com.google.android.material.R.attr.colorOnPrimaryContainer));
         letter.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
-        letter.setBackground(rounded(ctx, com.google.android.material.R.attr.colorPrimaryContainer, 16));
+        letter.setBackground(rounded(ctx, com.google.android.material.R.attr.colorPrimaryContainer, Ui.dp(ctx, 16)));
         picture.addView(letter, new FrameLayout.LayoutParams(-1, -1));
         ImageView photo = new ImageView(ctx);
         picture.addView(photo, new FrameLayout.LayoutParams(-1, -1));

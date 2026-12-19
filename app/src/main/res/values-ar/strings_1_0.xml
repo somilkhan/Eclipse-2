@@ -44,7 +44,7 @@
     <string name="home_compat_msg_older">لديك %1$s، وهو أقدم من الإصدارات التي فُحص عليها Eclipse 2 %3$s. قد لا تعمل بعض الميزات. ثبّت %2$s للحصول على أفضل النتائج.</string>
     <string name="home_compat_msg_unknown">تعذّر على Eclipse 2 %3$s قراءة إصدار Instagram (%1$s). تم الفحص على %2$s.</string>
     <string name="home_compat_get_tested">احصل على %1$s</string>
-    <string name="discord_soon">يُفتح قريبًا</string>
+    <string name="link_soon">يُفتح قريبًا</string>
     <string name="home_which">أي Instagram</string>
     <string name="home_which_now">يُستخدم %1$s · %2$d مثبّتة</string>
     <string name="ie_updates">التحديثات</string>

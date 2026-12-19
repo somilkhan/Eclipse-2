@@ -57,7 +57,7 @@
     <string name="home_compat_msg_older">Hai la %1$s, più vecchia delle versioni su cui è stato verificato Eclipse 2 %3$s. Alcune funzioni potrebbero non caricarsi. Installa la %2$s per risultati migliori.</string>
     <string name="home_compat_msg_unknown">Eclipse 2 %3$s non è riuscito a leggere la versione di Instagram (%1$s). È stato verificato sulla %2$s.</string>
     <string name="home_compat_get_tested">Ottieni %1$s</string>
-    <string name="discord_soon">Apertura a breve</string>
+    <string name="link_soon">Apertura a breve</string>
     <string name="home_which">Quale Instagram</string>
     <string name="home_which_now">In uso: %1$s · %2$d installate</string>
     <string name="ie_updates">Aggiornamenti</string>

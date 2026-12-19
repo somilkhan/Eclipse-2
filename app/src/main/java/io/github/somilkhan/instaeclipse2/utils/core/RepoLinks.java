@@ -12,15 +12,21 @@ import io.github.somilkhan.instaeclipse2.BuildConfig;
  */
 public final class RepoLinks {
 
-    /** Official community. */
+    /** Official community group. */
     public static final String TELEGRAM_URL = "https://t.me/EclipseMods_Discussion";
+
+    /**
+     * Announcements channel. Empty until the owner confirms the Eclipse 2 channel; About and Help
+     * then show the row as "Coming soon". (The old README still links t.me/Eclipse_mods_a.)
+     */
+    public static final String CHANNEL_URL = "";
 
     /** Tips for hosting and tools. Becomes an address on the project's own domain once that is live. */
     public static final String SUPPORT_URL = "https://ko-fi.com/eclipsemodsdev";
 
     /**
      * Invite to the Discord server. Empty until the owner opens the server; the Discord rows stay
-     * hidden until then.
+     * hidden (or say "Coming soon") until then.
      */
     public static final String DISCORD_URL = BuildConfig.DISCORD_URL;
 

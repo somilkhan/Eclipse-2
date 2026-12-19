@@ -56,7 +56,7 @@
     <string name="home_compat_msg_older">Bạn đang dùng %1$s, cũ hơn các phiên bản Eclipse 2 %3$s đã kiểm tra. Một số tính năng có thể không tải được. Hãy cài %2$s để có kết quả tốt nhất.</string>
     <string name="home_compat_msg_unknown">Eclipse 2 %3$s không đọc được phiên bản Instagram (%1$s). Đã kiểm tra trên %2$s.</string>
     <string name="home_compat_get_tested">Tải %1$s</string>
-    <string name="discord_soon">Sắp mở</string>
+    <string name="link_soon">Sắp mở</string>
     <string name="home_which">Instagram nào</string>
     <string name="home_which_now">Đang dùng %1$s · đã cài %2$d</string>
     <string name="ie_updates">Cập nhật</string>

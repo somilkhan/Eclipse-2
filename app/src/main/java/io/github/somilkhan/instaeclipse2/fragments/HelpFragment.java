@@ -63,12 +63,9 @@ public class HelpFragment extends Fragment {
         RowGroup community = Ui.section(page.screen, getString(R.string.help_community_label));
         community.addView(new Row(ctx).icon(R.drawable.ic_telegram_logo).title(R.string.help_telegram)
                 .opens(() -> Ui.openUrl(ctx, RepoLinks.TELEGRAM_URL)));
-        if (RepoLinks.hasDiscord()) {
-            community.addView(new Row(ctx).icon(R.drawable.m3_chat).title("Discord")
-                    .opens(() -> Ui.openUrl(ctx, RepoLinks.DISCORD_URL)));
-        } else {
-            community.addView(new Row(ctx).icon(R.drawable.m3_chat).title("Discord").support(R.string.discord_soon));
-        }
+        community.addView(linkRow(ctx, R.drawable.ic_telegram_logo,
+                getString(R.string.about_telegram_channel), RepoLinks.CHANNEL_URL));
+        community.addView(linkRow(ctx, R.drawable.m3_chat, "Discord", RepoLinks.DISCORD_URL));
         community.addView(new Row(ctx).icon(R.drawable.m3_warn).title(R.string.help_report)
                 .opens(() -> Ui.openUrl(ctx, RepoLinks.reportUrl())));
         community.addView(new Row(ctx).icon(R.drawable.m3_heart).title(R.string.about_support)
@@ -76,6 +73,17 @@ public class HelpFragment extends Fragment {
         community.addView(new Row(ctx).icon(R.drawable.m3_info).title(R.string.help_about_credits)
                 .opens(() -> open(AboutActivity.class)));
         return page.root;
+    }
+
+    /** A link row when there is an address, else a greyed "Coming soon" row that does nothing. */
+    private Row linkRow(Context ctx, int icon, CharSequence title, String url) {
+        Row row = new Row(ctx).icon(icon).title(title);
+        if (url.isEmpty()) {
+            row.support(R.string.link_soon).setEnabled(false);
+        } else {
+            row.opens(() -> Ui.openUrl(ctx, url));
+        }
+        return row;
     }
 
     private void question(RowGroup group, @StringRes int question, @StringRes int answer,

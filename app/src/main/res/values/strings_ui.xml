@@ -262,6 +262,7 @@
     <string name="clone_shared_key">Patched with a key anyone has. Patch it again.</string>
     <string name="clone_trusted">Trusted</string>
     <string name="about_telegram">Telegram group</string>
+    <string name="about_telegram_channel">Telegram channel</string>
     <string name="about_support">Support development</string>
     <string name="about_support_sub">Tips pay for hosting and AI tools</string>
     <string name="about_owner_role">Creator and owner of Eclipse 2</string>

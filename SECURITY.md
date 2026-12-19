@@ -2,7 +2,7 @@
 
 ## Reporting a problem
 
-Please report security problems privately. Send ReSo7200 a direct message on
+Please report security problems privately. Send Somil Khan a direct message on
 [Discord](https://discord.gg/4WQdnRy5pq) or in the [Telegram group](https://t.me/EclipseMods_Discussion).
 Don't post the details in public before a fix is out.
 

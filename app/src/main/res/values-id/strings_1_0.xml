@@ -56,7 +56,7 @@
     <string name="home_compat_msg_older">Anda memakai %1$s, yang lebih lama daripada versi tempat Eclipse 2 %3$s diperiksa. Beberapa fitur mungkin tidak termuat. Instal %2$s untuk hasil terbaik.</string>
     <string name="home_compat_msg_unknown">Eclipse 2 %3$s tidak dapat membaca versi Instagram (%1$s). Diperiksa pada %2$s.</string>
     <string name="home_compat_get_tested">Dapatkan %1$s</string>
-    <string name="discord_soon">Segera dibuka</string>
+    <string name="link_soon">Segera dibuka</string>
     <string name="home_which">Instagram yang mana</string>
     <string name="home_which_now">Memakai %1$s · %2$d terpasang</string>
     <string name="ie_updates">Pembaruan</string>

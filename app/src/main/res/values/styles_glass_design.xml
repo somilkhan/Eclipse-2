@@ -37,4 +37,12 @@
         <item name="chipStrokeColor">?attr/ieGlassOutline</item>
     </style>
 
+    <!-- Section header above a glass group: the prototype's .group-label (13px/600,
+         0.13em tracking) in the palette's secondary text colour. -->
+    <style name="TextAppearance.IE.Glass.Section" parent="TextAppearance.IE.M3.Section">
+        <item name="android:textSize">@dimen/glass_header_text_size</item>
+        <item name="android:textColor">?attr/ieOnSurfaceVariant</item>
+        <item name="android:letterSpacing">0.13</item>
+    </style>
+
 </resources>

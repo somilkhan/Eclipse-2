@@ -56,13 +56,13 @@ public final class Credits {
     }
 
     /**
-     * The creator and owner; only an app version can change this. No GitHub link: the old account
-     * is closed and someone could take the name.
+     * The creator and owner; only an app version can change this. No personal GitHub link is
+     * shown here: the project repository is under the Eclipse 2 organisation, not a person.
      */
     public static final Person OWNER =
-            new Person("ReSo7200", null, null, "921662483712864306", null, null);
+            new Person("Somil Khan", null, null, null, null, null);
     private static final Person OWNER_WITH_GIT =
-            new Person("ReSo7200", "ReSo7200", null, "921662483712864306", null, null);
+            new Person("Somil Khan", "somilkhan", null, null, null, null);
 
     /** The owner first, then everyone else whose work is in the app. */
     @NonNull

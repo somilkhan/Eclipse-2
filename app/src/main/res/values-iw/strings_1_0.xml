@@ -44,7 +44,7 @@
     <string name="home_compat_msg_older">יש לך %1$s, ישנה יותר מהגרסאות ש-Eclipse 2 %3$s נבדק בהן. ייתכן שחלק מהתכונות לא ייטענו. התקן את %2$s לתוצאות הטובות ביותר.</string>
     <string name="home_compat_msg_unknown">Eclipse 2 %3$s לא הצליח לקרוא את גרסת Instagram (%1$s). הוא נבדק ב-%2$s.</string>
     <string name="home_compat_get_tested">קבל %1$s</string>
-    <string name="discord_soon">ייפתח בקרוב</string>
+    <string name="link_soon">ייפתח בקרוב</string>
     <string name="home_which">איזו Instagram</string>
     <string name="home_which_now">משתמש ב-%1$s · %2$d מותקנות</string>
     <string name="ie_updates">עדכונים</string>

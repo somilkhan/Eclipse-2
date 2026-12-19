@@ -161,6 +161,7 @@ public final class Row extends LinearLayout {
             if (!silent) listener.onToggle(checked);
         });
         setOnClickListener(v -> sw.toggle());
+        if (GlassStyle.enabled(getContext())) GlassPress.attach(this);
         setAccessibilityDelegate(new AccessibilityDelegate() {
             @Override public void onInitializeAccessibilityNodeInfo(@NonNull View host, @NonNull AccessibilityNodeInfo info) {
                 super.onInitializeAccessibilityNodeInfo(host, info);

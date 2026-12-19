@@ -68,19 +68,34 @@ public final class Ui {
      * so it reads as a pane of glass. Stock design returns the block unchanged.
      */
     public static View card(@NonNull Context ctx, @NonNull View content) {
+        return card(ctx, content, false);
+    }
+
+    /** Same, with the soft inner top glow the Glass hero cards use. */
+    public static View card(@NonNull Context ctx, @NonNull View content, boolean sheen) {
         if (!GlassStyle.enabled(ctx)) return content;
         io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView card =
                 new io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView(ctx);
-        card.setRadius(dp(ctx, 24));
+        card.setRadius(ctx.getResources().getDimensionPixelSize(R.dimen.glass_card_radius));
         card.setCardElevation(0);
+        card.setSheen(sheen);
         card.addView(content, matchWrap());
         return card;
     }
 
     /** Section label above a group; TalkBack can jump between these. */
     public static TextView label(@NonNull Context ctx, @NonNull CharSequence text) {
-        TextView v = text(ctx, R.style.TextAppearance_IE_M3_Section, text);
-        v.setPaddingRelative(dp(ctx, 4), 0, dp(ctx, 4), dp(ctx, 8));
+        boolean glass = GlassStyle.enabled(ctx);
+        TextView v = text(ctx, glass ? R.style.TextAppearance_IE_Glass_Section
+                : R.style.TextAppearance_IE_M3_Section, text);
+        if (glass) {
+            v.setPaddingRelative(
+                    ctx.getResources().getDimensionPixelSize(R.dimen.glass_header_padding_side), 0,
+                    ctx.getResources().getDimensionPixelSize(R.dimen.glass_header_padding_side),
+                    ctx.getResources().getDimensionPixelSize(R.dimen.glass_header_padding_bottom));
+        } else {
+            v.setPaddingRelative(dp(ctx, 4), 0, dp(ctx, 4), dp(ctx, 8));
+        }
         ViewCompat.setAccessibilityHeading(v, true);
         return v;
     }
@@ -88,7 +103,10 @@ public final class Ui {
     /** Adds a label (may be null) and an empty group to a screen, and returns the group. */
     public static RowGroup section(@NonNull LinearLayout screen, @Nullable CharSequence label) {
         Context ctx = screen.getContext();
-        int gap = screen.getChildCount() == 0 ? 0 : dp(ctx, 20);
+        int gap = screen.getChildCount() == 0 ? 0
+                : GlassStyle.enabled(ctx)
+                ? ctx.getResources().getDimensionPixelSize(R.dimen.glass_v6_section_gap)
+                : dp(ctx, 20);
         if (label != null) {
             LinearLayout.LayoutParams lp = matchWrap();
             lp.topMargin = gap;
