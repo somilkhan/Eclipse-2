@@ -38,7 +38,10 @@ import io.github.somilkhan.instaeclipse2.R;
 import io.github.somilkhan.instaeclipse2.analyzer.AnalyzerLogic;
 import io.github.somilkhan.instaeclipse2.analyzer.AnalyzerStore;
 import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassChips;
 import io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassSegmentedControl;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassStyle;
 import io.github.somilkhan.instaeclipse2.ui.kit.Row;
 import io.github.somilkhan.instaeclipse2.ui.kit.RowGroup;
 import io.github.somilkhan.instaeclipse2.ui.kit.SubScreenActivity;
@@ -251,6 +254,25 @@ public final class AnalyzerActivity extends SubScreenActivity {
     }
 
     private View rangeChips() {
+        LinearLayout box = new LinearLayout(this);
+        box.setPadding(0, Ui.dp(this, 8), 0, 0);
+        if (GlassStyle.enabled(this)) {
+            int[] values = {7, 30, 0};
+            String[] labels = {getString(R.string.an_range_7), getString(R.string.an_range_30),
+                    getString(R.string.an_range_all)};
+            GlassSegmentedControl segmented = new GlassSegmentedControl(this, labels);
+            int chosen = 2;
+            for (int i = 0; i < values.length; i++) if (values[i] == days) chosen = i;
+            segmented.setSelected(chosen, false);
+            segmented.setOnSelectedListener(i -> {
+                int d = values[i];
+                if (days != d) { days = d; segmented.post(this::rebuild); }
+            });
+            box.addView(segmented, new LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+            return box;
+        }
         ChipGroup group = new ChipGroup(this);
         group.setSingleSelection(true);
         group.setSelectionRequired(true);
@@ -267,8 +289,6 @@ public final class AnalyzerActivity extends SubScreenActivity {
             c.setOnCheckedChangeListener((b, checked) -> { if (checked && days != d) { days = d; group.post(this::rebuild); } });
             group.addView(c);
         }
-        LinearLayout box = new LinearLayout(this);
-        box.setPadding(0, Ui.dp(this, 8), 0, 0);
         box.addView(group);
         return box;
     }
@@ -288,9 +308,13 @@ public final class AnalyzerActivity extends SubScreenActivity {
             c.setId(View.generateViewId());
             c.setChecked(e.getKey().equals(account));
             String id = e.getKey();
-            c.setOnCheckedChangeListener((b, checked) -> { if (checked && !id.equals(account)) { account = id; load(); } });
+            c.setOnCheckedChangeListener((b, checked) -> {
+                if (checked && !id.equals(account)) { account = id; load(); }
+                if (GlassStyle.enabled(this)) GlassChips.styleChipGroup(group);
+            });
             group.addView(c);
         }
+        if (GlassStyle.enabled(this)) GlassChips.styleChipGroup(group);
         scroll.addView(group);
         return scroll;
     }

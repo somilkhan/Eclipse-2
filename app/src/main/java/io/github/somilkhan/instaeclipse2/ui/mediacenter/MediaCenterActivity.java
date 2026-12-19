@@ -64,7 +64,9 @@ import io.github.somilkhan.instaeclipse2.mediacenter.MediaQuery;
 import io.github.somilkhan.instaeclipse2.mediacenter.MediaIndexProvider;
 import io.github.somilkhan.instaeclipse2.mediacenter.MediaRetry;
 import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassChips;
 import io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassStyle;
 import io.github.somilkhan.instaeclipse2.ui.kit.RowGroup;
 import io.github.somilkhan.instaeclipse2.ui.kit.ScreenHeader;
 import io.github.somilkhan.instaeclipse2.ui.kit.Ui;
@@ -330,9 +332,13 @@ public final class MediaCenterActivity extends AppCompatActivity {
             c.setId(View.generateViewId());
             MediaQuery.Filter f = values[i];
             c.setChecked(f == filter);
-            c.setOnCheckedChangeListener((b, on) -> { if (on) { filter = f; clearSelection(); show(); } });
+            c.setOnCheckedChangeListener((b, on) -> {
+                if (on) { filter = f; clearSelection(); show(); }
+                if (GlassStyle.enabled(this)) GlassChips.styleChipGroup(group);
+            });
             group.addView(c);
         }
+        if (GlassStyle.enabled(this)) GlassChips.styleChipGroup(group);
         scroll.addView(group);
         return scroll;
     }
@@ -350,6 +356,7 @@ public final class MediaCenterActivity extends AppCompatActivity {
         addAccountChip(group, getString(R.string.mc_all_accounts), null);
         for (Map.Entry<String, String> e : accounts.entrySet())
             addAccountChip(group, e.getValue() != null ? "@" + e.getValue() : getString(R.string.an_account, e.getKey()), e.getKey());
+        if (GlassStyle.enabled(this)) GlassChips.styleChipGroup(group);
         accountsRow.addView(group);
         accountsScroll.setVisibility(View.VISIBLE);
     }
@@ -361,7 +368,10 @@ public final class MediaCenterActivity extends AppCompatActivity {
         c.setCheckedIconVisible(false);
         c.setId(View.generateViewId());
         c.setChecked(id == null ? account == null : id.equals(account));
-        c.setOnCheckedChangeListener((b, on) -> { if (on) { account = id; show(); } });
+        c.setOnCheckedChangeListener((b, on) -> {
+            if (on) { account = id; show(); }
+            if (GlassStyle.enabled(this)) GlassChips.styleChipGroup(group);
+        });
         group.addView(c);
     }
 

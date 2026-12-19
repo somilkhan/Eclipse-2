@@ -40,6 +40,8 @@ import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.color.MaterialColors;
 import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassChips;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassStyle;
 import io.github.somilkhan.instaeclipse2.ui.glass.Motion;
 
 import java.io.BufferedReader;
@@ -254,6 +256,7 @@ public class LoggingFragment extends Fragment {
         chipHooked = view.findViewById(R.id.logs_chip_hooked);
         chipErrors = view.findViewById(R.id.logs_chip_errors);
         chipWarnings = view.findViewById(R.id.logs_chip_warnings);
+        boolean glass = GlassStyle.enabled(requireContext());
 
         adapter.colorInfo = MaterialColors.getColor(view, com.google.android.material.R.attr.colorOnSurfaceVariant);
         adapter.colorError = MaterialColors.getColor(view, androidx.appcompat.R.attr.colorError);
@@ -279,8 +282,10 @@ public class LoggingFragment extends Fragment {
             else if (id == R.id.logs_chip_errors) filterKind = KIND_ERROR;
             else if (id == R.id.logs_chip_warnings) filterKind = KIND_WARN;
             else filterKind = FILTER_ALL;
+            if (glass) GlassChips.styleChipGroup(group);
             applyFilter();
         });
+        if (glass) GlassChips.styleChipGroup(group);
         refreshButton = view.findViewById(R.id.logs_refresh);
         refreshSpin = new IconSpin(refreshButton, Motion.scaledDuration(900));
         refreshButton.setOnClickListener(v -> refreshNow());

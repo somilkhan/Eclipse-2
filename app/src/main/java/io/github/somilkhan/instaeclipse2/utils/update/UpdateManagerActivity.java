@@ -17,6 +17,8 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.button.MaterialButton;
 import io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassStyle;
+import io.github.somilkhan.instaeclipse2.ui.glass.WavyProgressView;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
@@ -42,6 +44,10 @@ public class UpdateManagerActivity extends AppCompatActivity implements UpdateCo
     private View changelogTitle, changelogCard, secondary;
     private MaterialSwitch channel;
     private LinearProgressIndicator progress;
+    /** Glass design: the wavy indeterminate bar, shown instead of the stock one while a
+     *  download's total size is unknown. Null when Glass design is off. */
+    private WavyProgressView wavy;
+    private boolean glass;
     private MaterialButton primary;
     private boolean awaitingPermission;
     private static final String STATE_AWAITING_PERMISSION = "awaiting_permission";
@@ -68,6 +74,20 @@ public class UpdateManagerActivity extends AppCompatActivity implements UpdateCo
         changelog = findViewById(R.id.update_changelog);
         channel = findViewById(R.id.update_channel_switch);
         progress = findViewById(R.id.update_progress);
+        glass = GlassStyle.enabled(this);
+        if (glass) {
+            wavy = new WavyProgressView(this);
+            wavy.setVisibility(View.GONE);
+            android.view.ViewGroup parent = (android.view.ViewGroup) progress.getParent();
+            android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            android.view.ViewGroup.MarginLayoutParams margins =
+                    (android.view.ViewGroup.MarginLayoutParams) progress.getLayoutParams();
+            lp.topMargin = margins.topMargin;
+            lp.bottomMargin = margins.bottomMargin;
+            parent.addView(wavy, parent.indexOfChild(progress) + 1, lp);
+        }
         primary = findViewById(R.id.update_primary);
         secondary = findViewById(R.id.update_secondary);
         changelog.setMovementMethod(LinkMovementMethod.getInstance());
@@ -143,8 +163,13 @@ public class UpdateManagerActivity extends AppCompatActivity implements UpdateCo
         changelogCard.setVisibility(notes ? View.VISIBLE : View.GONE);
         changelog.setText(notes ? SafeMarkdown.render(t.body, Math.round(8 * getResources().getDisplayMetrics().density)) : "");
         guardLinks(changelog);
-        progress.setVisibility(c.state == UpdateController.State.DOWNLOADING ? View.VISIBLE : View.GONE);
-        if (c.state == UpdateController.State.DOWNLOADING) {
+        boolean downloading = c.state == UpdateController.State.DOWNLOADING;
+        boolean indeterminate = downloading && c.total <= 0;
+        // Glass design draws the unknown-total state as the wavy bar; the stock bar still
+        // handles the determinate percentage (and is untouched when Glass design is off).
+        progress.setVisibility(downloading && !(glass && indeterminate) ? View.VISIBLE : View.GONE);
+        if (wavy != null) wavy.setVisibility(indeterminate ? View.VISIBLE : View.GONE);
+        if (downloading) {
             if (c.total > 0) { progress.setIndeterminate(false); progress.setProgressCompat((int) (c.done * 100 / c.total), true); }
             else progress.setIndeterminate(true);
         }
