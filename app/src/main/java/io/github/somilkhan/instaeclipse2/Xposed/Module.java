@@ -499,6 +499,13 @@ public class Module {
                         ModuleLog.line("(DexKitCache) ❌ init failed: " + e.getMessage());
                     }
 
+                    // A link that cold-starts Instagram is handed on before the background sweep.
+                    try {
+                        if (!skip("SelfTrustHook")) io.github.somilkhan.instaeclipse2.mods.core.SelfTrustHook.installEarly(lpparam.classLoader);
+                    } catch (Throwable th) {
+                        ModuleLog.line("(Eclipse 2 | SelfTrust early): ❌ " + th);
+                    }
+
                     // Settings entry (long-press the search pill) lives on the main activity's
                     // onCreate/onResume. Install those reflection-only hooks NOW: the background
                     // DexKit sweep can take minutes on a cold cache, and until it reached the
@@ -914,6 +921,13 @@ public class Module {
                         if (!skip("FollowingOnlyFeedHook")) new io.github.somilkhan.instaeclipse2.mods.feed.FollowingOnlyFeedHook().install(dexKitBridge, hostClassLoader);
                     } catch (Throwable ignored) {
                         ModuleLog.line("(Eclipse 2 | FollowingOnlyFeed): ❌ Failed to hook");
+                    }
+
+                    // Links from other apps: a re-signed Instagram must trust itself to hand them on
+                    try {
+                        if (!skip("SelfTrustHook")) io.github.somilkhan.instaeclipse2.mods.core.SelfTrustHook.install(dexKitBridge, hostClassLoader);
+                    } catch (Throwable t) {
+                        ModuleLog.line("(Eclipse 2 | SelfTrust): ❌ Failed to hook: " + t);
                     }
 
                     // Home opens on Instagram's Following feed
@@ -1673,6 +1687,7 @@ public class Module {
                     SettingsManager.loadAllFlags(ctx);
                     io.github.somilkhan.instaeclipse2.mods.ui.ProfileMenuHook.refreshAllBars();
                     if ("airplaneMode".equals(key)) io.github.somilkhan.instaeclipse2.mods.extras.AirplaneModeHook.apply();
+                    if (io.github.somilkhan.instaeclipse2.mods.ui.GlassLive.isGlassKey(key)) io.github.somilkhan.instaeclipse2.mods.ui.GlassLive.notifyChanged();
                     FeatureManager.refreshFeatureStatus();
                     IgThemeHook.ensureInstalled();
                     IgThemeEngine.invalidate();
@@ -1692,6 +1707,7 @@ public class Module {
 
                     SettingsManager.loadAllFlags(ctx);
                     io.github.somilkhan.instaeclipse2.mods.ui.ProfileMenuHook.refreshAllBars();
+                    if (io.github.somilkhan.instaeclipse2.mods.ui.GlassLive.isGlassKey(key)) io.github.somilkhan.instaeclipse2.mods.ui.GlassLive.notifyChanged();
                     IgThemeHook.ensureInstalled();
                     IgThemeEngine.invalidate();
                     IgThemeHook.refreshCurrentActivity();
