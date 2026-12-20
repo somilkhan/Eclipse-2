@@ -90,9 +90,9 @@ public final class LinkageShield {
                             param.setResult(null); // this message is lost; the loop continues
                         }
                     });
-            ModuleLog.line("(InstaEclipse | Shield) message containment on after the first linkage error");
+            ModuleLog.line("(Eclipse 2 | Shield) message containment on after the first linkage error");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Shield) message install failed: " + t);
+            ModuleLog.line("(Eclipse 2 | Shield) message install failed: " + t);
         }
     }
 

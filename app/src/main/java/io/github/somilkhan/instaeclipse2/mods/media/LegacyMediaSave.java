@@ -41,7 +41,7 @@ final class LegacyMediaSave {
         } catch (DownloadEngine.Failure failure) {
             String alternate = alternateMime(requestedMime, failure.status);
             if (alternate == null) throw failure;
-            ModuleLog.line("(InstaEclipse | DL) legacy fetch refused as " + requestedMime + ", retrying as " + alternate);
+            ModuleLog.line("(Eclipse 2 | DL) legacy fetch refused as " + requestedMime + ", retrying as " + alternate);
             return DownloadEngine.fetch(ctx, url, dest, alternate, cancellation, progress);
         }
     }

@@ -60,7 +60,7 @@ public class DevOptionsUnlockHook {
         try {
             DevOptionsLauncher.install(bridge);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | DevOptionsLaunch): install failed: " + t);
+            ModuleLog.line("(Eclipse 2 | DevOptionsLaunch): install failed: " + t);
         }
         if (DexKitCache.isCacheValid()) {
             Method cachedMethod = DexKitCache.loadMethod("DevOptionsMethod", Module.hostClassLoader);

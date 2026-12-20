@@ -990,7 +990,7 @@ public class ReelDownloadHook {
             invokeRowAdder(add, holder, act, I18n.t(act, R.string.ig_dialog_quality_force_reels), icon,
                     v -> io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.showReelQualityPicker(act));
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Reel) ⚠️ quality row failed: " + t);
+            ModuleLog.line("(Eclipse 2 | Reel) ⚠️ quality row failed: " + t);
         }
     }
 
@@ -1011,7 +1011,7 @@ public class ReelDownloadHook {
             if (icon == 0) icon = optionIcon(act, fallbackOption);
             invokeRowAdder(add, holder, act, I18n.t(act, title), icon, click);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Reel) ⚠️ extra row failed: " + t);
+            ModuleLog.line("(Eclipse 2 | Reel) ⚠️ extra row failed: " + t);
         }
     }
 

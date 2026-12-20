@@ -121,7 +121,7 @@ public class DialogUtils {
             // Our strings and icons are gone: the module was updated while Instagram kept running.
             // Plain English, as no translation can be read now.
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context,
-                    "InstaEclipse was updated. Close and reopen Instagram to open its menu.",
+                    "Eclipse 2 was updated. Close and reopen Instagram to open its menu.",
                     android.widget.Toast.LENGTH_LONG).show();
             return;
         }
@@ -1739,7 +1739,7 @@ public class DialogUtils {
             return;
         }
         try {
-            ModuleLog.line("(InstaEclipse | DevOptionsLaunch): falling back to instagram://settings_devoptions");
+            ModuleLog.line("(Eclipse 2 | DevOptionsLaunch): falling back to instagram://settings_devoptions");
             Intent i = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("instagram://settings_devoptions"));
             i.setPackage(activity.getPackageName());
             activity.startActivity(i);
@@ -5037,7 +5037,7 @@ public class DialogUtils {
         java.util.List<Runnable> todo;
         synchronized (AFTER_MENU) { todo = new java.util.ArrayList<>(AFTER_MENU); AFTER_MENU.clear(); }
         for (Runnable r : todo) {
-            try { r.run(); } catch (Throwable t) { ModuleLog.line("(InstaEclipse) after menu: " + t); }
+            try { r.run(); } catch (Throwable t) { ModuleLog.line("(Eclipse 2) after menu: " + t); }
         }
     }
 

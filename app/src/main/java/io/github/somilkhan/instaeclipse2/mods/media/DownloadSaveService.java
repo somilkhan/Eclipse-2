@@ -247,7 +247,7 @@ public class DownloadSaveService extends Service {
                 if (!cancelled) indexFailure(captured, original, reason);
                 String diagnostic = e instanceof DownloadEngine.Failure failure
                         && !failure.diagnostic.isEmpty() ? " " + failure.diagnostic : "";
-                ModuleLog.line("(InstaEclipse | Download) " + (cancelled ? "cancelled" : "failed")
+                ModuleLog.line("(Eclipse 2 | Download) " + (cancelled ? "cancelled" : "failed")
                         + " fallbackAvailable=" + (lower != null) + diagnostic);
             } finally {
                 // One file alone gets its own notice; a run of several gets one at its end.
@@ -298,7 +298,7 @@ public class DownloadSaveService extends Service {
         try {
             String responseType = downloadToFile(url, tmp, mimeType, this::progress);
             MediaTypeDetector.Result detected = MediaTypeDetector.verified(responseType, filename);
-            ModuleLog.line("(InstaEclipse | DL | Type) detected=" + detected.kind);
+            ModuleLog.line("(Eclipse 2 | DL | Type) detected=" + detected.kind);
             step(R.string.ie_dl_saving);
             Uri uri = writeViaSaf(tmp, detected.filename, detected.mimeType,
                     saveUri, username, usernameFolder);
@@ -554,7 +554,7 @@ public class DownloadSaveService extends Service {
                 note.saved(htmlUri, "text/html");
                 showToast(done);
             } catch (Throwable e) {
-                ModuleLog.line("(InstaEclipse | ChatExport | Service) failed type=" + e.getClass().getSimpleName());
+                ModuleLog.line("(Eclipse 2 | ChatExport | Service) failed type=" + e.getClass().getSimpleName());
                 boolean cancelled = cancellation.isCancelled();
                 if (cancelled) note.cancelled();
                 else note.failed(DownloadNotifier.reason(this, e, false, "Export failed"), null, null);

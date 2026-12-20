@@ -50,7 +50,7 @@ import io.github.somilkhan.instaeclipse2.utils.ui.ResIds;
 public final class InlineDownloadButtons {
 
     public static final String KEY = "download_buttons";
-    private static final String TAG = "(InstaEclipse | DownloadButtons) ";
+    private static final String TAG = "(Eclipse 2 | DownloadButtons) ";
     private static final String STORY_TAG = "ie_story_download";
 
     /** Per holder class: the View field whose tree holds the story footer (null = none). */

@@ -200,9 +200,9 @@ public class CaptionCopyContextMenuHook {
             }
             if (selectTextOptionValue != null) {
                 EXTRA_REEL_LABELS.put(selectTextOptionValue.toString(), R.string.feed_select_text);
-                ModuleLog.line("(InstaEclipse | SelectText) ✅ caption carrier " + enumName(selectTextOptionValue));
+                ModuleLog.line("(Eclipse 2 | SelectText) ✅ caption carrier " + enumName(selectTextOptionValue));
             } else {
-                ModuleLog.line("(InstaEclipse | SelectText) ❌ no free MediaOption carrier, no Select text row in post menus");
+                ModuleLog.line("(Eclipse 2 | SelectText) ❌ no free MediaOption carrier, no Select text row in post menus");
             }
             for (Object v : values) if (enumName(v).equals("COPY_LINK")) copyLinkOptionForLabels = v;
         } catch (Throwable t) {
@@ -712,7 +712,7 @@ public class CaptionCopyContextMenuHook {
                         if (selectTextOptionValue != null && FeatureCatalog.on(SELECT_TEXT)
                                 && !mutable.contains(selectTextOptionValue)) {
                             mutable.add(selectTextOptionValue);
-                            ModuleLog.line("(InstaEclipse | SelectText) reel menu row added");
+                            ModuleLog.line("(Eclipse 2 | SelectText) reel menu row added");
                         }
                     }
                 } catch (Throwable t) {
@@ -1004,7 +1004,7 @@ public class CaptionCopyContextMenuHook {
             }
 
             if (select) {
-                ModuleLog.line("(InstaEclipse | SelectText) caption select opened, " + caption.trim().length() + " chars");
+                ModuleLog.line("(Eclipse 2 | SelectText) caption select opened, " + caption.trim().length() + " chars");
                 TextSelectDialog.show(currentActivity != null ? currentActivity : ctx, caption.trim());
             } else if (translate) translateCaption(ctx, caption.trim());
             else showCopyPopup(ctx, caption.trim());
@@ -1179,7 +1179,7 @@ public class CaptionCopyContextMenuHook {
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_caption_copy_none), Toast.LENGTH_SHORT).show();
             return;
         }
-        ModuleLog.line("(InstaEclipse | SelectText) reel select opened, " + caption.trim().length() + " chars");
+        ModuleLog.line("(Eclipse 2 | SelectText) reel select opened, " + caption.trim().length() + " chars");
         TextSelectDialog.show(ctx, caption.trim());
     }
 

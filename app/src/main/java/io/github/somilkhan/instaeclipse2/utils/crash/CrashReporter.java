@@ -343,8 +343,8 @@ public final class CrashReporter {
         new Handler(Looper.getMainLooper()).post(() -> {
             try {
                 io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, count == 1
-                        ? "InstaEclipse saved a crash report from the last session"
-                        : "InstaEclipse saved " + count + " crash reports", android.widget.Toast.LENGTH_LONG).show();
+                        ? "Eclipse 2 saved a crash report from the last session"
+                        : "Eclipse 2 saved " + count + " crash reports", android.widget.Toast.LENGTH_LONG).show();
             } catch (Throwable ignored) { }
         });
     }

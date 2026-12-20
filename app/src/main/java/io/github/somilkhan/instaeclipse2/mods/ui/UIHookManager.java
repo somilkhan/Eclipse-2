@@ -290,7 +290,7 @@ public class UIHookManager {
                         try {
                             setupHooks(activity);
                         } catch (Exception e) {
-                            ModuleLog.line("(InstaEclipse) modal UI error: " + e);
+                            ModuleLog.line("(Eclipse 2) modal UI error: " + e);
                         }
                     }));
         } catch (Throwable t) {

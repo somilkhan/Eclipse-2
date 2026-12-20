@@ -319,7 +319,7 @@ public class KeepUnsentMessagesHook {
             selections.add(gone);
         }
         if (isReloadNotUnsend(candidates.size())) {
-            ModuleLog.line("(InstaEclipse | KeepUnsent) ignored " + candidates.size() + " missing message(s): a reload, not unsends");
+            ModuleLog.line("(Eclipse 2 | KeepUnsent) ignored " + candidates.size() + " missing message(s): a reload, not unsends");
             return keep;
         }
         for (int i = 0; i < candidates.size(); i++) {

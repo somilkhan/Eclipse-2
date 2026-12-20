@@ -44,7 +44,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public final class StoryTrayOrderHook {
 
-    private static final String TAG = "(InstaEclipse | StoryTrayOrder) ";
+    private static final String TAG = "(Eclipse 2 | StoryTrayOrder) ";
     private static final String CACHE_KEY = "StoryTrayOrder_v2";
     private static final String USER_SESSION = "com.instagram.common.session.UserSession";
     /** The "add to your story" placeholder shown when you have no story. */

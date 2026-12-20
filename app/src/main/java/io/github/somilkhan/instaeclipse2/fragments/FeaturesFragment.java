@@ -1142,7 +1142,7 @@ public class FeaturesFragment extends Fragment {
                     android.content.ClipboardManager clipboard = (android.content.ClipboardManager)
                             requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
                     if (clipboard != null) {
-                        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("InstaEclipse diagnostics", finalReport));
+                        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Eclipse 2 diagnostics", finalReport));
                         IeToast.makeText(requireContext(), R.string.patch_diagnostics_copied, Toast.LENGTH_SHORT).show();
                     }
                 })

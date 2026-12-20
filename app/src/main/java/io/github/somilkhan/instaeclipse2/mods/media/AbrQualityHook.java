@@ -32,7 +32,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 final class AbrQualityHook {
 
-    private static final String TAG = "(InstaEclipse | ForceReelQuality)";
+    private static final String TAG = "(Eclipse 2 | ForceReelQuality)";
     private static final String MARKER = "Didn't find a video bitrate for this audio selection";
     private static final String CACHE_KEY = "ForceReelQuality_AbrEvaluator";
 

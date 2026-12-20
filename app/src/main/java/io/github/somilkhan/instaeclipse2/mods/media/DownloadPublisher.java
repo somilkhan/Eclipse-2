@@ -139,7 +139,7 @@ public final class DownloadPublisher {
             }
             long posted = postDate(ctx, filename);
             if (posted > 0 && !target.setLastModified(posted))
-                io.github.somilkhan.instaeclipse2.utils.log.ModuleLog.line("(InstaEclipse | DL) post date not set on the file");
+                io.github.somilkhan.instaeclipse2.utils.log.ModuleLog.line("(Eclipse 2 | DL) post date not set on the file");
             MediaScannerConnection.scanFile(ctx, new String[]{target.getAbsolutePath()}, new String[]{mime}, null);
             io.github.somilkhan.instaeclipse2.mediacenter.MediaIndex.saved(ctx, target.getName(), null, mime, target.length(), owner, false);
         } finally { temp.delete(); }
@@ -276,7 +276,7 @@ public final class DownloadPublisher {
         long posted = postDate(ctx, filename);
         if (posted <= 0) return;
         boolean ok = PostDateStamp.stamp(source, mime, posted);
-        io.github.somilkhan.instaeclipse2.utils.log.ModuleLog.line("(InstaEclipse | DL) post date " + (ok ? "written" : "not written") + " into the file");
+        io.github.somilkhan.instaeclipse2.utils.log.ModuleLog.line("(Eclipse 2 | DL) post date " + (ok ? "written" : "not written") + " into the file");
     }
 
     /**

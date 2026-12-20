@@ -56,7 +56,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public final class FeedUfiButtonsHook {
 
-    private static final String TAG = "(InstaEclipse | FeedButtons) ";
+    private static final String TAG = "(Eclipse 2 | FeedButtons) ";
 
     public static final String REPOST_HOME = "hide_repost_home";
     public static final String REPOST_OTHER = "hide_repost_other";

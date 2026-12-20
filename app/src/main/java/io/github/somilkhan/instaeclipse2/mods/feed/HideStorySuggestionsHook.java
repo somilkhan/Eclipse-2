@@ -23,7 +23,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public final class HideStorySuggestionsHook {
 
-    private static final String TAG = "(InstaEclipse | HideStorySuggestions) ";
+    private static final String TAG = "(Eclipse 2 | HideStorySuggestions) ";
     private static final String API =
             "com.instagram.reels.midcards.suggestedusers.data.StorySuggestedUsersMidcardsApi";
     private static final String KEY = "HideStorySuggestions";

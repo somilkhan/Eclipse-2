@@ -16,6 +16,9 @@ public class RepoLinksTest {
     @After public void reset() { RepoForTests.reset(); }
 
     @Test public void theBuildSettingIsTheOnlySource() {
+        // Eclipse 2's own repository: source rows, issue reporting and GitHub update
+        // checks all derive from it. The mother repo's settings must never come back.
+        assertEquals("somilkhan/Eclipse-2", BuildConfig.GITHUB_REPO);
         assertEquals(BuildConfig.GITHUB_REPO, RepoLinks.repo());
         // That account is closed; a build pointing at it would trust whoever takes the name next.
         assertFalse(BuildConfig.GITHUB_REPO.toLowerCase(java.util.Locale.ROOT).startsWith("reso7200/"));

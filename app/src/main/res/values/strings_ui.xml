@@ -223,9 +223,9 @@
     <!-- Help -->
     <string name="help_wrong">Something wrong?</string>
     <string name="help_crash">Instagram crashes or won\'t open</string>
-    <string name="help_crash_body">Restart Instagram first. After repeated crashes InstaEclipse pauses its own features, so Instagram can open again.\n\nIf it still crashes, switch InstaEclipse off in Vector. If Instagram then opens, report the problem and attach the log.</string>
-    <string name="help_not_loading">InstaEclipse isn\'t loading</string>
-    <string name="help_not_loading_body">With root: open Vector, switch InstaEclipse on, tick Instagram, then restart Instagram.\n\nWithout root: the normal Instagram can\'t load InstaEclipse. Use Patch Instagram.</string>
+    <string name="help_crash_body">Restart Instagram first. After repeated crashes Eclipse 2 pauses its own features, so Instagram can open again.\n\nIf it still crashes, switch Eclipse 2 off in Vector. If Instagram then opens, report the problem and attach the log.</string>
+    <string name="help_not_loading">Eclipse 2 isn\'t loading</string>
+    <string name="help_not_loading_body">With root: open Vector, switch Eclipse 2 on, tick Instagram, then restart Instagram.\n\nWithout root: the normal Instagram can\'t load Eclipse 2. Use Patch Instagram.</string>
     <string name="help_one">One feature stopped working</string>
     <string name="help_one_body">Restart Instagram, some changes only apply then.\n\nIf it still does nothing, Instagram\'s own settings may block it. In Developer options, restore the default config.\n\nAfter an Instagram update a feature can break until Eclipse 2 is updated. Home shows which one.</string>
     <string name="help_text">Text is missing in the menu</string>
@@ -260,29 +260,29 @@
     <string name="clone_home">This Instagram isn\'t from Meta</string>
     <string name="clone_untrusted">Not trusted yet: no downloads or settings sync</string>
     <string name="clone_shared_key">Patched with LSPatch\'s default key, which anyone can use. Tap to patch it again with this phone\'s own key, or to allow it anyway.</string>
-    <string name="clone_own_key">Trusted automatically: patched in InstaEclipse with this phone\'s own key</string>
-    <string name="clone_own_key_dialog">Patched in InstaEclipse with this phone\'s own key, so it is trusted automatically. Nothing to approve.</string>
+    <string name="clone_own_key">Trusted automatically: patched in Eclipse 2 with this phone\'s own key</string>
+    <string name="clone_own_key_dialog">Patched in Eclipse 2 with this phone\'s own key, so it is trusted automatically. Nothing to approve.</string>
     <string name="clone_shared_allowed">Allowed (less safe). Tap to stop allowing it.</string>
-    <string name="clone_shared_key_dialog">This copy was patched with LSPatch\'s default key. Anyone can sign an app with that key, so it doesn\'t prove who made this copy, and InstaEclipse won\'t sync settings or save downloads for it.\n\nPatch it again here: it gets this phone\'s own InstaEclipse key (made automatically, nothing to set up) and is trusted right away.</string>
-    <string name="clone_shared_allowed_dialog">You allowed this copy anyway, although it still has LSPatch\'s default key. Any app signed with that key could replace it and keep its access to InstaEclipse.\n\nPatching it again gives it this phone\'s own key, which is safe.</string>
-    <!-- A patched Instagram with an older InstaEclipse inside (OutdatedCopies) -->
-    <string name="home_repatch_one">%1$s has an older InstaEclipse inside</string>
-    <string name="home_repatch_many">Instagram copies with an older InstaEclipse inside: %1$d</string>
+    <string name="clone_shared_key_dialog">This copy was patched with LSPatch\'s default key. Anyone can sign an app with that key, so it doesn\'t prove who made this copy, and Eclipse 2 won\'t sync settings or save downloads for it.\n\nPatch it again here: it gets this phone\'s own Eclipse 2 key (made automatically, nothing to set up) and is trusted right away.</string>
+    <string name="clone_shared_allowed_dialog">You allowed this copy anyway, although it still has LSPatch\'s default key. Any app signed with that key could replace it and keep its access to Eclipse 2.\n\nPatching it again gives it this phone\'s own key, which is safe.</string>
+    <!-- A patched Instagram with an older Eclipse 2 inside (OutdatedCopies) -->
+    <string name="home_repatch_one">%1$s has an older Eclipse 2 inside</string>
+    <string name="home_repatch_many">Instagram copies with an older Eclipse 2 inside: %1$d</string>
     <string name="home_repatch_body">Patch it again to get everything in this version. You stay signed in, and until then it keeps working as it is.</string>
     <string name="home_repatch_pick">Patch these again: %1$s</string>
-    <string name="home_repatch_sub">Put this version of InstaEclipse into your patched Instagram</string>
-    <string name="clone_outdated">Older InstaEclipse inside: patch it again</string>
-    <string name="menu_repatch_title">This Instagram runs an older InstaEclipse</string>
-    <string name="menu_repatch_sub">The InstaEclipse app is newer. Patch this Instagram again from it; until then everything keeps working as it is.</string>
+    <string name="home_repatch_sub">Put this version of Eclipse 2 into your patched Instagram</string>
+    <string name="clone_outdated">Older Eclipse 2 inside: patch it again</string>
+    <string name="menu_repatch_title">This Instagram runs an older Eclipse 2</string>
+    <string name="menu_repatch_sub">The Eclipse 2 app is newer. Patch this Instagram again from it; until then everything keeps working as it is.</string>
     <string name="clone_patch_again">Patch it again</string>
     <string name="clone_patch_again_recommended">Patch again with this phone\'s key (recommended)</string>
-    <string name="clone_repatch_warning">InstaEclipse patches this copy again with this phone\'s own key. The old key hands over to the new one, so Android normally updates the copy in place and you stay signed in.\n\nIf Android still refuses the update because the signature changed, InstaEclipse asks to uninstall the old copy first. That copy is then logged out and you sign in to it again.</string>
+    <string name="clone_repatch_warning">Eclipse 2 patches this copy again with this phone\'s own key. The old key hands over to the new one, so Android normally updates the copy in place and you stay signed in.\n\nIf Android still refuses the update because the signature changed, Eclipse 2 asks to uninstall the old copy first. That copy is then logged out and you sign in to it again.</string>
     <string name="clone_allow_anyway">Allow anyway (less safe)</string>
-    <string name="clone_allow_anyway_warning">Anyone can sign an app with this key. So another app installed under this Instagram\'s name could change your InstaEclipse settings and save files to your download folder.\n\nOnly allow it if you installed this copy yourself.</string>
+    <string name="clone_allow_anyway_warning">Anyone can sign an app with this key. So another app installed under this Instagram\'s name could change your Eclipse 2 settings and save files to your download folder.\n\nOnly allow it if you installed this copy yourself.</string>
     <string name="clone_allow_anyway_ok">Allow anyway</string>
     <string name="clone_stop_allowing">Stop allowing</string>
-    <string name="ig_sync_denied_untrusted">InstaEclipse: approve this Instagram copy in the InstaEclipse app to sync settings</string>
-    <string name="ig_sync_denied_shared_key">InstaEclipse: patch this Instagram again in the InstaEclipse app to sync settings</string>
+    <string name="ig_sync_denied_untrusted">Eclipse 2: approve this Instagram copy in the Eclipse 2 app to sync settings</string>
+    <string name="ig_sync_denied_shared_key">Eclipse 2: patch this Instagram again in the Eclipse 2 app to sync settings</string>
     <string name="clone_trusted">Trusted</string>
     <string name="about_telegram">Telegram group</string>
     <string name="about_telegram_channel">Telegram channel</string>

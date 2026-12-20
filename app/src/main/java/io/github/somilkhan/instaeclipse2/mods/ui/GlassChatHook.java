@@ -66,7 +66,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * setting. View ids only. Main thread only.
  */
 public final class GlassChatHook {
-    private static final String TAG = "(InstaEclipse | GlassChat) ";
+    private static final String TAG = "(Eclipse 2 | GlassChat) ";
     private static final String[] AVATAR_NAMES = {
             "header_avatar", "header_avatar_view", "floating_header_avatar",
             "floating_header_faceswarm", "floating_header_group_photo_faceswarm",

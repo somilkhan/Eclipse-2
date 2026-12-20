@@ -369,7 +369,7 @@ public class Module {
         if (installed == null || !installed.isFile()) return false;
         try {
             System.load(installed.getAbsolutePath());
-            ModuleLog.line("(InstaEclipse) libdexkit.so of the installed app loaded for this update");
+            ModuleLog.line("(Eclipse 2) libdexkit.so of the installed app loaded for this update");
             return true;
         } catch (Throwable t) {
             return false;
@@ -536,7 +536,7 @@ public class Module {
                     try {
                         if (!skip("IgThemeHook")) new IgThemeHook().install(context.getClassLoader());
                     } catch (Throwable t) {
-                        ModuleLog.line("(InstaEclipse | Theme): early install failed: " + t);
+                        ModuleLog.line("(Eclipse 2 | Theme): early install failed: " + t);
                     }
                     // ...and the other way: bring the companion's copy up to date with changes
                     // made in this menu (newer side wins per key, see PrefsMerge).
@@ -682,7 +682,7 @@ public class Module {
                     try {
                         if (!skip("StoryTrayOrderHook")) io.github.somilkhan.instaeclipse2.mods.ghost.StoryTrayOrderHook.install(dexKitBridge, lpparam.classLoader); // unseen stories first
                     } catch (Throwable ignored) {
-                        ModuleLog.line("(InstaEclipse | StoryTrayOrder): ❌ Failed to hook");
+                        ModuleLog.line("(Eclipse 2 | StoryTrayOrder): ❌ Failed to hook");
                     }
                     try {
                         io.github.somilkhan.instaeclipse2.utils.ghost.CurrentConversation.install(dexKitBridge, lpparam.classLoader);
@@ -744,14 +744,14 @@ public class Module {
                     try {
                         if (!skip("FeedUfiButtonsHook")) new io.github.somilkhan.instaeclipse2.mods.feed.FeedUfiButtonsHook().install(dexKitBridge, lpparam.classLoader, context);
                     } catch (Throwable t) {
-                        ModuleLog.line("(InstaEclipse | FeedButtons): ❌ Failed to hook: " + t);
+                        ModuleLog.line("(Eclipse 2 | FeedButtons): ❌ Failed to hook: " + t);
                     }
 
                     // Download buttons right on Stories (next to the like button)
                     try {
                         if (!skip("InlineDownloadButtons")) io.github.somilkhan.instaeclipse2.mods.media.InlineDownloadButtons.install(dexKitBridge, lpparam.classLoader);
                     } catch (Throwable t) {
-                        ModuleLog.line("(InstaEclipse | DownloadButtons): ❌ Failed to hook: " + t);
+                        ModuleLog.line("(Eclipse 2 | DownloadButtons): ❌ Failed to hook: " + t);
                     }
 
                     try {
@@ -815,7 +815,7 @@ public class Module {
                     try {
                         if (!skip("HideStorySuggestionsHook")) io.github.somilkhan.instaeclipse2.mods.feed.HideStorySuggestionsHook.install(hostClassLoader);
                     } catch (Throwable t) {
-                        ModuleLog.line("(InstaEclipse | HideStorySuggestions): ❌ Failed to hook: " + t);
+                        ModuleLog.line("(Eclipse 2 | HideStorySuggestions): ❌ Failed to hook: " + t);
                     }
 
                     // Suggested accounts and filtered reels out of the Reels tab (#298)
@@ -920,21 +920,21 @@ public class Module {
                     try {
                         if (!skip("FollowingHomeHook")) new io.github.somilkhan.instaeclipse2.mods.feed.FollowingHomeHook().install(dexKitBridge, hostClassLoader);
                     } catch (Throwable t) {
-                        ModuleLog.line("(InstaEclipse | FollowingHome): ❌ Failed to hook: " + t);
+                        ModuleLog.line("(Eclipse 2 | FollowingHome): ❌ Failed to hook: " + t);
                     }
 
                     // Full screen Home: system bars hidden while Home is in front
                     try {
                         if (!skip("FullScreenHomeHook")) new io.github.somilkhan.instaeclipse2.mods.ui.FullScreenHomeHook().install();
                     } catch (Throwable t) {
-                        ModuleLog.line("(InstaEclipse | FullScreenHome): ❌ Failed to hook: " + t);
+                        ModuleLog.line("(Eclipse 2 | FullScreenHome): ❌ Failed to hook: " + t);
                     }
 
                     // Double-tap like animation picked from Instagram's own set
                     try {
                         if (!skip("LikeAnimationHook")) new io.github.somilkhan.instaeclipse2.mods.feed.LikeAnimationHook().install(hostClassLoader);
                     } catch (Throwable t) {
-                        ModuleLog.line("(InstaEclipse | LikeAnimation): ❌ Failed to hook: " + t);
+                        ModuleLog.line("(Eclipse 2 | LikeAnimation): ❌ Failed to hook: " + t);
                     }
 
                     // "Follows you" label on profiles (#239)
@@ -1136,7 +1136,7 @@ public class Module {
                     try {
                         if (!skip("CommentNoKeyboardHook")) new io.github.somilkhan.instaeclipse2.mods.extras.CommentNoKeyboardHook().install();
                     } catch (Throwable ignored) {
-                        ModuleLog.line("(InstaEclipse | CommentNoKeyboard): ❌ Failed to hook");
+                        ModuleLog.line("(Eclipse 2 | CommentNoKeyboard): ❌ Failed to hook");
                     }
 
                     // Disable Double Tap to Like
@@ -1156,7 +1156,7 @@ public class Module {
                     try {
                         if (!skip("FeedGesturesHook")) new io.github.somilkhan.instaeclipse2.mods.extras.FeedGesturesHook().install(dexKitBridge, lpparam.classLoader);
                     } catch (Throwable t) {
-                        ModuleLog.line("(InstaEclipse | FeedGestures): ❌ Failed to hook: " + t);
+                        ModuleLog.line("(Eclipse 2 | FeedGestures): ❌ Failed to hook: " + t);
                     }
 
                     // Photo Zoom (long-press)
@@ -1191,7 +1191,7 @@ public class Module {
                     try {
                         if (!skip("HdrBrightnessHook")) new io.github.somilkhan.instaeclipse2.mods.media.HdrBrightnessHook().install();
                     } catch (Throwable ignored) {
-                        ModuleLog.line("(InstaEclipse | HdrBrightness): ❌ Failed to hook");
+                        ModuleLog.line("(Eclipse 2 | HdrBrightness): ❌ Failed to hook");
                     }
 
                     // Force "Upload at highest quality" always on

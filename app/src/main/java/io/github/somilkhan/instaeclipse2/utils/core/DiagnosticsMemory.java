@@ -35,7 +35,7 @@ public final class DiagnosticsMemory {
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "InstaEclipse-Diagnostics");
+        Thread t = new Thread(r, "Eclipse2-Diagnostics");
         t.setDaemon(true);
         return t;
     });
@@ -86,7 +86,7 @@ public final class DiagnosticsMemory {
             } catch (SecurityException refused) {
                 // The settings sync already explains a refusal.
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse) Diagnostics: could not leave the report with the app: " + t.getClass().getSimpleName());
+                ModuleLog.line("(Eclipse 2) Diagnostics: could not leave the report with the app: " + t.getClass().getSimpleName());
             }
         });
     }

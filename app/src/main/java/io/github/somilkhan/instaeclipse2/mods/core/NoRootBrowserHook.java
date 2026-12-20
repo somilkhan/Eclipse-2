@@ -39,20 +39,20 @@ public final class NoRootBrowserHook {
         try {
             Class<?> installer = XposedHelpers.findClassIfExists(INSTALLER, cl);
             if (installer == null) {
-                ModuleLog.line("(InstaEclipse | NoRootBrowser): Helium installer not found, nothing to do");
+                ModuleLog.line("(Eclipse 2 | NoRootBrowser): Helium installer not found, nothing to do");
                 return;
             }
             int n = XposedBridge.hookAllMethods(installer, "installLazy", new XC_MethodHook() {
                 @Override
                 protected void beforeHookedMethod(MethodHookParam param) {
                     param.setThrowable(new IllegalStateException(
-                            "InstaEclipse: Helium is not used without root"));
-                    ModuleLog.line("(InstaEclipse | NoRootBrowser): kept the system WebView for the in-app browser");
+                            "Eclipse 2: Helium is not used without root"));
+                    ModuleLog.line("(Eclipse 2 | NoRootBrowser): kept the system WebView for the in-app browser");
                 }
             }).size();
-            ModuleLog.line("(InstaEclipse | NoRootBrowser): ✅ Hooked Helium installer (" + n + ")");
+            ModuleLog.line("(Eclipse 2 | NoRootBrowser): ✅ Hooked Helium installer (" + n + ")");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | NoRootBrowser): ⚠️ " + t);
+            ModuleLog.line("(Eclipse 2 | NoRootBrowser): ⚠️ " + t);
         }
     }
 }

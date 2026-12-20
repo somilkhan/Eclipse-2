@@ -42,7 +42,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * drawing; elsewhere the sheet keeps its own background. View ids only. Main thread only.
  */
 public final class GlassSheetHook {
-    private static final String TAG = "(InstaEclipse | GlassSheet) ";
+    private static final String TAG = "(Eclipse 2 | GlassSheet) ";
     private static final String[] CHAIN = {"layout_container_bottom_sheet", "bottom_sheet_container",
             "bottom_sheet_content_container", "bottom_sheet_container_view"};
     private static final Set<View> watched = Collections.newSetFromMap(new WeakHashMap<>());

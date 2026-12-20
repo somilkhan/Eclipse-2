@@ -18,7 +18,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public final class HdrBrightnessHook {
     static final String KEY = "normal_hdr_brightness";
-    private static final String TAG = "(InstaEclipse | HdrBrightness): ";
+    private static final String TAG = "(Eclipse 2 | HdrBrightness): ";
 
     public void install() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return; // no HDR colour mode before 8.0

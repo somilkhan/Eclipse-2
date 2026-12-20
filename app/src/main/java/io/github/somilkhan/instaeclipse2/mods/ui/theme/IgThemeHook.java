@@ -377,13 +377,13 @@ public class IgThemeHook {
             return;
         }
         if (now.equals(dismissedTheme)) return;
-        ModuleLog.line("(InstaEclipse | Theme): theme changed, asking to restart Instagram to apply it");
+        ModuleLog.line("(Eclipse 2 | Theme): theme changed, asking to restart Instagram to apply it");
         io.github.somilkhan.instaeclipse2.utils.toast.IeToast.withAction(activity,
                 io.github.somilkhan.instaeclipse2.utils.i18n.I18n.t(activity, io.github.somilkhan.instaeclipse2.R.string.theme_restart_prompt),
                 io.github.somilkhan.instaeclipse2.utils.i18n.I18n.t(activity, io.github.somilkhan.instaeclipse2.R.string.theme_restart_button),
                 () -> {
                     appliedTheme = themeSettings();
-                    ModuleLog.line("(InstaEclipse | Theme): restarting Instagram for the new theme");
+                    ModuleLog.line("(Eclipse 2 | Theme): restarting Instagram for the new theme");
                     io.github.somilkhan.instaeclipse2.utils.core.RestartActivity.restartHost(activity);
                 },
                 () -> dismissedTheme = now).show();

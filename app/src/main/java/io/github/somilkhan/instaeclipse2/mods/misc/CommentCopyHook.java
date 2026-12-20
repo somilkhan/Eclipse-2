@@ -105,7 +105,7 @@ public class CommentCopyHook {
         try {
             installNativeMenu(bridge, classLoader);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | CopyComment): ⚠️ native menu – " + t);
+            ModuleLog.line("(Eclipse 2 | CopyComment): ⚠️ native menu – " + t);
         }
 
         // Cache path - try the new mechanism's cache, then the old mechanism's
@@ -454,7 +454,7 @@ public class CommentCopyHook {
             try {
                 Activity ctx = currentActivity;
                 if (ctx == null) return;
-                if (!nativeMenu) ModuleLog.line("(InstaEclipse | CopyComment): long-press (" + param.method.getName() + ")");
+                if (!nativeMenu) ModuleLog.line("(Eclipse 2 | CopyComment): long-press (" + param.method.getName() + ")");
 
                 String commentId = (String) param.args[0];
                 String mediaId = (String) param.args[1];
@@ -473,7 +473,7 @@ public class CommentCopyHook {
                 String text = commentText(comment, !media.isEmpty());
                 // Show comment GIF names: the GIF / sticker title, shown as its own row that copies it
                 String gif = gifName ? io.github.somilkhan.instaeclipse2.mods.media.CommentMedia.gifTitle(comment) : null;
-                if (gifName) ModuleLog.line("(InstaEclipse | CommentGifName): long-press media=" + media.size()
+                if (gifName) ModuleLog.line("(Eclipse 2 | CommentGifName): long-press media=" + media.size()
                         + " title=" + (gif == null ? "none" : "\"" + gif + "\""));
                 if (gif != null && gif.equals(text == null ? null : text.trim())) text = null; // the title, not what they wrote
                 if (!copy) media = java.util.Collections.emptyList(); // download rows belong to Copy comment
@@ -491,10 +491,10 @@ public class CommentCopyHook {
                 // Our rows normally land in Instagram's own menu (installNativeMenu). Only when
                 // that menu didn't get them shortly after this long-press, show our own dialog.
                 final long pressedAt = android.os.SystemClock.uptimeMillis();
-                ModuleLog.line("(InstaEclipse | CopyComment): long-press, waiting for Instagram's menu");
+                ModuleLog.line("(Eclipse 2 | CopyComment): long-press, waiting for Instagram's menu");
                 MAIN.postDelayed(() -> {
                     if (nativeShownAt >= pressedAt) return;
-                    ModuleLog.line("(InstaEclipse | CopyComment): Instagram's menu had no rows of ours, showing dialog");
+                    ModuleLog.line("(Eclipse 2 | CopyComment): Instagram's menu had no rows of ours, showing dialog");
                     showCopyPopup(ctx, fText, fMedia, commentId, names, gif);
                 }, 700);
             } catch (Throwable t) {
@@ -528,7 +528,7 @@ public class CommentCopyHook {
         try {
             handler = cl.loadClass(EFFECT_HANDLER_CLASS);
         } catch (ClassNotFoundException e) {
-            ModuleLog.line("(InstaEclipse | CopyComment): native menu not available (no effect handler)");
+            ModuleLog.line("(Eclipse 2 | CopyComment): native menu not available (no effect handler)");
             return;
         }
         Class<?> fragmentClass = cl.loadClass("androidx.fragment.app.Fragment");
@@ -548,7 +548,7 @@ public class CommentCopyHook {
             if (builder != null) break;
         }
         if (builder == null) {
-            ModuleLog.line("(InstaEclipse | CopyComment): native menu not available (no popup builder)");
+            ModuleLog.line("(Eclipse 2 | CopyComment): native menu not available (no popup builder)");
             return;
         }
 
@@ -568,7 +568,7 @@ public class CommentCopyHook {
                 } catch (Throwable ignored) {}
             }
             if (mapper == null) {
-                ModuleLog.line("(InstaEclipse | CopyComment): native menu not available (no row mapper in "
+                ModuleLog.line("(Eclipse 2 | CopyComment): native menu not available (no row mapper in "
                         + builder.getDeclaringClass().getName() + "." + builder.getName() + ")");
                 return;
             }
@@ -591,15 +591,15 @@ public class CommentCopyHook {
                     out.addAll(extra);
                     p.setResult(out);
                     nativeShownAt = android.os.SystemClock.uptimeMillis();
-                    ModuleLog.line("(InstaEclipse | CopyComment): added " + extra.size() + " row(s) to Instagram's comment menu");
+                    ModuleLog.line("(Eclipse 2 | CopyComment): added " + extra.size() + " row(s) to Instagram's comment menu");
                 } catch (Throwable t) {
-                    ModuleLog.line("(InstaEclipse | CopyComment): ❌ native rows – " + t);
+                    ModuleLog.line("(Eclipse 2 | CopyComment): ❌ native rows – " + t);
                 }
             }
         });
         nativeMenu = true;
         FeatureStatusTracker.setHooked("CopyComment");
-        ModuleLog.line("(InstaEclipse | CopyComment): ✅ Hooked Instagram's comment menu "
+        ModuleLog.line("(Eclipse 2 | CopyComment): ✅ Hooked Instagram's comment menu "
                 + builder.getDeclaringClass().getName() + "." + builder.getName() + " / "
                 + mapper.getDeclaringClass().getName() + "." + mapper.getName());
     }
@@ -622,7 +622,7 @@ public class CommentCopyHook {
         final String gif = gifName ? io.github.somilkhan.instaeclipse2.mods.media.CommentMedia.gifTitle(comment) : null;
         if (gif != null && gif.equals(text == null ? null : text.trim())) text = null; // the title, not what they wrote
         final String body = text == null ? "" : text.trim();
-        if (gifName) ModuleLog.line("(InstaEclipse | CommentGifName): menu media=" + media.size()
+        if (gifName) ModuleLog.line("(Eclipse 2 | CommentGifName): menu media=" + media.size()
                 + " title=" + (gif == null ? "none" : "\"" + gif + "\""));
 
         if (copy && !media.isEmpty()) {
@@ -685,7 +685,7 @@ public class CommentCopyHook {
             switch (m.getName()) {
                 case "equals": return a != null && a.length == 1 && proxy == a[0];
                 case "hashCode": return System.identityHashCode(proxy);
-                case "toString": return "InstaEclipse comment row";
+                case "toString": return "Eclipse 2 comment row";
             }
             Class<?> r = m.getReturnType();
             if (r == boolean.class) return true;
@@ -693,7 +693,7 @@ public class CommentCopyHook {
                 // after IG's popup has closed
                 MAIN.post(() -> {
                     try { action.run(); }
-                    catch (Throwable t) { ModuleLog.line("(InstaEclipse | CopyComment): ❌ row action – " + t); }
+                    catch (Throwable t) { ModuleLog.line("(Eclipse 2 | CopyComment): ❌ row action – " + t); }
                 });
                 return null;
             }

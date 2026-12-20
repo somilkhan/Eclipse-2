@@ -27,21 +27,27 @@ android {
         versionCode 102
         versionName '1.0.0'
 
-        // The project's public GitHub repository, "owner/name". Empty while there is none: the app
-        // then hides its source rows, makes no update requests unless UPDATE_URL is set, and sends problem
-        // reports to the Telegram group. Setting it brings all of that back (see RepoLinks).
+        // This project's own public GitHub repository, "owner/name" (see RepoLinks). Empty would hide
+        // the source rows, make no update requests unless UPDATE_URL is set, and send problem reports
+        // to the Telegram group instead of a new issue here.
         // Never put an account here that the project doesn't control: updates come from it.
-        buildConfigField "String", "GITHUB_REPO", "\"\""
+        buildConfigField "String", "GITHUB_REPO", "\"somilkhan/Eclipse-2\""
         // Where updates are hosted, if not on GitHub: an https folder holding releases.json and
         // the APKs it lists (see UpdateSource). Comes before GITHUB_REPO when both are set.
-        buildConfigField "String", "UPDATE_URL", "\"https://get.eclipsemods.com/instaeclipse\""
+        // Empty for Eclipse 2: updates come from the GitHub releases of GITHUB_REPO above. The old
+        // value (the mother repo's get.eclipsemods.com folder) served upstream builds and must not
+        // be offered to Eclipse 2 users.
+        buildConfigField "String", "UPDATE_URL", "\"\""
         // Discord invite. Empty for now: the About and Help rows say "Coming soon" until it is set.
         buildConfigField "String", "DISCORD_URL", '""'
         // Over-the-air updates: the https folder holding updates.json, and the public keys that sign it.
         // Either one empty = off. OTA_KEY holds two keys, "everyday,spare": either may sign (see docs/OTA.md).
         // The private keys never go near this repository or the server.
-        buildConfigField "String", "OTA_URL", '"https://get.eclipsemods.com/instaeclipse/ota"'
-        buildConfigField "String", "OTA_KEY", '"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEHKcXnZF8Qe8uNaXPIXtejJHO3II+/3kYNhQEAK0WjfvD7WcI8HqIr0OqJGsY0tW9HZjCvsb3VYTjO212KxLObg==,MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEqHapGp+jiFS3KZxfomrPp1HU1zeU/X0VBqIdfTPISt58wJ66RfgU654Ae19aOaZNEZL5Y0K1Q3memuDmwzelgg=="'
+        // Empty for Eclipse 2 (deliberate): the mother repo's OTA server and signing keys that used
+        // to be here would offer upstream InstaEclipse OTA builds to Eclipse 2 users. Eclipse 2 has
+        // no OTA keys of its own yet; set both fields only when its own OTA server and keypair exist.
+        buildConfigField "String", "OTA_URL", '""'
+        buildConfigField "String", "OTA_KEY", '""'
         // Over-the-air update number: -Pie.ota=1 is shown as OTA 1. It keeps counting up across
         // app versions and is 0 in the installed app.
         buildConfigField "int", "OTA_NUMBER", "${(project.findProperty('ie.ota') ?: '0') as int}"

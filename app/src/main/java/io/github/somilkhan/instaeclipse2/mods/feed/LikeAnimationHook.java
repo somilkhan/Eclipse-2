@@ -29,7 +29,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * The idea of using IG's own animations comes from MyInsta's LikeAnimation.
  */
 public final class LikeAnimationHook {
-    private static final String TAG = "(InstaEclipse | LikeAnimation): ";
+    private static final String TAG = "(Eclipse 2 | LikeAnimation): ";
     private static final String VIEW = "com.instagram.ui.mediaactions.LikeActionView";
     public static final String RANDOM = "RANDOM";
 

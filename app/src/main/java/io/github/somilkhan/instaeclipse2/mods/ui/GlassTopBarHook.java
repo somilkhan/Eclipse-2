@@ -48,7 +48,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * Everything changed is put back when the flag goes off. View ids only. Main thread only.
  */
 public final class GlassTopBarHook {
-    private static final String TAG = "(InstaEclipse | GlassTopBar) ";
+    private static final String TAG = "(Eclipse 2 | GlassTopBar) ";
     private static final Map<View, Bar> bars = new java.util.WeakHashMap<>();
     private static final java.util.Set<View> watched =
             java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());

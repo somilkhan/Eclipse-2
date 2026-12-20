@@ -348,7 +348,7 @@ A big Instagram update can still knock a feature out until it is patched. If a f
 
 > Get Instagram [459.0.0.39.68 from APKMirror](https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-459-0-0-39-68-release/) rather than the Play Store. The Play build is not always fully supported.
 
-Download the latest APK from [**get.eclipsemods.com**](https://get.eclipsemods.com/instaeclipse), then follow the path for your phone.
+Download the latest Eclipse 2 APK from [**GitHub Releases**](https://github.com/somilkhan/Eclipse-2/releases/latest), then follow the path for your phone.
 
 ### Rooted, with Vector
 
@@ -428,7 +428,7 @@ Ask on [Discord](https://discord.gg/4WQdnRy5pq) or in the [Telegram group](https
 
 ## Community
 
-- **Downloads:** [get.eclipsemods.com](https://get.eclipsemods.com/instaeclipse)
+- **Downloads:** [GitHub Releases](https://github.com/somilkhan/Eclipse-2/releases/latest) · **Source:** [github.com/somilkhan/Eclipse-2](https://github.com/somilkhan/Eclipse-2)
 - **Announcements:** [Telegram channel](https://t.me/Eclipse_mods_a)
 - **Questions and help:** [Telegram group](https://t.me/EclipseMods_Discussion)
 - **Discord:** [join the server](https://discord.gg/4WQdnRy5pq) for help, bug reports and test builds

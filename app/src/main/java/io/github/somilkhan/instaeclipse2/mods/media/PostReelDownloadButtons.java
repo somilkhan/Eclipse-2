@@ -60,7 +60,7 @@ public final class PostReelDownloadButtons {
 
     public static final String KEY_POSTS = "download_button_posts";
     public static final String KEY_REELS = "download_button_reels";
-    private static final String TAG = "(InstaEclipse | DownloadButtons) ";
+    private static final String TAG = "(Eclipse 2 | DownloadButtons) ";
     private static final String POST_TAG = "ie_post_download";
     private static final String REEL_TAG = "ie_reel_download";
 

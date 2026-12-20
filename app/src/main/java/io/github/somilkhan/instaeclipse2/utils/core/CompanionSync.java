@@ -100,18 +100,18 @@ public final class CompanionSync {
             // A theme change the live broadcast missed: apply it the same way the broadcast does,
             // or Instagram keeps the old (or stock) colours until the theme is set again.
             if (themeChanged) {
-                ModuleLog.line("(InstaEclipse | Theme): theme setting synced from the app, applying it");
+                ModuleLog.line("(Eclipse 2 | Theme): theme setting synced from the app, applying it");
                 new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
                     try {
                         io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeHook.ensureInstalled();
                         io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.invalidate();
                         io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeHook.refreshCurrentActivity();
                     } catch (Throwable t) {
-                        ModuleLog.line("(InstaEclipse) Sync: theme refresh failed: " + t);
+                        ModuleLog.line("(Eclipse 2) Sync: theme refresh failed: " + t);
                     }
                 });
             }
-            ModuleLog.line("(InstaEclipse) Sync: applied " + applied + " setting(s) changed in the companion app");
+            ModuleLog.line("(Eclipse 2) Sync: applied " + applied + " setting(s) changed in the companion app");
             return true;
         } catch (Throwable t) {
             ModuleLog.line("(Eclipse 2) Sync: companion pull failed: " + t);
@@ -235,7 +235,7 @@ public final class CompanionSync {
                     .call(PrefsSyncProvider.URI, PrefsSyncProvider.METHOD_PUSH, null, b);
             int n = r != null ? r.getInt(PrefsSyncProvider.RESULT_UPDATED, 0) : 0;
             repatch = r != null && r.getBoolean(io.github.somilkhan.instaeclipse2.utils.patcher.OutdatedCopies.RESULT_REPATCH, false);
-            if (n > 0) ModuleLog.line("(InstaEclipse) Sync: updated " + n + " setting(s) in the companion app");
+            if (n > 0) ModuleLog.line("(Eclipse 2) Sync: updated " + n + " setting(s) in the companion app");
         } catch (SecurityException denied) {
             refused(context, denied, "send settings to");
         } catch (Throwable t) {
@@ -257,10 +257,10 @@ public final class CompanionSync {
         boolean sharedKey = msg.contains(IpcSecurity.DENIAL_MARK + "shared_key");
         // Pulls repeat on every screen resume: say it once per Instagram start.
         if (!NOTICE_SHOWN.compareAndSet(false, true)) return;
-        ModuleLog.line("(InstaEclipse) Sync: the InstaEclipse app did not let this Instagram (" + context.getPackageName()
+        ModuleLog.line("(Eclipse 2) Sync: the Eclipse 2 app did not let this Instagram (" + context.getPackageName()
                 + ") " + what + " it: " + (sharedKey
-                ? "it was patched with LSPatch's default key, which anyone can use. Patch it again in the InstaEclipse app."
-                : "this copy isn't approved yet. Approve it in the InstaEclipse app (App & account > Instagram copies)."));
+                ? "it was patched with LSPatch's default key, which anyone can use. Patch it again in the Eclipse 2 app."
+                : "this copy isn't approved yet. Approve it in the Eclipse 2 app (App & account > Instagram copies)."));
         // Startup push runs before the first screen, and Android drops toasts from an app that
         // isn't in front: show it on the next resumed screen (or the one in front now).
         android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
@@ -272,7 +272,7 @@ public final class CompanionSync {
             Context app = context.getApplicationContext();
             if (!(app instanceof android.app.Application)) app = io.github.somilkhan.instaeclipse2.compat.AndroidAppHelper.currentApplication();
             if (!(app instanceof android.app.Application)) {
-                ModuleLog.line("(InstaEclipse) Sync: notice skipped, no application yet");
+                ModuleLog.line("(Eclipse 2) Sync: notice skipped, no application yet");
                 return;
             }
             android.app.Application application = (android.app.Application) app;
@@ -305,7 +305,7 @@ public final class CompanionSync {
                     : io.github.somilkhan.instaeclipse2.R.string.ig_sync_denied_untrusted);
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(screen, text, android.widget.Toast.LENGTH_LONG).show();
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse) Sync: notice not shown: " + t);
+            ModuleLog.line("(Eclipse 2) Sync: notice not shown: " + t);
         }
         return true;
     }

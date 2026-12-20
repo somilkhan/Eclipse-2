@@ -63,6 +63,16 @@ public class UpdateSourceTest {
         assertFalse(r.installable());
     }
 
+    /** Eclipse 2 has no hosted folder: its own GitHub releases are the update source. */
+    @Test public void thisBuildComesFromItsOwnGitHubReleases() {
+        assertFalse(UpdateSource.hosted());
+        assertTrue(UpdateSource.available());
+        assertEquals("somilkhan/Eclipse-2", UpdateSource.id());
+        assertEquals("https://api.github.com/repos/somilkhan/Eclipse-2/releases?per_page=10",
+                UpdateSource.listUrl());
+        assertEquals("https://github.com/somilkhan/Eclipse-2/releases", UpdateSource.pageUrl());
+    }
+
     private static final String BASE = "https://example.com/instaeclipse";
 
     @Test public void theHostedFolderComesFirst() {

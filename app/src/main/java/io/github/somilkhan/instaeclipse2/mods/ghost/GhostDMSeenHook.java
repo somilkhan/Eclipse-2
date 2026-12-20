@@ -236,7 +236,7 @@ public class GhostDMSeenHook {
                         }
                         if (method.equals(done)) {
                             Object err = a == null ? null : a[0];
-                            ModuleLog.line("(InstaEclipse | GhostModeSeen): seen for thread " + id
+                            ModuleLog.line("(Eclipse 2 | GhostModeSeen): seen for thread " + id
                                     + (err == null ? " reached the server" : " failed: " + err));
                             return null;
                         }
@@ -254,10 +254,10 @@ public class GhostDMSeenHook {
             XposedBridge.invokeOriginalMethod(exec, held[0], args);
             heldExec.remove(threadId);
             remember(threadId, true);
-            ModuleLog.line("(InstaEclipse | GhostModeSeen): sent held-back seen for thread " + id + " (executor)");
+            ModuleLog.line("(Eclipse 2 | GhostModeSeen): sent held-back seen for thread " + id + " (executor)");
             return true;
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | GhostModeSeen): ⚠️ executor replay failed: " + t);
+            ModuleLog.line("(Eclipse 2 | GhostModeSeen): ⚠️ executor replay failed: " + t);
             return false;
         }
     }

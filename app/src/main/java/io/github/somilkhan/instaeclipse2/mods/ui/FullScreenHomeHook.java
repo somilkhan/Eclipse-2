@@ -36,7 +36,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public final class FullScreenHomeHook {
     static final String KEY = "full_screen_home";
-    private static final String TAG = "(InstaEclipse | FullScreenHome): ";
+    private static final String TAG = "(Eclipse 2 | FullScreenHome): ";
     private static final String MAIN_CLASS = "com.instagram.mainactivity.InstagramMainActivity";
     private static final String MAIN_ALIAS = "com.instagram.android.activity.MainTabActivity";
     /** IMMERSIVE_STICKY | FULLSCREEN | HIDE_NAVIGATION, for Android 9 and 10. */

@@ -38,7 +38,7 @@ public final class TextSelectDialog {
                 dlg.show();
                 et.requestFocus();
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | SelectText) ❌ dialog: " + t);
+                ModuleLog.line("(Eclipse 2 | SelectText) ❌ dialog: " + t);
             }
         });
     }
@@ -48,11 +48,11 @@ public final class TextSelectDialog {
         try {
             ClipboardManager cm = (ClipboardManager) ctx.getSystemService(Context.CLIPBOARD_SERVICE);
             if (cm == null) return;
-            cm.setPrimaryClip(ClipData.newPlainText("InstaEclipse", text));
+            cm.setPrimaryClip(ClipData.newPlainText("Eclipse 2", text));
             MAIN.post(() -> io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx,
                     I18n.t(ctx, R.string.ig_toast_comment_copied), Toast.LENGTH_SHORT).show());
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | SelectText) ❌ copy: " + t);
+            ModuleLog.line("(Eclipse 2 | SelectText) ❌ copy: " + t);
         }
     }
 }

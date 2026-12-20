@@ -295,7 +295,7 @@ public class ForceReelQualityHook {
             android.net.ConnectivityManager cm = ctx == null ? null
                     : ctx.getSystemService(android.net.ConnectivityManager.class);
             boolean now2 = cm != null && cm.isActiveNetworkMetered();
-            if (now2 != metered) ModuleLog.line("(InstaEclipse | ForceReelQuality): data saver "
+            if (now2 != metered) ModuleLog.line("(Eclipse 2 | ForceReelQuality): data saver "
                     + (now2 ? "on (metered network): lowest quality" : "off (unmetered network)"));
             metered = now2;
         } catch (Throwable t) {

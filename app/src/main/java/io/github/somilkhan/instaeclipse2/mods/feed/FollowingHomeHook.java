@@ -41,7 +41,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public final class FollowingHomeHook {
     static final String KEY = "open_home_following";
-    private static final String TAG = "(InstaEclipse | FollowingHome): ";
+    private static final String TAG = "(Eclipse 2 | FollowingHome): ";
     private static final String CACHE = "FollowingHome_resolver";
     private static final String MAIN_CLASS = "com.instagram.mainactivity.InstagramMainActivity";
     private static final String MAIN_ALIAS = "com.instagram.android.activity.MainTabActivity";

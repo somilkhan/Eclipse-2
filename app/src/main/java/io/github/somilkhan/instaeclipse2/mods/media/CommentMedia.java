@@ -119,7 +119,7 @@ public final class CommentMedia {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | CommentGifName) ⚠️ " + t);
+            ModuleLog.line("(Eclipse 2 | CommentGifName) ⚠️ " + t);
         }
         return null;
     }

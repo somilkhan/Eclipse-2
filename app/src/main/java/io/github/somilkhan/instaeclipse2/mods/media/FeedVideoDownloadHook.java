@@ -2610,7 +2610,7 @@ public class FeedVideoDownloadHook {
             String verifiedMime = LegacyMediaSave.fetch(ctx, url, temp, isVideo ? "video/mp4" : "image/jpeg",
                     job.cancellation(), job::update);
             MediaTypeDetector.Result detected = MediaTypeDetector.verified(verifiedMime, filename);
-            ModuleLog.line("(InstaEclipse | DL | Type) requested=" + (isVideo ? "video" : "image")
+            ModuleLog.line("(Eclipse 2 | DL | Type) requested=" + (isVideo ? "video" : "image")
                     + " verified=" + verifiedMime + " file=" + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(detected.filename));
             job.step(R.string.ie_dl_saving);
             android.net.Uri saved = LegacyMediaSave.publish(ctx, temp, detected.filename, detected.mimeType, username);
@@ -2821,7 +2821,7 @@ public class FeedVideoDownloadHook {
         }
 
         // Step C: single photo
-        ModuleLog.line("(InstaEclipse | Post | DEBUG) single photo: asking Instagram for its URL");
+        ModuleLog.line("(Eclipse 2 | Post | DEBUG) single photo: asking Instagram for its URL");
         String imageUrl = imageUrlFromMedia(ctx, media);
         if (imageUrl != null) return new ArrayList<>(List.of(imageUrl));
 

@@ -33,7 +33,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * Without the hook (other Instagram versions, or in the app) the cards show a heart instead.
  */
 public final class LikeAnimationPicker {
-    private static final String TAG = "(InstaEclipse | LikeAnimation): ";
+    private static final String TAG = "(Eclipse 2 | LikeAnimation): ";
     private LikeAnimationPicker() {}
 
     public static void show(Context context, Runnable onChanged) {

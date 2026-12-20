@@ -44,7 +44,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public final class DevOptionsLauncher {
 
-    private static final String TAG = "(InstaEclipse | DevOptionsLaunch): ";
+    private static final String TAG = "(Eclipse 2 | DevOptionsLaunch): ";
     private static final String SESSION = "com.instagram.common.session.UserSession";
     private static final String CONTEXT = "android.content.Context";
     private static final String FRAGMENT_ACTIVITY = "androidx.fragment.app.FragmentActivity";

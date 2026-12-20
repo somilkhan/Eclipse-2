@@ -53,7 +53,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public final class FeedGesturesHook {
 
-    private static final String TAG = "(InstaEclipse | FeedGestures): ";
+    private static final String TAG = "(Eclipse 2 | FeedGestures): ";
 
     static final String K_PULL = "disable_pull_to_refresh";
     static final String K_TABS = "disable_swipe_to_navigate";

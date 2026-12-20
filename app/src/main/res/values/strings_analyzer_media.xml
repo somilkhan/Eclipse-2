@@ -157,7 +157,7 @@
     <string name="an_reminder_never">You haven\'t run a full update yet. It is the only way to know who left.</string>
     <string name="an_reminder_old">Your last full update was %s. Run one to see who left since.</string>
     <string name="an_settings">Analyzer settings</string>
-    <string name="an_intro">Your followers and following, compared on this phone. Only your own account. Nothing is exported unless you export it, no website or other app is used, and InstaEclipse never follows or unfollows anyone for you.</string>
+    <string name="an_intro">Your followers and following, compared on this phone. Only your own account. Nothing is exported unless you export it, no website or other app is used, and Eclipse 2 never follows or unfollows anyone for you.</string>
     <string name="an_last_full">Last full update</string>
     <string name="an_lists_known">Lists known</string>
     <string name="an_lists_known_value">%1$s followers · %2$s following</string>
@@ -166,7 +166,7 @@
     <string name="an_sec_lists">Lists</string>
     <string name="an_sec_data">Data</string>
     <string name="an_set_lists">Remember your lists</string>
-    <string name="an_set_lists_sub">When you open your Followers or Following, InstaEclipse remembers who is there. No extra requests.</string>
+    <string name="an_set_lists_sub">When you open your Followers or Following, Eclipse 2 remembers who is there. No extra requests.</string>
     <string name="an_set_follows">Record your follows and unfollows</string>
     <string name="an_set_follows_sub">With the exact time, when you do it in Instagram.</string>
     <string name="an_set_changes">Notice profile changes</string>
@@ -175,7 +175,7 @@
     <string name="an_set_quick_sub">Reads the top of your Followers to find new ones, up to %d a day. Never says who left.</string>
     <string name="an_set_full">Full update</string>
     <string name="an_set_full_sub">Reads both lists to the end at a person\'s pace, so lost followers are exact. Once a day at most.</string>
-    <string name="an_set_full_warning">A full update scrolls your own Followers and Following lists to the end, one page every 4 to 7 seconds with longer breaks, like you would by hand.\n\nReading lists can still get an account limited by Instagram, mostly big lists. InstaEclipse keeps it slow, runs it once a day at most, stops at the first page that doesn\'t come or the first check Instagram shows, and then pauses full updates for a day.\n\nUse it at your own risk. New followers show without it.</string>
+    <string name="an_set_full_warning">A full update scrolls your own Followers and Following lists to the end, one page every 4 to 7 seconds with longer breaks, like you would by hand.\n\nReading lists can still get an account limited by Instagram, mostly big lists. Eclipse 2 keeps it slow, runs it once a day at most, stops at the first page that doesn\'t come or the first check Instagram shows, and then pauses full updates for a day.\n\nUse it at your own risk. New followers show without it.</string>
     <string name="an_set_full_accept">Turn on</string>
     <string name="an_set_notify">Notify when a full update is available</string>
     <string name="an_set_notify_sub">A notification when you can run the next full update. It never starts one by itself.</string>
@@ -263,9 +263,9 @@
     <string name="mc_locked_move_out">Move out of locked folder</string>
     <string name="mc_locked_needs_lock">The locked folder needs a screen lock. Set a PIN, pattern, password or fingerprint in your phone\'s settings first.</string>
     <string name="mc_locked_warn_title">Move %1$d to the locked folder?</string>
-    <string name="mc_locked_warn">They leave your gallery and folders and only open here, after your screen lock. Uninstalling InstaEclipse or clearing its data deletes them, so move them out first.</string>
+    <string name="mc_locked_warn">They leave your gallery and folders and only open here, after your screen lock. Uninstalling Eclipse 2 or clearing its data deletes them, so move them out first.</string>
     <string name="mc_locked_moved">%1$d moved to the locked folder</string>
-    <string name="mc_locked_some">%1$d moved. %2$d couldn\'t be moved: let InstaEclipse open the download folder first.</string>
+    <string name="mc_locked_some">%1$d moved. %2$d couldn\'t be moved: let Eclipse 2 open the download folder first.</string>
     <string name="mc_unlocked_moved">%1$d moved back to your download folder</string>
     <string name="mc_unlocked_no_folder">Choose the download folder first, so the files have somewhere to go.</string>
     <string name="mc_locked_no_share">Locked files can\'t be shared. Move them out first.</string>
@@ -277,7 +277,7 @@
     <string name="mc_mini_sub">A video you leave keeps playing in a small window</string>
     <string name="mc_move_old">Move old files</string>
     <string name="mc_move_old_sub">Bring downloads from another folder into your download folder</string>
-    <string name="mc_move_old_text">Pick the folder your older downloads are in, for example Pictures/InstaEclipse, Movies or DCIM. Its photos, videos and audio move into your download folder and show here.</string>
+    <string name="mc_move_old_text">Pick the folder your older downloads are in, for example Pictures/Eclipse 2, Movies or DCIM. Its photos, videos and audio move into your download folder and show here.</string>
     <string name="mc_move_old_pick">Pick the folder</string>
     <string name="mc_move_old_busy">Moving files…</string>
     <string name="mc_move_old_done">%1$d files moved</string>

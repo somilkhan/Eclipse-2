@@ -39,7 +39,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 public final class CommentNoKeyboardHook {
 
     public static final String KEY = "comments_without_keyboard";
-    private static final String TAG = "(InstaEclipse | CommentNoKeyboard) ";
+    private static final String TAG = "(Eclipse 2 | CommentNoKeyboard) ";
     private static final String[] FIELDS = {"layout_comment_thread_edittext_multiline", "layout_comment_thread_edittext"};
     private static final long OPENING_MS = 1000;
 

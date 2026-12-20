@@ -40,7 +40,7 @@ import io.github.somilkhan.instaeclipse2.utils.toast.IeToast;
  */
 public final class OwnUpdate {
 
-    private static final String TAG = "(InstaEclipse | Analyzer) ";
+    private static final String TAG = "(Eclipse 2 | Analyzer) ";
     public static final String ACTION = BuildConfig.APPLICATION_ID + ".ACTION_ANALYZER_UPDATE";
     public static final String QUICK = "quick", FULL = "full";
     static final int QUICK_PER_DAY = 3;

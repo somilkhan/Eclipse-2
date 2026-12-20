@@ -53,7 +53,7 @@ import io.github.somilkhan.instaeclipse2.utils.ui.ResIds;
  */
 public final class ProfileSelect {
 
-    private static final String TAG = "(InstaEclipse | ProfileSelect) ";
+    private static final String TAG = "(Eclipse 2 | ProfileSelect) ";
     private static final String BTN_TAG = "ie_profile_select_btn";
     private static final String LAYER_TAG = "ie_profile_select_layer";
     private static final String FRAGMENT = "com.instagram.profile.fragment.UserDetailFragment";
