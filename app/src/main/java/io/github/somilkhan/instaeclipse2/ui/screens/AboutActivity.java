@@ -56,6 +56,9 @@ public final class AboutActivity extends SubScreenActivity {
                 .support(R.string.about_owner_role);
         if (Credits.OWNER.link() != null) owner.opens(() -> Ui.openUrl(this, Credits.OWNER.link()));
         Ui.section(screen, getString(R.string.about_people)).addView(owner);
+        Ui.section(screen, null).addView(new Row(this)
+                .title(R.string.about_upstream).support(R.string.about_upstream_sub)
+                .opens(() -> Ui.openUrl(this, RepoLinks.UPSTREAM_URL)));
     }
 
     /** A link row when there is an address, else a greyed "Coming soon" row that does nothing. */

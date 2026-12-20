@@ -24,6 +24,9 @@ public final class RepoLinks {
     /** Tips for hosting and tools. */
     public static final String SUPPORT_URL = "https://www.thankyouverymuch.co/zehen";
 
+    /** The project Eclipse 2 is built on, by ReSo7200 and Abdul. */
+    public static final String UPSTREAM_URL = "https://git.eclipsemods.com/eclipse/InstaEclipse";
+
     /**
      * Invite to the Discord server. Empty until the owner opens the server; the Discord rows stay
      * hidden (or say "Coming soon") until then.

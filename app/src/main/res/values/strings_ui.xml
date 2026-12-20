@@ -289,6 +289,8 @@
     <string name="about_support">Support development</string>
     <string name="about_support_sub">Tips pay for hosting and AI tools</string>
     <string name="about_owner_role">Creator and owner of Eclipse 2</string>
+    <string name="about_upstream">Built on InstaEclipse</string>
+    <string name="about_upstream_sub">The upstream project, by ReSo7200 and Abdul</string>
     <string name="about_thanks">Special thanks</string>
 
     <!-- Features -->

@@ -466,6 +466,10 @@ Eclipse 2 is free, and every feature stays free. If it's useful to you, you can 
 
 **Thank you** to b4lol for the extras, security and performance work in this release, to [izadiegizabal](https://github.com/izadiegizabal) for own story downloads, and to everyone who translated Eclipse 2 into their language.
 
+<br/>
+
+**Built on [InstaEclipse](https://git.eclipsemods.com/eclipse/InstaEclipse)**: thank you to its authors, ReSo7200 and Abdul, for the upstream work Eclipse 2 grows from.
+
 </div>
 
 ---
