@@ -28,7 +28,7 @@ public class UpdatePolicyTest {
         assertFalse(UrlPolicy.isAllowed(null));
         assertTrue(UrlPolicy.isOwnLink("https://github.com/example/app/releases/latest"));
         assertFalse(UrlPolicy.isOwnLink("https://github.com/someone-else/InstaEclipse/releases"));
-        assertTrue(UrlPolicy.isSafeExternalLink("https://t.me/EclipseMods_Discussion"));
+        assertTrue(UrlPolicy.isSafeExternalLink("https://t.me/Eclipse2discussion"));
         assertFalse(UrlPolicy.isSafeExternalLink("intent://x#Intent;end"));
         assertFalse(UrlPolicy.isSafeExternalLink("file:///sdcard/x"));
     }

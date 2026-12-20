@@ -6,7 +6,7 @@
 
   <p>
     <a href="https://t.me/Eclipse_mods_a"><img alt="Telegram channel" src="https://img.shields.io/badge/Telegram-Announcements-26A5E4?style=for-the-badge&logo=telegram&labelColor=0d0d0d"/></a>
-    <a href="https://t.me/EclipseMods_Discussion"><img alt="Telegram group" src="https://img.shields.io/badge/Telegram-Chat-26A5E4?style=for-the-badge&logo=telegram&labelColor=0d0d0d"/></a>
+    <a href="https://t.me/Eclipse2discussion"><img alt="Telegram group" src="https://img.shields.io/badge/Telegram-Chat-26A5E4?style=for-the-badge&logo=telegram&labelColor=0d0d0d"/></a>
     <a href="https://discord.gg/4WQdnRy5pq"><img alt="Discord" src="https://img.shields.io/badge/Discord-Join-5865F2?style=for-the-badge&logo=discord&labelColor=0d0d0d"/></a>
     <a href="https://www.thankyouverymuch.co/zehen"><img alt="Support the project" src="https://img.shields.io/badge/Support-Leave%20a%20tip-FF6433?style=for-the-badge&labelColor=0d0d0d"/></a>
     <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/License-GPL--3.0-1a1a2e?style=for-the-badge&labelColor=0d0d0d"/></a>
@@ -387,7 +387,7 @@ Download the latest Eclipse 2 APK from [**GitHub Releases**](https://github.com/
 5. **Enable the module.** In LSPatch, open Manage, pick Instagram, open Modules and enable Eclipse 2.
 6. **Open the menu.** Long press the Explore (search) tab.
 
-There is also a [step by step guide](https://t.me/EclipseMods_Discussion) in the community.
+There is also a [step by step guide](https://t.me/Eclipse2discussion) in the community.
 
 ---
 
@@ -422,7 +422,7 @@ Force stop Instagram and clear its cache, then open it again.
 Install [Instagram 459.0.0.39.68 from APKMirror](https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-459-0-0-39-68-release/) instead.
 
 **Still stuck?**
-Ask on [Discord](https://discord.gg/4WQdnRy5pq) or in the [Telegram group](https://t.me/EclipseMods_Discussion).
+Ask on [Discord](https://discord.gg/4WQdnRy5pq) or in the [Telegram group](https://t.me/Eclipse2discussion).
 
 ---
 
@@ -430,7 +430,7 @@ Ask on [Discord](https://discord.gg/4WQdnRy5pq) or in the [Telegram group](https
 
 - **Downloads:** [GitHub Releases](https://github.com/somilkhan/Eclipse-2/releases/latest) · **Source:** [github.com/somilkhan/Eclipse-2](https://github.com/somilkhan/Eclipse-2)
 - **Announcements:** [Telegram channel](https://t.me/Eclipse_mods_a)
-- **Questions and help:** [Telegram group](https://t.me/EclipseMods_Discussion)
+- **Questions and help:** [Telegram group](https://t.me/Eclipse2discussion)
 - **Discord:** [join the server](https://discord.gg/4WQdnRy5pq) for help, bug reports and test builds
 
 ---
@@ -482,7 +482,7 @@ Eclipse 2 is free, and every feature stays free. If it's useful to you, you can 
 
 Pull requests, bug reports, ideas and translations are all welcome.
 
-- Found a bug or have an idea? Open an issue in this repository's Issues tab, or tell us in the [Telegram group](https://t.me/EclipseMods_Discussion)
+- Found a bug or have an idea? Open an issue in this repository's Issues tab, or tell us in the [Telegram group](https://t.me/Eclipse2discussion)
 - Want to build something? Fork the repo and open a pull request
 
 ---

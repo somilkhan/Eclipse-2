@@ -12,8 +12,8 @@ import io.github.somilkhan.instaeclipse2.BuildConfig;
  */
 public final class RepoLinks {
 
-    /** Official community group. */
-    public static final String TELEGRAM_URL = "https://t.me/EclipseMods_Discussion";
+    /** Official Eclipse 2 community group. */
+    public static final String TELEGRAM_URL = "https://t.me/Eclipse2discussion";
 
     /**
      * Announcements channel. Empty until the owner confirms the Eclipse 2 channel; About and Help
