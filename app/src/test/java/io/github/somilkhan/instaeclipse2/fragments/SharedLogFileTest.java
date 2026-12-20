@@ -27,7 +27,7 @@ public class SharedLogFileTest {
         Context app = ApplicationProvider.getApplicationContext();
         File dir = new File(app.getCacheDir(), "logs"); // the folder update_paths.xml opens
         assertTrue(dir.mkdirs());
-        File old = new File(dir, "instaeclipse-log-old.txt");
+        File old = new File(dir, "eclipse2-log-old.txt");
         assertTrue(old.createNewFile() && old.setLastModified(System.currentTimeMillis() - 7_200_000L));
         Logging.append("a line for the log");
         File file = LoggingFragment.logFileToShare(app, Collections.singletonMap("com.instagram.android", "from Instagram"),

@@ -51,11 +51,11 @@ public final class LogExport {
         public String checkedInstagram;
     }
 
-    /** "instaeclipse-log-20261127-101500.txt" (local time). */
+    /** "eclipse2-log-20261127-101500.txt" (local time). */
     public static String fileName(Date when, TimeZone zone) {
         SimpleDateFormat f = new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US);
         f.setTimeZone(zone);
-        return "instaeclipse-log-" + f.format(when) + ".txt";
+        return "eclipse2-log-" + f.format(when) + ".txt";
     }
 
     public static String header(DeviceInfo info, Date when, TimeZone zone) {

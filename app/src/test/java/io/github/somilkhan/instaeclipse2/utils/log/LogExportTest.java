@@ -76,7 +76,7 @@ public class LogExportTest {
 
     @Test
     public void fileNameIsTimestampedTxt() {
-        assertEquals("instaeclipse-log-20261127-100000.txt", LogExport.fileName(WHEN, IST));
+        assertEquals("eclipse2-log-20261127-100000.txt", LogExport.fileName(WHEN, IST));
     }
 
     @Test
