@@ -11,9 +11,9 @@ public class ReleaseVersionTest {
 
     @Test
     public void versionIs1StableAboveOriginalBeta() {
-        assertEquals(BuildConfig.VERBOSE_LOG ? "1.0.0 Debug" : "1.0.0", BuildConfig.VERSION_NAME);
-        // 100 was online for a day and OTA 1 belongs to it; 101 is the tester build.
-        assertEquals(BuildConfig.VERBOSE_LOG && !BuildConfig.DEBUG ? 101 : 102, BuildConfig.VERSION_CODE);
+        assertEquals(BuildConfig.VERBOSE_LOG ? "1.0.2 Debug" : "1.0.2", BuildConfig.VERSION_NAME);
+        // 100 was online for a day and OTA 1 belongs to it; 101 is the tester build; 102 was 1.0.0.
+        assertEquals(BuildConfig.VERBOSE_LOG && !BuildConfig.DEBUG ? 101 : 103, BuildConfig.VERSION_CODE);
         assertTrue("must update over the original 0.8.3 beta (code 21)", BuildConfig.VERSION_CODE > 21);
     }
 
