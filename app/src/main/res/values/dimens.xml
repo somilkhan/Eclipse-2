@@ -28,6 +28,10 @@
          silently unifying it here (zero-visual-change rule). -->
     <dimen name="space_gutter">16dp</dimen>
 
+    <!-- Features list row glyph box (item_feature iv_icon); the Glass scene
+         branch in FeaturesFragment restores this size on recycled holders. -->
+    <dimen name="feature_row_icon_size">24dp</dimen>
+
     <!-- Card radius scale from the six C-12 cardCornerRadius literals (the
          only cardCornerRadius literals in res/layout, each used once, all
          six values distinct - no duplicates to map):

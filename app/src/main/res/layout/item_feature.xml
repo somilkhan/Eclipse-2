@@ -13,8 +13,8 @@
 
     <ImageView
         android:id="@+id/iv_icon"
-        android:layout_width="24dp"
-        android:layout_height="24dp"
+        android:layout_width="@dimen/feature_row_icon_size"
+        android:layout_height="@dimen/feature_row_icon_size"
         android:layout_marginEnd="16dp"
         android:importantForAccessibility="no"
         app:tint="?attr/colorPrimary" />

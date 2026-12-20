@@ -46,6 +46,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.color.MaterialColors;
 import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
 import io.github.somilkhan.instaeclipse2.ui.glass.AppearanceActivity;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassScenes;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassStyle;
 import io.github.somilkhan.instaeclipse2.ui.glass.IconMap;
 import io.github.somilkhan.instaeclipse2.ui.glass.Motion;
 import io.github.somilkhan.instaeclipse2.ui.kit.PageTurn;
@@ -78,6 +80,8 @@ import io.github.somilkhan.instaeclipse2.ui.theme.ThemeCustomizerActivity;
 public class FeaturesFragment extends Fragment {
 
     private SharedPreferences localCache;
+    /** Glass design as of view creation; toggling it recreates the activity, so this stays current. */
+    private boolean glassDesign;
     private View fragmentView;
     private RecyclerView recyclerFeatures;
     private FeatureAdapter adapter;
@@ -324,6 +328,7 @@ public class FeaturesFragment extends Fragment {
             restoredMenu = savedInstanceState.getString("current_menu");
         }
         fragmentView = inflater.inflate(R.layout.fragment_features, container, false);
+        glassDesign = GlassStyle.enabled(requireContext());
         localCache = io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.companionCache(requireContext());
         io.github.somilkhan.instaeclipse2.utils.core.SettingsManager.migrateInstantsHistory(localCache);
         readSupport();
@@ -599,6 +604,35 @@ public class FeaturesFragment extends Fragment {
             }
         }
 
+        /** Glass category scene: larger box, self-colored through the palette attrs, so no tint. */
+        private void bindSceneIcon(ImageView icon, int sceneRes) {
+            icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            icon.setImageTintList(null);
+            icon.setImageResource(sceneRes);
+            ViewGroup.LayoutParams lp = icon.getLayoutParams();
+            if (lp != null) {
+                int size = icon.getResources().getDimensionPixelSize(R.dimen.glass_list_icon_size);
+                lp.width = size;
+                lp.height = size;
+                icon.setLayoutParams(lp);
+            }
+        }
+
+        /** Ordinary row glyph: the layout's icon box and primary tint, restored after a scene bind. */
+        private void bindGlyphIcon(Context ctx, ImageView icon, int menuIcon) {
+            icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            icon.setImageTintList(android.content.res.ColorStateList.valueOf(
+                    Appearance.color(ctx, androidx.appcompat.R.attr.colorPrimary)));
+            icon.setImageResource(IconMap.ui(menuIcon));
+            ViewGroup.LayoutParams lp = icon.getLayoutParams();
+            if (lp != null) {
+                int size = icon.getResources().getDimensionPixelSize(R.dimen.feature_row_icon_size);
+                lp.width = size;
+                lp.height = size;
+                icon.setLayoutParams(lp);
+            }
+        }
+
         private void bindRow(ItemViewHolder row, FeatureItem item) {
             Context ctx = row.itemView.getContext();
             boolean master = item.type == FeatureItem.TYPE_MASTER_SWITCH;
@@ -612,8 +646,13 @@ public class FeaturesFragment extends Fragment {
                     : com.google.android.material.R.attr.colorOnSurface));
             row.tvNew.setVisibility(showsPill(item) ? View.VISIBLE : View.GONE);
             // Only the list of sections has icons; inside a section the words are enough.
-            row.ivIcon.setVisibility(item.menuIcon != 0 ? View.VISIBLE : View.GONE);
-            if (item.menuIcon != 0) row.ivIcon.setImageResource(IconMap.ui(item.menuIcon));
+            // In Glass, a main-menu category row shows its line scene instead of the small
+            // glyph; with Glass off (or no scene for the key) the glyph is kept unchanged.
+            int scene = glassDesign && item.category != null
+                    ? GlassScenes.forCategory(item.category.key) : 0;
+            row.ivIcon.setVisibility(scene != 0 || item.menuIcon != 0 ? View.VISIBLE : View.GONE);
+            if (scene != 0) bindSceneIcon(row.ivIcon, scene);
+            else if (item.menuIcon != 0) bindGlyphIcon(ctx, row.ivIcon, item.menuIcon);
 
             boolean supported = isSupported(item);
             if (!supported) row.tvTitle.setTextColor(Appearance.color(ctx,
