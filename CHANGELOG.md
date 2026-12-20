@@ -63,4 +63,4 @@ The first stable release. It installs over 0.8.3 and keeps your settings.
 
 ## 0.8.3
 
-Earlier versions were announced in the [Telegram channel](https://t.me/Eclipse_mods_a).
+Earlier versions were announced in the [Telegram group](https://t.me/Eclipse2discussion).

@@ -5,7 +5,7 @@
   A Vector (Xposed) module for privacy, downloads, a cleaner feed, smarter stories and DMs, and your own look. Everything is a switch inside Instagram.</p>
 
   <p>
-    <a href="https://t.me/Eclipse_mods_a"><img alt="Telegram channel" src="https://img.shields.io/badge/Telegram-Announcements-26A5E4?style=for-the-badge&logo=telegram&labelColor=0d0d0d"/></a>
+    <a href="https://t.me/Eclipse2discussion"><img alt="Telegram group" src="https://img.shields.io/badge/Telegram-Announcements-26A5E4?style=for-the-badge&logo=telegram&labelColor=0d0d0d"/></a>
     <a href="https://t.me/Eclipse2discussion"><img alt="Telegram group" src="https://img.shields.io/badge/Telegram-Chat-26A5E4?style=for-the-badge&logo=telegram&labelColor=0d0d0d"/></a>
     <a href="https://discord.gg/4WQdnRy5pq"><img alt="Discord" src="https://img.shields.io/badge/Discord-Join-5865F2?style=for-the-badge&logo=discord&labelColor=0d0d0d"/></a>
     <a href="https://www.thankyouverymuch.co/zehen"><img alt="Support the project" src="https://img.shields.io/badge/Support-Leave%20a%20tip-FF6433?style=for-the-badge&labelColor=0d0d0d"/></a>
@@ -340,7 +340,7 @@ All chat tools live in one Eclipse 2 button in the chat header, next to the back
 | **Android** | 9 and newer |
 | **Frameworks** | Vector 2.2 or newer (root), LSPatch 1.0 or newer (no root). Frameworks without API 102 aren't supported |
 
-A big Instagram update can still knock a feature out until it is patched. If a feature you turned on could not attach, the menu inside Instagram says so at the top; tap it to see which one. If something breaks right after an update, check the [Telegram channel](https://t.me/Eclipse_mods_a) first.
+A big Instagram update can still knock a feature out until it is patched. If a feature you turned on could not attach, the menu inside Instagram says so at the top; tap it to see which one. If something breaks right after an update, check the [Telegram group](https://t.me/Eclipse2discussion) first.
 
 ---
 
@@ -410,7 +410,7 @@ Disable and enable the module again in Vector or LSPatch, then force stop and re
 Turn off Hide My Applist (HMA) for Instagram. Eclipse 2 reads its text from its own app, and HMA hides it.
 
 **Some features will not work even when they are on.**
-Instagram's own config can block them. Open Developer Options and choose Restore Default Config. The same config is also on [Telegram](https://t.me/Eclipse_mods_a).
+Instagram's own config can block them. Open Developer Options and choose Restore Default Config. The same config is also on [Telegram](https://t.me/Eclipse2discussion).
 
 **Developer Options labels show up as numbers.**
 That happens on Instagram's Stable build. Use a Beta or Alpha build from APKMirror.
@@ -429,7 +429,7 @@ Ask on [Discord](https://discord.gg/4WQdnRy5pq) or in the [Telegram group](https
 ## Community
 
 - **Downloads:** [GitHub Releases](https://github.com/somilkhan/Eclipse-2/releases/latest) · **Source:** [github.com/somilkhan/Eclipse-2](https://github.com/somilkhan/Eclipse-2)
-- **Announcements:** [Telegram channel](https://t.me/Eclipse_mods_a)
+- **Announcements:** [Telegram group](https://t.me/Eclipse2discussion)
 - **Questions and help:** [Telegram group](https://t.me/Eclipse2discussion)
 - **Discord:** [join the server](https://discord.gg/4WQdnRy5pq) for help, bug reports and test builds
 

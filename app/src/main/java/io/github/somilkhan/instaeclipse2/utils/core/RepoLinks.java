@@ -16,10 +16,10 @@ public final class RepoLinks {
     public static final String TELEGRAM_URL = "https://t.me/Eclipse2discussion";
 
     /**
-     * Announcements channel. Empty until the owner confirms the Eclipse 2 channel; About and Help
-     * then show the row as "Coming soon". (The old README still links t.me/Eclipse_mods_a.)
+     * Announcements channel: the Eclipse 2 Telegram group, where announcements are posted.
+     * About and Help open it from their channel row.
      */
-    public static final String CHANNEL_URL = "";
+    public static final String CHANNEL_URL = "https://t.me/Eclipse2discussion";
 
     /** Tips for hosting and tools. */
     public static final String SUPPORT_URL = "https://www.thankyouverymuch.co/zehen";
