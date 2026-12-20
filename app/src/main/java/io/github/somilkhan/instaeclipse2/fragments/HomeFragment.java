@@ -334,15 +334,20 @@ public class HomeFragment extends Fragment {
         stale.setOrientation(LinearLayout.VERTICAL);
         int p = Ui.dp(ctx, 18);
         stale.setPadding(p, p, p, p);
-        RowGroup.shape(stale, Appearance.color(ctx, com.google.android.material.R.attr.colorTertiaryContainer),
-                0, true, true);
-        int onColor = Appearance.color(ctx, com.google.android.material.R.attr.colorOnTertiaryContainer);
+        RowGroup.shape(stale, glass
+                        ? Appearance.color(ctx, R.attr.ieGlassFill)
+                        : Appearance.color(ctx, com.google.android.material.R.attr.colorTertiaryContainer),
+                0, glass ? Appearance.color(ctx, R.attr.ieGlassRim) : 0, true, true);
+        int onColor = Appearance.color(ctx, glass
+                ? com.google.android.material.R.attr.colorOnSurface
+                : com.google.android.material.R.attr.colorOnTertiaryContainer);
         staleTitle = Ui.text(ctx, R.style.TextAppearance_IE_M3_Status, "");
         staleTitle.setTextColor(onColor);
         ViewCompat.setAccessibilityHeading(staleTitle, true);
         stale.addView(staleTitle, Ui.matchWrap());
         TextView body = Ui.text(ctx, R.style.TextAppearance_IE_M3_Note, getString(R.string.home_repatch_body));
-        body.setTextColor(onColor);
+        body.setTextColor(glass
+                ? Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurfaceVariant) : onColor);
         LinearLayout.LayoutParams blp = Ui.matchWrap();
         blp.topMargin = Ui.dp(ctx, 6);
         stale.addView(body, blp);
@@ -367,6 +372,7 @@ public class HomeFragment extends Fragment {
         change.setText(R.string.ui_change);
         change.setContentDescription(getString(R.string.home_quick_edit));
         change.setMinHeight(Ui.dp(ctx, 48));
+        if (glass) GlassPress.attach(change);
         change.setOnClickListener(v -> chooseQuick());
         header.addView(change);
         LinearLayout.LayoutParams lp = Ui.matchWrap();
