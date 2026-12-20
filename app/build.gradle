@@ -24,8 +24,8 @@ android {
         applicationId "io.github.somilkhan.instaeclipse2"
         minSdkVersion 28
         targetSdk 36
-        versionCode 102
-        versionName '1.0.0'
+        versionCode 103
+        versionName '1.0.2'
 
         // This project's own public GitHub repository, "owner/name" (see RepoLinks). Empty would hide
         // the source rows, make no update requests unless UPDATE_URL is set, and send problem reports
