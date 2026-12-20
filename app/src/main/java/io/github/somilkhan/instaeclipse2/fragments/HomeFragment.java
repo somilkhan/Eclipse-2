@@ -164,7 +164,10 @@ public class HomeFragment extends Fragment {
     private LinearLayout screen;
     private TextView statusTitle, statusText;
     private ImageButton restart;
-    private MaterialButton open;
+    private View open;
+    /** v6 Glass KPI card: the Instagram card's big version, progress and meta lines. */
+    private TextView igLabel, versionMajor, versionFull, checkedOn;
+    private View progressFill, progressSpacer;
     private LinearLayout broken;
     private TextView brokenTitle;
     /** Patched copies with an older InstaEclipse inside, and the notice about them. */
@@ -241,18 +244,18 @@ public class HomeFragment extends Fragment {
     // ------------------------------------------------------------------ views
 
     private void buildStatus(Context ctx) {
-        int onColor = Appearance.color(ctx, glass
-                ? com.google.android.material.R.attr.colorOnSurface
-                : com.google.android.material.R.attr.colorOnPrimaryContainer);
-        int subColor = glass
-                ? Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurfaceVariant) : onColor;
+        if (glass) {
+            buildGlassStatus(ctx);
+            return;
+        }
+        int onColor = Appearance.color(ctx,
+                com.google.android.material.R.attr.colorOnPrimaryContainer);
+        int subColor = onColor;
         LinearLayout status = new LinearLayout(ctx);
         status.setGravity(Gravity.CENTER_VERTICAL);
         status.setPaddingRelative(Ui.dp(ctx, 20), Ui.dp(ctx, 12), Ui.dp(ctx, 12), Ui.dp(ctx, 12));
-        if (!glass) {
-            RowGroup.shape(status, Appearance.color(ctx, com.google.android.material.R.attr.colorPrimaryContainer),
-                    Ui.ripple(ctx), true, true);
-        }
+        RowGroup.shape(status, Appearance.color(ctx, com.google.android.material.R.attr.colorPrimaryContainer),
+                Ui.ripple(ctx), true, true);
         LinearLayout words = new LinearLayout(ctx);
         words.setOrientation(LinearLayout.VERTICAL);
         statusTitle = Ui.text(ctx, R.style.TextAppearance_IE_M3_Status, "");
@@ -283,9 +286,180 @@ public class HomeFragment extends Fragment {
         olp.setMarginStart(Ui.dp(ctx, 4));
         buttons.addView(open, olp);
         status.setOnClickListener(v -> explainStatus());
-        View block = glass ? Ui.card(ctx, status, true) : status;
-        if (glass) GlassPress.attach(block, GlassPress.SCALE_KPI);
-        screen.addView(block, Ui.matchWrap());
+        screen.addView(status, Ui.matchWrap());
+    }
+
+    /**
+     * v6 Glass dashboard's Instagram card, adapted to IE 1.0 Home: the big version
+     * number, a progress line towards the tested build, the checked-on and module
+     * status lines, and the same Open / Restart / details actions IE Home has always
+     * had. Every colour and size comes from the palette tokens and glass dimens.
+     */
+    private void buildGlassStatus(Context ctx) {
+        android.content.res.Resources res = ctx.getResources();
+        int ink = GlassDashboardTheme.color(ctx, R.attr.ieSurface);
+        int card = GlassDashboardTheme.color(ctx, R.attr.ieOnSurface);
+        int pad = res.getDimensionPixelSize(R.dimen.glass_v6_card_padding);
+
+        LinearLayout status = new LinearLayout(ctx);
+        status.setOrientation(LinearLayout.VERTICAL);
+        status.setPadding(pad, pad, pad, pad);
+        android.graphics.drawable.GradientDrawable background = new android.graphics.drawable.GradientDrawable();
+        background.setColor(card);
+        background.setCornerRadius(res.getDimensionPixelSize(R.dimen.glass_v6_card_radius));
+        status.setBackground(background);
+        status.setOnClickListener(v -> explainStatus());
+        GlassPress.attach(status, GlassPress.SCALE_KPI);
+
+        LinearLayout top = new LinearLayout(ctx);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        igLabel = Ui.text(ctx, R.style.TextAppearance_IE_M3_Row, getString(R.string.setup_instagram));
+        igLabel.setTextColor(ink);
+        top.addView(igLabel, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        ImageButton info = ScreenHeader.iconButton(ctx, R.drawable.m3_info, R.string.info, this::explainStatus);
+        info.setImageTintList(android.content.res.ColorStateList.valueOf(ink));
+        top.addView(info, new LinearLayout.LayoutParams(Ui.dp(ctx, 48), Ui.dp(ctx, 48)));
+        restart = ScreenHeader.iconButton(ctx, R.drawable.m3_restart, R.string.home_restart_instagram, this::askRestart);
+        restart.setImageTintList(android.content.res.ColorStateList.valueOf(ink));
+        top.addView(restart, new LinearLayout.LayoutParams(Ui.dp(ctx, 48), Ui.dp(ctx, 48)));
+        status.addView(top, Ui.matchWrap());
+
+        LinearLayout versionLine = new LinearLayout(ctx);
+        versionLine.setGravity(Gravity.BOTTOM);
+        versionMajor = Ui.text(ctx, R.style.TextAppearance_IE_M3_Status, "");
+        versionMajor.setTextColor(ink);
+        versionMajor.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
+                res.getDimensionPixelSize(R.dimen.glass_v6_version_major_text_size));
+        versionMajor.setTypeface(android.graphics.Typeface.create("sans-serif-light", android.graphics.Typeface.NORMAL));
+        versionLine.addView(versionMajor, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView openPill = Ui.text(ctx, R.style.TextAppearance_IE_M3_Row, getString(R.string.ui_open));
+        openPill.setTextColor(GlassDashboardTheme.color(ctx, R.attr.ieOnSurface));
+        openPill.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
+                res.getDimensionPixelSize(R.dimen.glass_v6_pill_text_size));
+        android.graphics.drawable.GradientDrawable pill = new android.graphics.drawable.GradientDrawable();
+        pill.setColor(ink);
+        pill.setCornerRadius(res.getDimensionPixelSize(R.dimen.glass_v6_card_radius));
+        openPill.setBackground(pill);
+        int ph = res.getDimensionPixelSize(R.dimen.glass_v6_pill_padding_h);
+        int pv = res.getDimensionPixelSize(R.dimen.glass_v6_pill_padding_v);
+        openPill.setPadding(ph, pv, ph, pv);
+        openPill.setGravity(Gravity.CENTER);
+        openPill.setMinHeight(res.getDimensionPixelSize(R.dimen.touch_target_min));
+        openPill.setClickable(true);
+        openPill.setFocusable(true);
+        openPill.setContentDescription(getString(R.string.home_open_instagram));
+        openPill.setOnClickListener(v -> openInstagram());
+        markAsButton(openPill);
+        open = openPill;
+        versionLine.addView(openPill, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout.LayoutParams vlp = Ui.matchWrap();
+        vlp.topMargin = res.getDimensionPixelSize(R.dimen.glass_v6_space_4);
+        status.addView(versionLine, vlp);
+
+        LinearLayout progress = new LinearLayout(ctx);
+        progress.setOrientation(LinearLayout.HORIZONTAL);
+        int progressHeight = res.getDimensionPixelSize(R.dimen.glass_v6_progress_height);
+        float progressRadius = res.getDimensionPixelSize(R.dimen.glass_v6_progress_radius);
+        android.graphics.drawable.GradientDrawable track = new android.graphics.drawable.GradientDrawable();
+        track.setColor(GlassDashboardTheme.trackOnLight(ctx));
+        track.setCornerRadius(progressRadius);
+        progress.setBackground(track);
+        progressFill = new View(ctx);
+        progressSpacer = new View(ctx);
+        android.graphics.drawable.GradientDrawable fill = new android.graphics.drawable.GradientDrawable();
+        fill.setColor(GlassDashboardTheme.color(ctx, R.attr.iePrimary));
+        fill.setCornerRadius(progressRadius);
+        progressFill.setBackground(fill);
+        progress.addView(progressFill, new LinearLayout.LayoutParams(0, progressHeight, 1f));
+        progress.addView(progressSpacer, new LinearLayout.LayoutParams(0, progressHeight, 0f));
+        LinearLayout.LayoutParams plp = Ui.matchWrap();
+        plp.topMargin = res.getDimensionPixelSize(R.dimen.glass_v6_section_gap);
+        status.addView(progress, plp);
+
+        LinearLayout meta = new LinearLayout(ctx);
+        meta.setGravity(Gravity.CENTER_VERTICAL);
+        versionFull = Ui.text(ctx, R.style.TextAppearance_IE_M3_Support, "");
+        versionFull.setTextColor(ink);
+        versionFull.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
+                res.getDimensionPixelSize(R.dimen.glass_v6_version_meta_text_size));
+        meta.addView(versionFull, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        checkedOn = Ui.text(ctx, R.style.TextAppearance_IE_M3_Support, "");
+        checkedOn.setTextColor(ink);
+        checkedOn.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
+                res.getDimensionPixelSize(R.dimen.glass_v6_version_meta_text_size));
+        checkedOn.setMinHeight(res.getDimensionPixelSize(R.dimen.touch_target_min));
+        checkedOn.setGravity(Gravity.CENTER_VERTICAL);
+        checkedOn.setOnClickListener(v -> explainStatus());
+        meta.addView(checkedOn, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout.LayoutParams mlp = Ui.matchWrap();
+        mlp.topMargin = res.getDimensionPixelSize(R.dimen.glass_v6_space_8);
+        status.addView(meta, mlp);
+
+        statusTitle = Ui.text(ctx, R.style.TextAppearance_IE_M3_Status, "");
+        statusText = Ui.text(ctx, R.style.TextAppearance_IE_M3_Support, "");
+        statusTitle.setTextColor(ink);
+        statusText.setTextColor(ink);
+        LinearLayout.LayoutParams slp = Ui.matchWrap();
+        slp.topMargin = res.getDimensionPixelSize(R.dimen.glass_v6_space_8);
+        status.addView(statusTitle, slp);
+        status.addView(statusText, Ui.matchWrap());
+
+        screen.addView(status, Ui.matchWrap());
+    }
+
+    /** Exposes a clickable TextView as a Button to accessibility services. */
+    private static void markAsButton(View v) {
+        if (v == null) return;
+        v.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override
+            public void onInitializeAccessibilityNodeInfo(View host,
+                    android.view.accessibility.AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setClassName("android.widget.Button");
+            }
+        });
+    }
+
+    /** First part of a version name ("459.0.0.39.68" -> "459"), or null. */
+    @Nullable
+    private static String majorOf(@Nullable String version) {
+        if (version == null || version.isEmpty()) return null;
+        int dot = version.indexOf('.');
+        return dot > 0 ? version.substring(0, dot) : version;
+    }
+
+    /**
+     * v6 KPI values: big installed major, progress towards the tested build, full
+     * version, checked-on line and the variant label. Called from showStatus so it
+     * refreshes whenever the install or the settings change.
+     */
+    private void showGlassKpis() {
+        if (!glass || versionMajor == null) return;
+        Context ctx = requireContext();
+        String major = majorOf(version);
+        String latest = majorOf(ExportBrand.TARGET_INSTAGRAM);
+        igLabel.setText(instagram != null ? CommonUtils.getVariantLabel(instagram)
+                : getString(R.string.setup_instagram));
+        versionMajor.setText(major != null ? major : getString(R.string.glass_kpi_no_value));
+        versionFull.setText(!checked ? getString(R.string.home_checking)
+                : version != null ? getString(R.string.home_instagram_version, version)
+                : getString(R.string.home_no_instagram));
+        checkedOn.setText(getString(R.string.glass_v6_checked_on,
+                latest != null ? latest : getString(R.string.glass_kpi_no_value)));
+        float fill = 0f;
+        try {
+            int installed = major != null ? Integer.parseInt(major) : 0;
+            int target = latest != null ? Integer.parseInt(latest) : 0;
+            if (installed > 0 && target > 0) fill = Math.max(0f, Math.min(1f, (float) installed / target));
+        } catch (NumberFormatException ignored) { }
+        LinearLayout.LayoutParams fillLp = (LinearLayout.LayoutParams) progressFill.getLayoutParams();
+        LinearLayout.LayoutParams spacerLp = (LinearLayout.LayoutParams) progressSpacer.getLayoutParams();
+        fillLp.weight = fill;
+        spacerLp.weight = 1f - fill;
+        progressFill.setLayoutParams(fillLp);
+        progressSpacer.setLayoutParams(spacerLp);
     }
 
     private void buildBroken(Context ctx) {
@@ -559,6 +733,7 @@ public class HomeFragment extends Fragment {
             brokenTitle.setText(failed == 1 ? first : getResources().getQuantityString(
                     R.plurals.home_broken_more, failed - 1, first, failed - 1));
         }
+        showGlassKpis();
     }
 
     /**

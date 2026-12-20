@@ -8,6 +8,8 @@
     <string name="home_framework_unsupported_message">Eclipse 2 needs a modern framework (libxposed API 102) in 1.0.0. Update your framework app, then reopen Instagram. No features are active inside Instagram right now.</string>
 
     <!-- Glass KPI strip (HomeFragment.bindGlassKpis) -->
+    <string name="glass_kpi_no_value">\u2014</string>
+    <string name="glass_v6_checked_on">Checked on %1$s</string>
 
     <string name="home_action_restart">Restart</string>
 
