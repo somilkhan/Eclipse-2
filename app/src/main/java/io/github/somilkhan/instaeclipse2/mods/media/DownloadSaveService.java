@@ -670,7 +670,7 @@ public class DownloadSaveService extends Service {
     }
 
     private PendingIntent mediaCenter() {
-        Intent open = new Intent(this, ps.reso.instaeclipse.ui.mediacenter.MediaCenterActivity.class)
+        Intent open = new Intent(this, io.github.somilkhan.instaeclipse2.ui.mediacenter.MediaCenterActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         return PendingIntent.getActivity(this, SUMMARY_ID, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);

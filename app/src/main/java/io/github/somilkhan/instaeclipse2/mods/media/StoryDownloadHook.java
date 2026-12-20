@@ -566,7 +566,7 @@ public class StoryDownloadHook {
 
             XC_MethodHook injector = new XC_MethodHook() {
                 @Override
-                protected void afterHookedMethod(MethodHookParam param) { ps.reso.instaeclipse.utils.core.JitGuard.tick(param.method);
+                protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                     boolean download = storyMenuDownload(param.method);
                     if (!download && !FeatureFlags.isGhostStory && !FeatureFlags.offerPlaybackSpeed) return;
                     if (!(param.getResult() instanceof CharSequence[] original) || original == null) return;
@@ -741,7 +741,7 @@ public class StoryDownloadHook {
 
         XC_MethodHook clickHook = new XC_MethodHook() {
             @Override
-            protected void beforeHookedMethod(MethodHookParam param) { ps.reso.instaeclipse.utils.core.JitGuard.tick(param.method);
+            protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                 if (!storyMenuDownload(param.method) && !FeatureFlags.isGhostStory && !FeatureFlags.offerPlaybackSpeed) return;
 
                 // 1. Find which button was tapped

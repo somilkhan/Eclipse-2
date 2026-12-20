@@ -83,7 +83,7 @@ public final class CompanionBridge {
             String[] packages = pm.getPackagesForUid(uid);
             if (packages == null || packages.length != 1) return null;
             String pkg = packages[0];
-            return ps.reso.instaeclipse.utils.core.CommonUtils.SUPPORTED_PACKAGES.contains(pkg)
+            return io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.SUPPORTED_PACKAGES.contains(pkg)
                     && sameApp(pm.getApplicationInfo(pkg, 0).uid, uid)
                     && isTrustedHost(context, pkg) ? pkg : null;
         } catch (Exception ignored) { return null; }
@@ -106,7 +106,7 @@ public final class CompanionBridge {
         try {
             String[] packages = context.getPackageManager().getPackagesForUid(uid);
             if (packages == null || packages.length != 1
-                    || !ps.reso.instaeclipse.utils.core.CommonUtils.SUPPORTED_PACKAGES.contains(packages[0])) return "unsupported";
+                    || !io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.SUPPORTED_PACKAGES.contains(packages[0])) return "unsupported";
             return CloneTrust.hasSharedKey(context, packages[0]) ? "shared_key" : "untrusted";
         } catch (RuntimeException e) { return "unsupported"; }
     }
@@ -117,12 +117,12 @@ public final class CompanionBridge {
      */
     static String deniedText(Context context, SecurityException e) {
         String msg = e == null ? null : e.getMessage();
-        String mark = ps.reso.instaeclipse.utils.core.IpcSecurity.DENIAL_MARK;
+        String mark = io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.DENIAL_MARK;
         if (msg == null || !msg.contains(mark)) return "Companion request denied";
         try {
-            return ps.reso.instaeclipse.utils.i18n.I18n.t(context, msg.contains(mark + "shared_key")
-                    ? ps.reso.instaeclipse.R.string.patch_diagnostics_shared_key
-                    : ps.reso.instaeclipse.R.string.patch_diagnostics_untrusted);
+            return io.github.somilkhan.instaeclipse2.utils.i18n.I18n.t(context, msg.contains(mark + "shared_key")
+                    ? io.github.somilkhan.instaeclipse2.R.string.patch_diagnostics_shared_key
+                    : io.github.somilkhan.instaeclipse2.R.string.patch_diagnostics_untrusted);
         } catch (Throwable t) { return "Companion request denied"; }
     }
 

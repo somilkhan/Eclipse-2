@@ -47,8 +47,8 @@ public class GhostDMMarkAsReadHook {
                     View view = (View) param.thisObject;
 
                     // Cached, including "not found" (a miss used to be looked up on every attach).
-                    sCachedContainerId = ps.reso.instaeclipse.utils.ui.ResIds.id(view.getContext(), "row_thread_composer_buttons_container");
-                    sCachedThreadContainerId = ps.reso.instaeclipse.utils.ui.ResIds.id(view.getContext(), "message_thread_container");
+                    sCachedContainerId = io.github.somilkhan.instaeclipse2.utils.ui.ResIds.id(view.getContext(), "row_thread_composer_buttons_container");
+                    sCachedThreadContainerId = io.github.somilkhan.instaeclipse2.utils.ui.ResIds.id(view.getContext(), "message_thread_container");
 
                     int id = view.getId();
                     if (id == 0 || id == View.NO_ID) return;
@@ -144,9 +144,9 @@ public class GhostDMMarkAsReadHook {
             GhostDMSeenHook.sendHeldBackSeen(io.github.somilkhan.instaeclipse2.utils.ghost.CurrentThreadTracker.currentThreadId());
 
             // Short tap feel, like the old eye button.
-            ps.reso.instaeclipse.mods.ui.utils.VibrationUtil.vibrate(ctx);
+            io.github.somilkhan.instaeclipse2.mods.ui.utils.VibrationUtil.vibrate(ctx);
 
-            int listId = ps.reso.instaeclipse.utils.ui.ResIds.id(ctx, "message_list");
+            int listId = io.github.somilkhan.instaeclipse2.utils.ui.ResIds.id(ctx, "message_list");
             View messageList = listId == 0 ? null : root.findViewById(listId);
             if (messageList instanceof ViewGroup group && messageList.isShown()) {
                 // scrollBy with a large value is capped synchronously by RecyclerView's
@@ -173,11 +173,11 @@ public class GhostDMMarkAsReadHook {
             } else {
                 // 459+: the messages are a Compose list, which has no scrollBy. A few quick
                 // upward flings bring the newest message into view.
-                int lazyId = ps.reso.instaeclipse.utils.ui.ResIds.id(ctx, "direct_thread_lazy_column_host");
+                int lazyId = io.github.somilkhan.instaeclipse2.utils.ui.ResIds.id(ctx, "direct_thread_lazy_column_host");
                 View lazy = lazyId == 0 ? null : root.findViewById(lazyId);
                 if (lazy != null) flingToLatest(lazy, 6);
             }
-            ps.reso.instaeclipse.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_toast_seen_sent), Toast.LENGTH_SHORT).show();
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_toast_seen_sent), Toast.LENGTH_SHORT).show();
         } catch (Exception e) {
             ModuleLog.line("(Eclipse 2): mark as read failed: " + e);
         }

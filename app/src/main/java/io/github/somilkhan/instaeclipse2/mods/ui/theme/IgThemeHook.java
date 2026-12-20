@@ -338,7 +338,7 @@ public class IgThemeHook {
         Activity activity = UIHookManager.getCurrentActivity();
         if (now.equals(appliedTheme)) {
             // Changed back to the theme on screen: no restart needed any more.
-            if (activity != null) ps.reso.instaeclipse.utils.toast.IeToast.hideAction(activity);
+            if (activity != null) io.github.somilkhan.instaeclipse2.utils.toast.IeToast.hideAction(activity);
             return;
         }
         // Without the hooks (theme was off at startup) the restart installs them.
@@ -346,8 +346,8 @@ public class IgThemeHook {
             restartPending = true;
             return;
         }
-        if (ps.reso.instaeclipse.utils.dialog.DialogUtils.isMenuOpen()) {
-            ps.reso.instaeclipse.utils.dialog.DialogUtils.afterMenuClosed(() -> restartFor(activity));
+        if (io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.isMenuOpen()) {
+            io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.afterMenuClosed(() -> restartFor(activity));
             return;
         }
         restartFor(activity);
@@ -373,18 +373,18 @@ public class IgThemeHook {
         if (activity == null || activity.isFinishing()) return;
         String now = themeSettings();
         if (now.equals(appliedTheme)) {
-            ps.reso.instaeclipse.utils.toast.IeToast.hideAction(activity);
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.hideAction(activity);
             return;
         }
         if (now.equals(dismissedTheme)) return;
         ModuleLog.line("(InstaEclipse | Theme): theme changed, asking to restart Instagram to apply it");
-        ps.reso.instaeclipse.utils.toast.IeToast.withAction(activity,
-                ps.reso.instaeclipse.utils.i18n.I18n.t(activity, ps.reso.instaeclipse.R.string.theme_restart_prompt),
-                ps.reso.instaeclipse.utils.i18n.I18n.t(activity, ps.reso.instaeclipse.R.string.theme_restart_button),
+        io.github.somilkhan.instaeclipse2.utils.toast.IeToast.withAction(activity,
+                io.github.somilkhan.instaeclipse2.utils.i18n.I18n.t(activity, io.github.somilkhan.instaeclipse2.R.string.theme_restart_prompt),
+                io.github.somilkhan.instaeclipse2.utils.i18n.I18n.t(activity, io.github.somilkhan.instaeclipse2.R.string.theme_restart_button),
                 () -> {
                     appliedTheme = themeSettings();
                     ModuleLog.line("(InstaEclipse | Theme): restarting Instagram for the new theme");
-                    ps.reso.instaeclipse.utils.core.RestartActivity.restartHost(activity);
+                    io.github.somilkhan.instaeclipse2.utils.core.RestartActivity.restartHost(activity);
                 },
                 () -> dismissedTheme = now).show();
     }

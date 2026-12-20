@@ -28,40 +28,40 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import ps.reso.instaeclipse.BuildConfig;
-import ps.reso.instaeclipse.MainActivity;
-import ps.reso.instaeclipse.R;
-import ps.reso.instaeclipse.ui.glass.Appearance;
-import ps.reso.instaeclipse.ui.glass.GlassDialogs;
-import ps.reso.instaeclipse.ui.kit.PeopleStrip;
-import ps.reso.instaeclipse.ui.kit.Row;
-import ps.reso.instaeclipse.ui.kit.RowGroup;
-import ps.reso.instaeclipse.ui.kit.ScreenHeader;
-import ps.reso.instaeclipse.ui.kit.TabPage;
-import ps.reso.instaeclipse.ui.kit.Ui;
-import ps.reso.instaeclipse.ui.screens.DefaultLinksActivity;
-import ps.reso.instaeclipse.ui.screens.GetInstagramActivity;
-import ps.reso.instaeclipse.utils.backup.SettingsRestore;
-import ps.reso.instaeclipse.utils.core.CommonUtils;
-import ps.reso.instaeclipse.utils.core.CompanionPrefs;
-import ps.reso.instaeclipse.utils.core.CompanionPrefs;
-import ps.reso.instaeclipse.utils.core.Credits;
-import ps.reso.instaeclipse.utils.core.ExportBrand;
-import ps.reso.instaeclipse.utils.core.IgCompat;
-import ps.reso.instaeclipse.utils.core.InstagramCopies;
-import ps.reso.instaeclipse.utils.core.IpcSecurity;
-import ps.reso.instaeclipse.utils.core.PeopleList;
-import ps.reso.instaeclipse.utils.core.SupportMemory;
-import ps.reso.instaeclipse.utils.feature.DiagnosticReport;
-import ps.reso.instaeclipse.utils.feature.ExtrasFeatures;
-import ps.reso.instaeclipse.utils.feature.FeatureCatalog;
-import ps.reso.instaeclipse.utils.feature.FeatureFlags;
-import ps.reso.instaeclipse.utils.ipc.ModuleReplies;
-import ps.reso.instaeclipse.utils.links.AppLinks;
-import ps.reso.instaeclipse.utils.patcher.OutdatedCopies;
-import ps.reso.instaeclipse.utils.patcher.PatcherActivity;
-import ps.reso.instaeclipse.utils.update.UpdateManagerActivity;
-import ps.reso.instaeclipse.utils.update.UpdateSource;
+import io.github.somilkhan.instaeclipse2.BuildConfig;
+import io.github.somilkhan.instaeclipse2.MainActivity;
+import io.github.somilkhan.instaeclipse2.R;
+import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs;
+import io.github.somilkhan.instaeclipse2.ui.kit.PeopleStrip;
+import io.github.somilkhan.instaeclipse2.ui.kit.Row;
+import io.github.somilkhan.instaeclipse2.ui.kit.RowGroup;
+import io.github.somilkhan.instaeclipse2.ui.kit.ScreenHeader;
+import io.github.somilkhan.instaeclipse2.ui.kit.TabPage;
+import io.github.somilkhan.instaeclipse2.ui.kit.Ui;
+import io.github.somilkhan.instaeclipse2.ui.screens.DefaultLinksActivity;
+import io.github.somilkhan.instaeclipse2.ui.screens.GetInstagramActivity;
+import io.github.somilkhan.instaeclipse2.utils.backup.SettingsRestore;
+import io.github.somilkhan.instaeclipse2.utils.core.CommonUtils;
+import io.github.somilkhan.instaeclipse2.utils.core.CompanionPrefs;
+import io.github.somilkhan.instaeclipse2.utils.core.CompanionPrefs;
+import io.github.somilkhan.instaeclipse2.utils.core.Credits;
+import io.github.somilkhan.instaeclipse2.utils.core.ExportBrand;
+import io.github.somilkhan.instaeclipse2.utils.core.IgCompat;
+import io.github.somilkhan.instaeclipse2.utils.core.InstagramCopies;
+import io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity;
+import io.github.somilkhan.instaeclipse2.utils.core.PeopleList;
+import io.github.somilkhan.instaeclipse2.utils.core.SupportMemory;
+import io.github.somilkhan.instaeclipse2.utils.feature.DiagnosticReport;
+import io.github.somilkhan.instaeclipse2.utils.feature.ExtrasFeatures;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
+import io.github.somilkhan.instaeclipse2.utils.ipc.ModuleReplies;
+import io.github.somilkhan.instaeclipse2.utils.links.AppLinks;
+import io.github.somilkhan.instaeclipse2.utils.patcher.OutdatedCopies;
+import io.github.somilkhan.instaeclipse2.utils.patcher.PatcherActivity;
+import io.github.somilkhan.instaeclipse2.utils.update.UpdateManagerActivity;
+import io.github.somilkhan.instaeclipse2.utils.update.UpdateSource;
 
 /** Is it working, the switches used most, and the things to set up once. */
 public class HomeFragment extends Fragment {
@@ -490,7 +490,7 @@ public class HomeFragment extends Fragment {
         if (!outdated.isEmpty()) {
             List<String> names = new ArrayList<>();
             for (String pkg : outdated) names.add(CommonUtils.getVariantLabel(pkg));
-            ps.reso.instaeclipse.utils.toast.IeToast.makeText(ctx,
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx,
                     getString(R.string.home_repatch_pick, String.join(", ", names)), android.widget.Toast.LENGTH_LONG).show();
         }
     }

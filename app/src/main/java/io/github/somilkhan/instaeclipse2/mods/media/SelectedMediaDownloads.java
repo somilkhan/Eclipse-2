@@ -227,13 +227,13 @@ final class SelectedMediaDownloads {
     }
 
     static boolean collectionsOn() {
-        return ps.reso.instaeclipse.utils.feature.FeatureCatalog.on(COLLECTIONS_KEY);
+        return io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.on(COLLECTIONS_KEY);
     }
 
     /** "Download", or "Download to <collection>" once one is chosen for this post. */
     private static String title(Context ctx, Captured captured) {
-        String coll = collectionsOn() ? ps.reso.instaeclipse.mediacenter.DownloadCollections.forPk(
-                ps.reso.instaeclipse.mediacenter.MediaName.pk(captured.media.id)) : null;
+        String coll = collectionsOn() ? io.github.somilkhan.instaeclipse2.mediacenter.DownloadCollections.forPk(
+                io.github.somilkhan.instaeclipse2.mediacenter.MediaName.pk(captured.media.id)) : null;
         return coll == null ? I18n.t(ctx, R.string.ig_dl_title) : I18n.t(ctx, R.string.dl_coll_title, coll);
     }
 
@@ -244,7 +244,7 @@ final class SelectedMediaDownloads {
         List<String> out = new ArrayList<>();
         String saved = ctx.getSharedPreferences(COLL_PREFS, Context.MODE_PRIVATE).getString("names", "");
         for (String n : saved.split("\n")) {
-            String c = ps.reso.instaeclipse.mediacenter.DownloadCollections.cleanName(n);
+            String c = io.github.somilkhan.instaeclipse2.mediacenter.DownloadCollections.cleanName(n);
             if (c != null && !out.contains(c)) out.add(c);
         }
         return out;
@@ -279,7 +279,7 @@ final class SelectedMediaDownloads {
         android.widget.EditText field = dialog.input(I18n.t(ctx, R.string.dl_coll_name));
         dialog.secondary(ctx.getString(android.R.string.cancel), () -> { });
         dialog.primary(ctx.getString(android.R.string.ok), () -> {
-            String name = ps.reso.instaeclipse.mediacenter.DownloadCollections.cleanName(field.getText().toString());
+            String name = io.github.somilkhan.instaeclipse2.mediacenter.DownloadCollections.cleanName(field.getText().toString());
             if (name == null) { toast(ctx, I18n.t(ctx, R.string.dl_coll_bad_name)); return; }
             useCollection(ctx, captured, name, then);
         });
@@ -291,12 +291,12 @@ final class SelectedMediaDownloads {
         addPk(pks, captured);
         for (Captured child : captured.children) addPk(pks, child);
         rememberCollection(ctx, name);
-        ps.reso.instaeclipse.mediacenter.MediaIndex.collect(ctx, pks, name);
+        io.github.somilkhan.instaeclipse2.mediacenter.MediaIndex.collect(ctx, pks, name);
         then.run();
     }
 
     private static void addPk(List<String> pks, Captured c) {
-        String pk = c == null || c.media == null ? null : ps.reso.instaeclipse.mediacenter.MediaName.pk(c.media.id);
+        String pk = c == null || c.media == null ? null : io.github.somilkhan.instaeclipse2.mediacenter.MediaName.pk(c.media.id);
         if (pk != null && !pks.contains(pk)) pks.add(pk);
     }
 
@@ -422,7 +422,7 @@ final class SelectedMediaDownloads {
             } catch (Throwable error) {
                 String message = job.failed(error, "Photo download failed");
                 if (!cancel.isCancelled())
-                    ps.reso.instaeclipse.mediacenter.MediaIndex.failed(app, captured.photoFilename, captured.media.owner,
+                    io.github.somilkhan.instaeclipse2.mediacenter.MediaIndex.failed(app, captured.photoFilename, captured.media.owner,
                             DownloadNotifier.reason(app, error, false, "Photo download failed"), null, 0);
                 toast(ctx, message);
             } finally { if (temp != null) temp.delete(); }
@@ -491,14 +491,14 @@ final class SelectedMediaDownloads {
                         startVideo(ctx, allowFallback(request), batch, local);
                 } else {
                     String message = job.failed(failure, failure.getMessage());
-                    ps.reso.instaeclipse.mediacenter.MediaIndex.failed(app, request.filename, request.owner,
+                    io.github.somilkhan.instaeclipse2.mediacenter.MediaIndex.failed(app, request.filename, request.owner,
                             DownloadNotifier.reason(app, failure, false, failure.getMessage()), null, 0);
                     toast(ctx, message);
                 }
             } catch (Throwable error) {
                 String message = job.failed(error, "Could not save verified video");
                 if (!cancel.isCancelled())
-                    ps.reso.instaeclipse.mediacenter.MediaIndex.failed(app, request.filename, request.owner, "Could not save verified video", null, 0);
+                    io.github.somilkhan.instaeclipse2.mediacenter.MediaIndex.failed(app, request.filename, request.owner, "Could not save verified video", null, 0);
                 toast(ctx, message);
             }
         });

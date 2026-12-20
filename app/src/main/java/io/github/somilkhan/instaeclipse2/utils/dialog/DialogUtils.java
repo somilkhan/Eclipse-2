@@ -116,11 +116,11 @@ public class DialogUtils {
 
     public static void showEclipseOptionsDialog(Context context) {
         if (Module.moduleSourceDir != null
-                && !ps.reso.instaeclipse.compat.XModuleResources.available(Module.moduleSourceDir)
+                && !io.github.somilkhan.instaeclipse2.compat.XModuleResources.available(Module.moduleSourceDir)
                 && !moduleTableReadable(context)) {
             // Our strings and icons are gone: the module was updated while Instagram kept running.
             // Plain English, as no translation can be read now.
-            ps.reso.instaeclipse.utils.toast.IeToast.makeText(context,
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context,
                     "InstaEclipse was updated. Close and reopen Instagram to open its menu.",
                     android.widget.Toast.LENGTH_LONG).show();
             return;
@@ -399,7 +399,7 @@ public class DialogUtils {
      * on the settings push). Only a notice: Instagram keeps working as it is. Null otherwise.
      */
     private static View repatchBar(Context context) {
-        if (!ps.reso.instaeclipse.utils.core.CompanionSync.repatchSuggested()) return null;
+        if (!io.github.somilkhan.instaeclipse2.utils.core.CompanionSync.repatchSuggested()) return null;
         LinearLayout bar = new LinearLayout(context);
         bar.setOrientation(LinearLayout.VERTICAL);
         bar.setBackground(roundedColor(C_HIGH, dp(context, 24)));
@@ -438,10 +438,10 @@ public class DialogUtils {
     private static void openRepatch(Context context) {
         Activity activity = UIHookManager.getCurrentActivity();
         Intent intent = new Intent().setComponent(new ComponentName(
-                ps.reso.instaeclipse.utils.core.CommonUtils.MY_PACKAGE_NAME,
-                ps.reso.instaeclipse.utils.ipc.BrokerPayload.PATCHER));
+                io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.MY_PACKAGE_NAME,
+                io.github.somilkhan.instaeclipse2.utils.ipc.BrokerPayload.PATCHER));
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        ps.reso.instaeclipse.utils.ipc.CompanionBridge.launchActivity(
+        io.github.somilkhan.instaeclipse2.utils.ipc.CompanionBridge.launchActivity(
                 activity != null && !activity.isFinishing() ? activity : context, intent);
     }
 
@@ -759,17 +759,17 @@ public class DialogUtils {
     /** The screen (show* method) that renders a catalog section; null for sections not yet in the menu. */
     static String catalogScreen(String section) {
         switch (section) {
-            case ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_MESSAGES: return "showMessagesOptions";
-            case ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_PROFILES: return "showProfilesOptions";
-            case ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_DOWNLOADS: return "showDownloaderOptions";
+            case io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_MESSAGES: return "showMessagesOptions";
+            case io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PROFILES: return "showProfilesOptions";
+            case io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_DOWNLOADS: return "showDownloaderOptions";
             default: return null;
         }
     }
 
     private static boolean searchValue(String key) {
         if ("forceReelQuality".equals(key)) return FeatureFlags.forceReelQuality > 0;
-        return ps.reso.instaeclipse.utils.feature.FeatureCatalog.entry(key) != null
-                ? ps.reso.instaeclipse.utils.feature.FeatureCatalog.raw(key) : flagValue(key);
+        return io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.entry(key) != null
+                ? io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.raw(key) : flagValue(key);
     }
 
     /** Category key for a section builder, so search-opened sections get the same sticker and
@@ -860,8 +860,8 @@ public class DialogUtils {
         tested.setPadding(0, dp(context, 4), 0, 0);
         box.addView(tested);
         box.addView(quickButtons(context));
-        int number = ps.reso.instaeclipse.BuildConfig.OTA_NUMBER;
-        if (number > 0) second.addView(chip(context, ps.reso.instaeclipse.ota.OtaVersion.name(number), C_TEXT2));
+        int number = io.github.somilkhan.instaeclipse2.BuildConfig.OTA_NUMBER;
+        if (number > 0) second.addView(chip(context, io.github.somilkhan.instaeclipse2.ota.OtaVersion.name(number), C_TEXT2));
         java.util.Collection<FeatureStatusTracker.HealthState> health = FeatureStatusTracker.getHealthStatus().values();
         if (health.isEmpty()) return box;
         int attached = 0, failed = 0;
@@ -895,9 +895,9 @@ public class DialogUtils {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setPadding(dp(context, 4), dp(context, 10), dp(context, 4), 0);
         row.addView(quickButton(context, R.drawable.ic_ui_chart_analyzer, I18n.t(context, R.string.menu_quick_analyzer),
-                v -> openCompanionScreen(context, ps.reso.instaeclipse.utils.ipc.BrokerPayload.ANALYZER)));
+                v -> openCompanionScreen(context, io.github.somilkhan.instaeclipse2.utils.ipc.BrokerPayload.ANALYZER)));
         row.addView(quickButton(context, R.drawable.ic_ui_gallery, I18n.t(context, R.string.menu_quick_media_center),
-                v -> openCompanionScreen(context, ps.reso.instaeclipse.utils.ipc.BrokerPayload.MEDIA_CENTER)));
+                v -> openCompanionScreen(context, io.github.somilkhan.instaeclipse2.utils.ipc.BrokerPayload.MEDIA_CENTER)));
         row.setLayoutParams(new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         return row;
@@ -992,10 +992,10 @@ public class DialogUtils {
 
         LinearLayout appearance = card(context);
         appearance.addView(menuRow(context, R.drawable.m3_paint, R.string.ig_dialog_menu_theme, "theme", () -> showThemeOptions(context),
-                sectionCount(context, "theme", catalogOn(ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_PERSONAL), "customThemeEnabled", "customFontEnabled", "customEmojiEnabled", "freeAppIcons", "glassTabBar", "floatingTabBar", "glassSheets", "glassTopBar", "glassChats", "edgeToEdge", "themeDynamicAccent", "themeOledSurfaces", "themeAccentOnly")));
+                sectionCount(context, "theme", catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PERSONAL), "customThemeEnabled", "customFontEnabled", "customEmojiEnabled", "freeAppIcons", "glassTabBar", "floatingTabBar", "glassSheets", "glassTopBar", "glassChats", "edgeToEdge", "themeDynamicAccent", "themeOledSurfaces", "themeAccentOnly")));
         appearance.addView(withNew(context, menuRow(context, R.drawable.m3_feed, R.string.menu_feed, "feed", () -> showFeedOptions(context),
                 sectionCount(context, "feed", "hideSuggestionsInFeed", "hideThreadsSuggestions", "hideLikedPosts", "hideCommunityNotes", "hidePlusUpsells", "followingOnlyFeed", "hideStoriesTray", "disableDiscoverPeople", "expandCaptions", "exactTimestamps", "highResolutionImages", "enablePhotoZoom", "disableVideoAutoPlay", "confirmFeedRefresh", "hideSuggestionsInReels", "hidePaidPartnerships", "hideExploreGrid", "exploreNoPersonalization", "hideSearchSuggestions", "hideFeedFollowButton", "feedVideoSeekBar", "feedVideoHold2x", "feedVideoDoubleTapSkip", "feedVideoTapPause", "open_home_following", "full_screen_home", "comments_without_keyboard", "comment_gif_name", "select_text", "hide_repost_home", "hide_repost_other", "hide_save_home", "hide_save_other", "disable_home_retap_refresh", "disable_pull_to_refresh", "disable_swipe_to_navigate", "disable_double_tap_comments", "disable_pinch_zoom", "disable_long_press_preview")),
-                sectionHasNew(ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_FEED)));
+                sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_FEED)));
         appearance.addView(menuRow(context, R.drawable.m3_home, R.string.menu_navigation, "navigation", () -> showNavigationOptions(context),
                 navCount(context)));
         appearance.addView(withNew(context, menuRow(context, R.drawable.m3_reel, R.string.menu_reels, "reels", () -> showReelsOptions(context),
@@ -1028,8 +1028,8 @@ public class DialogUtils {
 
         LinearLayout media = card(context);
         media.addView(withNew(context, menuRow(context, R.drawable.m3_down, R.string.ig_dialog_menu_downloader, "downloader", () -> showDownloaderOptions(context),
-                sectionCount(context, "downloader", catalogOn(ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_DOWNLOADS), "downloaderCompatibility", "downloaderAllowFallback", "enablePostDownload", "enableStoryDownload", "enableReelDownload", "enableProfileDownload", "enableVoiceDownload", "enableDmMediaDownload", "offerAudioDownload", "saveInstants", "cacheStories", "downloaderUsernameFolder", "downloaderAddTimestamp", "enableStickerDownload", "keepInstantHistory")),
-                sectionHasNew(ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_DOWNLOADS)));
+                sectionCount(context, "downloader", catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_DOWNLOADS), "downloaderCompatibility", "downloaderAllowFallback", "enablePostDownload", "enableStoryDownload", "enableReelDownload", "enableProfileDownload", "enableVoiceDownload", "enableDmMediaDownload", "offerAudioDownload", "saveInstants", "cacheStories", "downloaderUsernameFolder", "downloaderAddTimestamp", "enableStickerDownload", "keepInstantHistory")),
+                sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_DOWNLOADS)));
         media.addView(menuRow(context, R.drawable.m3_share, R.string.menu_post_menu, "postmenu", () -> showPostMenuOptions(context),
                 sectionCount(context, "postmenu", "copyMediaLink", "offerCopyImage", "offerMediaInfo", "offerPlaybackSpeed", "maxUploadQuality", "uploadInstants")));
         media.addView(menuRow(context, R.drawable.m3_sliders, R.string.menu_quality, "quality", () -> showQualityOptions(context),
@@ -1188,9 +1188,9 @@ public class DialogUtils {
                 if (f.getType() == boolean.class && f.getBoolean(null) && FeatureSupport.isSupported(name)) on++;
             } catch (NoSuchFieldException e) {
                 // Catalog features (snake_case keys) live in FeatureCatalog, not on FeatureFlags.
-                ps.reso.instaeclipse.utils.feature.FeatureCatalog.Entry c = ps.reso.instaeclipse.utils.feature.FeatureCatalog.entry(name);
-                if (c != null && c.type == ps.reso.instaeclipse.utils.feature.FeatureCatalog.Type.BOOL
-                        && ps.reso.instaeclipse.utils.feature.FeatureCatalog.on(name)) on++;
+                io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.Entry c = io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.entry(name);
+                if (c != null && c.type == io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.Type.BOOL
+                        && io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.on(name)) on++;
             } catch (Throwable ignored) {}
         }
         return on > 0 ? I18n.t(context, R.string.feat_count_on, on) : I18n.t(context, R.string.feat_count_off);
@@ -1734,7 +1734,7 @@ public class DialogUtils {
         }
         // Instagram's own launcher first (loads the devoptions module, then pushes the screen);
         // the deep link is the fallback, its gate is forced open by DevOptionsLauncher too.
-        if (ps.reso.instaeclipse.mods.devops.DevOptionsLauncher.open(activity)) {
+        if (io.github.somilkhan.instaeclipse2.mods.devops.DevOptionsLauncher.open(activity)) {
             dismissMenuForInstagramScreen();
             return;
         }
@@ -2214,7 +2214,7 @@ public class DialogUtils {
     private static void showGlassStyleDialog(Context context, TextView label) {
         new IeDialog(context)
                 .title(I18n.t(context, R.string.ig_glass_style))
-                .view(ps.reso.instaeclipse.ui.kit.GlassStylePicker.build(context, FeatureFlags.liquidGlass, liquid -> {
+                .view(io.github.somilkhan.instaeclipse2.ui.kit.GlassStylePicker.build(context, FeatureFlags.liquidGlass, liquid -> {
                     FeatureFlags.liquidGlass = liquid;
                     SettingsManager.saveAllFlags();
                     if (label != null) label.setText(glassStyleLabel(context));
@@ -3013,7 +3013,7 @@ public class DialogUtils {
     private static View[] feedCatalogRows(Context context, String... keys) {
         java.util.List<View> rows = new java.util.ArrayList<>();
         for (String k : keys) {
-            ps.reso.instaeclipse.utils.feature.FeatureCatalog.Entry e = ps.reso.instaeclipse.utils.feature.FeatureCatalog.entry(k);
+            io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.Entry e = io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.entry(k);
             if (e != null) rows.add(catalogRow(context, e, A_FEED, () -> {}));
         }
         return rows.toArray(new View[0]);
@@ -3728,7 +3728,7 @@ public class DialogUtils {
                 return;
             } catch (Throwable ignored) { /* try the next page */ }
         }
-        ps.reso.instaeclipse.utils.toast.IeToast.makeText(context, I18n.t(context, R.string.ig_open_links_here_failed), android.widget.Toast.LENGTH_SHORT).show();
+        io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context, I18n.t(context, R.string.ig_open_links_here_failed), android.widget.Toast.LENGTH_SHORT).show();
     }
 
     /** Pure, unit-tested: settings pages to try, best first. */
@@ -4267,9 +4267,9 @@ public class DialogUtils {
         }
         IeDialog sheet = new IeDialog(context);
         sheet.title(I18n.t(context, R.string.theme_dark_mode))
-                .view(ps.reso.instaeclipse.ui.kit.ThemePresetPicker.build(context, values, FeatureFlags.themePresetId,
+                .view(io.github.somilkhan.instaeclipse2.ui.kit.ThemePresetPicker.build(context, values, FeatureFlags.themePresetId,
                         id -> darkModeLabel(context, id),
-                        id -> ps.reso.instaeclipse.mods.ui.theme.ThemeSettingsHelper.resolveEffectivePalette(
+                        id -> io.github.somilkhan.instaeclipse2.mods.ui.theme.ThemeSettingsHelper.resolveEffectivePalette(
                                 id, FeatureFlags.themePaletteJson), sheet.text, id -> {
                     sheet.dismiss();
                     FeatureFlags.themePresetId = id;
@@ -4278,21 +4278,21 @@ public class DialogUtils {
                         try { currentDialog.dismiss(); } catch (Exception ignored) {}
                         currentDialog = null;
                     }
-                    ps.reso.instaeclipse.mods.ui.theme.IgThemeEngine.invalidate();
-                    ps.reso.instaeclipse.mods.ui.theme.IgThemeHook.ensureInstalled();
-                    ps.reso.instaeclipse.mods.ui.theme.IgThemeHook.refreshCurrentActivity();
+                    io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.invalidate();
+                    io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeHook.ensureInstalled();
+                    io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeHook.refreshCurrentActivity();
                 }))
                 .show();
     }
 
     /** Light-mode behaviour of the custom theme (#251): same theme, stock Instagram, or a preset. */
     private static void pickLightModeTheme(Context context) {
-        final int[] values = ps.reso.instaeclipse.mods.ui.theme.ThemePresets.lightModeChoices();
+        final int[] values = io.github.somilkhan.instaeclipse2.mods.ui.theme.ThemePresets.lightModeChoices();
         IeDialog sheet = new IeDialog(context);
         sheet.title(I18n.t(context, R.string.theme_light_mode))
-                .view(ps.reso.instaeclipse.ui.kit.ThemePresetPicker.build(context, values, FeatureFlags.themeLightPresetId,
+                .view(io.github.somilkhan.instaeclipse2.ui.kit.ThemePresetPicker.build(context, values, FeatureFlags.themeLightPresetId,
                         id -> lightModeLabel(context, id),
-                        id -> ps.reso.instaeclipse.ui.kit.ThemePresetPicker.lightModePalette(id,
+                        id -> io.github.somilkhan.instaeclipse2.ui.kit.ThemePresetPicker.lightModePalette(id,
                                 FeatureFlags.themePresetId, FeatureFlags.themePaletteJson), sheet.text, id -> {
                     sheet.dismiss();
                     FeatureFlags.themeLightPresetId = id;
@@ -4301,9 +4301,9 @@ public class DialogUtils {
                         try { currentDialog.dismiss(); } catch (Exception ignored) {}
                         currentDialog = null;
                     }
-                    ps.reso.instaeclipse.mods.ui.theme.IgThemeEngine.invalidate();
-                    ps.reso.instaeclipse.mods.ui.theme.IgThemeHook.ensureInstalled();
-                    ps.reso.instaeclipse.mods.ui.theme.IgThemeHook.refreshCurrentActivity();
+                    io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.invalidate();
+                    io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeHook.ensureInstalled();
+                    io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeHook.refreshCurrentActivity();
                 }))
                 .show();
     }
@@ -4498,7 +4498,7 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_timer, A_MEDIA, R.string.ig_dialog_downloader_add_timestamp, "downloaderAddTimestamp")));
         registerSectionToggleRows("downloader", layout);
         // After the count above: the menu row adds the catalog's own switches with catalogOn.
-        addCatalogCard(context, layout, ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_DOWNLOADS, A_MEDIA);
+        addCatalogCard(context, layout, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_DOWNLOADS, A_MEDIA);
         showSectionDialog(context, I18n.t(context, R.string.ig_dialog_section_downloader), layout, () -> {});
     }
 
@@ -4856,13 +4856,13 @@ public class DialogUtils {
         if (repo) links.addView(createActionRow(context, R.drawable.ic_github_logo, I18n.t(context, R.string.about_source), A_TOOLS,
                 v -> openLink(context, io.github.somilkhan.instaeclipse2.utils.core.RepoLinks.repoUrl())));
         links.addView(createActionRow(context, R.drawable.ic_telegram_logo, I18n.t(context, R.string.about_telegram), A_TELEGRAM,
-                v -> openLink(context, ps.reso.instaeclipse.utils.core.ExportBrand.TELEGRAM)));
-        if (ps.reso.instaeclipse.utils.core.RepoLinks.hasDiscord()) {
+                v -> openLink(context, io.github.somilkhan.instaeclipse2.utils.core.ExportBrand.TELEGRAM)));
+        if (io.github.somilkhan.instaeclipse2.utils.core.RepoLinks.hasDiscord()) {
             links.addView(createActionRow(context, R.drawable.ic_discord_logo, "Discord", A_SOCIAL,
-                    v -> openLink(context, ps.reso.instaeclipse.utils.core.RepoLinks.DISCORD_URL)));
+                    v -> openLink(context, io.github.somilkhan.instaeclipse2.utils.core.RepoLinks.DISCORD_URL)));
         }
         links.addView(createActionRow(context, R.drawable.ic_kofi_logo, I18n.t(context, R.string.about_support), A_SOCIAL,
-                v -> openLink(context, ps.reso.instaeclipse.utils.core.RepoLinks.SUPPORT_URL)));
+                v -> openLink(context, io.github.somilkhan.instaeclipse2.utils.core.RepoLinks.SUPPORT_URL)));
         layout.addView(links);
         layout.addView(createInfoSection(context, "", I18n.t(context, R.string.about_footer)));
         showSectionDialog(context, I18n.t(context, R.string.ig_dialog_section_about), layout, () -> {});

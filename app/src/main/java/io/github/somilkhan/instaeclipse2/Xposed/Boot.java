@@ -31,7 +31,7 @@ public final class Boot {
         XposedBridge.setBackend(new ModernBackend(api));
         // The compat bridge (used directly by many mods) reads its framework from its own
         // attach() registry; without this every compat hook throws "libxposed API is not attached".
-        ps.reso.instaeclipse.compat.XposedBridge.attach(api);
+        io.github.somilkhan.instaeclipse2.compat.XposedBridge.attach(api);
         if (update) Module.setUpdatePaths(apk, libDir);
         else Module.setModulePaths(apk, libDir);
         XC_LoadPackage.LoadPackageParam p = new XC_LoadPackage.LoadPackageParam();

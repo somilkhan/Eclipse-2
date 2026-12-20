@@ -117,7 +117,7 @@ public class ForceReelQualityHook {
 
             XposedBridge.hookMethod(videoVersionsGetter, new XC_MethodHook() {
                 @Override
-                protected void afterHookedMethod(MethodHookParam param) { ps.reso.instaeclipse.utils.core.JitGuard.tick(param.method);
+                protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                     int want = target();
                     if (want == 0 || RAW.get() != null) return;
                     try {
@@ -280,7 +280,7 @@ public class ForceReelQualityHook {
      * is on, else the Reels quality setting; 0 leaves Instagram's own choice.
      */
     static int target() {
-        if (ps.reso.instaeclipse.utils.feature.FeatureCatalog.on(DATA_SAVER_KEY) && isMetered()) return LOWEST;
+        if (io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.on(DATA_SAVER_KEY) && isMetered()) return LOWEST;
         int q = FeatureFlags.forceReelQuality;
         return q > 0 ? q : 0;
     }
@@ -291,7 +291,7 @@ public class ForceReelQualityHook {
         if (now - meteredCheckedAt < 5000) return metered;
         meteredCheckedAt = now;
         try {
-            android.content.Context ctx = ps.reso.instaeclipse.compat.AndroidAppHelper.currentApplication();
+            android.content.Context ctx = io.github.somilkhan.instaeclipse2.compat.AndroidAppHelper.currentApplication();
             android.net.ConnectivityManager cm = ctx == null ? null
                     : ctx.getSystemService(android.net.ConnectivityManager.class);
             boolean now2 = cm != null && cm.isActiveNetworkMetered();

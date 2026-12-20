@@ -258,8 +258,8 @@ public final class IeToast {
         return card;
     }
 
-    private static final String TAG = "ps.reso.instaeclipse.toast";
-    private static final String ACTION_TAG = "ps.reso.instaeclipse.toast.action";
+    private static final String TAG = "io.github.somilkhan.instaeclipse2.toast";
+    private static final String ACTION_TAG = "io.github.somilkhan.instaeclipse2.toast.action";
 
     /**
      * Shows the card inside the current screen's window: no toast window, so Android never drops
@@ -271,19 +271,19 @@ public final class IeToast {
         float d = app.getResources().getDisplayMetrics().density;
         boolean dark = (app.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES;
-        if ("ps.reso.instaeclipse".equals(app.getPackageName())) {
+        if ("io.github.somilkhan.instaeclipse2".equals(app.getPackageName())) {
             // The companion lets the user override System/Light/Dark; follow that theme.
-            dark = ps.reso.instaeclipse.ui.glass.Appearance.isNight(app);
+            dark = io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isNight(app);
         }
-        if ("ps.reso.instaeclipse".equals(app.getPackageName())) {
+        if ("io.github.somilkhan.instaeclipse2".equals(app.getPackageName())) {
             // The companion can be Light/Dark independently of the system.
-            dark = ps.reso.instaeclipse.ui.glass.Appearance.isNight(app);
+            dark = io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isNight(app);
         }
         int bg = dark ? 0xF21C1C1E : 0xF7FFFFFF;
         int fg = dark ? 0xFFF5F5F5 : 0xFF111111;
         int stroke = dark ? 0x1FFFFFFF : 0x1A000000;
         // Our rose: dark enough for the white mark in light and dark.
-        int accent = ps.reso.instaeclipse.mods.ui.theme.IgThemeEngine.accentOr(0xFFB72A55);
+        int accent = io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.accentOr(0xFFB72A55);
 
         android.view.ViewGroup decor = (android.view.ViewGroup) screen.getWindow().getDecorView();
         String tag = action != null ? ACTION_TAG : TAG;

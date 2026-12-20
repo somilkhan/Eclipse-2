@@ -86,7 +86,7 @@ public final class FeedRefreshConfirmHook {
             }
             field.setAccessible(true);
             final java.lang.reflect.Field listenerField = field;
-            for (java.lang.reflect.Field f : ps.reso.instaeclipse.utils.core.SafeReflect.fields(container)) {
+            for (java.lang.reflect.Field f : io.github.somilkhan.instaeclipse2.utils.core.SafeReflect.fields(container)) {
                 if (f.getType() == String.class && !java.lang.reflect.Modifier.isStatic(f.getModifiers())) {
                     f.setAccessible(true);
                     sourceField = f;
@@ -138,7 +138,7 @@ public final class FeedRefreshConfirmHook {
             final Method setRefreshing = clips.getMethod("setRefreshing", boolean.class);
             XC_MethodHook wrapper = new XC_MethodHook() {
                 @Override
-                protected void beforeHookedMethod(MethodHookParam param) { ps.reso.instaeclipse.utils.core.JitGuard.tick(param.method);
+                protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                     try {
                         View view = (View) param.thisObject;
                         clipsTouch.put(view, android.os.SystemClock.uptimeMillis());

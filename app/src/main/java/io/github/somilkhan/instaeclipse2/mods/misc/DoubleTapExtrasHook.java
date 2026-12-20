@@ -40,9 +40,9 @@ public class DoubleTapExtrasHook {
     /** Comments: the main switch, or "Disable double tap to like comments" on its own. */
     private static final XC_MethodHook CONSUME_COMMENT = new XC_MethodHook() {
         @Override
-        protected void beforeHookedMethod(MethodHookParam param) { ps.reso.instaeclipse.utils.core.JitGuard.tick(param.method);
+        protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
             if (FeatureFlags.disableDoubleTapLike
-                    || ps.reso.instaeclipse.utils.feature.FeatureCatalog.on("disable_double_tap_comments")) param.setResult(true);
+                    || io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.on("disable_double_tap_comments")) param.setResult(true);
         }
     };
 
@@ -77,10 +77,10 @@ public class DoubleTapExtrasHook {
         });
         for (Method m : comments) XposedBridge.hookMethod(m, CONSUME_COMMENT);
         if (comments.isEmpty()) {
-            ps.reso.instaeclipse.utils.feature.FeatureStatusTracker.setMissing("DoubleTapComments");
+            io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setMissing("DoubleTapComments");
             ModuleLog.line(TAG + "❌ comment double tap not found");
         } else {
-            ps.reso.instaeclipse.utils.feature.FeatureStatusTracker.setHooked("DoubleTapComments");
+            io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setHooked("DoubleTapComments");
             ModuleLog.line(TAG + "✅ comment double tap: " + comments.size());
         }
 

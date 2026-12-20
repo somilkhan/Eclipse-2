@@ -1,6 +1,6 @@
 package io.github.somilkhan.instaeclipse2.mods.ghost;
 
-import ps.reso.instaeclipse.utils.toast.IeToast;
+import io.github.somilkhan.instaeclipse2.utils.toast.IeToast;
 
 import android.app.Activity;
 import android.app.Dialog;
@@ -17,19 +17,19 @@ import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.WeakHashMap;
-import ps.reso.instaeclipse.compat.XC_MethodHook;
-import ps.reso.instaeclipse.compat.XposedBridge;
-import ps.reso.instaeclipse.compat.XposedHelpers;
-import ps.reso.instaeclipse.R;
-import ps.reso.instaeclipse.utils.dialog.DialogUtils;
-import ps.reso.instaeclipse.utils.dialog.IeDialog;
-import ps.reso.instaeclipse.utils.feature.FeatureFlags;
-import ps.reso.instaeclipse.utils.ghost.CurrentConversation;
-import ps.reso.instaeclipse.utils.ghost.HiddenThreads;
-import ps.reso.instaeclipse.utils.ghost.HeaderGestureBinding;
-import ps.reso.instaeclipse.utils.i18n.I18n;
-import ps.reso.instaeclipse.utils.log.ModuleLog;
-import ps.reso.instaeclipse.utils.ui.ResIds;
+import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
+import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
+import io.github.somilkhan.instaeclipse2.compat.XposedHelpers;
+import io.github.somilkhan.instaeclipse2.R;
+import io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils;
+import io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
+import io.github.somilkhan.instaeclipse2.utils.ghost.CurrentConversation;
+import io.github.somilkhan.instaeclipse2.utils.ghost.HiddenThreads;
+import io.github.somilkhan.instaeclipse2.utils.ghost.HeaderGestureBinding;
+import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
+import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.ui.ResIds;
 
 /** One owner for optional shortcuts and the non-destructive title gesture. */
 public final class ConversationMenuHook {

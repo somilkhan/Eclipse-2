@@ -1086,9 +1086,9 @@ public class CommentSearchHook {
                             it.putExtra("mediaMimes", ms);
                         }
                         final String page = h.toString();
-                        ps.reso.instaeclipse.utils.ipc.CompanionBridge.downloadLegacy(ctx, it, error -> {
+                        io.github.somilkhan.instaeclipse2.utils.ipc.CompanionBridge.downloadLegacy(ctx, it, error -> {
                             if (error == null) return;
-                            if (ps.reso.instaeclipse.mods.media.FeedVideoDownloadHook.saveLocallyInstead(error)) {
+                            if (io.github.somilkhan.instaeclipse2.mods.media.FeedVideoDownloadHook.saveLocallyInstead(error)) {
                                 // The installed app couldn't take it (one older than this code refuses what it
                                 // doesn't know): Instagram writes the export itself.
                                 ModuleLog.line(TAG + "companion: " + error + "; writing locally");
@@ -1097,13 +1097,13 @@ public class CommentSearchHook {
                                         writeCommentsLocally(ctx, file, page, media, cCount);
                                     } catch (Throwable t) {
                                         ModuleLog.line(TAG + "❌ local export: " + t);
-                                        MAIN.post(() -> ps.reso.instaeclipse.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_toast_download_failed, String.valueOf(t.getMessage())), Toast.LENGTH_SHORT).show());
+                                        MAIN.post(() -> io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_toast_download_failed, String.valueOf(t.getMessage())), Toast.LENGTH_SHORT).show());
                                     }
                                 }, "IE-CommentExport").start();
                                 return;
                             }
                             new android.os.Handler(android.os.Looper.getMainLooper()).post(() ->
-                                    ps.reso.instaeclipse.utils.toast.IeToast.makeText(ctx, error, Toast.LENGTH_LONG).show());
+                                    io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, error, Toast.LENGTH_LONG).show());
                         });
                         delegated = true;
                         ModuleLog.line(TAG + "delegated comment export (" + cCount + " comments, "
@@ -1129,11 +1129,11 @@ public class CommentSearchHook {
     private static void writeCommentsLocally(Context ctx, String file, String html, List<String[]> media, int cCount)
             throws Exception {
         for (String[] m : media) html = html.replace("src=\"" + m[1] + "\"", "src=\"" + esc(m[0]) + "\"");
-        try (java.io.OutputStream out = ps.reso.instaeclipse.mods.media.FeedVideoDownloadHook.openCommentsExport(ctx, file)) {
+        try (java.io.OutputStream out = io.github.somilkhan.instaeclipse2.mods.media.FeedVideoDownloadHook.openCommentsExport(ctx, file)) {
             out.write(html.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         }
         ModuleLog.line(TAG + "exported " + cCount + " comments");
-        MAIN.post(() -> ps.reso.instaeclipse.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_comment_export_done, cCount, file), Toast.LENGTH_LONG).show());
+        MAIN.post(() -> io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_comment_export_done, cCount, file), Toast.LENGTH_LONG).show());
     }
 
     private static void commentHtml(StringBuilder h, String[] r, java.text.SimpleDateFormat fmt,

@@ -86,9 +86,9 @@ public final class I18n {
                 c.setLocale(java.util.Locale.ENGLISH);
                 // Needs its own AssetManager: a Resources made on the shared one switches its
                 // locale, and the whole menu turns English after the first search.
-                String apk = ps.reso.instaeclipse.Xposed.Module.moduleSourceDir;
+                String apk = io.github.somilkhan.instaeclipse2.Xposed.Module.moduleSourceDir;
                 if (res == apkResources && apk != null) {
-                    en = new Resources(ps.reso.instaeclipse.compat.XModuleResources.createInstance(apk, null)
+                    en = new Resources(io.github.somilkhan.instaeclipse2.compat.XModuleResources.createInstance(apk, null)
                             .getAssets(), res.getDisplayMetrics(), c);
                 } else {
                     en = hostContext.createPackageContext(CommonUtils.MY_PACKAGE_NAME,

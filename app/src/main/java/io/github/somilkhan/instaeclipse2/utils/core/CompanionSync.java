@@ -96,16 +96,16 @@ public final class CompanionSync {
             SettingsManager.loadAllFlags(context);
             FeatureManager.refreshFeatureStatus();
             // Airplane mode stops / restarts the live connection right away, as in the menu.
-            if (airplaneChanged) ps.reso.instaeclipse.mods.extras.AirplaneModeHook.apply();
+            if (airplaneChanged) io.github.somilkhan.instaeclipse2.mods.extras.AirplaneModeHook.apply();
             // A theme change the live broadcast missed: apply it the same way the broadcast does,
             // or Instagram keeps the old (or stock) colours until the theme is set again.
             if (themeChanged) {
                 ModuleLog.line("(InstaEclipse | Theme): theme setting synced from the app, applying it");
                 new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
                     try {
-                        ps.reso.instaeclipse.mods.ui.theme.IgThemeHook.ensureInstalled();
-                        ps.reso.instaeclipse.mods.ui.theme.IgThemeEngine.invalidate();
-                        ps.reso.instaeclipse.mods.ui.theme.IgThemeHook.refreshCurrentActivity();
+                        io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeHook.ensureInstalled();
+                        io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.invalidate();
+                        io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeHook.refreshCurrentActivity();
                     } catch (Throwable t) {
                         ModuleLog.line("(InstaEclipse) Sync: theme refresh failed: " + t);
                     }
@@ -234,7 +234,7 @@ public final class CompanionSync {
             android.os.Bundle r = context.getContentResolver()
                     .call(PrefsSyncProvider.URI, PrefsSyncProvider.METHOD_PUSH, null, b);
             int n = r != null ? r.getInt(PrefsSyncProvider.RESULT_UPDATED, 0) : 0;
-            repatch = r != null && r.getBoolean(ps.reso.instaeclipse.utils.patcher.OutdatedCopies.RESULT_REPATCH, false);
+            repatch = r != null && r.getBoolean(io.github.somilkhan.instaeclipse2.utils.patcher.OutdatedCopies.RESULT_REPATCH, false);
             if (n > 0) ModuleLog.line("(InstaEclipse) Sync: updated " + n + " setting(s) in the companion app");
         } catch (SecurityException denied) {
             refused(context, denied, "send settings to");
@@ -266,11 +266,11 @@ public final class CompanionSync {
         android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
         main.post(() -> {
             java.util.concurrent.atomic.AtomicBoolean shown = new java.util.concurrent.atomic.AtomicBoolean();
-            android.app.Activity now = ps.reso.instaeclipse.utils.ghost.CurrentConversation.foreground();
+            android.app.Activity now = io.github.somilkhan.instaeclipse2.utils.ghost.CurrentConversation.foreground();
             if (now != null) main.postDelayed(() -> showNotice(now, sharedKey, shown), 2500);
             // Early in startup the context may still be the bare base context.
             Context app = context.getApplicationContext();
-            if (!(app instanceof android.app.Application)) app = ps.reso.instaeclipse.compat.AndroidAppHelper.currentApplication();
+            if (!(app instanceof android.app.Application)) app = io.github.somilkhan.instaeclipse2.compat.AndroidAppHelper.currentApplication();
             if (!(app instanceof android.app.Application)) {
                 ModuleLog.line("(InstaEclipse) Sync: notice skipped, no application yet");
                 return;
@@ -300,10 +300,10 @@ public final class CompanionSync {
         if (shown.get() || screen.isFinishing() || screen.isDestroyed() || !screen.hasWindowFocus()) return false;
         if (!shown.compareAndSet(false, true)) return false;
         try {
-            String text = ps.reso.instaeclipse.utils.i18n.I18n.t(screen, sharedKey
-                    ? ps.reso.instaeclipse.R.string.ig_sync_denied_shared_key
-                    : ps.reso.instaeclipse.R.string.ig_sync_denied_untrusted);
-            ps.reso.instaeclipse.utils.toast.IeToast.makeText(screen, text, android.widget.Toast.LENGTH_LONG).show();
+            String text = io.github.somilkhan.instaeclipse2.utils.i18n.I18n.t(screen, sharedKey
+                    ? io.github.somilkhan.instaeclipse2.R.string.ig_sync_denied_shared_key
+                    : io.github.somilkhan.instaeclipse2.R.string.ig_sync_denied_untrusted);
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(screen, text, android.widget.Toast.LENGTH_LONG).show();
         } catch (Throwable t) {
             ModuleLog.line("(InstaEclipse) Sync: notice not shown: " + t);
         }

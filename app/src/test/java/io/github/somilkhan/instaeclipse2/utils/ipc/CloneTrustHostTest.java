@@ -31,7 +31,7 @@ public class CloneTrustHostTest {
         assertFalse(CloneTrust.isPinnable(ctx, null));
     }
 
-    private static final String SHARED = ps.reso.instaeclipse.utils.patcher.PatchKey.SHARED_SHA256;
+    private static final String SHARED = io.github.somilkhan.instaeclipse2.utils.patcher.PatchKey.SHARED_SHA256;
     private static final String OWN = SHARED.replace('c', 'd');
 
     @Test

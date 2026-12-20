@@ -47,7 +47,7 @@ public class MediaIndexProvider extends ContentProvider {
     /** {@code local}: from the companion's own save service (may carry retry data). */
     static void handle(Context ctx, String method, Bundle b, boolean local) {
         if (method.startsWith("an_")) {
-            if (!local) AnalyzerStore.get(ctx).receive(method, b, ps.reso.instaeclipse.analyzer.AnalyzerSettings.capture(ctx));
+            if (!local) AnalyzerStore.get(ctx).receive(method, b, io.github.somilkhan.instaeclipse2.analyzer.AnalyzerSettings.capture(ctx));
             return;
         }
         if (MediaIndex.COLLECT.equals(method)) {
@@ -103,7 +103,7 @@ public class MediaIndexProvider extends ContentProvider {
                     }
                 }
                 long id = db.put(it);
-                String coll = it.status == MediaItem.SAVED && ps.reso.instaeclipse.utils.core.CommonUtils.companionCache(ctx)
+                String coll = it.status == MediaItem.SAVED && io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.companionCache(ctx)
                         .getBoolean("download_collections", false) ? DownloadCollections.forFile(it.name) : null;
                 long collId = coll != null && id >= 0 ? db.collectionNamed(coll) : -1;
                 if (collId >= 0) db.addToCollection(collId, java.util.Collections.singletonList(id));

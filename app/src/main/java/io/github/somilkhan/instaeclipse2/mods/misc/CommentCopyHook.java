@@ -23,18 +23,18 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 
-import ps.reso.instaeclipse.compat.XC_MethodHook;
-import ps.reso.instaeclipse.compat.XposedBridge;
-import ps.reso.instaeclipse.compat.XposedHelpers;
-import ps.reso.instaeclipse.R;
-import ps.reso.instaeclipse.utils.dialog.IeDialog;
-import ps.reso.instaeclipse.utils.dialog.TextSelectDialog;
-import ps.reso.instaeclipse.utils.feature.FeatureCatalog;
-import ps.reso.instaeclipse.utils.core.DexKitCache;
-import ps.reso.instaeclipse.utils.feature.FeatureFlags;
-import ps.reso.instaeclipse.utils.feature.FeatureStatusTracker;
-import ps.reso.instaeclipse.utils.i18n.I18n;
-import ps.reso.instaeclipse.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
+import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
+import io.github.somilkhan.instaeclipse2.compat.XposedHelpers;
+import io.github.somilkhan.instaeclipse2.R;
+import io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog;
+import io.github.somilkhan.instaeclipse2.utils.dialog.TextSelectDialog;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
+import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
+import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 public class CommentCopyHook {
 
@@ -282,7 +282,7 @@ public class CommentCopyHook {
 
     private static final XC_MethodHook LONG_PRESS_HOOK = new XC_MethodHook() {
         @Override
-        protected void beforeHookedMethod(MethodHookParam param) { ps.reso.instaeclipse.utils.core.JitGuard.tick(param.method);
+        protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
             if (!FeatureFlags.enableCopyComment && !FeatureCatalog.on(SELECT_TEXT)) return;
             try {
                 String text = extractCommentTextLegacy(param.thisObject);
@@ -446,7 +446,7 @@ public class CommentCopyHook {
 
     private static final XC_MethodHook SHOW_MENU_HOOK = new XC_MethodHook() {
         @Override
-        protected void beforeHookedMethod(MethodHookParam param) { ps.reso.instaeclipse.utils.core.JitGuard.tick(param.method);
+        protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
             boolean copy = FeatureFlags.enableCopyComment;
             boolean select = FeatureCatalog.on(SELECT_TEXT);
             boolean gifName = FeatureCatalog.on(GIF_NAME);
@@ -472,7 +472,7 @@ public class CommentCopyHook {
                 java.util.List<String> media = io.github.somilkhan.instaeclipse2.mods.media.CommentMedia.urls(ctx, comment);
                 String text = commentText(comment, !media.isEmpty());
                 // Show comment GIF names: the GIF / sticker title, shown as its own row that copies it
-                String gif = gifName ? ps.reso.instaeclipse.mods.media.CommentMedia.gifTitle(comment) : null;
+                String gif = gifName ? io.github.somilkhan.instaeclipse2.mods.media.CommentMedia.gifTitle(comment) : null;
                 if (gifName) ModuleLog.line("(InstaEclipse | CommentGifName): long-press media=" + media.size()
                         + " title=" + (gif == null ? "none" : "\"" + gif + "\""));
                 if (gif != null && gif.equals(text == null ? null : text.trim())) text = null; // the title, not what they wrote
@@ -481,7 +481,7 @@ public class CommentCopyHook {
                 if ((text == null || text.trim().isEmpty()) && media.isEmpty() && gif == null) return;
 
                 String[] names = media.isEmpty() ? new String[2] // {commenter, post author} for the file name
-                        : ps.reso.instaeclipse.mods.media.CommentMedia.names(comment, mediaId, heldValue, repo, param.thisObject);
+                        : io.github.somilkhan.instaeclipse2.mods.media.CommentMedia.names(comment, mediaId, heldValue, repo, param.thisObject);
                 final String fText = text == null ? "" : text.trim();
                 final java.util.List<String> fMedia = media;
                 if (!nativeMenu) {
@@ -576,13 +576,13 @@ public class CommentCopyHook {
         }
 
         XposedBridge.hookMethod(builder, new XC_MethodHook() {
-            @Override protected void beforeHookedMethod(MethodHookParam p) { ps.reso.instaeclipse.utils.core.JitGuard.tick(p.method);
+            @Override protected void beforeHookedMethod(MethodHookParam p) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(p.method);
                 menuFragment = new java.lang.ref.WeakReference<>(p.args[0]);
                 menuComment = new java.lang.ref.WeakReference<>(p.args[1]);
             }
         });
         XposedBridge.hookMethod(mapper, new XC_MethodHook() {
-            @Override protected void afterHookedMethod(MethodHookParam p) { ps.reso.instaeclipse.utils.core.JitGuard.tick(p.method);
+            @Override protected void afterHookedMethod(MethodHookParam p) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(p.method);
                 try {
                     if (!(p.getResult() instanceof List<?> rows) || rows.isEmpty()) return;
                     List<?> extra = nativeRows((Context) p.args[0], rows.get(0).getClass());
@@ -617,19 +617,19 @@ public class CommentCopyHook {
         final Context ctx = currentActivity != null ? currentActivity : hostCtx;
         if (ctx == null) return out;
 
-        List<String> media = ps.reso.instaeclipse.mods.media.CommentMedia.urls(ctx, comment);
+        List<String> media = io.github.somilkhan.instaeclipse2.mods.media.CommentMedia.urls(ctx, comment);
         String text = commentText(comment, !media.isEmpty());
-        final String gif = gifName ? ps.reso.instaeclipse.mods.media.CommentMedia.gifTitle(comment) : null;
+        final String gif = gifName ? io.github.somilkhan.instaeclipse2.mods.media.CommentMedia.gifTitle(comment) : null;
         if (gif != null && gif.equals(text == null ? null : text.trim())) text = null; // the title, not what they wrote
         final String body = text == null ? "" : text.trim();
         if (gifName) ModuleLog.line("(InstaEclipse | CommentGifName): menu media=" + media.size()
                 + " title=" + (gif == null ? "none" : "\"" + gif + "\""));
 
         if (copy && !media.isEmpty()) {
-            String[] names = ps.reso.instaeclipse.mods.media.CommentMedia.names(comment, null, fragment, comment);
+            String[] names = io.github.somilkhan.instaeclipse2.mods.media.CommentMedia.names(comment, null, fragment, comment);
             final String commentId = gfeCommentId;
             add(out, rowClass, I18n.t(ctx, R.string.ig_dl_title), () ->
-                    ps.reso.instaeclipse.mods.media.CommentMedia.download(ctx, media, commentId, names[0], names[1]));
+                    io.github.somilkhan.instaeclipse2.mods.media.CommentMedia.download(ctx, media, commentId, names[0], names[1]));
             add(out, rowClass, I18n.t(ctx, R.string.ig_comment_copy_media_link), () -> copyToClipboard(ctx, media.get(0)));
         }
         if (copy && !body.isEmpty())
@@ -638,7 +638,7 @@ public class CommentCopyHook {
             add(out, rowClass, I18n.t(ctx, R.string.feed_select_text), () -> TextSelectDialog.show(ctx, body));
         if (copy && !body.isEmpty())
             add(out, rowClass, I18n.t(ctx, R.string.ig_translate_text), () ->
-                    ps.reso.instaeclipse.utils.core.TextTranslator.translate(ctx, body));
+                    io.github.somilkhan.instaeclipse2.utils.core.TextTranslator.translate(ctx, body));
         if (gif != null)
             add(out, rowClass, I18n.t(ctx, R.string.feed_comment_gif_name_row, gif), () -> copyToClipboard(ctx, gif));
         return out;

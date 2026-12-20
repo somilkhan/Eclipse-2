@@ -318,7 +318,7 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
         android.content.Context app = getApplicationContext();
         String patched = patchedPackage;
         String asked = getIntent().getStringExtra(EXTRA_PACKAGE);
-        String requested = asked != null && ps.reso.instaeclipse.utils.core.CommonUtils.SUPPORTED_PACKAGES.contains(asked) ? asked : null;
+        String requested = asked != null && io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.SUPPORTED_PACKAGES.contains(asked) ? asked : null;
         new Thread(() -> {
             String pkg = patched != null ? patched : requested != null ? requested : AppLinks.instagram(app);
             InstalledInstagram ig = InstalledInstagram.read(app, pkg == null ? InstagramSignature.PACKAGE : pkg);

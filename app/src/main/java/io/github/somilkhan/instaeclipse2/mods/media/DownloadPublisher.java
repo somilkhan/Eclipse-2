@@ -94,7 +94,7 @@ public final class DownloadPublisher {
                     new String[]{MediaStore.MediaColumns.DISPLAY_NAME}, null, null, null)) {
                 if (c != null && c.moveToFirst() && c.getString(0) != null) shown = c.getString(0);
             } catch (RuntimeException ignored) { }
-            ps.reso.instaeclipse.mediacenter.MediaIndex.saved(ctx, shown, uri, mime, source.length(), owner, false);
+            io.github.somilkhan.instaeclipse2.mediacenter.MediaIndex.saved(ctx, shown, uri, mime, source.length(), owner, false);
             return uri;
         } finally {
             if (!published) ctx.getContentResolver().delete(uri, null, null);
@@ -139,7 +139,7 @@ public final class DownloadPublisher {
             }
             long posted = postDate(ctx, filename);
             if (posted > 0 && !target.setLastModified(posted))
-                ps.reso.instaeclipse.utils.log.ModuleLog.line("(InstaEclipse | DL) post date not set on the file");
+                io.github.somilkhan.instaeclipse2.utils.log.ModuleLog.line("(InstaEclipse | DL) post date not set on the file");
             MediaScannerConnection.scanFile(ctx, new String[]{target.getAbsolutePath()}, new String[]{mime}, null);
             io.github.somilkhan.instaeclipse2.mediacenter.MediaIndex.saved(ctx, target.getName(), null, mime, target.length(), owner, false);
         } finally { temp.delete(); }
@@ -220,7 +220,7 @@ public final class DownloadPublisher {
     /** The folder of the collection chosen for this file ("Save to collection"), or null. */
     static String collectionFolder(Context ctx, String filename) {
         if (!setting(ctx, COLLECTIONS_KEY)) return null;
-        String name = ps.reso.instaeclipse.mediacenter.DownloadCollections.forFile(filename);
+        String name = io.github.somilkhan.instaeclipse2.mediacenter.DownloadCollections.forFile(filename);
         if (name == null) return null;
         // Any language is fine in a folder name; only characters some file systems refuse are replaced.
         String folder = name.replaceAll("[:*?\"<>|]", "_").trim();
@@ -241,9 +241,9 @@ public final class DownloadPublisher {
 
     /** A catalog switch: Instagram's process has the catalog loaded, the companion reads its cache. */
     private static boolean setting(Context ctx, String key) {
-        if (ctx != null && ps.reso.instaeclipse.mediacenter.MediaIndex.inCompanion(ctx))
-            return ps.reso.instaeclipse.utils.core.CommonUtils.companionCache(ctx).getBoolean(key, false);
-        return ps.reso.instaeclipse.utils.feature.FeatureCatalog.on(key);
+        if (ctx != null && io.github.somilkhan.instaeclipse2.mediacenter.MediaIndex.inCompanion(ctx))
+            return io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.companionCache(ctx).getBoolean(key, false);
+        return io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.on(key);
     }
 
     private static boolean splitByType(Context ctx) {
@@ -262,10 +262,10 @@ public final class DownloadPublisher {
     }
 
     static long postDate(String filename, long now) {
-        ps.reso.instaeclipse.mediacenter.MediaName name = ps.reso.instaeclipse.mediacenter.MediaName.parse(filename);
+        io.github.somilkhan.instaeclipse2.mediacenter.MediaName name = io.github.somilkhan.instaeclipse2.mediacenter.MediaName.parse(filename);
         switch (name.source) {
             case POST: case REEL: case STORY: case HIGHLIGHT:
-                return ps.reso.instaeclipse.mediacenter.MediaName.postedAt(name.mediaId, now);
+                return io.github.somilkhan.instaeclipse2.mediacenter.MediaName.postedAt(name.mediaId, now);
             default:
                 return 0; // messages, comments and profile pictures carry no post number
         }
@@ -276,7 +276,7 @@ public final class DownloadPublisher {
         long posted = postDate(ctx, filename);
         if (posted <= 0) return;
         boolean ok = PostDateStamp.stamp(source, mime, posted);
-        ps.reso.instaeclipse.utils.log.ModuleLog.line("(InstaEclipse | DL) post date " + (ok ? "written" : "not written") + " into the file");
+        io.github.somilkhan.instaeclipse2.utils.log.ModuleLog.line("(InstaEclipse | DL) post date " + (ok ? "written" : "not written") + " into the file");
     }
 
     /**
@@ -285,7 +285,7 @@ public final class DownloadPublisher {
      */
     static String typeFolder(String filename, boolean on) {
         if (!on || filename == null) return null;
-        switch (ps.reso.instaeclipse.mediacenter.MediaName.parse(filename).source) {
+        switch (io.github.somilkhan.instaeclipse2.mediacenter.MediaName.parse(filename).source) {
             case POST: return "Posts";
             case REEL: return "Reels";
             case STORY: return "Stories";

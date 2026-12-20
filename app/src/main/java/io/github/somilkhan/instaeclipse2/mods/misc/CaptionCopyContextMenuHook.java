@@ -29,19 +29,19 @@ import java.util.List;
 import java.util.Set;
 import java.util.WeakHashMap;
 
-import ps.reso.instaeclipse.compat.XC_MethodHook;
-import ps.reso.instaeclipse.compat.XposedBridge;
-import ps.reso.instaeclipse.compat.XposedHelpers;
-import ps.reso.instaeclipse.R;
-import ps.reso.instaeclipse.utils.dialog.IeDialog;
-import ps.reso.instaeclipse.utils.dialog.TextSelectDialog;
-import ps.reso.instaeclipse.utils.feature.FeatureCatalog;
-import ps.reso.instaeclipse.utils.core.DexKitCache;
-import ps.reso.instaeclipse.utils.core.IgModels;
-import ps.reso.instaeclipse.utils.feature.FeatureFlags;
-import ps.reso.instaeclipse.utils.feature.FeatureStatusTracker;
-import ps.reso.instaeclipse.utils.i18n.I18n;
-import ps.reso.instaeclipse.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
+import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
+import io.github.somilkhan.instaeclipse2.compat.XposedHelpers;
+import io.github.somilkhan.instaeclipse2.R;
+import io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog;
+import io.github.somilkhan.instaeclipse2.utils.dialog.TextSelectDialog;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
+import io.github.somilkhan.instaeclipse2.utils.core.IgModels;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
+import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
+import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 /**
  * Injects a "Copy Caption" entry into the feed-post three-dots (⋮) menu, reusing the same
@@ -516,7 +516,7 @@ public class CaptionCopyContextMenuHook {
             }
 
             @Override
-            protected void afterHookedMethod(MethodHookParam param) { ps.reso.instaeclipse.utils.core.JitGuard.tick(param.method);
+            protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                 if (!rowsWanted()) return;
                 if (Boolean.TRUE.equals(sAddingCaptionRow.get())) return;
                 if (param.args[idxOption] == copyCaptionOptionValue) return;
@@ -570,7 +570,7 @@ public class CaptionCopyContextMenuHook {
     private static void installClickHandlerHook(DexKitBridge bridge, ClassLoader classLoader) {
         XC_MethodHook clickHook = new XC_MethodHook() {
             @Override
-            protected void beforeHookedMethod(MethodHookParam param) { ps.reso.instaeclipse.utils.core.JitGuard.tick(param.method);
+            protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                 if (!rowsWanted()) return;
                 onOptionClicked(param);
             }
@@ -697,7 +697,7 @@ public class CaptionCopyContextMenuHook {
 
         XC_MethodHook hook = new XC_MethodHook() {
             @Override
-            protected void afterHookedMethod(MethodHookParam param) { ps.reso.instaeclipse.utils.core.JitGuard.tick(param.method);
+            protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                 if (!rowsWanted()) return;
                 try {
                     Object result = param.getResult();
@@ -1160,7 +1160,7 @@ public class CaptionCopyContextMenuHook {
     public static void translateCaptionFor(Context ctx, Object media) {
         String caption = media == null ? null : extractCaptionText(media);
         if (caption == null || caption.trim().isEmpty()) {
-            ps.reso.instaeclipse.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_caption_copy_none), Toast.LENGTH_SHORT).show();
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_caption_copy_none), Toast.LENGTH_SHORT).show();
             return;
         }
         translateCaption(ctx, caption.trim());
@@ -1176,7 +1176,7 @@ public class CaptionCopyContextMenuHook {
     public static void selectCaptionFor(Context ctx, Object media) {
         String caption = media == null ? null : extractCaptionText(media);
         if (caption == null || caption.trim().isEmpty()) {
-            ps.reso.instaeclipse.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_caption_copy_none), Toast.LENGTH_SHORT).show();
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_caption_copy_none), Toast.LENGTH_SHORT).show();
             return;
         }
         ModuleLog.line("(InstaEclipse | SelectText) reel select opened, " + caption.trim().length() + " chars");

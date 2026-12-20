@@ -77,9 +77,9 @@ public class GhostModeUtils {
                 GhostEmojiManager.addGhostEmojiNextToInbox(activity, false);
             }
             // nothing picked yet: open the picker right here instead of a dead end
-            ps.reso.instaeclipse.utils.toast.IeToast.makeText(context, I18n.t(context, R.string.ig_toast_ghost_pick), Toast.LENGTH_LONG).show();
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context, I18n.t(context, R.string.ig_toast_ghost_pick), Toast.LENGTH_LONG).show();
             try {
-                ps.reso.instaeclipse.utils.dialog.DialogUtils.showGhostQuickToggleOptions(activity != null ? activity : context);
+                io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.showGhostQuickToggleOptions(activity != null ? activity : context);
             } catch (Throwable ignored) { }
             return;
         }

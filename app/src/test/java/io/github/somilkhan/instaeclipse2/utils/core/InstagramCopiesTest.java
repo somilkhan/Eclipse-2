@@ -69,7 +69,7 @@ public class InstagramCopiesTest {
     @Test public void aChangeMadeHereGoesToThePickedOneOnly() {
         InstagramCopies.received(app, OFFICIAL, ig("isGhostSeen", false, 100));
         InstagramCopies.received(app, CLONE, ig("isGhostSeen", false, 100));
-        Intent change = new Intent("ps.reso.instaeclipse.ACTION_UPDATE_PREF")
+        Intent change = new Intent("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF")
                 .putExtra("key", "isGhostSeen").putExtra("value", true);
         CommonUtils.broadcastToInstagram(app, change);
         assertEquals("addressed to the picked one", OFFICIAL, change.getPackage());
@@ -102,7 +102,7 @@ public class InstagramCopiesTest {
 
         pick(CLONE);
         assertEquals("clone", cache.getString("themePaletteJson", ""));
-        CommonUtils.broadcastToInstagram(app, new Intent("ps.reso.instaeclipse.ACTION_UPDATE_PREF_STRING")
+        CommonUtils.broadcastToInstagram(app, new Intent("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF_STRING")
                 .putExtra("key", "themePaletteJson").putExtra("value", "clone-red"));
 
         Map<String, Object> forOfficial = InstagramCopies.exportFor(app, OFFICIAL);
@@ -147,7 +147,7 @@ public class InstagramCopiesTest {
 
     @Test public void withOneInstagramAChangeGoesToAllAsBefore() {
         InstagramCopies.received(app, OFFICIAL, ig("isGhostSeen", false, 100));
-        Intent change = new Intent("ps.reso.instaeclipse.ACTION_UPDATE_PREF")
+        Intent change = new Intent("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF")
                 .putExtra("key", "isGhostSeen").putExtra("value", true);
         CommonUtils.broadcastToInstagram(app, change);
         assertEquals(null, change.getPackage());
@@ -162,7 +162,7 @@ public class InstagramCopiesTest {
     @Test public void theFileFallbackOnlyTakesWhatWasSentToIt() {
         InstagramCopies.received(app, OFFICIAL, ig("isGhostSeen", false, 100));
         InstagramCopies.received(app, CLONE, ig("isGhostSeen", false, 100));
-        CommonUtils.broadcastToInstagram(app, new Intent("ps.reso.instaeclipse.ACTION_UPDATE_PREF")
+        CommonUtils.broadcastToInstagram(app, new Intent("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF")
                 .putExtra("key", "isGhostSeen").putExtra("value", true));
         Map<String, ?> file = cache.getAll();
         assertTrue(PrefsMerge.readableBy(OFFICIAL, file).containsKey("__ts_isGhostSeen"));

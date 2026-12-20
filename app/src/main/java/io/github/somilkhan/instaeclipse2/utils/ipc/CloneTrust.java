@@ -125,7 +125,7 @@ public final class CloneTrust {
     /** SHA-256 of this phone's own patch key (never the public one), or null before the first patch. */
     static synchronized String ownKeySha256(Context context) {
         if (!inCompanion(context)) return null;
-        java.io.File dir = ps.reso.instaeclipse.utils.patcher.InstalledInstagram.keyDir(context);
+        java.io.File dir = io.github.somilkhan.instaeclipse2.utils.patcher.InstalledInstagram.keyDir(context);
         java.io.File file = new java.io.File(dir, "patch-key.p12");
         long stamp = file.isFile() ? file.lastModified() ^ (file.length() << 32) : -1;
         if (stamp == ownKeyStamp) return ownKeySha;

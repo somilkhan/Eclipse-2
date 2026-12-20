@@ -1,7 +1,7 @@
-package ps.reso.instaeclipse.mods.ghost;
+package io.github.somilkhan.instaeclipse2.mods.ghost;
 
-import ps.reso.instaeclipse.utils.toast.IeToast;
-import ps.reso.instaeclipse.utils.core.DexKitQueryCache;
+import io.github.somilkhan.instaeclipse2.utils.toast.IeToast;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;

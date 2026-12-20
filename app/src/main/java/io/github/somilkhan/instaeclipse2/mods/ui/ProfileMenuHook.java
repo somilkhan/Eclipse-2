@@ -348,7 +348,7 @@ public final class ProfileMenuHook {
         if (candidates.isEmpty()) {
             // 458+: the User sits deeper, inside the model's state flow
             List<Object> found = new java.util.ArrayList<>();
-            ps.reso.instaeclipse.mods.media.ProfilePicDownloadHook.collectUsers(model, 3,
+            io.github.somilkhan.instaeclipse2.mods.media.ProfilePicDownloadHook.collectUsers(model, 3,
                     Collections.newSetFromMap(new IdentityHashMap<>()), found);
             if (found.size() == 1) return found.get(0);
             if (preferredUsername == null || preferredUsername.isEmpty()) return null;
@@ -624,9 +624,9 @@ public final class ProfileMenuHook {
                     final String bioText = bio;
                     labels.add(I18n.t(a, R.string.ig_profile_copy_bio));
                     actions.add(() -> copy(a, bioText));
-                    if (ps.reso.instaeclipse.utils.feature.FeatureCatalog.on("select_text")) {
+                    if (io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.on("select_text")) {
                         labels.add(I18n.t(a, R.string.feed_select_bio));
-                        actions.add(() -> ps.reso.instaeclipse.utils.dialog.TextSelectDialog.show(a, bioText));
+                        actions.add(() -> io.github.somilkhan.instaeclipse2.utils.dialog.TextSelectDialog.show(a, bioText));
                     }
                 }
                 if (username != null && !username.isEmpty()) {

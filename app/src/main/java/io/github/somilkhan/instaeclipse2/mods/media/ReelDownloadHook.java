@@ -377,7 +377,7 @@ public class ReelDownloadHook {
                             // (and the caption rows, which ours already cover at the top)
                             if (("DOWNLOAD".equals(option) || (FeatureFlags.offerMediaInfo
                                     && PostDownloadContextMenuHook.MEDIA_INFO_CARRIER.equals(option))
-                                    || ps.reso.instaeclipse.mods.misc.CaptionCopyContextMenuHook.isOwnCarrier(param.args[optIdx]))
+                                    || io.github.somilkhan.instaeclipse2.mods.misc.CaptionCopyContextMenuHook.isOwnCarrier(param.args[optIdx]))
                                     && ROWS_ADDED.contains(param.args[holderIdx])) param.setResult(null);
                         }
                         @Override
@@ -967,18 +967,18 @@ public class ReelDownloadHook {
     private static void addExtraReelRows(Method add, Object holder, Activity act, Object media, Object controller) {
         if (FeatureFlags.enableCaptionCopy) namedIconRow(add, holder, act, R.string.ig_caption_copy_menu_item,
                 "instagram_copy_pano_outline_24", "COPY_LINK",
-                v -> ps.reso.instaeclipse.mods.misc.CaptionCopyContextMenuHook.copyCaptionFor(act, media));
+                v -> io.github.somilkhan.instaeclipse2.mods.misc.CaptionCopyContextMenuHook.copyCaptionFor(act, media));
         if (FeatureFlags.enableCaptionCopy) namedIconRow(add, holder, act, R.string.ig_caption_translate_menu_item,
                 "instagram_translate_pano_outline_24", "COPY_LINK",
-                v -> ps.reso.instaeclipse.mods.misc.CaptionCopyContextMenuHook.translateCaptionFor(act, media));
-        if (ps.reso.instaeclipse.utils.feature.FeatureCatalog.on("select_text")) tryRow(add, holder, act, R.string.feed_select_text, "USE_TEXT",
-                v -> ps.reso.instaeclipse.mods.misc.CaptionCopyContextMenuHook.selectCaptionFor(act, media));
+                v -> io.github.somilkhan.instaeclipse2.mods.misc.CaptionCopyContextMenuHook.translateCaptionFor(act, media));
+        if (io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.on("select_text")) tryRow(add, holder, act, R.string.feed_select_text, "USE_TEXT",
+                v -> io.github.somilkhan.instaeclipse2.mods.misc.CaptionCopyContextMenuHook.selectCaptionFor(act, media));
         if (FeatureFlags.offerMediaInfo) tryRow(add, holder, act, R.string.ig_media_info_title, "WHY_AM_I_SEEING_THIS",
                 v -> MediaInfo.show(act, media, controller));
         if (FeatureFlags.copyMediaLink) tryRow(add, holder, act, R.string.ig_copy_link_title, "COPY_LINK",
                 v -> PostDownloadContextMenuHook.triggerCopyLink(act, media, controller));
         // Hold Reels for quality: the quality choice also sits in the Reel's own hold menu
-        if (ps.reso.instaeclipse.utils.feature.FeatureCatalog.on(ReelsQualityHold.KEY))
+        if (io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.on(ReelsQualityHold.KEY))
             qualityRow(add, holder, act);
     }
 
@@ -988,7 +988,7 @@ public class ReelDownloadHook {
             int icon = act.getResources().getIdentifier("instagram_hd_pano_outline_24", "drawable", act.getPackageName());
             if (icon == 0) icon = optionIcon(act, "WHY_AM_I_SEEING_THIS");
             invokeRowAdder(add, holder, act, I18n.t(act, R.string.ig_dialog_quality_force_reels), icon,
-                    v -> ps.reso.instaeclipse.utils.dialog.DialogUtils.showReelQualityPicker(act));
+                    v -> io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.showReelQualityPicker(act));
         } catch (Throwable t) {
             ModuleLog.line("(InstaEclipse | Reel) ⚠️ quality row failed: " + t);
         }

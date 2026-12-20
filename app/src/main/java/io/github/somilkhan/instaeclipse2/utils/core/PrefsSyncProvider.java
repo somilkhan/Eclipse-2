@@ -63,8 +63,8 @@ public class PrefsSyncProvider extends ContentProvider {
         Bundle result = new Bundle();
         result.putInt(RESULT_UPDATED, updated);
         // A patched copy with an older InstaEclipse inside says so at the top of its menu.
-        result.putBoolean(ps.reso.instaeclipse.utils.patcher.OutdatedCopies.RESULT_REPATCH,
-                ps.reso.instaeclipse.utils.patcher.OutdatedCopies.outdated(ctx, caller));
+        result.putBoolean(io.github.somilkhan.instaeclipse2.utils.patcher.OutdatedCopies.RESULT_REPATCH,
+                io.github.somilkhan.instaeclipse2.utils.patcher.OutdatedCopies.outdated(ctx, caller));
         return result;
     }
 

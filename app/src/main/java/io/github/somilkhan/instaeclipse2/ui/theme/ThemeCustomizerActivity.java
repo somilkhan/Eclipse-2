@@ -329,12 +329,12 @@ public class ThemeCustomizerActivity extends AppCompatActivity implements Advanc
      * shows: screens Instagram already built keep their old colours until it starts again.
      */
     private void showRestartCard() {
-        String pkg = ps.reso.instaeclipse.utils.core.CommonUtils.activeInstagramPackage(this);
-        ps.reso.instaeclipse.utils.toast.IeToast.hideAction(this);
-        ps.reso.instaeclipse.utils.toast.IeToast.withAction(this,
+        String pkg = io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.activeInstagramPackage(this);
+        io.github.somilkhan.instaeclipse2.utils.toast.IeToast.hideAction(this);
+        io.github.somilkhan.instaeclipse2.utils.toast.IeToast.withAction(this,
                 getString(R.string.theme_restart_prompt),
                 getString(R.string.theme_restart_button),
-                () -> ps.reso.instaeclipse.utils.ipc.HostCommands.restart(getApplicationContext(), pkg, false, null),
+                () -> io.github.somilkhan.instaeclipse2.utils.ipc.HostCommands.restart(getApplicationContext(), pkg, false, null),
                 null).show();
     }
 

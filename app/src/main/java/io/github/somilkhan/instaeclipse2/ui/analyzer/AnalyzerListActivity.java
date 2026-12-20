@@ -20,15 +20,15 @@ import java.util.Locale;
 
 import android.widget.LinearLayout;
 
-import ps.reso.instaeclipse.R;
-import ps.reso.instaeclipse.analyzer.AnalyzerLogic;
-import ps.reso.instaeclipse.analyzer.AnalyzerSettings;
-import ps.reso.instaeclipse.analyzer.AnalyzerStore;
-import ps.reso.instaeclipse.ui.kit.Row;
-import ps.reso.instaeclipse.ui.kit.StatTiles;
-import ps.reso.instaeclipse.ui.kit.RowGroup;
-import ps.reso.instaeclipse.ui.kit.SubScreenActivity;
-import ps.reso.instaeclipse.ui.kit.Ui;
+import io.github.somilkhan.instaeclipse2.R;
+import io.github.somilkhan.instaeclipse2.analyzer.AnalyzerLogic;
+import io.github.somilkhan.instaeclipse2.analyzer.AnalyzerSettings;
+import io.github.somilkhan.instaeclipse2.analyzer.AnalyzerStore;
+import io.github.somilkhan.instaeclipse2.ui.kit.Row;
+import io.github.somilkhan.instaeclipse2.ui.kit.StatTiles;
+import io.github.somilkhan.instaeclipse2.ui.kit.RowGroup;
+import io.github.somilkhan.instaeclipse2.ui.kit.SubScreenActivity;
+import io.github.somilkhan.instaeclipse2.ui.kit.Ui;
 
 /** One of the Analyzer's lists: changes of one kind in the chosen range, or people (who doesn't follow back...). */
 public final class AnalyzerListActivity extends SubScreenActivity {
@@ -147,14 +147,14 @@ public final class AnalyzerListActivity extends SubScreenActivity {
         if (canKeep) labels.add(getString(kept ? R.string.an_keep_remove : R.string.an_keep_add));
         if (labels.isEmpty()) return;
         if (labels.size() == 1 && p.username != null) { AnalyzerActivity.openProfile(this, p.username); return; }
-        ps.reso.instaeclipse.ui.glass.GlassDialogs.builder(this)
+        io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs.builder(this)
                 .setTitle(p.username != null ? "@" + p.username : p.id)
                 .setItems(labels.toArray(new String[0]), (d, w) -> {
                     if (p.username != null && w == 0) { AnalyzerActivity.openProfile(this, p.username); return; }
                     AnalyzerActivity.IO.execute(() -> {
                         AnalyzerStore.get(this).setKeep(account, p.id, p.username, !kept);
                         main.post(() -> {
-                            if (!kept) ps.reso.instaeclipse.utils.toast.IeToast.makeText(this, getString(R.string.an_keep_added,
+                            if (!kept) io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(this, getString(R.string.an_keep_added,
                                     p.username != null ? p.username : p.id), android.widget.Toast.LENGTH_SHORT).show();
                             if (!kept && NOT_BACK.equals(kind) || kept && KEEP.equals(kind)) people.remove(p);
                             if (kept) keep.remove(p.id); else keep.put(p.id, p.username);
@@ -168,7 +168,7 @@ public final class AnalyzerListActivity extends SubScreenActivity {
         if (log == null) return;
         // today: what is left, so a skipped update explains itself
         long now = System.currentTimeMillis();
-        boolean rerun = ps.reso.instaeclipse.utils.core.CommonUtils.companionCache(this).getBoolean("ownAnalyzerRerun", false);
+        boolean rerun = io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.companionCache(this).getBoolean("ownAnalyzerRerun", false);
         boolean fullReady = AnalyzerSettings.fullAvailable(lastFull, now, rerun);
         StatTiles today = new StatTiles(this);
         today.add(R.drawable.ic_ui_sparkle, getString(R.string.an_log_quick_today), getString(R.string.an_log_per_day, AnalyzerSettings.QUICK_PER_DAY),

@@ -223,7 +223,7 @@ public class GhostDMSeenHook {
             Object[] args = ((Object[]) held[1]).clone();
             Class<?> cbType = exec.getParameterTypes()[cb];
             final Method done = callbackMethod(cbType);
-            final String id = ps.reso.instaeclipse.utils.log.LogRedact.id(threadId);
+            final String id = io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(threadId);
             final Object original = args[cb];
             args[cb] = java.lang.reflect.Proxy.newProxyInstance(cbType.getClassLoader(),
                     new Class<?>[] { cbType }, (proxy, method, a) -> {

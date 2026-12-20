@@ -180,7 +180,7 @@ public final class MediaCenterActivity extends AppCompatActivity implements Medi
                 main.post(() -> {
                     if (isFinishing() || isDestroyed()) return;
                     if (r == null) { Ui.toast(this, R.string.mc_unlocked_no_folder); pickFolder.launch(MediaFolders.DEFAULT_FOLDER); return; }
-                    ps.reso.instaeclipse.utils.toast.IeToast.makeText(this, r[1] > 0 ? getString(R.string.mc_move_old_some, r[0], r[1])
+                    io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(this, r[1] > 0 ? getString(R.string.mc_move_old_some, r[0], r[1])
                             : getString(R.string.mc_move_old_done, r[0]), android.widget.Toast.LENGTH_LONG).show();
                     reload();
                 });
@@ -454,7 +454,7 @@ public final class MediaCenterActivity extends AppCompatActivity implements Medi
             List<MediaItem> items = MediaIndexDb.get(this).all();
             List<MediaIndexDb.Collection> colls = MediaIndexDb.get(this).collections();
             java.util.Map<String, String> pics = new java.util.HashMap<>();
-            try { pics.putAll(ps.reso.instaeclipse.analyzer.AnalyzerStore.get(this).picturesByName()); } catch (Throwable ignored) { }
+            try { pics.putAll(io.github.somilkhan.instaeclipse2.analyzer.AnalyzerStore.get(this).picturesByName()); } catch (Throwable ignored) { }
             try { pics.putAll(MediaIndexDb.get(this).pictures()); } catch (Throwable ignored) { }
             boolean access = MediaFolders.needsAccess(this, items);
             folderHeld = MediaFolders.holdsDefault(this);
@@ -555,13 +555,13 @@ public final class MediaCenterActivity extends AppCompatActivity implements Medi
     @Override
     public void options(@NonNull LinearLayout m) {
         RowGroup g = Ui.section(m, getString(R.string.mc_menu_options));
-        g.addView(new ps.reso.instaeclipse.ui.kit.Row(this).dense().icon(R.drawable.ic_ui_timer).title(R.string.mc_sort_posted)
+        g.addView(new io.github.somilkhan.instaeclipse2.ui.kit.Row(this).dense().icon(R.drawable.ic_ui_timer).title(R.string.mc_sort_posted)
                 .support(R.string.mc_sort_posted_sub).toggle(opts.byPosted, on -> {
                     opts.byPosted = on;
                     CommonUtils.companionCache(this).edit().putBoolean(PREF_BY_POSTED, on).apply();
                     show();
                 }), Ui.matchWrap());
-        g.addView(new ps.reso.instaeclipse.ui.kit.Row(this).dense().icon(R.drawable.ic_ui_gallery).title(R.string.mc_gallery)
+        g.addView(new io.github.somilkhan.instaeclipse2.ui.kit.Row(this).dense().icon(R.drawable.ic_ui_gallery).title(R.string.mc_gallery)
                 .support(R.string.mc_gallery_sub).toggle(MediaGallery.shown(this), on -> IO.execute(() -> {
                     boolean ok = MediaGallery.apply(this, on);
                     main.post(() -> {
@@ -570,16 +570,16 @@ public final class MediaCenterActivity extends AppCompatActivity implements Medi
                         else Ui.toast(this, on ? R.string.mc_gallery_on : R.string.mc_gallery_off);
                     });
                 })), Ui.matchWrap());
-        g.addView(new ps.reso.instaeclipse.ui.kit.Row(this).dense().icon(R.drawable.ic_ui_movie).title(R.string.mc_mini)
+        g.addView(new io.github.somilkhan.instaeclipse2.ui.kit.Row(this).dense().icon(R.drawable.ic_ui_movie).title(R.string.mc_mini)
                 .support(R.string.mc_mini_sub).toggle(CommonUtils.companionCache(this).getBoolean(MediaViewerActivity.PREF_MINI, true),
                         on -> CommonUtils.companionCache(this).edit().putBoolean(MediaViewerActivity.PREF_MINI, on).apply()), Ui.matchWrap());
-        g.addView(new ps.reso.instaeclipse.ui.kit.Row(this).dense().icon(R.drawable.ic_ui_search).title(R.string.mc_find)
+        g.addView(new io.github.somilkhan.instaeclipse2.ui.kit.Row(this).dense().icon(R.drawable.ic_ui_search).title(R.string.mc_find)
                 .support(R.string.mc_find_sub).tap(() -> {
                     drawer.closeDrawer(Gravity.START);
                     if (MediaFolders.trees(this).isEmpty()) pickFolder.launch(MediaFolders.DEFAULT_FOLDER);
                     else rescan(true);
                 }), Ui.matchWrap());
-        g.addView(new ps.reso.instaeclipse.ui.kit.Row(this).dense().icon(R.drawable.ic_ui_folder).title(R.string.mc_move_old)
+        g.addView(new io.github.somilkhan.instaeclipse2.ui.kit.Row(this).dense().icon(R.drawable.ic_ui_folder).title(R.string.mc_move_old)
                 .support(R.string.mc_move_old_sub).tap(() -> {
                     drawer.closeDrawer(Gravity.START);
                     GlassDialogs.builder(this)
@@ -687,7 +687,7 @@ public final class MediaCenterActivity extends AppCompatActivity implements Medi
                         reload();
                         String msg = n == items.size() ? getString(R.string.mc_locked_moved, n)
                                 : getString(R.string.mc_locked_some, n, items.size() - n);
-                        ps.reso.instaeclipse.utils.toast.IeToast.makeText(this, msg, android.widget.Toast.LENGTH_LONG).show();
+                        io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(this, msg, android.widget.Toast.LENGTH_LONG).show();
                     });
                 })))
                 .show();
@@ -702,7 +702,7 @@ public final class MediaCenterActivity extends AppCompatActivity implements Medi
                 if (n < 0) {
                     Ui.toast(this, R.string.mc_unlocked_no_folder);
                     pickFolder.launch(MediaFolders.DEFAULT_FOLDER);
-                } else ps.reso.instaeclipse.utils.toast.IeToast.makeText(this, getString(R.string.mc_unlocked_moved, n),
+                } else io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(this, getString(R.string.mc_unlocked_moved, n),
                         android.widget.Toast.LENGTH_SHORT).show();
             });
         }));
@@ -735,7 +735,7 @@ public final class MediaCenterActivity extends AppCompatActivity implements Medi
             main.post(() -> {
                 clearSelection();
                 reload();
-                ps.reso.instaeclipse.utils.toast.IeToast.makeText(this, getString(R.string.mc_collection_added, name),
+                io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(this, getString(R.string.mc_collection_added, name),
                         android.widget.Toast.LENGTH_SHORT).show();
             });
         });

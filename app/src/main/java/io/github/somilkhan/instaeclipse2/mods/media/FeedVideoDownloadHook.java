@@ -2611,7 +2611,7 @@ public class FeedVideoDownloadHook {
                     job.cancellation(), job::update);
             MediaTypeDetector.Result detected = MediaTypeDetector.verified(verifiedMime, filename);
             ModuleLog.line("(InstaEclipse | DL | Type) requested=" + (isVideo ? "video" : "image")
-                    + " verified=" + verifiedMime + " file=" + ps.reso.instaeclipse.utils.log.LogRedact.id(detected.filename));
+                    + " verified=" + verifiedMime + " file=" + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(detected.filename));
             job.step(R.string.ie_dl_saving);
             android.net.Uri saved = LegacyMediaSave.publish(ctx, temp, detected.filename, detected.mimeType, username);
             job.saved(saved, detected.mimeType);
@@ -2937,7 +2937,7 @@ public class FeedVideoDownloadHook {
 
     /** "Quick carousel download": save the slide on screen without the current / all question. */
     static boolean quickCarousel() {
-        return ps.reso.instaeclipse.utils.feature.FeatureCatalog.on("quick_carousel_download");
+        return io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.on("quick_carousel_download");
     }
 
     private static void showCarouselBottomSheet(Context ctx, List<String> urls,
@@ -3027,7 +3027,7 @@ public class FeedVideoDownloadHook {
 
             if (quickCarousel()) { actions.get(0).run(); return; } // the slide on screen, no question
 
-            new ps.reso.instaeclipse.utils.dialog.IeDialog(ctx)
+            new io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog(ctx)
                     .title(I18n.t(ctx, R.string.ig_dl_title))
                     .message(I18n.t(ctx, R.string.ig_dl_carousel_subtitle, n))
                     .choices(labels.toArray(new CharSequence[0]), -1, which -> actions.get(which).run())
@@ -3252,7 +3252,7 @@ public class FeedVideoDownloadHook {
             startDirectDownload(ctx, url, isVideoUrl(url), current + 1, n);
             return;
         }
-        new ps.reso.instaeclipse.utils.dialog.IeDialog(ctx)
+        new io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog(ctx)
                 .title(I18n.t(ctx, R.string.ig_dl_title))
                 .choices(new CharSequence[]{
                         I18n.t(ctx, R.string.ig_dl_carousel_current, current + 1, n),

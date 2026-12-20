@@ -35,7 +35,7 @@ public final class DownloadBrokerService extends Service {
             // onBind cannot authenticate its eventual callers. Check the actual transaction UID.
             // The reason (copy not approved / public patch key) crosses back so Instagram can say what to do.
             if (!CompanionBridge.isTrustedCaller(DownloadBrokerService.this, Binder.getCallingUid()))
-                throw ps.reso.instaeclipse.utils.core.IpcSecurity.denied(DownloadBrokerService.this, Binder.getCallingUid());
+                throw io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.denied(DownloadBrokerService.this, Binder.getCallingUid());
             if (reply == null || data.dataSize() > BrokerPayload.MAX_PARCEL_BYTES || data.hasFileDescriptors())
                 throw new IllegalArgumentException("Invalid companion request");
             data.enforceInterface(CompanionBridge.DESCRIPTOR);
@@ -80,8 +80,8 @@ public final class DownloadBrokerService extends Service {
                 if (BrokerPayload.PATCHER.equals(name)) {
                     String caller = CompanionBridge.trustedCallerPackage(DownloadBrokerService.this, Binder.getCallingUid());
                     if (caller == null) throw new IllegalArgumentException("Invalid companion request");
-                    target.putExtra(ps.reso.instaeclipse.utils.patcher.PatcherActivity.EXTRA_USE_INSTALLED, true)
-                            .putExtra(ps.reso.instaeclipse.utils.patcher.PatcherActivity.EXTRA_PACKAGE, caller);
+                    target.putExtra(io.github.somilkhan.instaeclipse2.utils.patcher.PatcherActivity.EXTRA_USE_INSTALLED, true)
+                            .putExtra(io.github.somilkhan.instaeclipse2.utils.patcher.PatcherActivity.EXTRA_PACKAGE, caller);
                 }
             }
             if (data.dataAvail() != 0) throw new IllegalArgumentException("Invalid companion request");

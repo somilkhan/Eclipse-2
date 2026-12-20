@@ -297,23 +297,23 @@ public class ChatExportHook {
                             it.putExtra("mediaMimes", mMimes.toArray(new String[0]));
                         }
                         final String page = html.toString();
-                        ps.reso.instaeclipse.utils.ipc.CompanionBridge.downloadLegacy(a, it, error -> {
+                        io.github.somilkhan.instaeclipse2.utils.ipc.CompanionBridge.downloadLegacy(a, it, error -> {
                             if (error == null) return;
-                            if (ps.reso.instaeclipse.mods.media.FeedVideoDownloadHook.saveLocallyInstead(error)) {
+                            if (io.github.somilkhan.instaeclipse2.mods.media.FeedVideoDownloadHook.saveLocallyInstead(error)) {
                                 ModuleLog.line(TAG + "companion: " + error + "; writing locally");
                                 new Thread(() -> {
                                     try {
                                         writeLocally(a, folder, file, page, count, mUrls, mNames, mMimes);
                                     } catch (Throwable t) {
                                         ModuleLog.line(TAG + "❌ local export: " + t);
-                                        new Handler(Looper.getMainLooper()).post(() -> ps.reso.instaeclipse.utils.toast.IeToast.makeText(a,
+                                        new Handler(Looper.getMainLooper()).post(() -> io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(a,
                                                 I18n.t(a, R.string.ig_toast_download_failed, String.valueOf(t.getMessage())), Toast.LENGTH_SHORT).show());
                                     }
                                 }, "IE-ChatExport").start();
                                 return;
                             }
                             new android.os.Handler(android.os.Looper.getMainLooper()).post(() ->
-                                    ps.reso.instaeclipse.utils.toast.IeToast.makeText(a, error, android.widget.Toast.LENGTH_LONG).show());
+                                    io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(a, error, android.widget.Toast.LENGTH_LONG).show());
                         });
                         delegated = true;
                         ModuleLog.line(TAG + "delegated export (" + count + " msgs, " + mUrls.size()
@@ -350,7 +350,7 @@ public class ChatExportHook {
                 try (OutputStream fout = new FileOutputStream(tmp)) { ok = httpGet(mUrls.get(i), fout); }
                 if (ok && tmp.length() > 0) {
                     try (InputStream in = new FileInputStream(tmp);
-                         OutputStream mout = ps.reso.instaeclipse.mods.media.FeedVideoDownloadHook
+                         OutputStream mout = io.github.somilkhan.instaeclipse2.mods.media.FeedVideoDownloadHook
                                  .openChatExportFile(a, folder, mNames.get(i), mMimes.get(i))) {
                         byte[] buf = new byte[32768];
                         int rd;
@@ -365,19 +365,19 @@ public class ChatExportHook {
                 if (tmp != null) tmp.delete();
             }
         }
-        try (OutputStream out = ps.reso.instaeclipse.mods.media.FeedVideoDownloadHook.openChatExportFile(a, folder, file, "text/html")) {
-            out.write(ps.reso.instaeclipse.utils.text.ExportMedia.markMissing(html, missing,
+        try (OutputStream out = io.github.somilkhan.instaeclipse2.mods.media.FeedVideoDownloadHook.openChatExportFile(a, folder, file, "text/html")) {
+            out.write(io.github.somilkhan.instaeclipse2.utils.text.ExportMedia.markMissing(html, missing,
                     I18n.t(a, R.string.ig_export_media_missing)).getBytes(StandardCharsets.UTF_8));
         }
         final int fsaved = saved, lost = missing.size();
         ModuleLog.line(TAG + "exported locally " + count + " messages, " + fsaved + " media, " + lost + " missing");
         new Handler(Looper.getMainLooper()).post(() -> {
             if (lost > 0)
-                ps.reso.instaeclipse.utils.toast.IeToast.makeText(a, I18n.t(a, R.string.ig_export_media_partly, fsaved, lost), Toast.LENGTH_LONG).show();
+                io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(a, I18n.t(a, R.string.ig_export_media_partly, fsaved, lost), Toast.LENGTH_LONG).show();
             else if (fsaved > 0)
-                ps.reso.instaeclipse.utils.toast.IeToast.makeText(a, I18n.t(a, R.string.ig_chat_export_done_media, count, fsaved, folder), Toast.LENGTH_LONG).show();
+                io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(a, I18n.t(a, R.string.ig_chat_export_done_media, count, fsaved, folder), Toast.LENGTH_LONG).show();
             else
-                ps.reso.instaeclipse.utils.toast.IeToast.makeText(a, I18n.t(a, R.string.ig_chat_export_done, count, file), Toast.LENGTH_LONG).show();
+                io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(a, I18n.t(a, R.string.ig_chat_export_done, count, file), Toast.LENGTH_LONG).show();
         });
     }
 

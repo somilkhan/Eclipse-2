@@ -399,7 +399,7 @@ public class ProfileFollowsYouHook {
         Object direct = fieldOfType(vm, IgModels.userClassName());
         if (direct != null) return direct;
         List<Object> users = new java.util.ArrayList<>();
-        ps.reso.instaeclipse.mods.media.ProfilePicDownloadHook.collectUsers(vm, 3,
+        io.github.somilkhan.instaeclipse2.mods.media.ProfilePicDownloadHook.collectUsers(vm, 3,
                 java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>()), users);
         if (users.size() == 1) return users.get(0);
         if (users.isEmpty()) return null;
@@ -410,7 +410,7 @@ public class ProfileFollowsYouHook {
         String name = ctx instanceof android.app.Activity a ? ProfileMenuHook.profileUsername(a) : null;
         if (name == null) return null;
         for (Object u : users)
-            if (name.equals(ps.reso.instaeclipse.utils.users.UserUtils.callUsernameGetter(u))) return u;
+            if (name.equals(io.github.somilkhan.instaeclipse2.utils.users.UserUtils.callUsernameGetter(u))) return u;
         return null;
     }
 

@@ -111,7 +111,7 @@ public final class ProfileAnalyzer {
     }
 
     private static int count(Object user, String field) {
-        Object v = ps.reso.instaeclipse.utils.core.IgModels.read(user, field);
+        Object v = io.github.somilkhan.instaeclipse2.utils.core.IgModels.read(user, field);
         return v instanceof Number n ? n.intValue() : -1;
     }
 

@@ -830,7 +830,7 @@ public class PlaybackSpeedHook {
             }
             XposedBridge.hookMethod(gate, new XC_MethodHook() {
                 @Override
-                protected void beforeHookedMethod(MethodHookParam param) { ps.reso.instaeclipse.utils.core.JitGuard.tick(param.method);
+                protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                     if (FeatureFlags.forceReelScrubber) param.setResult(false);
                 }
             });
@@ -905,7 +905,7 @@ public class PlaybackSpeedHook {
             }
             XposedBridge.hookMethod(factory, new XC_MethodHook() {
                 @Override
-                protected void afterHookedMethod(MethodHookParam param) { ps.reso.instaeclipse.utils.core.JitGuard.tick(param.method);
+                protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                     Object r = param.getResult();
                     if (!FeatureFlags.forceReelScrubber || !config.isInstance(r)) return;
                     try {
@@ -964,7 +964,7 @@ public class PlaybackSpeedHook {
             if (holders.isEmpty()) return;
             XposedBridge.hookMethod(reader, new XC_MethodHook() {
                 @Override
-                protected void beforeHookedMethod(MethodHookParam param) { ps.reso.instaeclipse.utils.core.JitGuard.tick(param.method);
+                protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                     if (!FeatureFlags.forceReelScrubber || param.thisObject == null) return;
                     try {
                         for (Field h : holders) {

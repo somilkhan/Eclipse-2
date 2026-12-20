@@ -35,19 +35,19 @@ import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import ps.reso.instaeclipse.R;
-import ps.reso.instaeclipse.analyzer.AnalyzerLogic;
-import ps.reso.instaeclipse.analyzer.AnalyzerSettings;
-import ps.reso.instaeclipse.analyzer.AnalyzerStore;
-import ps.reso.instaeclipse.ui.glass.Appearance;
-import ps.reso.instaeclipse.ui.kit.Avatar;
-import ps.reso.instaeclipse.ui.kit.Row;
-import ps.reso.instaeclipse.ui.kit.StatTiles;
-import ps.reso.instaeclipse.ui.kit.RowGroup;
-import ps.reso.instaeclipse.ui.kit.ScreenHeader;
-import ps.reso.instaeclipse.ui.kit.SubScreenActivity;
-import ps.reso.instaeclipse.ui.kit.Ui;
-import ps.reso.instaeclipse.utils.core.CommonUtils;
+import io.github.somilkhan.instaeclipse2.R;
+import io.github.somilkhan.instaeclipse2.analyzer.AnalyzerLogic;
+import io.github.somilkhan.instaeclipse2.analyzer.AnalyzerSettings;
+import io.github.somilkhan.instaeclipse2.analyzer.AnalyzerStore;
+import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
+import io.github.somilkhan.instaeclipse2.ui.kit.Avatar;
+import io.github.somilkhan.instaeclipse2.ui.kit.Row;
+import io.github.somilkhan.instaeclipse2.ui.kit.StatTiles;
+import io.github.somilkhan.instaeclipse2.ui.kit.RowGroup;
+import io.github.somilkhan.instaeclipse2.ui.kit.ScreenHeader;
+import io.github.somilkhan.instaeclipse2.ui.kit.SubScreenActivity;
+import io.github.somilkhan.instaeclipse2.ui.kit.Ui;
+import io.github.somilkhan.instaeclipse2.utils.core.CommonUtils;
 
 /**
  * Analyzer: the user's own followers and following over time, from what Instagram showed on this
@@ -152,7 +152,7 @@ public final class AnalyzerActivity extends SubScreenActivity {
                 s.following = store.state(a, AnalyzerLogic.FOLLOWING);
                 s.events = store.events(a);
                 s.pictures = new java.util.HashMap<>();
-                try { s.pictures.putAll(ps.reso.instaeclipse.mediacenter.MediaIndexDb.get(this).pictures()); } catch (Throwable ignored) { }
+                try { s.pictures.putAll(io.github.somilkhan.instaeclipse2.mediacenter.MediaIndexDb.get(this).pictures()); } catch (Throwable ignored) { }
                 s.pictures.putAll(store.picturesByName());
                 s.counts = store.counts(a);
                 s.keep = store.keep(a).keySet();
@@ -303,14 +303,14 @@ public final class AnalyzerActivity extends SubScreenActivity {
 
     private void turnOn(RowGroup g) {
         g.addView(new Row(this).icon(R.drawable.m3_check).title(R.string.an_turn_on).opens(() -> {
-            ps.reso.instaeclipse.utils.core.CompanionPrefs.setFeature(this, "ownAnalyzer", true);
+            io.github.somilkhan.instaeclipse2.utils.core.CompanionPrefs.setFeature(this, "ownAnalyzer", true);
             load();
         }), Ui.matchWrap());
     }
 
     /** Kinds of update the Analyzer asks Instagram for (OwnUpdate's names). */
     static final class OwnUpdateKinds {
-        static final String FULL = ps.reso.instaeclipse.mods.misc.OwnUpdate.FULL, QUICK = ps.reso.instaeclipse.mods.misc.OwnUpdate.QUICK;
+        static final String FULL = io.github.somilkhan.instaeclipse2.mods.misc.OwnUpdate.FULL, QUICK = io.github.somilkhan.instaeclipse2.mods.misc.OwnUpdate.QUICK;
     }
 
     static long startOfToday() {

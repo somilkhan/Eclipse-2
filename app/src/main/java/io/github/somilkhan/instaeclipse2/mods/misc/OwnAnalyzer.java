@@ -21,17 +21,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-import ps.reso.instaeclipse.R;
-import ps.reso.instaeclipse.mediacenter.MediaIndex;
-import ps.reso.instaeclipse.mods.ui.ProfileSpoofHook;
-import ps.reso.instaeclipse.utils.core.IgModels;
-import ps.reso.instaeclipse.utils.core.SafeReflect;
-import ps.reso.instaeclipse.utils.dialog.IeDialog;
-import ps.reso.instaeclipse.utils.feature.FeatureFlags;
-import ps.reso.instaeclipse.utils.feature.FeatureStatusTracker;
-import ps.reso.instaeclipse.utils.i18n.I18n;
-import ps.reso.instaeclipse.utils.log.ModuleLog;
-import ps.reso.instaeclipse.utils.users.UserUtils;
+import io.github.somilkhan.instaeclipse2.R;
+import io.github.somilkhan.instaeclipse2.mediacenter.MediaIndex;
+import io.github.somilkhan.instaeclipse2.mods.ui.ProfileSpoofHook;
+import io.github.somilkhan.instaeclipse2.utils.core.IgModels;
+import io.github.somilkhan.instaeclipse2.utils.core.SafeReflect;
+import io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
+import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
+import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.users.UserUtils;
 
 /**
  * Analyzer, Instagram's side: passes on what Instagram already shows you about your own account,
@@ -114,7 +114,7 @@ public final class OwnAnalyzer {
         ownPic = url;
         ModuleLog.line(TAG + "own picture found");
         if (followers >= 0 && following >= 0) { sendCounts(); return; }
-        Context ctx = ps.reso.instaeclipse.compat.AndroidAppHelper.currentApplication();
+        Context ctx = io.github.somilkhan.instaeclipse2.compat.AndroidAppHelper.currentApplication();
         if (ctx == null) return;
         Bundle b = new Bundle(); // counts not known yet: the picture alone (the store keeps counts only when given)
         b.putString("pic", url);
@@ -462,8 +462,8 @@ public final class OwnAnalyzer {
         android.widget.ImageView b = new android.widget.ImageView(ctx);
         b.setTag(PROFILE_TAG);
         try {
-            b.setImageDrawable(ps.reso.instaeclipse.compat.XModuleResources
-                    .createInstance(ps.reso.instaeclipse.Xposed.Module.moduleSourceDir, null)
+            b.setImageDrawable(io.github.somilkhan.instaeclipse2.compat.XModuleResources
+                    .createInstance(io.github.somilkhan.instaeclipse2.Xposed.Module.moduleSourceDir, null)
                     .getDrawable(R.drawable.ic_ui_chart_analyzer, null)); // the module's own picture, not Instagram's
         } catch (Throwable t) {
             return;
@@ -484,8 +484,8 @@ public final class OwnAnalyzer {
             Bundle extras = new Bundle();
             String self = ProfileSpoofHook.selfId();
             if (self != null && self.matches("\\d{1,32}")) extras.putString("account", self);
-            ps.reso.instaeclipse.utils.core.ModuleActivityLauncher.launch(v.getContext(),
-                    ps.reso.instaeclipse.utils.ipc.BrokerPayload.ANALYZER, extras);
+            io.github.somilkhan.instaeclipse2.utils.core.ModuleActivityLauncher.launch(v.getContext(),
+                    io.github.somilkhan.instaeclipse2.utils.ipc.BrokerPayload.ANALYZER, extras);
         });
         int size = Math.round(36 * d);
         android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(size, size);
@@ -505,11 +505,11 @@ public final class OwnAnalyzer {
             Context c = v.getContext();
             while (!(c instanceof android.app.Activity) && c instanceof android.content.ContextWrapper w) c = w.getBaseContext();
             android.app.Activity a = c instanceof android.app.Activity act ? act
-                    : ps.reso.instaeclipse.mods.ui.UIHookManager.getCurrentActivity();
+                    : io.github.somilkhan.instaeclipse2.mods.ui.UIHookManager.getCurrentActivity();
             if (a == null) return false;
-            String name = ps.reso.instaeclipse.mods.ui.ProfileMenuHook.profileUsername(a);
-            Object user = frag != null ? ps.reso.instaeclipse.mods.ui.ProfileFollowsYouHook.viewedUser(frag) : null;
-            if (user == null && name != null) user = ps.reso.instaeclipse.mods.ui.ProfileMenuHook.findUser(a, name);
+            String name = io.github.somilkhan.instaeclipse2.mods.ui.ProfileMenuHook.profileUsername(a);
+            Object user = frag != null ? io.github.somilkhan.instaeclipse2.mods.ui.ProfileFollowsYouHook.viewedUser(frag) : null;
+            if (user == null && name != null) user = io.github.somilkhan.instaeclipse2.mods.ui.ProfileMenuHook.findUser(a, name);
             if (name == null && user != null) name = UserUtils.callUsernameGetter(user);
             String id = user != null ? FollowListExportHook.idOf(user) : null;
             String self = ProfileSpoofHook.selfId();

@@ -86,7 +86,7 @@ public class FollowStatusHook {
                             Boolean followedBy = parseFollowedBy(arg);
                             if (followedBy != null) {
                                 sPendingCallbacks.remove(hash);
-                                ps.reso.instaeclipse.mods.ui.ProfileFollowsYouHook.onFollowResult(uid, followedBy, parseFollowing(arg));
+                                io.github.somilkhan.instaeclipse2.mods.ui.ProfileFollowsYouHook.onFollowResult(uid, followedBy, parseFollowing(arg));
                                 showFollowToast(uid, followedBy);
                                 return;
                             }
@@ -97,7 +97,7 @@ public class FollowStatusHook {
                         Boolean followedByFromObj = parseFollowedBy(p.thisObject);
                         if (followedByFromObj != null) {
                             sPendingCallbacks.remove(hash);
-                            ps.reso.instaeclipse.mods.ui.ProfileFollowsYouHook.onFollowResult(uid, followedByFromObj, parseFollowing(p.thisObject));
+                            io.github.somilkhan.instaeclipse2.mods.ui.ProfileFollowsYouHook.onFollowResult(uid, followedByFromObj, parseFollowing(p.thisObject));
                             showFollowToast(uid, followedByFromObj);
                         }
                     }

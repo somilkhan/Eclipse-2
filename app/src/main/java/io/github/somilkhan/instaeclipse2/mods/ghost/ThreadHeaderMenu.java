@@ -140,7 +140,7 @@ final class ThreadHeaderMenu {
 
     @SuppressLint("DiscouragedApi")
     private static View header(Activity a) {
-        int id = ps.reso.instaeclipse.utils.ui.ResIds.id(a, "direct_thread_header");
+        int id = io.github.somilkhan.instaeclipse2.utils.ui.ResIds.id(a, "direct_thread_header");
         return id == 0 ? null : a.findViewById(id);
     }
 
@@ -154,7 +154,7 @@ final class ThreadHeaderMenu {
         // The chat's own back button; older versions use the one of the shared title bar.
         View back = null;
         for (String name : new String[]{"header_left_button", "action_bar_button_back"}) {
-            int id = ps.reso.instaeclipse.utils.ui.ResIds.id(a, name);
+            int id = io.github.somilkhan.instaeclipse2.utils.ui.ResIds.id(a, name);
             if (back == null && id != 0) back = (name.startsWith("header") ? header : a.getWindow().getDecorView()).findViewById(id);
         }
         android.widget.FrameLayout over = back == null ? composeHolder(header) : null;
@@ -176,7 +176,7 @@ final class ThreadHeaderMenu {
         boolean night = (a.getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
                 == android.content.res.Configuration.UI_MODE_NIGHT_YES;
         android.graphics.drawable.Drawable icon =
-                ps.reso.instaeclipse.utils.dialog.DialogUtils.moduleIcon(R.drawable.ic_tune, night ? Color.WHITE : Color.BLACK);
+                io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.moduleIcon(R.drawable.ic_tune, night ? Color.WHITE : Color.BLACK);
         if (icon != null) btn.setImageDrawable(icon);
         btn.setScaleType(android.widget.ImageView.ScaleType.CENTER_INSIDE);
         float d = a.getResources().getDisplayMetrics().density;

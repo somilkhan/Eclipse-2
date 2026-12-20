@@ -4,11 +4,11 @@ import android.content.res.Resources;
 
 import java.util.concurrent.ConcurrentHashMap;
 
-import ps.reso.instaeclipse.compat.XC_MethodHook;
-import ps.reso.instaeclipse.compat.XposedHelpers;
-import ps.reso.instaeclipse.utils.core.CommonUtils;
-import ps.reso.instaeclipse.utils.core.JitGuard;
-import ps.reso.instaeclipse.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
+import io.github.somilkhan.instaeclipse2.compat.XposedHelpers;
+import io.github.somilkhan.instaeclipse2.utils.core.CommonUtils;
+import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
+import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 /**
  * A cloned Instagram usually has a new package name, but its resource table still says

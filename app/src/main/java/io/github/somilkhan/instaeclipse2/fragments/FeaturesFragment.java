@@ -1,9 +1,9 @@
 package io.github.somilkhan.instaeclipse2.fragments;
 
-import ps.reso.instaeclipse.utils.toast.IeToast;
+import io.github.somilkhan.instaeclipse2.utils.toast.IeToast;
 
-import ps.reso.instaeclipse.utils.dialog.LimitDialogs;
-import ps.reso.instaeclipse.ui.glass.GlassDialogs;
+import io.github.somilkhan.instaeclipse2.utils.dialog.LimitDialogs;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs;
 
 import android.app.Activity;
 import android.content.BroadcastReceiver;
@@ -949,9 +949,9 @@ public class FeaturesFragment extends Fragment {
             return;
         }
         // The app doesn't talk to a copy that isn't trusted: no request would ever reach it.
-        if (!ps.reso.instaeclipse.utils.ipc.CompanionBridge.isTrustedHost(ctx, target)) {
+        if (!io.github.somilkhan.instaeclipse2.utils.ipc.CompanionBridge.isTrustedHost(ctx, target)) {
             GlassDialogs.builder(ctx).setTitle(R.string.patch_diagnostics_title)
-                    .setMessage(ps.reso.instaeclipse.utils.ipc.CloneTrust.hasSharedKey(ctx, target)
+                    .setMessage(io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.hasSharedKey(ctx, target)
                             ? R.string.patch_diagnostics_shared_key : R.string.patch_diagnostics_untrusted)
                     .setNeutralButton(R.string.clone_section, (d, w) -> openSection("app"))
                     .setPositiveButton(android.R.string.ok, null).show();
@@ -974,11 +974,11 @@ public class FeaturesFragment extends Fragment {
     private void askDiagnostics(String target, long waitMs, java.util.function.Consumer<String> onReport, Runnable onSilence) {
         if (!isAdded()) return;
         if (diagnosticReply != null) diagnosticReply.cancel();
-        final String nonce = ps.reso.instaeclipse.utils.core.IpcSecurity.newNonce();
+        final String nonce = io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.newNonce();
         diagnosticNonce = nonce;
-        Intent request = new Intent(ps.reso.instaeclipse.utils.core.CommonUtils.ACTION_REQUEST_DIAGNOSTICS)
+        Intent request = new Intent(io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.ACTION_REQUEST_DIAGNOSTICS)
                 .setPackage(target)
-                .putExtra(ps.reso.instaeclipse.utils.core.IpcSecurity.EXTRA_NONCE, nonce);
+                .putExtra(io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.EXTRA_NONCE, nonce);
         final boolean[] over = {false};
         android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
         Runnable silence = () -> {
@@ -990,8 +990,8 @@ public class FeaturesFragment extends Fragment {
         };
         BroadcastReceiver receiver = new BroadcastReceiver() {
             @Override public void onReceive(Context context, Intent intent) {
-                if (over[0] || !ps.reso.instaeclipse.utils.core.IpcSecurity.nonceMatches(nonce, intent)) return;
-                String report = intent.getStringExtra(ps.reso.instaeclipse.utils.core.CommonUtils.EXTRA_DIAGNOSTICS_REPORT);
+                if (over[0] || !io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.nonceMatches(nonce, intent)) return;
+                String report = intent.getStringExtra(io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.EXTRA_DIAGNOSTICS_REPORT);
                 if (report == null || report.trim().isEmpty()) { silence.run(); return; }
                 over[0] = true;
                 main.removeCallbacks(silence);
@@ -999,8 +999,8 @@ public class FeaturesFragment extends Fragment {
                 if (isAdded()) onReport.accept(report);
             }
         };
-        diagnosticReply = ps.reso.instaeclipse.utils.core.IpcSecurity.requestReply(requireContext(), request,
-                ps.reso.instaeclipse.utils.core.CommonUtils.ACTION_DIAGNOSTICS_REPLY, receiver);
+        diagnosticReply = io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.requestReply(requireContext(), request,
+                io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.ACTION_DIAGNOSTICS_REPLY, receiver);
         if (diagnosticReply == null) silence.run();
         else main.postDelayed(silence, waitMs);
     }
@@ -1012,9 +1012,9 @@ public class FeaturesFragment extends Fragment {
     private void showNoReply(String target) {
         if (!isAdded()) return;
         Context ctx = requireContext();
-        String last = ps.reso.instaeclipse.utils.core.DiagnosticsMemory.report(ctx, target);
-        long at = ps.reso.instaeclipse.utils.core.DiagnosticsMemory.sentAt(ctx, target);
-        String other = ps.reso.instaeclipse.utils.core.DiagnosticsMemory.newerCopy(ctx, target);
+        String last = io.github.somilkhan.instaeclipse2.utils.core.DiagnosticsMemory.report(ctx, target);
+        long at = io.github.somilkhan.instaeclipse2.utils.core.DiagnosticsMemory.sentAt(ctx, target);
+        String other = io.github.somilkhan.instaeclipse2.utils.core.DiagnosticsMemory.newerCopy(ctx, target);
         StringBuilder message = new StringBuilder();
         if (last != null) {
             message.append(getString(R.string.patch_diagnostics_no_reply)).append("\n\n")
@@ -1065,7 +1065,7 @@ public class FeaturesFragment extends Fragment {
         if (!isAdded()) { diagnosticBusy = false; return; }
         askDiagnostics(target, 3_000L, report -> {
             // Just started: wait until its hooks are all installed, so the report is complete.
-            if (report.contains(ps.reso.instaeclipse.utils.core.DiagnosticsMemory.STILL_INSTALLING)
+            if (report.contains(io.github.somilkhan.instaeclipse2.utils.core.DiagnosticsMemory.STILL_INSTALLING)
                     && android.os.SystemClock.elapsedRealtime() < deadline) {
                 new android.os.Handler(android.os.Looper.getMainLooper())
                         .postDelayed(() -> retryAfterRestart(target, deadline), 2_000L);
@@ -1873,7 +1873,7 @@ public class FeaturesFragment extends Fragment {
                 createClickable(R.drawable.ic_timer, "#64D2FF", feedSkipText(), this::chooseFeedSkip)
         ));
 
-        addCatalog(defs, ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_FEED, "#64D2FF");
+        addCatalog(defs, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_FEED, "#64D2FF");
 
         return defs;
     }
@@ -2324,7 +2324,7 @@ public class FeaturesFragment extends Fragment {
         List<Object> clones = new ArrayList<>();
         for (String pkg : io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.installedClones(requireContext())) {
             FeatureItem clone = createNav(appLabel(pkg), () -> showCloneTrustDialog(pkg));
-            clone.subtitle = ps.reso.instaeclipse.utils.patcher.OutdatedCopies.outdated(requireContext(), pkg)
+            clone.subtitle = io.github.somilkhan.instaeclipse2.utils.patcher.OutdatedCopies.outdated(requireContext(), pkg)
                     ? getString(R.string.clone_outdated) : getString(cloneStatus(requireContext(), pkg));
             clones.add(clone);
         }
@@ -2383,10 +2383,10 @@ public class FeaturesFragment extends Fragment {
     }
 
     private static int cloneStatus(Context ctx, String pkg) {
-        if (ps.reso.instaeclipse.utils.ipc.CloneTrust.hasOwnKey(ctx, pkg)) return R.string.clone_own_key;
-        if (ps.reso.instaeclipse.utils.ipc.CloneTrust.sharedAllowed(ctx, pkg)) return R.string.clone_shared_allowed;
-        if (ps.reso.instaeclipse.utils.ipc.CloneTrust.isTrusted(ctx, pkg)) return R.string.clone_trusted;
-        return ps.reso.instaeclipse.utils.ipc.CloneTrust.hasSharedKey(ctx, pkg)
+        if (io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.hasOwnKey(ctx, pkg)) return R.string.clone_own_key;
+        if (io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.sharedAllowed(ctx, pkg)) return R.string.clone_shared_allowed;
+        if (io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.isTrusted(ctx, pkg)) return R.string.clone_trusted;
+        return io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.hasSharedKey(ctx, pkg)
                 ? R.string.clone_shared_key : R.string.clone_untrusted;
     }
 
@@ -2396,16 +2396,16 @@ public class FeaturesFragment extends Fragment {
 
     private void showCloneTrustDialog(String pkg) {
         Context ctx = requireContext();
-        if (ps.reso.instaeclipse.utils.ipc.CloneTrust.hasSharedKey(ctx, pkg)) {
+        if (io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.hasSharedKey(ctx, pkg)) {
             showSharedKeyDialog(pkg);
             return;
         }
-        boolean trusted = ps.reso.instaeclipse.utils.ipc.CloneTrust.isTrusted(ctx, pkg);
-        boolean ownKey = ps.reso.instaeclipse.utils.ipc.CloneTrust.hasOwnKey(ctx, pkg);
-        String sha = ps.reso.instaeclipse.utils.ipc.CloneTrust.signerSha256(ctx, pkg);
-        String message = getString(R.string.ie_clone_dialog, pkg, ps.reso.instaeclipse.utils.ipc.CloneTrust.pretty(sha));
+        boolean trusted = io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.isTrusted(ctx, pkg);
+        boolean ownKey = io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.hasOwnKey(ctx, pkg);
+        String sha = io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.signerSha256(ctx, pkg);
+        String message = getString(R.string.ie_clone_dialog, pkg, io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.pretty(sha));
         if (ownKey) message = getString(R.string.clone_own_key_dialog) + "\n\n" + message;
-        if (ps.reso.instaeclipse.utils.patcher.OutdatedCopies.outdated(ctx, pkg)) message = getString(R.string.clone_outdated) + "\n\n" + message;
+        if (io.github.somilkhan.instaeclipse2.utils.patcher.OutdatedCopies.outdated(ctx, pkg)) message = getString(R.string.clone_outdated) + "\n\n" + message;
         MaterialAlertDialogBuilder b = GlassDialogs.builder(ctx)
                 .setTitle(appLabel(pkg))
                 .setMessage(message)
@@ -2414,12 +2414,12 @@ public class FeaturesFragment extends Fragment {
             // Nothing to approve: this phone's own key made it. It can still be patched again,
             // to get the InstaEclipse of this app into it.
             b.setPositiveButton(R.string.clone_patch_again, (d, w) -> startActivity(
-                    new Intent(ctx, ps.reso.instaeclipse.utils.patcher.PatcherActivity.class)
-                            .putExtra(ps.reso.instaeclipse.utils.patcher.PatcherActivity.EXTRA_USE_INSTALLED, true)
-                            .putExtra(ps.reso.instaeclipse.utils.patcher.PatcherActivity.EXTRA_PACKAGE, pkg)));
+                    new Intent(ctx, io.github.somilkhan.instaeclipse2.utils.patcher.PatcherActivity.class)
+                            .putExtra(io.github.somilkhan.instaeclipse2.utils.patcher.PatcherActivity.EXTRA_USE_INSTALLED, true)
+                            .putExtra(io.github.somilkhan.instaeclipse2.utils.patcher.PatcherActivity.EXTRA_PACKAGE, pkg)));
         } else if (trusted) {
             b.setPositiveButton(R.string.ie_clone_untrust, (d, w) -> {
-                ps.reso.instaeclipse.utils.ipc.CloneTrust.untrust(ctx, pkg);
+                io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.untrust(ctx, pkg);
                 refreshAppMenu();
             });
         } else if (sha != null) {
@@ -2439,7 +2439,7 @@ public class FeaturesFragment extends Fragment {
      */
     private void showSharedKeyDialog(String pkg) {
         Context ctx = requireContext();
-        boolean allowed = ps.reso.instaeclipse.utils.ipc.CloneTrust.sharedAllowed(ctx, pkg);
+        boolean allowed = io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.sharedAllowed(ctx, pkg);
         MaterialAlertDialogBuilder b = GlassDialogs.builder(ctx)
                 .setTitle(appLabel(pkg))
                 .setMessage(allowed ? R.string.clone_shared_allowed_dialog : R.string.clone_shared_key_dialog)
@@ -2447,7 +2447,7 @@ public class FeaturesFragment extends Fragment {
                 .setNegativeButton(android.R.string.cancel, null);
         if (allowed) {
             b.setNeutralButton(R.string.clone_stop_allowing, (d, w) -> {
-                ps.reso.instaeclipse.utils.ipc.CloneTrust.untrust(ctx, pkg);
+                io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.untrust(ctx, pkg);
                 refreshAppMenu();
             });
         } else {
@@ -2468,9 +2468,9 @@ public class FeaturesFragment extends Fragment {
                 .setTitle(R.string.clone_patch_again)
                 .setMessage(R.string.clone_repatch_warning)
                 .setPositiveButton(R.string.clone_patch_again, (d, w) -> startActivity(
-                        new Intent(ctx, ps.reso.instaeclipse.utils.patcher.PatcherActivity.class)
-                                .putExtra(ps.reso.instaeclipse.utils.patcher.PatcherActivity.EXTRA_USE_INSTALLED, true)
-                                .putExtra(ps.reso.instaeclipse.utils.patcher.PatcherActivity.EXTRA_PACKAGE, pkg)))
+                        new Intent(ctx, io.github.somilkhan.instaeclipse2.utils.patcher.PatcherActivity.class)
+                                .putExtra(io.github.somilkhan.instaeclipse2.utils.patcher.PatcherActivity.EXTRA_USE_INSTALLED, true)
+                                .putExtra(io.github.somilkhan.instaeclipse2.utils.patcher.PatcherActivity.EXTRA_PACKAGE, pkg)))
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
     }
@@ -2481,8 +2481,8 @@ public class FeaturesFragment extends Fragment {
                 .setTitle(R.string.clone_allow_anyway)
                 .setMessage(R.string.clone_allow_anyway_warning)
                 .setPositiveButton(R.string.clone_allow_anyway_ok, (d, w) -> {
-                    boolean ok = ps.reso.instaeclipse.utils.ipc.CloneTrust.allowShared(ctx, pkg);
-                    ps.reso.instaeclipse.utils.toast.IeToast.makeText(ctx,
+                    boolean ok = io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.allowShared(ctx, pkg);
+                    io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx,
                             getString(ok ? R.string.ie_clone_trusted_toast : R.string.ie_clone_trust_failed), Toast.LENGTH_LONG).show();
                     refreshAppMenu();
                 })
@@ -2908,7 +2908,7 @@ public class FeaturesFragment extends Fragment {
         }
         String customJson = localCache.getString("themePaletteJson", "");
         showThemeCards(R.string.theme_dark_mode, values, current, this::darkModeLabel,
-                id -> ps.reso.instaeclipse.mods.ui.theme.ThemeSettingsHelper.resolveEffectivePalette(id, customJson),
+                id -> io.github.somilkhan.instaeclipse2.mods.ui.theme.ThemeSettingsHelper.resolveEffectivePalette(id, customJson),
                 id -> {
                     putIntPref("themePresetId", id);
                     loadThemeMenu();
@@ -2917,7 +2917,7 @@ public class FeaturesFragment extends Fragment {
 
     /** Theme choice as preview cards (shared with the menu in Instagram); a tap picks and closes. */
     private void showThemeCards(int title, int[] values, int current, java.util.function.IntFunction<String> label,
-                                java.util.function.IntFunction<ps.reso.instaeclipse.mods.ui.theme.IgThemePalette> palette,
+                                java.util.function.IntFunction<io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemePalette> palette,
                                 java.util.function.IntConsumer onPick) {
         com.google.android.material.dialog.MaterialAlertDialogBuilder builder = GlassDialogs.builder(requireContext());
         Context dc = builder.getContext();
@@ -2926,7 +2926,7 @@ public class FeaturesFragment extends Fragment {
         androidx.appcompat.app.AlertDialog[] shown = new androidx.appcompat.app.AlertDialog[1];
         // Many themes: the cards scroll inside the dialog.
         android.widget.ScrollView scroll = new android.widget.ScrollView(dc);
-        scroll.addView(ps.reso.instaeclipse.ui.kit.ThemePresetPicker.build(dc, values, current, label, palette,
+        scroll.addView(io.github.somilkhan.instaeclipse2.ui.kit.ThemePresetPicker.build(dc, values, current, label, palette,
                 textColor, id -> {
                     if (shown[0] != null) shown[0].dismiss();
                     onPick.accept(id);
@@ -2941,12 +2941,12 @@ public class FeaturesFragment extends Fragment {
     /** Light-mode behaviour of the custom theme (#251). */
     private void pickLightModeTheme() {
         int current = localCache.getInt("themeLightPresetId", -1);
-        final int[] values = ps.reso.instaeclipse.ui.theme.CuratedPresets.filter(
-                ps.reso.instaeclipse.mods.ui.theme.ThemePresets.lightModeChoices(), current);
+        final int[] values = io.github.somilkhan.instaeclipse2.ui.theme.CuratedPresets.filter(
+                io.github.somilkhan.instaeclipse2.mods.ui.theme.ThemePresets.lightModeChoices(), current);
         int darkId = localCache.getInt("themePresetId", 1);
         String customJson = localCache.getString("themePaletteJson", "");
         showThemeCards(R.string.theme_light_mode, values, current, this::lightModeLabel,
-                id -> ps.reso.instaeclipse.ui.kit.ThemePresetPicker.lightModePalette(id, darkId, customJson),
+                id -> io.github.somilkhan.instaeclipse2.ui.kit.ThemePresetPicker.lightModePalette(id, darkId, customJson),
                 value -> {
                     SharedPreferences.Editor ed = localCache.edit();
                     ed.putInt("themeLightPresetId", value);
@@ -3183,31 +3183,31 @@ public class FeaturesFragment extends Fragment {
                 }).setNegativeButton(android.R.string.cancel, null).show();
     }
     private String likeAnimText() {
-        String v = localCache.getString("likeAnimation", ps.reso.instaeclipse.mods.feed.LikeAnimationHook.RANDOM);
+        String v = localCache.getString("likeAnimation", io.github.somilkhan.instaeclipse2.mods.feed.LikeAnimationHook.RANDOM);
         String value = !getCurrentState("customLikeAnimation") ? getString(R.string.feed_like_anim_default)
-                : (v == null || v.isEmpty() || ps.reso.instaeclipse.mods.feed.LikeAnimationHook.RANDOM.equals(v))
+                : (v == null || v.isEmpty() || io.github.somilkhan.instaeclipse2.mods.feed.LikeAnimationHook.RANDOM.equals(v))
                 ? getString(R.string.feed_like_anim_random)
-                : ps.reso.instaeclipse.utils.dialog.LikeAnimationPicker.name(requireContext(), v);
+                : io.github.somilkhan.instaeclipse2.utils.dialog.LikeAnimationPicker.name(requireContext(), v);
         return getString(R.string.feed_like_anim) + "  ·  " + value;
     }
 
     /** Like animation: Instagram's own, Random, or one of its animations (previews are in Instagram's menu). */
     private void chooseLikeAnimation() {
-        String[] styles = ps.reso.instaeclipse.mods.feed.LikeAnimationHook.available();
+        String[] styles = io.github.somilkhan.instaeclipse2.mods.feed.LikeAnimationHook.available();
         String[] labels = new String[styles.length + 2];
         labels[0] = getString(R.string.feed_like_anim_default);
         labels[1] = getString(R.string.feed_like_anim_random);
-        String current = localCache.getString("likeAnimation", ps.reso.instaeclipse.mods.feed.LikeAnimationHook.RANDOM);
+        String current = localCache.getString("likeAnimation", io.github.somilkhan.instaeclipse2.mods.feed.LikeAnimationHook.RANDOM);
         int selected = getCurrentState("customLikeAnimation") ? 1 : 0;
         for (int i = 0; i < styles.length; i++) {
-            labels[i + 2] = ps.reso.instaeclipse.utils.dialog.LikeAnimationPicker.name(requireContext(), styles[i]);
+            labels[i + 2] = io.github.somilkhan.instaeclipse2.utils.dialog.LikeAnimationPicker.name(requireContext(), styles[i]);
             if (selected == 1 && styles[i].equals(current)) selected = i + 2;
         }
         GlassDialogs.builder(requireContext()).setTitle(R.string.feed_like_anim)
                 .setSingleChoiceItems(labels, selected, (dialog, which) -> {
                     putBoolPref("customLikeAnimation", which != 0);
                     if (which != 0) putStringPref("likeAnimation",
-                            which == 1 ? ps.reso.instaeclipse.mods.feed.LikeAnimationHook.RANDOM : styles[which - 2]);
+                            which == 1 ? io.github.somilkhan.instaeclipse2.mods.feed.LikeAnimationHook.RANDOM : styles[which - 2]);
                     dialog.dismiss(); loadFeedMenu();
                 }).setNegativeButton(android.R.string.cancel, null).show();
     }
@@ -3225,7 +3225,7 @@ public class FeaturesFragment extends Fragment {
     private void chooseGlassStyle(FeatureItem row) {
         Context c = requireContext();
         GlassDialogs.builder(c).setTitle(R.string.ig_glass_style)
-                .setView(ps.reso.instaeclipse.ui.kit.GlassStylePicker.build(c, getCurrentState("liquidGlass"),
+                .setView(io.github.somilkhan.instaeclipse2.ui.kit.GlassStylePicker.build(c, getCurrentState("liquidGlass"),
                         liquid -> putBoolPref("liquidGlass", liquid)))
                 .setPositiveButton(android.R.string.ok, null)
                 .setOnDismissListener(d -> {
@@ -3547,7 +3547,7 @@ public class FeaturesFragment extends Fragment {
                 createClickable(R.drawable.ic_folder, "#FF9F0A", folderTitle, this::pickDownloadFolder),
                 createClickable(R.drawable.ic_delete, "#FF453A", getString(R.string.feat_downloader_reset_folder), this::resetDownloadFolder)
         ));
-        addCatalog(defs, ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_DOWNLOADS, "#FF9F0A");
+        addCatalog(defs, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_DOWNLOADS, "#FF9F0A");
 
         return defs;
     }
@@ -3748,9 +3748,9 @@ public class FeaturesFragment extends Fragment {
                         broadcast.putExtra("json_content", json);
                         // Instagram restores its own copy: an over-the-air update may carry newer defaults than
                         // this app. Older module code ignores the flag and takes json_content.
-                        broadcast.putExtra(ps.reso.instaeclipse.mods.devops.config.ConfigManager.EXTRA_RESTORE_DEFAULT, true);
-                        ps.reso.instaeclipse.utils.core.CommonUtils.broadcastToInstagram(requireContext(), broadcast);
-                        ps.reso.instaeclipse.utils.toast.IeToast.makeText(requireContext(), getString(R.string.ig_toast_default_config_restored), Toast.LENGTH_SHORT).show();
+                        broadcast.putExtra(io.github.somilkhan.instaeclipse2.mods.devops.config.ConfigManager.EXTRA_RESTORE_DEFAULT, true);
+                        io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), broadcast);
+                        io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), getString(R.string.ig_toast_default_config_restored), Toast.LENGTH_SHORT).show();
                     } catch (Exception e) {
                         io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), e.getMessage(), Toast.LENGTH_SHORT).show();
                     }

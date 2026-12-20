@@ -14,7 +14,7 @@ import android.widget.ImageView;
 
 import java.lang.ref.WeakReference;
 
-import ps.reso.instaeclipse.R;
+import io.github.somilkhan.instaeclipse2.R;
 
 /**
  * Shows ghost mode's state on Instagram's DM button: a small ghost badge in the accent colour on
@@ -102,8 +102,8 @@ public class GhostEmojiManager {
             ring.setStrokeWidth(1.5f * v.getResources().getDisplayMetrics().density);
             if (ghost == null) {
                 try {
-                    ghost = ps.reso.instaeclipse.compat.XModuleResources
-                            .createInstance(ps.reso.instaeclipse.Xposed.Module.moduleSourceDir, null)
+                    ghost = io.github.somilkhan.instaeclipse2.compat.XModuleResources
+                            .createInstance(io.github.somilkhan.instaeclipse2.Xposed.Module.moduleSourceDir, null)
                             .getDrawable(R.drawable.ic_ghost, null).mutate();
                 } catch (Throwable ignored) { }
             }

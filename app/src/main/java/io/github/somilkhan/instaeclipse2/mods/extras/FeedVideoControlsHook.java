@@ -256,7 +256,7 @@ public class FeedVideoControlsHook {
             for (Method m : found) {
                 XposedBridge.hookMethod(m, new XC_MethodHook() {
                     @Override
-                    protected void beforeHookedMethod(MethodHookParam param) { ps.reso.instaeclipse.utils.core.JitGuard.tick(param.method);
+                    protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                         if (!FeatureFlags.feedVideoTapPause || !(param.args[0] instanceof MotionEvent ev)) return;
                         try {
                             if (onSingleTap(param.thisObject, ev)) param.setResult(true);

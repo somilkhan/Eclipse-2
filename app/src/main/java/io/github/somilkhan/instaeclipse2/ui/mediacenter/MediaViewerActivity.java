@@ -135,7 +135,7 @@ public final class MediaViewerActivity extends AppCompatActivity {
         super.onUserLeaveHint();
         if (Build.VERSION.SDK_INT < 26 || locked || playing == null || !playing.isPlaying()) return;
         if (current().kind() != MediaName.Kind.VIDEO) return;
-        if (!ps.reso.instaeclipse.utils.core.CommonUtils.companionCache(this).getBoolean(PREF_MINI, true)) return;
+        if (!io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.companionCache(this).getBoolean(PREF_MINI, true)) return;
         if (!getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE)) return;
         try {
             int w = Math.max(1, playing.getWidth()), h = Math.max(1, playing.getHeight());

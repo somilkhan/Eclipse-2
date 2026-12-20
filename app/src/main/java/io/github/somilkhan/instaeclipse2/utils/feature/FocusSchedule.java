@@ -97,7 +97,7 @@ public final class FocusSchedule {
     private static String firstVisibleTab() {
         java.util.List<String> order = new java.util.ArrayList<>();
         for (String n : FeatureFlags.navTabOrder.split(",")) if (!n.trim().isEmpty()) order.add(n.trim());
-        for (String n : ps.reso.instaeclipse.mods.ui.DistractionFreeUIHook.ORDERABLE_TABS) if (!order.contains(n)) order.add(n);
+        for (String n : io.github.somilkhan.instaeclipse2.mods.ui.DistractionFreeUIHook.ORDERABLE_TABS) if (!order.contains(n)) order.add(n);
         for (String n : order) {
             switch (n) {
                 case "clips_tab": if (!FeatureFlags.hideTabReels && !reels()) return "CLIPS"; break;

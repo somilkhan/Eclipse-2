@@ -198,7 +198,7 @@ public final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access 
                 author = string(val(adapter, user, "username"));
                 pic = string(val(adapter, user, "profile_pic_url"));
             }
-            ps.reso.instaeclipse.mediacenter.MediaIndex.note(context, id, code, caption, takenMs, author, pic);
+            io.github.somilkhan.instaeclipse2.mediacenter.MediaIndex.note(context, id, code, caption, takenMs, author, pic);
         } catch (Throwable ignored) { }
     }
 

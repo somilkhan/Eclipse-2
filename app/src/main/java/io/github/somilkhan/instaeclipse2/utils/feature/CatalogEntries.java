@@ -2,7 +2,7 @@ package io.github.somilkhan.instaeclipse2.utils.feature;
 
 import static io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.*;
 
-import ps.reso.instaeclipse.R;
+import io.github.somilkhan.instaeclipse2.R;
 
 /**
  * Every catalog feature, one line each, grouped by menu section. Entries added in

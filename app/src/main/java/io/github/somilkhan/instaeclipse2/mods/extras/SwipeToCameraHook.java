@@ -61,8 +61,8 @@ public class SwipeToCameraHook {
         final Method current = clamped;
         XposedHelpers.findAndHookMethod(container, "setInternalPosition", config, new XC_MethodHook() {
             @Override
-            protected void beforeHookedMethod(MethodHookParam param) throws Throwable { ps.reso.instaeclipse.utils.core.JitGuard.tick(param.method);
-                if (ps.reso.instaeclipse.utils.feature.FeatureCatalog.on(FeedGesturesHook.K_TABS)) holdDirect(param, target, current, strings);
+            protected void beforeHookedMethod(MethodHookParam param) throws Throwable { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
+                if (io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.on(FeedGesturesHook.K_TABS)) holdDirect(param, target, current, strings);
                 if (!FeatureFlags.disableSwipeToCamera) return;
                 Object cfg = param.args[0];
                 if (cfg == null || target.getFloat(cfg) >= 0f || !fromSwipe(cfg, strings)) return;
