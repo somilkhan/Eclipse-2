@@ -20,5 +20,15 @@
     <string name="ig_reels_limit_count_label">Liczba Reels</string>
     <string name="ig_reels_limit_time_label">Czas oglądania</string>
     <string name="ig_minutes_unit">minuty</string>
-    <string name="ig_edge_to_edge">Od krawędzi do krawędzi (uruchom ponownie Instagram)</string>
+    <string name="ig_edge_to_edge">Od krawędzi do krawędzi</string>
+    <string name="ig_glass_style">Styl szkła</string>
+    <string name="ig_glass_sheets">Szklane panele i menu</string>
+    <string name="ig_glass_top_bar">Szklany górny pasek</string>
+    <string name="ig_glass_chats">Szkło w czatach</string>
+    <string name="ig_glass_floating">Strony za szklanym paskiem (pływający)</string>
+    <string name="ig_glass_reels_behind">Rolki za szklanym paskiem</string>
+    <string name="ig_glass_liquid">Płynne szkło</string>
+    <string name="ig_glass_frosted">Szkło matowe</string>
+    <string name="ig_glass_style_note">Stuknij jedno, aby go użyć. Pasek zmienia się od razu.</string>
+    <string name="ig_glass_style_note_old">Stuknij jedno, aby go użyć. Załamanie na krawędziach wymaga Androida 13 lub nowszego, więc tutaj płynne szkło jest przezroczyste bez niego.</string>
 </resources>

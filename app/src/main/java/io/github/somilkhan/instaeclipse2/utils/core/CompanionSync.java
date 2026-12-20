@@ -65,6 +65,7 @@ public final class CompanionSync {
             SharedPreferences.Editor e = ig.edit();
             int applied = 0;
             boolean airplaneChanged = false;
+            boolean themeChanged = false;
             for (Map.Entry<String, ?> entry : all.entrySet()) {
                 String tsKey = entry.getKey();
                 if (!tsKey.startsWith(TS) || !(entry.getValue() instanceof Long)) continue;
@@ -87,6 +88,7 @@ public final class CompanionSync {
                 else continue;
                 e.putLong(APPLIED + key, ts);
                 if ("airplaneMode".equals(key)) airplaneChanged = true;
+                if ("customThemeEnabled".equals(key) || key.startsWith("theme")) themeChanged = true;
                 applied++;
             }
             if (applied == 0) return false;
@@ -94,8 +96,22 @@ public final class CompanionSync {
             SettingsManager.loadAllFlags(context);
             FeatureManager.refreshFeatureStatus();
             // Airplane mode stops / restarts the live connection right away, as in the menu.
-            if (airplaneChanged) io.github.somilkhan.instaeclipse2.mods.extras.AirplaneModeHook.apply();
-            ModuleLog.line("(Eclipse 2) Sync: applied " + applied + " setting(s) changed in the companion app");
+            if (airplaneChanged) ps.reso.instaeclipse.mods.extras.AirplaneModeHook.apply();
+            // A theme change the live broadcast missed: apply it the same way the broadcast does,
+            // or Instagram keeps the old (or stock) colours until the theme is set again.
+            if (themeChanged) {
+                ModuleLog.line("(InstaEclipse | Theme): theme setting synced from the app, applying it");
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                    try {
+                        ps.reso.instaeclipse.mods.ui.theme.IgThemeHook.ensureInstalled();
+                        ps.reso.instaeclipse.mods.ui.theme.IgThemeEngine.invalidate();
+                        ps.reso.instaeclipse.mods.ui.theme.IgThemeHook.refreshCurrentActivity();
+                    } catch (Throwable t) {
+                        ModuleLog.line("(InstaEclipse) Sync: theme refresh failed: " + t);
+                    }
+                });
+            }
+            ModuleLog.line("(InstaEclipse) Sync: applied " + applied + " setting(s) changed in the companion app");
             return true;
         } catch (Throwable t) {
             ModuleLog.line("(Eclipse 2) Sync: companion pull failed: " + t);
@@ -149,6 +165,9 @@ public final class CompanionSync {
             Map<String, Object> raw = new java.util.HashMap<>();
             for (String k : r.keySet()) raw.put(k, r.get(k));
             return filterCompanion(raw);
+        } catch (SecurityException denied) {
+            refused(context, denied, "read settings from");
+            return null;
         } catch (Throwable t) {
             ModuleLog.line("(Eclipse 2) Sync: companion pull via provider unavailable: " + t.getClass().getSimpleName());
             return null;
@@ -187,6 +206,16 @@ public final class CompanionSync {
     private static final java.util.concurrent.atomic.AtomicBoolean PUSH_PENDING =
             new java.util.concurrent.atomic.AtomicBoolean();
 
+    private static volatile boolean repatch;
+
+    /**
+     * The InstaEclipse app said this Instagram carries an older InstaEclipse than the app: it is a
+     * patched copy that should be patched again. Known after the first push of this start.
+     */
+    public static boolean repatchSuggested() {
+        return repatch;
+    }
+
     private static void push(Context context) {
         try {
             if (!genuineProvider(context)) return;
@@ -205,12 +234,80 @@ public final class CompanionSync {
             android.os.Bundle r = context.getContentResolver()
                     .call(PrefsSyncProvider.URI, PrefsSyncProvider.METHOD_PUSH, null, b);
             int n = r != null ? r.getInt(PrefsSyncProvider.RESULT_UPDATED, 0) : 0;
-            if (n > 0) ModuleLog.line("(Eclipse 2) Sync: updated " + n + " setting(s) in the companion app");
+            repatch = r != null && r.getBoolean(ps.reso.instaeclipse.utils.patcher.OutdatedCopies.RESULT_REPATCH, false);
+            if (n > 0) ModuleLog.line("(InstaEclipse) Sync: updated " + n + " setting(s) in the companion app");
+        } catch (SecurityException denied) {
+            refused(context, denied, "send settings to");
         } catch (Throwable t) {
             // Companion not installed / too old (no provider): the ACTION_REQUEST_PREFS reply
             // still syncs when the companion is opened while Instagram is running.
             ModuleLog.line("(Eclipse 2) Sync: companion push failed: " + t);
         }
+    }
+
+    private static final java.util.concurrent.atomic.AtomicBoolean NOTICE_SHOWN =
+            new java.util.concurrent.atomic.AtomicBoolean();
+
+    /**
+     * The companion refused this Instagram: a clone not approved yet, or one patched with the
+     * public key. Says so in plain words in the log, and once per Instagram start on screen.
+     */
+    private static void refused(Context context, SecurityException e, String what) {
+        String msg = String.valueOf(e.getMessage());
+        boolean sharedKey = msg.contains(IpcSecurity.DENIAL_MARK + "shared_key");
+        // Pulls repeat on every screen resume: say it once per Instagram start.
+        if (!NOTICE_SHOWN.compareAndSet(false, true)) return;
+        ModuleLog.line("(InstaEclipse) Sync: the InstaEclipse app did not let this Instagram (" + context.getPackageName()
+                + ") " + what + " it: " + (sharedKey
+                ? "it was patched with LSPatch's default key, which anyone can use. Patch it again in the InstaEclipse app."
+                : "this copy isn't approved yet. Approve it in the InstaEclipse app (App & account > Instagram copies)."));
+        // Startup push runs before the first screen, and Android drops toasts from an app that
+        // isn't in front: show it on the next resumed screen (or the one in front now).
+        android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+        main.post(() -> {
+            java.util.concurrent.atomic.AtomicBoolean shown = new java.util.concurrent.atomic.AtomicBoolean();
+            android.app.Activity now = ps.reso.instaeclipse.utils.ghost.CurrentConversation.foreground();
+            if (now != null) main.postDelayed(() -> showNotice(now, sharedKey, shown), 2500);
+            // Early in startup the context may still be the bare base context.
+            Context app = context.getApplicationContext();
+            if (!(app instanceof android.app.Application)) app = ps.reso.instaeclipse.compat.AndroidAppHelper.currentApplication();
+            if (!(app instanceof android.app.Application)) {
+                ModuleLog.line("(InstaEclipse) Sync: notice skipped, no application yet");
+                return;
+            }
+            android.app.Application application = (android.app.Application) app;
+            application.registerActivityLifecycleCallbacks(new android.app.Application.ActivityLifecycleCallbacks() {
+                // Instagram starts with a trampoline screen that is covered at once: only a
+                // screen that still has the focus a moment later carries the notice.
+                @Override public void onActivityResumed(android.app.Activity a) {
+                    android.app.Application.ActivityLifecycleCallbacks self = this;
+                    main.postDelayed(() -> {
+                        if (showNotice(a, sharedKey, shown) || shown.get()) application.unregisterActivityLifecycleCallbacks(self);
+                    }, 2500);
+                }
+                @Override public void onActivityCreated(android.app.Activity a, android.os.Bundle b) { }
+                @Override public void onActivityStarted(android.app.Activity a) { }
+                @Override public void onActivityPaused(android.app.Activity a) { }
+                @Override public void onActivityStopped(android.app.Activity a) { }
+                @Override public void onActivitySaveInstanceState(android.app.Activity a, android.os.Bundle b) { }
+                @Override public void onActivityDestroyed(android.app.Activity a) { }
+            });
+        });
+    }
+
+    private static boolean showNotice(android.app.Activity screen, boolean sharedKey,
+                                      java.util.concurrent.atomic.AtomicBoolean shown) {
+        if (shown.get() || screen.isFinishing() || screen.isDestroyed() || !screen.hasWindowFocus()) return false;
+        if (!shown.compareAndSet(false, true)) return false;
+        try {
+            String text = ps.reso.instaeclipse.utils.i18n.I18n.t(screen, sharedKey
+                    ? ps.reso.instaeclipse.R.string.ig_sync_denied_shared_key
+                    : ps.reso.instaeclipse.R.string.ig_sync_denied_untrusted);
+            ps.reso.instaeclipse.utils.toast.IeToast.makeText(screen, text, android.widget.Toast.LENGTH_LONG).show();
+        } catch (Throwable t) {
+            ModuleLog.line("(InstaEclipse) Sync: notice not shown: " + t);
+        }
+        return true;
     }
 
     /** Live broadcast applied: remember its stamp so the next pull doesn't apply it again. */

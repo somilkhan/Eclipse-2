@@ -268,6 +268,8 @@
     <string name="ig_fancy_font_note">Stylizuje litery łacińskie i greckie oraz cyfry tak, by każdy je widział. Przekreślenie i podkreślenie działają w każdym języku.</string>
     <string name="ig_profile_follows_you">Obserwuje Cię</string>
     <string name="ig_profile_not_following_you">Nie obserwuje Cię</string>
+    <string name="ig_profile_follow_each_other">Obserwujecie się nawzajem</string>
+    <string name="ig_profile_you_follow_them">Obserwujesz to konto</string>
     <string name="ig_dialog_downloader_offer_media_info">Dodaj Informacje o multimediach do menu posta</string>
     <string name="ig_dialog_downloader_offer_speed">Dodaj Prędkość odtwarzania do menu posta</string>
     <string name="ig_dialog_downloader_reel_scrubber">Zawsze pokazuj pasek przewijania rolek</string>
@@ -342,6 +344,7 @@
 
     <!-- Toast: Ghost mode quick toggle -->
     <string name="ig_toast_ghost_no_options">Nie wybrano żadnych opcji trybu ducha!</string>
+    <string name="ig_toast_ghost_pick">Wybierz, co obejmuje tryb ducha, a potem znów przytrzymaj przycisk wiadomości, aby go włączyć lub wyłączyć.</string>
     <string name="ig_toast_ghost_enabled">Włączono tryb ducha</string>
     <string name="ig_toast_ghost_disabled">Wyłączono tryb ducha</string>
     <string name="ig_toast_seen_sent">✅ Wysłano potwierdzenie odczytania</string>
@@ -609,4 +612,58 @@ Pozostań na tym ekranie do zakończenia.</string>
     <string name="ig_dialog_confirm_follow">Pytaj przed obserwowaniem</string>
     <string name="ig_dialog_confirm_unfollow">Pytaj przed przestaniem obserwowania lub anulowaniem prośby</string>
     <string name="ig_confirm_follow_title">Obserwować ten profil?</string>
+    <string name="mc_menu_people_all">Pokaż wszystkie osoby (%1$d)</string>
+    <string name="mc_menu_people_fewer">Pokaż mniej</string>
+    <string name="an_head_followers">obserwujących</string>
+    <string name="an_head_following">obserwowanych</string>
+    <string name="an_log_today">Dzisiaj</string>
+    <string name="an_log_quick_today">Szybkie sprawdzenia dzisiaj</string>
+    <string name="an_log_per_day">%d dziennie</string>
+    <string name="an_log_used">%1$d z %2$d</string>
+    <string name="an_log_ready">Gotowe</string>
+    <string name="an_log_skipped">pominięto</string>
+    <string name="an_log_skipped_one">%s · osiągnięto dzienny limit</string>
+    <string name="an_log_skipped_n">%1$s · osiągnięto dzienny limit, prób: %2$d</string>
+    <string name="an_set_rerun">Uruchom ponownie dziś</string>
+    <string name="an_set_rerun_sub">Pełna aktualizacja może ruszyć ponownie godzinę po ostatniej, maksymalnie %d dziennie.</string>
+    <string name="an_set_rerun_warning">Pełna aktualizacja może wtedy ruszyć ponownie tego samego dnia: co najmniej godzinę odstępu, maksymalnie %d dziennie.\n\nKażda znowu przewija całe listy obserwujących i obserwowanych. Częste ich czytanie sprawia, że Instagram ogranicza konta, zwłaszcza duże. Zabezpieczenia nadal działają.\n\nNa własne ryzyko.</string>
+    <string name="an_up_rerun_wait">Odczekaj godzinę po ostatniej pełnej aktualizacji.</string>
+    <string name="an_up_rerun_cap">Maksymalnie %d pełne aktualizacje dziennie. Spróbuj jutro.</string>
+    <string name="theme_restart_prompt">Uruchom ponownie Instagram, aby zastosować nowy motyw</string>
+    <string name="theme_restart_button">Uruchom ponownie</string>
+    <!-- Download notification (progress, saved, failed with Retry) -->
+    <string name="ie_dl_channel_desc">Pokazuje postęp każdego pobierania i informuje, gdy zostanie zapisane lub się nie powiedzie</string>
+    <string name="ie_dl_title_reel">Rolka od @%1$s</string>
+    <string name="ie_dl_title_story">Relacja od @%1$s</string>
+    <string name="ie_dl_title_highlight">Wyróżniona relacja od @%1$s</string>
+    <string name="ie_dl_title_post">Post od @%1$s</string>
+    <string name="ie_dl_title_profile">Zdjęcie profilowe @%1$s</string>
+    <string name="ie_dl_title_message">Wiadomość od @%1$s</string>
+    <string name="ie_dl_title_audio">Dźwięk od @%1$s</string>
+    <string name="ie_dl_title_video">Film od @%1$s</string>
+    <string name="ie_dl_title_photo">Zdjęcie od @%1$s</string>
+    <string name="ie_dl_title_video_plain">Film</string>
+    <string name="ie_dl_title_photo_plain">Zdjęcie</string>
+    <string name="ie_dl_title_audio_plain">Dźwięk</string>
+    <string name="ie_dl_connecting">Łączenie…</string>
+    <string name="ie_dl_downloaded">Pobrano %1$s</string>
+    <string name="ie_dl_sound">Dźwięk: %1$s</string>
+    <string name="ie_dl_joining">Łączenie obrazu i dźwięku…</string>
+    <string name="ie_dl_checking">Sprawdzanie pliku…</string>
+    <string name="ie_dl_saving">Zapisywanie…</string>
+    <string name="ie_dl_retrying">Problem z połączeniem. Ponowna próba (%1$d z %2$d)…</string>
+    <string name="ie_dl_item_of">%1$d z %2$d</string>
+    <string name="ie_dl_saved_tap">Zapisano. Dotknij, aby otworzyć.</string>
+    <string name="ie_dl_saved">Zapisano</string>
+    <string name="ie_dl_batch_title">Pobieranie zakończone</string>
+    <string name="ie_dl_batch_saved">Zapisano %1$d z %2$d</string>
+    <string name="ie_dl_retry">Ponów</string>
+    <string name="ie_dl_failed_retry">Pobieranie nie powiodło się: %1$s. Dotknij Ponów.</string>
+    <string name="ie_dl_err_timeout">upłynął limit czasu połączenia</string>
+    <string name="ie_dl_err_offline">brak połączenia z internetem</string>
+    <string name="ie_dl_err_lost">połączenie zostało przerwane</string>
+    <string name="ie_dl_err_server">serwer Instagrama jest teraz zajęty</string>
+    <string name="ie_dl_err_expired">link wygasł. Otwórz post ponownie i pobierz go stamtąd</string>
+    <string name="ie_dl_err_storage">za mało wolnego miejsca</string>
+    <string name="ie_dl_err_too_large">plik jest za duży</string>
 </resources>

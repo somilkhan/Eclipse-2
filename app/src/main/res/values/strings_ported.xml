@@ -25,6 +25,7 @@
     <string name="ig_call_block_title">Block incoming calls</string>
     <string name="ig_dialog_clean_feed_hide_paid">Hide paid partnerships &amp; sponsored posts</string>
     <string name="ig_dialog_clean_feed_hide_suggested_reels">Hide suggestions in Reels</string>
+    <string name="ig_dialog_clean_feed_hide_suggested_stories">Hide suggestions in stories</string>
     <string name="ig_dialog_extras_reels_blur_bars">Blur the bars around Reels</string>
     <string name="ig_dialog_extras_reels_hide_comment_bar">Hide comment bar</string>
     <string name="ig_dialog_extras_reels_hide_follow">Hide Follow button</string>
@@ -46,7 +47,7 @@
     <string name="ig_feat_hide_profile_interests">Hide interests</string>
     <string name="ig_feat_hide_profile_song">Hide song</string>
     <string name="ig_free_app_icons">Free app icons (long-press the Instagram logo)</string>
-    <string name="ig_glass_tab_bar">Glass navigation bar (restart Instagram)</string>
+    <string name="ig_glass_tab_bar">Glass navigation bar</string>
     <string name="ig_notif_group_title">Group notifications</string>
     <string name="ig_reels_filter_ai">Hide AI-labeled reels</string>
     <string name="ig_reels_filter_caption">Hide reels by caption words</string>

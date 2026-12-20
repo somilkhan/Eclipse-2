@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
 public final class MediaName {
 
     /** The kind of thing that was downloaded, as the Media Center groups it. */
-    public enum Source { POST, REEL, STORY, HIGHLIGHT, COMMENT, DM, PROFILE, OTHER }
+    public enum Source { POST, REEL, STORY, HIGHLIGHT, INSTANT, COMMENT, DM, PROFILE, OTHER }
 
     /** The file's media kind. */
     public enum Kind { PHOTO, VIDEO, AUDIO, OTHER }
@@ -45,7 +45,7 @@ public final class MediaName {
 
     private MediaName(String fileName, String author, String type, String mediaId, int slide, int slides, String stamp) {
         this.fileName = fileName;
-        this.author = author;
+        this.author = author(author);
         this.type = type;
         this.source = sourceOf(type);
         this.kind = kindOf(fileName, type);
@@ -125,6 +125,20 @@ public final class MediaName {
         return new MediaName(fileName, author.isEmpty() ? null : author, t, id, slide, slides, stamp);
     }
 
+    // A save time some savers put after the user name: "_2026_12_14_23_14_52", "_20261214_231452".
+    private static final Pattern AUTHOR_STAMP = Pattern.compile(
+            "(?:_\\d{4}_\\d{2}_\\d{2}_\\d{2}_\\d{2}_\\d{2}|_\\d{8}_\\d{6})$");
+
+    /**
+     * A user name without a save time stuck to its end (files from other savers, moved in with
+     * "Move old files"), or null when nothing is left.
+     */
+    public static String author(String author) {
+        if (author == null) return null;
+        String a = AUTHOR_STAMP.matcher(author).replaceFirst("");
+        return a.isEmpty() ? null : a;
+    }
+
     static Source sourceOf(String type) {
         if (type == null) return Source.OTHER;
         String t = type.toLowerCase(Locale.ROOT);
@@ -134,7 +148,8 @@ public final class MediaName {
         if (t.startsWith("comment")) return Source.COMMENT;
         if (t.equals("dm") || t.equals("voice") || t.equals("sticker")) return Source.DM;
         if (t.equals("profile")) return Source.PROFILE;
-        if (t.startsWith("post") || t.equals("photo") || t.equals("video") || t.equals("instant")) return Source.POST;
+        if (t.startsWith("instant")) return Source.INSTANT;
+        if (t.startsWith("post") || t.equals("photo") || t.equals("video")) return Source.POST;
         return Source.OTHER;
     }
 
@@ -164,6 +179,24 @@ public final class MediaName {
         int u = mediaId.indexOf('_');
         String pk = u > 0 ? mediaId.substring(0, u) : mediaId;
         return pk.matches("\\d{1,40}") ? pk : null;
+    }
+
+    /** Instagram's media numbers start counting here (ms since 1970); the time sits above bit 23. */
+    private static final long ID_EPOCH = 1314220021721L;
+
+    /**
+     * When a media number was made (its post time), ms since 1970, or 0 when the number doesn't
+     * carry one (too small, or out of the years Instagram has existed).
+     */
+    public static long postedAt(String mediaId, long now) {
+        String pk = pk(mediaId);
+        if (pk == null || pk.length() < 15 || pk.length() > 19) return 0;
+        try {
+            long t = (Long.parseLong(pk) >> 23) + ID_EPOCH;
+            return t > ID_EPOCH && t < now + 86_400_000L ? t : 0;
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
 
     /** Instagram's short code for a media number (the part of /p/<code>/ links), or null. */

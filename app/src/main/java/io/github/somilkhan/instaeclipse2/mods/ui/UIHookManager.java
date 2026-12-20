@@ -125,11 +125,20 @@ public class UIHookManager {
         io.github.somilkhan.instaeclipse2.mods.ui.FancyBioFontHook.watchActivity(activity);
         io.github.somilkhan.instaeclipse2.mods.extras.ReelsLimiter.watchActivity(activity);
 
+        // Hold Reels for quality: the Reels tab's hold opens the playback quality choice.
+        ps.reso.instaeclipse.mods.media.ReelsQualityHold.watchActivity(activity);
+
         // Story tray size: re-apply scaling on every resume (was never wired - dead path).
         io.github.somilkhan.instaeclipse2.mods.ui.StoryTrayHook.watchActivity(activity);
 
         // Glass navigation bar: draw Instagram's floating tab bar as blurred glass.
-        io.github.somilkhan.instaeclipse2.mods.ui.GlassTabBarHook.watchActivity(activity);
+        ps.reso.instaeclipse.mods.ui.GlassTabBarHook.watchActivity(activity);
+        // Glass sheets: comments, share and the menus that slide up.
+        ps.reso.instaeclipse.mods.ui.GlassSheetHook.watchActivity(activity);
+        // Glass top bar: Home's feed scrolls under a glass logo row.
+        ps.reso.instaeclipse.mods.ui.GlassTopBarHook.watchActivity(activity);
+        // Glass chats: DM header with round glass buttons, glass message bar.
+        ps.reso.instaeclipse.mods.ui.GlassChatHook.watchActivity(activity);
 
         // Edge to edge: pages run behind the status bar and the navigation bar.
         io.github.somilkhan.instaeclipse2.mods.ui.EdgeToEdgeHook.watchActivity(activity);
@@ -222,6 +231,7 @@ public class UIHookManager {
                         currentActivity = activity;
                         activity.runOnUiThread(() -> {
                             try {
+                                ps.reso.instaeclipse.mods.ui.theme.IgThemeHook.onResume(activity);
                                 setupHooks(activity);
                             } catch (Exception e) {
                                 ModuleLog.line("(Eclipse 2) UI Error: " + e);
@@ -279,7 +289,8 @@ public class UIHookManager {
                     (activity, param) -> activity.runOnUiThread(() -> {
                         try {
                             setupHooks(activity);
-                        } catch (Exception ignored) {
+                        } catch (Exception e) {
+                            ModuleLog.line("(InstaEclipse) modal UI error: " + e);
                         }
                     }));
         } catch (Throwable t) {
@@ -360,6 +371,11 @@ public class UIHookManager {
         io.github.somilkhan.instaeclipse2.utils.ipc.CompanionReceiver receiver = new io.github.somilkhan.instaeclipse2.utils.ipc.CompanionReceiver() {
             @Override
             protected void onCommand(android.content.Context ctx, Intent intent) {
+                if (intent.getBooleanExtra(ConfigManager.EXTRA_RESTORE_DEFAULT, false) && ps.reso.instaeclipse.Xposed.Module.moduleSourceDir != null) {
+                    // The defaults of the code running here, which may be an over-the-air update.
+                    ConfigManager.restoreDefaultConfig(ctx, ps.reso.instaeclipse.Xposed.Module.moduleSourceDir);
+                    return;
+                }
                 String json = intent.getStringExtra("json_content");
                 try { io.github.somilkhan.instaeclipse2.utils.ipc.BrokerPayload.validateConfig(json); }
                 catch (IllegalArgumentException malformed) {
@@ -402,6 +418,11 @@ public class UIHookManager {
         io.github.somilkhan.instaeclipse2.utils.ipc.CompanionReceiver receiver = new io.github.somilkhan.instaeclipse2.utils.ipc.CompanionReceiver() {
             @Override
             protected void onCommand(android.content.Context ctx, Intent intent) {
+                if (intent.getBooleanExtra(ConfigManager.EXTRA_RESTORE_DEFAULT, false) && ps.reso.instaeclipse.Xposed.Module.moduleSourceDir != null) {
+                    // The defaults of the code running here, which may be an over-the-air update.
+                    ConfigManager.restoreDefaultConfig(ctx, ps.reso.instaeclipse.Xposed.Module.moduleSourceDir);
+                    return;
+                }
                 String json = intent.getStringExtra("json_content");
                 try { io.github.somilkhan.instaeclipse2.utils.ipc.BrokerPayload.validateConfig(json); }
                 catch (IllegalArgumentException malformed) {

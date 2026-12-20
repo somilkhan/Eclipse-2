@@ -299,7 +299,7 @@ public class ThemeCustomizerActivity extends AppCompatActivity implements Advanc
         paletteIntent.putExtra("value", paletteJson);
         io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(this, paletteIntent);
 
-        io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(this, R.string.theme_saved, Toast.LENGTH_SHORT).show();
+        showRestartCard();
     }
 
     /** Light mode: only the enable switch and the light theme id; the dark theme is left as is. */
@@ -321,7 +321,21 @@ public class ThemeCustomizerActivity extends AppCompatActivity implements Advanc
             presetIntent.putExtra("value", selectedPresetId);
             io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(this, presetIntent);
         }
-        io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(this, R.string.theme_saved, Toast.LENGTH_SHORT).show();
+        showRestartCard();
+    }
+
+    /**
+     * A card asking to restart Instagram, with a Restart button that restarts Instagram from here so the new theme
+     * shows: screens Instagram already built keep their old colours until it starts again.
+     */
+    private void showRestartCard() {
+        String pkg = ps.reso.instaeclipse.utils.core.CommonUtils.activeInstagramPackage(this);
+        ps.reso.instaeclipse.utils.toast.IeToast.hideAction(this);
+        ps.reso.instaeclipse.utils.toast.IeToast.withAction(this,
+                getString(R.string.theme_restart_prompt),
+                getString(R.string.theme_restart_button),
+                () -> ps.reso.instaeclipse.utils.ipc.HostCommands.restart(getApplicationContext(), pkg, false, null),
+                null).show();
     }
 
     private void makeCacheWorldReadable() {
@@ -331,12 +345,9 @@ public class ThemeCustomizerActivity extends AppCompatActivity implements Advanc
         } catch (Throwable ignored) {}
     }
 
-    // Picking a colour or a preset only stages the change in memory: it neither
-    // turns the enable switch on nor persists anything. The staged values are
-    // applied (persisted + broadcast) only when the user explicitly toggles the
-    // enable switch, whose listener calls persist(). Discard: leaving the
-    // screen drops staged picks, because onResume() reloads the persisted
-    // palette/preset from the cache (reloadPaletteState).
+    // Picking a colour or a preset is saved and sent to Instagram right away (it used to
+    // wait for the enable switch to be toggled, so a pick looked lost until the theme was
+    // turned off and on again). It never turns the enable switch on by itself.
     @Override
     public void onColorPicked(int color) {
         if (pendingSlotKey == null) return;
@@ -346,6 +357,7 @@ public class ThemeCustomizerActivity extends AppCompatActivity implements Advanc
         presetAdapter.notifyDataSetChanged();
         slotAdapter.notifyDataSetChanged();
         pendingSlotKey = null;
+        persist();
     }
 
     private void selectPreset(ThemePreset preset) {
@@ -354,6 +366,7 @@ public class ThemeCustomizerActivity extends AppCompatActivity implements Advanc
         workingPalette = preset.palette.copy();
         presetAdapter.notifyDataSetChanged();
         slotAdapter.notifyDataSetChanged();
+        persist();
     }
 
     private void openPicker(String slotKey, int color, String label) {

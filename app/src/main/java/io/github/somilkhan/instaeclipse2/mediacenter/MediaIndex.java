@@ -22,6 +22,7 @@ public final class MediaIndex {
     static final String SAVED = "saved";
     static final String FAILED = "failed";
     static final String NOTE = "note";
+    static final String COLLECT = "collect";
 
     /** The downloading account in Instagram's process (set by the module; null in the companion). */
     public interface Account { String id(); String name(); }
@@ -68,6 +69,12 @@ public final class MediaIndex {
 
     /** What Instagram knows about the post being downloaded (module side). */
     public static void note(Context ctx, String mediaId, String code, String caption, long takenAtMs, String author) {
+        note(ctx, mediaId, code, caption, takenAtMs, author, null);
+    }
+
+    /** The same, with the author's picture link as Instagram shows it. */
+    public static void note(Context ctx, String mediaId, String code, String caption, long takenAtMs, String author,
+                            String pic) {
         if (ctx == null || !on(ctx)) return;
         String pk = MediaName.pk(mediaId);
         if (pk == null) return;
@@ -77,7 +84,37 @@ public final class MediaIndex {
         b.putString("caption", caption);
         b.putLong("takenAt", takenAtMs);
         b.putString("author", author);
+        b.putString("pic", pictureLink(pic));
         send(ctx, NOTE, b);
+    }
+
+    /**
+     * The next saves of these posts (media numbers) go to collection {@code name}: kept here for
+     * saves Instagram makes itself, and sent to the companion for the ones it makes.
+     */
+    public static void collect(Context ctx, java.util.List<String> pks, String name) {
+        String n = DownloadCollections.cleanName(name);
+        if (ctx == null || n == null || pks == null || pks.isEmpty()) return;
+        DownloadCollections.assign(pks, n);
+        if (inCompanion(ctx)) return;
+        Bundle b = new Bundle();
+        b.putString("name", n);
+        b.putString("pks", String.join(",", pks.subList(0, Math.min(pks.size(), 50))));
+        send(ctx, COLLECT, b);
+    }
+
+    /** {@code url} when it is an https link to Instagram's own picture servers, else null. */
+    public static String pictureLink(String url) {
+        if (url == null || url.length() > 2048) return null;
+        try {
+            android.net.Uri u = android.net.Uri.parse(url);
+            String host = u.getHost();
+            if (!"https".equals(u.getScheme()) || host == null) return null;
+            host = host.toLowerCase(java.util.Locale.ROOT);
+            return host.endsWith(".cdninstagram.com") || host.endsWith(".fbcdn.net") ? url : null;
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     /** Analyzer reports ("an_" calls) from Instagram's process, on the same quiet background queue. */

@@ -83,10 +83,47 @@ public final class CompanionBridge {
             String[] packages = pm.getPackagesForUid(uid);
             if (packages == null || packages.length != 1) return null;
             String pkg = packages[0];
-            return io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.SUPPORTED_PACKAGES.contains(pkg)
-                    && pm.getApplicationInfo(pkg, 0).uid == uid
+            return ps.reso.instaeclipse.utils.core.CommonUtils.SUPPORTED_PACKAGES.contains(pkg)
+                    && sameApp(pm.getApplicationInfo(pkg, 0).uid, uid)
                     && isTrustedHost(context, pkg) ? pkg : null;
         } catch (Exception ignored) { return null; }
+    }
+
+    /**
+     * The same install in another user or profile (Samsung Dual Messenger, App Clone, work
+     * profile) has a different uid but the same app id, package and signer. Comparing app ids lets
+     * that copy in; the package and signer checks still decide whether it is trusted.
+     */
+    private static final int PER_USER_RANGE = 100_000;
+
+    static boolean sameApp(int installedUid, int callerUid) {
+        // UserHandle.getAppId() isn't in the public SDK; Android keeps 100000 uids per user.
+        return installedUid % PER_USER_RANGE == callerUid % PER_USER_RANGE;
+    }
+
+    /** Why a caller was refused: "shared_key", "untrusted" or "unsupported". Companion side only. */
+    public static String denialReason(Context context, int uid) {
+        try {
+            String[] packages = context.getPackageManager().getPackagesForUid(uid);
+            if (packages == null || packages.length != 1
+                    || !ps.reso.instaeclipse.utils.core.CommonUtils.SUPPORTED_PACKAGES.contains(packages[0])) return "unsupported";
+            return CloneTrust.hasSharedKey(context, packages[0]) ? "shared_key" : "untrusted";
+        } catch (RuntimeException e) { return "unsupported"; }
+    }
+
+    /**
+     * What a refused request tells the user: a copy the InstaEclipse app hasn't approved, or one
+     * patched with LSPatch's public key, says where to fix it instead of a bare "denied".
+     */
+    static String deniedText(Context context, SecurityException e) {
+        String msg = e == null ? null : e.getMessage();
+        String mark = ps.reso.instaeclipse.utils.core.IpcSecurity.DENIAL_MARK;
+        if (msg == null || !msg.contains(mark)) return "Companion request denied";
+        try {
+            return ps.reso.instaeclipse.utils.i18n.I18n.t(context, msg.contains(mark + "shared_key")
+                    ? ps.reso.instaeclipse.R.string.patch_diagnostics_shared_key
+                    : ps.reso.instaeclipse.R.string.patch_diagnostics_untrusted);
+        } catch (Throwable t) { return "Companion request denied"; }
     }
 
     public static void download(Context context, DownloadRequest request, Callback callback) {
@@ -228,7 +265,7 @@ public final class CompanionBridge {
                 finish(token, null);
             } catch (SecurityException denied) {
                 if (token != null) token.cancel();
-                finish(null, "Companion request denied");
+                finish(null, deniedText(app, denied));
             } catch (Exception failure) {
                 if (token != null) token.cancel();
                 finish(null, "Companion request failed");

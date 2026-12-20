@@ -157,6 +157,8 @@
     <string name="ig_fancy_font_note">Выберите стиль, и он применится к тому, что вы напечатаете дальше; уже написанный текст не меняется. Латиница, греческие буквы и цифры поддерживают все стили, зачёркивание и подчёркивание работают для любого языка.</string>
     <string name="ig_profile_follows_you">Подписан(а) на вас</string>
     <string name="ig_profile_not_following_you">Не подписан(а) на вас</string>
+    <string name="ig_profile_follow_each_other">Вы подписаны друг на друга</string>
+    <string name="ig_profile_you_follow_them">Вы подписаны на этот аккаунт</string>
     <string name="ig_dialog_downloader_offer_media_info">Добавить «Информация о медиа» в меню публикации</string>
     <string name="ig_dialog_downloader_offer_speed">Добавить «Скорость воспроизведения» в меню публикации</string>
     <string name="ig_dialog_downloader_reel_scrubber">Всегда показывать полосу перемотки Reels</string>
@@ -215,6 +217,7 @@
 
     <!-- Toast: Ghost mode -->
     <string name="ig_toast_ghost_no_options">Опции режима призрака не выбраны!</string>
+    <string name="ig_toast_ghost_pick">Выберите, что охватывает режим призрака, затем снова удерживайте кнопку сообщений, чтобы включить или выключить его.</string>
     <string name="ig_toast_ghost_enabled">Режим призрака включён</string>
     <string name="ig_toast_ghost_disabled">Режим призрака отключён</string>
     <string name="ig_toast_seen_sent">✅ Прочтено отправлено</string>
@@ -569,4 +572,58 @@
     <string name="ig_dialog_confirm_follow">Спрашивать перед подпиской</string>
     <string name="ig_dialog_confirm_unfollow">Спрашивать перед отпиской или отменой запроса</string>
     <string name="ig_confirm_follow_title">Подписаться на этот профиль?</string>
+    <string name="mc_menu_people_all">Показать всех (%1$d)</string>
+    <string name="mc_menu_people_fewer">Свернуть</string>
+    <string name="an_head_followers">подписчики</string>
+    <string name="an_head_following">подписки</string>
+    <string name="an_log_today">Сегодня</string>
+    <string name="an_log_quick_today">Быстрые проверки сегодня</string>
+    <string name="an_log_per_day">%d в день</string>
+    <string name="an_log_used">%1$d из %2$d</string>
+    <string name="an_log_ready">Готово</string>
+    <string name="an_log_skipped">пропущено</string>
+    <string name="an_log_skipped_one">%s · дневной лимит исчерпан</string>
+    <string name="an_log_skipped_n">%1$s · дневной лимит исчерпан, попыток: %2$d</string>
+    <string name="an_set_rerun">Запустить ещё раз сегодня</string>
+    <string name="an_set_rerun_sub">Полное обновление можно запустить снова через час после прошлого, до %d в день.</string>
+    <string name="an_set_rerun_warning">Тогда полное обновление можно запускать снова в тот же день: не чаще раза в час, до %d в день.\n\nКаждый раз списки подписчиков и подписок прокручиваются до конца заново. Частое чтение списков — то, за что Instagram ограничивает аккаунты, особенно большие. Защитные остановки остаются.\n\nНа ваш риск.</string>
+    <string name="an_up_rerun_wait">Подождите час после прошлого полного обновления.</string>
+    <string name="an_up_rerun_cap">Не больше %d полных обновлений в день. Попробуйте завтра.</string>
+    <string name="theme_restart_prompt">Перезапустите Instagram, чтобы применить новую тему</string>
+    <string name="theme_restart_button">Перезапустить</string>
+    <!-- Download notification (progress, saved, failed with Retry) -->
+    <string name="ie_dl_channel_desc">Показывает ход каждой загрузки и сообщает, когда файл сохранён или загрузка не удалась</string>
+    <string name="ie_dl_title_reel">Reels от @%1$s</string>
+    <string name="ie_dl_title_story">История от @%1$s</string>
+    <string name="ie_dl_title_highlight">Актуальное от @%1$s</string>
+    <string name="ie_dl_title_post">Публикация от @%1$s</string>
+    <string name="ie_dl_title_profile">Фото профиля @%1$s</string>
+    <string name="ie_dl_title_message">Сообщение от @%1$s</string>
+    <string name="ie_dl_title_audio">Аудио от @%1$s</string>
+    <string name="ie_dl_title_video">Видео от @%1$s</string>
+    <string name="ie_dl_title_photo">Фото от @%1$s</string>
+    <string name="ie_dl_title_video_plain">Видео</string>
+    <string name="ie_dl_title_photo_plain">Фото</string>
+    <string name="ie_dl_title_audio_plain">Аудио</string>
+    <string name="ie_dl_connecting">Подключение…</string>
+    <string name="ie_dl_downloaded">Загружено %1$s</string>
+    <string name="ie_dl_sound">Звук: %1$s</string>
+    <string name="ie_dl_joining">Объединение видео и звука…</string>
+    <string name="ie_dl_checking">Проверка файла…</string>
+    <string name="ie_dl_saving">Сохранение…</string>
+    <string name="ie_dl_retrying">Проблема с подключением. Повторная попытка (%1$d из %2$d)…</string>
+    <string name="ie_dl_item_of">%1$d из %2$d</string>
+    <string name="ie_dl_saved_tap">Сохранено. Нажмите, чтобы открыть.</string>
+    <string name="ie_dl_saved">Сохранено</string>
+    <string name="ie_dl_batch_title">Загрузки завершены</string>
+    <string name="ie_dl_batch_saved">Сохранено %1$d из %2$d</string>
+    <string name="ie_dl_retry">Повторить</string>
+    <string name="ie_dl_failed_retry">Ошибка загрузки: %1$s. Нажмите «Повторить».</string>
+    <string name="ie_dl_err_timeout">время ожидания подключения истекло</string>
+    <string name="ie_dl_err_offline">нет подключения к интернету</string>
+    <string name="ie_dl_err_lost">соединение прервалось</string>
+    <string name="ie_dl_err_server">сервер Instagram сейчас перегружен</string>
+    <string name="ie_dl_err_expired">срок действия ссылки истёк. Откройте публикацию снова и скачайте оттуда</string>
+    <string name="ie_dl_err_storage">недостаточно свободного места</string>
+    <string name="ie_dl_err_too_large">файл слишком большой</string>
 </resources>

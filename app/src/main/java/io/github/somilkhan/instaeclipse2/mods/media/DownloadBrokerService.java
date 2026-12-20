@@ -33,8 +33,9 @@ public final class DownloadBrokerService extends Service {
             if (code == INTERFACE_TRANSACTION) { reply.writeString(CompanionBridge.DESCRIPTOR); return true; }
             if (code < CompanionBridge.DOWNLOAD || code > CompanionBridge.ACTIVITY) return super.onTransact(code, data, reply, flags);
             // onBind cannot authenticate its eventual callers. Check the actual transaction UID.
+            // The reason (copy not approved / public patch key) crosses back so Instagram can say what to do.
             if (!CompanionBridge.isTrustedCaller(DownloadBrokerService.this, Binder.getCallingUid()))
-                throw new SecurityException("Companion request denied");
+                throw ps.reso.instaeclipse.utils.core.IpcSecurity.denied(DownloadBrokerService.this, Binder.getCallingUid());
             if (reply == null || data.dataSize() > BrokerPayload.MAX_PARCEL_BYTES || data.hasFileDescriptors())
                 throw new IllegalArgumentException("Invalid companion request");
             data.enforceInterface(CompanionBridge.DESCRIPTOR);
@@ -66,11 +67,21 @@ public final class DownloadBrokerService extends Service {
                         extras.put("target_package", caller);
                     }
                 }
-                target = new Intent().setClassName(DownloadBrokerService.this, name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                // A screen opened from Instagram gets a task of its own: Back closes it and lands in
+                // Instagram again, never in the InstaEclipse app that may sit in the usual task.
+                target = new Intent().setClassName(DownloadBrokerService.this, name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                        | Intent.FLAG_ACTIVITY_NEW_DOCUMENT | Intent.FLAG_ACTIVITY_MULTIPLE_TASK);
                 for (Map.Entry<String, String> item : extras.entrySet()) {
                     if (BrokerPayload.LOCATION.equals(name)) target.putExtra(item.getKey(),
                             BrokerPayload.coordinate(item.getValue(), item.getKey().equals("lat") ? 90 : 180));
                     else target.putExtra(item.getKey(), item.getValue());
+                }
+                // "Patch again" from a copy's menu: always that copy, as the verified caller.
+                if (BrokerPayload.PATCHER.equals(name)) {
+                    String caller = CompanionBridge.trustedCallerPackage(DownloadBrokerService.this, Binder.getCallingUid());
+                    if (caller == null) throw new IllegalArgumentException("Invalid companion request");
+                    target.putExtra(ps.reso.instaeclipse.utils.patcher.PatcherActivity.EXTRA_USE_INSTALLED, true)
+                            .putExtra(ps.reso.instaeclipse.utils.patcher.PatcherActivity.EXTRA_PACKAGE, caller);
                 }
             }
             if (data.dataAvail() != 0) throw new IllegalArgumentException("Invalid companion request");

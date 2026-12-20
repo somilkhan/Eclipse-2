@@ -240,6 +240,7 @@ public final class ProfileSpoofHook {
     }
 
     private static volatile boolean accessorHooked;
+    private static final int PIC_KEY = "profile_pic_url".hashCode();
 
     /**
      * 458+: the User model has no typed per-field getters, only the generic {@code Object x(int)}
@@ -266,7 +267,9 @@ public final class ProfileSpoofHook {
                         if (key == "follower_count".hashCode())
                             io.github.somilkhan.instaeclipse2.mods.misc.OwnAnalyzer.count(param.thisObject, 0, param.getResult());
                         else if (key == "following_count".hashCode())
-                            io.github.somilkhan.instaeclipse2.mods.misc.OwnAnalyzer.count(param.thisObject, 1, param.getResult());
+                            ps.reso.instaeclipse.mods.misc.OwnAnalyzer.count(param.thisObject, 1, param.getResult());
+                        else if (key == PIC_KEY)
+                            ps.reso.instaeclipse.mods.misc.OwnAnalyzer.picture(param.thisObject, param.getResult());
                     }
                     if (!FeatureFlags.profileSpoofer) return;
                     int which = -1;
@@ -566,6 +569,7 @@ public final class ProfileSpoofHook {
             XposedBridge.hookMethod(resume, new XC_MethodHook() {
                 @Override protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                     // Always kept (cheap, only on resume), so turning the feature on applies at once.
+                    try { ps.reso.instaeclipse.mods.misc.OwnAnalyzer.resumed(param.thisObject); } catch (Throwable ignored) {}
                     try {
                         Object b = args.invoke(param.thisObject);
                         if (!(b instanceof android.os.Bundle bundle) || !(bundle.get(TOKEN) instanceof String t)) return;

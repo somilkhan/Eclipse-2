@@ -1028,16 +1028,27 @@ public class FeedVideoDownloadHook {
      */
     private static final int MAX_SCAN_DEPTH = 6;
     private static final int MAX_SCAN_URLS  = 20;
+    /** A media object's own graph is a few hundred objects; past this the walk has left the media
+     *  (into the session and stores) and touches Instagram's native objects, which aborted on Android 17. */
+    static final int MAX_SCAN_OBJECTS = 600;
+
+    /** Native glue (HybridData, NativeRunnable...) holds no URLs and must not be called into. */
+    static boolean isScannable(String className) {
+        return !(className.startsWith("android.") || className.startsWith("java.lang.")
+                || className.startsWith("java.util.concurrent.") || className.startsWith("kotlin.")
+                || className.startsWith("com.facebook.jni.") || className.startsWith("com.facebook.pando.")
+                || className.startsWith("com.facebook.tigon.") || className.startsWith("com.facebook.common.")
+                || className.startsWith("com.instagram.common.session."));
+    }
 
     private static void scanForCdnUrls(Object obj, List<String> out,
                                         int depth, Set<Object> visited) {
         if (obj == null || depth > MAX_SCAN_DEPTH || out.size() >= MAX_SCAN_URLS) return;
-        if (!visited.add(obj)) return;
+        if (visited.size() >= MAX_SCAN_OBJECTS || !visited.add(obj)) return;
 
         Class<?> cls = obj.getClass();
         String cn = cls.getName();
-        if (cn.startsWith("android.") || cn.startsWith("java.lang.")  ||
-            cn.startsWith("java.util.concurrent.") || cn.startsWith("kotlin.")) return;
+        if (!isScannable(cn)) return;
 
         // Also try getUrl() for Pando tree nodes that expose it via method (not field)
         String directUrl = tryGetUrl(obj);
@@ -2541,6 +2552,26 @@ public class FeedVideoDownloadHook {
             else delegateUrlToCompanionApp(ctx, url, null, null, filename, isVideo, username, saveLocally);
             return true;
         }
+        // Saved here, in Instagram: the same notification as the app's own saves, with Retry.
+        LocalDownloadJob job = LocalDownloadJob.queue(ctx, filename, username, isVideo ? "video/mp4" : "image/jpeg",
+                new DownloadEngine.Cancellation(), () -> executor.submit(() -> {
+                    try {
+                        downloadCapturedOriginal(ctx, url, filename, isVideo, username, dash, quiet, true);
+                    } catch (Throwable ignored) {
+                        // The retried save posts its own failure notice.
+                    }
+                }));
+        job.begin();
+        try {
+            return saveCapturedLocally(ctx, url, filename, isVideo, username, dash, job);
+        } catch (Throwable failure) {
+            job.failed(failure, String.valueOf(failure.getMessage()));
+            throw failure;
+        }
+    }
+
+    private static boolean saveCapturedLocally(Context ctx, String url, String filename, boolean isVideo,
+            String username, String[] dash, LocalDownloadJob job) throws Exception {
         if (dash != null) {
             File tv = File.createTempFile("ie_dv_", ".mp4", ctx.getCacheDir());
             File ta = dash[1] != null ? File.createTempFile("ie_da_", ".mp4", ctx.getCacheDir()) : null;
@@ -2548,11 +2579,15 @@ public class FeedVideoDownloadHook {
             try {
                 // Verified fetches + the engine join (Mp4Join for VP9/AV1, which MediaMuxer can't
                 // write; interleaved native mux with rotation otherwise), then output inspection.
-                DownloadEngine.fetch(ctx, dash[0], tv, "video/mp4", null, null);
-                if (ta != null) DownloadEngine.fetch(ctx, dash[1], ta, "audio/mp4", null, null);
-                DownloadEngine.joinVerified(tv, ta, merged, null);
-                LegacyMediaSave.publish(ctx, merged, MediaTypeDetector.withCorrectExtension(
+                DownloadEngine.fetch(ctx, dash[0], tv, "video/mp4", job.cancellation(), job::update);
+                if (ta != null) DownloadEngine.fetch(ctx, dash[1], ta, "audio/mp4", job.cancellation(), (phase, done, total) -> job.update(
+                        DownloadEngine.PHASE_RETRYING.equals(phase) ? phase : DownloadEngine.PHASE_AUDIO, done, total));
+                job.update(DownloadEngine.PHASE_JOINING, 0, -1);
+                DownloadEngine.joinVerified(tv, ta, merged, job.cancellation());
+                job.step(R.string.ie_dl_saving);
+                android.net.Uri saved = LegacyMediaSave.publish(ctx, merged, MediaTypeDetector.withCorrectExtension(
                         filename, MediaTypeDetector.Kind.VIDEO), "video/mp4", username);
+                job.saved(saved, "video/mp4");
                 return false;
             } catch (Throwable t) {
                 ModuleLog.line("(Eclipse 2 | DL) DASH download failed, saving the progressive file: "
@@ -2572,11 +2607,14 @@ public class FeedVideoDownloadHook {
         // text alone is not reliable on recent Instagram versions.
         File temp = File.createTempFile("ie_dl_", ".bin", ctx.getCacheDir());
         try {
-            String verifiedMime = LegacyMediaSave.fetch(ctx, url, temp, isVideo ? "video/mp4" : "image/jpeg");
+            String verifiedMime = LegacyMediaSave.fetch(ctx, url, temp, isVideo ? "video/mp4" : "image/jpeg",
+                    job.cancellation(), job::update);
             MediaTypeDetector.Result detected = MediaTypeDetector.verified(verifiedMime, filename);
-            ModuleLog.line("(Eclipse 2 | DL | Type) requested=" + (isVideo ? "video" : "image")
-                    + " verified=" + verifiedMime + " file=" + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(detected.filename));
-            LegacyMediaSave.publish(ctx, temp, detected.filename, detected.mimeType, username);
+            ModuleLog.line("(InstaEclipse | DL | Type) requested=" + (isVideo ? "video" : "image")
+                    + " verified=" + verifiedMime + " file=" + ps.reso.instaeclipse.utils.log.LogRedact.id(detected.filename));
+            job.step(R.string.ie_dl_saving);
+            android.net.Uri saved = LegacyMediaSave.publish(ctx, temp, detected.filename, detected.mimeType, username);
+            job.saved(saved, detected.mimeType);
             if (dash != null) notifyOriginalFallback(ctx, detected.filename);
         } finally {
             //noinspection ResultOfMethodCallIgnored
@@ -2620,8 +2658,13 @@ public class FeedVideoDownloadHook {
         ModuleLog.line("(Eclipse 2 | DL) Submitted companion download request");
     }
 
+    /** For the exports: see {@link SelectedMediaDownloads#companionUnreachable}. */
+    public static boolean saveLocallyInstead(String error) {
+        return SelectedMediaDownloads.companionUnreachable(error);
+    }
+
     /**
-     * A companion download's result: when the app can't be reached, {@code saveLocally} (if any)
+     * A companion download's result: when the app can't be reached or refused it, {@code saveLocally} (if any)
      * saves it from Instagram instead; any other error is shown.
      */
     private static void companionResult(Context ctx, String error, Runnable saveLocally) {
@@ -2778,6 +2821,7 @@ public class FeedVideoDownloadHook {
         }
 
         // Step C: single photo
+        ModuleLog.line("(InstaEclipse | Post | DEBUG) single photo: asking Instagram for its URL");
         String imageUrl = imageUrlFromMedia(ctx, media);
         if (imageUrl != null) return new ArrayList<>(List.of(imageUrl));
 
@@ -2891,6 +2935,11 @@ public class FeedVideoDownloadHook {
 
     // ── Carousel download chooser ─────────────────────────────────────────────
 
+    /** "Quick carousel download": save the slide on screen without the current / all question. */
+    static boolean quickCarousel() {
+        return ps.reso.instaeclipse.utils.feature.FeatureCatalog.on("quick_carousel_download");
+    }
+
     private static void showCarouselBottomSheet(Context ctx, List<String> urls,
                                                  String username, String mediaId,
                                                  int n, int safeIdx, Object[] audioSrc) {
@@ -2976,7 +3025,9 @@ public class FeedVideoDownloadHook {
                         user, (Boolean) audioSrc[1], (Long) audioSrc[2], (Long) audioSrc[3]));
             }
 
-            new io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog(ctx)
+            if (quickCarousel()) { actions.get(0).run(); return; } // the slide on screen, no question
+
+            new ps.reso.instaeclipse.utils.dialog.IeDialog(ctx)
                     .title(I18n.t(ctx, R.string.ig_dl_title))
                     .message(I18n.t(ctx, R.string.ig_dl_carousel_subtitle, n))
                     .choices(labels.toArray(new CharSequence[0]), -1, which -> actions.get(which).run())
@@ -3196,7 +3247,12 @@ public class FeedVideoDownloadHook {
         if (idx >= urls.size()) idx = 0;
         final int current = idx;
         int n = urls.size();
-        new io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog(ctx)
+        if (quickCarousel()) {
+            String url = urls.get(current);
+            startDirectDownload(ctx, url, isVideoUrl(url), current + 1, n);
+            return;
+        }
+        new ps.reso.instaeclipse.utils.dialog.IeDialog(ctx)
                 .title(I18n.t(ctx, R.string.ig_dl_title))
                 .choices(new CharSequence[]{
                         I18n.t(ctx, R.string.ig_dl_carousel_current, current + 1, n),

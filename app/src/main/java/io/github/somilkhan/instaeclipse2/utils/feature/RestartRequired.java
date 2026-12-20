@@ -18,8 +18,13 @@ public final class RestartRequired {
             "customEmojiEnabled",   // CustomFontHook.install: typeface hooks only when on
             "disableVideoAutoPlay", // DisableVideoAutoPlayHook: overlay lifecycle hooks only when on
             "customStoryRingSize",  // StoryRingSizeHook.install returns when off
-            "glassTabBar",          // label already says so
-            "edgeToEdge",           // label already says so
+            "glassTabBar",          // GlassTabBarHook: installed at startup only
+            "floatingTabBar",       // GlassTabBarHook: the bar style is chosen at startup
+            "glassSheets",          // GlassSheetHook: watches the sheets from the next start
+            "glassTopBar",          // GlassTopBarHook: watches Home from the next start
+            "glassChats",           // GlassChatHook: watches chats from the next start
+            "edgeToEdge",           // EdgeToEdgeHook: installed at startup only
+            "holdLeftSlowMotion",   // PlaybackSpeedHook: its text hint hooks only when on at startup
             "savedOnProfile",       // label already says so
             "expandCaptions")));    // label already says so
 
@@ -35,8 +40,11 @@ public final class RestartRequired {
      */
     public static String withNote(String label, String key, String note) {
         if (label == null || note == null || note.isEmpty() || !isRestartRequired(key)) return label;
+        // A translated label may carry its own restart hint in brackets at the end.
+        String trimmed = label.trim();
         if (label.toLowerCase(Locale.ROOT).contains("restart")
-                || label.toLowerCase(Locale.ROOT).contains(note.toLowerCase(Locale.ROOT))) return label;
+                || label.toLowerCase(Locale.ROOT).contains(note.toLowerCase(Locale.ROOT))
+                || trimmed.endsWith(")") || trimmed.endsWith("）")) return label;
         return label + " (" + note + ")";
     }
 }

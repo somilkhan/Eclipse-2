@@ -192,10 +192,13 @@ public final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access 
             if (cap instanceof String c) caption = c;
             else if (cap != null) caption = string(val(adapter, cap, "text"));
             if (caption != null && caption.length() > 280) caption = caption.substring(0, 280);
-            String author = null;
+            String author = null, pic = null;
             Object user = val(adapter, media, "user");
-            if (user != null) author = string(val(adapter, user, "username"));
-            io.github.somilkhan.instaeclipse2.mediacenter.MediaIndex.note(context, id, code, caption, takenMs, author);
+            if (user != null) {
+                author = string(val(adapter, user, "username"));
+                pic = string(val(adapter, user, "profile_pic_url"));
+            }
+            ps.reso.instaeclipse.mediacenter.MediaIndex.note(context, id, code, caption, takenMs, author, pic);
         } catch (Throwable ignored) { }
     }
 
@@ -427,6 +430,13 @@ public final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access 
             }
         } catch (Throwable ignored) { return null; }
         return selected;
+    }
+
+    /** The Media of a story's ReelItem, or null when the story model wasn't resolved. */
+    static Object mediaOfReelItem(Object item) throws Exception {
+        SelectedMediaAdapter adapter = installed;
+        if (adapter == null || adapter.reelItemMedia == null || item == null) return null;
+        return adapter.reelItemMedia.invoke(item);
     }
 
     static Object findStoryMedia(Method dispatcher, Object receiver, Object[] args) throws Exception {

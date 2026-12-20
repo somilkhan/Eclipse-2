@@ -155,6 +155,8 @@
     <string name="ig_fancy_font_note">Gestaltet lateinische und griechische Buchstaben und Ziffern so, dass alle sie sehen. Durchgestrichen und Unterstrichen funktionieren in jeder Sprache.</string>
     <string name="ig_profile_follows_you">Folgt dir</string>
     <string name="ig_profile_not_following_you">Folgt dir nicht</string>
+    <string name="ig_profile_follow_each_other">Ihr folgt euch gegenseitig</string>
+    <string name="ig_profile_you_follow_them">Du folgst diesem Konto</string>
     <string name="ig_dialog_downloader_offer_media_info">Medieninfo zum Beitragsmenü hinzufügen</string>
     <string name="ig_dialog_downloader_offer_speed">Wiedergabegeschwindigkeit zum Beitragsmenü hinzufügen</string>
     <string name="ig_dialog_downloader_reel_scrubber">Reel-Fortschrittsleiste immer anzeigen</string>
@@ -213,6 +215,7 @@
 
     <!-- Toast: Ghost mode -->
     <string name="ig_toast_ghost_no_options">Keine Geistermodus-Optionen ausgewählt!</string>
+    <string name="ig_toast_ghost_pick">Wähle, was der Geistmodus abdeckt, und halte dann den DM-Button erneut gedrückt, um ihn ein- oder auszuschalten.</string>
     <string name="ig_toast_ghost_enabled">Geistermodus aktiviert</string>
     <string name="ig_toast_ghost_disabled">Geistermodus deaktiviert</string>
     <string name="ig_toast_seen_sent">✅ Gelesen gesendet</string>
@@ -571,4 +574,58 @@ Bleibe auf diesem Bildschirm, bis es fertig ist.</string>
     <string name="ig_dialog_confirm_follow">Vor dem Folgen nachfragen</string>
     <string name="ig_dialog_confirm_unfollow">Vor dem Entfolgen oder Zurückziehen einer Anfrage nachfragen</string>
     <string name="ig_confirm_follow_title">Diesem Profil folgen?</string>
+    <string name="mc_menu_people_all">Alle %1$d Personen anzeigen</string>
+    <string name="mc_menu_people_fewer">Weniger anzeigen</string>
+    <string name="an_head_followers">Follower</string>
+    <string name="an_head_following">folge ich</string>
+    <string name="an_log_today">Heute</string>
+    <string name="an_log_quick_today">Schnellprüfungen heute</string>
+    <string name="an_log_per_day">%d pro Tag</string>
+    <string name="an_log_used">%1$d von %2$d</string>
+    <string name="an_log_ready">Bereit</string>
+    <string name="an_log_skipped">übersprungen</string>
+    <string name="an_log_skipped_one">%s · Tageslimit erreicht</string>
+    <string name="an_log_skipped_n">%1$s · Tageslimit erreicht, %2$d Versuche</string>
+    <string name="an_set_rerun">Heute erneut ausführen</string>
+    <string name="an_set_rerun_sub">Ein Voll-Update darf eine Stunde nach dem letzten erneut laufen, bis zu %d pro Tag.</string>
+    <string name="an_set_rerun_warning">Ein Voll-Update kann dann am selben Tag erneut laufen: mindestens eine Stunde Abstand, bis zu %d pro Tag.\n\nJedes liest deine Follower- und Gefolgt-Listen wieder bis zum Ende. Häufiges Lesen führt dazu, dass Instagram Konten einschränkt, vor allem große. Die Sicherheitsstopps gelten weiter.\n\nNutzung auf eigenes Risiko.</string>
+    <string name="an_up_rerun_wait">Warte eine Stunde nach dem letzten Voll-Update.</string>
+    <string name="an_up_rerun_cap">Bis zu %d Voll-Updates pro Tag. Versuch es morgen wieder.</string>
+    <string name="theme_restart_prompt">Starte Instagram neu, um das neue Design anzuwenden</string>
+    <string name="theme_restart_button">Neu starten</string>
+    <!-- Download notification (progress, saved, failed with Retry) -->
+    <string name="ie_dl_channel_desc">Zeigt den Fortschritt jedes Downloads und meldet, wenn er gespeichert wurde oder fehlgeschlagen ist</string>
+    <string name="ie_dl_title_reel">Reel von @%1$s</string>
+    <string name="ie_dl_title_story">Story von @%1$s</string>
+    <string name="ie_dl_title_highlight">Highlight von @%1$s</string>
+    <string name="ie_dl_title_post">Beitrag von @%1$s</string>
+    <string name="ie_dl_title_profile">Profilbild von @%1$s</string>
+    <string name="ie_dl_title_message">Nachricht von @%1$s</string>
+    <string name="ie_dl_title_audio">Audio von @%1$s</string>
+    <string name="ie_dl_title_video">Video von @%1$s</string>
+    <string name="ie_dl_title_photo">Foto von @%1$s</string>
+    <string name="ie_dl_title_video_plain">Video</string>
+    <string name="ie_dl_title_photo_plain">Foto</string>
+    <string name="ie_dl_title_audio_plain">Audio</string>
+    <string name="ie_dl_connecting">Verbinde…</string>
+    <string name="ie_dl_downloaded">%1$s heruntergeladen</string>
+    <string name="ie_dl_sound">Ton: %1$s</string>
+    <string name="ie_dl_joining">Video und Ton werden zusammengefügt…</string>
+    <string name="ie_dl_checking">Datei wird geprüft…</string>
+    <string name="ie_dl_saving">Wird gespeichert…</string>
+    <string name="ie_dl_retrying">Verbindungsproblem. Neuer Versuch (%1$d von %2$d)…</string>
+    <string name="ie_dl_item_of">%1$d von %2$d</string>
+    <string name="ie_dl_saved_tap">Gespeichert. Zum Öffnen tippen.</string>
+    <string name="ie_dl_saved">Gespeichert</string>
+    <string name="ie_dl_batch_title">Downloads abgeschlossen</string>
+    <string name="ie_dl_batch_saved">%1$d von %2$d gespeichert</string>
+    <string name="ie_dl_retry">Erneut versuchen</string>
+    <string name="ie_dl_failed_retry">Download fehlgeschlagen: %1$s. Tippe auf „Erneut versuchen“.</string>
+    <string name="ie_dl_err_timeout">Zeitüberschreitung der Verbindung</string>
+    <string name="ie_dl_err_offline">keine Internetverbindung</string>
+    <string name="ie_dl_err_lost">die Verbindung wurde unterbrochen</string>
+    <string name="ie_dl_err_server">der Instagram-Server ist gerade ausgelastet</string>
+    <string name="ie_dl_err_expired">der Link ist abgelaufen. Öffne den Beitrag erneut und lade ihn von dort herunter</string>
+    <string name="ie_dl_err_storage">nicht genug freier Speicher</string>
+    <string name="ie_dl_err_too_large">die Datei ist zu groß</string>
 </resources>

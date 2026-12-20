@@ -6,6 +6,7 @@
         <!-- Media Center and Analyzer data stay on this phone (people's names, what was downloaded). -->
         <exclude domain="database" path="media_center.db" />
         <exclude domain="database" path="analyzer.db" />
+        <exclude domain="file" path="locked/" />
         <!-- The key that signs a patched Instagram: only the password-protected backup leaves the phone. -->
         <exclude domain="file" path="signing/" />
         <exclude domain="file" path="instaeclipse_companion.log" />
@@ -19,12 +20,15 @@
         <exclude domain="sharedpref" path="instaeclipse_prefs.xml" />
         <!-- Each Instagram on this phone reports its settings again when it starts (InstagramCopies). -->
         <exclude domain="sharedpref" path="instagram_copies.xml" />
+        <!-- Which InstaEclipse each patched Instagram runs (OutdatedCopies): per phone. -->
+        <exclude domain="sharedpref" path="instagram_builds.xml" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="ig_logs/" />
         <!-- Media Center and Analyzer data stay on this phone (people's names, what was downloaded). -->
         <exclude domain="database" path="media_center.db" />
         <exclude domain="database" path="analyzer.db" />
+        <exclude domain="file" path="locked/" />
         <!-- The key that signs a patched Instagram: only the password-protected backup leaves the phone. -->
         <exclude domain="file" path="signing/" />
         <exclude domain="file" path="instaeclipse_companion.log" />
@@ -38,5 +42,7 @@
         <exclude domain="sharedpref" path="instaeclipse_prefs.xml" />
         <!-- Each Instagram on this phone reports its settings again when it starts (InstagramCopies). -->
         <exclude domain="sharedpref" path="instagram_copies.xml" />
+        <!-- Which InstaEclipse each patched Instagram runs (OutdatedCopies): per phone. -->
+        <exclude domain="sharedpref" path="instagram_builds.xml" />
     </device-transfer>
 </data-extraction-rules>

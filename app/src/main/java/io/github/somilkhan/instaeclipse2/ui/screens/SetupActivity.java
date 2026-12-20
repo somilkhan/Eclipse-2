@@ -24,7 +24,7 @@ import io.github.somilkhan.instaeclipse2.utils.patcher.SetupAdvice;
 
 /** Looks at the phone, recommends one way to get Eclipse 2 running, and lists the others. */
 public final class SetupActivity extends SubScreenActivity {
-    private static final String VECTOR = "https://github.com/JingMatrix/LSPosed/releases/latest";
+    private static final String VECTOR = "https://github.com/JingMatrix/Vector/releases/latest";
 
     @Nullable private InstalledInstagram instagram;
     @Nullable private SetupAdvice advice;

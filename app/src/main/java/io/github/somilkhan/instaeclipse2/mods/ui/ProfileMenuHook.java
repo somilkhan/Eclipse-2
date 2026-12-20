@@ -228,12 +228,18 @@ public final class ProfileMenuHook {
         }
     }
 
+    private static volatile boolean loggedUnresolved;
+
     private static void screenAfter(XC_MethodHook.MethodHookParam param) {
         // Reflection reads are thread-safe; view work below is marshalled to main.
         Object screen = resolveScreen(param);
         Object barObj = screen != null ? fieldValueOfType(screen, PROFILE_ACTION_BAR) : null;
         if (!(barObj instanceof View bar)) {
-            ModuleLog.line(TAG + "screen: resolved=" + (screen != null) + " bar=" + (barObj != null));
+            // Instagram calls this about twice a second on some screens: say it once.
+            if (!loggedUnresolved) {
+                loggedUnresolved = true;
+                ModuleLog.line(TAG + "screen: resolved=" + (screen != null) + " bar=" + (barObj != null) + " (logged once)");
+            }
             return;
         }
         Object model = fieldValueOfType(screen, USER_DETAIL_MODEL);
@@ -339,7 +345,16 @@ public final class ProfileMenuHook {
                 if (u != null && !candidates.contains(u)) candidates.add(u);
             }
         }
-        if (candidates.isEmpty()) return null;
+        if (candidates.isEmpty()) {
+            // 458+: the User sits deeper, inside the model's state flow
+            List<Object> found = new java.util.ArrayList<>();
+            ps.reso.instaeclipse.mods.media.ProfilePicDownloadHook.collectUsers(model, 3,
+                    Collections.newSetFromMap(new IdentityHashMap<>()), found);
+            if (found.size() == 1) return found.get(0);
+            if (preferredUsername == null || preferredUsername.isEmpty()) return null;
+            for (Object cand : found) if (preferredUsername.equals(invokeUsername(cand))) return cand;
+            return null;
+        }
         if (preferredUsername != null && !preferredUsername.isEmpty()) {
             for (Object cand : candidates) {
                 if (preferredUsername.equals(invokeUsername(cand))) return cand;
@@ -609,6 +624,10 @@ public final class ProfileMenuHook {
                     final String bioText = bio;
                     labels.add(I18n.t(a, R.string.ig_profile_copy_bio));
                     actions.add(() -> copy(a, bioText));
+                    if (ps.reso.instaeclipse.utils.feature.FeatureCatalog.on("select_text")) {
+                        labels.add(I18n.t(a, R.string.feed_select_bio));
+                        actions.add(() -> ps.reso.instaeclipse.utils.dialog.TextSelectDialog.show(a, bioText));
+                    }
                 }
                 if (username != null && !username.isEmpty()) {
                     labels.add(I18n.t(a, R.string.ig_profile_download_all));

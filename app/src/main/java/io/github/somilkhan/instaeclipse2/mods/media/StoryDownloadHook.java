@@ -566,8 +566,9 @@ public class StoryDownloadHook {
 
             XC_MethodHook injector = new XC_MethodHook() {
                 @Override
-                protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                    if (!FeatureFlags.enableStoryDownload && !FeatureFlags.isGhostStory && !FeatureFlags.offerPlaybackSpeed) return;
+                protected void afterHookedMethod(MethodHookParam param) { ps.reso.instaeclipse.utils.core.JitGuard.tick(param.method);
+                    boolean download = storyMenuDownload(param.method);
+                    if (!download && !FeatureFlags.isGhostStory && !FeatureFlags.offerPlaybackSpeed) return;
                     if (!(param.getResult() instanceof CharSequence[] original) || original == null) return;
 
                     ModuleLog.line("(Eclipse 2 | Story | DEBUG) builder fired method=" + param.method
@@ -578,7 +579,7 @@ public class StoryDownloadHook {
                             + ",speed:" + FeatureFlags.offerPlaybackSpeed);
 
                     java.util.List<CharSequence> add = new java.util.ArrayList<>();
-                    if (FeatureFlags.enableStoryDownload)
+                    if (download)
                         add.add(I18n.t(AndroidAppHelper.currentApplication(), R.string.ig_dl_title));
                     // Selective "Mark as seen" (#226): only meaningful while Hide Story Views is on.
                     // Not on your own story (its menu comes from the static builder): you can't
@@ -625,6 +626,18 @@ public class StoryDownloadHook {
         } catch (Throwable t) {
             ModuleLog.line("(Eclipse 2 | Story) ❌ Button builder DexKit: " + t);
         }
+    }
+
+    /**
+     * Whether the story menu offers Download: with story download on, or, on your own story,
+     * with the download buttons on too. Your own story gets no footer button (its footer has
+     * no room), so its menu keeps a way to download. Own-story menus are built and dispatched
+     * by static helpers; others' stories by instance methods.
+     */
+    private static boolean storyMenuDownload(java.lang.reflect.Member method) {
+        if (FeatureFlags.enableStoryDownload) return true;
+        return InlineDownloadButtons.on() && method != null
+                && java.lang.reflect.Modifier.isStatic(method.getModifiers());
     }
 
     private static String describeArgs(Object[] args) {
@@ -728,8 +741,8 @@ public class StoryDownloadHook {
 
         XC_MethodHook clickHook = new XC_MethodHook() {
             @Override
-            protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                if (!FeatureFlags.enableStoryDownload && !FeatureFlags.isGhostStory && !FeatureFlags.offerPlaybackSpeed) return;
+            protected void beforeHookedMethod(MethodHookParam param) { ps.reso.instaeclipse.utils.core.JitGuard.tick(param.method);
+                if (!storyMenuDownload(param.method) && !FeatureFlags.isGhostStory && !FeatureFlags.offerPlaybackSpeed) return;
 
                 // 1. Find which button was tapped
                 CharSequence tapped = null;
@@ -787,7 +800,7 @@ public class StoryDownloadHook {
                     return;
                 }
 
-                if (!FeatureFlags.enableStoryDownload) return;
+                if (!storyMenuDownload(param.method)) return;
                 String dlLabel = I18n.t(AndroidAppHelper.currentApplication(), R.string.ig_dl_title);
                 if (!dlLabel.contentEquals(tapped)) return;
 
@@ -1155,8 +1168,14 @@ public class StoryDownloadHook {
      */
     /** {url, area} of the largest image candidate reachable from {@code media}, or null. */
     static Object[] largestImage(Object media) {
+        return largestImage(media, true);
+    }
+
+    /** @param probeMethods false reads fields only and never calls into Instagram's objects. Calling
+     *  their methods while saving a DM photo aborted Instagram on Android 17. */
+    static Object[] largestImage(Object media, boolean probeMethods) {
         List<CandidateInfo> candidates = new ArrayList<>();
-        collectImageCandidates(media, candidates, Collections.newSetFromMap(new IdentityHashMap<>()), 0, true);
+        collectImageCandidates(media, candidates, Collections.newSetFromMap(new IdentityHashMap<>()), 0, probeMethods);
         CandidateInfo best = null;
         for (CandidateInfo c : candidates) if (best == null || c.area > best.area) best = c;
         return best == null ? null : new Object[]{best.url, best.area};

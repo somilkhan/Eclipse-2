@@ -21,8 +21,9 @@ import io.github.somilkhan.instaeclipse2.utils.patcher.PatchKey;
  * the signing key the clone had at that moment. A different app later installed under the same
  * package name (or a re-signed update) no longer matches and is denied until approved again.
  *
- * <p>The patch library's public key is never pinned: anyone can sign with it, so it says nothing
- * about who made an app. See {@link PatchKey#REQUIRE_OWN_KEY} for pins from before 1.0.
+ * <p>The patch library's public key says nothing about who made an app (anyone can sign with it),
+ * so it is only pinned after the user's explicit "Allow anyway (less safe)", stored with the pin.
+ * See {@link PatchKey#REQUIRE_OWN_KEY} for pins from before 1.0, which have no such consent.
  *
  * <p>Stored in the companion's private prefs, never in the synced / world-readable settings
  * cache and never in backups. Only meaningful inside the companion process.
@@ -48,17 +49,28 @@ public final class CloneTrust {
 
     public static boolean isTrusted(Context context, String pkg) {
         if (!isPinnable(context, pkg) || !inCompanion(context)) return false;
-        String pinned = prefs(context).getString(pkg, null);
-        if (!acceptable(pinned, signerSha256(context, pkg), PatchKey.REQUIRE_OWN_KEY)) return false;
+        String installed = signerSha256(context, pkg);
+        // Patched here with this phone's own key: trusted without a separate step.
+        if (installed != null && !PatchKey.SHARED_SHA256.equals(installed)
+                && installed.equals(ownKeySha256(context))) return true;
+        SharedPreferences prefs = prefs(context);
+        String pinned = prefs.getString(pkg, null);
+        boolean consent = pinned != null && pinned.equals(prefs.getString(SHARED_CONSENT + pkg, null));
+        if (!acceptable(pinned, installed, PatchKey.REQUIRE_OWN_KEY, consent)) return false;
         try {
             return context.getPackageManager().hasSigningCertificate(pkg, hex(pinned), PackageManager.CERT_INPUT_SHA256);
         } catch (RuntimeException e) { return false; }
     }
 
-    /** A pin only counts while neither it nor the installed app is signed with the public key. */
-    static boolean acceptable(String pinned, String installed, boolean requireOwnKey) {
-        if (pinned == null || pinned.length() != 64) return false;
-        return !requireOwnKey || !PatchKey.SHARED_SHA256.equals(pinned) && !PatchKey.SHARED_SHA256.equals(installed);
+    /**
+     * A pin counts only for the exact signer it was made for. The public key counts only with the
+     * user's explicit "Allow anyway" consent for that signer; a pin from before 1.0 with the
+     * public key and no consent stays refused.
+     */
+    static boolean acceptable(String pinned, String installed, boolean requireOwnKey, boolean sharedConsent) {
+        if (pinned == null || pinned.length() != 64 || !pinned.equals(installed)) return false;
+        if (!PatchKey.SHARED_SHA256.equals(pinned)) return true;
+        return !requireOwnKey || sharedConsent;
     }
 
     /** True when the app was patched with the public key; patching it again here fixes that. */
@@ -71,11 +83,60 @@ public final class CloneTrust {
         if (!isPinnable(context, pkg) || !inCompanion(context)) return false;
         String sha = signerSha256(context, pkg);
         if (sha == null || PatchKey.SHARED_SHA256.equals(sha)) return false;
-        return prefs(context).edit().putString(pkg, sha).commit();
+        return prefs(context).edit().putString(pkg, sha).remove(SHARED_CONSENT + pkg).commit();
     }
 
     public static void untrust(Context context, String pkg) {
-        if (inCompanion(context)) prefs(context).edit().remove(pkg).commit();
+        if (inCompanion(context)) prefs(context).edit().remove(pkg).remove(SHARED_CONSENT + pkg)
+                .remove(OLD_SHARED_OK + pkg).commit();
+    }
+
+    /**
+     * "Allow anyway (less safe)": the user accepts a copy that still has the public key, knowing
+     * that any app signed with that key could replace it and keep the access. Pins that signer for
+     * this package only, with the consent stored next to it. Off by default.
+     */
+    public static boolean allowShared(Context context, String pkg) {
+        if (!isPinnable(context, pkg) || !inCompanion(context)) return false;
+        String sha = signerSha256(context, pkg);
+        if (!PatchKey.SHARED_SHA256.equals(sha)) return false;
+        return prefs(context).edit().putString(pkg, sha).putString(SHARED_CONSENT + pkg, sha)
+                .remove(OLD_SHARED_OK + pkg).commit();
+    }
+
+    /** True while the user allowed this copy anyway and it still has the public key. */
+    public static boolean sharedAllowed(Context context, String pkg) {
+        return hasSharedKey(context, pkg) && isTrusted(context, pkg);
+    }
+
+    /** Signed with this phone's own patch key, so it is trusted automatically. */
+    public static boolean hasOwnKey(Context context, String pkg) {
+        String installed = signerSha256(context, pkg);
+        return installed != null && !PatchKey.SHARED_SHA256.equals(installed) && installed.equals(ownKeySha256(context));
+    }
+
+    /** The signer the user allowed anyway, stored next to its pin. */
+    private static final String SHARED_CONSENT = "shared_consent:";
+    /** The 1.0.0 test builds' plain flag; no longer counts, only cleared. */
+    private static final String OLD_SHARED_OK = "shared_ok:";
+    private static long ownKeyStamp = Long.MIN_VALUE;
+    private static String ownKeySha;
+
+    /** SHA-256 of this phone's own patch key (never the public one), or null before the first patch. */
+    static synchronized String ownKeySha256(Context context) {
+        if (!inCompanion(context)) return null;
+        java.io.File dir = ps.reso.instaeclipse.utils.patcher.InstalledInstagram.keyDir(context);
+        java.io.File file = new java.io.File(dir, "patch-key.p12");
+        long stamp = file.isFile() ? file.lastModified() ^ (file.length() << 32) : -1;
+        if (stamp == ownKeyStamp) return ownKeySha;
+        String sha = null;
+        try {
+            PatchKey key = PatchKey.load(dir);
+            if (key != null && !PatchKey.SHARED_SHA256.equals(key.sha256())) sha = key.sha256();
+        } catch (Exception ignored) { }
+        ownKeyStamp = stamp;
+        ownKeySha = sha;
+        return sha;
     }
 
     /** Lower-case hex SHA-256 of the single current signing certificate, or null. */

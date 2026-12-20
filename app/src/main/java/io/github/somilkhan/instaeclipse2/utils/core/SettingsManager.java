@@ -220,6 +220,8 @@ public class SettingsManager {
         editor.putBoolean("mediaCenter", FeatureFlags.mediaCenter);
         editor.putBoolean("ownAnalyzer", FeatureFlags.ownAnalyzer);
         editor.putBoolean("ownAnalyzerFullUpdate", FeatureFlags.ownAnalyzerFullUpdate);
+        editor.putBoolean("ownAnalyzerRerun", FeatureFlags.ownAnalyzerRerun);
+        editor.putBoolean("ownAnalyzerProfileButton", FeatureFlags.ownAnalyzerProfileButton);
         editor.putBoolean("showFollowerToast", FeatureFlags.showFollowerToast);
         editor.putBoolean("showFeatureToasts", FeatureFlags.showFeatureToasts);
         editor.putBoolean("enableStoryMentions", FeatureFlags.enableStoryMentions);
@@ -276,6 +278,7 @@ public class SettingsManager {
         editor.putInt("reelMinViews", FeatureFlags.reelMinViews);
         editor.putInt("reelMinLikes", FeatureFlags.reelMinLikes);
         editor.putBoolean("hideSuggestionsInReels", FeatureFlags.hideSuggestionsInReels);
+        editor.putBoolean("hideStorySuggestions", FeatureFlags.hideStorySuggestions);
         editor.putBoolean("hidePaidPartnerships", FeatureFlags.hidePaidPartnerships);
         editor.putBoolean("hideFeedFollowButton", FeatureFlags.hideFeedFollowButton);
         editor.putBoolean("hideFeedLikeButton", FeatureFlags.hideFeedLikeButton);
@@ -310,7 +313,12 @@ public class SettingsManager {
         editor.putBoolean("hideProfileBanners", FeatureFlags.hideProfileBanners);
         editor.putBoolean("freeAppIcons", FeatureFlags.freeAppIcons);
         editor.putBoolean("glassTabBar", FeatureFlags.glassTabBar);
-        editor.putBoolean("glassDesign", FeatureFlags.glassDesign);
+        editor.putBoolean("floatingTabBar", FeatureFlags.floatingTabBar);
+        editor.putBoolean("glassReelsBehind", FeatureFlags.glassReelsBehind);
+        editor.putBoolean("liquidGlass", FeatureFlags.liquidGlass);
+        editor.putBoolean("glassSheets", FeatureFlags.glassSheets);
+        editor.putBoolean("glassTopBar", FeatureFlags.glassTopBar);
+        editor.putBoolean("glassChats", FeatureFlags.glassChats);
         editor.putBoolean("edgeToEdge", FeatureFlags.edgeToEdge);
         editor.putBoolean("themeDynamicAccent", FeatureFlags.themeDynamicAccent);
         editor.putBoolean("themeOledSurfaces", FeatureFlags.themeOledSurfaces);
@@ -571,6 +579,7 @@ public class SettingsManager {
         FeatureFlags.reelMinViews = prefs.getInt("reelMinViews", 0);
         FeatureFlags.reelMinLikes = prefs.getInt("reelMinLikes", 0);
         FeatureFlags.hideSuggestionsInReels = prefs.getBoolean("hideSuggestionsInReels", false);
+        FeatureFlags.hideStorySuggestions = prefs.getBoolean("hideStorySuggestions", false);
         FeatureFlags.hidePaidPartnerships = prefs.getBoolean("hidePaidPartnerships", false);
         FeatureFlags.hideFeedFollowButton = prefs.getBoolean("hideFeedFollowButton", false);
         FeatureFlags.hideFeedLikeButton = prefs.getBoolean("hideFeedLikeButton", false);
@@ -605,7 +614,12 @@ public class SettingsManager {
         FeatureFlags.hideProfileBanners = prefs.getBoolean("hideProfileBanners", false);
         FeatureFlags.freeAppIcons = prefs.getBoolean("freeAppIcons", false);
         FeatureFlags.glassTabBar = prefs.getBoolean("glassTabBar", false);
-        FeatureFlags.glassDesign = prefs.getBoolean("glassDesign", false);
+        FeatureFlags.floatingTabBar = prefs.getBoolean("floatingTabBar", false);
+        FeatureFlags.glassReelsBehind = prefs.getBoolean("glassReelsBehind", false);
+        FeatureFlags.liquidGlass = prefs.getBoolean("liquidGlass", false);
+        FeatureFlags.glassSheets = prefs.getBoolean("glassSheets", false);
+        FeatureFlags.glassTopBar = prefs.getBoolean("glassTopBar", false);
+        FeatureFlags.glassChats = prefs.getBoolean("glassChats", false);
         FeatureFlags.edgeToEdge = prefs.getBoolean("edgeToEdge", false);
         FeatureFlags.themeDynamicAccent = prefs.getBoolean("themeDynamicAccent", false);
         FeatureFlags.themeOledSurfaces = prefs.getBoolean("themeOledSurfaces", false);
@@ -658,6 +672,8 @@ public class SettingsManager {
         FeatureFlags.mediaCenter = prefs.getBoolean("mediaCenter", true);
         FeatureFlags.ownAnalyzer = prefs.getBoolean("ownAnalyzer", false);
         FeatureFlags.ownAnalyzerFullUpdate = prefs.getBoolean("ownAnalyzerFullUpdate", false);
+        FeatureFlags.ownAnalyzerRerun = prefs.getBoolean("ownAnalyzerRerun", false);
+        FeatureFlags.ownAnalyzerProfileButton = prefs.getBoolean("ownAnalyzerProfileButton", true);
         FeatureFlags.showFollowerToast = prefs.getBoolean("showFollowerToast", false);
         FeatureFlags.showFeatureToasts = prefs.getBoolean("showFeatureToasts", false);
         FeatureFlags.enableStoryMentions = prefs.getBoolean("enableStoryMentions", false);

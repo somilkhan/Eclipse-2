@@ -115,6 +115,16 @@ public class DialogUtils {
     private static final float SECTION_TITLE_SP  = 22f;   // title of the menu and of each section
 
     public static void showEclipseOptionsDialog(Context context) {
+        if (Module.moduleSourceDir != null
+                && !ps.reso.instaeclipse.compat.XModuleResources.available(Module.moduleSourceDir)
+                && !moduleTableReadable(context)) {
+            // Our strings and icons are gone: the module was updated while Instagram kept running.
+            // Plain English, as no translation can be read now.
+            ps.reso.instaeclipse.utils.toast.IeToast.makeText(context,
+                    "InstaEclipse was updated. Close and reopen Instagram to open its menu.",
+                    android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
         SettingsManager.init(context);
         clearSectionStack();
         currentMenu = null;
@@ -143,6 +153,8 @@ public class DialogUtils {
         top.addView(close);
         outer.addView(top);
         outer.addView(statusChips(context));
+        View repatch = repatchBar(context);
+        if (repatch != null) outer.addView(repatch);
 
         LinearLayout mainLayout = buildMainMenu(context);
         ScrollView scrollView = new ScrollView(context);
@@ -231,6 +243,15 @@ public class DialogUtils {
         final int restore = mainScrollY;
         mainScrollY = 0;
         if (restore > 0) scrollView.post(() -> scrollView.scrollTo(0, restore));
+    }
+
+    /** Whether any copy of our string table can be read (installed package or embedded APK). */
+    private static boolean moduleTableReadable(Context context) {
+        try {
+            return !I18n.t(context, R.string.ig_dialog_title).isEmpty();
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     /** Runs {@code go} for Back, swiped or pressed, where Android reports it without a key. */
@@ -337,25 +358,7 @@ public class DialogUtils {
         text.setTextColor(C_TEXT);
         text.setTextSize(BODY_SP);
         bar.addView(text, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        TextView restart = new TextView(context);
-        restart.setText(I18n.t(context, R.string.menu_restart_button));
-        restart.setTextColor(onAccent());
-        restart.setTextSize(BODY_SP);
-        restart.setTypeface(Typeface.create(Typeface.DEFAULT, 600, false));
-        restart.setGravity(Gravity.CENTER);
-        restart.setMinHeight(dp(context, 48));
-        restart.setPadding(dp(context, 20), 0, dp(context, 20), 0);
-        restart.setBackground(roundedColor(accent(), dp(context, 24)));
-        restart.setForeground(rowRipple(context, dp(context, 24)));
-        restart.setClickable(true);
-        restart.setFocusable(true);
-        restart.setAccessibilityDelegate(new View.AccessibilityDelegate() {
-            @Override public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
-                super.onInitializeAccessibilityNodeInfo(host, info);
-                info.setClassName("android.widget.Button");
-            }
-        });
-        restart.setOnClickListener(v -> restartApp(context));
+        TextView restart = pillButton(context, I18n.t(context, R.string.menu_restart_button), () -> restartApp(context));
         LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         rlp.setMarginStart(dp(context, 12));
@@ -365,6 +368,81 @@ public class DialogUtils {
         lp.setMargins(dp(context, 16), dp(context, 8), dp(context, 16), dp(context, 12));
         bar.setLayoutParams(lp);
         return bar;
+    }
+
+    /** Filled accent button, as on the restart bar. */
+    private static TextView pillButton(Context context, String label, Runnable onClick) {
+        TextView button = new TextView(context);
+        button.setText(label);
+        button.setTextColor(onAccent());
+        button.setTextSize(BODY_SP);
+        button.setTypeface(Typeface.create(Typeface.DEFAULT, 600, false));
+        button.setGravity(Gravity.CENTER);
+        button.setMinHeight(dp(context, 48));
+        button.setPadding(dp(context, 20), 0, dp(context, 20), 0);
+        button.setBackground(roundedColor(accent(), dp(context, 24)));
+        button.setForeground(rowRipple(context, dp(context, 24)));
+        button.setClickable(true);
+        button.setFocusable(true);
+        button.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setClassName("android.widget.Button");
+            }
+        });
+        button.setOnClickListener(v -> onClick.run());
+        return button;
+    }
+
+    /**
+     * This is a patched Instagram with an older InstaEclipse inside than the app (the app says so
+     * on the settings push). Only a notice: Instagram keeps working as it is. Null otherwise.
+     */
+    private static View repatchBar(Context context) {
+        if (!ps.reso.instaeclipse.utils.core.CompanionSync.repatchSuggested()) return null;
+        LinearLayout bar = new LinearLayout(context);
+        bar.setOrientation(LinearLayout.VERTICAL);
+        bar.setBackground(roundedColor(C_HIGH, dp(context, 24)));
+        bar.setPadding(dp(context, 20), dp(context, 14), dp(context, 20), dp(context, 14));
+        TextView title = new TextView(context);
+        title.setText(I18n.t(context, R.string.menu_repatch_title));
+        title.setTextColor(C_TEXT);
+        title.setTextSize(BODY_SP);
+        title.setTypeface(Typeface.create(Typeface.DEFAULT, 600, false));
+        title.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        title.setAccessibilityHeading(true);
+        bar.addView(title);
+        TextView body = new TextView(context);
+        body.setText(I18n.t(context, R.string.menu_repatch_sub));
+        body.setTextColor(C_TEXT2);
+        body.setTextSize(LABEL_SP);
+        body.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        blp.topMargin = dp(context, 4);
+        bar.addView(body, blp);
+        TextView patch = pillButton(context, I18n.t(context, R.string.clone_patch_again), () -> openRepatch(context));
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        plp.gravity = Gravity.END;
+        plp.topMargin = dp(context, 10);
+        bar.addView(patch, plp);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(dp(context, 16), dp(context, 8), dp(context, 16), dp(context, 4));
+        bar.setLayoutParams(lp);
+        return bar;
+    }
+
+    /** Opens the InstaEclipse app at "patch again" for this Instagram (the app takes the caller's package). */
+    private static void openRepatch(Context context) {
+        Activity activity = UIHookManager.getCurrentActivity();
+        Intent intent = new Intent().setComponent(new ComponentName(
+                ps.reso.instaeclipse.utils.core.CommonUtils.MY_PACKAGE_NAME,
+                ps.reso.instaeclipse.utils.ipc.BrokerPayload.PATCHER));
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        ps.reso.instaeclipse.utils.ipc.CompanionBridge.launchActivity(
+                activity != null && !activity.isFinishing() ? activity : context, intent);
     }
 
     /** A counted string, found by name because ids can differ from the loaded resource table. */
@@ -426,6 +504,7 @@ public class DialogUtils {
     /** Cached localized search labels/rows, rebuilt only when the locale changes. */
     private static java.util.Locale searchCacheLocale;
     private static java.util.List<String> searchCacheLabels;
+    private static java.util.List<String> searchCacheEnglish;
     private static java.util.List<String> searchCacheSecTitles;
     private static java.util.List<Object[]> searchCacheRows;
     /** Paused-work state the cache was built with: the reset screen appears and disappears with it. */
@@ -530,6 +609,8 @@ public class DialogUtils {
             if (MenuSearch.sectionVisible((String) sec[0], pausedWork)) sections.put((String) sec[0], sec);
         }
         java.util.List<String> labels = new java.util.ArrayList<>(), secTitles = new java.util.ArrayList<>();
+        // English names too, so "edge" finds "De ponta a ponta"
+        java.util.List<String> english = new java.util.ArrayList<>();
         java.util.List<Object[]> rows = new java.util.ArrayList<>();
         for (Object[] r : MenuSearchIndex.ROWS) {
             Object[] sec = sections.get((String) r[2]);
@@ -540,6 +621,8 @@ public class DialogUtils {
                 label = labelRes != 0 ? I18n.t(context, labelRes) : I18n.t(context, ExtrasFeatures.entry((String) r[1]).label);
             } catch (Throwable t) { continue; }
             labels.add(stripEdgeEmoji(label));
+            english.add(stripEdgeEmoji(I18n.english(context,
+                    labelRes != 0 ? labelRes : ExtrasFeatures.entry((String) r[1]).label)));
             secTitles.add(I18n.t(context, (Integer) sec[2]));
             rows.add(new Object[]{r[1], r[2], sec[1]});
         }
@@ -550,6 +633,7 @@ public class DialogUtils {
             Object[] sec = screen == null ? null : sections.get(screen);
             if (sec == null) continue;
             labels.add(I18n.t(context, e.label));
+            english.add(I18n.english(context, e.label));
             secTitles.add(I18n.t(context, (Integer) sec[2]));
             rows.add(new Object[]{e.key, screen, sec[1]});
         }
@@ -557,12 +641,14 @@ public class DialogUtils {
         for (Object[] sec : MenuSearchIndex.SECTIONS) {
             if (!MenuSearch.sectionVisible((String) sec[0], pausedWork)) continue;
             labels.add(I18n.t(context, (Integer) sec[2]));
+            english.add(I18n.english(context, (Integer) sec[2]));
             secTitles.add("");
             rows.add(new Object[]{null, sec[0], sec[1]});
         }
         searchCacheLocale = locale;
         searchCachePausedWork = pausedWork;
         searchCacheLabels = labels;
+        searchCacheEnglish = english;
         searchCacheSecTitles = secTitles;
         searchCacheRows = rows;
     }
@@ -637,7 +723,7 @@ public class DialogUtils {
         list.setOrientation(LinearLayout.VERTICAL);
         list.setPadding(dp(context, 16), 0, dp(context, 16), dp(context, 16));
         LinearLayout card = card(context);
-        java.util.List<Integer> hits = MenuSearch.search(query, labels, secTitles);
+        java.util.List<Integer> hits = MenuSearch.search(query, labels, secTitles, searchCacheEnglish);
         for (int i : hits) {
             Object[] r = rows.get(i);
             String flag = (String) r[0];
@@ -673,15 +759,17 @@ public class DialogUtils {
     /** The screen (show* method) that renders a catalog section; null for sections not yet in the menu. */
     static String catalogScreen(String section) {
         switch (section) {
-            case io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_MESSAGES: return "showMessagesOptions";
-            case io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PROFILES: return "showProfilesOptions";
+            case ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_MESSAGES: return "showMessagesOptions";
+            case ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_PROFILES: return "showProfilesOptions";
+            case ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_DOWNLOADS: return "showDownloaderOptions";
             default: return null;
         }
     }
 
     private static boolean searchValue(String key) {
-        return io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.entry(key) != null
-                ? io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.raw(key) : flagValue(key);
+        if ("forceReelQuality".equals(key)) return FeatureFlags.forceReelQuality > 0;
+        return ps.reso.instaeclipse.utils.feature.FeatureCatalog.entry(key) != null
+                ? ps.reso.instaeclipse.utils.feature.FeatureCatalog.raw(key) : flagValue(key);
     }
 
     /** Category key for a section builder, so search-opened sections get the same sticker and
@@ -771,8 +859,9 @@ public class DialogUtils {
         tested.setGravity(Gravity.CENTER);
         tested.setPadding(0, dp(context, 4), 0, 0);
         box.addView(tested);
-        int number = io.github.somilkhan.instaeclipse2.BuildConfig.OTA_NUMBER;
-        if (number > 0) second.addView(chip(context, io.github.somilkhan.instaeclipse2.ota.OtaVersion.name(number), C_TEXT2));
+        box.addView(quickButtons(context));
+        int number = ps.reso.instaeclipse.BuildConfig.OTA_NUMBER;
+        if (number > 0) second.addView(chip(context, ps.reso.instaeclipse.ota.OtaVersion.name(number), C_TEXT2));
         java.util.Collection<FeatureStatusTracker.HealthState> health = FeatureStatusTracker.getHealthStatus().values();
         if (health.isEmpty()) return box;
         int attached = 0, failed = 0;
@@ -798,6 +887,59 @@ public class DialogUtils {
             box.setTouchDelegate(new android.view.TouchDelegate(area, state));
         });
         return box;
+    }
+
+    /** Analyzer and Media Center, one tap from the top of the menu. */
+    private static View quickButtons(Context context) {
+        LinearLayout row = new LinearLayout(context);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(dp(context, 4), dp(context, 10), dp(context, 4), 0);
+        row.addView(quickButton(context, R.drawable.ic_ui_chart_analyzer, I18n.t(context, R.string.menu_quick_analyzer),
+                v -> openCompanionScreen(context, ps.reso.instaeclipse.utils.ipc.BrokerPayload.ANALYZER)));
+        row.addView(quickButton(context, R.drawable.ic_ui_gallery, I18n.t(context, R.string.menu_quick_media_center),
+                v -> openCompanionScreen(context, ps.reso.instaeclipse.utils.ipc.BrokerPayload.MEDIA_CENTER)));
+        row.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        return row;
+    }
+
+    /** A rounded tonal button: accent icon and label on a card fill, half the row wide. */
+    private static View quickButton(Context context, int iconRes, String label, View.OnClickListener onClick) {
+        LinearLayout button = new LinearLayout(context);
+        button.setOrientation(LinearLayout.HORIZONTAL);
+        button.setGravity(Gravity.CENTER);
+        button.setMinimumHeight(dp(context, 48));
+        button.setPadding(dp(context, 12), dp(context, 8), dp(context, 12), dp(context, 8));
+        button.setBackground(roundedColor(C_CARD, dp(context, 24)));
+        button.setForeground(rowRipple(context, dp(context, 24)));
+        button.setClickable(true);
+        button.setFocusable(true);
+        button.setContentDescription(label);
+        View icon = glyph(context, iconRes, "", accent(), 20);
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(context, 20), dp(context, 20));
+        ilp.setMarginEnd(dp(context, 8));
+        button.addView(icon, ilp);
+        TextView text = new TextView(context);
+        text.setText(label);
+        text.setTextColor(C_TEXT);
+        text.setTextSize(LABEL_SP);
+        text.setTypeface(Typeface.create(Typeface.DEFAULT, 600, false));
+        text.setSingleLine(true);
+        text.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        text.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        button.addView(text, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        button.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setClassName("android.widget.Button");
+            }
+        });
+        button.setOnClickListener(onClick);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        lp.setMargins(dp(context, 4), 0, dp(context, 4), 0);
+        button.setLayoutParams(lp);
+        return button;
     }
 
     /** Chips beside each other, or under each other when they don't fit: small screens, large text. */
@@ -850,17 +992,17 @@ public class DialogUtils {
 
         LinearLayout appearance = card(context);
         appearance.addView(menuRow(context, R.drawable.m3_paint, R.string.ig_dialog_menu_theme, "theme", () -> showThemeOptions(context),
-                sectionCount(context, "theme", catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PERSONAL), "customThemeEnabled", "customFontEnabled", "customEmojiEnabled", "freeAppIcons", "glassTabBar", "edgeToEdge", "themeDynamicAccent", "themeOledSurfaces", "themeAccentOnly")));
+                sectionCount(context, "theme", catalogOn(ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_PERSONAL), "customThemeEnabled", "customFontEnabled", "customEmojiEnabled", "freeAppIcons", "glassTabBar", "floatingTabBar", "glassSheets", "glassTopBar", "glassChats", "edgeToEdge", "themeDynamicAccent", "themeOledSurfaces", "themeAccentOnly")));
         appearance.addView(withNew(context, menuRow(context, R.drawable.m3_feed, R.string.menu_feed, "feed", () -> showFeedOptions(context),
-                sectionCount(context, "feed", "hideSuggestionsInFeed", "hideThreadsSuggestions", "hideLikedPosts", "hideCommunityNotes", "hidePlusUpsells", "followingOnlyFeed", "hideStoriesTray", "disableDiscoverPeople", "expandCaptions", "exactTimestamps", "highResolutionImages", "enablePhotoZoom", "disableVideoAutoPlay", "confirmFeedRefresh", "hideSuggestionsInReels", "hidePaidPartnerships", "hideExploreGrid", "exploreNoPersonalization", "hideSearchSuggestions", "hideFeedFollowButton", "feedVideoSeekBar", "feedVideoHold2x", "feedVideoDoubleTapSkip")),
-                sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_FEED)));
+                sectionCount(context, "feed", "hideSuggestionsInFeed", "hideThreadsSuggestions", "hideLikedPosts", "hideCommunityNotes", "hidePlusUpsells", "followingOnlyFeed", "hideStoriesTray", "disableDiscoverPeople", "expandCaptions", "exactTimestamps", "highResolutionImages", "enablePhotoZoom", "disableVideoAutoPlay", "confirmFeedRefresh", "hideSuggestionsInReels", "hidePaidPartnerships", "hideExploreGrid", "exploreNoPersonalization", "hideSearchSuggestions", "hideFeedFollowButton", "feedVideoSeekBar", "feedVideoHold2x", "feedVideoDoubleTapSkip", "feedVideoTapPause", "open_home_following", "full_screen_home", "comments_without_keyboard", "comment_gif_name", "select_text", "hide_repost_home", "hide_repost_other", "hide_save_home", "hide_save_other", "disable_home_retap_refresh", "disable_pull_to_refresh", "disable_swipe_to_navigate", "disable_double_tap_comments", "disable_pinch_zoom", "disable_long_press_preview")),
+                sectionHasNew(ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_FEED)));
         appearance.addView(menuRow(context, R.drawable.m3_home, R.string.menu_navigation, "navigation", () -> showNavigationOptions(context),
                 navCount(context)));
         appearance.addView(withNew(context, menuRow(context, R.drawable.m3_reel, R.string.menu_reels, "reels", () -> showReelsOptions(context),
                 sectionCount(context, "reels", "reelsLimitByCount", "reelsLimitByTime", "reelsAutoScroll", "reelsLockScroll", "forceReelScrubber", "holdLeftSlowMotion", "disableRepost", "keepVideoPlayingBackground", "videoPictureInPicture", "reelsBlurBars", "roundReelCorners", "reelsHideFollow", "reelsHideMetaAi", "reelsHidePills", "reelsHideCommentBar", "hideReelsByCaption", "hideReelsByLanguage", "hideLowViewReels")),
                 sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_REELS)));
         appearance.addView(menuRow(context, R.drawable.m3_story, R.string.menu_stories, "stories", () -> showStoriesOptions(context),
-                sectionCount(context, "stories", "disableStoryFlipping", "enableStoryMentions", "storyLinks", "storyInfo", "storyViewerSearch")));
+                sectionCount(context, "stories", "disableStoryFlipping", "enableStoryMentions", "storyLinks", "storyInfo", "storyViewerSearch", "hideStorySuggestions")));
         list.addView(sectionHeader(context, I18n.t(context, R.string.feat_group_appearance)));
         list.addView(appearance);
 
@@ -886,8 +1028,8 @@ public class DialogUtils {
 
         LinearLayout media = card(context);
         media.addView(withNew(context, menuRow(context, R.drawable.m3_down, R.string.ig_dialog_menu_downloader, "downloader", () -> showDownloaderOptions(context),
-                sectionCount(context, "downloader", "downloaderCompatibility", "downloaderAllowFallback", "enablePostDownload", "enableStoryDownload", "enableReelDownload", "enableProfileDownload", "enableVoiceDownload", "enableDmMediaDownload", "offerAudioDownload", "saveInstants", "cacheStories", "downloaderUsernameFolder", "downloaderAddTimestamp", "enableStickerDownload", "keepInstantHistory")),
-                sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_DOWNLOADS)));
+                sectionCount(context, "downloader", catalogOn(ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_DOWNLOADS), "downloaderCompatibility", "downloaderAllowFallback", "enablePostDownload", "enableStoryDownload", "enableReelDownload", "enableProfileDownload", "enableVoiceDownload", "enableDmMediaDownload", "offerAudioDownload", "saveInstants", "cacheStories", "downloaderUsernameFolder", "downloaderAddTimestamp", "enableStickerDownload", "keepInstantHistory")),
+                sectionHasNew(ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_DOWNLOADS)));
         media.addView(menuRow(context, R.drawable.m3_share, R.string.menu_post_menu, "postmenu", () -> showPostMenuOptions(context),
                 sectionCount(context, "postmenu", "copyMediaLink", "offerCopyImage", "offerMediaInfo", "offerPlaybackSpeed", "maxUploadQuality", "uploadInstants")));
         media.addView(menuRow(context, R.drawable.m3_sliders, R.string.menu_quality, "quality", () -> showQualityOptions(context),
@@ -1044,6 +1186,11 @@ public class DialogUtils {
             try {
                 java.lang.reflect.Field f = FeatureFlags.class.getField(name);
                 if (f.getType() == boolean.class && f.getBoolean(null) && FeatureSupport.isSupported(name)) on++;
+            } catch (NoSuchFieldException e) {
+                // Catalog features (snake_case keys) live in FeatureCatalog, not on FeatureFlags.
+                ps.reso.instaeclipse.utils.feature.FeatureCatalog.Entry c = ps.reso.instaeclipse.utils.feature.FeatureCatalog.entry(name);
+                if (c != null && c.type == ps.reso.instaeclipse.utils.feature.FeatureCatalog.Type.BOOL
+                        && ps.reso.instaeclipse.utils.feature.FeatureCatalog.on(name)) on++;
             } catch (Throwable ignored) {}
         }
         return on > 0 ? I18n.t(context, R.string.feat_count_on, on) : I18n.t(context, R.string.feat_count_off);
@@ -1368,7 +1515,7 @@ public class DialogUtils {
     }
 
 
-    private static void showGhostQuickToggleOptions(Context context) {
+    public static void showGhostQuickToggleOptions(Context context) {
         LinearLayout layout = createSwitchLayout(context);
 
         // Create switches for customizing what gets toggled
@@ -1585,13 +1732,29 @@ public class DialogUtils {
             showSimpleDialog(context, I18n.t(context, R.string.ig_dialog_error), I18n.t(context, R.string.ig_dialog_instagram_not_ready));
             return;
         }
+        // Instagram's own launcher first (loads the devoptions module, then pushes the screen);
+        // the deep link is the fallback, its gate is forced open by DevOptionsLauncher too.
+        if (ps.reso.instaeclipse.mods.devops.DevOptionsLauncher.open(activity)) {
+            dismissMenuForInstagramScreen();
+            return;
+        }
         try {
+            ModuleLog.line("(InstaEclipse | DevOptionsLaunch): falling back to instagram://settings_devoptions");
             Intent i = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("instagram://settings_devoptions"));
             i.setPackage(activity.getPackageName());
             activity.startActivity(i);
+            dismissMenuForInstagramScreen();
         } catch (Throwable t) {
             ModuleLog.line("Eclipse 2 | ❌ Failed to open Instagram developer options: " + t);
             showSimpleDialog(context, I18n.t(context, R.string.ig_dialog_error), I18n.t(context, R.string.ig_dialog_unable_open_ui));
+        }
+    }
+
+    /** Closes the module menu so a screen Instagram opens behind it is visible. */
+    private static void dismissMenuForInstagramScreen() {
+        if (currentDialog != null) {
+            try { currentDialog.dismiss(); } catch (Exception ignored) {}
+            currentDialog = null;
         }
     }
 
@@ -2039,6 +2202,23 @@ public class DialogUtils {
                     io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context,
                             I18n.t(context, R.string.ig_toast_restart_manual), Toast.LENGTH_LONG).show();
                 })
+                .show();
+    }
+
+    private static String glassStyleLabel(Context context) {
+        return I18n.t(context, R.string.ig_glass_style) + "  \u00b7  "
+                + I18n.t(context, FeatureFlags.liquidGlass ? R.string.ig_glass_liquid : R.string.ig_glass_frosted);
+    }
+
+    /** Liquid or frosted glass, from a live preview of each: the bar changes at once. */
+    private static void showGlassStyleDialog(Context context, TextView label) {
+        new IeDialog(context)
+                .title(I18n.t(context, R.string.ig_glass_style))
+                .view(ps.reso.instaeclipse.ui.kit.GlassStylePicker.build(context, FeatureFlags.liquidGlass, liquid -> {
+                    FeatureFlags.liquidGlass = liquid;
+                    SettingsManager.saveAllFlags();
+                    if (label != null) label.setText(glassStyleLabel(context));
+                }))
                 .show();
     }
 
@@ -2747,6 +2927,9 @@ public class DialogUtils {
     private static void showFeedOptions(Context context) {
         LinearLayout layout = createSwitchLayout(context);
 
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_nav_name_home)));
+        layout.addView(cardOf(context, feedCatalogRows(context, "open_home_following", "full_screen_home", "disable_home_retap_refresh")));
+
         layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_dialog_menu_clean_feed)));
         layout.addView(cardOf(context,
                 flagSwitch(context, R.drawable.ic_sparkle, A_FEED, R.string.ig_dialog_clean_feed_hide_suggested, "hideSuggestionsInFeed"),
@@ -2785,18 +2968,34 @@ public class DialogUtils {
                 createActionRow(context, R.drawable.ic_ui_corner_radius, feedCornerLabel(context), A_FEED,
                         v -> showFeedCornerDialog(context, (TextView) findFirstText(v)))));
 
-        // Only Hide Follow has a row: the other feed elements (save/like/caption/audio/…)
-        // are Litho-drawn and can't be hidden by view id, so their settings have no row.
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_post_counts_likes)));
+        View likeAnim = createActionRow(context, R.drawable.ic_heart, likeAnimLabel(context), A_FEED, null);
+        likeAnim.setOnClickListener(v -> LikeAnimationPicker.show(context, () -> {
+            TextView t = (TextView) findFirstText(likeAnim);
+            if (t != null) t.setText(likeAnimLabel(context));
+        }));
+        layout.addView(cardOf(context, likeAnim));
+
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_post_counts_comments)));
+        layout.addView(cardOf(context, feedCatalogRows(context, "comments_without_keyboard", "comment_gif_name", "select_text")));
+
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.cat_section_gestures)));
+        layout.addView(cardOf(context, feedCatalogRows(context, "disable_pull_to_refresh", "disable_swipe_to_navigate",
+                "disable_double_tap_comments", "disable_pinch_zoom", "disable_long_press_preview")));
+
+        // Hide Follow is a real view; Repost and Save are removed from the Litho action bar (FeedUfiButtonsHook).
         layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_dialog_feed_declutter)));
-        layout.addView(cardOf(context,
-                flagSwitch(context, R.drawable.ic_eye_off, A_FEED, R.string.ig_feat_hide_feed_follow, "hideFeedFollowButton")));
+        java.util.List<View> declutter = new java.util.ArrayList<>();
+        declutter.add(flagSwitch(context, R.drawable.ic_eye_off, A_FEED, R.string.ig_feat_hide_feed_follow, "hideFeedFollowButton"));
+        java.util.Collections.addAll(declutter, feedCatalogRows(context, "hide_repost_home", "hide_repost_other", "hide_save_home", "hide_save_other"));
+        layout.addView(cardOf(context, declutter.toArray(new View[0])));
 
         layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_dialog_feed_video_controls)));
         View skipRow = createActionRow(context, R.drawable.ic_timer, feedSkipLabel(context), A_FEED,
                 v -> showFeedSkipDialog(context, (TextView) findFirstText(v)));
         setRowEnabled(skipRow, FeatureFlags.feedVideoDoubleTapSkip);
-        // No tap-to-pause row: Instagram 452+ has no play method it can call.
         layout.addView(cardOf(context,
+                flagSwitch(context, R.drawable.ic_movie, A_FEED, R.string.ig_dialog_feed_video_tap_pause, "feedVideoTapPause"),
                 flagSwitch(context, R.drawable.ic_movie, A_FEED, R.string.ig_dialog_feed_video_seek_bar, "feedVideoSeekBar"),
                 flagSwitch(context, R.drawable.ic_movie, A_FEED, R.string.ig_dialog_feed_video_hold_2x, "feedVideoHold2x"),
                 flagSwitch(context, R.drawable.ic_movie, A_FEED, R.string.ig_dialog_feed_video_double_tap_skip, "feedVideoDoubleTapSkip",
@@ -2804,6 +3003,20 @@ public class DialogUtils {
                 skipRow));
         registerSectionToggleRows("feed", layout);
         showSectionDialog(context, I18n.t(context, R.string.menu_feed), layout, () -> {});
+    }
+
+    private static String likeAnimLabel(Context context) {
+        return I18n.t(context, R.string.feed_like_anim) + "  ·  " + LikeAnimationPicker.label(context);
+    }
+
+    /** Rows for the given Feed catalog keys, in this order; unknown keys are skipped. */
+    private static View[] feedCatalogRows(Context context, String... keys) {
+        java.util.List<View> rows = new java.util.ArrayList<>();
+        for (String k : keys) {
+            ps.reso.instaeclipse.utils.feature.FeatureCatalog.Entry e = ps.reso.instaeclipse.utils.feature.FeatureCatalog.entry(k);
+            if (e != null) rows.add(catalogRow(context, e, A_FEED, () -> {}));
+        }
+        return rows.toArray(new View[0]);
     }
 
     public static final int[] FEED_SKIP_SECONDS = {5, 10, 15, 30};
@@ -2838,6 +3051,29 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_max_upload_quality, "maxUploadQuality")));
         registerSectionToggleRows("quality", layout);
         showSectionDialog(context, I18n.t(context, R.string.menu_quality), layout, () -> {});
+    }
+
+    /** The Reels quality choice on its own (Hold Reels for quality). */
+    public static void showReelQualityPicker(Context context) {
+        String[] labels = {
+                I18n.t(context, R.string.ig_dialog_quality_auto),
+                I18n.t(context, R.string.ig_dialog_quality_360),
+                I18n.t(context, R.string.ig_dialog_quality_480),
+                I18n.t(context, R.string.ig_dialog_quality_720),
+                I18n.t(context, R.string.ig_dialog_quality_1080),
+                I18n.t(context, R.string.ig_dialog_quality_max)
+        };
+        int[] values = {0, 360, 480, 720, 1080, Integer.MAX_VALUE};
+        int selected = 0;
+        for (int i = 0; i < values.length; i++) if (values[i] == FeatureFlags.forceReelQuality) selected = i;
+        new IeDialog(context)
+                .title(I18n.t(context, R.string.ig_dialog_quality_force_reels))
+                .message(I18n.t(context, R.string.dl_hold_reels_next))
+                .choices(labels, selected, which -> {
+                    FeatureFlags.forceReelQuality = values[which];
+                    SettingsManager.saveAllFlags();
+                })
+                .show();
     }
 
     private static void addReelQuality(Context context, LinearLayout layout) {
@@ -3038,7 +3274,8 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_at, A_APPEARANCE, R.string.ig_dialog_misc_view_story_mentions, "enableStoryMentions"),
                 flagSwitch(context, R.drawable.ic_link, A_APPEARANCE, R.string.ig_dialog_misc_story_links, "storyLinks"),
                 flagSwitch(context, R.drawable.ic_info, A_APPEARANCE, R.string.ig_dialog_misc_story_info, "storyInfo"),
-                flagSwitch(context, R.drawable.ic_search, A_APPEARANCE, R.string.ig_dialog_misc_viewer_search, "storyViewerSearch")));
+                flagSwitch(context, R.drawable.ic_search, A_APPEARANCE, R.string.ig_dialog_misc_viewer_search, "storyViewerSearch"),
+                flagSwitch(context, R.drawable.ic_ui_person, A_APPEARANCE, R.string.ig_dialog_clean_feed_hide_suggested_stories, "hideStorySuggestions")));
 
         // Story tray filter and ring size (Piko ports)
         // Story tray size + ring color (Ports)
@@ -3491,7 +3728,7 @@ public class DialogUtils {
                 return;
             } catch (Throwable ignored) { /* try the next page */ }
         }
-        android.widget.Toast.makeText(context, I18n.t(context, R.string.ig_open_links_here_failed), android.widget.Toast.LENGTH_SHORT).show();
+        ps.reso.instaeclipse.utils.toast.IeToast.makeText(context, I18n.t(context, R.string.ig_open_links_here_failed), android.widget.Toast.LENGTH_SHORT).show();
     }
 
     /** Pure, unit-tested: settings pages to try, best first. */
@@ -3890,10 +4127,19 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_palette, A_THEME, R.string.ig_free_app_icons, "freeAppIcons")));
 
         // ---- Navigation bar: floating glass tab bar (#281), applies on the next Instagram start ----
-        layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_glass_tab_bar_section)));
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_glass_liquid)));
         layout.addView(cardOf(context,
                 flagSwitch(context, R.drawable.ic_tune, A_THEME, R.string.glass_design, "glassDesign"),
                 flagSwitch(context, R.drawable.ic_tune, A_THEME, R.string.ig_glass_tab_bar, "glassTabBar"),
+                flagSwitch(context, R.drawable.ic_tune, A_THEME, R.string.ig_glass_floating, "floatingTabBar"),
+                flagSwitch(context, R.drawable.ic_tune, A_THEME, R.string.ig_glass_reels_behind, "glassReelsBehind"),
+                flagSwitch(context, R.drawable.ic_tune, A_THEME, R.string.ig_glass_sheets, "glassSheets"),
+                flagSwitch(context, R.drawable.ic_tune, A_THEME, R.string.ig_glass_top_bar, "glassTopBar"),
+                flagSwitch(context, R.drawable.ic_tune, A_THEME, R.string.ig_glass_chats, "glassChats"),
+                createActionRow(context, R.drawable.ic_sparkle, glassStyleLabel(context), A_THEME,
+                        v -> showGlassStyleDialog(context, (TextView) findFirstText(v)))));
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_glass_tab_bar_section)));
+        layout.addView(cardOf(context,
                 flagSwitch(context, R.drawable.ic_tune, A_THEME, R.string.ig_edge_to_edge, "edgeToEdge")));
 
         // ---- Colors ----
@@ -4019,50 +4265,46 @@ public class DialogUtils {
         } else {
             values = presets;
         }
-        String[] labels = new String[values.length];
-        int sel = 0;
-        for (int i = 0; i < values.length; i++) {
-            labels[i] = darkModeLabel(context, values[i]);
-            if (values[i] == FeatureFlags.themePresetId) sel = i;
-        }
-        new IeDialog(context)
-                .title(I18n.t(context, R.string.theme_dark_mode))
-                .choices(labels, sel, which -> {
-                    FeatureFlags.themePresetId = values[which];
+        IeDialog sheet = new IeDialog(context);
+        sheet.title(I18n.t(context, R.string.theme_dark_mode))
+                .view(ps.reso.instaeclipse.ui.kit.ThemePresetPicker.build(context, values, FeatureFlags.themePresetId,
+                        id -> darkModeLabel(context, id),
+                        id -> ps.reso.instaeclipse.mods.ui.theme.ThemeSettingsHelper.resolveEffectivePalette(
+                                id, FeatureFlags.themePaletteJson), sheet.text, id -> {
+                    sheet.dismiss();
+                    FeatureFlags.themePresetId = id;
                     SettingsManager.saveAllFlags();
                     if (currentDialog != null) {
                         try { currentDialog.dismiss(); } catch (Exception ignored) {}
                         currentDialog = null;
                     }
-                    io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.invalidate();
-                    io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeHook.ensureInstalled();
-                    io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeHook.refreshCurrentActivity();
-                })
+                    ps.reso.instaeclipse.mods.ui.theme.IgThemeEngine.invalidate();
+                    ps.reso.instaeclipse.mods.ui.theme.IgThemeHook.ensureInstalled();
+                    ps.reso.instaeclipse.mods.ui.theme.IgThemeHook.refreshCurrentActivity();
+                }))
                 .show();
     }
 
     /** Light-mode behaviour of the custom theme (#251): same theme, stock Instagram, or a preset. */
     private static void pickLightModeTheme(Context context) {
-        final int[] values = io.github.somilkhan.instaeclipse2.mods.ui.theme.ThemePresets.lightModeChoices();
-        String[] labels = new String[values.length];
-        int sel = 0;
-        for (int i = 0; i < values.length; i++) {
-            labels[i] = lightModeLabel(context, values[i]);
-            if (values[i] == FeatureFlags.themeLightPresetId) sel = i;
-        }
-        new IeDialog(context)
-                .title(I18n.t(context, R.string.theme_light_mode))
-                .choices(labels, sel, which -> {
-                    FeatureFlags.themeLightPresetId = values[which];
+        final int[] values = ps.reso.instaeclipse.mods.ui.theme.ThemePresets.lightModeChoices();
+        IeDialog sheet = new IeDialog(context);
+        sheet.title(I18n.t(context, R.string.theme_light_mode))
+                .view(ps.reso.instaeclipse.ui.kit.ThemePresetPicker.build(context, values, FeatureFlags.themeLightPresetId,
+                        id -> lightModeLabel(context, id),
+                        id -> ps.reso.instaeclipse.ui.kit.ThemePresetPicker.lightModePalette(id,
+                                FeatureFlags.themePresetId, FeatureFlags.themePaletteJson), sheet.text, id -> {
+                    sheet.dismiss();
+                    FeatureFlags.themeLightPresetId = id;
                     SettingsManager.saveAllFlags();
                     if (currentDialog != null) {
                         try { currentDialog.dismiss(); } catch (Exception ignored) {}
                         currentDialog = null;
                     }
-                    io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.invalidate();
-                    io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeHook.ensureInstalled();
-                    io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeHook.refreshCurrentActivity();
-                })
+                    ps.reso.instaeclipse.mods.ui.theme.IgThemeEngine.invalidate();
+                    ps.reso.instaeclipse.mods.ui.theme.IgThemeHook.ensureInstalled();
+                    ps.reso.instaeclipse.mods.ui.theme.IgThemeHook.refreshCurrentActivity();
+                }))
                 .show();
     }
 
@@ -4254,8 +4496,9 @@ public class DialogUtils {
                 folderBlock,
                 flagSwitch(context, R.drawable.ic_folder, A_MEDIA, R.string.ig_dialog_downloader_username_subfolder, "downloaderUsernameFolder"),
                 flagSwitch(context, R.drawable.ic_timer, A_MEDIA, R.string.ig_dialog_downloader_add_timestamp, "downloaderAddTimestamp")));
-
         registerSectionToggleRows("downloader", layout);
+        // After the count above: the menu row adds the catalog's own switches with catalogOn.
+        addCatalogCard(context, layout, ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_DOWNLOADS, A_MEDIA);
         showSectionDialog(context, I18n.t(context, R.string.ig_dialog_section_downloader), layout, () -> {});
     }
 
@@ -4613,13 +4856,13 @@ public class DialogUtils {
         if (repo) links.addView(createActionRow(context, R.drawable.ic_github_logo, I18n.t(context, R.string.about_source), A_TOOLS,
                 v -> openLink(context, io.github.somilkhan.instaeclipse2.utils.core.RepoLinks.repoUrl())));
         links.addView(createActionRow(context, R.drawable.ic_telegram_logo, I18n.t(context, R.string.about_telegram), A_TELEGRAM,
-                v -> openLink(context, io.github.somilkhan.instaeclipse2.utils.core.ExportBrand.TELEGRAM)));
-        if (io.github.somilkhan.instaeclipse2.utils.core.RepoLinks.hasDiscord()) {
-            links.addView(createActionRow(context, 0, "Discord", A_SOCIAL,
-                    v -> openLink(context, io.github.somilkhan.instaeclipse2.utils.core.RepoLinks.DISCORD_URL)));
+                v -> openLink(context, ps.reso.instaeclipse.utils.core.ExportBrand.TELEGRAM)));
+        if (ps.reso.instaeclipse.utils.core.RepoLinks.hasDiscord()) {
+            links.addView(createActionRow(context, R.drawable.ic_discord_logo, "Discord", A_SOCIAL,
+                    v -> openLink(context, ps.reso.instaeclipse.utils.core.RepoLinks.DISCORD_URL)));
         }
-        links.addView(createActionRow(context, R.drawable.m3_heart, I18n.t(context, R.string.about_support), A_SOCIAL,
-                v -> openLink(context, io.github.somilkhan.instaeclipse2.utils.core.RepoLinks.SUPPORT_URL)));
+        links.addView(createActionRow(context, R.drawable.ic_kofi_logo, I18n.t(context, R.string.about_support), A_SOCIAL,
+                v -> openLink(context, ps.reso.instaeclipse.utils.core.RepoLinks.SUPPORT_URL)));
         layout.addView(links);
         layout.addView(createInfoSection(context, "", I18n.t(context, R.string.about_footer)));
         showSectionDialog(context, I18n.t(context, R.string.ig_dialog_section_about), layout, () -> {});
@@ -4776,9 +5019,32 @@ public class DialogUtils {
      *  dialog (and the Instagram Activity it holds) is not kept alive by these fields. A page that
      *  is merely swapped for another is dismissed after currentDialog already points at the new
      *  one, so it does not match here and the section stack stays intact. */
+    private static final java.util.List<Runnable> AFTER_MENU = new java.util.ArrayList<>();
+
+    /** True while any page of the InstaEclipse menu is showing. */
+    public static boolean isMenuOpen() {
+        AlertDialog d = currentDialog;
+        return d != null && d.isShowing();
+    }
+
+    /** Runs once the whole menu has been closed (main thread). */
+    public static void afterMenuClosed(Runnable r) {
+        if (!isMenuOpen()) { r.run(); return; }
+        synchronized (AFTER_MENU) { AFTER_MENU.add(r); }
+    }
+
+    private static void runAfterMenu() {
+        java.util.List<Runnable> todo;
+        synchronized (AFTER_MENU) { todo = new java.util.ArrayList<>(AFTER_MENU); AFTER_MENU.clear(); }
+        for (Runnable r : todo) {
+            try { r.run(); } catch (Throwable t) { ModuleLog.line("(InstaEclipse) after menu: " + t); }
+        }
+    }
+
     private static void attachMenuDismissCleanup(AlertDialog dialog) {
         dialog.setOnDismissListener(d -> {
-            if (currentDialog != d) return;
+            if (currentDialog != d && currentDialog != null) return;
+            if (currentDialog == null) { runAfterMenu(); return; }
             currentDialog = null;
             currentSectionTitle = null;
             currentMenu = null;
@@ -4790,6 +5056,7 @@ public class DialogUtils {
             pendingHighlightSection = null;
             if (pendingSearchRun != null) { SEARCH_HANDLER.removeCallbacks(pendingSearchRun); pendingSearchRun = null; }
             clearSectionStack();
+            runAfterMenu();
         });
     }
 

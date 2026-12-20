@@ -349,6 +349,7 @@
 
     <!-- Toast: Ghost mode quick toggle -->
     <string name="ig_toast_ghost_no_options">Hayalet modu seçeneği seçilmedi!</string>
+    <string name="ig_toast_ghost_pick">Hayalet modunun neleri kapsayacağını seç, sonra açıp kapatmak için DM düğmesine yeniden basılı tut.</string>
     <string name="ig_toast_ghost_enabled">Hayalet modu etkinleştirildi</string>
     <string name="ig_toast_ghost_disabled">Hayalet modu devre dışı bırakıldı</string>
     <string name="ig_toast_seen_sent">✅ Görüldü gönderildi</string>
@@ -454,6 +455,8 @@
     <string name="ig_fancy_font_note">Latin ve Yunan harflerini ve rakamları herkesin göreceği şekilde süsler. Üstü çizili ve altı çizili her dilde çalışır.</string>
     <string name="ig_profile_follows_you">Seni takip ediyor</string>
     <string name="ig_profile_not_following_you">Seni takip etmiyor</string>
+    <string name="ig_profile_follow_each_other">Birbirinizi takip ediyorsunuz</string>
+    <string name="ig_profile_you_follow_them">Bu hesabı takip ediyorsun</string>
     <string name="ig_dialog_downloader_offer_media_info">Gönderi Menüsüne Medya Bilgisi Ekle</string>
     <string name="ig_dialog_downloader_offer_speed">Gönderi Menüsüne Oynatma Hızı Ekle</string>
     <string name="ig_dialog_downloader_reel_scrubber">Reels İlerleme Çubuğunu Her Zaman Göster</string>
@@ -607,4 +610,58 @@
     <string name="ig_dialog_confirm_follow">Takip etmeden önce sor</string>
     <string name="ig_dialog_confirm_unfollow">Takipten çıkmadan veya isteği iptal etmeden önce sor</string>
     <string name="ig_confirm_follow_title">Bu profili takip et?</string>
+    <string name="mc_menu_people_all">%1$d kişinin tümünü göster</string>
+    <string name="mc_menu_people_fewer">Daha az göster</string>
+    <string name="an_head_followers">takipçi</string>
+    <string name="an_head_following">takip</string>
+    <string name="an_log_today">Bugün</string>
+    <string name="an_log_quick_today">Bugünkü hızlı kontroller</string>
+    <string name="an_log_per_day">günde %d</string>
+    <string name="an_log_used">%1$d / %2$d</string>
+    <string name="an_log_ready">Hazır</string>
+    <string name="an_log_skipped">atlandı</string>
+    <string name="an_log_skipped_one">%s · günlük sınıra ulaşıldı</string>
+    <string name="an_log_skipped_n">%1$s · günlük sınıra ulaşıldı, %2$d deneme</string>
+    <string name="an_set_rerun">Bugün yeniden çalıştır</string>
+    <string name="an_set_rerun_sub">Tam güncelleme, sonuncusundan bir saat sonra yeniden çalışabilir, günde en fazla %d kez.</string>
+    <string name="an_set_rerun_warning">Tam güncelleme böylece aynı gün yeniden çalışabilir: aralarında en az bir saat, günde en fazla %d kez.\n\nHer seferinde takipçi ve takip listelerin yeniden sonuna kadar okunur. Bunları sık okumak Instagram\'ın hesapları kısıtlamasına yol açar, özellikle büyük hesapları. Güvenlik durdurmaları geçerli kalır.\n\nRisk sana ait.</string>
+    <string name="an_up_rerun_wait">Son tam güncellemeden sonra bir saat bekle.</string>
+    <string name="an_up_rerun_cap">Günde en fazla %d tam güncelleme. Yarın yeniden dene.</string>
+    <string name="theme_restart_prompt">Yeni temayı uygulamak için Instagram\'ı yeniden başlatın</string>
+    <string name="theme_restart_button">Yeniden başlat</string>
+    <!-- Download notification (progress, saved, failed with Retry) -->
+    <string name="ie_dl_channel_desc">Her indirmenin ilerlemesini gösterir, kaydedildiğinde veya başarısız olduğunda haber verir</string>
+    <string name="ie_dl_title_reel">\@%1$s kullanıcısının Reels videosu</string>
+    <string name="ie_dl_title_story">\@%1$s kullanıcısının hikayesi</string>
+    <string name="ie_dl_title_highlight">\@%1$s kullanıcısının öne çıkanı</string>
+    <string name="ie_dl_title_post">\@%1$s kullanıcısının gönderisi</string>
+    <string name="ie_dl_title_profile">\@%1$s kullanıcısının profil fotoğrafı</string>
+    <string name="ie_dl_title_message">\@%1$s kullanıcısından mesaj</string>
+    <string name="ie_dl_title_audio">\@%1$s kullanıcısının sesi</string>
+    <string name="ie_dl_title_video">\@%1$s kullanıcısının videosu</string>
+    <string name="ie_dl_title_photo">\@%1$s kullanıcısının fotoğrafı</string>
+    <string name="ie_dl_title_video_plain">Video</string>
+    <string name="ie_dl_title_photo_plain">Fotoğraf</string>
+    <string name="ie_dl_title_audio_plain">Ses</string>
+    <string name="ie_dl_connecting">Bağlanıyor…</string>
+    <string name="ie_dl_downloaded">%1$s indirildi</string>
+    <string name="ie_dl_sound">Ses: %1$s</string>
+    <string name="ie_dl_joining">Video ve ses birleştiriliyor…</string>
+    <string name="ie_dl_checking">Dosya kontrol ediliyor…</string>
+    <string name="ie_dl_saving">Kaydediliyor…</string>
+    <string name="ie_dl_retrying">Bağlantı sorunu. Yeniden deneniyor (%1$d/%2$d)…</string>
+    <string name="ie_dl_item_of">%1$d/%2$d</string>
+    <string name="ie_dl_saved_tap">Kaydedildi. Açmak için dokunun.</string>
+    <string name="ie_dl_saved">Kaydedildi</string>
+    <string name="ie_dl_batch_title">İndirmeler tamamlandı</string>
+    <string name="ie_dl_batch_saved">%2$d dosyadan %1$d tanesi kaydedildi</string>
+    <string name="ie_dl_retry">Yeniden dene</string>
+    <string name="ie_dl_failed_retry">İndirme başarısız: %1$s. Yeniden dene\'ye dokunun.</string>
+    <string name="ie_dl_err_timeout">bağlantı zaman aşımına uğradı</string>
+    <string name="ie_dl_err_offline">internet bağlantısı yok</string>
+    <string name="ie_dl_err_lost">bağlantı koptu</string>
+    <string name="ie_dl_err_server">Instagram sunucusu şu anda meşgul</string>
+    <string name="ie_dl_err_expired">bağlantının süresi doldu. Gönderiyi yeniden açıp oradan indirin</string>
+    <string name="ie_dl_err_storage">yeterli boş alan yok</string>
+    <string name="ie_dl_err_too_large">dosya çok büyük</string>
 </resources>

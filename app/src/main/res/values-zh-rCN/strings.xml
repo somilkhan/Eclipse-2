@@ -183,6 +183,8 @@
     <string name="ig_fancy_font_note">为英文、希腊字母和数字套用所有人都能看到的样式。删除线和下划线适用于任何语言。</string>
     <string name="ig_profile_follows_you">关注了你</string>
     <string name="ig_profile_not_following_you">未关注你</string>
+    <string name="ig_profile_follow_each_other">你们互相关注</string>
+    <string name="ig_profile_you_follow_them">你已关注此账号</string>
     <string name="ig_dialog_downloader_offer_media_info">在帖子菜单中添加“媒体信息”</string>
     <string name="ig_dialog_downloader_offer_speed">在帖子菜单中添加“播放速度”</string>
     <string name="ig_dialog_downloader_reel_scrubber">始终显示连续短片进度条</string>
@@ -249,6 +251,7 @@
 
     <!-- Toast: Ghost mode quick toggle -->
     <string name="ig_toast_ghost_no_options">未选择幽灵模式选项！</string>
+    <string name="ig_toast_ghost_pick">先选择幽灵模式要涵盖的内容，然后再次长按私信按钮即可开启或关闭。</string>
     <string name="ig_toast_ghost_enabled">幽灵模式已启用</string>
     <string name="ig_toast_ghost_disabled">幽灵模式已禁用</string>
     <string name="ig_toast_seen_sent">✅ 已读已发送</string>
@@ -592,4 +595,58 @@
     <string name="ig_dialog_confirm_follow">关注前询问</string>
     <string name="ig_dialog_confirm_unfollow">取消关注或撤回请求前询问</string>
     <string name="ig_confirm_follow_title">关注此主页？</string>
+    <string name="mc_menu_people_all">显示全部 %1$d 人</string>
+    <string name="mc_menu_people_fewer">收起</string>
+    <string name="an_head_followers">粉丝</string>
+    <string name="an_head_following">关注</string>
+    <string name="an_log_today">今天</string>
+    <string name="an_log_quick_today">今天的快速检查</string>
+    <string name="an_log_per_day">每天 %d 次</string>
+    <string name="an_log_used">%1$d / %2$d</string>
+    <string name="an_log_ready">可以运行</string>
+    <string name="an_log_skipped">已跳过</string>
+    <string name="an_log_skipped_one">%s · 已达每日上限</string>
+    <string name="an_log_skipped_n">%1$s · 已达每日上限，尝试 %2$d 次</string>
+    <string name="an_set_rerun">今天再次运行</string>
+    <string name="an_set_rerun_sub">完整更新可在上一次之后一小时再次运行，每天最多 %d 次。</string>
+    <string name="an_set_rerun_warning">开启后完整更新可在同一天再次运行：至少间隔一小时，每天最多 %d 次。\n\n每次都会把你的粉丝和关注列表重新滚动到底。频繁读取列表正是 Instagram 限制账号的原因，尤其是大账号。安全停止仍然有效。\n\n风险自负。</string>
+    <string name="an_up_rerun_wait">请在上一次完整更新一小时后再试。</string>
+    <string name="an_up_rerun_cap">每天最多 %d 次完整更新。请明天再试。</string>
+    <string name="theme_restart_prompt">重启 Instagram 以应用新主题</string>
+    <string name="theme_restart_button">重启</string>
+    <!-- Download notification (progress, saved, failed with Retry) -->
+    <string name="ie_dl_channel_desc">显示每个下载的进度，并在保存完成或失败时通知你</string>
+    <string name="ie_dl_title_reel">\@%1$s 的 Reels</string>
+    <string name="ie_dl_title_story">\@%1$s 的快拍</string>
+    <string name="ie_dl_title_highlight">\@%1$s 的精选快拍</string>
+    <string name="ie_dl_title_post">\@%1$s 的帖子</string>
+    <string name="ie_dl_title_profile">\@%1$s 的头像</string>
+    <string name="ie_dl_title_message">来自 @%1$s 的消息</string>
+    <string name="ie_dl_title_audio">\@%1$s 的音频</string>
+    <string name="ie_dl_title_video">\@%1$s 的视频</string>
+    <string name="ie_dl_title_photo">\@%1$s 的照片</string>
+    <string name="ie_dl_title_video_plain">视频</string>
+    <string name="ie_dl_title_photo_plain">照片</string>
+    <string name="ie_dl_title_audio_plain">音频</string>
+    <string name="ie_dl_connecting">正在连接…</string>
+    <string name="ie_dl_downloaded">已下载 %1$s</string>
+    <string name="ie_dl_sound">音频：%1$s</string>
+    <string name="ie_dl_joining">正在合并视频和音频…</string>
+    <string name="ie_dl_checking">正在检查文件…</string>
+    <string name="ie_dl_saving">正在保存…</string>
+    <string name="ie_dl_retrying">连接出现问题，正在重试（第 %1$d 次，共 %2$d 次）…</string>
+    <string name="ie_dl_item_of">第 %1$d 个，共 %2$d 个</string>
+    <string name="ie_dl_saved_tap">已保存，点按即可打开。</string>
+    <string name="ie_dl_saved">已保存</string>
+    <string name="ie_dl_batch_title">下载已完成</string>
+    <string name="ie_dl_batch_saved">已保存 %1$d 个，共 %2$d 个</string>
+    <string name="ie_dl_retry">重试</string>
+    <string name="ie_dl_failed_retry">下载失败：%1$s。点按“重试”。</string>
+    <string name="ie_dl_err_timeout">连接超时</string>
+    <string name="ie_dl_err_offline">没有网络连接</string>
+    <string name="ie_dl_err_lost">连接已中断</string>
+    <string name="ie_dl_err_server">Instagram 服务器正忙</string>
+    <string name="ie_dl_err_expired">链接已过期。请重新打开帖子并从那里下载</string>
+    <string name="ie_dl_err_storage">可用空间不足</string>
+    <string name="ie_dl_err_too_large">文件过大</string>
 </resources>

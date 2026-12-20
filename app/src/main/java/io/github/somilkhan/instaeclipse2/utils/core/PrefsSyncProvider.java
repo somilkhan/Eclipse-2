@@ -31,6 +31,8 @@ public class PrefsSyncProvider extends ContentProvider {
     public static final String METHOD_PUSH = "push";
     /** Instagram reads the companion's settings (+ {@code __ts_} stamps); no secrets. */
     public static final String METHOD_PULL = "pull";
+    /** Instagram leaves its last patch diagnostics report, see {@link DiagnosticsMemory}. */
+    public static final String METHOD_DIAGNOSTICS = "diagnostics";
     public static final String RESULT_UPDATED = "updated";
     private static final int MAX_ENTRIES = 2000;
 
@@ -43,18 +45,26 @@ public class PrefsSyncProvider extends ContentProvider {
     @Override
     public Bundle call(@NonNull String method, @Nullable String arg, @Nullable Bundle extras) {
         if (METHOD_PULL.equals(method)) return pull();
+        if (METHOD_DIAGNOSTICS.equals(method)) {
+            Context ctx = getContext();
+            String caller = IpcSecurity.supportedCallerPackage(ctx, Binder.getCallingUid());
+            if (caller == null) throw IpcSecurity.denied(ctx, Binder.getCallingUid());
+            DiagnosticsMemory.remember(ctx, caller, extras);
+            return null;
+        }
         if (!METHOD_PUSH.equals(method) || extras == null) return null;
         Context ctx = getContext();
         String caller = IpcSecurity.supportedCallerPackage(ctx, Binder.getCallingUid());
-        if (caller == null) {
-            throw new SecurityException("caller is not a supported Instagram package");
-        }
+        if (caller == null) throw IpcSecurity.denied(ctx, Binder.getCallingUid());
         if (extras.size() > MAX_ENTRIES) return null;
         SupportMemory.remember(ctx, caller, extras);
 
         int updated = InstagramCopies.received(ctx, caller, extras);
         Bundle result = new Bundle();
         result.putInt(RESULT_UPDATED, updated);
+        // A patched copy with an older InstaEclipse inside says so at the top of its menu.
+        result.putBoolean(ps.reso.instaeclipse.utils.patcher.OutdatedCopies.RESULT_REPATCH,
+                ps.reso.instaeclipse.utils.patcher.OutdatedCopies.outdated(ctx, caller));
         return result;
     }
 
@@ -66,9 +76,7 @@ public class PrefsSyncProvider extends ContentProvider {
     private Bundle pull() {
         Context ctx = getContext();
         String caller = IpcSecurity.supportedCallerPackage(ctx, Binder.getCallingUid());
-        if (caller == null) {
-            throw new SecurityException("caller is not a supported Instagram package");
-        }
+        if (caller == null) throw IpcSecurity.denied(ctx, Binder.getCallingUid());
         Map<String, Object> export = InstagramCopies.exportFor(ctx, caller);
         Bundle out = new Bundle();
         for (Map.Entry<String, Object> e : export.entrySet()) {

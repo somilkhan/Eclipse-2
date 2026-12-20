@@ -417,6 +417,8 @@
     <string name="ig_fancy_font_note">Pick a style and what you type next uses it; text already there stays as it is. Latin and Greek letters and numbers get every style, strikethrough and underline work in every language.</string>
     <string name="ig_profile_follows_you">Follows you</string>
     <string name="ig_profile_not_following_you">Doesn\'t follow you</string>
+    <string name="ig_profile_follow_each_other">You follow each other</string>
+    <string name="ig_profile_you_follow_them">You follow this account</string>
     <string name="ig_menu_search_hint">Search settings</string>
     <string name="ig_menu_search_empty">No settings match</string>
     <string name="ig_dialog_downloader_offer_media_info">Add media info to the post menu</string>
@@ -550,6 +552,7 @@ Stay on this screen until it finishes.</string>
 
     <!-- Toast: Ghost mode quick toggle -->
     <string name="ig_toast_ghost_no_options">No ghost mode options selected!</string>
+    <string name="ig_toast_ghost_pick">Pick what ghost mode covers, then hold the DM button again to turn it on or off.</string>
     <string name="ig_toast_ghost_enabled">Ghost mode enabled</string>
     <string name="ig_toast_ghost_disabled">Ghost mode disabled</string>
     <string name="ig_toast_seen_sent">✅ Seen sent</string>
@@ -830,6 +833,8 @@ Stay on this screen until it finishes.</string>
     <string name="ig_pa_ev_gained">Started following @%1$s</string>
     <string name="ig_pa_ev_lost">Stopped following @%1$s</string>
     <string name="ig_pa_first">First snapshot saved: %1$d followers, %2$d following. Analyze again later to see what changed.</string>
+    <string name="ig_pa_hidden_followers">Instagram lists %1$d of %2$d followers. It hides the rest (often inactive or restricted accounts), so they can\'t be checked.</string>
+    <string name="ig_pa_hidden_following">Instagram lists %1$d of %2$d followed accounts. It hides the rest (often inactive or restricted accounts), so they can\'t be checked.</string>
     <string name="ig_pa_followers">Followers</string>
     <string name="ig_pa_following">Following</string>
     <string name="ig_pa_left">Analysis stopped: the list was closed.</string>
@@ -887,4 +892,41 @@ Stay on this screen until it finishes.</string>
     <string name="ie_info_sticker_download">Adds a download option for stickers and GIFs received in DMs.</string>
     <string name="ie_info_profile_menu_tools">Adds copy-username, copy-bio and download-all-posts actions to profile menus.</string>
     <string name="ie_info_profile_analyzer">Watch other profiles and compare their followers and following between analyses to see who followed or unfollowed.</string>
+    <string name="theme_restart_prompt">Restart Instagram to apply the new theme</string>
+    <string name="theme_restart_button">Restart</string>
+    <!-- Download notification (progress, saved, failed with Retry) -->
+    <string name="ie_dl_channel_desc">Shows each download\'s progress and tells you when it\'s saved or failed</string>
+    <string name="ie_dl_title_reel">Reel by @%1$s</string>
+    <string name="ie_dl_title_story">Story by @%1$s</string>
+    <string name="ie_dl_title_highlight">Highlight by @%1$s</string>
+    <string name="ie_dl_title_post">Post by @%1$s</string>
+    <string name="ie_dl_title_profile">Profile photo of @%1$s</string>
+    <string name="ie_dl_title_message">Message from @%1$s</string>
+    <string name="ie_dl_title_audio">Audio from @%1$s</string>
+    <string name="ie_dl_title_video">Video by @%1$s</string>
+    <string name="ie_dl_title_photo">Photo by @%1$s</string>
+    <string name="ie_dl_title_video_plain">Video</string>
+    <string name="ie_dl_title_photo_plain">Photo</string>
+    <string name="ie_dl_title_audio_plain">Audio</string>
+    <string name="ie_dl_connecting">Connecting…</string>
+    <string name="ie_dl_downloaded">%1$s downloaded</string>
+    <string name="ie_dl_sound">Sound: %1$s</string>
+    <string name="ie_dl_joining">Joining video and sound…</string>
+    <string name="ie_dl_checking">Checking the file…</string>
+    <string name="ie_dl_saving">Saving…</string>
+    <string name="ie_dl_retrying">Connection problem. Trying again (%1$d of %2$d)…</string>
+    <string name="ie_dl_item_of">%1$d of %2$d</string>
+    <string name="ie_dl_saved_tap">Saved. Tap to open.</string>
+    <string name="ie_dl_saved">Saved</string>
+    <string name="ie_dl_batch_title">Downloads finished</string>
+    <string name="ie_dl_batch_saved">Saved %1$d of %2$d</string>
+    <string name="ie_dl_retry">Retry</string>
+    <string name="ie_dl_failed_retry">Download failed: %1$s. Tap Retry.</string>
+    <string name="ie_dl_err_timeout">the connection timed out</string>
+    <string name="ie_dl_err_offline">no internet connection</string>
+    <string name="ie_dl_err_lost">the connection was lost</string>
+    <string name="ie_dl_err_server">Instagram\'s server is busy right now</string>
+    <string name="ie_dl_err_expired">the link has expired. Open the post again and download it from there</string>
+    <string name="ie_dl_err_storage">there isn\'t enough free space</string>
+    <string name="ie_dl_err_too_large">the file is too large</string>
 </resources>

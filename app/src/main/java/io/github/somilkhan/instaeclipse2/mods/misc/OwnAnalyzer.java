@@ -1,7 +1,6 @@
 package io.github.somilkhan.instaeclipse2.mods.misc;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -13,7 +12,6 @@ import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -23,18 +21,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-import io.github.somilkhan.instaeclipse2.R;
-import io.github.somilkhan.instaeclipse2.mediacenter.MediaIndex;
-import io.github.somilkhan.instaeclipse2.mods.ui.ProfileSpoofHook;
-import io.github.somilkhan.instaeclipse2.utils.core.IgModels;
-import io.github.somilkhan.instaeclipse2.utils.core.SafeReflect;
-import io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog;
-import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
-import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
-import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
-import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
-import io.github.somilkhan.instaeclipse2.utils.toast.IeToast;
-import io.github.somilkhan.instaeclipse2.utils.users.UserUtils;
+import ps.reso.instaeclipse.R;
+import ps.reso.instaeclipse.mediacenter.MediaIndex;
+import ps.reso.instaeclipse.mods.ui.ProfileSpoofHook;
+import ps.reso.instaeclipse.utils.core.IgModels;
+import ps.reso.instaeclipse.utils.core.SafeReflect;
+import ps.reso.instaeclipse.utils.dialog.IeDialog;
+import ps.reso.instaeclipse.utils.feature.FeatureFlags;
+import ps.reso.instaeclipse.utils.feature.FeatureStatusTracker;
+import ps.reso.instaeclipse.utils.i18n.I18n;
+import ps.reso.instaeclipse.utils.log.ModuleLog;
+import ps.reso.instaeclipse.utils.users.UserUtils;
 
 /**
  * Analyzer, Instagram's side: passes on what Instagram already shows you about your own account,
@@ -97,18 +94,38 @@ public final class OwnAnalyzer {
         }
         if (ownPic == null) {
             try { ownPic = IgModels.readString(user, "profile_pic_url"); } catch (Throwable ignored) {}
+            if (ownPic == null && !loggedNoPic) { loggedNoPic = true; ModuleLog.line(TAG + "own picture not on the profile model yet"); }
+            else if (ownPic != null) ModuleLog.line(TAG + "own picture found");
         }
         if (!loggedGetter) { loggedGetter = true; ModuleLog.line(TAG + "counts from the profile model"); }
         sendCounts();
     }
 
-    private static volatile boolean loggedGetter, loggedTabs;
+    private static volatile boolean loggedGetter, loggedTabs, loggedNoPic;
+
+    /** Instagram read a User's picture link: yours is kept for the Analyzer header (sent once). */
+    public static void picture(Object user, Object value) {
+        if (ownPic != null || !FeatureFlags.ownAnalyzer || !(value instanceof String url) || !ProfileSpoofHook.isOwn(user)) return;
+        picture(url);
+    }
+
+    private static void picture(String url) {
+        if (ownPic != null || !FeatureFlags.ownAnalyzer || MediaIndex.pictureLink(url) == null) return;
+        ownPic = url;
+        ModuleLog.line(TAG + "own picture found");
+        if (followers >= 0 && following >= 0) { sendCounts(); return; }
+        Context ctx = ps.reso.instaeclipse.compat.AndroidAppHelper.currentApplication();
+        if (ctx == null) return;
+        Bundle b = new Bundle(); // counts not known yet: the picture alone (the store keeps counts only when given)
+        b.putString("pic", url);
+        MediaIndex.report(ctx, "an_counts", b);
+    }
 
     /** Sends both counts once they are known: on a change, or every 30 minutes. */
     private static void sendCounts() {
         int f = followers, g = following;
         if (f < 0 || g < 0) return;
-        String key = f + "/" + g + "/" + (ownName != null);
+        String key = f + "/" + g + "/" + (ownName != null) + "/" + (ownPic != null); // a picture found later is sent at once
         long now = System.currentTimeMillis();
         if (key.equals(sentCounts) && now - lastCountsSent < 30 * 60_000L) return;
         sentCounts = key;
@@ -385,50 +402,175 @@ public final class OwnAnalyzer {
 
     private static void askFullUpdate(Context ctx, View root, Object frag, String self, String list) {
         if (FollowListExportHook.isLoading()) { FollowListExportHook.stopLoading(); return; }
-        SharedPreferences prefs = ctx.getSharedPreferences("ie_own_analyzer", Context.MODE_PRIVATE);
-        long now = System.currentTimeMillis();
-        String pagesKey = "pages_" + self + "_" + (now / 86_400_000L);
-        int used = prefs.getInt(pagesKey, 0);
-        long lockedUntil = prefs.getLong("locked_" + self, 0);
-        if (now < lockedUntil) {
-            IeToast.makeText(ctx, I18n.t(ctx, R.string.an_full_update_locked), Toast.LENGTH_LONG).show();
-            return;
-        }
-        if (used >= PAGES_PER_DAY) {
-            IeToast.makeText(ctx, I18n.t(ctx, R.string.an_full_update_cap), Toast.LENGTH_LONG).show();
-            return;
-        }
+        if (OwnUpdate.running()) return;
         try {
             IeDialog dlg = new IeDialog(ctx).title(I18n.t(ctx, R.string.an_full_update))
                     .message(I18n.t(ctx, R.string.an_full_update_warning));
             dlg.secondary(ctx.getString(android.R.string.cancel), () -> { });
-            dlg.primary(I18n.t(ctx, R.string.an_full_update_start), () -> {
-                ModuleLog.line(TAG + "full update of " + list + " started");
-                FollowListExportHook.loadAllPaced(root, frag, I18n.t(ctx, R.string.an_full_update),
-                        PAGE_DELAY_MS, PAGE_JITTER_MS, Math.min(MAX_PAGES, PAGES_PER_DAY - used), complete -> {
-                            SharedPreferences.Editor e = prefs.edit()
-                                    .putInt(pagesKey, used + FollowListExportHook.lastPacedPages);
-                            if (FollowListExportHook.lastPacedSafetyStop) {
-                                // a page that didn't come or a check by Instagram: no more full updates for a day,
-                                // two days when it happened again within a week
-                                long last = prefs.getLong("stop_" + self, 0);
-                                long t = System.currentTimeMillis();
-                                long lock = t - last < 7 * 86_400_000L ? 2 * 86_400_000L : 86_400_000L;
-                                e.putLong("stop_" + self, t).putLong("locked_" + self, t + lock);
-                            }
-                            e.apply();
-                            Map<String, String[]> found = ownRows(root, list);
-                            Map<String, String[]> users = found != null ? found : new java.util.LinkedHashMap<>();
-                            boolean whole = found != null && complete && looksComplete(list, users.size());
-                            if (found != null) send(ctx, self, list, users, whole, "full update");
-                            IeToast.makeText(ctx, I18n.t(ctx, whole ? R.string.an_full_update_done
-                                    : R.string.an_full_update_partial, users.size()), Toast.LENGTH_LONG).show();
-                        });
-            });
+            dlg.primary(I18n.t(ctx, R.string.an_full_update_start), () -> OwnUpdate.startFromList(ctx));
             dlg.show();
         } catch (Throwable t) {
             ModuleLog.line(TAG + "dialog: " + t);
         }
+    }
+
+    // ---- the Analyzer button on your own profile ----
+
+    private static final String PROFILE_TAG = "ie_own_analyzer_button";
+
+    /** A fragment resumed (ProfileSpoofHook's Fragment.performResume hook): your profile gets its button. */
+    public static void resumed(Object frag) {
+        // your own profile tab is an obfuscated fragment (UserDetailFragment is other profiles):
+        // any fragment whose view holds the profile header's counts row
+        if (!FeatureFlags.ownAnalyzer || !FeatureFlags.ownAnalyzerProfileButton || frag == null) return;
+        try {
+            Object v = frag.getClass().getMethod("getView").invoke(frag);
+            if (!(v instanceof View root)) return;
+            // the header binds a moment after resume; look twice
+            // someone else's profile (your own tab is another fragment; yours opened from
+            // elsewhere can be this one too, the click tells them apart)
+            boolean other = USER_DETAIL.equals(frag.getClass().getName());
+            if (other && !FeatureFlags.profileAnalyzer) return;
+            Object shown = other ? frag : null;
+            H.postDelayed(() -> profileButton(root, shown), 700);
+            H.postDelayed(() -> profileButton(root, shown), 2500);
+        } catch (Throwable t) {
+            if (!loggedButton) { loggedButton = true; ModuleLog.line(TAG + "profile button: " + t.getClass().getSimpleName()); }
+        }
+    }
+
+    private static volatile boolean loggedButton;
+    private static int metricsId;
+
+    private static final String USER_DETAIL = "com.instagram.profile.fragment.UserDetailFragment";
+
+    @android.annotation.SuppressLint("DiscouragedApi")
+    static void profileButton(View root, Object otherFrag) {
+        boolean other = otherFrag != null;
+        if (!root.isAttachedToWindow()) return;
+        // the top bar of your own profile (next to Threads and the menu): a row of icons, so
+        // nothing of Instagram's gets squeezed (the counts row loses its labels)
+        if (metricsId == 0) metricsId = root.getResources().getIdentifier("right_action_bar_buttons", "id", root.getContext().getPackageName());
+        // someone else's profile: its own top bar (yours stays loaded behind it)
+        View bar = metricsId == 0 ? null : other ? root.findViewById(metricsId) : root.getRootView().findViewById(metricsId);
+        if (!(bar instanceof android.widget.LinearLayout row)) return;
+        if (!row.isShown() || (!other && !ProfileSpoofHook.ownProfileOnScreen(row))) return;
+        if (!other && ownPic == null) headerPicture(root);
+        if (row.findViewWithTag(PROFILE_TAG) != null) return;
+        Context ctx = row.getContext();
+        float d = ctx.getResources().getDisplayMetrics().density;
+        android.widget.ImageView b = new android.widget.ImageView(ctx);
+        b.setTag(PROFILE_TAG);
+        try {
+            b.setImageDrawable(ps.reso.instaeclipse.compat.XModuleResources
+                    .createInstance(ps.reso.instaeclipse.Xposed.Module.moduleSourceDir, null)
+                    .getDrawable(R.drawable.ic_ui_chart_analyzer, null)); // the module's own picture, not Instagram's
+        } catch (Throwable t) {
+            return;
+        }
+        boolean dark = (ctx.getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        b.setImageTintList(android.content.res.ColorStateList.valueOf(dark ? Color.WHITE : Color.BLACK));
+        int p = Math.round(7 * d);
+        b.setPadding(p, p, p, p);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setShape(GradientDrawable.OVAL);
+        bg.setColor(dark ? 0x33FFFFFF : 0x14000000);
+        b.setBackground(bg);
+        b.setContentDescription(I18n.t(ctx, other ? R.string.ig_pa_analyze : R.string.an_profile_button));
+        java.lang.ref.WeakReference<Object> fragRef = new java.lang.ref.WeakReference<>(otherFrag);
+        b.setOnClickListener(v -> {
+            if (other && analyzeShownProfile(v, fragRef.get())) return;
+            Bundle extras = new Bundle();
+            String self = ProfileSpoofHook.selfId();
+            if (self != null && self.matches("\\d{1,32}")) extras.putString("account", self);
+            ps.reso.instaeclipse.utils.core.ModuleActivityLauncher.launch(v.getContext(),
+                    ps.reso.instaeclipse.utils.ipc.BrokerPayload.ANALYZER, extras);
+        });
+        int size = Math.round(36 * d);
+        android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(size, size);
+        lp.gravity = Gravity.CENTER_VERTICAL;
+        lp.setMarginStart(Math.round(10 * d)); // room from the account name beside it
+        lp.setMarginEnd(Math.round(8 * d));
+        row.addView(b, 0, lp);
+        ModuleLog.line(TAG + "profile button added");
+    }
+
+    /**
+     * The button on someone else's profile analyzes that profile (Profile analyzer). False when
+     * the profile is yours after all, so the button opens your Analyzer instead.
+     */
+    private static boolean analyzeShownProfile(View v, Object frag) {
+        try {
+            Context c = v.getContext();
+            while (!(c instanceof android.app.Activity) && c instanceof android.content.ContextWrapper w) c = w.getBaseContext();
+            android.app.Activity a = c instanceof android.app.Activity act ? act
+                    : ps.reso.instaeclipse.mods.ui.UIHookManager.getCurrentActivity();
+            if (a == null) return false;
+            String name = ps.reso.instaeclipse.mods.ui.ProfileMenuHook.profileUsername(a);
+            Object user = frag != null ? ps.reso.instaeclipse.mods.ui.ProfileFollowsYouHook.viewedUser(frag) : null;
+            if (user == null && name != null) user = ps.reso.instaeclipse.mods.ui.ProfileMenuHook.findUser(a, name);
+            if (name == null && user != null) name = UserUtils.callUsernameGetter(user);
+            String id = user != null ? FollowListExportHook.idOf(user) : null;
+            String self = ProfileSpoofHook.selfId();
+            if (id != null && id.equals(self)) return false;
+            if (!FeatureFlags.profileAnalyzer) {
+                // Profile analyzer was turned off: not your Analyzer either, the button just goes
+                v.setVisibility(View.GONE);
+                return true;
+            }
+            ProfileAnalyzer.start(a, user, name);
+            return true;
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "⚠️ analyze profile: " + t);
+            return false;
+        }
+    }
+
+    private static int avatarFrameId;
+
+    /**
+     * Your picture link from the picture in your profile header (Instagram's image view keeps the
+     * link it shows): newer Instagram builds don't read it from your User model.
+     */
+    private static void headerPicture(View root) {
+        try {
+            if (avatarFrameId == 0) avatarFrameId = root.getResources().getIdentifier("row_profile_header_imageview_frame_layout", "id",
+                    root.getContext().getPackageName());
+            View frame = avatarFrameId != 0 ? root.getRootView().findViewById(avatarFrameId) : null;
+            if (frame == null) return;
+            java.util.ArrayDeque<View> views = new java.util.ArrayDeque<>();
+            views.add(frame);
+            while (!views.isEmpty()) {
+                View v = views.poll();
+                if (v instanceof android.widget.ImageView) {
+                    String url = linkIn(v, 0, new java.util.IdentityHashMap<>());
+                    if (url != null) { picture(url); return; }
+                }
+                if (v instanceof android.view.ViewGroup g) for (int i = 0; i < g.getChildCount(); i++) views.add(g.getChildAt(i));
+            }
+        } catch (Throwable ignored) { }
+    }
+
+    /** A picture link held in {@code o}'s fields, at most two objects deep. */
+    private static String linkIn(Object o, int depth, java.util.Map<Object, Boolean> seen) {
+        if (o == null || seen.put(o, Boolean.TRUE) != null) return null;
+        for (Class<?> k = o.getClass(); k != null && k != Object.class && k != View.class; k = k.getSuperclass()) {
+            for (java.lang.reflect.Field f : k.getDeclaredFields()) {
+                if (java.lang.reflect.Modifier.isStatic(f.getModifiers()) || f.getType().isPrimitive()) continue;
+                Object v;
+                try { f.setAccessible(true); v = f.get(o); } catch (Throwable t) { continue; }
+                if (v instanceof String str) {
+                    if (MediaIndex.pictureLink(str) != null) return str;
+                } else if (depth < 2 && v != null && !(v instanceof View) && !(v instanceof android.graphics.Bitmap)
+                        && !(v instanceof android.graphics.drawable.Drawable) && !(v instanceof Context)
+                        && v.getClass().getName().startsWith("X.")) {
+                    String in = linkIn(v, depth + 1, seen);
+                    if (in != null) return in;
+                }
+            }
+        }
+        return null;
     }
 
     /** Followers history checked your whole Followers list: the Analyzer gets it too. */

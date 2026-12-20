@@ -123,6 +123,7 @@ public class PlaybackSpeedHook {
         installFeed(bridge, cl);
         installHero(bridge, cl);
         installReelScrubber(bridge, cl);
+        installShortReelGate(bridge, cl);
         installHoldSide();
     }
 
@@ -153,10 +154,14 @@ public class PlaybackSpeedHook {
                     param.args[0] = out;
                 }
             };
-            XposedBridge.hookMethod(TextView.class.getDeclaredMethod("setText", CharSequence.class, TextView.BufferType.class), hint);
-            XposedBridge.hookAllMethods(android.text.StaticLayout.Builder.class, "obtain", hint);
-            XposedBridge.hookAllMethods(android.text.BoringLayout.class, "make", hint);
-            XposedBridge.hookAllMethods(android.text.BoringLayout.class, "replaceOrMake", hint);
+            // These run for every text Instagram lays out (DMs lay out a lot of text), so they go
+            // in only when the slow hold is on at startup (RestartRequired: holdLeftSlowMotion).
+            if (FeatureFlags.holdLeftSlowMotion) {
+                XposedBridge.hookMethod(TextView.class.getDeclaredMethod("setText", CharSequence.class, TextView.BufferType.class), hint);
+                XposedBridge.hookAllMethods(android.text.StaticLayout.Builder.class, "obtain", hint);
+                XposedBridge.hookAllMethods(android.text.BoringLayout.class, "make", hint);
+                XposedBridge.hookAllMethods(android.text.BoringLayout.class, "replaceOrMake", hint);
+            }
             FeatureStatusTracker.setHooked("HoldSlowMotion");
             ModuleLog.line(TAG + "✅ hold side tracking");
         } catch (Throwable t) {
@@ -778,9 +783,237 @@ public class PlaybackSpeedHook {
                 }
             });
             ModuleLog.line(TAG + "✅ reel scrubber gate " + gate.getDeclaringClass().getName() + "." + gate.getName());
+            installBaseInputs(bridge, cl, gate);
         } catch (Throwable t) {
             ModuleLog.line(TAG + "⚠️ reel scrubber: " + t);
         }
+    }
+
+    static final String SCRUBBER_TRANSITION_KEY = "TRANS_KEY_CLIPS_ATTACHED_SCRUBBER";
+
+    /**
+     * 459+: reels shorter than a server-set length (15 s on 459.0.0.39.68) get a "lazy" scrubber
+     * that is left out of the Reels tab entirely, so only longer reels showed the bar. The check is
+     * one static (UserSession, long seconds, boolean) boolean helper (X.04px.A0N on 459) called by
+     * both attached scrubber components (the Reels tab one and the feed one, the only classes with
+     * the scrubber's transition key). Answering "not short" makes every reel get the normal bar.
+     */
+    private static void installShortReelGate(DexKitBridge bridge, ClassLoader cl) {
+        try {
+            Method gate = DexKitCache.isCacheValid() ? DexKitCache.loadMethod("PlaybackSpeed_shortReelGate", cl) : null;
+            if (gate == null) {
+                if (bridge == null) return;
+                String found = null;
+                for (ClassData c : DexKitQueryCache.findClass(bridge, FindClass.create().matcher(ClassMatcher.create()
+                        .usingStrings(SCRUBBER_TRANSITION_KEY)))) {
+                    for (MethodData m : c.getMethods()) {
+                        for (MethodData inv : m.getInvokes()) {
+                            if (!inv.isMethod() || !Modifier.isStatic(inv.getModifiers())
+                                    || !"boolean".equals(inv.getReturnTypeName())) continue;
+                            var pt = inv.getParamTypeNames();
+                            if (pt.size() != 3 || !"com.instagram.common.session.UserSession".equals(pt.get(0))
+                                    || !"long".equals(pt.get(1)) || !"boolean".equals(pt.get(2))) continue;
+                            if (found != null && !found.equals(inv.getDescriptor())) {
+                                ModuleLog.line(TAG + "⚠️ short reel gate: more than one candidate");
+                                return;
+                            }
+                            found = inv.getDescriptor();
+                            gate = inv.getMethodInstance(cl);
+                        }
+                    }
+                }
+                if (gate == null) {
+                    ModuleLog.line(TAG + "⚠️ short reel gate not found");
+                    return;
+                }
+                DexKitCache.saveMethod("PlaybackSpeed_shortReelGate", gate);
+            }
+            XposedBridge.hookMethod(gate, new XC_MethodHook() {
+                @Override
+                protected void beforeHookedMethod(MethodHookParam param) { ps.reso.instaeclipse.utils.core.JitGuard.tick(param.method);
+                    if (FeatureFlags.forceReelScrubber) param.setResult(false);
+                }
+            });
+            ModuleLog.line(TAG + "✅ short reel gate " + gate.getDeclaringClass().getName() + "." + gate.getName());
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "⚠️ short reel gate: " + t);
+        }
+    }
+
+    /**
+     * 459+: the reel decides whether to show the attached scrubber in its own method
+     * (X.0Amy.A1U on 459.0.0.39.68), which repeats the base check's duration test inline instead
+     * of calling the gate. So the gate hook alone shows nothing there. On top of it, every config
+     * the factory builds gets the base check's inputs forced: its boolean flags on and its
+     * duration thresholds at 0. Path: gate -> base check (sibling with the same parameters) ->
+     * the config fields it reads -> the only method writing all of them.
+     */
+    private static void installBaseInputs(DexKitBridge bridge, ClassLoader cl, Method gate) {
+        try {
+            Class<?>[] gp = gate.getParameterTypes();
+            if (gp.length != 3 || gp[1] != long.class || gp[2] != boolean.class) return; // legacy gate
+            Method factory = DexKitCache.isCacheValid() ? DexKitCache.loadMethod("PlaybackSpeed_scrubberCfgFactory", cl) : null;
+            String names = factory != null ? DexKitCache.loadString("PlaybackSpeed_scrubberCfgFields") : null;
+            if (factory == null || names == null) {
+                if (bridge == null) return;
+                Method base = null;
+                for (Method m : gate.getDeclaringClass().getDeclaredMethods()) {
+                    if (!m.equals(gate) && Modifier.isStatic(m.getModifiers()) && m.getReturnType() == boolean.class
+                            && java.util.Arrays.equals(m.getParameterTypes(), gp)) base = m;
+                }
+                if (base == null) return;
+                MethodData bd = bridge.getMethodData(descriptor(base));
+                if (bd == null) return;
+                String cfg = gp[0].getName();
+                java.util.Set<String> fields = new java.util.TreeSet<>();
+                for (org.luckypray.dexkit.result.UsingFieldData uf : bd.getUsingFields()) {
+                    var f = uf.getField();
+                    String t = f.getTypeName();
+                    if (uf.getUsingType().isRead() && cfg.equals(f.getDeclaredClassName())
+                            && ("boolean".equals(t) || "long".equals(t))) fields.add(f.getName());
+                }
+                if (fields.isEmpty() || fields.size() > 8) return;
+                java.util.Map<String, MethodData> common = null;
+                var cd = bridge.getClassData(cfg);
+                if (cd == null) return;
+                for (var f : cd.getFields()) {
+                    if (!fields.contains(f.getName())) continue;
+                    java.util.Map<String, MethodData> w = new java.util.HashMap<>();
+                    for (MethodData md : f.getWriters()) w.put(md.getDescriptor(), md);
+                    if (common == null) common = w;
+                    else common.keySet().retainAll(w.keySet());
+                }
+                if (common == null || common.size() != 1) return;
+                MethodData writer = common.values().iterator().next();
+                if (!writer.isMethod() || "void".equals(writer.getReturnTypeName())) return;
+                factory = writer.getMethodInstance(cl);
+                names = String.join(",", fields);
+                DexKitCache.saveMethod("PlaybackSpeed_scrubberCfgFactory", factory);
+                DexKitCache.saveString("PlaybackSpeed_scrubberCfgFields", names);
+            }
+            Class<?> config = gp[0];
+            if (!factory.getReturnType().isAssignableFrom(config)) return;
+            List<Field> flags = new ArrayList<>();
+            List<Field> limits = new ArrayList<>();
+            for (String n : names.split(",")) {
+                Field f = config.getDeclaredField(n);
+                if (Modifier.isStatic(f.getModifiers())) return;
+                f.setAccessible(true);
+                if (f.getType() == boolean.class) flags.add(f);
+                else if (f.getType() == long.class) limits.add(f);
+                else return;
+            }
+            XposedBridge.hookMethod(factory, new XC_MethodHook() {
+                @Override
+                protected void afterHookedMethod(MethodHookParam param) { ps.reso.instaeclipse.utils.core.JitGuard.tick(param.method);
+                    Object r = param.getResult();
+                    if (!FeatureFlags.forceReelScrubber || !config.isInstance(r)) return;
+                    try {
+                        for (Field f : flags) f.setBoolean(r, true);
+                        for (Field f : limits) f.setLong(r, 0L);
+                    } catch (IllegalAccessException e) {
+                        ModuleLog.line(TAG + "⚠️ scrubber config: " + e);
+                    }
+                }
+            });
+            ModuleLog.line(TAG + "✅ reel scrubber config " + config.getName() + "{" + names + "} via "
+                    + factory.getDeclaringClass().getName() + "." + factory.getName());
+            installConfigReader(bridge, cl, gate, config, names, flags, limits);
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "⚠️ reel scrubber config: " + t);
+        }
+    }
+
+    /**
+     * The factory is lazy and often runs for the home feed before our hooks are in, so that config
+     * is never forced. The reel's own check (X.0Amy.A1U on 459) reads the same fields: force them on
+     * the config it holds right before it reads them. Found as the only one-argument boolean
+     * instance method outside the gate class that reads every one of those fields.
+     */
+    private static void installConfigReader(DexKitBridge bridge, ClassLoader cl, Method gate, Class<?> config,
+                                            String names, List<Field> flags, List<Field> limits) {
+        try {
+            Method reader = DexKitCache.isCacheValid() ? DexKitCache.loadMethod("PlaybackSpeed_scrubberReader", cl) : null;
+            if (reader == null) {
+                if (bridge == null) return;
+                var cd = bridge.getClassData(config.getName());
+                if (cd == null) return;
+                java.util.Set<String> wanted = new java.util.HashSet<>(java.util.Arrays.asList(names.split(",")));
+                java.util.Map<String, MethodData> common = null;
+                for (var f : cd.getFields()) {
+                    if (!wanted.contains(f.getName())) continue;
+                    java.util.Map<String, MethodData> r = new java.util.HashMap<>();
+                    for (MethodData md : f.getReaders()) r.put(md.getDescriptor(), md);
+                    if (common == null) common = r;
+                    else common.keySet().retainAll(r.keySet());
+                }
+                if (common == null) return;
+                for (MethodData md : common.values()) {
+                    if (!md.isMethod() || Modifier.isStatic(md.getModifiers())
+                            || !"boolean".equals(md.getReturnTypeName()) || md.getParamTypeNames().size() != 1) continue;
+                    Method m = md.getMethodInstance(cl);
+                    if (m.getDeclaringClass() == gate.getDeclaringClass() || configFields(m.getDeclaringClass(), config).isEmpty())
+                        continue;
+                    if (reader != null) return; // more than one: not sure which, leave it
+                    reader = m;
+                }
+                if (reader == null) return;
+                DexKitCache.saveMethod("PlaybackSpeed_scrubberReader", reader);
+            }
+            List<Field> holders = configFields(reader.getDeclaringClass(), config);
+            if (holders.isEmpty()) return;
+            XposedBridge.hookMethod(reader, new XC_MethodHook() {
+                @Override
+                protected void beforeHookedMethod(MethodHookParam param) { ps.reso.instaeclipse.utils.core.JitGuard.tick(param.method);
+                    if (!FeatureFlags.forceReelScrubber || param.thisObject == null) return;
+                    try {
+                        for (Field h : holders) {
+                            Object c = h.get(param.thisObject);
+                            if (c == null) continue;
+                            for (Field f : flags) f.setBoolean(c, true);
+                            for (Field f : limits) f.setLong(c, 0L);
+                        }
+                    } catch (IllegalAccessException e) {
+                        ModuleLog.line(TAG + "⚠️ scrubber reader: " + e);
+                    }
+                }
+            });
+            ModuleLog.line(TAG + "✅ reel scrubber reader " + reader.getDeclaringClass().getName() + "." + reader.getName());
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "⚠️ reel scrubber reader: " + t);
+        }
+    }
+
+    /** Instance fields of {@code owner} holding a {@code config}. */
+    private static List<Field> configFields(Class<?> owner, Class<?> config) {
+        List<Field> out = new ArrayList<>();
+        for (Field f : owner.getDeclaredFields()) {
+            if (Modifier.isStatic(f.getModifiers()) || f.getType() != config) continue;
+            f.setAccessible(true);
+            out.add(f);
+        }
+        return out;
+    }
+
+    /** Dex descriptor of {@code m}, e.g. {@code LX/0Hmi;->A01(LX/0AJG;JZ)Z}. */
+    static String descriptor(Method m) {
+        StringBuilder sb = new StringBuilder(typeSig(m.getDeclaringClass())).append("->").append(m.getName()).append('(');
+        for (Class<?> p : m.getParameterTypes()) sb.append(typeSig(p));
+        return sb.append(')').append(typeSig(m.getReturnType())).toString();
+    }
+
+    private static String typeSig(Class<?> c) {
+        if (c.isArray()) return c.getName().replace('.', '/');
+        if (c == void.class) return "V";
+        if (c == boolean.class) return "Z";
+        if (c == byte.class) return "B";
+        if (c == char.class) return "C";
+        if (c == short.class) return "S";
+        if (c == int.class) return "I";
+        if (c == long.class) return "J";
+        if (c == float.class) return "F";
+        if (c == double.class) return "D";
+        return "L" + c.getName().replace('.', '/') + ";";
     }
 
     /** Speed chooser from the post ⋯ menu; applies to the playing feed video and the next ones. */

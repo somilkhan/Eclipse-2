@@ -17,15 +17,17 @@ import io.github.somilkhan.instaeclipse2.utils.download.DownloadRequest;
 /** Pure bounded validation shared by the broker and its client; never logs payloads. */
 public final class BrokerPayload {
     public static final String HOST = "com.instagram.android";
-    public static final String IMPORT = "io.github.somilkhan.instaeclipse2.mods.devops.config.JsonImportActivity";
-    public static final String DATA_IMPORT = "io.github.somilkhan.instaeclipse2.mods.devops.config.DataImportActivity";
-    public static final String EXPORT = "io.github.somilkhan.instaeclipse2.mods.devops.config.JsonExportActivity";
-    public static final String LOCATION = "io.github.somilkhan.instaeclipse2.mods.location.LocationPickerActivity";
-    public static final String THEME = "io.github.somilkhan.instaeclipse2.ui.theme.ThemeCustomizerActivity";
-    public static final String PROFILE_PHOTO = "io.github.somilkhan.instaeclipse2.ui.ProfilePhotoPickerActivity";
-    public static final String FRAME = "io.github.somilkhan.instaeclipse2.mods.media.VideoFramePickerActivity";
-    public static final String MEDIA_CENTER = "io.github.somilkhan.instaeclipse2.ui.mediacenter.MediaCenterActivity";
-    public static final String ANALYZER = "io.github.somilkhan.instaeclipse2.ui.analyzer.AnalyzerActivity";
+    public static final String IMPORT = "ps.reso.instaeclipse.mods.devops.config.JsonImportActivity";
+    public static final String DATA_IMPORT = "ps.reso.instaeclipse.mods.devops.config.DataImportActivity";
+    public static final String EXPORT = "ps.reso.instaeclipse.mods.devops.config.JsonExportActivity";
+    public static final String LOCATION = "ps.reso.instaeclipse.mods.location.LocationPickerActivity";
+    public static final String THEME = "ps.reso.instaeclipse.ui.theme.ThemeCustomizerActivity";
+    public static final String PROFILE_PHOTO = "ps.reso.instaeclipse.ui.ProfilePhotoPickerActivity";
+    public static final String FRAME = "ps.reso.instaeclipse.mods.media.VideoFramePickerActivity";
+    public static final String MEDIA_CENTER = "ps.reso.instaeclipse.ui.mediacenter.MediaCenterActivity";
+    public static final String ANALYZER = "ps.reso.instaeclipse.ui.analyzer.AnalyzerActivity";
+    /** Patch the asking Instagram again; the broker fills in which one, the caller can't name another. */
+    public static final String PATCHER = "ps.reso.instaeclipse.utils.patcher.PatcherActivity";
     public static final String FRAME_REQUEST = "selectedDownloadRequest";
     public static final int MAX_PARCEL_BYTES = 600 * 1024;
     public static final int MAX_CONFIG_CHARS = 200_000;
@@ -77,7 +79,7 @@ public final class BrokerPayload {
         else if (DATA_IMPORT.equals(target)) allowed = set("target_package");
         else if (EXPORT.equals(target)) allowed = set("json_content", "file_name");
         else if (LOCATION.equals(target)) allowed = set("lat", "lng");
-        else if (THEME.equals(target) || PROFILE_PHOTO.equals(target)) allowed = Collections.emptySet();
+        else if (THEME.equals(target) || PROFILE_PHOTO.equals(target) || PATCHER.equals(target)) allowed = Collections.emptySet();
         else if (FRAME.equals(target)) allowed = set(FRAME_REQUEST);
         else if (MEDIA_CENTER.equals(target) || ANALYZER.equals(target)) allowed = set("account");
         else { invalid(); return Collections.emptyMap(); }

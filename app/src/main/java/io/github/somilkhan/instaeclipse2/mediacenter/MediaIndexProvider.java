@@ -47,7 +47,14 @@ public class MediaIndexProvider extends ContentProvider {
     /** {@code local}: from the companion's own save service (may carry retry data). */
     static void handle(Context ctx, String method, Bundle b, boolean local) {
         if (method.startsWith("an_")) {
-            if (!local) AnalyzerStore.get(ctx).receive(method, b);
+            if (!local) AnalyzerStore.get(ctx).receive(method, b, ps.reso.instaeclipse.analyzer.AnalyzerSettings.capture(ctx));
+            return;
+        }
+        if (MediaIndex.COLLECT.equals(method)) {
+            // Folder choice for the next saves; works with the Media Center off too.
+            String name = DownloadCollections.cleanName(text(b, "name", DownloadCollections.MAX_NAME, null));
+            String pks = text(b, "pks", 50 * 41, "\\d{1,40}(,\\d{1,40})*");
+            if (name != null && pks != null) DownloadCollections.assign(java.util.Arrays.asList(pks.split(",")), name);
             return;
         }
         if (!io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.companionCache(ctx).getBoolean("mediaCenter", true)) return;
@@ -58,9 +65,10 @@ public class MediaIndexProvider extends ContentProvider {
             case MediaIndex.NOTE: {
                 String pk = text(b, "pk", 40, "\\d+");
                 if (pk == null) return;
+                String author = text(b, "author", 64, "[A-Za-z0-9._]+");
                 db.note(pk, text(b, "code", 64, "[A-Za-z0-9_-]+"), text(b, "caption", 300, null),
-                        Math.max(0, b.getLong("takenAt", 0)), text(b, "author", 64, "[A-Za-z0-9._]+"),
-                        account, accountName);
+                        Math.max(0, b.getLong("takenAt", 0)), author, account, accountName);
+                db.picture(author, MediaIndex.pictureLink(text(b, "pic", 2048, null)));
                 return;
             }
             case MediaIndex.SAVED:
@@ -94,7 +102,11 @@ public class MediaIndexProvider extends ContentProvider {
                         it.retryUntil = b.getLong("retryUntil", 0);
                     }
                 }
-                db.put(it);
+                long id = db.put(it);
+                String coll = it.status == MediaItem.SAVED && ps.reso.instaeclipse.utils.core.CommonUtils.companionCache(ctx)
+                        .getBoolean("download_collections", false) ? DownloadCollections.forFile(it.name) : null;
+                long collId = coll != null && id >= 0 ? db.collectionNamed(coll) : -1;
+                if (collId >= 0) db.addToCollection(collId, java.util.Collections.singletonList(id));
                 try { ctx.getContentResolver().notifyChange(URI, null); } catch (Throwable ignored) { }
                 return;
             }

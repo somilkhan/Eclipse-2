@@ -74,6 +74,35 @@ public final class I18n {
         }
     }
 
+    private static volatile Resources englishResources;
+
+    /** The English text of a string, or "" when it can't be read (menu search matches English too). */
+    public static String english(Context hostContext, @StringRes int resId) {
+        try {
+            Resources en = englishResources;
+            if (en == null) {
+                Resources res = moduleResources(hostContext);
+                Configuration c = new Configuration(res.getConfiguration());
+                c.setLocale(java.util.Locale.ENGLISH);
+                // Needs its own AssetManager: a Resources made on the shared one switches its
+                // locale, and the whole menu turns English after the first search.
+                String apk = ps.reso.instaeclipse.Xposed.Module.moduleSourceDir;
+                if (res == apkResources && apk != null) {
+                    en = new Resources(ps.reso.instaeclipse.compat.XModuleResources.createInstance(apk, null)
+                            .getAssets(), res.getDisplayMetrics(), c);
+                } else {
+                    en = hostContext.createPackageContext(CommonUtils.MY_PACKAGE_NAME,
+                            Context.CONTEXT_IGNORE_SECURITY).createConfigurationContext(c).getResources();
+                }
+                englishResources = en;
+            }
+            int id = nameMode ? byName(en, resId) : resId;
+            return id == 0 ? "" : en.getString(id);
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
     /** English labels for the rows that must never render blank. */
     private static String fallbackLabel(@StringRes int resId) {
         if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_dl_title) return "Download";

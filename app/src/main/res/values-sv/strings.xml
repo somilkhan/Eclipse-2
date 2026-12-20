@@ -156,6 +156,8 @@
     <string name="ig_fancy_font_note">Stiliserar latinska och grekiska bokstäver och siffror så att alla ser dem. Genomstruken och understruken text fungerar på alla språk.</string>
     <string name="ig_profile_follows_you">Följer dig</string>
     <string name="ig_profile_not_following_you">Följer inte dig</string>
+    <string name="ig_profile_follow_each_other">Ni följer varandra</string>
+    <string name="ig_profile_you_follow_them">Du följer det här kontot</string>
     <string name="ig_dialog_downloader_offer_media_info">Lägg till Mediainfo i inläggsmenyn</string>
     <string name="ig_dialog_downloader_offer_speed">Lägg till Uppspelningshastighet i inläggsmenyn</string>
     <string name="ig_dialog_downloader_reel_scrubber">Visa alltid förloppsfältet i Reels</string>
@@ -214,6 +216,7 @@
 
     <!-- Toast: Ghost mode -->
     <string name="ig_toast_ghost_no_options">Inga spöklägealternativ valda!</string>
+    <string name="ig_toast_ghost_pick">Välj vad spökläget ska omfatta och håll sedan in DM-knappen igen för att slå på eller av det.</string>
     <string name="ig_toast_ghost_enabled">Spökläge aktiverat</string>
     <string name="ig_toast_ghost_disabled">Spökläge inaktiverat</string>
     <string name="ig_toast_seen_sent">✅ Läst skickat</string>
@@ -569,4 +572,58 @@ Stanna på den här skärmen tills det är klart.</string>
     <string name="ig_dialog_confirm_follow">Fråga innan du följer</string>
     <string name="ig_dialog_confirm_unfollow">Fråga innan du slutar följa eller avbryter en förfrågan</string>
     <string name="ig_confirm_follow_title">Följ den här profilen?</string>
+    <string name="mc_menu_people_all">Visa alla %1$d personer</string>
+    <string name="mc_menu_people_fewer">Visa färre</string>
+    <string name="an_head_followers">följare</string>
+    <string name="an_head_following">följer</string>
+    <string name="an_log_today">Idag</string>
+    <string name="an_log_quick_today">Snabbkontroller idag</string>
+    <string name="an_log_per_day">%d per dag</string>
+    <string name="an_log_used">%1$d av %2$d</string>
+    <string name="an_log_ready">Klar</string>
+    <string name="an_log_skipped">hoppades över</string>
+    <string name="an_log_skipped_one">%s · dagsgränsen nådd</string>
+    <string name="an_log_skipped_n">%1$s · dagsgränsen nådd, %2$d försök</string>
+    <string name="an_set_rerun">Kör igen idag</string>
+    <string name="an_set_rerun_sub">En fullständig uppdatering får köras igen en timme efter den senaste, upp till %d per dag.</string>
+    <string name="an_set_rerun_warning">En fullständig uppdatering kan då köras igen samma dag: minst en timme emellan, upp till %d per dag.\n\nVarje gång läses dina följar- och följer-listor igen till slutet. Att läsa dem ofta är det som får Instagram att begränsa konton, mest stora. Säkerhetsstoppen gäller fortfarande.\n\nPå egen risk.</string>
+    <string name="an_up_rerun_wait">Vänta en timme efter den senaste fullständiga uppdateringen.</string>
+    <string name="an_up_rerun_cap">Upp till %d fullständiga uppdateringar per dag. Försök igen i morgon.</string>
+    <string name="theme_restart_prompt">Starta om Instagram för att använda det nya temat</string>
+    <string name="theme_restart_button">Starta om</string>
+    <!-- Download notification (progress, saved, failed with Retry) -->
+    <string name="ie_dl_channel_desc">Visar hur varje nedladdning går och berättar när den är sparad eller misslyckades</string>
+    <string name="ie_dl_title_reel">Reel av @%1$s</string>
+    <string name="ie_dl_title_story">Story av @%1$s</string>
+    <string name="ie_dl_title_highlight">Höjdpunkt av @%1$s</string>
+    <string name="ie_dl_title_post">Inlägg av @%1$s</string>
+    <string name="ie_dl_title_profile">Profilbild för @%1$s</string>
+    <string name="ie_dl_title_message">Meddelande från @%1$s</string>
+    <string name="ie_dl_title_audio">Ljud från @%1$s</string>
+    <string name="ie_dl_title_video">Video av @%1$s</string>
+    <string name="ie_dl_title_photo">Foto av @%1$s</string>
+    <string name="ie_dl_title_video_plain">Video</string>
+    <string name="ie_dl_title_photo_plain">Foto</string>
+    <string name="ie_dl_title_audio_plain">Ljud</string>
+    <string name="ie_dl_connecting">Ansluter…</string>
+    <string name="ie_dl_downloaded">%1$s nedladdat</string>
+    <string name="ie_dl_sound">Ljud: %1$s</string>
+    <string name="ie_dl_joining">Sätter ihop video och ljud…</string>
+    <string name="ie_dl_checking">Kontrollerar filen…</string>
+    <string name="ie_dl_saving">Sparar…</string>
+    <string name="ie_dl_retrying">Anslutningsproblem. Försöker igen (%1$d av %2$d)…</string>
+    <string name="ie_dl_item_of">%1$d av %2$d</string>
+    <string name="ie_dl_saved_tap">Sparad. Tryck för att öppna.</string>
+    <string name="ie_dl_saved">Sparad</string>
+    <string name="ie_dl_batch_title">Nedladdningarna är klara</string>
+    <string name="ie_dl_batch_saved">%1$d av %2$d sparade</string>
+    <string name="ie_dl_retry">Försök igen</string>
+    <string name="ie_dl_failed_retry">Nedladdningen misslyckades: %1$s. Tryck på Försök igen.</string>
+    <string name="ie_dl_err_timeout">anslutningen tog för lång tid</string>
+    <string name="ie_dl_err_offline">ingen internetanslutning</string>
+    <string name="ie_dl_err_lost">anslutningen bröts</string>
+    <string name="ie_dl_err_server">Instagrams server är upptagen just nu</string>
+    <string name="ie_dl_err_expired">länken har gått ut. Öppna inlägget igen och ladda ner det därifrån</string>
+    <string name="ie_dl_err_storage">det finns inte tillräckligt med ledigt utrymme</string>
+    <string name="ie_dl_err_too_large">filen är för stor</string>
 </resources>

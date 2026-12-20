@@ -155,6 +155,8 @@
     <string name="ig_fancy_font_note">اختر نمطًا وسيُطبَّق على ما تكتبه بعدها؛ يبقى النص الموجود كما هو. الحروف اللاتينية واليونانية والأرقام تدعم كل الأنماط، والشطب والتسطير يعملان بكل اللغات.</string>
     <string name="ig_profile_follows_you">يتابعك</string>
     <string name="ig_profile_not_following_you">لا يتابعك</string>
+    <string name="ig_profile_follow_each_other">تتابعان بعضكما</string>
+    <string name="ig_profile_you_follow_them">أنت تتابع هذا الحساب</string>
     <string name="ig_dialog_downloader_offer_media_info">إضافة معلومات الوسائط إلى قائمة المنشور</string>
     <string name="ig_dialog_downloader_offer_speed">إضافة سرعة التشغيل إلى قائمة المنشور</string>
     <string name="ig_dialog_downloader_reel_scrubber">إظهار شريط التقديم في الريلز دائماً</string>
@@ -213,6 +215,7 @@
 
     <!-- Toast: Ghost mode -->
     <string name="ig_toast_ghost_no_options">لم يتم تحديد أي خيارات لوضع الشبح!</string>
+    <string name="ig_toast_ghost_pick">اختر ما يشمله وضع الشبح، ثم اضغط مطولًا على زر الرسائل مرة أخرى لتشغيله أو إيقافه.</string>
     <string name="ig_toast_ghost_enabled">تم تفعيل وضع الشبح</string>
     <string name="ig_toast_ghost_disabled">تم تعطيل وضع الشبح</string>
     <string name="ig_toast_seen_sent">✅ تم إرسال الرؤية</string>
@@ -566,4 +569,58 @@
     <string name="ig_dialog_confirm_follow">اسأل قبل المتابعة</string>
     <string name="ig_dialog_confirm_unfollow">اسأل قبل إلغاء المتابعة أو إلغاء الطلب</string>
     <string name="ig_confirm_follow_title">متابعة هذا الملف الشخصي؟</string>
+    <string name="mc_menu_people_all">عرض كل الأشخاص (%1$d)</string>
+    <string name="mc_menu_people_fewer">عرض أقل</string>
+    <string name="an_head_followers">متابِعون</string>
+    <string name="an_head_following">يتابع</string>
+    <string name="an_log_today">اليوم</string>
+    <string name="an_log_quick_today">الفحوص السريعة اليوم</string>
+    <string name="an_log_per_day">%d في اليوم</string>
+    <string name="an_log_used">%1$d من %2$d</string>
+    <string name="an_log_ready">جاهز</string>
+    <string name="an_log_skipped">تم التخطي</string>
+    <string name="an_log_skipped_one">%s · تم بلوغ الحد اليومي</string>
+    <string name="an_log_skipped_n">%1$s · تم بلوغ الحد اليومي، %2$d محاولات</string>
+    <string name="an_set_rerun">التشغيل مرة أخرى اليوم</string>
+    <string name="an_set_rerun_sub">يمكن تشغيل التحديث الكامل مرة أخرى بعد ساعة من آخر مرة، حتى %d في اليوم.</string>
+    <string name="an_set_rerun_warning">يمكن عندها تشغيل التحديث الكامل مرة أخرى في اليوم نفسه: بفارق ساعة على الأقل، حتى %d في اليوم.\n\nكل مرة تمر على قائمتي المتابِعين والمتابَعين بالكامل من جديد. قراءتهما كثيرًا هي ما يجعل إنستغرام يقيّد الحسابات، خاصة الكبيرة. حدود الأمان تبقى كما هي.\n\nالاستخدام على مسؤوليتك.</string>
+    <string name="an_up_rerun_wait">انتظر ساعة بعد آخر تحديث كامل.</string>
+    <string name="an_up_rerun_cap">حتى %d تحديثات كاملة في اليوم. حاول غدًا.</string>
+    <string name="theme_restart_prompt">أعد تشغيل Instagram لتطبيق السمة الجديدة</string>
+    <string name="theme_restart_button">إعادة التشغيل</string>
+    <!-- Download notification (progress, saved, failed with Retry) -->
+    <string name="ie_dl_channel_desc">يعرض تقدّم كل تنزيل ويخبرك عند حفظه أو فشله</string>
+    <string name="ie_dl_title_reel">ريلز من @%1$s</string>
+    <string name="ie_dl_title_story">قصة من @%1$s</string>
+    <string name="ie_dl_title_highlight">قصة مميزة من @%1$s</string>
+    <string name="ie_dl_title_post">منشور من @%1$s</string>
+    <string name="ie_dl_title_profile">صورة الملف الشخصي لـ @%1$s</string>
+    <string name="ie_dl_title_message">رسالة من @%1$s</string>
+    <string name="ie_dl_title_audio">صوت من @%1$s</string>
+    <string name="ie_dl_title_video">فيديو من @%1$s</string>
+    <string name="ie_dl_title_photo">صورة من @%1$s</string>
+    <string name="ie_dl_title_video_plain">فيديو</string>
+    <string name="ie_dl_title_photo_plain">صورة</string>
+    <string name="ie_dl_title_audio_plain">صوت</string>
+    <string name="ie_dl_connecting">جارٍ الاتصال…</string>
+    <string name="ie_dl_downloaded">تم تنزيل %1$s</string>
+    <string name="ie_dl_sound">الصوت: %1$s</string>
+    <string name="ie_dl_joining">جارٍ دمج الفيديو والصوت…</string>
+    <string name="ie_dl_checking">جارٍ فحص الملف…</string>
+    <string name="ie_dl_saving">جارٍ الحفظ…</string>
+    <string name="ie_dl_retrying">مشكلة في الاتصال. إعادة المحاولة (%1$d من %2$d)…</string>
+    <string name="ie_dl_item_of">%1$d من %2$d</string>
+    <string name="ie_dl_saved_tap">تم الحفظ. انقر للفتح.</string>
+    <string name="ie_dl_saved">تم الحفظ</string>
+    <string name="ie_dl_batch_title">اكتملت التنزيلات</string>
+    <string name="ie_dl_batch_saved">تم حفظ %1$d من %2$d</string>
+    <string name="ie_dl_retry">إعادة المحاولة</string>
+    <string name="ie_dl_failed_retry">فشل التنزيل: %1$s. انقر على إعادة المحاولة.</string>
+    <string name="ie_dl_err_timeout">انتهت مهلة الاتصال</string>
+    <string name="ie_dl_err_offline">لا يوجد اتصال بالإنترنت</string>
+    <string name="ie_dl_err_lost">انقطع الاتصال</string>
+    <string name="ie_dl_err_server">خادم إنستغرام مشغول الآن</string>
+    <string name="ie_dl_err_expired">انتهت صلاحية الرابط. افتح المنشور مرة أخرى ونزّله من هناك</string>
+    <string name="ie_dl_err_storage">لا توجد مساحة فارغة كافية</string>
+    <string name="ie_dl_err_too_large">الملف كبير جدًا</string>
 </resources>

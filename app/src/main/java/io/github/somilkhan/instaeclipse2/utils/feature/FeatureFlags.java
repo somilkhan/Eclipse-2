@@ -141,7 +141,9 @@ public class FeatureFlags {
     public static volatile boolean followListExport = false; // Export CSV pill on followers/following lists (#224)
     public static volatile boolean mediaCenter = true; // keep a list of downloads for the Media Center (on the phone only)
     public static volatile boolean ownAnalyzer = false; // Analyzer: remember what your own lists, counts and follows showed
+    public static volatile boolean ownAnalyzerRerun = false; // Analyzer: let a full update run again the same day (capped, at your own risk)
     public static volatile boolean ownAnalyzerFullUpdate = false; // Analyzer: offer a slow, human-paced full load of your own lists
+    public static volatile boolean ownAnalyzerProfileButton = true; // Analyzer: a small button by your own follower count
     public static volatile boolean followersHistory = false; // who unfollowed / followed you, checked on your Followers tab
     /** Safe pacing (default ON): random 0.7–1.6 s between bulk items, 3–6 s every 8 (SafePacer). */
     public static volatile boolean safePacing = true;
@@ -305,6 +307,7 @@ public class FeatureFlags {
     public static volatile boolean hideLowViewReels = false;     // hide reels under the view / like thresholds
     public static volatile int     reelMinViews = 0;             // minimum play/view count; 0 = ignore views
     public static volatile int     reelMinLikes = 0;             // minimum like count; 0 = ignore likes
+    public static volatile boolean hideStorySuggestions = false; // no "Suggested for you" page between stories
     public static volatile boolean hideSuggestionsInReels = false; // drop suggested-account (netego) units from the Reels tab (#298)
     public static volatile boolean hidePaidPartnerships = false; // drop paid partnership / sponsored posts and reels at parse time (#275)
 
@@ -359,7 +362,12 @@ public class FeatureFlags {
     public static volatile boolean freeAppIcons = false; // long-press the logo: our free picker of Instagram's app icons
     public static volatile boolean edgeToEdge = false; // pages run behind the status and navigation bar
     public static volatile boolean glassTabBar = false; // floating, see-through, blurred bottom tab bar (#281)
-    public static volatile boolean glassDesign = false; // translucent glass surfaces in the companion and the in-Instagram menu
+    public static volatile boolean floatingTabBar = false; // glass bar: pages run behind the floating bar (off: every page ends above it)
+    public static volatile boolean glassReelsBehind = false; // glass bar: Reels run full screen behind it (off: the reel ends above the bar)
+    public static volatile boolean liquidGlass = false; // glass bar: lens edges and a rim highlight (Android 13+ for the lens)
+    public static volatile boolean glassSheets = false; // bottom sheets (comments, share, menus) drawn as glass
+    public static volatile boolean glassChats = false; // DM chats: glass header with round buttons, glass message bar
+    public static volatile boolean glassTopBar = false; // Home: the feed scrolls under a glass top action bar
     // Advanced Theme Extras - layer on top of the custom-theme engine; all default off.
     public static volatile boolean themeDynamicAccent = false; // Material You: accent follows the Android system/wallpaper colors (API 31+)
     public static volatile boolean themeOledSurfaces = false;   // force the theme's backgrounds / sheets / menus to true black (OLED)
