@@ -56,27 +56,27 @@ public class PatchTargetValidatorTest {
 
     @Test
     public void patchedFileNameIsSanitizedAndVersioned() {
-        assertEquals("instagram-487-InstaEclipse.apk",
+        assertEquals("instagram-487-Eclipse 2.apk",
                 PatchTargetValidator.patchedFileName("instagram.apk", 487));
-        assertEquals("my_ig__v1.2_-487-InstaEclipse.apk",
+        assertEquals("my_ig__v1.2_-487-Eclipse 2.apk",
                 PatchTargetValidator.patchedFileName("my ig (v1.2).apk", 487));
-        assertEquals("instagram-487-InstaEclipse.apk",
+        assertEquals("instagram-487-Eclipse 2.apk",
                 PatchTargetValidator.patchedFileName(null, 487));
-        assertEquals("instagram-487-InstaEclipse.apk",
+        assertEquals("instagram-487-Eclipse 2.apk",
                 PatchTargetValidator.patchedFileName(".apk", 487));
     }
 
     @Test
     public void patchedBundleFileNameEndsInApks() {
-        assertEquals("instagram-487-InstaEclipse.apks",
+        assertEquals("instagram-487-Eclipse 2.apks",
                 PatchTargetValidator.patchedBundleFileName("instagram.apks", 487));
-        assertEquals("instagram-487-InstaEclipse.apks",
+        assertEquals("instagram-487-Eclipse 2.apks",
                 PatchTargetValidator.patchedBundleFileName("instagram.apkm", 487));
-        assertEquals("instagram-487-InstaEclipse.apks",
+        assertEquals("instagram-487-Eclipse 2.apks",
                 PatchTargetValidator.patchedBundleFileName("instagram.xapk", 487));
-        assertEquals("instagram-487-InstaEclipse.apks",
+        assertEquals("instagram-487-Eclipse 2.apks",
                 PatchTargetValidator.patchedBundleFileName("instagram.zip", 487));
-        assertEquals("instagram-487-InstaEclipse.apks",
+        assertEquals("instagram-487-Eclipse 2.apks",
                 PatchTargetValidator.patchedBundleFileName(null, 487));
     }
 }

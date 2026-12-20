@@ -46,6 +46,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.color.MaterialColors;
 import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
 import io.github.somilkhan.instaeclipse2.ui.glass.AppearanceActivity;
+import io.github.somilkhan.instaeclipse2.ui.glass.IconMap;
 import io.github.somilkhan.instaeclipse2.ui.glass.Motion;
 import io.github.somilkhan.instaeclipse2.ui.kit.PageTurn;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
@@ -612,7 +613,7 @@ public class FeaturesFragment extends Fragment {
             row.tvNew.setVisibility(showsPill(item) ? View.VISIBLE : View.GONE);
             // Only the list of sections has icons; inside a section the words are enough.
             row.ivIcon.setVisibility(item.menuIcon != 0 ? View.VISIBLE : View.GONE);
-            if (item.menuIcon != 0) row.ivIcon.setImageResource(item.menuIcon);
+            if (item.menuIcon != 0) row.ivIcon.setImageResource(IconMap.ui(item.menuIcon));
 
             boolean supported = isSupported(item);
             if (!supported) row.tvTitle.setTextColor(Appearance.color(ctx,

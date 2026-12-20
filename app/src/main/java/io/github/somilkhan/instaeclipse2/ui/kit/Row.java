@@ -22,6 +22,7 @@ import io.github.somilkhan.instaeclipse2.R;
 import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
 import io.github.somilkhan.instaeclipse2.ui.glass.GlassPress;
 import io.github.somilkhan.instaeclipse2.ui.glass.GlassStyle;
+import io.github.somilkhan.instaeclipse2.ui.glass.IconMap;
 import io.github.somilkhan.instaeclipse2.ui.glass.IosSwitch;
 
 /** One list row of the companion: optional icon, title, optional second line, one thing at the end. */
@@ -52,7 +53,7 @@ public final class Row extends LinearLayout {
     public Row icon(@DrawableRes int res) {
         LayoutParams lp = new LayoutParams(Ui.dp(getContext(), 24), Ui.dp(getContext(), 24));
         lp.setMarginEnd(Ui.dp(getContext(), 16));
-        addView(image(res, androidx.appcompat.R.attr.colorPrimary), 0, lp);
+        addView(image(IconMap.ui(res), androidx.appcompat.R.attr.colorPrimary), 0, lp);
         return this;
     }
 

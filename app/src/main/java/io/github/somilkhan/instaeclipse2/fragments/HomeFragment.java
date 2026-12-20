@@ -32,7 +32,10 @@ import io.github.somilkhan.instaeclipse2.BuildConfig;
 import io.github.somilkhan.instaeclipse2.MainActivity;
 import io.github.somilkhan.instaeclipse2.R;
 import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassDashboardTheme;
 import io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassPress;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassStyle;
 import io.github.somilkhan.instaeclipse2.ui.kit.PeopleStrip;
 import io.github.somilkhan.instaeclipse2.ui.kit.Row;
 import io.github.somilkhan.instaeclipse2.ui.kit.RowGroup;
@@ -187,8 +190,13 @@ public class HomeFragment extends Fragment {
         Context ctx = requireContext();
         prefs = CompanionPrefs.get(ctx);
         glass = GlassStyle.enabled(ctx);
-        TabPage page = new TabPage(ctx, getString(R.string.app_name));
+        Context pageCtx = glass ? GlassDashboardTheme.paletteContext(ctx) : ctx;
+        TabPage page = new TabPage(pageCtx, getString(R.string.app_name));
         screen = page.screen;
+        if (glass) {
+            // The dashboard follows the selected palette and night mode, not the flat surface.
+            page.root.setBackground(GlassDashboardTheme.backgroundGradient(ctx));
+        }
         buildStatus(ctx);
         buildBroken(ctx);
         buildStale(ctx);

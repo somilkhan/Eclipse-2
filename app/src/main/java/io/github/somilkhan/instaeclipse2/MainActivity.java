@@ -1,8 +1,14 @@
 package io.github.somilkhan.instaeclipse2;
 
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.PointF;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -23,9 +29,11 @@ import io.github.somilkhan.instaeclipse2.fragments.HelpFragment;
 import io.github.somilkhan.instaeclipse2.fragments.HomeFragment;
 import io.github.somilkhan.instaeclipse2.fragments.LoggingFragment;
 import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
+import io.github.somilkhan.instaeclipse2.ui.glass.CompanionEntrance;
 import io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs;
 import io.github.somilkhan.instaeclipse2.ui.glass.GlassStyle;
 import io.github.somilkhan.instaeclipse2.ui.glass.Motion;
+import io.github.somilkhan.instaeclipse2.ui.glass.TabReveal;
 import io.github.somilkhan.instaeclipse2.ui.kit.PageTurn;
 
 /** Four tabs over a standard navigation bar. Each tab is created once, then shown or hidden. */
@@ -43,6 +51,10 @@ public class MainActivity extends AppCompatActivity {
     private boolean glassDesign;
     private int currentTab = R.id.nav_home;
     private String appliedSignature;
+    private final TabReveal tabReveal = new TabReveal();
+    private final CompanionEntrance entrance = new CompanionEntrance();
+    private boolean coldStart;
+    private boolean entranceStarted;
 
     @Override
     protected void attachBaseContext(Context base) {
@@ -54,6 +66,7 @@ public class MainActivity extends AppCompatActivity {
         setTheme(R.style.Theme_InstaEclipse);
         Appearance.applyTheme(this);
         super.onCreate(savedInstanceState);
+        coldStart = savedInstanceState == null;
         Appearance.apply(this);
         appliedSignature = appearanceSignature();
 
@@ -93,6 +106,19 @@ public class MainActivity extends AppCompatActivity {
                 return true;
             });
         }
+        startEntranceIfCold();
+    }
+
+    /** Companion-only cold-start entrance on the Home page, once it has real bounds. */
+    private void startEntranceIfCold() {
+        if (!coldStart || entranceStarted || !glassDesign || glassNav == null) return;
+        FragmentManager fm = getSupportFragmentManager();
+        Fragment home = fm.findFragmentByTag(tagFor(currentTab));
+        View page = home != null ? home.getView() : null;
+        View host = findViewById(android.R.id.content);
+        if (page == null || !(host instanceof FrameLayout)) return;
+        entranceStarted = true;
+        entrance.play((FrameLayout) host, page, glassNav);
     }
 
     /**
@@ -175,13 +201,20 @@ public class MainActivity extends AppCompatActivity {
     private void showTab(int navId, boolean animate) {
         FragmentManager fm = getSupportFragmentManager();
         if (fm.isStateSaved()) return;
+        tabReveal.finish();
         Fragment target = fm.findFragmentByTag(tagFor(navId));
         boolean created = target == null;
         if (created) target = newTab(navId);
         if (target == null) return;
         boolean turn = animate && navId != currentTab && Appearance.screenAnimations(this) && !Motion.reduceMotion();
+        // Glass tabs switch with the liquid-glass wave instead of the plain page turn.
+        boolean wave = turn && glassDesign && glassNav != null
+                && findViewById(R.id.fragment_container) != null;
+        Fragment previous = fm.findFragmentByTag(tagFor(currentTab));
+        View currentRoot = previous != null ? previous.getView() : null;
+        ImageView snapshot = wave && currentRoot != null ? snapshotPage(currentRoot) : null;
         currentTab = navId;
-        PageTurn pages = turn ? PageTurn.from(findViewById(R.id.fragment_container)) : null;
+        PageTurn pages = !wave && turn ? PageTurn.from(findViewById(R.id.fragment_container)) : null;
 
         FragmentTransaction tx = fm.beginTransaction().setReorderingAllowed(true);
         for (Fragment f : fm.getFragments()) {
@@ -192,7 +225,57 @@ public class MainActivity extends AppCompatActivity {
         else tx.show(target);
         tx.setMaxLifecycle(target, Lifecycle.State.RESUMED).commitNow();
 
+        View page = target.getView();
+        if (snapshot != null && page != null) {
+            ViewGroup container = findViewById(R.id.fragment_container);
+            if (!page.isLaidOut() && container.getWidth() > 0 && container.getHeight() > 0) {
+                // A first tap may beat prewarming: lay out the new page before its first frame so
+                // it enters through the same wave as an already retained page.
+                page.measure(View.MeasureSpec.makeMeasureSpec(container.getWidth(), View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(container.getHeight(), View.MeasureSpec.EXACTLY));
+                page.layout(0, 0, container.getWidth(), container.getHeight());
+            }
+            if (page.isLaidOut()) {
+                ViewGroup stage = findViewById(android.R.id.content);
+                ViewGroup stack = findViewById(R.id.main);
+                container.addView(snapshot, new FrameLayout.LayoutParams(-1, -1));
+                page.bringToFront();
+                PointF center = glassNav.selectedCenterIn(stage);
+                tabReveal.play(stage, stack, java.util.Collections.singletonList(snapshot), page,
+                        center.x, center.y, () -> {
+                            container.removeView(snapshot);
+                            snapshot.setImageDrawable(null);
+                        });
+            } else {
+                snapshot.setImageDrawable(null);
+            }
+        } else if (snapshot != null) {
+            snapshot.setImageDrawable(null);
+        }
         if (pages != null) pages.to(0);
+    }
+
+    /** Bounded bitmap of the outgoing page, drawn once so the wave has something to push. */
+    @Nullable
+    private ImageView snapshotPage(View page) {
+        if (page.getWidth() <= 0 || page.getHeight() <= 0) return null;
+        try {
+            float scale = Math.min(1f, 1600f / Math.max(page.getWidth(), page.getHeight()));
+            Bitmap bitmap = Bitmap.createBitmap(
+                    Math.max(1, Math.round(page.getWidth() * scale)),
+                    Math.max(1, Math.round(page.getHeight() * scale)), Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(bitmap);
+            canvas.scale(scale, scale);
+            page.draw(canvas);
+            ImageView image = new ImageView(this);
+            image.setImageBitmap(bitmap);
+            image.setScaleType(ImageView.ScaleType.FIT_XY);
+            image.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            image.setClickable(false);
+            return image;
+        } catch (RuntimeException | OutOfMemoryError failure) {
+            return null; // the animation is optional; switching tabs must always work
+        }
     }
 
     private void prewarmNextTab() {
@@ -272,7 +355,16 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onSaveInstanceState(@NonNull Bundle out) {
+        tabReveal.finish();
+        entrance.finish();
         super.onSaveInstanceState(out);
         out.putInt(STATE_TAB, currentTab);
+    }
+
+    @Override
+    protected void onDestroy() {
+        tabReveal.finish();
+        entrance.finish();
+        super.onDestroy();
     }
 }

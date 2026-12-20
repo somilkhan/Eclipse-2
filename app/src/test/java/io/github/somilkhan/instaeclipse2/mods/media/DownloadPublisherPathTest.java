@@ -8,12 +8,12 @@ import static org.junit.Assert.assertTrue;
 
 public class DownloadPublisherPathTest {
     @Test public void explicitCompanionSettingsKeepExistingGalleryFolderSemantics() {
-        assertEquals("Download/InstaEclipse", path("", false));
+        assertEquals("Download/Eclipse 2", path("", false));
         assertEquals("Pictures/Custom", path("/storage/emulated/0/Pictures/Custom", false));
         assertEquals("Downloads/Custom", path("/storage/emulated/0/Downloads/Custom", false));
         assertEquals("Download/Custom/owner", path("/storage/emulated/0/Custom", true));
-        assertEquals("Download/InstaEclipse/owner", path("/outside/Custom", true));
-        assertEquals("Download/InstaEclipse", path("content://synthetic/folder", false));
+        assertEquals("Download/Eclipse 2/owner", path("/outside/Custom", true));
+        assertEquals("Download/Eclipse 2", path("content://synthetic/folder", false));
     }
     @Test public void aSaveByInstagramReachesOnlyAFolderInsideDownload() {
         String root = "/storage/emulated/0";
