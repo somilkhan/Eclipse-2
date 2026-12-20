@@ -703,8 +703,8 @@
     <string name="supporters_tab_tips">Doações</string>
     <string name="supporters_tab_monthly">Mensal</string>
     <string name="supporters_empty">Ainda não há nomes</string>
-    <string name="supporters_open">Apoiar no Ko-fi</string>
-    <string name="supporters_how">Queres o teu nome aqui? Escreve-o na tua mensagem do Ko-fi. Aparece na próxima atualização da app. Sem nome, ficas anónimo.</string>
+    <string name="supporters_open">Deixar uma gorjeta</string>
+    <string name="supporters_how">Queres o teu nome aqui? Escreve-o na tua mensagem de apoio. Aparece na próxima atualização da app. Sem nome, ficas anónimo.</string>
     <string name="home_repatch_one">%1$s tem um InstaEclipse mais antigo</string>
     <string name="home_repatch_many">Cópias do Instagram com um InstaEclipse mais antigo: %1$d</string>
     <string name="home_repatch_body">Aplique o patch de novo para ter tudo o que esta versão traz. A sessão mantém-se e, até lá, continua a funcionar como está.</string>

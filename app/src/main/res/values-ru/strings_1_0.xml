@@ -702,8 +702,8 @@
     <string name="supporters_tab_tips">Разовые</string>
     <string name="supporters_tab_monthly">Ежемесячные</string>
     <string name="supporters_empty">Имён пока нет</string>
-    <string name="supporters_open">Поддержать на Ko-fi</string>
-    <string name="supporters_how">Хотите видеть здесь своё имя? Укажите его в сообщении на Ko-fi. Оно появится в следующем обновлении приложения. Без имени вы останетесь анонимны.</string>
+    <string name="supporters_open">Поддержать</string>
+    <string name="supporters_how">Хотите видеть здесь своё имя? Укажите его в сообщении поддержки. Оно появится в следующем обновлении приложения. Без имени вы останетесь анонимны.</string>
     <string name="home_repatch_one">Внутри %1$s старая версия InstaEclipse</string>
     <string name="home_repatch_many">Копии Instagram со старым InstaEclipse: %1$d</string>
     <string name="home_repatch_body">Пропатчьте заново, чтобы получить всё из этой версии. Вы останетесь в аккаунте, а до тех пор всё работает как раньше.</string>

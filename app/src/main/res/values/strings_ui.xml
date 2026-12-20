@@ -377,6 +377,6 @@
     <string name="supporters_tab_tips">Tips</string>
     <string name="supporters_tab_monthly">Monthly</string>
     <string name="supporters_empty">No names yet</string>
-    <string name="supporters_open">Support on Ko-fi</string>
-    <string name="supporters_how">Want your name here? Write it in your Ko-fi message. It appears in the next app update. Without a name, you stay anonymous.</string>
+    <string name="supporters_open">Leave a tip</string>
+    <string name="supporters_how">Want your name here? Write it in your support message. It appears in the next app update. Without a name, you stay anonymous.</string>
 </resources>

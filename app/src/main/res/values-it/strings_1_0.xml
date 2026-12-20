@@ -705,8 +705,8 @@
     <string name="supporters_tab_tips">Donazioni</string>
     <string name="supporters_tab_monthly">Mensile</string>
     <string name="supporters_empty">Ancora nessun nome</string>
-    <string name="supporters_open">Sostieni su Ko-fi</string>
-    <string name="supporters_how">Vuoi il tuo nome qui? Scrivilo nel messaggio su Ko-fi. Apparirà nel prossimo aggiornamento dell\'app. Senza nome, resti anonimo.</string>
+    <string name="supporters_open">Lascia una mancia</string>
+    <string name="supporters_how">Vuoi il tuo nome qui? Scrivilo nel messaggio di supporto. Apparirà nel prossimo aggiornamento dell\'app. Senza nome, resti anonimo.</string>
     <string name="home_repatch_one">%1$s contiene un InstaEclipse più vecchio</string>
     <string name="home_repatch_many">Copie di Instagram con un InstaEclipse più vecchio: %1$d</string>
     <string name="home_repatch_body">Applica di nuovo la patch per avere tutto ciò che porta questa versione. Resti connesso e, nel frattempo, funziona come prima.</string>

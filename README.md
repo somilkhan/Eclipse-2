@@ -8,7 +8,7 @@
     <a href="https://t.me/Eclipse_mods_a"><img alt="Telegram channel" src="https://img.shields.io/badge/Telegram-Announcements-26A5E4?style=for-the-badge&logo=telegram&labelColor=0d0d0d"/></a>
     <a href="https://t.me/EclipseMods_Discussion"><img alt="Telegram group" src="https://img.shields.io/badge/Telegram-Chat-26A5E4?style=for-the-badge&logo=telegram&labelColor=0d0d0d"/></a>
     <a href="https://discord.gg/4WQdnRy5pq"><img alt="Discord" src="https://img.shields.io/badge/Discord-Join-5865F2?style=for-the-badge&logo=discord&labelColor=0d0d0d"/></a>
-    <a href="https://ko-fi.com/eclipsemodsdev"><img alt="Support on Ko-fi" src="https://img.shields.io/badge/Ko--fi-Support-FF6433?style=for-the-badge&logo=kofi&labelColor=0d0d0d"/></a>
+    <a href="https://www.thankyouverymuch.co/zehen"><img alt="Support the project" src="https://img.shields.io/badge/Support-Leave%20a%20tip-FF6433?style=for-the-badge&labelColor=0d0d0d"/></a>
     <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/License-GPL--3.0-1a1a2e?style=for-the-badge&labelColor=0d0d0d"/></a>
   </p>
 
@@ -437,17 +437,7 @@ Ask on [Discord](https://discord.gg/4WQdnRy5pq) or in the [Telegram group](https
 
 ## Support the project
 
-Eclipse 2 is free, and every feature stays free. If it's useful to you, you can [**leave a tip on Ko-fi**](https://ko-fi.com/eclipsemodsdev). Tips pay for hosting and AI tools. AI helps us automate the work, reverse engineer apps in depth and build more advanced features.
-
-| Tier | Price | What it means |
-|---|---|---|
-| **Supporter** | any tip | Your name on the Supporters page in the app, if you want |
-| [**Gold Supporter**](https://ko-fi.com/eclipsemodsdev/tiers) | $25 a month | The same, higher up on the page |
-| [**Project Picker**](https://ko-fi.com/eclipsemodsdev/tiers) | $100 a month | You choose the next project together with us, one request every 3 months. It stays free and public for everyone |
-
-Each tier has its own role on our Discord. To get it, connect Discord to your Ko-fi account.
-
-**Limits for Project Pickers.** Not possible: anything decided on the app's server, like paid plans. Not allowed: malware, spying, stealing accounts, spam, game cheats, or bank and payment apps.
+Eclipse 2 is free, and every feature stays free. If it's useful to you, you can [**leave a tip**](https://www.thankyouverymuch.co/zehen). Tips pay for hosting and AI tools. AI helps us automate the work, reverse engineer apps in depth and build more advanced features. If you want your name on the Supporters page in the app, write it in your support message.
 
 ---
 

@@ -699,8 +699,8 @@
     <string name="supporters_tab_tips">Propinas</string>
     <string name="supporters_tab_monthly">Mensual</string>
     <string name="supporters_empty">Aún no hay nombres</string>
-    <string name="supporters_open">Apoyar en Ko-fi</string>
-    <string name="supporters_how">¿Quieres que aparezca tu nombre? Escríbelo en tu mensaje de Ko-fi. Saldrá en la próxima actualización de la app. Sin nombre, sigues en el anonimato.</string>
+    <string name="supporters_open">Dejar una propina</string>
+    <string name="supporters_how">¿Quieres que aparezca tu nombre? Escríbelo en tu mensaje de apoyo. Saldrá en la próxima actualización de la app. Sin nombre, sigues en el anonimato.</string>
     <string name="home_repatch_one">%1$s lleva dentro un InstaEclipse más antiguo</string>
     <string name="home_repatch_many">Copias de Instagram con un InstaEclipse más antiguo: %1$d</string>
     <string name="home_repatch_body">Vuelve a parchearlo para tener todo lo de esta versión. Tu sesión sigue iniciada y, mientras tanto, sigue funcionando igual.</string>

@@ -694,8 +694,8 @@
     <string name="supporters_tab_tips">Bağışlar</string>
     <string name="supporters_tab_monthly">Aylık</string>
     <string name="supporters_empty">Henüz isim yok</string>
-    <string name="supporters_open">Ko-fi\'de destekle</string>
-    <string name="supporters_how">Adın burada olsun ister misin? Ko-fi mesajına yaz. Sonraki uygulama güncellemesinde görünür. İsim yazmazsan anonim kalırsın.</string>
+    <string name="supporters_open">Destekle</string>
+    <string name="supporters_how">Adın burada olsun ister misin? Destek mesajına yaz. Sonraki uygulama güncellemesinde görünür. İsim yazmazsan anonim kalırsın.</string>
     <string name="home_repatch_one">%1$s içinde daha eski bir InstaEclipse var</string>
     <string name="home_repatch_many">İçinde daha eski InstaEclipse olan Instagram kopyaları: %1$d</string>
     <string name="home_repatch_body">Bu sürümdeki her şeyi almak için yeniden yamalayın. Oturumunuz açık kalır ve o zamana kadar olduğu gibi çalışmaya devam eder.</string>

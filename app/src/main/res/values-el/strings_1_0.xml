@@ -696,8 +696,8 @@
     <string name="supporters_tab_tips">Δωρεές</string>
     <string name="supporters_tab_monthly">Μηνιαία</string>
     <string name="supporters_empty">Δεν υπάρχουν ονόματα ακόμα</string>
-    <string name="supporters_open">Υποστήριξη στο Ko-fi</string>
-    <string name="supporters_how">Θέλεις το όνομά σου εδώ; Γράψε το στο μήνυμά σου στο Ko-fi. Θα εμφανιστεί στην επόμενη ενημέρωση της εφαρμογής. Χωρίς όνομα μένεις ανώνυμος.</string>
+    <string name="supporters_open">Υποστήριξη</string>
+    <string name="supporters_how">Θέλεις το όνομά σου εδώ; Γράψε το στο μήνυμα υποστήριξής σου. Θα εμφανιστεί στην επόμενη ενημέρωση της εφαρμογής. Χωρίς όνομα μένεις ανώνυμος.</string>
     <string name="home_repatch_one">Το %1$s έχει μέσα παλαιότερο InstaEclipse</string>
     <string name="home_repatch_many">Αντίγραφα Instagram με παλαιότερο InstaEclipse: %1$d</string>
     <string name="home_repatch_body">Κάντε ξανά patch για να πάρετε όλα όσα φέρνει αυτή η έκδοση. Παραμένετε συνδεδεμένοι και μέχρι τότε λειτουργεί όπως πριν.</string>

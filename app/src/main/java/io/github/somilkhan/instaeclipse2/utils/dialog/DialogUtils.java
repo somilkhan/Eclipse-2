@@ -4861,7 +4861,7 @@ public class DialogUtils {
             links.addView(createActionRow(context, R.drawable.ic_discord_logo, "Discord", A_SOCIAL,
                     v -> openLink(context, io.github.somilkhan.instaeclipse2.utils.core.RepoLinks.DISCORD_URL)));
         }
-        links.addView(createActionRow(context, R.drawable.ic_kofi_logo, I18n.t(context, R.string.about_support), A_SOCIAL,
+        links.addView(createActionRow(context, R.drawable.ic_ui_heart, I18n.t(context, R.string.about_support), A_SOCIAL,
                 v -> openLink(context, io.github.somilkhan.instaeclipse2.utils.core.RepoLinks.SUPPORT_URL)));
         layout.addView(links);
         layout.addView(createInfoSection(context, "", I18n.t(context, R.string.about_footer)));

@@ -696,8 +696,8 @@
     <string name="supporters_tab_tips">Donasi</string>
     <string name="supporters_tab_monthly">Bulanan</string>
     <string name="supporters_empty">Belum ada nama</string>
-    <string name="supporters_open">Dukung di Ko-fi</string>
-    <string name="supporters_how">Ingin namamu ada di sini? Tulis di pesan Ko-fi. Namamu muncul di pembaruan aplikasi berikutnya. Tanpa nama, kamu tetap anonim.</string>
+    <string name="supporters_open">Beri dukungan</string>
+    <string name="supporters_how">Ingin namamu ada di sini? Tulis di pesan dukunganmu. Namamu muncul di pembaruan aplikasi berikutnya. Tanpa nama, kamu tetap anonim.</string>
     <string name="home_repatch_one">%1$s berisi InstaEclipse yang lebih lama</string>
     <string name="home_repatch_many">Salinan Instagram dengan InstaEclipse yang lebih lama: %1$d</string>
     <string name="home_repatch_body">Patch lagi untuk mendapatkan semua yang ada di versi ini. Anda tetap masuk, dan sampai saat itu tetap berfungsi seperti biasa.</string>

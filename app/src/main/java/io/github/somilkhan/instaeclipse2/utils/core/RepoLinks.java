@@ -21,8 +21,8 @@ public final class RepoLinks {
      */
     public static final String CHANNEL_URL = "";
 
-    /** Tips for hosting and tools. Becomes an address on the project's own domain once that is live. */
-    public static final String SUPPORT_URL = "https://ko-fi.com/eclipsemodsdev";
+    /** Tips for hosting and tools. */
+    public static final String SUPPORT_URL = "https://www.thankyouverymuch.co/zehen";
 
     /**
      * Invite to the Discord server. Empty until the owner opens the server; the Discord rows stay

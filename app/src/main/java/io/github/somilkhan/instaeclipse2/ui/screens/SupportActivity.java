@@ -17,7 +17,7 @@ import io.github.somilkhan.instaeclipse2.ui.kit.SubScreenActivity;
 import io.github.somilkhan.instaeclipse2.ui.kit.Ui;
 import io.github.somilkhan.instaeclipse2.utils.core.RepoLinks;
 
-/** Ko-fi and the way to the names. What each tier gives is on the Ko-fi page itself. */
+/** The support page and the way to the names of people who tipped. */
 public final class SupportActivity extends SubScreenActivity {
 
     @NonNull @Override protected CharSequence title() { return getString(R.string.about_support); }
@@ -30,13 +30,16 @@ public final class SupportActivity extends SubScreenActivity {
         int pad = Ui.dp(this, 16);
         card.setPadding(pad, pad, pad, pad);
         ImageView logo = new ImageView(this);
-        logo.setImageResource(R.drawable.ic_kofi_logo);
+        logo.setImageResource(R.drawable.ic_ui_heart);
+        logo.setImageTintList(android.content.res.ColorStateList.valueOf(
+                io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(this,
+                        com.google.android.material.R.attr.colorOnSurfaceVariant)));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48));
         lp.setMarginEnd(pad);
         card.addView(logo, lp);
         LinearLayout texts = new LinearLayout(this);
         texts.setOrientation(LinearLayout.VERTICAL);
-        texts.addView(Ui.text(this, R.style.TextAppearance_IE_M3_Status, "Ko-fi"), Ui.matchWrap());
+        texts.addView(Ui.text(this, R.style.TextAppearance_IE_M3_Status, getString(R.string.about_support)), Ui.matchWrap());
         texts.addView(Ui.text(this, R.style.TextAppearance_IE_M3_Support, getString(R.string.about_support_sub)), Ui.matchWrap());
         card.addView(texts, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         group.addView(card, Ui.matchWrap());

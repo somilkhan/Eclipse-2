@@ -71,7 +71,7 @@ public class HelpFragment extends Fragment {
         }
         community.addView(new Row(ctx).icon(R.drawable.m3_warn).title(R.string.help_report)
                 .opens(() -> Ui.openUrl(ctx, RepoLinks.reportUrl())));
-        community.addView(new Row(ctx).icon(R.drawable.ic_kofi_logo).title(R.string.about_support)
+        community.addView(new Row(ctx).icon(R.drawable.ic_ui_heart).title(R.string.about_support)
                 .support(R.string.about_support_sub).opens(() -> open(SupportActivity.class)));
         community.addView(new Row(ctx).icon(R.drawable.m3_info).title(R.string.help_about_credits)
                 .opens(() -> open(AboutActivity.class)));

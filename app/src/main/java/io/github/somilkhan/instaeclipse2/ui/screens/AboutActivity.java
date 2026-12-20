@@ -48,7 +48,7 @@ public final class AboutActivity extends SubScreenActivity {
         } else {
             app.addView(new Row(this).icon(R.drawable.ic_discord_logo).title("Discord").support(R.string.discord_soon));
         }
-        app.addView(new Row(this).icon(R.drawable.ic_kofi_logo).title(R.string.about_support).support(R.string.about_support_sub)
+        app.addView(new Row(this).icon(R.drawable.ic_ui_heart).title(R.string.about_support).support(R.string.about_support_sub)
                 .opens(() -> startActivity(new Intent(this, SupportActivity.class))));
 
         Row owner = new Row(this)
