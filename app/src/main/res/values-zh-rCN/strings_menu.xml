@@ -1,4 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="menu_chip_instagram">Instagram %1$s</string>
+    <string name="menu_chip_eclipse">Eclipse 2 %1$s</string>
+    <string name="menu_health_summary">运行中 %1$d · 已安装 %2$d · 待验证 %3$d · 失败 %4$d</string>
+    <string name="menu_health_title">功能状态</string>
+    <string name="menu_health_runtime">已观察到运行 (%1$d)</string>
+    <string name="menu_health_installed">已安装；等待运行信号 (%1$d)</string>
+    <string name="menu_health_unverified">尚未触发或验证 (%1$d)</string>
+    <string name="menu_health_failed">失败 (%1$d)</string>
+    <string name="menu_health_note">“正常工作”表示 Instagram 已成功使用该功能。“Hook 已挂载”表示已设置好，但尚未报告使用情况。“未检查”表示尚无成功信号；请在 Instagram 中试用。“失败”表示设置未完成——打开“日志”查看原因。</string>
+    <string name="menu_health_state_runtime">已观察到运行</string>
+    <string name="menu_health_state_installed">已安装；等待运行信号</string>
+    <string name="menu_health_state_unverified">尚未触发或验证</string>
+    <string name="menu_health_state_failed">失败</string>
+    <string name="menu_health_sheet_intro">此 Instagram 进程中 %1$d 个已启用功能的状态</string>
+    <string name="menu_health_short_runtime">正常工作</string>
+    <string name="menu_health_short_installed">Hook 已挂载</string>
+    <string name="menu_health_short_unverified">未检查</string>
+    <string name="menu_health_short_failed">失败</string>
+    <string name="menu_health_sheet_close">关闭功能状态</string>
+    <string name="menu_health_sheet_done">完成</string>
+    <string name="ig_toast_feature_details">详情</string>
+    <string name="tool_patch_diagnostics">运行补丁诊断</string>
+    <string name="tool_patch_diagnostics_sub">在正在运行的 Instagram 进程内测试已启用的补丁</string>
+    <string name="patch_diagnostics_title">补丁诊断</string>
+    <string name="patch_diagnostics_share">分享</string>
+    <string name="patch_diagnostics_running">正在 Instagram 内测试补丁…</string>
+    <string name="patch_diagnostics_no_instagram">请先安装或启动 Instagram，然后重新运行诊断。</string>
+    <string name="patch_diagnostics_no_reply">Instagram 没有响应。请在启用 Eclipse 2 的情况下强制停止并重启 Instagram，然后重试。</string>
+    <string name="patch_diagnostics_copied">诊断报告已复制</string>
 </resources>

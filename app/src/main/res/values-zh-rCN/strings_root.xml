@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="root_menu_title">Root 权限</string>
+    <string name="root_menu_sub">可选：让应用能重启 Instagram 并访问其文件</string>
+    <string name="root_section_access">访问权限</string>
+    <string name="root_section_actions">操作</string>
+    <string name="root_use">使用 Root（如可用）</string>
+    <string name="root_use_hint">默认关闭。仅以下操作会使用它，且每个操作在没有 Root 时也能完成。</string>
+    <string name="root_status_off">状态：未使用 Root</string>
+    <string name="root_status_unknown">状态：尚未检查</string>
+    <string name="root_status_checking">状态：正在检查…如出现 Root 授权提示请确认</string>
+    <string name="root_status_not_rooted">状态：未 Root（未找到 su）</string>
+    <string name="root_status_denied">状态：未授予 Root</string>
+    <string name="root_status_granted">状态：已授予</string>
+    <string name="root_check_again">重新检查</string>
+    <string name="root_retry">点按重试</string>
+    <string name="root_action_restart">重启 Instagram</string>
+    <string name="root_action_restart_sub">强制停止并重新打开，使需要重启的设置生效</string>
+    <string name="root_action_dexkit">清除 DexKit 缓存</string>
+    <string name="root_action_dexkit_sub">Instagram 下次启动时会重新搜索 Hook（启动较慢）</string>
+    <string name="root_action_crashes">收集待处理的崩溃报告</string>
+    <string name="root_action_crashes_sub">保存 Instagram 尚未能移交的报告</string>
+    <string name="root_footer">Root 绝不会共享给其他应用或 Instagram，也不会用于隐藏 Root 或 LSPosed。</string>
+    <string name="root_result_restart_root">Instagram 已重启（使用 Root）</string>
+    <string name="root_result_restart_fallback">无 Root 时：点“强制停止”，然后重新打开 Instagram</string>
+    <string name="root_result_dexkit_root">DexKit 缓存已清除（使用 Root）。Instagram 已停止，下次启动时会重建缓存。</string>
+    <string name="root_result_dexkit_fallback">无 Root 时：在 Instagram 中长按“探索”标签，然后依次点“工具”→“清除 Hook 缓存”→“清除缓存并重启”</string>
+    <string name="root_result_crashes_root">已保存 %1$d 份崩溃报告（使用 Root）</string>
+    <string name="root_result_crashes_root_partial">已用 Root 保存 %1$d 份崩溃报告，部分无法读取或保存。请查看“日志”标签页。</string>
+    <string name="root_result_crashes_fallback">无 Root 时：Instagram 会在下次启动时自行保存待处理的报告</string>
+    <string name="root_result_crashes_off">崩溃报告已关闭（功能 → 应用与账号 → 崩溃报告）</string>
+    <string name="root_result_failed_suffix">已尝试使用 Root 但失败（见“日志”标签页）。</string>
+    <string name="root_result_no_instagram">未安装受支持的 Instagram 应用</string>
+    <string name="logs_status_root">使用 Root 读取 · Instagram 未运行</string>
+</resources>

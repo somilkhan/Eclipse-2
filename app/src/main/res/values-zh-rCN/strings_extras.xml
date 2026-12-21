@@ -23,4 +23,8 @@
     <string name="ig_dialog_location_current_title">当前位置</string>
     <string name="ig_dialog_location_recent">最近使用的地点</string>
     <string name="ig_dialog_location_applied">已应用位置</string>
+    <string name="ig_lock_passcode_hint">密码</string>
+    <string name="ig_lock_biometric_title">解锁 Instagram</string>
+    <string name="ig_lock_biometric_description">使用指纹解锁</string>
+    <string name="ig_lock_biometric_negative">使用密码</string>
 </resources>

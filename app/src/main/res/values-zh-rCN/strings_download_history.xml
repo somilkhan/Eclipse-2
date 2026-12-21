@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="download_history_title">下载记录</string>
+    <string name="download_history_clear">清除</string>
+    <string name="download_history_clear_confirm_title">清除下载记录？</string>
+    <string name="download_history_clear_confirm_body">这将移除已保存下载的列表，已下载的文件仍保留在原处。</string>
+    <string name="download_history_clear_confirm_action">清除记录</string>
+    <string name="download_history_cleared">下载记录已清除</string>
+    <string name="download_history_clear_failed">无法清除下载记录</string>
+    <string name="download_history_empty_title">暂无保存内容</string>
+    <string name="download_history_empty_body">你保存的下载会显示在这里，最新在前。</string>
+    <string name="download_history_kind_photo">照片</string>
+    <string name="download_history_kind_video">视频</string>
+    <string name="download_history_kind_audio">音频</string>
+    <string name="download_history_kind_other">文件</string>
+    <string name="download_history_meta">%1$s · %2$s</string>
+    <plurals name="download_history_count">
+        <item quantity="one">%1$d 个已保存的下载</item>
+        <item quantity="other">%1$d 个已保存的下载</item>
+    </plurals>
+</resources>
