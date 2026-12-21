@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="badge_new">新</string>
+    <string name="cat_section_privacy">隐私</string>
+    <string name="cat_section_gestures">手势</string>
+    <string name="cat_section_personal">个人</string>
+    <string name="cat_group_messages">消息</string>
+    <string name="cat_group_browsing">浏览</string>
+    <string name="cat_group_personal">个人</string>
+    <string name="cat_group_eclipse">Eclipse</string>
+    <string name="cat_items_count">%1$d 项</string>
+    <string name="cat_text_hint">每行一项</string>
+    <string name="cat_more_options">更多选项</string>
+    <string name="ig_open_links_here">在此打开 Instagram 链接</string>
+    <string name="ig_open_links_here_hint">打开 Android 中 Instagram 的“默认打开”页面，在那里选择其他应用中的 instagram.com 链接是否在此打开。</string>
+    <string name="ig_open_links_here_failed">无法打开 Android 设置</string>
+    <string name="ig_dialog_dev_open_ig">打开 Instagram 开发者选项</string>
+    <string name="ig_dialog_dev_open_ig_needs_dev">先在上方开启开发者模式，然后重启 Instagram。之后点击此处即可打开 Instagram 自带的开发者设置。首次打开时，Instagram 可能需要一点时间下载该界面。</string>
+</resources>

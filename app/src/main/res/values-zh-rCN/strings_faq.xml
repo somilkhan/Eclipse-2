@@ -3,4 +3,5 @@
     <string name="faq_7"><b>7. 文字不显示？</b>\n- 为 Instagram 关闭 HMA（HideMyApplist）。Eclipse 2 从自己的应用读取文字，而 HMA 会隐藏它。</string>
     <string name="faq_8"><b>8. 部分功能开启后仍然无效？</b>\n- Instagram 的内部配置可能会阻止它们。开发者选项 → 恢复默认配置。</string>
     <string name="faq_9"><b>9. 还是有问题？</b>\n- 到 Telegram 群组提问（https://t.me/Eclipse2discussion）。</string>
+    <string name="faq_10"><b>10. 没有 root？直接在这里修补 Instagram</b>\n- 打开“帮助”→上方的 LSPatch 一项（或“功能”→“修补”）。选择单个 Instagram APK，点击“修补”，安装修补后的应用，批准其同步设置，然后长按 Instagram 图标/菜单打开 Eclipse 2。修补后的应用使用修补工具的内置密钥签名，因此如果 Android 提示，请先卸载官方应用。</string>
 </resources>

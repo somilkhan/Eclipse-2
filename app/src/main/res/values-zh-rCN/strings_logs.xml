@@ -27,4 +27,9 @@
     <string name="logs_saving">正在保存完整日志…</string>
     <string name="logs_saved">日志已保存</string>
     <string name="logs_save_failed">无法保存日志</string>
+    <string name="logs_export_companion_section" translatable="false">配套应用日志</string>
+    <string name="logs_empty_no_target_body">安装一个受支持的 Instagram 应用，在 LSPosed 中启用 Eclipse 2 后打开它一次，然后回到这里点“刷新”。</string>
+    <string name="logs_clear_confirm_title">清除所有日志？</string>
+    <string name="logs_clear_confirm_body">这将永久清除已保存的 Instagram 和 Eclipse 2 日志。需要保留的请先导出。</string>
+    <string name="logs_clear_confirm_action">清除日志</string>
 </resources>

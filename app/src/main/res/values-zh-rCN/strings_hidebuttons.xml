@@ -4,4 +4,15 @@
     <string name="ig_dialog_hide_threads_button">隐藏主页上的 Threads 按钮</string>
     <string name="ig_feat_hide_blend">隐藏 Blend</string>
     <string name="ig_feat_hide_threads">隐藏 Threads</string>
+    <string name="ig_feat_restart_needed">重启 Instagram 后生效</string>
+    <string name="ig_external_downloader_title">在外部下载器中打开</string>
+    <string name="ig_feat_mark_read_after_reply_hint">与“隐藏已读”配合使用：在该聊天中发送消息之前，已读状态不会显示。</string>
+    <string name="ig_focus_lock">专注锁定</string>
+    <string name="ig_focus_lock_desc">将这些开关锁定开启一段时间；时间结束前无法关闭。</string>
+    <string name="ig_focus_lock_active">还将锁定 %1$s</string>
+    <string name="ig_focus_lock_pick">锁定多长时间？</string>
+    <string name="ig_focus_lock_none">请先开启至少一个开关</string>
+    <string name="ig_focus_lock_confirm">锁定 %1$s？时间结束前无法撤销。</string>
+    <string name="ig_focus_lock_start">锁定</string>
+    <string name="ig_focus_lock_locked_toast">专注锁定还将持续 %1$s</string>
 </resources>

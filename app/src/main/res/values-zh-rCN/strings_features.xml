@@ -5,4 +5,26 @@
     <string name="feat_search_no_results">没有匹配的功能</string>
     <string name="feat_count_on">%1$d 项已开</string>
     <string name="feat_count_off">未开启</string>
+    <string name="feat_search_empty_body">换个关键词试试，或检查拼写。</string>
+    <string name="feat_status_pending">待处理 · %1$s</string>
+    <string name="feat_status_pending_short"> · 待应用的更改</string>
+    <string name="feat_status_on">已开启</string>
+    <string name="feat_status_off">已关闭</string>
+    <string name="feat_switch_accessibility">%1$s, %2$s</string>
+    <string name="feat_staged_review_title">查看更改（%1$d）</string>
+    <string name="feat_staged_review_apply">应用</string>
+    <string name="feat_staged_review_keep">继续编辑</string>
+    <string name="feat_staged_review_discard">放弃</string>
+    <string name="feat_staged_review_discard_confirm">放弃全部 %1$d 项未应用的更改？</string>
+    <string name="feat_apply_count">应用（%1$d）</string>
+    <string name="feat_download_notifications_title">允许下载通知？</string>
+    <string name="feat_download_notifications_body">Android 需要通知权限才能显示下载进度。即使不允许通知，你仍可管理下载。</string>
+    <string name="feat_download_notifications_denied">未授予通知权限；下载设置未更改。</string>
+    <string name="restore_confirm_title">恢复设置？</string>
+    <string name="restore_confirm_message">用备份中的 %1$d 项设置替换当前设置？此操作无法撤销。</string>
+    <string name="restore_locked_skipped">将跳过 %1$d 项已锁定的设置。</string>
+    <string name="restore_save_failed">无法保存恢复的设置，未向 Instagram 发送任何内容。</string>
+    <string name="features_header_summary">%1$d 项设置 · %2$d 项已开启</string>
+    <string name="features_header_summary_desc">%1$s · %2$d 项已开启</string>
+    <string name="features_header_summary_desc_off">%1$s · 已关闭</string>
 </resources>
