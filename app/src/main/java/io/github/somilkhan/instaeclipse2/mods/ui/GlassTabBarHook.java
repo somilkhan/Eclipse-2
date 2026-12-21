@@ -18,7 +18,9 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.InsetDrawable;
 import android.os.Build;
 import android.os.SystemClock;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 
@@ -94,6 +96,7 @@ public final class GlassTabBarHook {
     private static boolean floating() { return FeatureFlags.glassTabBar || FeatureFlags.edgeToEdge; }
 
     public static void installEarly(ClassLoader cl) {
+        hookTextureVideo(cl);
         if (!floating() || !DexKitCache.isCacheValid()) return;
         try {
             Method gate = DexKitCache.loadMethod(CACHE_GATE, cl);
@@ -104,6 +107,45 @@ public final class GlassTabBarHook {
             ModuleLog.line(TAG + "early: " + t);
         }
     }
+
+    private static boolean textureHooked;
+
+    /**
+     * On real phones Instagram plays Reels in a SurfaceView, which no view can blur: the glass bar
+     * over a reel could only draw a flat frost. Instagram has its own switch to use a TextureView
+     * instead (what it does on emulators); turn it on while the glass bar floats over Reels so the
+     * bar's blur sees the video. Android 12+ only, where the blur exists.
+     */
+    private static synchronized void hookTextureVideo(ClassLoader cl) {
+        if (textureHooked || Build.VERSION.SDK_INT < 31) return;
+        if (!FeatureFlags.glassTabBar || !FeatureFlags.glassReelsBehind) return;
+        textureHooked = true;
+        int n = 0;
+        for (String name : new String[]{"com.instagram.ui.simplevideolayout.SimpleVideoLayout",
+                "com.instagram.ui.widget.framelayout.MediaFrameLayout"}) {
+            try {
+                Method m = Class.forName(name, false, cl).getDeclaredMethod("getEnforceTextureView");
+                if (m.getReturnType() != boolean.class) continue;
+                XposedBridge.hookMethod(m, new XC_MethodHook() {
+                    @Override
+                    protected void beforeHookedMethod(MethodHookParam param) {
+                        if (!FeatureFlags.glassTabBar || !FeatureFlags.glassReelsBehind) return;
+                        param.setResult(true);
+                        if (!loggedTextureAsk) {
+                            loggedTextureAsk = true;
+                            ModuleLog.line(TAG + "texture video asked by " + param.thisObject.getClass().getSimpleName());
+                        }
+                    }
+                });
+                n++;
+            } catch (Throwable t) {
+                ModuleLog.line(TAG + "texture video: " + name + " " + t.getClass().getSimpleName());
+            }
+        }
+        if (n > 0) ModuleLog.line(TAG + "✅ videos play in a TextureView so the glass bar can blur them (" + n + " hooks)");
+    }
+
+    private static boolean loggedTextureAsk;
 
     private static synchronized void hookGate(Method gate) {
         if (gateHooked) return;
@@ -323,6 +365,11 @@ public final class GlassTabBarHook {
         private float shiftedTopBarDelta;
         private float shiftedTopBarSetTo;
         private final int[] loc = new int[2];
+        // applyNow() runs on every frame of the window: keep what it looks up between frames.
+        private WeakReference<View> shadowRef = new WeakReference<>(null);
+        private long shadowSearchedAt;
+        private WeakReference<View> topBarRef = new WeakReference<>(null);
+        private long topBarSearchedAt;
 
         NavController(View bar) {
             this.barRef = new WeakReference<>(bar);
@@ -334,13 +381,63 @@ public final class GlassTabBarHook {
             scrollAccum = 0f;
             activeList = new WeakReference<>(null);
             scrollAnchor = new WeakReference<>(null);
+            listSearchedAt = 0;
+            topBarSearchedAt = 0;
             applyNow();
+        }
+
+        private boolean adaptiveOn(View bar) {
+            return bar != null && FeatureFlags.glassTabBar && bar.isShown()
+                    && GlassConfig.current().navMode == GlassConfig.NavMode.ADAPTIVE;
+        }
+
+        // Finger drags drive Adaptive on every page: Compose lists (DM inbox on 459+), the Reels
+        // pager and Litho pages don't report View scrolls, and a finger works the same on all of
+        // them. View scrolls only take over after the finger lifts, to follow a fling.
+        private boolean touching, gestureIgnored, gestureVertical;
+        private float downX, downY, lastY;
+        private int touchSlop;
+
+        void onTouch(Activity a, MotionEvent ev) {
+            int action = ev.getActionMasked();
+            if (action == MotionEvent.ACTION_DOWN) {
+                View bar = barRef.get();
+                touching = adaptiveOn(bar) && a.getWindow() != null && bar.getRootView() == a.getWindow().peekDecorView();
+                if (!touching) return;
+                if (touchSlop == 0) touchSlop = ViewConfiguration.get(bar.getContext()).getScaledTouchSlop();
+                downX = ev.getRawX();
+                downY = lastY = ev.getRawY();
+                gestureVertical = false;
+                bar.getLocationOnScreen(loc);
+                // A touch on the bar itself is a tab tap, not a scroll.
+                gestureIgnored = downY >= loc[1] && downY <= loc[1] + bar.getHeight() * bar.getScaleY();
+                if (!gestureIgnored) notePage(bar);
+                return;
+            }
+            if (!touching) return;
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                touching = false;
+                return;
+            }
+            if (action == MotionEvent.ACTION_POINTER_DOWN) { gestureIgnored = true; return; }
+            if (action != MotionEvent.ACTION_MOVE || gestureIgnored) return;
+            float x = ev.getRawX(), y = ev.getRawY();
+            if (!gestureVertical) {
+                float ax = Math.abs(x - downX), ay = Math.abs(y - downY);
+                if (ax < touchSlop && ay < touchSlop) return;
+                if (ax > ay) { gestureIgnored = true; return; } // sideways: story tray, pager, swipe to DMs
+                gestureVertical = true;
+                lastY = y;
+                return;
+            }
+            float dy = lastY - y; // finger up = content scrolls down
+            lastY = y;
+            accumulate(barRef.get(), dy);
         }
 
         void onScroll() {
             View bar = barRef.get();
-            if (bar == null || !FeatureFlags.glassTabBar || !bar.isShown()) return;
-            if (GlassConfig.current().navMode != GlassConfig.NavMode.ADAPTIVE) return;
+            if (!adaptiveOn(bar)) return;
 
             ViewGroup list = findActiveList(bar);
             if (list == null || list.getChildCount() == 0) return;
@@ -355,8 +452,13 @@ public final class GlassTabBarHook {
             int nowTop = anchor.getTop();
             int dy = anchorTop - nowTop; // >0 = scrolling down, <0 = scrolling up
             anchorTop = nowTop;
+            if (touching) return; // the finger already counted this move
             if (dy == 0 || Math.abs(dy) > Math.round(280f * density)) return;
+            accumulate(bar, dy);
+        }
 
+        private void accumulate(View bar, float dy) {
+            if (bar == null || dy == 0f) return;
             if ((scrollAccum > 0 && dy < 0) || (scrollAccum < 0 && dy > 0)) {
                 scrollAccum = dy;
             } else {
@@ -375,30 +477,57 @@ public final class GlassTabBarHook {
             }
         }
 
+        private int loggedTab = Integer.MIN_VALUE;
+        private Class<?> loggedList;
+
+        /** One log line per page the bar follows: the tab and which list (or touch only). */
+        private void notePage(View bar) {
+            int tab = bar instanceof ViewGroup g ? g.indexOfChild(selectedTab(g)) : -1;
+            ViewGroup list = findActiveList(bar);
+            Class<?> kind = list == null ? null : list.getClass();
+            if (tab == loggedTab && kind == loggedList) return;
+            loggedTab = tab;
+            loggedList = kind;
+            ModuleLog.line(TAG + "adaptive nav on tab " + tab + " via touch"
+                    + (kind == null ? "" : " + list " + kind.getSimpleName()));
+        }
+
+        private static int recyclerViewId = -1;
+
         private ViewGroup findActiveList(View bar) {
             ViewGroup cached = activeList.get();
             if (cached != null && cached.isAttachedToWindow() && cached.isShown() && cached.getChildCount() > 0) {
                 return cached;
             }
             long now = SystemClock.uptimeMillis();
-            if (now - listSearchedAt < 250) return cached;
+            if (now - listSearchedAt < 250) return null;
             listSearchedAt = now;
             View root = bar.getRootView();
             if (root == null) return null;
-            View list = root.findViewById(android.R.id.list);
-            if (list instanceof ViewGroup g && g.isShown() && g.getChildCount() > 0) {
+            if (recyclerViewId == -1) {
+                recyclerViewId = bar.getResources().getIdentifier("recycler_view", "id", bar.getContext().getPackageName());
+            }
+            // findViewById stops at the first match, which is often Home's feed kept behind the
+            // current tab: walk to the list that is actually on screen instead.
+            int rootW = root.getWidth();
+            View list = findOnScreenList(root, android.R.id.list, rootW);
+            if (list == null && recyclerViewId != 0) list = findOnScreenList(root, recyclerViewId, rootW);
+            if (list == null && reelPagerId != 0) {
+                View pager = findOnScreenById(root, reelPagerId, rootW);
+                if (pager instanceof ViewGroup vp && vp.getChildCount() > 0) list = vp.getChildAt(0);
+            }
+            if (list instanceof ViewGroup g && g.getChildCount() > 0) {
                 activeList = new WeakReference<>(g);
+                scrollAnchor = new WeakReference<>(null);
                 return g;
             }
-            int rvId = bar.getResources().getIdentifier("recycler_view", "id", bar.getContext().getPackageName());
-            if (rvId != 0) {
-                View rv = root.findViewById(rvId);
-                if (rv instanceof ViewGroup g && g.isShown() && g.getChildCount() > 0) {
-                    activeList = new WeakReference<>(g);
-                    return g;
-                }
-            }
+            activeList = new WeakReference<>(null);
             return null;
+        }
+
+        private View findOnScreenList(View root, int id, int rootW) {
+            View v = findOnScreenById(root, id, rootW);
+            return v instanceof ViewGroup g && g.getChildCount() > 0 ? v : null;
         }
 
         void applyNow() {
@@ -499,8 +628,16 @@ public final class GlassTabBarHook {
 
         private void setShadowVisible(View bar, boolean visible) {
             if (tabBarShadowId == 0 || !(bar.getParent() instanceof ViewGroup p)) return;
-            View shadow = p.findViewById(tabBarShadowId);
-            if (shadow == null) return;
+            View shadow = shadowRef.get();
+            if (shadow == null || !shadow.isAttachedToWindow() || shadow.getRootView() != bar.getRootView()) {
+                // A findViewById from the bar's parent walks the whole page: only now and then.
+                long now = SystemClock.uptimeMillis();
+                if (shadow == null && now - shadowSearchedAt < 1000) return;
+                shadowSearchedAt = now;
+                shadow = p.findViewById(tabBarShadowId);
+                shadowRef = new WeakReference<>(shadow);
+                if (shadow == null) return;
+            }
             if (!visible) {
                 if (!hidShadow) {
                     savedShadowAlpha = shadow.getAlpha();
@@ -552,6 +689,26 @@ public final class GlassTabBarHook {
 
         private View findVisibleTopBar(View root) {
             int rootW = root.getWidth();
+            // The search walks the whole window for six ids: reuse the last bar while it's still
+            // on screen, look again twice a second (and right after a tab change).
+            long now = SystemClock.uptimeMillis();
+            View cached = topBarRef.get();
+            boolean cachedOk = cached != null && cached.isAttachedToWindow() && cached.getRootView() == root
+                    && onScreen(cached, rootW);
+            if (now - topBarSearchedAt < (cachedOk ? 500 : 150)) return cachedOk ? cached : null;
+            topBarSearchedAt = now;
+            View found = searchVisibleTopBar(root, rootW);
+            topBarRef = new WeakReference<>(found);
+            return found;
+        }
+
+        private boolean onScreen(View v, int rootW) {
+            if (v.getVisibility() != View.VISIBLE || !v.isShown() || v.getHeight() <= 0 || v.getWidth() <= 0) return false;
+            v.getLocationInWindow(loc);
+            return rootW <= 0 || (loc[0] > -rootW / 2 && loc[0] < rootW / 2);
+        }
+
+        private View searchVisibleTopBar(View root, int rootW) {
             int[] ids = {homeActionBarOuterId, homeActionBarTitleId, sharedActionBarId,
                     exploreActionBarId, profileActionBarId, clipsActionBarId};
             for (int id : ids) {
@@ -611,6 +768,8 @@ public final class GlassTabBarHook {
                 navByBar.put(bar, nav);
             }
             final NavController controller = nav;
+            touchNav = new WeakReference<>(controller);
+            hookTouch(a);
             if (!watchedBars.add(bar)) {
                 controller.applyNow();
                 refresh(bar);
@@ -647,6 +806,37 @@ public final class GlassTabBarHook {
             liftReels(bar);
         } catch (Throwable t) {
             ModuleLog.line(TAG + "⚠️ watch: " + t);
+        }
+    }
+
+    private static WeakReference<NavController> touchNav = new WeakReference<>(null);
+    private static boolean touchHooked;
+
+    /** Feeds finger drags to Adaptive nav; a field read and a few float ops per event, nothing when off. */
+    private static synchronized void hookTouch(Activity a) {
+        if (touchHooked || !FeatureFlags.glassTabBar) return;
+        touchHooked = true;
+        try {
+            // IG's activities route touches through IgFragmentActivity; one hook only, so a super
+            // call can't count a move twice.
+            Method dispatch;
+            try {
+                dispatch = a.getClassLoader().loadClass("com.instagram.base.activity.IgFragmentActivity")
+                        .getDeclaredMethod("dispatchTouchEvent", MotionEvent.class);
+            } catch (Throwable notThere) {
+                dispatch = Activity.class.getDeclaredMethod("dispatchTouchEvent", MotionEvent.class);
+            }
+            XposedBridge.hookMethod(dispatch, new XC_MethodHook() {
+                @Override
+                protected void beforeHookedMethod(MethodHookParam param) {
+                    JitGuard.tick(param.method);
+                    NavController c = touchNav.get();
+                    if (c == null || !(param.args[0] instanceof MotionEvent ev)) return;
+                    try { c.onTouch((Activity) param.thisObject, ev); } catch (Throwable ignored) {}
+                }
+            });
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "⚠️ adaptive touch: " + t);
         }
     }
 
@@ -695,7 +885,25 @@ public final class GlassTabBarHook {
         return false;
     }
 
+    // liftReels() runs on every frame while a reel is on screen: scratch reused, main thread only.
+    private static final Set<View> liftSeen = Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+    private static final ArrayList<View> liftScratch = new ArrayList<>();
+    private static final int[] liftAt = new int[2], stillAt = new int[2], footerAt = new int[2];
+
+    private static void unsetMissing(Map<View, Float> map, Set<View> seen, int kind) {
+        if (map.isEmpty()) return;
+        liftScratch.clear();
+        liftScratch.addAll(map.keySet());
+        for (View v : liftScratch) {
+            if (v == null || seen.contains(v)) continue;
+            if (kind == 0) lift(v, 0); else if (kind == 1) scale(v, 1f); else stretch(v, 1f);
+        }
+        liftScratch.clear();
+    }
+
     private static void liftReels(View bar) {
+        Set<View> seen = liftSeen;
+        seen.clear();
         try {
             boolean topPos = isTopPosition();
             boolean floating = !topPos && behind() && FeatureFlags.glassReelsBehind && bar.isShown() && bar.getHeight() > 0
@@ -703,10 +911,9 @@ public final class GlassTabBarHook {
             boolean solid = !topPos && !floating && FeatureFlags.forceReelScrubber && bar.isShown() && bar.getHeight() > 0;
             if (!floating && !solid && lifted.isEmpty() && filled.isEmpty() && stretched.isEmpty()) return;
             View pager = reelPager(bar);
-            Set<View> seen = Collections.newSetFromMap(new java.util.IdentityHashMap<>());
             if (solid && pager instanceof ViewGroup vp && vp.isShown() && vp.getChildCount() > 0
                     && vp.getChildAt(0) instanceof ViewGroup list) {
-                int[] at = new int[2];
+                int[] at = liftAt;
                 int barTop = restingBarTop(bar, at);
                 for (int i = 0; i < list.getChildCount(); i++) {
                     View item = list.getChildAt(i);
@@ -726,7 +933,7 @@ public final class GlassTabBarHook {
             }
             if (floating && pager instanceof ViewGroup vp && vp.isShown() && vp.getChildCount() > 0
                     && vp.getChildAt(0) instanceof ViewGroup list) {
-                int[] at = new int[2];
+                int[] at = liftAt;
                 int barTop = restingBarTop(bar, at);
                 vp.getLocationInWindow(at);
                 int vpWinY = at[1];
@@ -756,14 +963,44 @@ public final class GlassTabBarHook {
                         seen.add(host);
                         lift(host, -still(host, gap, barTop, itemOffsetY, d));
                     }
+                    liftBottomRows(item, seen, gap, barTop, itemOffsetY, d);
                 }
             }
             if (floating) liftFooter(bar, pager, seen);
-            for (View v : new ArrayList<>(lifted.keySet())) if (v != null && !seen.contains(v)) lift(v, 0);
-            for (View v : new ArrayList<>(filled.keySet())) if (v != null && !seen.contains(v)) scale(v, 1f);
-            for (View v : new ArrayList<>(stretched.keySet())) if (v != null && !seen.contains(v)) stretch(v, 1f);
+            unsetMissing(lifted, seen, 0);
+            unsetMissing(filled, seen, 1);
+            unsetMissing(stretched, seen, 2);
         } catch (Throwable t) {
             ModuleLog.line(TAG + "⚠️ reels lift: " + t);
+        } finally {
+            seen.clear();
+            liftScratch.clear();
+        }
+    }
+
+    private static boolean loggedBottomRow;
+
+    /**
+     * Rows Instagram adds at the bottom of a reel without an id (the "Not interested /
+     * Interested" pair) sit next to the buttons, under the glass bar: lift them with the rest.
+     */
+    private static void liftBottomRows(View item, Set<View> seen, int gap, int barTop, int itemOffsetY, float d) {
+        if (gap <= 0 || reelLiftIds.length < 2 || reelLiftIds[1] == 0) return;
+        View ufi = item.findViewById(reelLiftIds[1]);
+        if (ufi == null || !(ufi.getParent() instanceof ViewGroup parent) || parent == item) return;
+        int pw = parent.getWidth(), ph = parent.getHeight();
+        if (pw <= 0 || ph <= 0) return;
+        for (int i = 0; i < parent.getChildCount(); i++) {
+            View c = parent.getChildAt(i);
+            if (c.getId() != View.NO_ID || seen.contains(c) || c.getVisibility() != View.VISIBLE) continue;
+            int h = c.getHeight();
+            if (h < 32f * d || h > 160f * d || c.getWidth() < pw * 0.8f || c.getTop() < ph * 0.75f) continue;
+            seen.add(c);
+            lift(c, -still(c, gap, barTop, itemOffsetY, d));
+            if (!loggedBottomRow) {
+                loggedBottomRow = true;
+                ModuleLog.line(TAG + "row under a reel lifted above the bar: " + c.getClass().getSimpleName() + " " + h + "px");
+            }
         }
     }
 
@@ -786,7 +1023,7 @@ public final class GlassTabBarHook {
             byOwn = Math.max(0, gap + Math.round(own));
         }
         if (v.isShown() && v.getHeight() > 0) {
-            int[] at = new int[2];
+            int[] at = stillAt;
             v.getLocationInWindow(at);
             int naturalBottom = at[1] - itemOffsetY + v.getHeight() - Math.round(v.getTranslationY() - own);
             int pad = Math.round(4f * density);
@@ -807,8 +1044,7 @@ public final class GlassTabBarHook {
      */
     private static void liftFooter(View bar, View pager, Set<View> seen) {
         if (reelFooterId == 0 || pager == null || !pager.isShown()) return;
-        View root = bar.getRootView();
-        View footer = root == null ? null : root.findViewById(reelFooterId);
+        View footer = reelFooter(bar);
         if (footer == null || !footer.isShown() || footer.getHeight() <= 0) {
             int state = footer == null ? -1 : footer.isShown() ? footer.getHeight() : -2;
             if (state != lastFooterState) {
@@ -819,7 +1055,7 @@ public final class GlassTabBarHook {
             return;
         }
         lastFooterState = 0;
-        int[] at = new int[2];
+        int[] at = footerAt;
         int barTop = restingBarTop(bar, at);
         footer.getLocationInWindow(at);
         int bottom = at[1] + footer.getHeight() - Math.round(footer.getTranslationY() - own(footer));
@@ -831,6 +1067,24 @@ public final class GlassTabBarHook {
         if (over <= 0 || over > Math.max(bar.getHeight() * 3, Math.round(240f * bar.getResources().getDisplayMetrics().density))) return;
         seen.add(footer);
         lift(footer, -over);
+    }
+
+    private static WeakReference<View> reelFooter = new WeakReference<>(null);
+    private static long reelFooterLookedAt;
+
+    /** The Reels footer, kept between frames: finding it walks the whole window. */
+    private static View reelFooter(View bar) {
+        View root = bar.getRootView();
+        if (root == null) return null;
+        View f = reelFooter.get();
+        boolean ok = f != null && f.isAttachedToWindow() && f.getRootView() == root;
+        if (ok && f.isShown()) return f;
+        long now = SystemClock.uptimeMillis();
+        if (now - reelFooterLookedAt < 150) return ok ? f : null;
+        reelFooterLookedAt = now;
+        f = root.findViewById(reelFooterId);
+        reelFooter = new WeakReference<>(f);
+        return f;
     }
 
     private static View scrubberHost(View item) {

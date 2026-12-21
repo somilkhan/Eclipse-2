@@ -352,6 +352,7 @@ public class SettingsManager {
             io.github.somilkhan.instaeclipse2.ota.Ota.setEnabled(appContext, FeatureFlags.autoFixes);
             io.github.somilkhan.instaeclipse2.mods.ghost.KeepUnsentMessagesHook.onSettingsChanged();
             io.github.somilkhan.instaeclipse2.mods.ghost.ConversationMenuHook.refreshAll();
+            io.github.somilkhan.instaeclipse2.mods.ui.ProfileMenuHook.refreshAllBars();
             io.github.somilkhan.instaeclipse2.mods.ui.GlassLive.notifyChanged();
             if (appliedHideState != null && appliedHideState != FeatureFlags.hideSpecificChats)
                 io.github.somilkhan.instaeclipse2.mods.ghost.HideChatsHook.refreshKnownAccounts();
@@ -762,6 +763,7 @@ public class SettingsManager {
             io.github.somilkhan.instaeclipse2.ota.Ota.setEnabled(appContext, FeatureFlags.autoFixes);
             io.github.somilkhan.instaeclipse2.mods.ghost.KeepUnsentMessagesHook.onSettingsChanged();
             io.github.somilkhan.instaeclipse2.mods.ghost.ConversationMenuHook.refreshAll();
+            io.github.somilkhan.instaeclipse2.mods.ui.ProfileMenuHook.refreshAllBars();
             io.github.somilkhan.instaeclipse2.mods.ui.GlassLive.notifyChanged();
             if (appliedHideState != null && appliedHideState != FeatureFlags.hideSpecificChats)
                 io.github.somilkhan.instaeclipse2.mods.ghost.HideChatsHook.refreshKnownAccounts();

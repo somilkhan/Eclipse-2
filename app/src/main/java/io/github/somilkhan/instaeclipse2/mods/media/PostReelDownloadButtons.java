@@ -500,6 +500,6 @@ public final class PostReelDownloadButtons {
     private static boolean skipped(String name) {
         return name.startsWith("java.") || name.startsWith("android.") || name.startsWith("kotlin")
                 || name.startsWith("androidx.compose") || name.startsWith("dalvik.")
-                || name.startsWith("com.facebook.litho") || name.startsWith("ps.reso.");
+                || name.startsWith("com.facebook.litho") || name.startsWith("io.github.somilkhan.instaeclipse2.");
     }
 }

@@ -447,6 +447,7 @@ public final class GlassChatHook {
         private static final Thread MAIN = android.os.Looper.getMainLooper().getThread();
         private static final Map<View, Boolean> isHeader = new java.util.WeakHashMap<>();
         private static final RectF rect = new RectF();
+        private static final Paint pillBase = new Paint(Paint.ANTI_ALIAS_FLAG);
         private static int depth;
         private static boolean drawing;
         private static boolean curDark;
@@ -581,8 +582,16 @@ public final class GlassChatHook {
             replaced++;
             rect.set(l, t, r, b);
             float rad = Math.min(Math.min(rx, ry), s / 2f);
+            // A name chip (pill) sits over the bottom of the avatar on the new header: Instagram's
+            // fill is opaque there, so give the glass an opaque page-colour base or the avatar
+            // shows through the chip and the two look merged.
+            boolean pill = w > h * 1.3f;
             drawing = true;
             try {
+                if (pill) {
+                    pillBase.setColor(curColor);
+                    c.drawRoundRect(rect, rad, rad, pillBase);
+                }
                 IgColorRemapEngine.withBypass(() ->
                         GlassLook.chatDrop(c, rect, rad, d, curDark, curColor, curParams));
             } finally {
@@ -733,9 +742,22 @@ public final class GlassChatHook {
         return v.getClass().getSimpleName();
     }
 
+    /**
+     * Per-class answers of {@link #isCompose} and the class part of {@link #isAvatar}: the header
+     * drops walk the header on every draw, and getSimpleName() allocates each time.
+     */
+    private static final Map<Class<?>, Boolean> composeClasses = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<Class<?>, Boolean> avatarClasses = new java.util.concurrent.ConcurrentHashMap<>();
+
     private static boolean isCompose(View v) {
-        String n = v.getClass().getName();
-        return n.endsWith("ComposeView") || n.contains("AndroidComposeView");
+        Class<?> c = v.getClass();
+        Boolean known = composeClasses.get(c);
+        if (known == null) {
+            String n = c.getName();
+            known = n.endsWith("ComposeView") || n.contains("AndroidComposeView");
+            composeClasses.put(c, known);
+        }
+        return known;
     }
 
     private static boolean hasComposeDescendant(View v, int depth) {
@@ -753,9 +775,15 @@ public final class GlassChatHook {
         if (id != View.NO_ID) {
             for (int aid : avatarIds) if (aid != 0 && aid == id) return true;
         }
-        String n = v.getClass().getSimpleName();
-        return n.contains("Avatar") || n.contains("ProfileImage")
-                || n.contains("GradientSpinner") || n.contains("FaceSwarm");
+        Class<?> c = v.getClass();
+        Boolean known = avatarClasses.get(c);
+        if (known == null) {
+            String n = c.getSimpleName();
+            known = n.contains("Avatar") || n.contains("ProfileImage")
+                    || n.contains("GradientSpinner") || n.contains("FaceSwarm");
+            avatarClasses.put(c, known);
+        }
+        return known;
     }
 
     private static boolean hasTextDescendant(View v, int depth) {

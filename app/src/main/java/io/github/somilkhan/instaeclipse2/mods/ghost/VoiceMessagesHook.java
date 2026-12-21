@@ -142,15 +142,15 @@ public class VoiceMessagesHook {
     // ── entry points ─────────────────────────────────────────────────────────
 
     /** "Voice messages" in the module's thread header menu. True once added (or not placeable). */
-    private static boolean addToHeaderMenu(Activity a) {
+    static boolean addToHeaderMenu(Activity a) {
         try {
             if (!FeatureFlags.voiceMessagesList) return true;
             int headerId = a.getResources().getIdentifier("direct_thread_header", "id", a.getPackageName());
             if (headerId == 0 || a.findViewById(headerId) == null) return false;
             if (ThreadHeaderMenu.has(a, "voice")) return true;
             return ThreadHeaderMenu.add(a, "voice", I18n.t(a, R.string.ig_voice_messages), () -> {
-                String id = CurrentThreadTracker.currentThreadId();
-                if (id == null) try { id = UnsentThreadButtonHook.openThread.get(); } catch (Throwable ignored) {}
+                String id = ChatExportHook.openThreadId();
+                if (id == null) id = HideChatsHook.resolveThreadId(a);
                 show(a, id, null, ConversationMenuHook.chatTitle(a));
             });
         } catch (Throwable t) {
@@ -290,7 +290,7 @@ public class VoiceMessagesHook {
         note.setTextSize(13);
         dlg.view(note);
         SimpleDateFormat fmt = new SimpleDateFormat("EEE d MMM yyyy, HH:mm", Locale.getDefault());
-        for (Voice v : voices) dlg.view(row(a, dlg, player, v, fmt));
+        for (Voice v : voices) dlg.grouped(row(a, dlg, player, v, fmt));
         dlg.onDismiss(player::release);
         try {
             Dialog shown = dlg.show();
@@ -305,7 +305,6 @@ public class VoiceMessagesHook {
         LinearLayout card = new LinearLayout(a);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dlg.dp(12), dlg.dp(10), dlg.dp(12), dlg.dp(10));
-        card.setBackground(dlg.cardBg());
 
         LinearLayout top = new LinearLayout(a);
         top.setGravity(Gravity.CENTER_VERTICAL);
