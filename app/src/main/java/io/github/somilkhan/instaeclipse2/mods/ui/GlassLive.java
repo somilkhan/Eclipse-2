@@ -35,7 +35,8 @@ public final class GlassLive {
                 || "glassReelsBehind".equals(key)
                 || "glassSheets".equals(key)
                 || "glassTopBar".equals(key)
-                || "glassChats".equals(key);
+                || "glassChats".equals(key)
+                || "glassReelsButtons".equals(key);
     }
 
     /** Registers a listener tied weakly to {@code owner} (typically a View or hook state object). */
@@ -52,14 +53,20 @@ public final class GlassLive {
         Looper main = Looper.getMainLooper();
         if (main == null) return;
         Runnable task = () -> {
-            Activity a = UIHookManager.getCurrentActivity();
-            if (a != null && !a.isFinishing() && !a.isDestroyed()) {
-                try {
-                    if (FeatureFlags.glassSheets) GlassSheetHook.watchActivity(a);
-                    if (FeatureFlags.glassTopBar) GlassTopBarHook.watchActivity(a);
-                    if (FeatureFlags.glassChats) GlassChatHook.watchActivity(a);
-                    if (FeatureFlags.glassTabBar) GlassTabBarHook.watchActivity(a);
-                } catch (Throwable ignored) {}
+            Activity mainAct = UIHookManager.getCurrentActivity();
+            Activity topAct = UIHookManager.getLastResumedActivity();
+            Activity[] targets = (topAct != null && topAct != mainAct)
+                    ? new Activity[]{mainAct, topAct} : new Activity[]{mainAct};
+            for (Activity a : targets) {
+                if (a != null && !a.isFinishing() && !a.isDestroyed()) {
+                    try {
+                        if (FeatureFlags.glassSheets) GlassSheetHook.watchActivity(a);
+                        if (FeatureFlags.glassTopBar) GlassTopBarHook.watchActivity(a);
+                        if (FeatureFlags.glassChats) GlassChatHook.watchActivity(a);
+                        if (FeatureFlags.glassTabBar) GlassTabBarHook.watchActivity(a);
+                        if (FeatureFlags.glassReelsButtons) GlassReelsButtonsHook.watchActivity(a);
+                    } catch (Throwable ignored) {}
+                }
             }
             List<Runnable> snapshot;
             synchronized (listeners) {

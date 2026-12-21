@@ -290,6 +290,10 @@ public final class EdgeToEdgeHook {
         final java.util.Set<View> alone = java.util.Collections.newSetFromMap(new WeakHashMap<>());
         final int[] at = new int[2];
         final Scrim bottomScrim = new Scrim();
+        /** Fills the gap under a lifted sheet, behind the navigation buttons, in the sheet's colour. */
+        final ColorDrawable sheetStrip = new ColorDrawable();
+        boolean sheetStripOn;
+        java.lang.ref.WeakReference<View> sheetInner;
         boolean bottomScrimOn, whiteIcons, lightPage;
         int top, bottom, cutout;
         /** Behind the navigation buttons: see-through, or the colour of a bar that isn't floating. */
@@ -385,6 +389,7 @@ public final class EdgeToEdgeHook {
         void sheet(Activity a) {
             View inner = a.findViewById(id(a, "layout_container_bottom_sheet"));
             View sheet = inner;
+            sheetInner = inner == null ? null : new java.lang.ref.WeakReference<>(inner);
             while (sheet != null && sheet.getParent() != coordinator) sheet = sheet.getParent() instanceof View v ? v : null;
             if (sheet == null || bottom == 0) return;
             int now = margin(sheet).bottomMargin, want = margin(coordinator).bottomMargin == 0 ? bottom : 0;
@@ -426,7 +431,9 @@ public final class EdgeToEdgeHook {
                 if (floating) panel.getOverlay().add(bottomScrim); else panel.getOverlay().remove(bottomScrim);
                 bottomScrimOn = floating;
             }
-            bottomScrim.bottom(panel.getWidth(), panel.getHeight(), bottom, pageColor);
+            boolean reelsNow = isReelsVisible();
+            bottomScrim.bottom(panel.getWidth(), panel.getHeight(), bottom,
+                    reelsNow ? Color.BLACK : pageColor, reelsNow);
             navColor = floating ? Color.TRANSPARENT : fill(bar.getBackground());
             if (floating) {
                 for (View v : holders) if (v != null) drop(v);
@@ -475,16 +482,35 @@ public final class EdgeToEdgeHook {
                     || v.findViewById(id(a, "reel_viewer_media_container")) != null;
         }
 
+        private boolean isReelsVisible() {
+            // If layout_container_main has a visible non-Reels page stacked on top of the tab pager,
+            // that page owns the screen (e.g. a creator's Profile opened from Reels).
+            Activity a = activity.get();
+            if (a != null) {
+                View mainContainer = a.findViewById(id(a, "layout_container_main"));
+                Page mainPage = mainContainer == null ? null : pages.get(mainContainer);
+                if (mainPage != null && !mainPage.reels && mainPage.content.get() != null
+                        && mainPage.content.get().isShown() && mainPage.view.isShown()) {
+                    return false;
+                }
+            }
+            for (Page p : pages.values()) {
+                if (!p.reels || !p.view.isShown()) continue;
+                p.view.getLocationInWindow(at);
+                if (Math.abs(at[0]) <= 8) return true;
+            }
+            return false;
+        }
+
         /**
          * Reels is dark in light mode too: white clock and buttons there. Instagram sets them for its
          * other pages; only what was changed for Reels is put back.
          */
         void icons() {
-            boolean reels = false;
-            for (Page p : pages.values()) {
-                if (!p.reels || !p.view.isShown()) continue;
-                p.view.getLocationInWindow(at);
-                if (at[0] == 0) reels = true;
+            boolean reels = isReelsVisible();
+            if (bottomScrimOn && bottom > 0) {
+                bottomScrim.bottom(panel.getWidth(), panel.getHeight(), bottom,
+                        reels ? Color.BLACK : pageColor, reels);
             }
             if (!reels && !whiteIcons) return;
             androidx.core.view.WindowInsetsControllerCompat bars =
@@ -512,14 +538,50 @@ public final class EdgeToEdgeHook {
             clearBars();
             for (Page p : pages.values()) p.follow(top);
             icons();
+            sheetStrip();
+        }
+
+        /**
+         * A sheet ends above the navigation buttons; with the window see-through there, the page
+         * behind showed in that gap. The strip follows the sheet while it slides or is dragged.
+         */
+        void sheetStrip() {
+            View inner = sheetInner == null ? null : sheetInner.get();
+            boolean show = false;
+            if (inner != null && bottom > 0 && inner.isShown() && inner.isLaidOut() && inner.getHeight() > 0) {
+                int screen = window.getDecorView().getHeight();
+                inner.getLocationInWindow(at);
+                int left = at[0], end = at[1] + inner.getHeight();
+                if (end < screen && end >= screen - bottom - 2) {
+                    coordinator.getLocationInWindow(at);
+                    sheetStrip.setBounds(left - at[0], end - at[1], left - at[0] + inner.getWidth(), screen - at[1]);
+                    sheetStrip.setColor(sheetColor(inner));
+                    show = true;
+                }
+            }
+            if (show != sheetStripOn) {
+                if (show) coordinator.getOverlay().add(sheetStrip); else coordinator.getOverlay().remove(sheetStrip);
+                sheetStripOn = show;
+            }
+        }
+
+        /** The sheet's own background colour, from it or its first children; else the page colour. */
+        int sheetColor(View inner) {
+            View v = inner;
+            for (int depth = 0; v != null && depth < 3; depth++) {
+                int c = solid(v.getBackground());
+                if (c != Color.TRANSPARENT) return c;
+                v = v instanceof ViewGroup g && g.getChildCount() > 0 ? g.getChildAt(0) : null;
+            }
+            return pageColor;
         }
 
         void clearBars() {
             if (window.getStatusBarColor() != Color.TRANSPARENT) window.setStatusBarColor(Color.TRANSPARENT);
             if (window.getNavigationBarColor() != navColor) window.setNavigationBarColor(navColor);
-            if (Build.VERSION.SDK_INT >= 29 && window.isNavigationBarContrastEnforced()) {
-                window.setNavigationBarContrastEnforced(false);
-                window.setStatusBarContrastEnforced(false);
+            if (Build.VERSION.SDK_INT >= 29) {
+                if (window.isNavigationBarContrastEnforced()) window.setNavigationBarContrastEnforced(false);
+                if (window.isStatusBarContrastEnforced()) window.setStatusBarContrastEnforced(false);
             }
         }
     }
@@ -567,8 +629,8 @@ public final class EdgeToEdgeHook {
                 story = true;
                 return;
             }
-            if (view.findViewById(id(a, "root_clips_layout")) != null) {
-                bar = view.findViewById(id(a, "clips_viewer_action_bar"));
+            if (first.findViewById(id(a, "root_clips_layout")) != null) {
+                bar = first.findViewById(id(a, "clips_viewer_action_bar"));
                 reels = bar != null;
             } else if (view.findViewById(id(a, "main_feed_action_bar")) != null) {
                 bar = view.findViewById(id(a, "action_bar_LinearLayout"));
@@ -726,6 +788,15 @@ public final class EdgeToEdgeHook {
         return Color.alpha(c) == 0 ? Color.TRANSPARENT : c | 0xFF000000;
     }
 
+    /** A drawable's single, opaque colour, or transparent when it has none. */
+    private static int solid(Drawable d) {
+        int c = Color.TRANSPARENT;
+        if (d instanceof ColorDrawable cd) c = cd.getColor();
+        else if (d instanceof android.graphics.drawable.GradientDrawable gd && gd.getColor() != null)
+            c = gd.getColor().getDefaultColor();
+        return Color.alpha(c) < 0xF0 ? Color.TRANSPARENT : c;
+    }
+
     private static ViewGroup.MarginLayoutParams margin(View v) {
         return (ViewGroup.MarginLayoutParams) v.getLayoutParams();
     }
@@ -836,16 +907,21 @@ public final class EdgeToEdgeHook {
         }
 
         /** The shade behind the navigation buttons, for bright pictures. */
-        void bottom(int width, int height, int strip, int color) {
+        private int bottomMaxAlpha = -1;
+
+        void bottom(int width, int height, int strip, int color, boolean subtleDark) {
             int h = Math.round(strip * 1.3f);
-            if (width == getBounds().width() && height == getBounds().bottom && strip == this.strip && color == this.color) return;
+            int maxAlpha = subtleDark ? 0x44 : 0x99;
+            if (width == getBounds().width() && height == getBounds().bottom
+                    && strip == this.strip && color == this.color && maxAlpha == bottomMaxAlpha) return;
             this.color = color;
             this.strip = strip;
+            this.bottomMaxAlpha = maxAlpha;
             light = true;
             solid = 0f;
             setBounds(0, height - h, width, height);
             int rgb = color & 0x00FFFFFF;
-            fade.setShader(new LinearGradient(0, height - h, 0, height, rgb, 0x99000000 | rgb, Shader.TileMode.CLAMP));
+            fade.setShader(new LinearGradient(0, height - h, 0, height, rgb, (maxAlpha << 24) | rgb, Shader.TileMode.CLAMP));
             invalidateSelf();
         }
 

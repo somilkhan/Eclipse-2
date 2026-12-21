@@ -98,6 +98,13 @@ public class RowGroup extends LinearLayout {
         bg.corners(row.getResources().getDisplayMetrics().density, first, last);
     }
 
+    /** Copy of the row's current corner radii when styled by RowGroup, or null otherwise. */
+    public static float[] cornerRadiiOf(@NonNull View row) {
+        if (!(row.getBackground() instanceof RowBackground bg)) return null;
+        float[] radii = bg.shape.getCornerRadii();
+        return radii == null ? null : Arrays.copyOf(radii, radii.length);
+    }
+
     private static final class RowBackground extends RippleDrawable {
         private final GradientDrawable shape;
         final int color;
@@ -108,11 +115,15 @@ public class RowGroup extends LinearLayout {
         }
 
         private RowBackground(GradientDrawable shape, int color, int ripple, int outline, float density) {
-            super(ColorStateList.valueOf(ripple), shape, null);
+            super(bypassedCsl(ripple), shape, null);
             this.shape = shape;
             this.color = color;
-            shape.setColor(color);
+            io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> shape.setColor(color));
             if (outline != 0) shape.setStroke(Math.max(1, Math.round(density)), outline);
+        }
+
+        private static ColorStateList bypassedCsl(int color) {
+            return io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> ColorStateList.valueOf(color));
         }
 
         void corners(float density, boolean first, boolean last) {

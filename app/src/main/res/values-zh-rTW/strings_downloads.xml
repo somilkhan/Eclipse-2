@@ -21,7 +21,7 @@
     <string name="dl_select_max">最多可選取 %1$d 則貼文</string>
     <string name="dl_select_none">點按貼文即可選取</string>
     <string name="dl_profile_select">在個人檔案選取貼文</string>
-    <string name="dl_profile_select_sub">個人檔案頂端的選取按鈕，可選取多則貼文一起下載</string>
+    <string name="dl_profile_select_sub">在個人檔案選單中選取多則貼文一起下載</string>
     <string name="dl_button_posts">貼文下載按鈕</string>
     <string name="dl_button_posts_sub">在每則貼文的操作列中、儲存按鈕左側顯示下載按鈕</string>
     <string name="dl_button_reels">Reels 下載按鈕</string>
@@ -33,4 +33,6 @@
     <string name="dl_coll_new">新增收藏集</string>
     <string name="dl_coll_name">收藏集名稱</string>
     <string name="dl_coll_bad_name">請輸入不含 / 或 \\ 的名稱</string>
+    <string name="dl_button_view_once">限看一次下載按鈕</string>
+    <string name="dl_button_view_once_sub">在限看一次照片與影片檢視器頂端顯示下載按鈕</string>
 </resources>

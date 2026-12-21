@@ -74,13 +74,23 @@ public final class GlassLook {
      * the configured {@link GlassConfig.TintMode}.
      */
     public static int resolveTintColor(int baseColor, boolean dark, GlassConfig.Params p) {
+        return resolveTintColor(baseColor, dark, p, 0);
+    }
+
+    /**
+     * Same as {@link #resolveTintColor(int, boolean, GlassConfig.Params)} with an optional
+     * {@code accentOverride} (non-zero ARGB) for companion previews where {@link IgThemeEngine}
+     * is not active.
+     */
+    public static int resolveTintColor(int baseColor, boolean dark, GlassConfig.Params p, int accentOverride) {
         int base = baseColor | 0xFF000000;
         if (p == null || p.tintMode == GlassConfig.TintMode.AUTO) return base;
         switch (p.tintMode) {
             case NEUTRAL:
                 return dark ? 0xFF14161A : 0xFFF5F7FB;
             case ACCENT: {
-                int accent = IgThemeEngine.accentOr(dark ? 0xFFFFB1C2 : 0xFF9A3D58) | 0xFF000000;
+                int fallback = accentOverride != 0 ? accentOverride : (dark ? 0xFFFFB1C2 : 0xFF9A3D58);
+                int accent = (accentOverride != 0 ? accentOverride : IgThemeEngine.accentOr(fallback)) | 0xFF000000;
                 float mix = p.style == GlassConfig.Style.SOLID ? 0.24f : 0.36f;
                 return blendRgb(base, accent, mix);
             }
@@ -324,6 +334,41 @@ public final class GlassLook {
     private static final Path glowClip = new Path();
 
     /**
+     * Tiny main-thread cache of geometry- and colour-stable {@link LinearGradient}s. The glass
+     * surfaces redraw on every scroll frame but their gradients only change when the surface
+     * resizes or its colours change, so without this a fresh Shader was allocated per draw (GC
+     * churn → scroll stutter). Each cache keeps a few slots so sibling surfaces drawn in the same
+     * frame (header + capsule + nav bar) don't evict each other. Main thread only, so no locking.
+     */
+    private static final class GradCache {
+        private final long[] keys = new long[16];
+        private final LinearGradient[] vals = new LinearGradient[16];
+        private int clock;
+
+        LinearGradient get(long key) {
+            for (int i = 0; i < keys.length; i++) if (vals[i] != null && keys[i] == key) return vals[i];
+            return null;
+        }
+
+        LinearGradient put(long key, LinearGradient g) {
+            int s = clock++ & 15;
+            keys[s] = key;
+            vals[s] = g;
+            return g;
+        }
+    }
+
+    private static long mix(long k, int v) { return k * 31 + v; }
+    private static long mix(long k, float v) { return k * 31 + Math.round(v); }
+
+    private static final GradCache glowCache = new GradCache();
+    private static final GradCache rimCache = new GradCache();
+    private static final GradCache lensSheenCache = new GradCache();
+    private static final GradCache lensRimCache = new GradCache();
+    private static final GradCache dropSheenCache = new GradCache();
+    private static final GradCache dropRimCache = new GradCache();
+
+    /**
      * Volumetric internal glass glow: a soft luminous top-edge sheen + subtle lower bounce light,
      * plus an interactive touch glow when {@code press > 0}. Main thread only.
      */
@@ -345,10 +390,16 @@ public final class GlassLook {
                 ? blendRgb(0xFFFFFFFF, resolveTintColor(Color.WHITE, dark, p), 0.25f) & 0x00FFFFFF
                 : 0x00FFFFFF;
         glowPaint.setStyle(Paint.Style.FILL);
-        glowPaint.setShader(new LinearGradient(0, r.top, 0, r.bottom,
-                new int[]{(topAlpha << 24) | hiCol, (midAlpha << 24) | hiCol, 0x00FFFFFF,
-                        (botAlpha << 24) | (dark ? hiCol : 0x00000000)},
-                new float[]{0f, 0.32f, 0.68f, 1f}, Shader.TileMode.CLAMP));
+        long gk = mix(mix(mix(mix(mix(mix(mix(1125899906842597L, r.top), r.bottom),
+                topAlpha), midAlpha), botAlpha), hiCol), dark ? 1 : 0);
+        LinearGradient gg = glowCache.get(gk);
+        if (gg == null) {
+            gg = glowCache.put(gk, new LinearGradient(0, r.top, 0, r.bottom,
+                    new int[]{(topAlpha << 24) | hiCol, (midAlpha << 24) | hiCol, 0x00FFFFFF,
+                            (botAlpha << 24) | (dark ? hiCol : 0x00000000)},
+                    new float[]{0f, 0.32f, 0.68f, 1f}, Shader.TileMode.CLAMP));
+        }
+        glowPaint.setShader(gg);
         c.drawRoundRect(r, rad, rad, glowPaint);
 
         // Interactive press bloom radiating under the touched tab/control.
@@ -413,8 +464,13 @@ public final class GlassLook {
         float scale = p.style == GlassConfig.Style.FROSTED ? f * 0.65f : f;
         int hi = (Math.round(255 * (dark ? 0.62f : 0.88f) * scale) << 24) | 0x00FFFFFF;
         int mid = (Math.round(255 * (dark ? 0.14f : 0.24f) * scale) << 24) | 0x00FFFFFF;
-        rimPaint.setShader(new LinearGradient(r.left, r.top, r.right, r.bottom,
-                new int[]{hi, mid, mid, hi}, new float[]{0f, 0.35f, 0.65f, 1f}, Shader.TileMode.CLAMP));
+        long rk = mix(mix(mix(mix(mix(mix(3367900313L, r.left), r.top), r.right), r.bottom), hi), mid);
+        LinearGradient rg = rimCache.get(rk);
+        if (rg == null) {
+            rg = rimCache.put(rk, new LinearGradient(r.left, r.top, r.right, r.bottom,
+                    new int[]{hi, mid, mid, hi}, new float[]{0f, 0.35f, 0.65f, 1f}, Shader.TileMode.CLAMP));
+        }
+        rimPaint.setShader(rg);
         c.drawRoundRect(tmp, rr, rr, rimPaint);
     }
 
@@ -525,9 +581,15 @@ public final class GlassLook {
         int topSheen = (Math.round(255 * (dark ? 0.24f : 0.42f) * glowF) << 24) | 0x00FFFFFF;
         int botShade = (Math.round(255 * (dark ? 0.14f : 0.08f) * glowF) << 24);
         bubbleSheen.setStyle(Paint.Style.FILL);
-        bubbleSheen.setShader(new LinearGradient(r.centerX() + tiltX, r.top, r.centerX() - tiltX, r.bottom,
-                new int[]{topSheen, 0x00FFFFFF, 0x00000000, botShade},
-                new float[]{0f, 0.46f, 0.72f, 1f}, Shader.TileMode.CLAMP));
+        long sk = mix(mix(mix(mix(mix(mix(1125899906842597L, r.centerX()), tiltX),
+                r.top), r.bottom), topSheen), botShade);
+        LinearGradient sg = lensSheenCache.get(sk);
+        if (sg == null) {
+            sg = lensSheenCache.put(sk, new LinearGradient(r.centerX() + tiltX, r.top, r.centerX() - tiltX, r.bottom,
+                    new int[]{topSheen, 0x00FFFFFF, 0x00000000, botShade},
+                    new float[]{0f, 0.46f, 0.72f, 1f}, Shader.TileMode.CLAMP));
+        }
+        bubbleSheen.setShader(sg);
         c.drawRoundRect(r, radius, radius, bubbleSheen);
 
         if (p.edgeHighlight > 0) {
@@ -538,8 +600,14 @@ public final class GlassLook {
             int c1 = (Math.round(255 * (dark ? 0.18f : 0.28f) * edgeF) << 24) | 0x00FFFFFF;
             int c2 = (Math.round(255 * (dark ? 0.16f : 0.10f) * edgeF) << 24) | (dark ? 0x00FFFFFF : 0x00000000);
             int c3 = (Math.round(255 * (dark ? 0.48f : 0.24f) * edgeF) << 24) | (dark ? 0x00FFFFFF : 0x00000000);
-            bubbleRim.setShader(new LinearGradient(r.left + tiltX, r.top, r.right - tiltX, r.bottom,
-                    new int[]{c0, c1, c2, c3}, new float[]{0f, 0.35f, 0.65f, 1f}, Shader.TileMode.CLAMP));
+            long lrk = mix(mix(mix(mix(mix(mix(mix(mix(3367900313L, r.left), r.right), tiltX),
+                    r.top), r.bottom), c0), c1), c3);
+            LinearGradient lrg = lensRimCache.get(lrk);
+            if (lrg == null) {
+                lrg = lensRimCache.put(lrk, new LinearGradient(r.left + tiltX, r.top, r.right - tiltX, r.bottom,
+                        new int[]{c0, c1, c2, c3}, new float[]{0f, 0.35f, 0.65f, 1f}, Shader.TileMode.CLAMP));
+            }
+            bubbleRim.setShader(lrg);
             tmp.set(r);
             tmp.inset(sw / 2f, sw / 2f);
             float rr = Math.max(0f, radius - sw / 2f);
@@ -566,6 +634,11 @@ public final class GlassLook {
      */
     public static void chatDrop(Canvas c, RectF r, float radius, float density, boolean dark,
                                 int baseColor, GlassConfig.Params p) {
+        chatDrop(c, r, radius, density, dark, baseColor, p, 0);
+    }
+
+    public static void chatDrop(Canvas c, RectF r, float radius, float density, boolean dark,
+                                int baseColor, GlassConfig.Params p, int accentOverride) {
         if (r.isEmpty()) return;
         if (p == null) p = GlassConfig.Params.preset(GlassConfig.Style.LIQUID);
         float rad = Math.min(radius, Math.min(r.width(), r.height()) / 2f);
@@ -573,10 +646,10 @@ public final class GlassLook {
         if (p.shadow > 0) shadow(c, r, rad, density, dark, p);
 
         dropFill.setStyle(Paint.Style.FILL);
-        int tintRgb = resolveTintColor(baseColor, dark, p) & 0x00FFFFFF;
+        int tintRgb = resolveTintColor(baseColor, dark, p, accentOverride) & 0x00FFFFFF;
         if (p.style == GlassConfig.Style.SOLID) {
             int solidBg = dark ? blendRgb(baseColor, 0xFF282C34, 0.55f) : blendRgb(baseColor, 0xFFE9EDF2, 0.7f);
-            if (p.tintMode != GlassConfig.TintMode.AUTO) solidBg = resolveTintColor(solidBg, dark, p);
+            if (p.tintMode != GlassConfig.TintMode.AUTO) solidBg = resolveTintColor(solidBg, dark, p, accentOverride);
             dropFill.setColor(solidBg | 0xFF000000);
             c.drawRoundRect(r, rad, rad, dropFill);
             if (p.edgeHighlight > 0) edge(c, r, rad, density, dark, p.edgeFactor());
@@ -591,8 +664,11 @@ public final class GlassLook {
                 : (dark ? 0.10f + 0.24f * t : 0.28f + 0.32f * t);
         if (p.tintMode == GlassConfig.TintMode.ACCENT || p.tintMode == GlassConfig.TintMode.CUSTOM) {
             dropFill.setColor((Math.round(255 * fillAlpha) << 24) | tintRgb);
+        } else if (p.tintMode == GlassConfig.TintMode.NEUTRAL) {
+            int neutralRgb = dark ? 0x001E222A : 0x00F5F7FB;
+            dropFill.setColor((Math.round(255 * fillAlpha) << 24) | neutralRgb);
         } else {
-            dropFill.setColor((Math.round(255 * fillAlpha) << 24) | (dark ? 0x00FFFFFF : 0x00FFFFFF));
+            dropFill.setColor((Math.round(255 * fillAlpha) << 24) | 0x00FFFFFF);
         }
         c.drawRoundRect(r, rad, rad, dropFill);
         if (!dark) {
@@ -605,9 +681,14 @@ public final class GlassLook {
             dropSheen.setStyle(Paint.Style.FILL);
             int topA = Math.round(255 * (dark ? 0.16f : 0.36f) * gf);
             int botA = Math.round(255 * (dark ? 0.10f : 0.06f) * gf);
-            dropSheen.setShader(new LinearGradient(0, r.top, 0, r.bottom,
-                    new int[]{(topA << 24) | 0x00FFFFFF, 0x00FFFFFF, 0x00000000, (botA << 24)},
-                    new float[]{0f, 0.45f, 0.72f, 1f}, Shader.TileMode.CLAMP));
+            long dsk = mix(mix(mix(1125899906842597L, r.top), r.bottom), (topA << 8) | botA);
+            LinearGradient dsg = dropSheenCache.get(dsk);
+            if (dsg == null) {
+                dsg = dropSheenCache.put(dsk, new LinearGradient(0, r.top, 0, r.bottom,
+                        new int[]{(topA << 24) | 0x00FFFFFF, 0x00FFFFFF, 0x00000000, (botA << 24)},
+                        new float[]{0f, 0.45f, 0.72f, 1f}, Shader.TileMode.CLAMP));
+            }
+            dropSheen.setShader(dsg);
             c.drawRoundRect(r, rad, rad, dropSheen);
         }
 
@@ -620,8 +701,14 @@ public final class GlassLook {
             int c1 = (Math.round(255 * (dark ? 0.16f : 0.24f) * ef) << 24) | 0x00FFFFFF;
             int c2 = (Math.round(255 * (dark ? 0.12f : 0.10f) * ef) << 24) | (dark ? 0x00FFFFFF : 0x00000000);
             int c3 = (Math.round(255 * (dark ? 0.50f : 0.26f) * ef) << 24) | (dark ? 0x00FFFFFF : 0x00000000);
-            dropRim.setShader(new LinearGradient(r.left, r.top, r.right, r.bottom,
-                    new int[]{c0, c1, c2, c3}, new float[]{0f, 0.35f, 0.65f, 1f}, Shader.TileMode.CLAMP));
+            long drk = mix(mix(mix(mix(mix(mix(mix(3367900313L, r.left), r.top), r.right), r.bottom),
+                    c0), c1), c3);
+            LinearGradient drg = dropRimCache.get(drk);
+            if (drg == null) {
+                drg = dropRimCache.put(drk, new LinearGradient(r.left, r.top, r.right, r.bottom,
+                        new int[]{c0, c1, c2, c3}, new float[]{0f, 0.35f, 0.65f, 1f}, Shader.TileMode.CLAMP));
+            }
+            dropRim.setShader(drg);
             tmp.set(r);
             tmp.inset(sw / 2f, sw / 2f);
             float rr = Math.max(0f, rad - sw / 2f);
@@ -636,8 +723,211 @@ public final class GlassLook {
     }
 
     // ---------------------------------------------------------------------------------------------
+    // Glass over a playing video (Reels): no sampling, the material is drawn
+    // ---------------------------------------------------------------------------------------------
+
+    /** Base colour of the dark material glass shows over a video (like iOS over video). */
+    static final int VIDEO_MATERIAL = 0xFF1C1C1E;
+
+    private static final Paint frostFill = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private static final Paint frostVeil = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private static final Paint frostBand = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private static final Path frostClip = new Path();
+    private static final GradCache frostVeilCache = new GradCache();
+    private static BlurMaskFilter frostBandFilter;
+    private static int frostBandBucket = -1;
+
+    /**
+     * Glass over a video that can't be sampled: a reel's SurfaceView can't go into a blur (the
+     * reel freezes on its cover). Draws the chosen style instead: a dark translucent frost that
+     * gets thicker with the blur and tint sliders, a milky top veil (more with blur and
+     * vibrancy), and for Liquid a soft bright band along the edge where the lens would bend the
+     * light. Clear and Solid draw nothing here and return false, the caller keeps its own fill.
+     * Main thread only, no allocations once the gradient is cached.
+     */
+    public static boolean videoFrost(Canvas c, RectF r, float radius, float density, GlassConfig.Params p) {
+        if (p == null || r.isEmpty()) return false;
+        if (p.style != GlassConfig.Style.LIQUID && p.style != GlassConfig.Style.FROSTED) return false;
+        float rad = Math.max(0f, Math.min(radius, Math.min(r.width(), r.height()) / 2f));
+        float b = p.blur / 100f, t = p.tint / 100f, v = p.vibrancy / 100f;
+        boolean frosted = p.style == GlassConfig.Style.FROSTED;
+        float alpha = frosted ? 0.32f + 0.24f * b + 0.10f * t : 0.28f + 0.20f * b + 0.10f * t;
+        alpha = Math.max(0.22f, Math.min(0.74f, alpha));
+        int rgb = resolveTintColor(VIDEO_MATERIAL, true, p) & 0x00FFFFFF;
+        frostFill.setStyle(Paint.Style.FILL);
+        frostFill.setShader(null);
+        frostFill.setColor((Math.round(255 * alpha) << 24) | rgb);
+        c.drawRoundRect(r, rad, rad, frostFill);
+
+        // A blurred backdrop is brighter and flatter than the raw video: a milky top veil.
+        int veilA = Math.round(255 * Math.min(0.20f, 0.04f + 0.06f * b + 0.06f * v));
+        if (veilA > 0) {
+            long k = mix(mix(mix(7046029254386353L, r.top), r.bottom), veilA);
+            LinearGradient g = frostVeilCache.get(k);
+            if (g == null) {
+                g = frostVeilCache.put(k, new LinearGradient(0, r.top, 0, r.bottom,
+                        new int[]{(veilA << 24) | 0x00FFFFFF, ((veilA / 3) << 24) | 0x00FFFFFF, 0x00FFFFFF},
+                        new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
+            }
+            frostVeil.setStyle(Paint.Style.FILL);
+            frostVeil.setShader(g);
+            c.drawRoundRect(r, rad, rad, frostVeil);
+        }
+
+        // Liquid: a soft inner bright band stands in for the lens bending light at the edge.
+        if (!frosted && p.refraction > 0) {
+            float rf = p.refraction / 100f;
+            float band = Math.min(rad, (3f + 7f * rf) * density);
+            int bandA = Math.round(255 * Math.min(0.22f, (0.06f + 0.10f * rf) * (0.6f + 0.4f * p.lensDepth())));
+            if (band >= 1f && bandA > 0) {
+                int bucket = Math.round(band);
+                if (frostBandFilter == null || frostBandBucket != bucket) {
+                    frostBandFilter = new BlurMaskFilter(Math.max(1f, band * 0.6f), BlurMaskFilter.Blur.NORMAL);
+                    frostBandBucket = bucket;
+                }
+                int save = c.save();
+                frostClip.rewind();
+                frostClip.addRoundRect(r, rad, rad, Path.Direction.CW);
+                c.clipPath(frostClip);
+                frostBand.setStyle(Paint.Style.STROKE);
+                frostBand.setStrokeWidth(band);
+                frostBand.setMaskFilter(frostBandFilter);
+                frostBand.setColor((bandA << 24) | 0x00FFFFFF);
+                c.drawRoundRect(r, rad, rad, frostBand);
+                c.restoreToCount(save);
+            }
+        }
+        return true;
+    }
+
+    /**
+     * A round glass drop behind a control over a playing video (the Reels side buttons): the
+     * {@link #videoFrost} material for Liquid/Frosted, a faint tinted bubble for Clear, a dark
+     * tonal disc for Solid, then the style's glow and rim. Gradients are cached by position, so
+     * draw every drop of one size at the same spot (translate the canvas first). Main thread only.
+     */
+    public static void videoDrop(Canvas c, RectF r, float density, GlassConfig.Params p) {
+        if (r.isEmpty()) return;
+        if (p == null) p = GlassConfig.Params.preset(GlassConfig.Style.LIQUID);
+        float rad = Math.min(r.width(), r.height()) / 2f;
+        if (p.shadow > 0) shadow(c, r, rad, density, true, p);
+        int rgb = resolveTintColor(VIDEO_MATERIAL, true, p) & 0x00FFFFFF;
+        if (p.style == GlassConfig.Style.SOLID) {
+            frostFill.setStyle(Paint.Style.FILL);
+            frostFill.setShader(null);
+            frostFill.setColor(0xDB000000 | rgb);
+            c.drawRoundRect(r, rad, rad, frostFill);
+            if (p.edgeHighlight > 0) edge(c, r, rad, density, true, p.edgeFactor());
+            return;
+        }
+        if (!videoFrost(c, r, rad, density, p)) {
+            float t = p.tint / 100f;
+            frostFill.setStyle(Paint.Style.FILL);
+            frostFill.setShader(null);
+            frostFill.setColor((Math.round(255 * (0.10f + 0.16f * t)) << 24) | rgb);
+            c.drawRoundRect(r, rad, rad, frostFill);
+        }
+        if (p.glassGlow > 0) glow(c, r, rad, density, true, p);
+        if (p.edgeHighlight > 0) rim(c, r, rad, density, true, p);
+    }
+
+    // ---------------------------------------------------------------------------------------------
     // Hardware-safe backdrop recording (avoids SurfaceView video holes & Ripple RenderThread crashes)
     // ---------------------------------------------------------------------------------------------
+
+    /** Optional hooks for backdrop recording (e.g. skipping sheet dimmers or filling shrunk reels). */
+    interface BackdropIntercept {
+        boolean skipSibling(View s);
+        boolean drawGroupContent(Canvas rc, ViewGroup g);
+    }
+
+    /** Ancestor path of {@link #hasSurfaceVideoBehind}, reused: it runs on every bar frame. */
+    private static final View[] videoPath = new View[24];
+
+    /**
+     * Fast check whether an unoccluded, visible {@link android.view.SurfaceView} (e.g. Reels video)
+     * lies behind {@code target} overlapping window rect {@code [left, top, right, bottom]}.
+     * Walks siblings top-down (closest first) and stops at an opaque covering sibling so an
+     * obscured SurfaceView behind another tab never disables real blur. Accumulates local bounds
+     * downward instead of calling getLocationInWindow() on every node.
+     */
+    static boolean hasSurfaceVideoBehind(View target, float left, float top, float right, float bottom, int[] scratch) {
+        if (target == null || left >= right || top >= bottom) return false;
+        View[] path = videoPath;
+        int len = 0;
+        try {
+            View cur = target;
+            while (cur != null && len < path.length) {
+                path[len++] = cur;
+                if (cur.getId() == android.R.id.content) break;
+                ViewParent p = cur.getParent();
+                cur = p instanceof View pv ? pv : null;
+            }
+            // Walk from closest parent outward, siblings top-down (highest draw order first).
+            for (int level = 1; level < len; level++) {
+                if (!(path[level] instanceof ViewGroup parent)) break;
+                View branch = path[level - 1];
+                int idx = parent.indexOfChild(branch);
+                for (int i = idx - 1; i >= 0; i--) {
+                    View s = parent.getChildAt(i);
+                    if (s.getVisibility() != View.VISIBLE || s.getAlpha() <= 0f
+                            || s.getWidth() <= 0 || s.getHeight() <= 0) continue;
+                    s.getLocationInWindow(scratch);
+                    float sx = scratch[0], sy = scratch[1];
+                    float sw = s.getWidth() * Math.abs(s.getScaleX());
+                    float sh = s.getHeight() * Math.abs(s.getScaleY());
+                    if (sx >= right || sy >= bottom || sx + sw <= left || sy + sh <= top) continue;
+                    int hit = scanSurfaceVideo(s, sx, sy, left, top, right, bottom, 0);
+                    if (hit > 0) return true;
+                    if (hit < 0) return false; // covered by an opaque non-video view above any video
+                }
+            }
+            return false;
+        } finally {
+            java.util.Arrays.fill(path, 0, len, null);
+        }
+    }
+
+    /**
+     * Returns +1 if a visible SurfaceView overlaps the rect, -1 if an opaque non-video sibling
+     * completely covers the rect without containing a SurfaceView, or 0 otherwise.
+     */
+    private static int scanSurfaceVideo(View v, float vx, float vy,
+                                        float left, float top, float right, float bottom, int depth) {
+        if (v == null || depth > 24 || v.getVisibility() != View.VISIBLE
+                || v.getAlpha() <= 0f || v.getWidth() <= 0 || v.getHeight() <= 0) return 0;
+        float vw = v.getWidth() * Math.abs(v.getScaleX());
+        float vh = v.getHeight() * Math.abs(v.getScaleY());
+        if (vx >= right || vy >= bottom || vx + vw <= left || vy + vh <= top) return 0;
+        if (v instanceof android.view.SurfaceView) return 1;
+        if (v instanceof ViewGroup g) {
+            float cl = left, ct = top, cr = right, cb = bottom;
+            if (g.getClipChildren()) {
+                cl = Math.max(cl, vx);
+                ct = Math.max(ct, vy);
+                cr = Math.min(cr, vx + vw);
+                cb = Math.min(cb, vy + vh);
+                if (cl >= cr || ct >= cb) return 0;
+            }
+            float sx = g.getScaleX(), sy = g.getScaleY();
+            for (int i = g.getChildCount() - 1; i >= 0; i--) {
+                View ch = g.getChildAt(i);
+                if (ch.getVisibility() != View.VISIBLE || ch.getAlpha() <= 0f
+                        || ch.getWidth() <= 0 || ch.getHeight() <= 0) continue;
+                float cx = vx + (ch.getLeft() - g.getScrollX() + ch.getTranslationX()) * sx;
+                float cy = vy + (ch.getTop() - g.getScrollY() + ch.getTranslationY()) * sy;
+                int hit = scanSurfaceVideo(ch, cx, cy, cl, ct, cr, cb, depth + 1);
+                if (hit != 0) return hit;
+            }
+        }
+        if (v.getAlpha() >= 0.99f && vx <= left && vy <= top && vx + vw >= right && vy + vh >= bottom) {
+            Drawable bg = v.getBackground();
+            if (bg instanceof android.graphics.drawable.ColorDrawable cd && Color.alpha(cd.getColor()) == 255) {
+                return -1;
+            }
+        }
+        return 0;
+    }
 
     /**
      * Draws every sibling rendered before {@code target}, level by level up to
@@ -645,6 +935,12 @@ public final class GlassLook {
      */
     @android.annotation.TargetApi(31)
     static void drawBehindPath(Canvas rc, View target, float ox, float oy, int bw, int bh, int[] scratch) {
+        drawBehindPath(rc, target, ox, oy, bw, bh, scratch, null);
+    }
+
+    @android.annotation.TargetApi(31)
+    static void drawBehindPath(Canvas rc, View target, float ox, float oy, int bw, int bh,
+                               int[] scratch, BackdropIntercept intercept) {
         List<View> path = new ArrayList<>();
         View cur = target;
         while (cur != null) {
@@ -653,21 +949,40 @@ public final class GlassLook {
             ViewParent p = cur.getParent();
             cur = p instanceof View pv ? pv : null;
         }
-        for (int level = 0; level + 1 < path.size(); level++) {
-            if (!(path.get(level) instanceof ViewGroup parent)) return;
-            View branch = path.get(level + 1);
-            int idx = parent.indexOfChild(branch);
-            for (int i = 0; i < idx; i++) {
-                View s = parent.getChildAt(i);
-                if (s.getVisibility() != View.VISIBLE || s.getAlpha() <= 0f || s.getWidth() == 0) continue;
-                s.getLocationInWindow(scratch);
-                float dx = scratch[0] - ox, dy = scratch[1] - oy;
-                if (dx >= bw || dy >= bh || dx + s.getWidth() <= 0 || dy + s.getHeight() <= 0) continue;
-                int save = rc.save();
-                rc.translate(dx - s.getScrollX(), dy - s.getScrollY());
-                drawSkippingVideo(rc, s);
-                rc.restoreToCount(save);
+        if (path.isEmpty()) return;
+        View root = path.get(0);
+        root.getLocationInWindow(scratch);
+        int rootSave = rc.save();
+        try {
+            // Clip to the visible window content so off-screen pager tabs never bleed into the blur margin.
+            if (root.getWidth() > 0 && root.getHeight() > 0) {
+                rc.clipRect(scratch[0] - ox, scratch[1] - oy,
+                        scratch[0] + root.getWidth() - ox, scratch[1] + root.getHeight() - oy);
             }
+            for (int level = 0; level + 1 < path.size(); level++) {
+                if (!(path.get(level) instanceof ViewGroup parent)) return;
+                View branch = path.get(level + 1);
+                int idx = parent.indexOfChild(branch);
+                for (int i = 0; i < idx; i++) {
+                    View s = parent.getChildAt(i);
+                    if (intercept != null && intercept.skipSibling(s)) continue;
+                    float sa = s.getAlpha();
+                    if (s.getVisibility() != View.VISIBLE || sa <= 0.01f || s.getWidth() == 0) continue;
+                    s.getLocationInWindow(scratch);
+                    float dx = scratch[0] - ox, dy = scratch[1] - oy;
+                    if (dx >= bw || dy >= bh || dx + s.getWidth() <= 0 || dy + s.getHeight() <= 0) continue;
+                    int save = rc.save();
+                    rc.translate(dx, dy);
+                    if (sa < 0.995f) {
+                        rc.saveLayerAlpha(0, 0, s.getWidth(), s.getHeight(), Math.round(255 * sa));
+                    }
+                    rc.translate(-s.getScrollX(), -s.getScrollY());
+                    drawSkippingVideo(rc, s, 0, intercept);
+                    rc.restoreToCount(save);
+                }
+            }
+        } finally {
+            rc.restoreToCount(rootSave);
         }
     }
 
@@ -678,11 +993,11 @@ public final class GlassLook {
      */
     @android.annotation.TargetApi(31)
     static void drawSkippingVideo(Canvas rc, View v) {
-        drawSkippingVideo(rc, v, 0);
+        drawSkippingVideo(rc, v, 0, null);
     }
 
     @android.annotation.TargetApi(31)
-    private static void drawSkippingVideo(Canvas rc, View v, int depth) {
+    private static void drawSkippingVideo(Canvas rc, View v, int depth, BackdropIntercept intercept) {
         if (v instanceof android.view.SurfaceView) return;
         if (!(v instanceof ViewGroup g) || depth > 24 || isComposeCanvas(v)) {
             v.draw(rc);
@@ -704,22 +1019,29 @@ public final class GlassLook {
                     g.getScrollX() + g.getWidth() - g.getPaddingRight(),
                     g.getScrollY() + g.getHeight() - g.getPaddingBottom());
         }
-        for (int pass = 0; pass < 2; pass++) for (int i = 0; i < g.getChildCount(); i++) {
-            View c = g.getChildAt(i);
-            if ((c.getZ() < 0f) != (pass == 0)) continue;
-            if (c.getVisibility() != View.VISIBLE || c.getAlpha() <= 0f
-                    || c.getWidth() <= 0 || c.getHeight() <= 0) continue;
-            if (c instanceof android.view.SurfaceView) continue;
-            boolean idMatrix = c.getMatrix().isIdentity();
-            if (idMatrix && rc.quickReject(c.getLeft(), c.getTop(), c.getRight(), c.getBottom())) continue;
-            int save = rc.save();
-            rc.translate(c.getLeft(), c.getTop());
-            if (!idMatrix) rc.concat(c.getMatrix());
-            android.graphics.Rect cb = c.getClipBounds();
-            if (cb != null) rc.clipRect(cb);
-            rc.translate(-c.getScrollX(), -c.getScrollY());
-            drawSkippingVideo(rc, c, depth + 1);
-            rc.restoreToCount(save);
+        boolean handled = intercept != null && intercept.drawGroupContent(rc, g);
+        if (!handled) {
+            for (int pass = 0; pass < 2; pass++) for (int i = 0; i < g.getChildCount(); i++) {
+                View c = g.getChildAt(i);
+                if ((c.getZ() < 0f) != (pass == 0)) continue;
+                float ca = c.getAlpha();
+                if (c.getVisibility() != View.VISIBLE || ca <= 0.01f
+                        || c.getWidth() <= 0 || c.getHeight() <= 0) continue;
+                if (c instanceof android.view.SurfaceView) continue;
+                boolean idMatrix = c.getMatrix().isIdentity();
+                if (idMatrix && rc.quickReject(c.getLeft(), c.getTop(), c.getRight(), c.getBottom())) continue;
+                int save = rc.save();
+                rc.translate(c.getLeft(), c.getTop());
+                if (!idMatrix) rc.concat(c.getMatrix());
+                android.graphics.Rect cb = c.getClipBounds();
+                if (cb != null) rc.clipRect(cb);
+                if (ca < 0.995f) {
+                    rc.saveLayerAlpha(0, 0, c.getWidth(), c.getHeight(), Math.round(255 * ca));
+                }
+                rc.translate(-c.getScrollX(), -c.getScrollY());
+                drawSkippingVideo(rc, c, depth + 1, intercept);
+                rc.restoreToCount(save);
+            }
         }
         rc.restoreToCount(clipSave);
         if (Build.VERSION.SDK_INT >= 23) {

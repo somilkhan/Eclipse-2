@@ -24,7 +24,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 final class ThreadHeaderMenu {
     static final String TAG = "ie_thread_menu";
-    private static final String[] ORDER = {"unsent", "export", "jump", "read", "hide"};
+    private static final String[] ORDER = {"mark_read", "unsent", "export", "jump", "read", "hide"};
 
     /** menu button -> key -> entry; weak so a closed thread's views can go */
     private static final Map<View, Map<String, Entry>> entries = new WeakHashMap<>();
@@ -67,6 +67,30 @@ final class ThreadHeaderMenu {
         } catch (Throwable t) {
             ModuleLog.line("(Eclipse 2 | ThreadMenu) ⚠️ add " + key + ": " + t);
             return false;
+        }
+    }
+
+    /** Removes an entry from the open thread's menu, removing the button itself if empty. */
+    static void remove(Activity a, String key) {
+        if (a == null || key == null) return;
+        try {
+            Map<String, Entry> f = fallbackEntries.get(a);
+            if (f != null) {
+                f.remove(key);
+                if (f.isEmpty()) fallbackEntries.remove(a);
+            }
+            if (a.getWindow() == null) return;
+            View btn = a.getWindow().getDecorView().findViewWithTag(TAG);
+            if (btn == null) return;
+            Map<String, Entry> m = entries.get(btn);
+            if (m == null) return;
+            m.remove(key);
+            if (m.isEmpty()) {
+                entries.remove(btn);
+                if (btn.getParent() instanceof ViewGroup parent) parent.removeView(btn);
+            }
+        } catch (Throwable t) {
+            ModuleLog.line("(Eclipse 2 | ThreadMenu) ⚠️ remove " + key + ": " + t);
         }
     }
 
@@ -188,8 +212,10 @@ final class ThreadHeaderMenu {
         lp.gravity = Gravity.CENTER_VERTICAL;
         btn.setLayoutParams(lp);
         btn.setOnClickListener(v -> show(v));
-        if (over != null) round(a, btn);
-        else if (back != null) match(btn, back);
+        if (over != null) {
+            round(a, btn);
+            lineUpWithComposeBack(over, btn);
+        } else if (back != null) match(btn, back);
         keep(a, btn);
         try { target.addView(btn, Math.min(insertAt, target.getChildCount())); }
         catch (Throwable t) { target.addView(btn); }
@@ -205,16 +231,19 @@ final class ThreadHeaderMenu {
         btn.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override public void onViewAttachedToWindow(@androidx.annotation.NonNull View v) {}
             @Override public void onViewDetachedFromWindow(@androidx.annotation.NonNull View v) {
+                Map<String, Entry> current = entries.get(btn);
+                if (current == null || current.isEmpty()) return;
                 View decor = a.getWindow().getDecorView();
                 decor.postDelayed(new Runnable() {
                     int tries;
                     @Override public void run() {
+                        Map<String, Entry> live = entries.get(btn);
+                        if (live == null || live.isEmpty()) return;
                         if (a.isFinishing() || a.isDestroyed() || btn.isAttachedToWindow()
                                 || !decor.isAttachedToWindow() || decor.findViewWithTag(TAG) != null) return;
                         View fresh = header(a) != null ? createButton(a) : null;
                         if (fresh != null) {
-                            Map<String, Entry> m = entries.get(btn);
-                            if (m != null) entries.put(fresh, m);
+                            entries.put(fresh, live);
                             ModuleLog.line("(Eclipse 2 | ThreadMenu) button back after the header was rebuilt");
                         } else if (++tries < 240) decor.postDelayed(this, 500);
                     }
@@ -243,20 +272,139 @@ final class ThreadHeaderMenu {
         float d = a.getResources().getDisplayMetrics().density;
         boolean night = (a.getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
                 == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        if (io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.themeEnabled()
+                && !io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.isAccentOnlyMode()) {
+            io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemePalette pal = io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.getActivePalette();
+            if (pal != null) {
+                int bgc = pal.background;
+                double lum = (((bgc >> 16) & 0xFF) * 0.299d + ((bgc >> 8) & 0xFF) * 0.587d + (bgc & 0xFF) * 0.114d) / 255.0d;
+                night = lum < 0.5d;
+            }
+        }
+        final boolean isDarkHeader = night;
         int sz = Math.round(48 * d), pad = Math.round(12 * d);
         android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(sz, sz, Gravity.TOP | Gravity.START);
         lp.setMarginStart(Math.round(66 * d));
         lp.topMargin = Math.round(6 * d);
         btn.setLayoutParams(lp);
         btn.setPadding(pad, pad, pad, pad);
-        android.graphics.drawable.GradientDrawable circle = new android.graphics.drawable.GradientDrawable();
-        circle.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-        circle.setColor(night ? 0x26FFFFFF : 0x14000000);
-        btn.setBackground(new android.graphics.drawable.RippleDrawable(
-                android.content.res.ColorStateList.valueOf(night ? 0x33FFFFFF : 0x22000000), circle, null));
+        io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> {
+            android.graphics.drawable.GradientDrawable circle = new android.graphics.drawable.GradientDrawable();
+            circle.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+            circle.setColor(isDarkHeader ? 0x26FFFFFF : 0x14000000);
+            btn.setBackground(new android.graphics.drawable.RippleDrawable(
+                    android.content.res.ColorStateList.valueOf(isDarkHeader ? 0x33FFFFFF : 0x22000000), circle, null));
+        });
         android.graphics.drawable.Drawable icon =
-                io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.moduleIcon(R.drawable.ic_tune, night ? Color.WHITE : Color.BLACK);
+                io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.moduleIcon(R.drawable.ic_tune, isDarkHeader ? Color.WHITE : Color.BLACK);
         if (icon != null) btn.setImageDrawable(icon);
+    }
+
+    /**
+     * The Compose header's back button moves with the status bar height and the header layout
+     * (291px or 344px tall headers were both seen), so fixed margins put ours off its line. Read
+     * the back button's bounds from the header's accessibility tree (Compose has no View for it)
+     * and sit ours next to it: same size, same centre line, a small gap after it.
+     */
+    private static void lineUpWithComposeBack(android.widget.FrameLayout over, android.widget.ImageView btn) {
+        final boolean[] logged = {false};
+        Runnable align = () -> {
+            if (!btn.isAttachedToWindow() || btn.getParent() != over || over.getWidth() == 0) return;
+            android.graphics.RectF back = composeBackRect(over);
+            if (back == null) return;
+            float d = over.getResources().getDisplayMetrics().density;
+            boolean rtl = over.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+            int sz = Math.round(Math.max(36 * d, Math.min(56 * d, back.height())));
+            int gap = Math.round(8 * d);
+            int start = Math.round(rtl ? over.getWidth() - back.left + gap : back.right + gap);
+            int top = Math.round(back.centerY() - sz / 2f);
+            if (start < 0 || top < 0) return;
+            if (!(btn.getLayoutParams() instanceof android.widget.FrameLayout.LayoutParams lp)) return;
+            if (lp.width == sz && lp.height == sz && lp.getMarginStart() == start && lp.topMargin == top) return;
+            lp.width = sz;
+            lp.height = sz;
+            lp.setMarginStart(start);
+            lp.topMargin = top;
+            int pad = Math.round(sz / 4f);
+            btn.setPadding(pad, pad, pad, pad);
+            btn.setLayoutParams(lp);
+            if (!logged[0]) {
+                logged[0] = true;
+                ModuleLog.line("(Eclipse 2 | ThreadMenu) lined up with the Compose back button: "
+                        + Math.round(back.width() / d) + "x" + Math.round(back.height() / d) + "dp at y "
+                        + Math.round(back.top / d) + "dp, ours " + Math.round(sz / d) + "dp");
+            }
+        };
+        View.OnLayoutChangeListener onLayout = (v, l, t, r, b, ol, ot, or, ob) -> {
+            if (r - l != or - ol || b - t != ob - ot) v.post(align);
+        };
+        over.addOnLayoutChangeListener(onLayout);
+        btn.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(@androidx.annotation.NonNull View v) {}
+            @Override public void onViewDetachedFromWindow(@androidx.annotation.NonNull View v) {
+                over.removeOnLayoutChangeListener(onLayout);
+            }
+        });
+        // Compose fills its semantics in after the first frames
+        btn.post(align);
+        btn.postDelayed(align, 300);
+        btn.postDelayed(() -> {
+            align.run();
+            if (!logged[0] && btn.isAttachedToWindow())
+                ModuleLog.line("(Eclipse 2 | ThreadMenu) no Compose back button found, button keeps its fixed spot");
+        }, 1000);
+    }
+
+    private static java.lang.reflect.Method childIdMethod;
+
+    /** Back button bounds in {@code over}'s coordinates: the start-most round clickable node. */
+    @SuppressLint("SoonBlockedPrivateApi") // guarded; the fixed margins stay when blocked
+    private static android.graphics.RectF composeBackRect(android.widget.FrameLayout over) {
+        View acv = null;
+        if (over.getChildAt(0) instanceof ViewGroup cv && cv.getChildCount() > 0) acv = cv.getChildAt(0);
+        if (acv == null) return null;
+        try {
+            android.view.accessibility.AccessibilityNodeProvider p = acv.getAccessibilityNodeProvider();
+            if (p == null) return null;
+            if (childIdMethod == null) {
+                childIdMethod = android.view.accessibility.AccessibilityNodeInfo.class.getDeclaredMethod("getChildId", int.class);
+                childIdMethod.setAccessible(true);
+            }
+            float d = over.getResources().getDisplayMetrics().density;
+            int[] at = new int[2];
+            over.getLocationOnScreen(at);
+            int w = over.getWidth(), h = over.getHeight();
+            boolean rtl = over.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+            android.graphics.Rect r = new android.graphics.Rect();
+            android.graphics.RectF best = null;
+            java.util.ArrayDeque<Integer> q = new java.util.ArrayDeque<>();
+            java.util.Set<Integer> seen = new java.util.HashSet<>();
+            q.add(View.NO_ID);
+            int nodes = 0;
+            while (!q.isEmpty() && nodes < 120) {
+                int id = q.poll();
+                if (!seen.add(id)) continue;
+                android.view.accessibility.AccessibilityNodeInfo n = p.createAccessibilityNodeInfo(id);
+                if (n == null) continue;
+                nodes++;
+                if (id != View.NO_ID && n.isClickable()) {
+                    n.getBoundsInScreen(r);
+                    float l = r.left - at[0], t = r.top - at[1], rt = r.right - at[0], b = r.bottom - at[1];
+                    float bw = rt - l, bh = b - t, cx = (l + rt) / 2f;
+                    boolean round = bw >= 28 * d && bw <= 72 * d && bh >= 28 * d && bh <= 72 * d
+                            && Math.max(bw, bh) <= Math.min(bw, bh) * 1.4f;
+                    boolean atStart = rtl ? cx > w * 0.7f : cx < w * 0.3f;
+                    if (round && atStart && t >= 0 && b <= h
+                            && (best == null || (rtl ? rt > best.right : l < best.left)))
+                        best = new android.graphics.RectF(l, t, rt, b);
+                }
+                for (int i = 0; i < n.getChildCount(); i++)
+                    q.add((int) (((long) childIdMethod.invoke(n, i)) >> 32));
+            }
+            return best;
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     /**

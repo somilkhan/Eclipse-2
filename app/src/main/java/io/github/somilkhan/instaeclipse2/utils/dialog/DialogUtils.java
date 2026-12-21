@@ -78,8 +78,16 @@ public class DialogUtils {
     private static final int C_PRIMARY_CONTAINER    = 0xFF7B2946;
     private static final int C_ON_PRIMARY_CONTAINER = 0xFFFFD9E0;
 
-    /** Icons, counts and switches: the custom theme's accent when one is on. */
-    private static int accent() { return io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.accentOr(C_PRIMARY); }
+    /** Icons, counts and switches: the custom theme's accent when one is on, lifted for contrast on our dark sheet. */
+    private static int accent() {
+        int a = io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.accentOr(C_PRIMARY);
+        if (io.github.somilkhan.instaeclipse2.utils.ui.Contrast.ratio(a, C_CARD) >= 4.5) return a;
+        for (float t = 0.15f; t <= 0.85f; t += 0.1f) {
+            int lifted = blendOpaque(a, 0xFFFFFFFF, t);
+            if (io.github.somilkhan.instaeclipse2.utils.ui.Contrast.ratio(lifted, C_CARD) >= 4.5) return lifted;
+        }
+        return C_PRIMARY;
+    }
 
     /** Text and marks on top of {@link #accent()}. */
     private static int onAccent() {
@@ -115,6 +123,11 @@ public class DialogUtils {
     private static final float SECTION_TITLE_SP  = 22f;   // title of the menu and of each section
 
     public static void showEclipseOptionsDialog(Context context) {
+        io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(
+                () -> showEclipseOptionsDialogImpl(context));
+    }
+
+    private static void showEclipseOptionsDialogImpl(Context context) {
         if (Module.moduleSourceDir != null
                 && !io.github.somilkhan.instaeclipse2.compat.XModuleResources.available(Module.moduleSourceDir)
                 && !moduleTableReadable(context)) {
@@ -497,9 +510,18 @@ public class DialogUtils {
     private static final Handler SEARCH_HANDLER = new Handler(Looper.getMainLooper());
     private static Runnable pendingSearchRun;
 
-    /** Label of the search result just tapped; its row is scrolled to + highlighted in the section. */
+    /** Target of the search result just tapped; its row is scrolled to + highlighted in the section. */
+    private static String pendingHighlightFlag;
     private static String pendingHighlightLabel;
     private static String pendingHighlightSection;
+
+    /** Maps rendered setting rows to their flag/catalog key so search highlight finds them reliably. */
+    private static final java.util.WeakHashMap<View, String> ROW_FLAGS = new java.util.WeakHashMap<>();
+
+    private static <V extends View> V tagRowFlag(V view, String flag) {
+        if (view != null && flag != null && !flag.isEmpty()) ROW_FLAGS.put(view, flag);
+        return view;
+    }
 
     /** Cached localized search labels/rows, rebuilt only when the locale changes. */
     private static java.util.Locale searchCacheLocale;
@@ -584,13 +606,15 @@ public class DialogUtils {
 
     /** Rebuilds the scroll content for the current query: main list when empty, results otherwise. */
     private static void applyMenuSearch(Context context, ScrollView scroll, java.util.function.Supplier<? extends View> mainList) {
-        String q = menuSearchField != null && menuSearchField.getText() != null
-                ? menuSearchField.getText().toString() : menuSearchQuery;
-        menuSearchQuery = q;
-        if (menuSearchClear != null) menuSearchClear.setVisibility(q.isEmpty() ? View.GONE : View.VISIBLE);
-        scroll.removeAllViews();
-        scroll.addView(q.trim().isEmpty() ? mainList.get() : buildSearchResults(context, q));
-        scroll.scrollTo(0, 0);
+        io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> {
+            String q = menuSearchField != null && menuSearchField.getText() != null
+                    ? menuSearchField.getText().toString() : menuSearchQuery;
+            menuSearchQuery = q;
+            if (menuSearchClear != null) menuSearchClear.setVisibility(q.isEmpty() ? View.GONE : View.VISIBLE);
+            scroll.removeAllViews();
+            scroll.addView(q.trim().isEmpty() ? mainList.get() : buildSearchResults(context, q));
+            scroll.scrollTo(0, 0);
+        });
     }
 
     /** Localized labels/section titles/rows for search, cached per locale (built once, not per keystroke). */
@@ -667,36 +691,158 @@ public class DialogUtils {
     }
 
     /** Scrolls the tapped search result's row into view in a freshly opened section and
-     *  washes it with the accent briefly. Consumes the pending target either way. */
-    private static void scrollAndHighlightPending(Context context, ScrollView scroll, View contentRoot) {
+     *  pulses it twice in the accent color (matching the companion app's section-focus flash).
+     *  Consumes the pending target either way. */
+    private static void scrollAndHighlightPending(Context context, ScrollView scroll,
+                                                  ViewGroup scrollContent, View contentRoot) {
+        String flag = pendingHighlightFlag;
         String label = pendingHighlightLabel;
+        pendingHighlightFlag = null;
         pendingHighlightLabel = null;
         pendingHighlightSection = null;
-        if (label == null || scroll == null || contentRoot == null) return;
-        final View target = findRowByLabel(contentRoot, label);
+        if ((flag == null && label == null) || scroll == null || scrollContent == null || contentRoot == null) return;
+        final View target = findTargetRow(contentRoot, flag, label);
         if (target == null) return;
-        scroll.post(() -> {
+
+        final boolean[] ran = {false};
+        Runnable runFocus = () -> {
+            if (ran[0]) return;
+            ran[0] = true;
             try {
-                int[] loc = new int[2], sloc = new int[2];
-                target.getLocationOnScreen(loc);
-                scroll.getLocationOnScreen(sloc);
-                scroll.scrollTo(0, Math.max(0, scroll.getScrollY() + (loc[1] - sloc[1]) - dp(context, 12)));
-                android.graphics.drawable.Drawable prev = target.getForeground();
-                target.setForeground(new ColorDrawable((accent() & 0x00FFFFFF) | C_BLACK_ALPHA_20));
-                target.postDelayed(() -> { try { target.setForeground(prev); } catch (Throwable ignored) {} }, 1500);
+                if (!scroll.isAttachedToWindow() || !target.isAttachedToWindow()) return;
+                android.graphics.Rect rect = new android.graphics.Rect(0, 0, target.getWidth(), target.getHeight());
+                scrollContent.offsetDescendantRectToMyCoords(target, rect);
+                int y = MenuSearch.computeFocusScrollY(
+                        rect.top, target.getHeight(), scroll.getHeight(), scrollContent.getHeight(), dp(context, 24));
+                if (Motion.reduceMotion()) scroll.scrollTo(0, y);
+                else scroll.smoothScrollTo(0, y);
+                long flashDelay = Motion.reduceMotion() ? 60L : Motion.SECTION_ENTER_MS + 40L;
+                target.postDelayed(() -> flashRow(target, accent()), flashDelay);
             } catch (Throwable ignored) {}
+        };
+
+        if (scroll.getHeight() > 0 && target.getHeight() > 0) {
+            scroll.post(runFocus);
+            return;
+        }
+        android.view.ViewTreeObserver vto = scroll.getViewTreeObserver();
+        if (!vto.isAlive()) {
+            scroll.post(runFocus);
+            return;
+        }
+        android.view.ViewTreeObserver.OnGlobalLayoutListener listener =
+                new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
+                    @Override public void onGlobalLayout() {
+                        if (ran[0] || !scroll.isAttachedToWindow()) {
+                            android.view.ViewTreeObserver o = scroll.getViewTreeObserver();
+                            if (o.isAlive()) o.removeOnGlobalLayoutListener(this);
+                            return;
+                        }
+                        if (scroll.getHeight() > 0 && target.getHeight() > 0) {
+                            android.view.ViewTreeObserver o = scroll.getViewTreeObserver();
+                            if (o.isAlive()) o.removeOnGlobalLayoutListener(this);
+                            scroll.post(runFocus);
+                        }
+                    }
+                };
+        vto.addOnGlobalLayoutListener(listener);
+        scroll.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View v) {}
+            @Override public void onViewDetachedFromWindow(View v) {
+                android.view.ViewTreeObserver o = v.getViewTreeObserver();
+                if (o.isAlive()) o.removeOnGlobalLayoutListener(listener);
+                v.removeOnAttachStateChangeListener(this);
+            }
         });
+    }
+
+    /** Pulses {@code row} twice in {@code accent}, matching the companion app's focus highlight. */
+    private static void flashRow(View row, int accent) {
+        if (row == null || !row.isAttachedToWindow() || row.getWidth() <= 0 || row.getHeight() <= 0) return;
+        final Drawable prevForeground = row.getForeground();
+        final int rgb = accent & 0x00FFFFFF;
+        final int strokePx = Math.max(1, Math.round(1.5f * row.getResources().getDisplayMetrics().density));
+        final GradientDrawable glow = new GradientDrawable();
+        float[] radii = io.github.somilkhan.instaeclipse2.ui.kit.RowGroup.cornerRadiiOf(row);
+        if (radii != null) glow.setCornerRadii(radii);
+        else glow.setCornerRadius(dp(row.getContext(), 20));
+        final Runnable restore = () -> {
+            try {
+                if (row.getForeground() == glow) {
+                    row.setForeground(prevForeground);
+                    row.invalidate();
+                }
+            } catch (Throwable ignored) {}
+        };
+        if (Motion.reduceMotion() || !ValueAnimator.areAnimatorsEnabled()) {
+            io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> {
+                glow.setColor(rgb | (80 << 24));
+                glow.setStroke(strokePx, rgb | (165 << 24));
+            });
+            row.setForeground(glow);
+            row.invalidate();
+            row.postDelayed(restore, 1500);
+            return;
+        }
+        io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> {
+            glow.setColor(0);
+            glow.setStroke(strokePx, 0);
+        });
+        row.setForeground(glow);
+        row.invalidate();
+        ValueAnimator va = ValueAnimator.ofInt(0, 92, 0, 92, 0);
+        va.setDuration(1600);
+        va.addUpdateListener(a -> {
+            int fillAlpha = (int) a.getAnimatedValue();
+            int strokeAlpha = Math.min(210, Math.round(fillAlpha * 2.1f));
+            io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> {
+                glow.setColor(rgb | (fillAlpha << 24));
+                glow.setStroke(strokePx, rgb | (strokeAlpha << 24));
+            });
+            row.invalidate();
+        });
+        va.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(android.animation.Animator a) { restore.run(); }
+            @Override public void onAnimationCancel(android.animation.Animator a) { restore.run(); }
+        });
+        row.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View v) {}
+            @Override public void onViewDetachedFromWindow(View v) {
+                va.cancel();
+                restore.run();
+                v.removeOnAttachStateChangeListener(this);
+            }
+        });
+        va.start();
+    }
+
+    /** Finds a rendered row by its tagged flag/catalog key first, then falls back to label matching. */
+    private static View findTargetRow(View root, String flag, String label) {
+        if (flag != null && !flag.isEmpty()) {
+            java.util.ArrayDeque<View> stack = new java.util.ArrayDeque<>();
+            stack.push(root);
+            while (!stack.isEmpty()) {
+                View v = stack.pop();
+                if (flag.equals(ROW_FLAGS.get(v))) return v;
+                if (v instanceof ViewGroup g) {
+                    for (int i = g.getChildCount() - 1; i >= 0; i--) stack.push(g.getChildAt(i));
+                }
+            }
+        }
+        return label == null ? null : findRowByLabel(root, label);
     }
 
     /** Deepest clickable ancestor (bounded walk up) of the TextView carrying {@code label}. */
     private static View findRowByLabel(View root, String label) {
+        String badge = null;
+        try { badge = I18n.t(root.getContext(), R.string.badge_new); } catch (Throwable ignored) {}
         java.util.ArrayDeque<View> stack = new java.util.ArrayDeque<>();
         stack.push(root);
         while (!stack.isEmpty()) {
             View v = stack.pop();
             if (v instanceof TextView) {
                 CharSequence t = ((TextView) v).getText();
-                if (t != null && stripEdgeEmoji(t.toString()).equals(label)) {
+                if (t != null && MenuSearch.matchesRowLabel(stripEdgeEmoji(t.toString()), label, badge)) {
                     View cur = v;
                     for (int depth = 0; depth < 6 && cur != null && cur != root; depth++) {
                         if (cur.hasOnClickListeners() || cur instanceof ToggleRow) return cur;
@@ -736,6 +882,7 @@ public class DialogUtils {
             card.addView(createPlainMenuRow(context, (Integer) r[2], label, () -> {
                 hideImeIfVisible(menuSearchField);
                 if (flag != null) {
+                    pendingHighlightFlag = flag;
                     pendingHighlightLabel = label;
                     pendingHighlightSection = section;
                 }
@@ -762,6 +909,11 @@ public class DialogUtils {
             case io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_MESSAGES: return "showMessagesOptions";
             case io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PROFILES: return "showProfilesOptions";
             case io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_DOWNLOADS: return "showDownloaderOptions";
+            case io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_FEED: return "showFeedOptions";
+            case io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PERSONAL: return "showThemeOptions";
+            case io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_REELS: return "showReelsOptions";
+            case io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_LIKES: return "showLikesCommentsOptions";
+            case io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PRIVACY: return "showAdOptions";
             default: return null;
         }
     }
@@ -807,6 +959,10 @@ public class DialogUtils {
 
     /** Opens a main-menu section by its builder name (names come from MenuSearchIndex). */
     static void openSection(Context context, String name) {
+        io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> openSectionImpl(context, name));
+    }
+
+    private static void openSectionImpl(Context context, String name) {
         switch (name) {
             case "showAboutDialog": showAboutDialog(context); break;
             case "showAdOptions": showAdOptions(context); break;
@@ -893,55 +1049,90 @@ public class DialogUtils {
 
     /** Analyzer and Media Center, one tap from the top of the menu. */
     private static View quickButtons(Context context) {
+        boolean stack = context.getResources().getConfiguration().fontScale >= 1.35f;
         LinearLayout row = new LinearLayout(context);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setPadding(dp(context, 4), dp(context, 10), dp(context, 4), 0);
+        row.setOrientation(stack ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+        row.setPadding(0, dp(context, 12), 0, dp(context, 4));
         row.addView(quickButton(context, R.drawable.ic_ui_chart_analyzer, I18n.t(context, R.string.menu_quick_analyzer),
+                stack, false,
                 v -> openCompanionScreen(context, io.github.somilkhan.instaeclipse2.utils.ipc.BrokerPayload.ANALYZER)));
         row.addView(quickButton(context, R.drawable.ic_ui_gallery, I18n.t(context, R.string.menu_quick_media_center),
+                stack, true,
                 v -> openCompanionScreen(context, io.github.somilkhan.instaeclipse2.utils.ipc.BrokerPayload.MEDIA_CENTER)));
         row.setLayoutParams(new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         return row;
     }
 
-    /** A rounded tonal button: accent icon and label on a card fill, half the row wide. */
-    private static View quickButton(Context context, int iconRes, String label, View.OnClickListener onClick) {
-        LinearLayout button = new LinearLayout(context);
-        button.setOrientation(LinearLayout.HORIZONTAL);
-        button.setGravity(Gravity.CENTER);
-        button.setMinimumHeight(dp(context, 48));
-        button.setPadding(dp(context, 12), dp(context, 8), dp(context, 12), dp(context, 8));
-        button.setBackground(roundedColor(C_CARD, dp(context, 24)));
-        button.setForeground(rowRipple(context, dp(context, 24)));
-        button.setClickable(true);
-        button.setFocusable(true);
-        button.setContentDescription(label);
-        View icon = glyph(context, iconRes, "", accent(), 20);
-        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(context, 20), dp(context, 20));
-        ilp.setMarginEnd(dp(context, 8));
-        button.addView(icon, ilp);
-        TextView text = new TextView(context);
-        text.setText(label);
-        text.setTextColor(C_TEXT);
-        text.setTextSize(LABEL_SP);
-        text.setTypeface(Typeface.create(Typeface.DEFAULT, 600, false));
-        text.setSingleLine(true);
-        text.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        text.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        button.addView(text, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        button.setAccessibilityDelegate(new View.AccessibilityDelegate() {
-            @Override public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
-                super.onInitializeAccessibilityNodeInfo(host, info);
-                info.setClassName("android.widget.Button");
+    /** Linear RGB blend of {@code base} toward {@code tint} by {@code ratio} (0..1), always opaque. */
+    private static int blendOpaque(int base, int tint, float ratio) {
+        float inv = 1f - ratio;
+        int r = Math.round(Color.red(base) * inv + Color.red(tint) * ratio);
+        int g = Math.round(Color.green(base) * inv + Color.green(tint) * ratio);
+        int b = Math.round(Color.blue(base) * inv + Color.blue(tint) * ratio);
+        return Color.rgb(r, g, b);
+    }
+
+    /** A Material 3 rounded action tile: subtle tonal card, soft hairline border, tinted icon badge, crisp ripple. */
+    private static View quickButton(Context context, int iconRes, String label,
+                                    boolean stacked, boolean second, View.OnClickListener onClick) {
+        return io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> {
+            LinearLayout button = new LinearLayout(context);
+            button.setOrientation(LinearLayout.HORIZONTAL);
+            button.setGravity(Gravity.CENTER_VERTICAL);
+            button.setMinimumHeight(dp(context, 52));
+            button.setPaddingRelative(dp(context, 10), dp(context, 10), dp(context, 14), dp(context, 10));
+            int accentColor = accent();
+            int surfaceColor = blendOpaque(0xFF20262D, accentColor, 0.08f);
+            int iconColor = io.github.somilkhan.instaeclipse2.utils.ui.Contrast.ratio(accentColor, surfaceColor) >= 3.0
+                    ? accentColor : blendOpaque(accentColor, C_TEXT, 0.65f);
+            int radius = dp(context, 20);
+            GradientDrawable fill = new GradientDrawable();
+            fill.setColor(surfaceColor);
+            fill.setCornerRadius(radius);
+            fill.setStroke(Math.max(1, dp(context, 1)), (iconColor & 0x00FFFFFF) | 0x2E000000);
+            try {
+                button.setBackground(new android.graphics.drawable.RippleDrawable(
+                        android.content.res.ColorStateList.valueOf((iconColor & 0x00FFFFFF) | 0x29000000),
+                        fill, null));
+            } catch (Throwable t) {
+                button.setBackground(fill);
             }
+            button.setClickable(true);
+            button.setFocusable(true);
+            button.setContentDescription(label);
+            View icon = glyph(context, iconRes, "", iconColor, 18);
+            int tile = dp(context, 32);
+            int pad = dp(context, 7);
+            icon.setPadding(pad, pad, pad, pad);
+            icon.setBackground(roundedColor((iconColor & 0x00FFFFFF) | 0x24000000, dp(context, 10)));
+            LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(tile, tile);
+            ilp.setMarginEnd(dp(context, 10));
+            button.addView(icon, ilp);
+            TextView text = new TextView(context);
+            text.setText(label);
+            text.setTextColor(C_TEXT);
+            text.setTextSize(LABEL_SP);
+            text.setTypeface(Typeface.create(Typeface.DEFAULT, 500, false));
+            text.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+            text.setMaxLines(2);
+            text.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            text.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            button.addView(text, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            button.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+                @Override public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+                    super.onInitializeAccessibilityNodeInfo(host, info);
+                    info.setClassName("android.widget.Button");
+                }
+            });
+            button.setOnClickListener(onClick);
+            LinearLayout.LayoutParams lp = stacked
+                    ? new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                    : new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f);
+            lp.setMargins(dp(context, 4), stacked && second ? dp(context, 8) : 0, dp(context, 4), 0);
+            button.setLayoutParams(lp);
+            return button;
         });
-        button.setOnClickListener(onClick);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-        lp.setMargins(dp(context, 4), 0, dp(context, 4), 0);
-        button.setLayoutParams(lp);
-        return button;
     }
 
     /** Chips beside each other, or under each other when they don't fit: small screens, large text. */
@@ -975,10 +1166,7 @@ public class DialogUtils {
         chip.setSingleLine(true);
         chip.setEllipsize(android.text.TextUtils.TruncateAt.END);
         chip.setPadding(dp(context, 12), dp(context, 5), dp(context, 12), dp(context, 5));
-        GradientDrawable fill = new GradientDrawable();
-        fill.setCornerRadius(dp(context, 14));
-        fill.setColor((color & 0x00FFFFFF) | 0x22000000);
-        chip.setBackground(fill);
+        chip.setBackground(roundedColor((color & 0x00FFFFFF) | 0x22000000, dp(context, 14)));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         lp.setMargins(dp(context, 4), dp(context, 3), dp(context, 4), dp(context, 3));
@@ -996,7 +1184,7 @@ public class DialogUtils {
         appearance.addView(menuRow(context, R.drawable.m3_paint, R.string.ig_dialog_menu_theme, "theme", () -> showThemeOptions(context),
                 sectionCount(context, "theme", catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PERSONAL), "customThemeEnabled", "customFontEnabled", "customEmojiEnabled", "freeAppIcons", "edgeToEdge", "themeDynamicAccent", "themeOledSurfaces", "themeAccentOnly")));
         appearance.addView(menuRow(context, R.drawable.m3_sliders, R.string.ig_glass_liquid, "glass", () -> showGlassOptions(context),
-                sectionCount(context, "glass", "glassTabBar", "floatingTabBar", "glassReelsBehind", "glassSheets", "glassTopBar", "glassChats")));
+                sectionCount(context, "glass", "glassTabBar", "floatingTabBar", "glassReelsBehind", "glassSheets", "glassTopBar", "glassChats", "glassReelsButtons")));
         appearance.addView(withNew(context, menuRow(context, R.drawable.m3_feed, R.string.menu_feed, "feed", () -> showFeedOptions(context),
                 sectionCount(context, "feed", "hideSuggestionsInFeed", "hideThreadsSuggestions", "hideLikedPosts", "hideCommunityNotes", "hidePlusUpsells", "followingOnlyFeed", "hideStoriesTray", "disableDiscoverPeople", "expandCaptions", "exactTimestamps", "highResolutionImages", "enablePhotoZoom", "disableVideoAutoPlay", "confirmFeedRefresh", "hideSuggestionsInReels", "hidePaidPartnerships", "hideExploreGrid", "exploreNoPersonalization", "hideSearchSuggestions", "hideFeedFollowButton", "feedVideoSeekBar", "feedVideoHold2x", "feedVideoDoubleTapSkip", "feedVideoTapPause", "open_home_following", "full_screen_home", "comments_without_keyboard", "comment_gif_name", "select_text", "hide_repost_home", "hide_repost_other", "hide_save_home", "hide_save_other", "disable_home_retap_refresh", "disable_pull_to_refresh", "disable_swipe_to_navigate", "disable_double_tap_comments", "disable_pinch_zoom", "disable_long_press_preview")),
                 sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_FEED)));
@@ -1012,7 +1200,13 @@ public class DialogUtils {
 
         LinearLayout privacy = card(context);
         privacy.addView(menuRow(context, R.drawable.m3_eye, R.string.ig_dialog_section_ghost_mode, "ghost", () -> showGhostOptions(context),
-                sectionCount(context, "ghost", "isGhostSeen", "isGhostTyping", "isGhostStory", "isGhostLive", "isGhostScreenshot", "allowScreenshots", "isGhostViewOnce", "permanentViewMode", "readReceiptChats", "spoofLastSeen", "airplaneMode", "markSeenReadLocally")));
+                sectionCount(context, "ghost",
+                        "isGhostSeen", "markSeenReadLocally", "markReadAfterReply", "seenAfterReacting", "markChatRead", "markReadEyeButton",
+                        "readReceiptChats", "isGhostTyping", "secretVoiceNotes", "hideBlendVisits",
+                        "isGhostStory", "storySeenAfterInteraction", "isGhostLive",
+                        "isGhostScreenshot", "allowScreenshots",
+                        "isGhostViewOnce", "unlimitedViewOnceReplays", "permanentViewMode",
+                        "spoofLastSeen", "airplaneMode")));
         privacy.addView(withNew(context, menuRow(context, R.drawable.m3_chat, R.string.menu_messages, "messages", () -> showMessagesOptions(context),
                 sectionCount(context, "messages", "keepEphemeralMessages", "keepUnsentMessages", "keepUnsentInChat", "showDeletedMessagesButton", "keepEditHistory", "jumpToFirstMessage", "translateMessages", "bulkUnsend", "chatExport", "hideNotesTray", "hideDmBlend", "hideShareCreateGroup", "confirmCalls", "hideDmSuggestions", "hideInstants", "hideUnsentLabel", "voiceMessagesList")),
                 sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_MESSAGES)));
@@ -1264,6 +1458,7 @@ public class DialogUtils {
     /** Switch for FeatureFlags.{flag}: toggling sets the flag, saves, then runs {@code after} (may be null). */
     private static ToggleRow flagSwitch(Context context, int iconRes, String accentHex, int labelRes, String flag, Runnable after) {
         ToggleRow row = createSwitch(context, iconRes, accentHex, restartLabel(context, I18n.t(context, labelRes), flag), flagValue(flag));
+        tagRowFlag(row, flag);
         if (NEW_FLAGS.contains(flag) && pillOnce(row, flag)) row.markNew();
         row.setOnCheckedChangeListener((b, checked) -> {
             setFlagValue(flag, checked);
@@ -1275,6 +1470,7 @@ public class DialogUtils {
 
     /** Greys {@code row} out, with the reason, when this Instagram version has nothing for {@code setting}. */
     private static ToggleRow ifSupported(Context context, ToggleRow row, String setting) {
+        tagRowFlag(row, setting);
         if (!FeatureSupport.isSupported(setting)) row.setUnsupported(I18n.t(context, R.string.feature_unsupported));
         return row;
     }
@@ -1372,11 +1568,13 @@ public class DialogUtils {
 
     /** Which enabled features hooked on this Instagram version, and why the others did not. */
     private static void showHealth(Context context) {
+        java.util.Map<String, FeatureStatusTracker.HealthState> health = FeatureStatusTracker.getHealthStatus();
+        if (io.github.somilkhan.instaeclipse2.utils.toast.CustomToast.showFeatureDetails(context, health)) return;
         java.util.List<String> runtime = new java.util.ArrayList<>();
         java.util.List<String> installed = new java.util.ArrayList<>();
         java.util.List<String> unverified = new java.util.ArrayList<>();
         java.util.List<String> failed = new java.util.ArrayList<>();
-        for (java.util.Map.Entry<String, FeatureStatusTracker.HealthState> e : FeatureStatusTracker.getHealthStatus().entrySet()) {
+        for (java.util.Map.Entry<String, FeatureStatusTracker.HealthState> e : health.entrySet()) {
             String label = FeatureStatusTracker.getLabel(context, e.getKey());
             switch (e.getValue()) {
                 case RUNTIME_OBSERVED: runtime.add(label); break;
@@ -1417,7 +1615,7 @@ public class DialogUtils {
         } else {
             int pad = dp(context, 8);
             icon.setPadding(pad, pad, pad, pad);
-            icon.setBackground(roundedColor((area & 0x00FFFFFF) | 0x1F000000, dp(context, 10)));
+            icon.setBackground(roundedColor((area & 0x00FFFFFF) | 0x1F000000, dp(context, 11)));
             ilp.setMarginEnd(dp(context, 14));
             row.setPaddingRelative(dp(context, 14), dp(context, 10), dp(context, 16), dp(context, 10));
         }
@@ -1437,25 +1635,16 @@ public class DialogUtils {
         }
         row.addView(texts, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         row.addView(chevron(context));
-        row.setOnClickListener(v -> { currentMenu = menuKey; onClick.run(); });
+        row.setOnClickListener(v -> io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> {
+            currentMenu = menuKey;
+            onClick.run();
+        }));
         return row;
     }
 
-    /** The colour of the area a section belongs to, all about equally bright; 0 for rows that are no section. */
+    /** Category icon tint: unified single accent matching DESIGN.md; 0 for non-category rows. */
     private static int areaColor(String menuKey) {
-        if (menuKey == null) return 0;
-        switch (menuKey) {
-            case "theme": case "feed": case "navigation": case "reels": case "stories":
-                return accent();
-            case "ghost": case "messages": case "hidechats": case "lock": case "ads": case "location": case "distract":
-                return 0xFFC9B8FF; // lavender
-            case "downloader": case "postmenu": case "quality":
-                return 0xFFFFC27A; // amber
-            case "interactions": case "profiles":
-                return 0xFF8FD6C8; // teal
-            default:
-                return 0xFFCFC4C6; // warm grey
-        }
+        return menuKey == null ? 0 : accent();
     }
 
     private static TextView rowTitle(Context context, String label) {
@@ -1473,7 +1662,6 @@ public class DialogUtils {
 
     private static View chevron(Context context) {
         View v = glyph(context, R.drawable.m3_go, "", C_TEXT2, 24);
-        if (rtl(context)) v.setScaleX(-1f);
         v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(context, 24), dp(context, 24));
         lp.setMarginStart(dp(context, 8));
@@ -1497,10 +1685,12 @@ public class DialogUtils {
     }
 
     private static GradientDrawable roundedColor(int color, int radiusDp) {
-        GradientDrawable d = new GradientDrawable();
-        d.setColor(color);
-        d.setCornerRadius(radiusDp);
-        return d;
+        return io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> {
+            GradientDrawable d = new GradientDrawable();
+            d.setColor(color);
+            d.setCornerRadius(radiusDp);
+            return d;
+        });
     }
 
     // Matches a run of emoji-ish codepoints (Unicode "Symbol, Other"/"Symbol, Modifier" plus
@@ -1520,77 +1710,65 @@ public class DialogUtils {
 
 
     public static void showGhostQuickToggleOptions(Context context) {
+        showGhostQuickToggleOptions(context, null);
+    }
+
+    private static void showGhostQuickToggleOptions(Context context, Runnable onDismiss) {
+        io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(
+                () -> showGhostQuickToggleOptionsImpl(context, onDismiss));
+    }
+
+    private static void showGhostQuickToggleOptionsImpl(Context context, Runnable onDismiss) {
         LinearLayout layout = createSwitchLayout(context);
 
-        // Create switches for customizing what gets toggled
+        final String[] keys = {
+                "quickToggleSpoofLastSeen",
+                "quickToggleSeen",
+                "quickToggleTyping",
+                "quickToggleSecretVoice",
+                "quickToggleBlendVisits",
+                "quickToggleStory",
+                "quickToggleLive",
+                "quickToggleScreenshot",
+                "quickToggleAllowScreenshots",
+                "quickToggleViewOnce",
+                "quickToggleUnlimitedReplays",
+                "quickTogglePermanentView",
+                "quickToggleEphemeral"
+        };
+
         ToggleRow[] toggleSwitches = new ToggleRow[]{
-                ifSupported(context, createSwitch(context, R.drawable.ic_eye_off, A_PRIVACY, I18n.t(context, R.string.ig_dialog_quick_hide_seen),           FeatureFlags.quickToggleSeen), "quickToggleSeen"),
-                ifSupported(context, createSwitch(context, R.drawable.ic_chat, A_PRIVACY, I18n.t(context, R.string.ig_dialog_quick_hide_typing),         FeatureFlags.quickToggleTyping), "quickToggleTyping"),
-                ifSupported(context, createSwitch(context, R.drawable.ic_camera, A_PRIVACY, I18n.t(context, R.string.ig_dialog_quick_disable_screenshot),  FeatureFlags.quickToggleScreenshot), "quickToggleScreenshot"),
-                ifSupported(context, createSwitch(context, R.drawable.ic_eye_off, A_PRIVACY, I18n.t(context, R.string.ig_dialog_quick_hide_view_once),      FeatureFlags.quickToggleViewOnce), "quickToggleViewOnce"),
-                ifSupported(context, createSwitch(context, R.drawable.ic_story_ring, A_PRIVACY, I18n.t(context, R.string.ig_dialog_quick_hide_story_seen),     FeatureFlags.quickToggleStory), "quickToggleStory"),
-                ifSupported(context, createSwitch(context, R.drawable.ic_live, A_PRIVACY, I18n.t(context, R.string.ig_dialog_quick_hide_live_seen),      FeatureFlags.quickToggleLive), "quickToggleLive"),
-                ifSupported(context, createSwitch(context, R.drawable.ic_timer, A_PRIVACY, I18n.t(context, R.string.ig_dialog_quick_keep_ephemeral),      FeatureFlags.quickToggleEphemeral), "quickToggleEphemeral"),
-                ifSupported(context, createSwitch(context, R.drawable.ic_eye, A_PRIVACY, I18n.t(context, R.string.ig_dialog_quick_permanent_view),      FeatureFlags.quickTogglePermanentView), "quickTogglePermanentView"),
-                ifSupported(context, createSwitch(context, R.drawable.ic_camera, A_PRIVACY, I18n.t(context, R.string.ig_dialog_quick_allow_screenshots),   FeatureFlags.quickToggleAllowScreenshots), "quickToggleAllowScreenshots")};
+                ifSupported(context, createSwitch(context, R.drawable.ic_ui_eye_off, A_PRIVACY, I18n.t(context, R.string.ig_dialog_quick_spoof_last_seen), FeatureFlags.quickToggleSpoofLastSeen), "quickToggleSpoofLastSeen"),
+                ifSupported(context, createSwitch(context, R.drawable.ic_eye_off, A_PRIVACY, I18n.t(context, R.string.ig_dialog_quick_hide_seen), FeatureFlags.quickToggleSeen), "quickToggleSeen"),
+                ifSupported(context, createSwitch(context, R.drawable.ic_chat, A_PRIVACY, I18n.t(context, R.string.ig_dialog_quick_hide_typing), FeatureFlags.quickToggleTyping), "quickToggleTyping"),
+                ifSupported(context, createSwitch(context, R.drawable.ic_mic, A_PRIVACY, I18n.t(context, R.string.ig_dialog_quick_secret_voice), FeatureFlags.quickToggleSecretVoice), "quickToggleSecretVoice"),
+                ifSupported(context, createSwitch(context, R.drawable.ic_ui_chat, A_PRIVACY, I18n.t(context, R.string.ig_dialog_quick_hide_blend_visits), FeatureFlags.quickToggleBlendVisits), "quickToggleBlendVisits"),
+                ifSupported(context, createSwitch(context, R.drawable.ic_story_ring, A_PRIVACY, I18n.t(context, R.string.ig_dialog_quick_hide_story_seen), FeatureFlags.quickToggleStory), "quickToggleStory"),
+                ifSupported(context, createSwitch(context, R.drawable.ic_live, A_PRIVACY, I18n.t(context, R.string.ig_dialog_quick_hide_live_seen), FeatureFlags.quickToggleLive), "quickToggleLive"),
+                ifSupported(context, createSwitch(context, R.drawable.ic_camera, A_PRIVACY, I18n.t(context, R.string.ig_dialog_quick_disable_screenshot), FeatureFlags.quickToggleScreenshot), "quickToggleScreenshot"),
+                ifSupported(context, createSwitch(context, R.drawable.ic_camera, A_PRIVACY, I18n.t(context, R.string.ig_dialog_quick_allow_screenshots), FeatureFlags.quickToggleAllowScreenshots), "quickToggleAllowScreenshots"),
+                ifSupported(context, createSwitch(context, R.drawable.ic_eye_off, A_PRIVACY, I18n.t(context, R.string.ig_dialog_quick_hide_view_once), FeatureFlags.quickToggleViewOnce), "quickToggleViewOnce"),
+                ifSupported(context, createSwitch(context, R.drawable.ic_eye, A_PRIVACY, I18n.t(context, R.string.ig_dialog_quick_unlimited_replays), FeatureFlags.quickToggleUnlimitedReplays), "quickToggleUnlimitedReplays"),
+                ifSupported(context, createSwitch(context, R.drawable.ic_eye, A_PRIVACY, I18n.t(context, R.string.ig_dialog_quick_permanent_view), FeatureFlags.quickTogglePermanentView), "quickTogglePermanentView"),
+                ifSupported(context, createSwitch(context, R.drawable.ic_timer, A_PRIVACY, I18n.t(context, R.string.ig_dialog_quick_keep_ephemeral), FeatureFlags.quickToggleEphemeral), "quickToggleEphemeral")
+        };
 
-        // Create Enable/Disable All switch
         ToggleRow enableAllSwitch = createSwitch(context, I18n.t(context, R.string.ig_dialog_enable_disable_all), areAllEnabled(toggleSwitches));
+        CompoundButton.OnCheckedChangeListener flipAll = (buttonView, isChecked) -> {
+            for (ToggleRow s : toggleSwitches) s.setChecked(isChecked);
+        };
+        enableAllSwitch.setOnCheckedChangeListener(flipAll);
 
-        // Master listener
-        enableAllSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            for (ToggleRow s :toggleSwitches) {
-                s.setChecked(isChecked);
-            }
-        });
-
-        // Individual switch listeners (update master switch automatically)
         for (int i = 0; i < toggleSwitches.length; i++) {
-            final int index = i;
+            final String flagKey = keys[i];
             toggleSwitches[i].setOnCheckedChangeListener((buttonView, isChecked) -> {
                 enableAllSwitch.setOnCheckedChangeListener(null);
                 enableAllSwitch.setChecked(areAllEnabled(toggleSwitches));
-                enableAllSwitch.setOnCheckedChangeListener((buttonView2, isChecked2) -> {
-                    for (ToggleRow s2 :toggleSwitches) {
-                        s2.setChecked(isChecked2);
-                    }
-                });
+                enableAllSwitch.setOnCheckedChangeListener(flipAll);
 
-                // Update corresponding FeatureFlag instantly
-                switch (index) {
-                    case 0:
-                        FeatureFlags.quickToggleSeen = isChecked;
-                        break;
-                    case 1:
-                        FeatureFlags.quickToggleTyping = isChecked;
-                        break;
-                    case 2:
-                        FeatureFlags.quickToggleScreenshot = isChecked;
-                        break;
-                    case 3:
-                        FeatureFlags.quickToggleViewOnce = isChecked;
-                        break;
-                    case 4:
-                        FeatureFlags.quickToggleStory = isChecked;
-                        break;
-                    case 5:
-                        FeatureFlags.quickToggleLive = isChecked;
-                        break;
-                    case 6:
-                        FeatureFlags.quickToggleEphemeral = isChecked;
-                        break;
-                    case 7:
-                        FeatureFlags.quickTogglePermanentView = isChecked;
-                        break;
-                    case 8:
-                        FeatureFlags.quickToggleAllowScreenshots = isChecked;
-                        break;
-                }
-
-                // Save immediately
+                setQuickToggleFlag(flagKey, isChecked);
                 SettingsManager.saveAllFlags();
 
-                // Update ghost emoji immediately
                 Activity activity = UIHookManager.getCurrentActivity();
                 if (activity != null) {
                     GhostEmojiManager.addGhostEmojiNextToInbox(activity, GhostModeUtils.isGhostModeActive());
@@ -1598,20 +1776,28 @@ public class DialogUtils {
             });
         }
 
+        layout.addView(createDivider(context));
+        layout.addView(createEnableAllSwitch(context, enableAllSwitch));
+        layout.addView(createDivider(context));
+        layout.addView(cardOf(context, (View[]) toggleSwitches));
 
-        // Add views to layout
-        layout.addView(createDivider(context)); // Divider above
-        layout.addView(createEnableAllSwitch(context, enableAllSwitch)); // Styled enable all switch
-        layout.addView(createDivider(context)); // Divider below
-
-        for (ToggleRow s :toggleSwitches) {
-            layout.addView(s);
-        }
-
-        // Show dialog
         showSectionDialog(context, I18n.t(context, R.string.ig_dialog_section_quick_toggle), layout, () -> {
+            if (onDismiss != null) onDismiss.run();
         });
+    }
 
+    private static boolean getQuickToggleFlag(String key) {
+        try {
+            return FeatureFlags.class.getField(key).getBoolean(null);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static void setQuickToggleFlag(String key, boolean value) {
+        try {
+            FeatureFlags.class.getField(key).setBoolean(null, value);
+        } catch (Throwable ignored) {}
     }
 
 
@@ -1624,18 +1810,20 @@ public class DialogUtils {
 
     /** Rounded ripple for any tappable row; falls back to a pressed-state drawable if unavailable. */
     private static Drawable rowRipple(Context ctx, int cornerPx) {
-        try {
-            GradientDrawable mask = new GradientDrawable();
-            mask.setColor(Color.WHITE);
-            mask.setCornerRadius(cornerPx);
-            return new android.graphics.drawable.RippleDrawable(
-                    android.content.res.ColorStateList.valueOf(C_HIGH), null, mask);
-        } catch (Throwable t) {
-            StateListDrawable sld = new StateListDrawable();
-            sld.addState(new int[]{android.R.attr.state_pressed}, roundedColor(C_HIGH, cornerPx));
-            sld.addState(new int[]{}, new ColorDrawable(Color.TRANSPARENT));
-            return sld;
-        }
+        return io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> {
+            try {
+                GradientDrawable mask = new GradientDrawable();
+                mask.setColor(Color.WHITE);
+                mask.setCornerRadius(cornerPx);
+                return new android.graphics.drawable.RippleDrawable(
+                        android.content.res.ColorStateList.valueOf(C_HIGH), null, mask);
+            } catch (Throwable t) {
+                StateListDrawable sld = new StateListDrawable();
+                sld.addState(new int[]{android.R.attr.state_pressed}, roundedColor(C_HIGH, cornerPx));
+                sld.addState(new int[]{}, new ColorDrawable(Color.TRANSPARENT));
+                return sld;
+            }
+        });
     }
 
     /** Row fill: translucent in Glass design, the opaque card colour otherwise. */
@@ -1869,6 +2057,11 @@ public class DialogUtils {
 
     /** Styled per-thread Unsent Messages viewer, opened from the in-thread bin button. */
     public static void showThreadUnsent(Context context, String threadId, String chatName) {
+        io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(
+                () -> showThreadUnsentImpl(context, threadId, chatName));
+    }
+
+    private static void showThreadUnsentImpl(Context context, String threadId, String chatName) {
         LinearLayout layout = createSwitchLayout(context);
 
         // Never widen to every chat: an unknown thread (null) shows only the entries that were
@@ -1915,10 +2108,7 @@ public class DialogUtils {
                 row.setOrientation(LinearLayout.VERTICAL);
                 int pad = dp(context, 20);
                 row.setPadding(pad, dp(context, 12), pad, dp(context, 4));
-                android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
-                bg.setColor(C_CARD);
-                bg.setCornerRadius(dp(context, 24));
-                row.setBackground(bg);
+                row.setBackground(roundedColor(C_CARD, dp(context, 24)));
 
                 LinearLayout meta = new LinearLayout(context);
                 meta.setGravity(Gravity.CENTER_VERTICAL);
@@ -2047,6 +2237,11 @@ public class DialogUtils {
     }
 
     private static void showUnsentResults(Context context, String query) {
+        io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(
+                () -> showUnsentResultsImpl(context, query));
+    }
+
+    private static void showUnsentResultsImpl(Context context, String query) {
         LinearLayout layout = createSwitchLayout(context);
         String needle = query.toLowerCase(java.util.Locale.getDefault());
         java.util.List<io.github.somilkhan.instaeclipse2.utils.ghost.UnsentLog.Entry> hits = new java.util.ArrayList<>();
@@ -2075,9 +2270,7 @@ public class DialogUtils {
                 row.setOrientation(LinearLayout.VERTICAL);
                 int pad = dp(context, 14);
                 row.setPadding(pad, dp(context, 11), pad, dp(context, 12));
-                android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
-                bg.setColor(C_CARD);
-                bg.setCornerRadius(dp(context, 26));
+                GradientDrawable bg = roundedColor(C_CARD, dp(context, 26));
                 bg.setStroke(Math.max(1, dp(context, 1)), 0x33FFFFFF);
                 row.setBackground(bg);
                 TextView meta = new TextView(context);
@@ -2209,83 +2402,21 @@ public class DialogUtils {
                 .show();
     }
 
-    private static String glassStyleLabel(Context context) {
-        io.github.somilkhan.instaeclipse2.mods.ui.GlassConfig.Style st = io.github.somilkhan.instaeclipse2.mods.ui.GlassConfig.current().global.style;
-        return I18n.t(context, R.string.ig_glass_style) + "  \u00b7  "
-                + I18n.t(context, io.github.somilkhan.instaeclipse2.ui.kit.GlassStylePicker.styleNameRes(st));
-    }
-
-    /** Liquid, Frosted, Clear or Solid glass, from a live preview of each: changes apply live. */
-    private static void showGlassStyleDialog(Context context, TextView label) {
-        io.github.somilkhan.instaeclipse2.mods.ui.GlassConfig.Snapshot cur = io.github.somilkhan.instaeclipse2.mods.ui.GlassConfig.current();
-        new IeDialog(context)
-                .title(I18n.t(context, R.string.ig_glass_style))
-                .view(io.github.somilkhan.instaeclipse2.ui.kit.GlassStylePicker.build(context, cur.global.style, style -> {
-                    io.github.somilkhan.instaeclipse2.mods.ui.GlassConfig.Snapshot now = io.github.somilkhan.instaeclipse2.mods.ui.GlassConfig.current();
-                    io.github.somilkhan.instaeclipse2.mods.ui.GlassConfig.applyInHost(
-                            now.withGlobal(now.global.toBuilder().applyPreset(style).build()));
-                    SettingsManager.saveAllFlags();
-                    if (label != null) label.setText(glassStyleLabel(context));
-                }))
-                .show();
-    }
-
-    private static String glassNavModeLabel(Context context) {
-        io.github.somilkhan.instaeclipse2.mods.ui.GlassConfig.NavMode mode = io.github.somilkhan.instaeclipse2.mods.ui.GlassConfig.current().navMode;
-        int res;
-        switch (mode) {
-            case EXPANDED: res = R.string.ig_glass_nav_expanded; break;
-            case COMPACT:  res = R.string.ig_glass_nav_compact; break;
-            case CLASSIC:  res = R.string.ig_glass_nav_classic; break;
+    private static String glassSummaryLabel(Context context) {
+        io.github.somilkhan.instaeclipse2.mods.ui.GlassConfig.Snapshot snap = io.github.somilkhan.instaeclipse2.mods.ui.GlassConfig.current();
+        String style = I18n.t(context, io.github.somilkhan.instaeclipse2.ui.kit.GlassStylePicker.styleNameRes(snap.global.style));
+        int modeRes;
+        switch (snap.navMode) {
+            case EXPANDED: modeRes = R.string.ig_glass_nav_expanded; break;
+            case COMPACT:  modeRes = R.string.ig_glass_nav_compact; break;
+            case CLASSIC:  modeRes = R.string.ig_glass_nav_classic; break;
             case ADAPTIVE:
-            default:       res = R.string.ig_glass_nav_adaptive; break;
+            default:       modeRes = R.string.ig_glass_nav_adaptive; break;
         }
-        return I18n.t(context, R.string.ig_glass_nav_mode) + "  \u00b7  " + I18n.t(context, res);
-    }
-
-    private static void showGlassNavModeDialog(Context context, TextView label) {
-        io.github.somilkhan.instaeclipse2.mods.ui.GlassConfig.NavMode[] modes = io.github.somilkhan.instaeclipse2.mods.ui.GlassConfig.NavMode.values();
-        CharSequence[] rows = {
-                I18n.t(context, R.string.ig_glass_nav_adaptive),
-                I18n.t(context, R.string.ig_glass_nav_expanded),
-                I18n.t(context, R.string.ig_glass_nav_compact),
-                I18n.t(context, R.string.ig_glass_nav_classic)
-        };
-        int checked = io.github.somilkhan.instaeclipse2.mods.ui.GlassConfig.current().navMode.ordinal();
-        new IeDialog(context)
-                .title(I18n.t(context, R.string.ig_glass_nav_mode))
-                .choices(rows, checked, which -> {
-                    io.github.somilkhan.instaeclipse2.mods.ui.GlassConfig.applyInHost(
-                            io.github.somilkhan.instaeclipse2.mods.ui.GlassConfig.current().withNavMode(modes[which]));
-                    SettingsManager.saveAllFlags();
-                    if (label != null) label.setText(glassNavModeLabel(context));
-                })
-                .show();
-    }
-
-    private static String glassNavPosLabel(Context context) {
-        io.github.somilkhan.instaeclipse2.mods.ui.GlassConfig.NavPosition pos = io.github.somilkhan.instaeclipse2.mods.ui.GlassConfig.current().navPosition;
-        return I18n.t(context, R.string.ig_glass_nav_pos) + "  \u00b7  "
-                + I18n.t(context, pos == io.github.somilkhan.instaeclipse2.mods.ui.GlassConfig.NavPosition.TOP
-                        ? R.string.ig_glass_nav_top : R.string.ig_glass_nav_bottom);
-    }
-
-    private static void showGlassNavPosDialog(Context context, TextView label) {
-        io.github.somilkhan.instaeclipse2.mods.ui.GlassConfig.NavPosition[] positions = io.github.somilkhan.instaeclipse2.mods.ui.GlassConfig.NavPosition.values();
-        CharSequence[] rows = {
-                I18n.t(context, R.string.ig_glass_nav_bottom),
-                I18n.t(context, R.string.ig_glass_nav_top)
-        };
-        int checked = io.github.somilkhan.instaeclipse2.mods.ui.GlassConfig.current().navPosition.ordinal();
-        new IeDialog(context)
-                .title(I18n.t(context, R.string.ig_glass_nav_pos))
-                .choices(rows, checked, which -> {
-                    io.github.somilkhan.instaeclipse2.mods.ui.GlassConfig.applyInHost(
-                            io.github.somilkhan.instaeclipse2.mods.ui.GlassConfig.current().withNavPosition(positions[which]));
-                    SettingsManager.saveAllFlags();
-                    if (label != null) label.setText(glassNavPosLabel(context));
-                })
-                .show();
+        String pos = I18n.t(context, snap.navPosition == io.github.somilkhan.instaeclipse2.mods.ui.GlassConfig.NavPosition.TOP
+                ? R.string.ig_glass_nav_top : R.string.ig_glass_nav_bottom);
+        return I18n.t(context, R.string.ig_glass_customize) + "  \u00b7  "
+                + style + " / " + I18n.t(context, modeRes) + " / " + pos;
     }
 
     public static final int[] FEED_CORNER_RADII = {0, 8, 12, 16, 20, 24};
@@ -2466,41 +2597,157 @@ public class DialogUtils {
     private static void showGhostOptions(Context context) {
         LinearLayout layout = createSwitchLayout(context);
 
-        layout.addView(createActionRow(context, R.drawable.ic_tune, I18n.t(context, R.string.ig_dialog_customize_quick_toggle), A_PRIVACY, v -> showGhostQuickToggleOptions(context)));
+        // Live Ghost protection count + inline quick-toggle star hint
+        LinearLayout statusCard = new LinearLayout(context);
+        statusCard.setOrientation(LinearLayout.VERTICAL);
+        statusCard.setPaddingRelative(dp(context, 4), dp(context, 2), dp(context, 4), dp(context, 8));
+        TextView statusTitle = new TextView(context);
+        statusTitle.setTextSize(14f);
+        statusTitle.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        statusTitle.setTextColor(accent());
+        statusTitle.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        TextView statusHint = new TextView(context);
+        statusHint.setTextSize(LABEL_SP);
+        statusHint.setTextColor(C_TEXT2);
+        statusHint.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        statusHint.setText(I18n.t(context, R.string.ig_ghost_star_hint));
+        statusCard.addView(statusTitle);
+        statusCard.addView(statusHint);
+        layout.addView(statusCard);
 
-        // Each ghost toggle applies at once and refreshes the ghost emoji next to the inbox.
-        Runnable refreshGhostEmoji = () -> {
+        Runnable updateStatusText = () -> {
+            int active = io.github.somilkhan.instaeclipse2.utils.ghost.GhostPolicy.activeProtectionCount();
+            int total = io.github.somilkhan.instaeclipse2.utils.ghost.GhostPolicy.PROTECTION_KEYS.size();
+            statusTitle.setText(active > 0
+                    ? I18n.t(context, R.string.ig_ghost_status_active, active, total)
+                    : I18n.t(context, R.string.ig_ghost_status_none));
+        };
+        updateStatusText.run();
+
+        Runnable refreshGhostUi = () -> {
+            updateStatusText.run();
             Activity activity = UIHookManager.getCurrentActivity();
             if (activity != null) {
                 GhostEmojiManager.addGhostEmojiNextToInbox(activity, GhostModeUtils.isGhostModeActive());
             }
         };
-        ToggleRow hideSeenRow = flagSwitch(context, R.drawable.ic_eye_off, A_PRIVACY, R.string.ig_dialog_ghost_hide_dm_seen, "isGhostSeen", refreshGhostEmoji);
-        addMasterGroup(context, layout,
-                hideSeenRow,
-                flagSwitch(context, R.drawable.ic_chat, A_PRIVACY, R.string.ig_dialog_ghost_hide_typing, "isGhostTyping", refreshGhostEmoji),
-                flagSwitch(context, R.drawable.ic_story_ring, A_PRIVACY, R.string.ig_dialog_ghost_hide_story_views, "isGhostStory", refreshGhostEmoji),
-                flagSwitch(context, R.drawable.ic_live, A_PRIVACY, R.string.ig_dialog_ghost_hide_live_presence, "isGhostLive", refreshGhostEmoji),
-                flagSwitch(context, R.drawable.ic_camera, A_PRIVACY, R.string.ig_dialog_ghost_bypass_screenshot, "isGhostScreenshot", refreshGhostEmoji),
-                flagSwitch(context, R.drawable.ic_camera, A_PRIVACY, R.string.ig_dialog_ghost_allow_screenshots_dms, "allowScreenshots", refreshGhostEmoji),
-                flagSwitch(context, R.drawable.ic_eye_off, A_PRIVACY, R.string.ig_dialog_ghost_hide_view_once, "isGhostViewOnce", refreshGhostEmoji),
-                flagSwitch(context, R.drawable.ic_eye, A_PRIVACY, R.string.ig_dialog_ghost_permanent_view_once, "permanentViewMode", refreshGhostEmoji));
 
-        // Child of Hide DM Seen: also clear the chat's "new messages" highlight on THIS device
-        // (the seen receipt stays hidden either way). Off = leave chats showing as unread.
-        // Only meaningful while Hide DM Seen is on, so it follows that switch's enabled state.
+        // Activity
+        ToggleRow spoofLastSeenRow = flagSwitch(context, R.drawable.ic_timer, A_PRIVACY, R.string.ig_dialog_misc_spoof_last_seen, "spoofLastSeen", refreshGhostUi);
+        spoofLastSeenRow.attachQuickStar("quickToggleSpoofLastSeen", refreshGhostUi);
+        ToggleRow airplaneRow = extraSwitch(context, A_PRIVACY, "airplaneMode", () -> {
+            io.github.somilkhan.instaeclipse2.mods.extras.AirplaneModeHook.apply();
+            refreshGhostUi.run();
+        });
+
+        // Messages
+        Runnable refreshMarkReadUi = io.github.somilkhan.instaeclipse2.mods.ghost.GhostDMMarkAsReadHook::refreshCurrentActivity;
+        ToggleRow hideSeenRow = flagSwitch(context, R.drawable.ic_eye_off, A_PRIVACY, R.string.ig_dialog_ghost_hide_dm_seen, "isGhostSeen", () -> {
+            refreshGhostUi.run();
+            refreshMarkReadUi.run();
+        });
+        hideSeenRow.attachQuickStar("quickToggleSeen", refreshGhostUi);
         ToggleRow markReadLocalRow = flagSwitch(context, R.drawable.ic_eye, A_PRIVACY, R.string.ig_dialog_ghost_mark_read_local, "markSeenReadLocally");
-        markReadLocalRow.setEnabled(FeatureFlags.isGhostSeen);
-        hideSeenRow.addOnCheckedChangeListener((b, checked) -> markReadLocalRow.setEnabled(checked));
-        layout.addView(cardOf(context, markReadLocalRow));
-        layout.addView(createInfoSection(context, "", I18n.t(context, R.string.ig_dialog_ghost_mark_read_local_hint)));
-        // Outside the master switch: last-seen spoofing and airplane mode.
+        markReadLocalRow.setSummary(I18n.t(context, R.string.ig_dialog_ghost_mark_read_local_hint));
+        ToggleRow seenAfterReplyRow = flagSwitch(context, R.drawable.ic_chat, A_PRIVACY, R.string.ig_dialog_ghost_seen_after_reply, "markReadAfterReply");
+        seenAfterReplyRow.setSummary(I18n.t(context, R.string.ig_feat_mark_read_after_reply_hint));
+        ToggleRow seenAfterReactRow = flagSwitch(context, R.drawable.ic_chat, A_PRIVACY, R.string.ig_dialog_ghost_seen_after_reacting, "seenAfterReacting");
+        seenAfterReactRow.setSummary(I18n.t(context, R.string.ig_dialog_ghost_seen_after_reacting_hint));
+        ToggleRow markChatReadRow = flagSwitch(context, R.drawable.ic_eye, A_PRIVACY, R.string.ig_dialog_ghost_mark_chat_read, "markChatRead", refreshMarkReadUi);
+        markChatReadRow.setSummary(I18n.t(context, R.string.ig_dialog_ghost_mark_chat_read_hint));
+        ToggleRow markReadEyeRow = flagSwitch(context, R.drawable.ic_eye, A_PRIVACY, R.string.ig_dialog_ghost_mark_read_eye, "markReadEyeButton", refreshMarkReadUi);
+        markReadEyeRow.setSummary(I18n.t(context, R.string.ig_dialog_ghost_mark_read_eye_hint));
+        ToggleRow[] seenChildren = new ToggleRow[]{markReadLocalRow, seenAfterReplyRow, seenAfterReactRow, markChatReadRow, markReadEyeRow};
+        for (ToggleRow child : seenChildren) child.setEnabled(FeatureFlags.isGhostSeen);
+        hideSeenRow.addOnCheckedChangeListener((b, checked) -> {
+            for (ToggleRow child : seenChildren) child.setEnabled(checked);
+        });
+        ToggleRow whitelistRow = flagSwitch(context, R.drawable.ic_eye, A_PRIVACY, R.string.ig_dialog_ghost_read_receipt_chats, "readReceiptChats");
+        ToggleRow hideTypingRow = flagSwitch(context, R.drawable.ic_chat, A_PRIVACY, R.string.ig_dialog_ghost_hide_typing, "isGhostTyping", refreshGhostUi);
+        hideTypingRow.attachQuickStar("quickToggleTyping", refreshGhostUi);
+        ToggleRow secretVoiceRow = flagSwitch(context, R.drawable.ic_mic, A_PRIVACY, R.string.ig_dialog_ghost_secret_voice, "secretVoiceNotes", refreshGhostUi);
+        secretVoiceRow.setSummary(I18n.t(context, R.string.ig_dialog_ghost_secret_voice_hint));
+        secretVoiceRow.attachQuickStar("quickToggleSecretVoice", refreshGhostUi);
+        ToggleRow blendVisitsRow = flagSwitch(context, R.drawable.ic_ui_chat, A_PRIVACY, R.string.ig_dialog_ghost_hide_blend_visits, "hideBlendVisits", refreshGhostUi);
+        blendVisitsRow.setSummary(I18n.t(context, R.string.ig_dialog_ghost_hide_blend_visits_hint));
+        blendVisitsRow.attachQuickStar("quickToggleBlendVisits", refreshGhostUi);
+
+        // Stories & Live
+        ToggleRow hideStoryRow = flagSwitch(context, R.drawable.ic_story_ring, A_PRIVACY, R.string.ig_dialog_ghost_hide_story_views, "isGhostStory", refreshGhostUi);
+        hideStoryRow.attachQuickStar("quickToggleStory", refreshGhostUi);
+        ToggleRow storyInteractRow = flagSwitch(context, R.drawable.ic_story_ring, A_PRIVACY, R.string.ig_dialog_ghost_story_seen_interaction, "storySeenAfterInteraction");
+        storyInteractRow.setSummary(I18n.t(context, R.string.ig_dialog_ghost_story_seen_interaction_hint));
+        storyInteractRow.setEnabled(FeatureFlags.isGhostStory);
+        hideStoryRow.addOnCheckedChangeListener((b, checked) -> storyInteractRow.setEnabled(checked));
+        ToggleRow hideLiveRow = flagSwitch(context, R.drawable.ic_live, A_PRIVACY, R.string.ig_dialog_ghost_hide_live_presence, "isGhostLive", refreshGhostUi);
+        hideLiveRow.attachQuickStar("quickToggleLive", refreshGhostUi);
+
+        // Screenshots & Recording
+        ToggleRow bypassScreenshotRow = flagSwitch(context, R.drawable.ic_camera, A_PRIVACY, R.string.ig_dialog_ghost_bypass_screenshot, "isGhostScreenshot", refreshGhostUi);
+        bypassScreenshotRow.setSummary(I18n.t(context, R.string.ig_dialog_ghost_screenshots_info));
+        bypassScreenshotRow.attachQuickStar("quickToggleScreenshot", refreshGhostUi);
+        ToggleRow allowScreenshotRow = flagSwitch(context, R.drawable.ic_camera, A_PRIVACY, R.string.ig_dialog_ghost_allow_screenshots_dms, "allowScreenshots", refreshGhostUi);
+        allowScreenshotRow.setSummary(I18n.t(context, R.string.ig_dialog_ghost_allow_screenshots_info));
+        allowScreenshotRow.attachQuickStar("quickToggleAllowScreenshots", refreshGhostUi);
+
+        // View Once
+        ToggleRow hideViewOnceRow = flagSwitch(context, R.drawable.ic_eye_off, A_PRIVACY, R.string.ig_dialog_ghost_hide_view_once, "isGhostViewOnce", refreshGhostUi);
+        hideViewOnceRow.attachQuickStar("quickToggleViewOnce", refreshGhostUi);
+        ToggleRow unlimitedReplaysRow = flagSwitch(context, R.drawable.ic_eye, A_PRIVACY, R.string.ig_dialog_ghost_unlimited_replays, "unlimitedViewOnceReplays", refreshGhostUi);
+        unlimitedReplaysRow.setSummary(I18n.t(context, R.string.ig_dialog_ghost_unlimited_replays_hint));
+        unlimitedReplaysRow.attachQuickStar("quickToggleUnlimitedReplays", refreshGhostUi);
+        ToggleRow permanentViewRow = flagSwitch(context, R.drawable.ic_eye, A_PRIVACY, R.string.ig_dialog_ghost_permanent_view_once, "permanentViewMode", refreshGhostUi);
+        permanentViewRow.attachQuickStar("quickTogglePermanentView", refreshGhostUi);
+
+        ToggleRow[] starredRows = new ToggleRow[]{
+                spoofLastSeenRow, hideSeenRow, hideTypingRow, secretVoiceRow, blendVisitsRow,
+                hideStoryRow, hideLiveRow, bypassScreenshotRow, allowScreenshotRow,
+                hideViewOnceRow, unlimitedReplaysRow, permanentViewRow
+        };
+
+        // Master switch matching FeatureFlags.GHOST_MASTER_KEYS (8 core Ghost rows)
+        ToggleRow[] masterRows = new ToggleRow[]{
+                hideSeenRow, hideTypingRow,
+                hideStoryRow, hideLiveRow, bypassScreenshotRow, allowScreenshotRow,
+                hideViewOnceRow, permanentViewRow
+        };
+        ToggleRow master = createSwitch(context, I18n.t(context, R.string.ig_dialog_enable_disable_all), areAllEnabled(masterRows));
+        master.markCountExcluded();
+        CompoundButton.OnCheckedChangeListener flipAll = (b, checked) -> {
+            for (ToggleRow r : masterRows) r.setChecked(checked);
+            refreshGhostUi.run();
+        };
+        master.setOnCheckedChangeListener(flipAll);
+        for (ToggleRow r : masterRows) {
+            r.addOnCheckedChangeListener((b, checked) -> {
+                master.setOnCheckedChangeListener(null);
+                master.setChecked(areAllEnabled(masterRows));
+                master.setOnCheckedChangeListener(flipAll);
+            });
+        }
+
+        layout.addView(createEnableAllSwitch(context, master));
         layout.addView(createDivider(context));
-        layout.addView(cardOf(context,
-                flagSwitch(context, R.drawable.ic_eye, A_PRIVACY, R.string.ig_dialog_ghost_read_receipt_chats, "readReceiptChats"),
-                flagSwitch(context, R.drawable.ic_timer, A_PRIVACY, R.string.ig_dialog_misc_spoof_last_seen, "spoofLastSeen"),
-                // Airplane mode takes effect at once: stop / restart the live MQTT connection.
-                extraSwitch(context, A_PRIVACY, "airplaneMode", io.github.somilkhan.instaeclipse2.mods.extras.AirplaneModeHook::apply)));
+        layout.addView(createActionRow(context, R.drawable.ic_tune, I18n.t(context, R.string.ig_dialog_customize_quick_toggle), A_PRIVACY,
+                v -> showGhostQuickToggleOptions(context, () -> {
+                    for (ToggleRow r : starredRows) r.refreshQuickStar();
+                })));
+
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_ghost_group_activity)));
+        layout.addView(cardOf(context, spoofLastSeenRow, airplaneRow));
+
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_ghost_group_messages)));
+        layout.addView(cardOf(context, hideSeenRow, markReadLocalRow, seenAfterReplyRow, seenAfterReactRow,
+                markChatReadRow, markReadEyeRow, whitelistRow, hideTypingRow, secretVoiceRow, blendVisitsRow));
+
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_ghost_group_stories_live)));
+        layout.addView(cardOf(context, hideStoryRow, storyInteractRow, hideLiveRow));
+
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_ghost_group_screenshots)));
+        layout.addView(cardOf(context, bypassScreenshotRow, allowScreenshotRow));
+
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_ghost_group_view_once)));
+        layout.addView(cardOf(context, hideViewOnceRow, unlimitedReplaysRow, permanentViewRow));
 
         registerSectionToggleRows("ghost", layout);
         showSectionDialog(context, I18n.t(context, R.string.ig_dialog_section_ghost_mode), layout, () -> {});
@@ -2538,7 +2785,6 @@ public class DialogUtils {
                         v -> showCallBlockerOptions(context)), "callBlockMode"),
                 flagSwitch(context, R.drawable.ic_block, A_PRIVACY, R.string.ig_hide_dm_suggestions, "hideDmSuggestions"),
                 flagSwitch(context, R.drawable.ic_ui_bolt_off, A_PRIVACY, R.string.ig_hide_instants, "hideInstants")));
-        layout.addView(createInfoSection(context, "", I18n.t(context, R.string.ig_feat_mark_read_after_reply_hint)));
         layout.addView(createInfoSection(context, "", I18n.t(context, R.string.ie_keep_unsent_in_chat_hint)));
         registerSectionToggleRows("messages", layout);
         showSectionDialog(context, I18n.t(context, R.string.menu_messages), layout, () -> {});
@@ -2938,17 +3184,36 @@ public class DialogUtils {
                 name.setTextSize(BODY_SP);
                 row.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
                 for (final int dir : new int[]{-1, 1}) {
-                    TextView b = new TextView(context);
-                    b.setText(dir < 0 ? "↑" : "↓");
-                    b.setTextSize(GLYPH_LARGE_SP);
-                    b.setGravity(Gravity.CENTER);
                     boolean on = dir < 0 ? idx > 0 : idx < order.size() - 1;
-                    b.setTextColor(on ? dlg.accent : (dlg.sub & 0x00FFFFFF) | C_BLACK_ALPHA_33);
-                    if (on) b.setOnClickListener(v -> {
+                    int tint = on ? dlg.accent : (dlg.sub & 0x00FFFFFF) | C_BLACK_ALPHA_33;
+                    String cd = I18n.t(context, dir < 0 ? R.string.ig_nav_move_up : R.string.ig_nav_move_down);
+                    android.graphics.drawable.Drawable arrow = I18n.drawable(context, R.drawable.ic_ui_expand_more);
+                    View btn;
+                    if (arrow != null) {
+                        ImageView iv = new ImageView(context);
+                        iv.setImageDrawable(arrow);
+                        io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(
+                                () -> iv.setImageTintList(android.content.res.ColorStateList.valueOf(tint)));
+                        if (dir < 0) iv.setRotation(180f);
+                        iv.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+                        int p = dlg.dp(13);
+                        iv.setPadding(p, p, p, p);
+                        btn = iv;
+                    } else {
+                        TextView b = new TextView(context);
+                        b.setText(dir < 0 ? "↑" : "↓");
+                        b.setTextSize(GLYPH_LARGE_SP);
+                        b.setGravity(Gravity.CENTER);
+                        b.setTextColor(tint);
+                        btn = b;
+                    }
+                    btn.setContentDescription(cd);
+                    btn.setEnabled(on);
+                    if (on) btn.setOnClickListener(v -> {
                         java.util.Collections.swap(order, idx, idx + dir);
                         render[0].run();
                     });
-                    row.addView(b, new LinearLayout.LayoutParams(dlg.dp(44), dlg.dp(44)));
+                    row.addView(btn, new LinearLayout.LayoutParams(dlg.dp(48), dlg.dp(48)));
                 }
                 LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
                 if (i > 0) rlp.topMargin = dlg.dp(8);
@@ -3155,7 +3420,7 @@ public class DialogUtils {
         };
         int[] values = {0, 360, 480, 720, 1080, Integer.MAX_VALUE};
         int current = FeatureFlags.forceReelQuality;
-        LinearLayout qualityCard = card(context);
+        LinearLayout qualityCard = tagRowFlag(card(context), "forceReelQuality");
         RadioRow[] rows = new RadioRow[labels.length];
         for (int i = 0; i < labels.length; i++) {
             int idx = i;
@@ -3529,10 +3794,10 @@ public class DialogUtils {
                     SettingsManager.saveAllFlags();
                     afterChange.run();
                 });
-                return ifSupported(context, row, e.key);
+                return ifSupported(context, tagRowFlag(row, e.key), e.key);
             }
             default: {
-                View row = createActionRow(context, e.icon, label, accentHex, v -> editCatalogValue(context, e, v, afterChange));
+                View row = tagRowFlag(createActionRow(context, e.icon, label, accentHex, v -> editCatalogValue(context, e, v, afterChange)), e.key);
                 CharSequence title = e.isNew() && pillOnce(row, e.key) ? newLabel(context, label) : label;
                 TextView t = (TextView) findFirstText(row);
                 if (t != null) t.setText(title);
@@ -4188,37 +4453,57 @@ public class DialogUtils {
     private static void showGlassOptions(Context context) {
         LinearLayout layout = createSwitchLayout(context);
 
-        layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_glass_liquid)));
-        layout.addView(cardOf(context,
-                createActionRow(context, R.drawable.ic_sparkle,
-                        I18n.t(context, R.string.ig_glass_customize), A_THEME, v -> {
-                            if (ModuleActivityLauncher.launch(context,
-                                    io.github.somilkhan.instaeclipse2.utils.ipc.BrokerPayload.GLASS, null)) {
-                                if (currentDialog != null) {
-                                    try { currentDialog.dismiss(); } catch (Exception ignored) {}
-                                    currentDialog = null;
-                                }
-                            }
-                        }),
-                flagSwitch(context, R.drawable.ic_tune, A_THEME, R.string.glass_design, "glassDesign"),
-                createActionRow(context, R.drawable.ic_palette, glassStyleLabel(context), A_THEME,
-                        v -> showGlassStyleDialog(context, (TextView) findFirstText(v)))));
+        // The menu stays open behind "Customize look": Back from the studio comes straight back
+        // here, and the summary follows the new look through the live glass updates.
+        View customizeRow = createActionRow(context, R.drawable.ic_sparkle, glassSummaryLabel(context), A_THEME, v ->
+                ModuleActivityLauncher.launch(context, io.github.somilkhan.instaeclipse2.utils.ipc.BrokerPayload.GLASS, null));
+        if (customizeRow instanceof ViewGroup group && group.getChildCount() > 0
+                && group.getChildAt(0) instanceof TextView summary) {
+            // Weak: GlassLive keys are weak, so the callback must not hold the row itself.
+            java.lang.ref.WeakReference<TextView> ref = new java.lang.ref.WeakReference<>(summary);
+            java.lang.ref.WeakReference<Context> ctxRef = new java.lang.ref.WeakReference<>(context);
+            io.github.somilkhan.instaeclipse2.mods.ui.GlassLive.register(summary, () -> {
+                TextView label = ref.get();
+                Context c = ctxRef.get();
+                if (label != null && c != null && label.isAttachedToWindow()) {
+                    label.setText(stripEdgeEmoji(glassSummaryLabel(c)));
+                }
+            });
+        }
+        layout.addView(cardOf(context, customizeRow));
+
+        ToggleRow tabBar = flagSwitch(context, R.drawable.ic_tune, A_THEME, R.string.ig_glass_tab_bar, "glassTabBar");
+        ToggleRow floating = flagSwitch(context, R.drawable.ic_tune, A_THEME, R.string.ig_glass_floating, "floatingTabBar");
+        ToggleRow reelsBehind = flagSwitch(context, R.drawable.ic_tune, A_THEME, R.string.ig_glass_reels_behind, "glassReelsBehind");
+        tabBar.addOnCheckedChangeListener((b, on) -> {
+            if (!on) {
+                if (floating.isChecked()) floating.setChecked(false);
+                if (reelsBehind.isChecked()) reelsBehind.setChecked(false);
+            }
+        });
+        floating.addOnCheckedChangeListener((b, on) -> {
+            if (on && !tabBar.isChecked()) tabBar.setChecked(true);
+            if (!on && reelsBehind.isChecked()) reelsBehind.setChecked(false);
+        });
+        reelsBehind.addOnCheckedChangeListener((b, on) -> {
+            if (on) {
+                if (!tabBar.isChecked()) tabBar.setChecked(true);
+                if (!floating.isChecked()) floating.setChecked(true);
+            }
+        });
 
         layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_glass_section_nav)));
-        layout.addView(cardOf(context,
-                flagSwitch(context, R.drawable.ic_tune, A_THEME, R.string.ig_glass_tab_bar, "glassTabBar"),
-                flagSwitch(context, R.drawable.ic_tune, A_THEME, R.string.ig_glass_floating, "floatingTabBar"),
-                flagSwitch(context, R.drawable.ic_tune, A_THEME, R.string.ig_glass_reels_behind, "glassReelsBehind"),
-                createActionRow(context, R.drawable.ic_tune, glassNavModeLabel(context), A_THEME,
-                        v -> showGlassNavModeDialog(context, (TextView) findFirstText(v))),
-                createActionRow(context, R.drawable.ic_tune, glassNavPosLabel(context), A_THEME,
-                        v -> showGlassNavPosDialog(context, (TextView) findFirstText(v)))));
+        layout.addView(cardOf(context, tabBar, floating, reelsBehind));
 
         layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_glass_section_surfaces)));
         layout.addView(cardOf(context,
-                flagSwitch(context, R.drawable.ic_tune, A_THEME, R.string.ig_glass_top_bar, "glassTopBar"),
-                flagSwitch(context, R.drawable.ic_tune, A_THEME, R.string.ig_glass_sheets, "glassSheets"),
-                flagSwitch(context, R.drawable.ic_tune, A_THEME, R.string.ig_glass_chats, "glassChats")));
+                needsSdk(context, flagSwitch(context, R.drawable.ic_tune, A_THEME, R.string.ig_glass_top_bar, "glassTopBar"),
+                        31, R.string.ig_glass_requires_android_12),
+                needsSdk(context, flagSwitch(context, R.drawable.ic_tune, A_THEME, R.string.ig_glass_sheets, "glassSheets"),
+                        31, R.string.ig_glass_requires_android_12),
+                needsSdk(context, flagSwitch(context, R.drawable.ic_tune, A_THEME, R.string.ig_glass_chats, "glassChats"),
+                        31, R.string.ig_glass_requires_android_12),
+                flagSwitch(context, R.drawable.ic_tune, A_THEME, R.string.ig_glass_reels_buttons, "glassReelsButtons")));
 
         registerSectionToggleRows("glass", layout);
         showSectionDialog(context, I18n.t(context, R.string.ig_glass_liquid), layout, () -> {});
@@ -4318,15 +4603,25 @@ public class DialogUtils {
         return io.github.somilkhan.instaeclipse2.mods.ui.theme.ThemePresets.getDisplayName(context, value);
     }
 
-    // Curated accent colors for the "Recolor accent only" picker (names, parallel RGB).
-    private static final String[] ACCENT_NAMES = {"Instagram Blue", "Purple", "Pink", "Red",
-            "Orange", "Green", "Teal", "Indigo", "Magenta", "Amber"};
+    // Curated accent colors for the "Recolor accent only" picker (localized names, parallel RGB).
+    private static final int[] ACCENT_NAME_RES = {
+            R.string.theme_accent_blue, R.string.theme_accent_purple, R.string.theme_accent_pink,
+            R.string.theme_accent_red, R.string.theme_accent_orange, R.string.theme_accent_green,
+            R.string.theme_accent_teal, R.string.theme_accent_indigo, R.string.theme_accent_magenta,
+            R.string.theme_accent_amber
+    };
     private static final int[] ACCENT_COLORS = {0xFF3897F0, 0xFF7638FA, 0xFFD6005A, 0xFFE0010D,
             0xFFD95700, 0xFF118841, 0xFF00838F, 0xFF5E5CE6, 0xFFFF2D92, 0xFFFFB300};
 
+    private static CharSequence[] accentNames(Context context) {
+        CharSequence[] names = new CharSequence[ACCENT_NAME_RES.length];
+        for (int i = 0; i < ACCENT_NAME_RES.length; i++) names[i] = I18n.t(context, ACCENT_NAME_RES[i]);
+        return names;
+    }
+
     private static String accentColorLabel(Context context, int color) {
         int rgb = color | 0xFF000000;
-        for (int i = 0; i < ACCENT_COLORS.length; i++) if (ACCENT_COLORS[i] == rgb) return ACCENT_NAMES[i];
+        for (int i = 0; i < ACCENT_COLORS.length; i++) if (ACCENT_COLORS[i] == rgb) return I18n.t(context, ACCENT_NAME_RES[i]);
         return String.format("#%06X", rgb & 0xFFFFFF);
     }
 
@@ -4337,7 +4632,7 @@ public class DialogUtils {
         for (int i = 0; i < ACCENT_COLORS.length; i++) if (ACCENT_COLORS[i] == current) sel = i;
         new IeDialog(context)
                 .title(I18n.t(context, R.string.theme_accent_color))
-                .choices(ACCENT_NAMES, sel, which -> {
+                .choices(accentNames(context), sel, which -> {
                     FeatureFlags.themeAccentColor = ACCENT_COLORS[which];
                     SettingsManager.saveAllFlags();
                     if (currentDialog != null) {
@@ -4729,9 +5024,10 @@ public class DialogUtils {
         LinearLayout cardView = card(context);
         java.text.SimpleDateFormat fmt = new java.text.SimpleDateFormat("MMM d, HH:mm", java.util.Locale.getDefault());
         for (io.github.somilkhan.instaeclipse2.utils.media.StoryCache.Entry e : list) {
-            String label = (e.video ? "🎬  " : "🖼  ") + fmt.format(new java.util.Date(e.at))
-                    + (e.isExpired() ? "   ·  Expired" : "");
-            cardView.addView(createActionRow(context, e.video ? R.drawable.ic_movie : R.drawable.ic_eye,
+            String typeLabel = I18n.t(context, e.video ? R.string.ie_dl_title_video_plain : R.string.ie_dl_title_photo_plain);
+            String label = typeLabel + "  ·  " + fmt.format(new java.util.Date(e.at))
+                    + (e.isExpired() ? "  ·  " + I18n.t(context, R.string.menu_story_expired) : "");
+            cardView.addView(createActionRow(context, e.video ? R.drawable.m3_reel : R.drawable.ic_ui_gallery,
                     label, A_MEDIA, v -> openCachedStory(context, e)));
         }
         layout.addView(cardView);
@@ -4740,10 +5036,15 @@ public class DialogUtils {
 
     /** Opens one cached story full-screen: ImageView for photos, VideoView for videos. */
     private static void openCachedStory(Context context, io.github.somilkhan.instaeclipse2.utils.media.StoryCache.Entry e) {
+        io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> openCachedStoryImpl(context, e));
+    }
+
+    private static void openCachedStoryImpl(Context context, io.github.somilkhan.instaeclipse2.utils.media.StoryCache.Entry e) {
         try {
             android.app.Dialog dialog = new android.app.Dialog(context, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
             android.widget.FrameLayout root = new android.widget.FrameLayout(context);
-            root.setBackgroundColor(Color.BLACK);
+            io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.markModuleDialogView(root);
+            io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> root.setBackgroundColor(Color.BLACK));
             root.setOnClickListener(v -> dialog.dismiss());
             if (e.video) {
                 android.widget.VideoView vv = new android.widget.VideoView(context);
@@ -4760,23 +5061,23 @@ public class DialogUtils {
                 iv.setImageBitmap(android.graphics.BitmapFactory.decodeFile(e.path));
                 root.addView(iv);
             }
-            // Native-ish story chrome: a full progress segment at the very top, then a header row
-            // (author + time) with a Saved/Expired badge - so it reads like IG's own story viewer.
             float d = context.getResources().getDisplayMetrics().density;
             int pad = Math.round(12 * d);
 
             View bar = new View(context);
             bar.setBackgroundColor(Color.WHITE);
+            int baseBarTop = Math.round(8 * d);
             android.widget.FrameLayout.LayoutParams barLp = new android.widget.FrameLayout.LayoutParams(-1, Math.round(3 * d));
-            barLp.leftMargin = pad; barLp.rightMargin = pad; barLp.topMargin = Math.round(8 * d);
+            barLp.leftMargin = pad; barLp.rightMargin = pad; barLp.topMargin = baseBarTop;
             bar.setLayoutParams(barLp);
             root.addView(bar);
 
             LinearLayout header = new LinearLayout(context);
             header.setOrientation(LinearLayout.HORIZONTAL);
             header.setGravity(Gravity.CENTER_VERTICAL);
+            int baseHeaderTop = Math.round(16 * d);
             android.widget.FrameLayout.LayoutParams hLp = new android.widget.FrameLayout.LayoutParams(-1, -2);
-            hLp.topMargin = Math.round(16 * d); hLp.leftMargin = pad; hLp.rightMargin = pad;
+            hLp.topMargin = baseHeaderTop; hLp.leftMargin = pad; hLp.rightMargin = pad;
             header.setLayoutParams(hLp);
 
             TextView name = new TextView(context);
@@ -4797,35 +5098,75 @@ public class DialogUtils {
             badge.setTextSize(SMALL_LABEL_SP);
             badge.setTypeface(null, android.graphics.Typeface.BOLD);
             badge.setPadding(Math.round(10 * d), Math.round(4 * d), Math.round(10 * d), Math.round(4 * d));
-            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
-            bg.setColor(expired ? C_HIGH : C_PRIMARY_CONTAINER);
-            bg.setCornerRadius(Math.round(10 * d));
-            badge.setBackground(bg);
+            badge.setBackground(roundedColor(expired ? C_HIGH : C_PRIMARY_CONTAINER, Math.round(12 * d)));
             header.addView(badge);
+
+            ImageView closeBtn = new ImageView(context);
+            android.graphics.drawable.Drawable closeIc = I18n.drawable(context, R.drawable.m3_close);
+            if (closeIc != null) {
+                closeBtn.setImageDrawable(closeIc);
+                io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(
+                        () -> closeBtn.setImageTintList(android.content.res.ColorStateList.valueOf(Color.WHITE)));
+            }
+            closeBtn.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+            int cp = Math.round(12 * d);
+            closeBtn.setPadding(cp, cp, cp, cp);
+            closeBtn.setContentDescription(I18n.t(context, R.string.ig_dialog_close));
+            closeBtn.setOnClickListener(v -> dialog.dismiss());
+            LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(Math.round(48 * d), Math.round(48 * d));
+            cLp.setMarginStart(Math.round(6 * d));
+            header.addView(closeBtn, cLp);
             root.addView(header);
 
             // Save-to-gallery button (bottom-right): copies the cached file to the gallery.
+            int accentCol = accent();
             TextView save = new TextView(context);
             save.setText(I18n.t(context, R.string.menu_story_save));
             save.setGravity(Gravity.CENTER);
             save.setMinHeight(Math.round(48 * d));
-            save.setTextColor(Color.WHITE);
+            save.setTextColor(io.github.somilkhan.instaeclipse2.utils.ui.Contrast.on(accentCol));
             save.setTextSize(LABEL_SP);
             save.setTypeface(null, android.graphics.Typeface.BOLD);
-            save.setPadding(Math.round(18 * d), Math.round(10 * d), Math.round(18 * d), Math.round(10 * d));
-            android.graphics.drawable.GradientDrawable sbg = new android.graphics.drawable.GradientDrawable();
-            sbg.setColor(C_PRIMARY_CONTAINER);
-            sbg.setCornerRadius(Math.round(24 * d));
-            save.setBackground(sbg);
+            save.setPadding(Math.round(20 * d), Math.round(10 * d), Math.round(20 * d), Math.round(10 * d));
+            save.setBackground(roundedColor(accentCol, Math.round(24 * d)));
+            int baseSaveBottom = Math.round(24 * d);
             android.widget.FrameLayout.LayoutParams sLp = new android.widget.FrameLayout.LayoutParams(-2, -2);
             sLp.gravity = Gravity.BOTTOM | Gravity.END;
-            sLp.rightMargin = pad; sLp.bottomMargin = Math.round(28 * d);
+            sLp.setMarginEnd(pad); sLp.bottomMargin = baseSaveBottom;
             save.setLayoutParams(sLp);
             save.setOnClickListener(v -> saveCachedStoryToGallery(context, e));
             root.addView(save);
 
+            final boolean isRtl = rtl(context);
+            root.setOnApplyWindowInsetsListener((v, insets) -> {
+                int top = 0, bottom = 0, left = 0, right = 0;
+                if (android.os.Build.VERSION.SDK_INT >= 30) {
+                    android.graphics.Insets bars = insets.getInsets(
+                            android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout());
+                    top = bars.top; bottom = bars.bottom; left = bars.left; right = bars.right;
+                } else {
+                    top = insets.getSystemWindowInsetTop();
+                    bottom = insets.getSystemWindowInsetBottom();
+                    left = insets.getSystemWindowInsetLeft();
+                    right = insets.getSystemWindowInsetRight();
+                }
+                barLp.topMargin = baseBarTop + top;
+                barLp.leftMargin = pad + left;
+                barLp.rightMargin = pad + right;
+                bar.setLayoutParams(barLp);
+                hLp.topMargin = baseHeaderTop + top;
+                hLp.leftMargin = pad + left;
+                hLp.rightMargin = pad + right;
+                header.setLayoutParams(hLp);
+                sLp.bottomMargin = baseSaveBottom + bottom;
+                sLp.setMarginEnd(pad + (isRtl ? left : right));
+                save.setLayoutParams(sLp);
+                return insets;
+            });
+
             dialog.setContentView(root);
             dialog.show();
+            root.requestApplyInsets();
         } catch (Throwable t) {
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context, I18n.t(context, R.string.ig_story_open_failed), Toast.LENGTH_SHORT).show();
         }
@@ -5146,6 +5487,7 @@ public class DialogUtils {
             menuSearchQuery = "";
             menuSearchField = null;
             menuSearchClear = null;
+            pendingHighlightFlag = null;
             pendingHighlightLabel = null;
             pendingHighlightSection = null;
             if (pendingSearchRun != null) { SEARCH_HANDLER.removeCallbacks(pendingSearchRun); pendingSearchRun = null; }
@@ -5155,6 +5497,11 @@ public class DialogUtils {
     }
 
     private static void showSectionDialog(Context context, String title, LinearLayout contentLayout, Runnable onSave) {
+        io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(
+                () -> showSectionDialogImpl(context, title, contentLayout, onSave));
+    }
+
+    private static void showSectionDialogImpl(Context context, String title, LinearLayout contentLayout, Runnable onSave) {
         AlertDialog toDismiss = null, toHide = null;
         String prevSectionTitle = currentSectionTitle;
         String prevMenu = currentMenu;
@@ -5186,7 +5533,6 @@ public class DialogUtils {
         topRow.setGravity(Gravity.CENTER_VERTICAL);
         topRow.setPadding(dp(context, 8), dp(context, 10), dp(context, 8), dp(context, 8));
         View backBtn = iconButton(context, R.drawable.m3_back, sectionStack.isEmpty() ? R.string.menu_back : R.string.back);
-        if (rtl(context)) backBtn.setScaleX(-1f);
         backBtn.setOnClickListener(v -> {
             onSave.run();
             SettingsManager.saveAllFlags();
@@ -5338,8 +5684,10 @@ public class DialogUtils {
                     .setInterpolator(Motion.EMPHASIZED)
                     .start();
         }
-        // Search-opened settings: bring their row into view (after the enter settles).
-        if (pendingHighlightLabel != null) scrollAndHighlightPending(context, scrollView, contentLayout);
+        // Search-opened settings: bring their row into view and pulse it once the enter settles.
+        if (pendingHighlightFlag != null || pendingHighlightLabel != null) {
+            scrollAndHighlightPending(context, scrollView, contentWrapper, contentLayout);
+        }
     }
 
 
@@ -5435,8 +5783,53 @@ public class DialogUtils {
         }
 
         private boolean unsupported;
+        private ImageView quickStarView;
+        private String quickStarKey;
 
         boolean isUnsupported() { return unsupported; }
+
+        /** Adds a 48dp inline quick-toggle star before the switch for Ghost rows. */
+        void attachQuickStar(String quickToggleKey, Runnable onToggle) {
+            if (unsupported || quickToggleKey == null) return;
+            quickStarKey = quickToggleKey;
+            Context ctx = getContext();
+            if (quickStarView == null) {
+                quickStarView = new ImageView(ctx);
+                int target = dp(ctx, 48);
+                int pad = dp(ctx, 12);
+                quickStarView.setPadding(pad, pad, pad, pad);
+                quickStarView.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+                quickStarView.setClickable(true);
+                quickStarView.setFocusable(true);
+                LayoutParams slp = new LayoutParams(target, target);
+                slp.setMarginEnd(dp(ctx, 4));
+                quickStarView.setLayoutParams(slp);
+                if (texts.getLayoutParams() instanceof LayoutParams tlp) {
+                    tlp.setMarginEnd(dp(ctx, 4));
+                }
+                int toggleIdx = indexOfChild(toggle);
+                addView(quickStarView, toggleIdx >= 0 ? toggleIdx : getChildCount());
+            }
+            quickStarView.setOnClickListener(v -> {
+                boolean next = !getQuickToggleFlag(quickToggleKey);
+                setQuickToggleFlag(quickToggleKey, next);
+                SettingsManager.saveAllFlags();
+                refreshQuickStar();
+                if (onToggle != null) onToggle.run();
+            });
+            refreshQuickStar();
+        }
+
+        void refreshQuickStar() {
+            if (quickStarView == null || quickStarKey == null) return;
+            boolean on = getQuickToggleFlag(quickStarKey);
+            Drawable icon = loadModuleIcon(
+                    on ? R.drawable.ic_ui_star_filled : R.drawable.ic_ui_star,
+                    on ? accent() : C_TEXT2);
+            if (icon != null) quickStarView.setImageDrawable(icon);
+            quickStarView.setContentDescription(I18n.t(getContext(),
+                    on ? R.string.ig_ghost_star_remove : R.string.ig_ghost_star_add));
+        }
 
         /**
          * This Instagram version has nothing for the switch: it stays visible in its saved position
@@ -5492,14 +5885,30 @@ public class DialogUtils {
      * Extends {@link CompoundButton} on purpose: checked state, change listeners, master-group
      * sync and TalkBack's checked semantics stay the platform control's, only the drawing differs.
      */
-    private static final class PillSwitch extends CompoundButton {
+    static final class PillSwitch extends CompoundButton {
         private final Paint trackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint knobPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final boolean customColors;
+        private final int offTrack, offOutline, onTrack, onKnob;
         private float knobT; // 0 = off, 1 = on
         private ValueAnimator animator;
 
         PillSwitch(Context context, boolean checked) {
+            this(context, checked, false, 0, 0, 0);
+        }
+
+        PillSwitch(Context context, boolean checked, int offTrack, int offOutline, int onTrack) {
+            this(context, checked, true, offTrack, offOutline, onTrack);
+        }
+
+        private PillSwitch(Context context, boolean checked, boolean customColors,
+                           int offTrack, int offOutline, int onTrack) {
             super(context);
+            this.customColors = customColors;
+            this.offTrack = offTrack;
+            this.offOutline = offOutline;
+            this.onTrack = onTrack;
+            this.onKnob = customColors ? io.github.somilkhan.instaeclipse2.utils.ui.Contrast.on(onTrack) : 0;
             setBackground(null);
             setPadding(0, 0, 0, 0);
             setMinWidth(0);
@@ -5539,19 +5948,23 @@ public class DialogUtils {
 
         @Override protected void onDraw(Canvas canvas) {
             float h = getHeight(), w = getWidth(), r = h / 2f, on = knobT;
+            int offT = customColors ? offTrack : C_HIGH;
+            int offL = customColors ? offOutline : C_LINE;
+            int onT = customColors ? onTrack : accent();
+            int onK = customColors ? onKnob : onAccent();
             trackPaint.setStyle(Paint.Style.FILL);
-            trackPaint.setColor(mix(C_HIGH, accent(), on));
+            trackPaint.setColor(mix(offT, onT, on));
             canvas.drawRoundRect(0, 0, w, h, r, r, trackPaint);
             if (on < 1f) {
                 float line = 2 * getResources().getDisplayMetrics().density;
                 trackPaint.setStyle(Paint.Style.STROKE);
                 trackPaint.setStrokeWidth(line);
-                trackPaint.setColor(mix(C_LINE, accent(), on));
+                trackPaint.setColor(mix(offL, onT, on));
                 canvas.drawRoundRect(line / 2, line / 2, w - line / 2, h - line / 2, r - line / 2, r - line / 2, trackPaint);
             }
             float thumb = (isPressed() ? dp(getContext(), 28) : dp(getContext(), 16) + on * dp(getContext(), 8)) / 2f;
             float x = r + (w - h) * (getLayoutDirection() == LAYOUT_DIRECTION_RTL ? 1f - on : on);
-            knobPaint.setColor(mix(C_LINE, onAccent(), on));
+            knobPaint.setColor(mix(offL, onK, on));
             canvas.drawCircle(x, h / 2f, thumb, knobPaint);
         }
 
@@ -5606,7 +6019,8 @@ public class DialogUtils {
         ActionRow row = new ActionRow(context);
         row.addView(rowTitle(context, label), new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         row.addView(chevron(context));
-        row.setOnClickListener(onClick);
+        row.setOnClickListener(onClick == null ? null
+                : v -> io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> onClick.onClick(v)));
         return row;
     }
 
@@ -5652,9 +6066,10 @@ public class DialogUtils {
         }
         if (icon == null) return null;
         try {
-            icon = icon.mutate();
-            icon.setColorFilter(new android.graphics.PorterDuffColorFilter(tintColor, android.graphics.PorterDuff.Mode.SRC_IN));
-            return icon;
+            final Drawable target = icon.mutate();
+            io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() ->
+                    target.setColorFilter(new android.graphics.PorterDuffColorFilter(tintColor, android.graphics.PorterDuff.Mode.SRC_IN)));
+            return target;
         } catch (Throwable t) {
             return null;
         }
@@ -5698,18 +6113,13 @@ public class DialogUtils {
 
     /** Sheet background shared by the main menu and section pages: C_SHEET, rounded top corners only. */
     private static GradientDrawable sheetTopBackground(Context context) {
-        GradientDrawable bg = new GradientDrawable();
-        float r = dp(context, 28);
-        bg.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
-        if (FeatureFlags.glassDesign) {
-            // Glass design: a lit sheet that fades into the dark base, with a hairline rim.
-            bg.setOrientation(GradientDrawable.Orientation.TOP_BOTTOM);
-            bg.setColors(new int[]{0xFF1B222B, C_SHEET});
-            bg.setStroke(Math.max(1, dp(context, 1)), C_RIM_GLASS);
-        } else {
+        return io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> {
+            GradientDrawable bg = new GradientDrawable();
             bg.setColor(C_SHEET);
-        }
-        return bg;
+            float r = dp(context, 28);
+            bg.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
+            return bg;
+        });
     }
 
     /** The muted grab handle at the top of every sheet (main menu and sections alike). */
@@ -5724,6 +6134,7 @@ public class DialogUtils {
     }
 
     private static AlertDialog createFullScreenDialog(Context context, View contentView) {
+        io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.markModuleDialogView(contentView);
         AlertDialog dialog = new AlertDialog(context, android.R.style.Theme_DeviceDefault_NoActionBar) {
             private boolean leaving;
 
@@ -5776,7 +6187,8 @@ public class DialogUtils {
         // Pages draw their own opaque C_SHEET background.
         Window window = dialog.getWindow();
         if (window != null) {
-            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(
+                    () -> window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT)));
             window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
             window.getAttributes().windowAnimations = 0; // pages swap in place; see showSectionDialog
         }

@@ -98,17 +98,14 @@ public class FollowListExportHook {
                         live.put(param.thisObject, root);
                         Object frag = param.thisObject;
                         root.post(() -> {
-                            if (FeatureFlags.followListExport) addPill(root);
                             if (FeatureFlags.ownAnalyzer) OwnAnalyzer.watchList(root, frag);
-                            boolean history = FeatureFlags.followersHistory && ownFollowersOf(frag) != null;
-                            if (history) addHistoryPill(root);
                             if (FeatureFlags.profileAnalyzer) {
                                 ListInfo info = listInfo(frag);
                                 if (info != null) {
                                     io.github.somilkhan.instaeclipse2.utils.users.WatchlistStore.setSelf(root.getContext().getApplicationContext(), info.self);
-                                    if (info.type != null) ProfileAnalyzer.addPill(root, history);
                                 }
                             }
+                            ensureUnifiedPill(root);
                         });
                     }
                 }
@@ -174,38 +171,172 @@ public class FollowListExportHook {
         return best;
     }
 
-    private static void addPill(View root) {
+    private static final String UNIFIED_PILL_TAG = "ie_follow_actions";
+
+    /** Single 1.0 floating pill for follow-list tools (Export CSV, Followers history, Analyze, Full update). */
+    private static void ensureUnifiedPill(View root) {
+        if (!FeatureFlags.followListExport && !FeatureFlags.followersHistory
+                && !FeatureFlags.profileAnalyzer
+                && !(FeatureFlags.ownAnalyzer && FeatureFlags.ownAnalyzerFullUpdate)) return;
         View host = root;
         while (host != null && !(host instanceof FrameLayout)) host = host.getParent() instanceof View p ? p : null;
-        if (!(host instanceof FrameLayout g) || g.findViewWithTag("ie_follow_export") != null) return;
-        float d = root.getResources().getDisplayMetrics().density;
-        TextView pill = new TextView(root.getContext());
-        pill.setTag("ie_follow_export");
-        pill.setText("⬇ " + I18n.t(root.getContext(), R.string.ig_follow_export));
-        pill.setTextColor(Color.WHITE);
-        pill.setTextSize(13);
-        int ph = (int) (14 * d), pv = (int) (8 * d);
-        pill.setPadding(ph, pv, ph, pv);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xEE0A84FF);
-        bg.setCornerRadius(18 * d);
-        pill.setBackground(bg);
-        pill.setElevation(20 * d);
-        pill.setOnClickListener(v -> {
-            if (loading) { loading = false; return; } // second tap: stop loading, export now
-            Object[] vis = visibleList();
-            if (vis == null) {
-                io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(v.getContext(), I18n.t(v.getContext(), R.string.ig_follow_export_none), Toast.LENGTH_SHORT).show();
-                return;
+        if (!(host instanceof FrameLayout g) || g.findViewWithTag(UNIFIED_PILL_TAG) != null) return;
+
+        android.content.Context ctx = root.getContext();
+        float d = ctx.getResources().getDisplayMetrics().density;
+        boolean dark = (ctx.getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        int surface = dark ? 0xF51C2126 : 0xF7FFF8F8;
+        int border = dark ? 0x33FFFFFF : 0x1F000000;
+        int textCol = dark ? 0xFFF5F5F5 : 0xFF111111;
+        int accent = io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.accentOr(dark ? 0xFFFFB1C2 : 0xFF9A3D58);
+
+        boolean onlyExport = FeatureFlags.followListExport && !FeatureFlags.followersHistory
+                && !FeatureFlags.profileAnalyzer && !(FeatureFlags.ownAnalyzer && FeatureFlags.ownAnalyzerFullUpdate);
+        int iconRes = onlyExport ? R.drawable.m3_save : R.drawable.m3_tune;
+        String label = I18n.t(ctx, onlyExport ? R.string.ig_follow_export : R.string.ig_follow_list_tools);
+
+        android.widget.LinearLayout pill = new android.widget.LinearLayout(ctx);
+        io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.markModuleDialogView(pill);
+        pill.setTag(UNIFIED_PILL_TAG);
+        pill.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        pill.setGravity(Gravity.CENTER_VERTICAL);
+        pill.setMinimumHeight((int) (48 * d));
+        pill.setPadding((int) (16 * d), (int) (10 * d), (int) (18 * d), (int) (10 * d));
+        io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> {
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(surface);
+            bg.setCornerRadius(24 * d);
+            bg.setStroke(Math.max(1, (int) d), border);
+            pill.setBackground(bg);
+            android.graphics.drawable.Drawable ic = I18n.drawable(ctx, iconRes);
+            if (ic != null) {
+                android.widget.ImageView iv = new android.widget.ImageView(ctx);
+                iv.setImageDrawable(ic);
+                iv.setImageTintList(android.content.res.ColorStateList.valueOf(accent));
+                iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                android.widget.LinearLayout.LayoutParams ilp =
+                        new android.widget.LinearLayout.LayoutParams((int) (20 * d), (int) (20 * d));
+                ilp.setMarginEnd((int) (8 * d));
+                pill.addView(iv, ilp);
             }
-            loadAll((View) vis[1], vis[0], R.string.ig_follow_export, complete -> export((View) vis[1], vis[0]));
+            TextView tv = new TextView(ctx);
+            tv.setText(label);
+            tv.setTextColor(textCol);
+            tv.setTextSize(14);
+            tv.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            pill.addView(tv);
         });
+        pill.setElevation(4 * d);
+        pill.setClickable(true);
+        pill.setFocusable(true);
+
+        pill.setOnClickListener(v -> openUnifiedActions(v));
+
+        int baseBottom = (int) (16 * d);
+        int baseEnd = (int) (16 * d);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.END);
-        lp.bottomMargin = (int) (24 * d);
-        lp.rightMargin = (int) (16 * d);
+        lp.bottomMargin = baseBottom + bottomInsetOf(g);
+        lp.setMarginEnd(baseEnd);
+        final boolean isRtl = ctx.getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+        pill.setOnApplyWindowInsetsListener((v, insets) -> {
+            int bottom = 0, left = 0, right = 0;
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets bars = insets.getInsets(
+                        android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout());
+                bottom = bars.bottom;
+                left = bars.left;
+                right = bars.right;
+            } else {
+                bottom = insets.getSystemWindowInsetBottom();
+                left = insets.getSystemWindowInsetLeft();
+                right = insets.getSystemWindowInsetRight();
+            }
+            if (v.getLayoutParams() instanceof FrameLayout.LayoutParams flp) {
+                flp.bottomMargin = baseBottom + bottom;
+                flp.setMarginEnd(baseEnd + (isRtl ? left : right));
+                v.setLayoutParams(flp);
+            }
+            return insets;
+        });
         g.addView(pill, lp);
         pill.bringToFront();
+        pill.requestApplyInsets();
+    }
+
+    private static int bottomInsetOf(View v) {
+        try {
+            android.view.WindowInsets insets = v.getRootWindowInsets();
+            if (insets == null) return 0;
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                return insets.getInsets(android.view.WindowInsets.Type.systemBars()
+                        | android.view.WindowInsets.Type.displayCutout()).bottom;
+            }
+            return insets.getSystemWindowInsetBottom();
+        } catch (Throwable ignored) {
+            return 0;
+        }
+    }
+
+    private static void openUnifiedActions(View trigger) {
+        if (loading) { loading = false; return; }
+        android.content.Context ctx = trigger.getContext();
+        Object[] vis = visibleList();
+        if (vis == null) {
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_follow_export_none), Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Object frag = vis[0];
+        View listRoot = (View) vis[1];
+        ListInfo info = listInfo(frag);
+        String ownFollowersSelf = FeatureFlags.followersHistory ? ownFollowersOf(frag) : null;
+
+        java.util.ArrayList<CharSequence> labels = new java.util.ArrayList<>();
+        java.util.ArrayList<Integer> icons = new java.util.ArrayList<>();
+        java.util.ArrayList<Runnable> actions = new java.util.ArrayList<>();
+
+        if (FeatureFlags.followListExport) {
+            labels.add(I18n.t(ctx, R.string.ig_follow_export));
+            icons.add(R.drawable.m3_save);
+            actions.add(() -> loadAll(listRoot, frag, R.string.ig_follow_export, complete -> export(listRoot, frag)));
+        }
+        if (ownFollowersSelf != null) {
+            final String selfId = ownFollowersSelf;
+            labels.add(I18n.t(ctx, R.string.ig_followers_history));
+            icons.add(R.drawable.m3_users);
+            actions.add(() -> loadAll(listRoot, frag, R.string.ig_followers_history, complete -> checkHistory(listRoot, selfId, complete)));
+        }
+        if (FeatureFlags.profileAnalyzer && info != null && info.type != null) {
+            labels.add(I18n.t(ctx, R.string.ig_pa_analyze));
+            icons.add(R.drawable.ic_ui_chart_analyzer);
+            actions.add(() -> ProfileAnalyzer.startFromList(trigger, info));
+        }
+        if (FeatureFlags.ownAnalyzer && FeatureFlags.ownAnalyzerFullUpdate
+                && info != null && info.type != null && info.self != null && info.self.equals(info.owner)) {
+            labels.add(I18n.t(ctx, R.string.an_full_update));
+            icons.add(R.drawable.m3_restart);
+            actions.add(() -> OwnAnalyzer.triggerFullUpdate(ctx));
+        }
+
+        if (actions.isEmpty()) {
+            int msg = FeatureFlags.followersHistory
+                    ? R.string.ig_followers_history_wrong_tab : R.string.ig_pa_wrong_tab;
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, msg), Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (actions.size() == 1) {
+            actions.get(0).run();
+            return;
+        }
+        int[] iconArr = new int[icons.size()];
+        for (int i = 0; i < icons.size(); i++) iconArr[i] = icons.get(i);
+        new io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog(ctx)
+                .title(I18n.t(ctx, R.string.ig_follow_list_tools))
+                .choicesWithIcons(labels.toArray(new CharSequence[0]), iconArr, -1,
+                        which -> actions.get(which).run())
+                .show();
     }
 
     // ---- Paging: drive IG's own pager (no scrolling) and read every parsed page response ----
@@ -261,7 +392,7 @@ public class FollowListExportHook {
         loading = true;
         final Object pg = pager;
         Handler h = new Handler(Looper.getMainLooper());
-        io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog dlg = progressDialog(root.getContext(), title);
+        io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog dlg = progressDialog(root, title);
         new Runnable() {
             int idle = 0, ticks = 0;
             long idleSince = 0;
@@ -328,7 +459,7 @@ public class FollowListExportHook {
         final Object pg = pager;
         Handler h = new Handler(Looper.getMainLooper());
         java.util.Random random = new java.util.Random();
-        io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog dlg = progressDialog(root.getContext(), title);
+        io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog dlg = progressDialog(root, title);
         new Runnable() {
             int pages = 0, rowsBefore = -1, waits = 0;
             boolean asked = false;
@@ -418,26 +549,18 @@ public class FollowListExportHook {
         }
     }
 
-    private static io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog progressDialog(android.content.Context c, int titleRes) {
-        return progressDialog(c, I18n.t(c, titleRes));
-    }
-
-    private static io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog progressDialog(android.content.Context c, CharSequence title) {
+    private static io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog progressDialog(View root, CharSequence title) {
         try {
-            // the Activity that hosts the list (UIHookManager's current one can be a different, hidden one)
-            android.content.Context ctx = c;
-            while (!(ctx instanceof Activity) && ctx instanceof android.content.ContextWrapper w && w.getBaseContext() != null) ctx = w.getBaseContext();
-            if (!(ctx instanceof Activity)) {
-                Activity act = io.github.somilkhan.instaeclipse2.mods.ui.UIHookManager.getCurrentActivity();
-                ctx = act != null ? act : c;
-            }
+            Activity host = ProfileAnalyzer.activityOf(root);
+            android.content.Context ctx = host != null ? host : root.getContext();
             io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog d = new io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog(ctx)
                     .title(title.toString())
                     .message(I18n.t(ctx, R.string.ig_follow_export_loading, 0))
                     .cancelable(false); // leaving the list would stop IG's pager
             android.widget.ProgressBar bar = new android.widget.ProgressBar(d.ctx, null, android.R.attr.progressBarStyleHorizontal);
             bar.setIndeterminate(true);
-            bar.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(d.accent));
+            io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(
+                    () -> bar.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(d.accent)));
             d.view(bar);
             d.primary(I18n.t(ctx, R.string.ig_follow_export_stop), () -> loading = false);
             d.onClose(() -> loading = false);
@@ -477,7 +600,7 @@ public class FollowListExportHook {
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(root.getContext(), I18n.t(root.getContext(), R.string.ig_follow_export_none), Toast.LENGTH_SHORT).show();
             return;
         }
-        Activity act = io.github.somilkhan.instaeclipse2.mods.ui.UIHookManager.getCurrentActivity();
+        Activity act = ProfileAnalyzer.activityOf(root);
         android.content.Context ctx = act != null ? act : root.getContext();
         String file = "follow_list_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date()) + ".csv";
         new Thread(() -> writeCsv(ctx, users, file)).start();
@@ -508,45 +631,8 @@ public class FollowListExportHook {
         }
     }
 
-    private static void addHistoryPill(View root) {
-        View host = root;
-        while (host != null && !(host instanceof FrameLayout)) host = host.getParent() instanceof View p ? p : null;
-        if (!(host instanceof FrameLayout g) || g.findViewWithTag("ie_followers_history") != null) return;
-        float d = root.getResources().getDisplayMetrics().density;
-        TextView pill = new TextView(root.getContext());
-        pill.setTag("ie_followers_history");
-        pill.setText("👥 " + I18n.t(root.getContext(), R.string.ig_followers_history));
-        pill.setTextColor(Color.WHITE);
-        pill.setTextSize(13);
-        int ph = (int) (14 * d), pv = (int) (8 * d);
-        pill.setPadding(ph, pv, ph, pv);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xEE5E5CE6);
-        bg.setCornerRadius(18 * d);
-        pill.setBackground(bg);
-        pill.setElevation(20 * d);
-        pill.setOnClickListener(v -> {
-            if (loading) { loading = false; return; }
-            Object[] vis = visibleList();
-            String self = vis != null ? ownFollowersOf(vis[0]) : null;
-            if (self == null) {
-                io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(v.getContext(), I18n.t(v.getContext(), R.string.ig_followers_history_wrong_tab), Toast.LENGTH_SHORT).show();
-                return;
-            }
-            View listRoot = (View) vis[1];
-            loadAll(listRoot, vis[0], R.string.ig_followers_history, complete -> checkHistory(listRoot, self, complete));
-        });
-        // above the Export CSV pill when both are shown
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.END);
-        lp.bottomMargin = (int) ((FeatureFlags.followListExport ? 72 : 24) * d);
-        lp.rightMargin = (int) (16 * d);
-        g.addView(pill, lp);
-        pill.bringToFront();
-    }
-
     private static void checkHistory(View root, String self, boolean complete) {
-        Activity act = io.github.somilkhan.instaeclipse2.mods.ui.UIHookManager.getCurrentActivity();
+        Activity act = ProfileAnalyzer.activityOf(root);
         android.content.Context ctx = act != null ? act : root.getContext();
         // Only the list's own rows: under an empty or short list Instagram shows "Suggested for
         // you", and those accounts are not followers. The exact count on the Followers tab says
@@ -616,6 +702,7 @@ public class FollowListExportHook {
             if (error != null) head += "\n⚠️ " + error;
             dlg.message(head);
 
+            io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> {
             if (state.events.isEmpty()) {
                 TextView empty = new TextView(dlg.ctx);
                 empty.setText(I18n.t(ctx, R.string.ig_followers_history_empty));
@@ -623,6 +710,8 @@ public class FollowListExportHook {
                 empty.setTextSize(14);
                 dlg.view(empty);
             } else {
+                int lostCol = dlg.dark ? 0xFFFF6B60 : 0xFFBA1A1A;
+                int gainedCol = dlg.dark ? 0xFF4CC38A : 0xFF1F7A4D;
                 android.widget.LinearLayout rows = new android.widget.LinearLayout(dlg.ctx);
                 rows.setOrientation(android.widget.LinearLayout.VERTICAL);
                 int shown = 0;
@@ -637,7 +726,7 @@ public class FollowListExportHook {
                     int start = sb.length();
                     sb.append("\n").append(I18n.t(ctx, lost ? R.string.ig_followers_history_unfollowed : R.string.ig_followers_history_followed))
                             .append(" · ").append(df.format(new Date(e.ts)));
-                    sb.setSpan(new android.text.style.ForegroundColorSpan(lost ? 0xFFFF453A : 0xFF34C759), start, sb.length(), 0);
+                    sb.setSpan(new android.text.style.ForegroundColorSpan(lost ? lostCol : gainedCol), start, sb.length(), 0);
                     sb.setSpan(new android.text.style.RelativeSizeSpan(0.85f), start, sb.length(), 0);
                     TextView row = new TextView(dlg.ctx);
                     row.setText(sb);
@@ -654,6 +743,7 @@ public class FollowListExportHook {
                 note.setTextSize(12);
                 dlg.view(note);
             }
+            });
             if (state.lastCheck > 0) {
                 dlg.secondary(I18n.t(ctx, R.string.ig_followers_history_clear), () ->
                         new Thread(() -> io.github.somilkhan.instaeclipse2.utils.users.FollowersHistory.clear(ctx, self)).start());

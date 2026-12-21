@@ -21,7 +21,7 @@
     <string name="dl_select_max">You can pick up to %1$d posts</string>
     <string name="dl_select_none">Tap posts to select them</string>
     <string name="dl_profile_select">Select posts on profiles</string>
-    <string name="dl_profile_select_sub">A check button at the top of a profile to pick several posts and download them together</string>
+    <string name="dl_profile_select_sub">From the profile menu, pick several posts and download them together</string>
     <string name="dl_button_posts">Download button on posts</string>
     <string name="dl_button_posts_sub">A download button in the action bar of each post, left of Save</string>
     <string name="dl_button_reels">Download button on Reels</string>
@@ -33,4 +33,6 @@
     <string name="dl_coll_new">New collection</string>
     <string name="dl_coll_name">Collection name</string>
     <string name="dl_coll_bad_name">Type a name without / or \\</string>
+    <string name="dl_button_view_once">Download button in View Once</string>
+    <string name="dl_button_view_once_sub">A download button at the top of the View Once photo and video viewer</string>
 </resources>

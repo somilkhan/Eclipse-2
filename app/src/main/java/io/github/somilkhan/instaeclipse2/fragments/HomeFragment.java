@@ -81,8 +81,9 @@ public class HomeFragment extends Fragment {
      */
     private static final String[] FEATURE_KEYS = {
             // Ghost mode
-            "isGhostSeen", "isGhostTyping", "isGhostStory", "isGhostLive", "allowScreenshots",
-            "isGhostScreenshot", "isGhostViewOnce", "permanentViewMode", "keepEphemeralMessages",
+            "isGhostSeen", "isGhostTyping", "isGhostStory", "storySeenAfterInteraction", "isGhostLive", "allowScreenshots",
+            "isGhostScreenshot", "isGhostViewOnce", "unlimitedViewOnceReplays", "permanentViewMode", "keepEphemeralMessages",
+            "markReadAfterReply", "seenAfterReacting", "markChatRead", "markReadEyeButton", "secretVoiceNotes", "hideBlendVisits",
             "keepUnsentMessages", "keepEditHistory", "jumpToFirstMessage", "translateMessages", "bulkUnsend", "chatExport",
             // Ads & analytics
             "isAdBlockEnabled", "isAnalyticsBlocked", "disableTrackingLinks", "openLinksExternally",
@@ -120,7 +121,7 @@ public class HomeFragment extends Fragment {
             "feedVideoDoubleTapSkip", "hideExploreGrid", "exploreNoPersonalization", "hideSearchSuggestions", "hideUnsentLabel",
             "markSeenReadLocally", "voiceMessagesList", "stopBackgroundHeartbeat", "stopUploadAlarm", "stopBackgroundPrefetch",
             "groupNotifications", "groupNotificationsByType", "hideProfileHighlights", "hideProfileBanners", "freeAppIcons",
-            "glassTabBar", "floatingTabBar", "glassSheets", "glassTopBar", "glassChats", "edgeToEdge", "themeDynamicAccent", "themeOledSurfaces", "themeAccentOnly", "keepInstantHistory"
+            "glassTabBar", "floatingTabBar", "glassSheets", "glassTopBar", "glassChats", "glassReelsButtons", "edgeToEdge", "themeDynamicAccent", "themeOledSurfaces", "themeAccentOnly", "keepInstantHistory"
     };
 
     /** Locked while Extreme Mode is on, as in the Features tab. */

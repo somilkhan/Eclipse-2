@@ -203,7 +203,6 @@ public final class OwnAnalyzer {
         if (info == null || info.type == null || info.self == null || !info.self.equals(info.owner)) return;
         watched.put(root, Boolean.TRUE);
         String list = FollowListExportHook.FOLLOWERS.equals(info.type) ? "followers" : "following";
-        if (FeatureFlags.ownAnalyzerFullUpdate) addFullUpdatePill(root, frag, info.self, list);
         new Runnable() {
             int lastCount = -1, sentCount = -1, stable;
             @Override public void run() {
@@ -372,35 +371,7 @@ public final class OwnAnalyzer {
 
     // ---- full update (opt-in) ----
 
-    private static void addFullUpdatePill(View root, Object frag, String self, String list) {
-        root.post(() -> {
-            View host = root;
-            while (host != null && !(host instanceof FrameLayout)) host = host.getParent() instanceof View p ? p : null;
-            if (!(host instanceof FrameLayout g) || g.findViewWithTag(PILL_TAG) != null) return;
-            float d = root.getResources().getDisplayMetrics().density;
-            TextView pill = new TextView(root.getContext());
-            pill.setTag(PILL_TAG);
-            pill.setText("↻ " + I18n.t(root.getContext(), R.string.an_full_update));
-            pill.setTextColor(Color.WHITE);
-            pill.setTextSize(13);
-            int ph = (int) (14 * d), pv = (int) (8 * d);
-            pill.setPadding(ph, pv, ph, pv);
-            GradientDrawable bg = new GradientDrawable();
-            bg.setColor(0xEE30A46C);
-            bg.setCornerRadius(18 * d);
-            pill.setBackground(bg);
-            pill.setElevation(20 * d);
-            pill.setOnClickListener(v -> askFullUpdate(v.getContext(), root, frag, self, list));
-            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.START);
-            lp.bottomMargin = (int) (24 * d);
-            lp.leftMargin = (int) (16 * d);
-            g.addView(pill, lp);
-            pill.bringToFront();
-        });
-    }
-
-    private static void askFullUpdate(Context ctx, View root, Object frag, String self, String list) {
+    static void triggerFullUpdate(Context ctx) {
         if (FollowListExportHook.isLoading()) { FollowListExportHook.stopLoading(); return; }
         if (OwnUpdate.running()) return;
         try {
@@ -414,117 +385,40 @@ public final class OwnAnalyzer {
         }
     }
 
-    // ---- the Analyzer button on your own profile ----
-
-    private static final String PROFILE_TAG = "ie_own_analyzer_button";
-
-    /** A fragment resumed (ProfileSpoofHook's Fragment.performResume hook): your profile gets its button. */
-    public static void resumed(Object frag) {
-        // your own profile tab is an obfuscated fragment (UserDetailFragment is other profiles):
-        // any fragment whose view holds the profile header's counts row
-        if (!FeatureFlags.ownAnalyzer || !FeatureFlags.ownAnalyzerProfileButton || frag == null) return;
-        try {
-            Object v = frag.getClass().getMethod("getView").invoke(frag);
-            if (!(v instanceof View root)) return;
-            // the header binds a moment after resume; look twice
-            // someone else's profile (your own tab is another fragment; yours opened from
-            // elsewhere can be this one too, the click tells them apart)
-            boolean other = USER_DETAIL.equals(frag.getClass().getName());
-            if (other && !FeatureFlags.profileAnalyzer) return;
-            Object shown = other ? frag : null;
-            H.postDelayed(() -> profileButton(root, shown), 700);
-            H.postDelayed(() -> profileButton(root, shown), 2500);
-        } catch (Throwable t) {
-            if (!loggedButton) { loggedButton = true; ModuleLog.line(TAG + "profile button: " + t.getClass().getSimpleName()); }
-        }
-    }
-
-    private static volatile boolean loggedButton;
-    private static int metricsId;
+    // ---- own profile picture capture & companion Analyzer launcher ----
 
     private static final String USER_DETAIL = "com.instagram.profile.fragment.UserDetailFragment";
 
-    @android.annotation.SuppressLint("DiscouragedApi")
-    static void profileButton(View root, Object otherFrag) {
-        boolean other = otherFrag != null;
-        if (!root.isAttachedToWindow()) return;
-        // the top bar of your own profile (next to Threads and the menu): a row of icons, so
-        // nothing of Instagram's gets squeezed (the counts row loses its labels)
-        if (metricsId == 0) metricsId = root.getResources().getIdentifier("right_action_bar_buttons", "id", root.getContext().getPackageName());
-        // someone else's profile: its own top bar (yours stays loaded behind it)
-        View bar = metricsId == 0 ? null : other ? root.findViewById(metricsId) : root.getRootView().findViewById(metricsId);
-        if (!(bar instanceof android.widget.LinearLayout row)) return;
-        if (!row.isShown() || (!other && !ProfileSpoofHook.ownProfileOnScreen(row))) return;
-        if (!other && ownPic == null) headerPicture(root);
-        if (row.findViewWithTag(PROFILE_TAG) != null) return;
-        Context ctx = row.getContext();
-        float d = ctx.getResources().getDisplayMetrics().density;
-        android.widget.ImageView b = new android.widget.ImageView(ctx);
-        b.setTag(PROFILE_TAG);
+    /**
+     * A fragment resumed (ProfileSpoofHook's Fragment.performResume hook): capture your own
+     * profile header picture for the Analyzer header when it hasn't been read from the User model.
+     * The Analyzer shortcut itself lives in {@link io.github.somilkhan.instaeclipse2.mods.ui.ProfileMenuHook}.
+     */
+    public static void resumed(Object frag) {
+        if (!FeatureFlags.ownAnalyzer || frag == null || ownPic != null) return;
+        if (USER_DETAIL.equals(frag.getClass().getName())) return;
         try {
-            b.setImageDrawable(io.github.somilkhan.instaeclipse2.compat.XModuleResources
-                    .createInstance(io.github.somilkhan.instaeclipse2.Xposed.Module.moduleSourceDir, null)
-                    .getDrawable(R.drawable.ic_ui_chart_analyzer, null)); // the module's own picture, not Instagram's
-        } catch (Throwable t) {
-            return;
-        }
-        boolean dark = (ctx.getResources().getConfiguration().uiMode
-                & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES;
-        b.setImageTintList(android.content.res.ColorStateList.valueOf(dark ? Color.WHITE : Color.BLACK));
-        int p = Math.round(7 * d);
-        b.setPadding(p, p, p, p);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setShape(GradientDrawable.OVAL);
-        bg.setColor(dark ? 0x33FFFFFF : 0x14000000);
-        b.setBackground(bg);
-        b.setContentDescription(I18n.t(ctx, other ? R.string.ig_pa_analyze : R.string.an_profile_button));
-        java.lang.ref.WeakReference<Object> fragRef = new java.lang.ref.WeakReference<>(otherFrag);
-        b.setOnClickListener(v -> {
-            if (other && analyzeShownProfile(v, fragRef.get())) return;
-            Bundle extras = new Bundle();
-            String self = ProfileSpoofHook.selfId();
-            if (self != null && self.matches("\\d{1,32}")) extras.putString("account", self);
-            io.github.somilkhan.instaeclipse2.utils.core.ModuleActivityLauncher.launch(v.getContext(),
-                    io.github.somilkhan.instaeclipse2.utils.ipc.BrokerPayload.ANALYZER, extras);
-        });
-        int size = Math.round(36 * d);
-        android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(size, size);
-        lp.gravity = Gravity.CENTER_VERTICAL;
-        lp.setMarginStart(Math.round(10 * d)); // room from the account name beside it
-        lp.setMarginEnd(Math.round(8 * d));
-        row.addView(b, 0, lp);
-        ModuleLog.line(TAG + "profile button added");
+            Object v = frag.getClass().getMethod("getView").invoke(frag);
+            if (!(v instanceof View root)) return;
+            H.postDelayed(() -> captureOwnPicture(root), 700);
+            H.postDelayed(() -> captureOwnPicture(root), 2500);
+        } catch (Throwable ignored) { }
     }
 
-    /**
-     * The button on someone else's profile analyzes that profile (Profile analyzer). False when
-     * the profile is yours after all, so the button opens your Analyzer instead.
-     */
-    private static boolean analyzeShownProfile(View v, Object frag) {
-        try {
-            Context c = v.getContext();
-            while (!(c instanceof android.app.Activity) && c instanceof android.content.ContextWrapper w) c = w.getBaseContext();
-            android.app.Activity a = c instanceof android.app.Activity act ? act
-                    : io.github.somilkhan.instaeclipse2.mods.ui.UIHookManager.getCurrentActivity();
-            if (a == null) return false;
-            String name = io.github.somilkhan.instaeclipse2.mods.ui.ProfileMenuHook.profileUsername(a);
-            Object user = frag != null ? io.github.somilkhan.instaeclipse2.mods.ui.ProfileFollowsYouHook.viewedUser(frag) : null;
-            if (user == null && name != null) user = io.github.somilkhan.instaeclipse2.mods.ui.ProfileMenuHook.findUser(a, name);
-            if (name == null && user != null) name = UserUtils.callUsernameGetter(user);
-            String id = user != null ? FollowListExportHook.idOf(user) : null;
-            String self = ProfileSpoofHook.selfId();
-            if (id != null && id.equals(self)) return false;
-            if (!FeatureFlags.profileAnalyzer) {
-                // Profile analyzer was turned off: not your Analyzer either, the button just goes
-                v.setVisibility(View.GONE);
-                return true;
-            }
-            ProfileAnalyzer.start(a, user, name);
-            return true;
-        } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ analyze profile: " + t);
-            return false;
-        }
+    private static void captureOwnPicture(View root) {
+        if (ownPic != null || !root.isAttachedToWindow()) return;
+        if (!ProfileSpoofHook.ownProfileOnScreen(root)) return;
+        headerPicture(root);
+    }
+
+    /** Opens the companion Analyzer screen for the logged-in account. */
+    public static void openOwnAnalyzer(Context ctx) {
+        if (ctx == null) return;
+        Bundle extras = new Bundle();
+        String self = ProfileSpoofHook.selfId();
+        if (self != null && self.matches("\\d{1,32}")) extras.putString("account", self);
+        io.github.somilkhan.instaeclipse2.utils.core.ModuleActivityLauncher.launch(ctx,
+                io.github.somilkhan.instaeclipse2.utils.ipc.BrokerPayload.ANALYZER, extras);
     }
 
     private static int avatarFrameId;
@@ -535,8 +429,14 @@ public final class OwnAnalyzer {
      */
     private static void headerPicture(View root) {
         try {
-            if (avatarFrameId == 0) avatarFrameId = root.getResources().getIdentifier("row_profile_header_imageview_frame_layout", "id",
-                    root.getContext().getPackageName());
+            if (avatarFrameId == 0) {
+                avatarFrameId = root.getResources().getIdentifier("row_profile_header_imageview_frame_layout", "id",
+                        root.getContext().getPackageName());
+                if (avatarFrameId == 0) {
+                    avatarFrameId = root.getResources().getIdentifier("row_profile_header_imageview_frame_layout", "id",
+                            "com.instagram.android");
+                }
+            }
             View frame = avatarFrameId != 0 ? root.getRootView().findViewById(avatarFrameId) : null;
             if (frame == null) return;
             java.util.ArrayDeque<View> views = new java.util.ArrayDeque<>();

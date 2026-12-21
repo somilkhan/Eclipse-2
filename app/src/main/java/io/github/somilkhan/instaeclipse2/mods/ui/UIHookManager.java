@@ -42,10 +42,17 @@ public class UIHookManager {
 
     @SuppressLint("StaticFieldLeak")
     private static Activity currentActivity;
+    private static java.lang.ref.WeakReference<Activity> lastResumedActivity = new java.lang.ref.WeakReference<>(null);
     /** Set once installLifecycleHooks has run (attach-time early call, then the sweep's
      *  mainActivity call is a no-op for this half). */
     private static volatile boolean lifecycleInstalled;
     public static Activity getCurrentActivity() {
+        return currentActivity;
+    }
+
+    public static Activity getLastResumedActivity() {
+        Activity a = lastResumedActivity.get();
+        if (a != null && !a.isFinishing() && !a.isDestroyed()) return a;
         return currentActivity;
     }
 
@@ -139,6 +146,8 @@ public class UIHookManager {
         io.github.somilkhan.instaeclipse2.mods.ui.GlassTopBarHook.watchActivity(activity);
         // Glass chats: DM header with round glass buttons, glass message bar.
         io.github.somilkhan.instaeclipse2.mods.ui.GlassChatHook.watchActivity(activity);
+        // Glass Reels buttons: round glass drops behind the Reels side buttons.
+        io.github.somilkhan.instaeclipse2.mods.ui.GlassReelsButtonsHook.watchActivity(activity);
 
         // Edge to edge: pages run behind the status bar and the navigation bar.
         io.github.somilkhan.instaeclipse2.mods.ui.EdgeToEdgeHook.watchActivity(activity);
@@ -229,6 +238,7 @@ public class UIHookManager {
             String where = LifecycleHookUtil.hookAfter(classLoader, INSTAGRAM_MAIN_ACTIVITY, "onResume",
                     (activity, param) -> {
                         currentActivity = activity;
+                        lastResumedActivity = new java.lang.ref.WeakReference<>(activity);
                         activity.runOnUiThread(() -> {
                             try {
                                 io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeHook.onResume(activity);
@@ -286,13 +296,16 @@ public class UIHookManager {
         // Hook onResume - Modal
         try {
             LifecycleHookUtil.hookAfter(classLoader, "com.instagram.modal.ModalActivity", "onResume",
-                    (activity, param) -> activity.runOnUiThread(() -> {
-                        try {
-                            setupHooks(activity);
-                        } catch (Exception e) {
-                            ModuleLog.line("(Eclipse 2) modal UI error: " + e);
-                        }
-                    }));
+                    (activity, param) -> {
+                        lastResumedActivity = new java.lang.ref.WeakReference<>(activity);
+                        activity.runOnUiThread(() -> {
+                            try {
+                                setupHooks(activity);
+                            } catch (Exception e) {
+                                ModuleLog.line("(Eclipse 2) modal UI error: " + e);
+                            }
+                        });
+                    });
         } catch (Throwable t) {
             ModuleLog.line("(Eclipse 2): ⚠️ ModalActivity onResume hook failed: " + t);
         }
@@ -437,11 +450,11 @@ public class UIHookManager {
                         io.github.somilkhan.instaeclipse2.utils.feature.FeatureManager.refreshFeatureStatus();
                         Handler mainHandler = new Handler(Looper.getMainLooper());
                         mainHandler.post(() -> io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx.getApplicationContext(),
-                                "✅ " + I18n.t(ctx, R.string.ig_toast_settings_restored), Toast.LENGTH_SHORT).show());
+                                I18n.t(ctx, R.string.ig_toast_settings_restored), Toast.LENGTH_SHORT).show());
                     } catch (Exception e) {
                         Handler mainHandler = new Handler(Looper.getMainLooper());
                         mainHandler.post(() -> io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx.getApplicationContext(),
-                                "❌ " + I18n.t(ctx, R.string.ig_toast_restore_failed, e.getMessage()), Toast.LENGTH_LONG).show());
+                                I18n.t(ctx, R.string.ig_toast_restore_failed, e.getMessage()), Toast.LENGTH_LONG).show());
                     }
                 }).start();
             }

@@ -46,12 +46,19 @@ public class SettingsManager {
         editor.putBoolean("isGhostTyping", FeatureFlags.isGhostTyping);
         editor.putBoolean("isGhostScreenshot", FeatureFlags.isGhostScreenshot);
         editor.putBoolean("isGhostViewOnce", FeatureFlags.isGhostViewOnce);
+        editor.putBoolean("unlimitedViewOnceReplays", FeatureFlags.unlimitedViewOnceReplays);
         editor.putBoolean("isGhostStory", FeatureFlags.isGhostStory);
+        editor.putBoolean("storySeenAfterInteraction", FeatureFlags.storySeenAfterInteraction);
         editor.putBoolean("isGhostLive", FeatureFlags.isGhostLive);
         editor.putBoolean("allowScreenshots", FeatureFlags.allowScreenshots);
         editor.putBoolean("keepEphemeralMessages", FeatureFlags.keepEphemeralMessages);
         editor.putBoolean("permanentViewMode", FeatureFlags.permanentViewMode);
         editor.putBoolean("keepUnsentMessages", FeatureFlags.keepUnsentMessages);
+        editor.putBoolean("seenAfterReacting", FeatureFlags.seenAfterReacting);
+        editor.putBoolean("markChatRead", FeatureFlags.markChatRead);
+        editor.putBoolean("markReadEyeButton", FeatureFlags.markReadEyeButton);
+        editor.putBoolean("secretVoiceNotes", FeatureFlags.secretVoiceNotes);
+        editor.putBoolean("hideBlendVisits", FeatureFlags.hideBlendVisits);
         editor.putBoolean("autoClearCache", FeatureFlags.autoClearCache);
         editor.putInt("autoClearCacheSizeMb", FeatureFlags.autoClearCacheSizeMb);
         editor.putBoolean("removeMetaAI", FeatureFlags.removeMetaAI);
@@ -102,11 +109,15 @@ public class SettingsManager {
         editor.putBoolean("quickToggleTyping", FeatureFlags.quickToggleTyping);
         editor.putBoolean("quickToggleScreenshot", FeatureFlags.quickToggleScreenshot);
         editor.putBoolean("quickToggleViewOnce", FeatureFlags.quickToggleViewOnce);
+        editor.putBoolean("quickToggleUnlimitedReplays", FeatureFlags.quickToggleUnlimitedReplays);
         editor.putBoolean("quickToggleStory", FeatureFlags.quickToggleStory);
         editor.putBoolean("quickToggleLive", FeatureFlags.quickToggleLive);
         editor.putBoolean("quickToggleEphemeral", FeatureFlags.quickToggleEphemeral);
         editor.putBoolean("quickTogglePermanentView", FeatureFlags.quickTogglePermanentView);
         editor.putBoolean("quickToggleAllowScreenshots", FeatureFlags.quickToggleAllowScreenshots);
+        editor.putBoolean("quickToggleSpoofLastSeen", FeatureFlags.quickToggleSpoofLastSeen);
+        editor.putBoolean("quickToggleSecretVoice", FeatureFlags.quickToggleSecretVoice);
+        editor.putBoolean("quickToggleBlendVisits", FeatureFlags.quickToggleBlendVisits);
 
         // Distraction Free
         editor.putBoolean("isExtremeMode", FeatureFlags.isExtremeMode);
@@ -319,6 +330,7 @@ public class SettingsManager {
         editor.putBoolean("glassSheets", FeatureFlags.glassSheets);
         editor.putBoolean("glassTopBar", FeatureFlags.glassTopBar);
         editor.putBoolean("glassChats", FeatureFlags.glassChats);
+        editor.putBoolean("glassReelsButtons", FeatureFlags.glassReelsButtons);
         editor.putString("glassConfigJson", FeatureFlags.glassConfigJson != null ? FeatureFlags.glassConfigJson : "");
         editor.putBoolean("edgeToEdge", FeatureFlags.edgeToEdge);
         editor.putBoolean("themeDynamicAccent", FeatureFlags.themeDynamicAccent);
@@ -430,11 +442,18 @@ public class SettingsManager {
         FeatureFlags.isGhostTyping = prefs.getBoolean("isGhostTyping", false);
         FeatureFlags.isGhostScreenshot = prefs.getBoolean("isGhostScreenshot", false);
         FeatureFlags.isGhostViewOnce = prefs.getBoolean("isGhostViewOnce", false);
+        FeatureFlags.unlimitedViewOnceReplays = prefs.getBoolean("unlimitedViewOnceReplays", false);
         FeatureFlags.isGhostStory = prefs.getBoolean("isGhostStory", false);
+        FeatureFlags.storySeenAfterInteraction = prefs.getBoolean("storySeenAfterInteraction", false);
         FeatureFlags.isGhostLive = prefs.getBoolean("isGhostLive", false);
         FeatureFlags.allowScreenshots = prefs.getBoolean("allowScreenshots", false);
         FeatureFlags.keepEphemeralMessages = prefs.getBoolean("keepEphemeralMessages", false);
         FeatureFlags.permanentViewMode = prefs.getBoolean("permanentViewMode", false);
+        FeatureFlags.seenAfterReacting = prefs.getBoolean("seenAfterReacting", false);
+        FeatureFlags.markChatRead = prefs.getBoolean("markChatRead", false);
+        FeatureFlags.markReadEyeButton = prefs.getBoolean("markReadEyeButton", true);
+        FeatureFlags.secretVoiceNotes = prefs.getBoolean("secretVoiceNotes", false);
+        FeatureFlags.hideBlendVisits = prefs.getBoolean("hideBlendVisits", false);
         syncGhostMasterState();
         FeatureFlags.keepUnsentMessages = prefs.getBoolean("keepUnsentMessages", false);
         FeatureFlags.autoClearCache = prefs.getBoolean("autoClearCache", false);
@@ -487,11 +506,15 @@ public class SettingsManager {
         FeatureFlags.quickToggleTyping = prefs.getBoolean("quickToggleTyping", false);
         FeatureFlags.quickToggleScreenshot = prefs.getBoolean("quickToggleScreenshot", false);
         FeatureFlags.quickToggleViewOnce = prefs.getBoolean("quickToggleViewOnce", false);
+        FeatureFlags.quickToggleUnlimitedReplays = prefs.getBoolean("quickToggleUnlimitedReplays", false);
         FeatureFlags.quickToggleStory = prefs.getBoolean("quickToggleStory", false);
         FeatureFlags.quickToggleLive = prefs.getBoolean("quickToggleLive", false);
         FeatureFlags.quickToggleEphemeral = prefs.getBoolean("quickToggleEphemeral", false);
         FeatureFlags.quickTogglePermanentView = prefs.getBoolean("quickTogglePermanentView", false);
         FeatureFlags.quickToggleAllowScreenshots = prefs.getBoolean("quickToggleAllowScreenshots", false);
+        FeatureFlags.quickToggleSpoofLastSeen = prefs.getBoolean("quickToggleSpoofLastSeen", false);
+        FeatureFlags.quickToggleSecretVoice = prefs.getBoolean("quickToggleSecretVoice", false);
+        FeatureFlags.quickToggleBlendVisits = prefs.getBoolean("quickToggleBlendVisits", false);
 
         // Distraction Free
         FeatureFlags.isExtremeMode = prefs.getBoolean("isExtremeMode", false);
@@ -622,6 +645,7 @@ public class SettingsManager {
         FeatureFlags.glassSheets = prefs.getBoolean("glassSheets", false);
         FeatureFlags.glassTopBar = prefs.getBoolean("glassTopBar", false);
         FeatureFlags.glassChats = prefs.getBoolean("glassChats", false);
+        FeatureFlags.glassReelsButtons = prefs.getBoolean("glassReelsButtons", false);
         FeatureFlags.glassConfigJson = prefs.getString("glassConfigJson", "");
         FeatureFlags.edgeToEdge = prefs.getBoolean("edgeToEdge", false);
         FeatureFlags.themeDynamicAccent = prefs.getBoolean("themeDynamicAccent", false);

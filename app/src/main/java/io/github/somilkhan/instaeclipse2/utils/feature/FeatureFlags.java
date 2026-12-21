@@ -31,12 +31,19 @@ public class FeatureFlags {
     public static volatile boolean isGhostTyping = false;
     public static volatile boolean isGhostScreenshot = false;
     public static volatile boolean isGhostViewOnce = false;
+    public static volatile boolean unlimitedViewOnceReplays = false;
     public static volatile boolean isGhostStory = false;
+    public static volatile boolean storySeenAfterInteraction = false;
     public static volatile boolean isGhostLive = false;
     public static volatile boolean allowScreenshots = false;
     public static volatile boolean keepEphemeralMessages = false;
     public static volatile boolean permanentViewMode = false;
     public static volatile boolean keepUnsentMessages = false;
+    public static volatile boolean seenAfterReacting = false;
+    public static volatile boolean markChatRead = false;
+    public static volatile boolean markReadEyeButton = true;
+    public static volatile boolean secretVoiceNotes = false;
+    public static volatile boolean hideBlendVisits = false;
 
     // Auto-clear cache
     public static volatile boolean autoClearCache = false;
@@ -106,11 +113,15 @@ public class FeatureFlags {
     public static volatile boolean quickToggleTyping = false;
     public static volatile boolean quickToggleScreenshot = false;
     public static volatile boolean quickToggleViewOnce = false;
+    public static volatile boolean quickToggleUnlimitedReplays = false;
     public static volatile boolean quickToggleStory = false;
     public static volatile boolean quickToggleLive = false;
     public static volatile boolean quickToggleEphemeral = false;
     public static volatile boolean quickTogglePermanentView = false;
     public static volatile boolean quickToggleAllowScreenshots = false;
+    public static volatile boolean quickToggleSpoofLastSeen = false;
+    public static volatile boolean quickToggleSecretVoice = false;
+    public static volatile boolean quickToggleBlendVisits = false;
 
 
     // Distraction Free
@@ -189,7 +200,8 @@ public class FeatureFlags {
 
     /** Boolean prefs whose default is ON (companion UI must show the same default the module uses). */
     public static boolean defaultOn(String key) {
-        return "markSeenReadLocally".equals(key) || "downloaderUseOriginal".equals(key) || "lockUseFingerprint".equals(key) || "safePacing".equals(key) || "autoFixes".equals(key)
+        return "markSeenReadLocally".equals(key) || "markReadEyeButton".equals(key)
+                || "downloaderUseOriginal".equals(key) || "lockUseFingerprint".equals(key) || "safePacing".equals(key) || "autoFixes".equals(key)
                 || "crashReports".equals(key) || "mediaCenter".equals(key);
     }
     public static volatile boolean commentSearch = false; // search the loaded comments of a post (#230)
@@ -368,6 +380,7 @@ public class FeatureFlags {
     public static volatile boolean liquidGlass = false; // glass bar: lens edges and a rim highlight (Android 13+ for the lens)
     public static volatile boolean glassSheets = false; // bottom sheets (comments, share, menus) drawn as glass
     public static volatile boolean glassChats = false; // DM chats: glass header with round buttons, glass message bar
+    public static volatile boolean glassReelsButtons = false; // Reels: round glass drops behind the side buttons
     public static volatile boolean glassTopBar = false; // Home: the feed scrolls under a glass top action bar
     public static volatile String  glassConfigJson = ""; // global Liquid Glass config + per-surface overrides (GlassConfig)
     // Advanced Theme Extras - layer on top of the custom-theme engine; all default off.

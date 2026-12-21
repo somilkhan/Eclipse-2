@@ -286,7 +286,7 @@ public class VoiceMessagesHook {
         Player player = new Player(a);
         TextView note = new TextView(a);
         note.setText(I18n.t(a, voices.isEmpty() ? R.string.ig_voice_messages_empty : R.string.ig_voice_messages_loaded));
-        note.setTextColor(dlg.sub);
+        io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> note.setTextColor(dlg.sub));
         note.setTextSize(13);
         dlg.view(note);
         SimpleDateFormat fmt = new SimpleDateFormat("EEE d MMM yyyy, HH:mm", Locale.getDefault());
@@ -309,13 +309,9 @@ public class VoiceMessagesHook {
 
         LinearLayout top = new LinearLayout(a);
         top.setGravity(Gravity.CENTER_VERTICAL);
-        TextView play = new TextView(a);
-        play.setText("▶");
-        play.setTextColor(Color.WHITE);
-        play.setTextSize(15);
-        play.setGravity(Gravity.CENTER);
-        play.setBackground(dlg.round(dlg.accent, 18));
-        int psz = dlg.dp(36);
+        PlaybackButton play = new PlaybackButton(a, dlg.accent, dlg.onAccent);
+        play.setContentDescription(I18n.t(a, R.string.ig_voice_messages));
+        int psz = dlg.dp(48);
         LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(psz, psz);
         plp.setMarginEnd(dlg.dp(12));
         top.addView(play, plp);
@@ -324,7 +320,7 @@ public class VoiceMessagesHook {
         info.setOrientation(LinearLayout.VERTICAL);
         TextView sender = new TextView(a);
         sender.setText(v.sender().isEmpty() ? "?" : v.sender());
-        sender.setTextColor(dlg.accent);
+        io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> sender.setTextColor(dlg.accent));
         sender.setTextSize(14);
         sender.setTypeface(Typeface.DEFAULT_BOLD);
         sender.setSingleLine(true);
@@ -334,27 +330,35 @@ public class VoiceMessagesHook {
         String t = v.time() > 0 ? fmt.format(new Date(v.time())) : "";
         if (v.durationMs() > 0) t = (t.isEmpty() ? "" : t + " · ") + clock(v.durationMs());
         when.setText(t);
-        when.setTextColor(dlg.sub);
+        io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> when.setTextColor(dlg.sub));
         when.setTextSize(12);
         info.addView(when);
         top.addView(info, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
         ImageView save = new ImageView(a);
-        android.graphics.drawable.Drawable dl = DialogUtils.moduleIcon(R.drawable.ic_download, dlg.sub);
-        if (dl != null) save.setImageDrawable(dl);
-        save.setPadding(dlg.dp(8), dlg.dp(8), dlg.dp(8), dlg.dp(8));
+        android.graphics.drawable.Drawable dl = I18n.drawable(a, R.drawable.m3_save);
+        if (dl == null) dl = DialogUtils.moduleIcon(R.drawable.ic_download, dlg.sub);
+        if (dl != null) {
+            save.setImageDrawable(dl);
+            io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(
+                    () -> save.setImageTintList(android.content.res.ColorStateList.valueOf(dlg.sub)));
+        }
+        save.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        save.setPadding(dlg.dp(12), dlg.dp(12), dlg.dp(12), dlg.dp(12));
         save.setContentDescription(I18n.t(a, R.string.ig_download_choice_title));
         save.setOnClickListener(x -> io.github.somilkhan.instaeclipse2.mods.media.VoiceMessageDownloadHook.saveVoice(a, v.url(),
                 v.sender().isEmpty() || v.sender().equals(I18n.t(a, R.string.ig_voice_you)) ? null : v.sender(),
                 v.id().isEmpty() ? null : v.id()));
-        top.addView(save, new LinearLayout.LayoutParams(dlg.dp(40), dlg.dp(40)));
+        top.addView(save, new LinearLayout.LayoutParams(dlg.dp(48), dlg.dp(48)));
         card.addView(top);
 
         SeekBar bar = new SeekBar(a);
         bar.setVisibility(View.GONE);
         try {
-            bar.setProgressTintList(android.content.res.ColorStateList.valueOf(dlg.accent));
-            bar.setThumbTintList(android.content.res.ColorStateList.valueOf(dlg.accent));
+            io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> {
+                bar.setProgressTintList(android.content.res.ColorStateList.valueOf(dlg.accent));
+                bar.setThumbTintList(android.content.res.ColorStateList.valueOf(dlg.accent));
+            });
         } catch (Throwable ignored) {}
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         blp.topMargin = dlg.dp(6);
@@ -366,12 +370,61 @@ public class VoiceMessagesHook {
         return card;
     }
 
+    /** 48dp circular accent button painting crisp play / pause / loading glyphs in contrast-safe ink. */
+    private static final class PlaybackButton extends View {
+        static final int PLAY = 0, PAUSE = 1, LOADING = 2;
+        private final android.graphics.Paint circle = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Paint glyph = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Path tri = new android.graphics.Path();
+        private int state = PLAY;
+
+        PlaybackButton(Context c, int bg, int fg) {
+            super(c);
+            circle.setColor(bg);
+            glyph.setColor(fg);
+            glyph.setStyle(android.graphics.Paint.Style.FILL);
+            setClickable(true);
+            setFocusable(true);
+        }
+
+        void setState(int s) {
+            if (state == s) return;
+            state = s;
+            invalidate();
+        }
+
+        @Override protected void onDraw(android.graphics.Canvas canvas) {
+            float d = getResources().getDisplayMetrics().density;
+            float cx = getWidth() / 2f, cy = getHeight() / 2f;
+            float r = Math.min(cx, cy) - 4 * d;
+            canvas.drawCircle(cx, cy, r, circle);
+            if (state == PAUSE) {
+                float bw = 3.2f * d, bh = 13f * d, gap = 2.6f * d, rad = 1.4f * d;
+                canvas.drawRoundRect(cx - gap - bw, cy - bh / 2f, cx - gap, cy + bh / 2f, rad, rad, glyph);
+                canvas.drawRoundRect(cx + gap, cy - bh / 2f, cx + gap + bw, cy + bh / 2f, rad, rad, glyph);
+            } else if (state == LOADING) {
+                float dot = 2.1f * d, step = 6f * d;
+                canvas.drawCircle(cx - step, cy, dot, glyph);
+                canvas.drawCircle(cx, cy, dot, glyph);
+                canvas.drawCircle(cx + step, cy, dot, glyph);
+            } else {
+                float s = 6.5f * d;
+                tri.reset();
+                tri.moveTo(cx - s * 0.55f, cy - s);
+                tri.lineTo(cx + s * 1.05f, cy);
+                tri.lineTo(cx - s * 0.55f, cy + s);
+                tri.close();
+                canvas.drawPath(tri, glyph);
+            }
+        }
+    }
+
     /** One MediaPlayer for the open list: one clip plays at a time, released when the list closes. */
     private static final class Player {
         private final Activity activity;
         private MediaPlayer mp;
         private String url;
-        private TextView button;
+        private PlaybackButton button;
         private SeekBar bar;
         private boolean prepared;
         private final Runnable tick = new Runnable() {
@@ -388,17 +441,17 @@ public class VoiceMessagesHook {
 
         Player(Activity a) { activity = a; }
 
-        void toggle(String u, TextView btn, SeekBar sb) {
+        void toggle(String u, PlaybackButton btn, SeekBar sb) {
             try {
                 if (mp != null && u.equals(url)) {
                     if (!prepared) return;
-                    if (mp.isPlaying()) { mp.pause(); btn.setText("▶"); }
-                    else { mp.start(); btn.setText("❚❚"); MAIN.post(tick); }
+                    if (mp.isPlaying()) { mp.pause(); btn.setState(PlaybackButton.PLAY); }
+                    else { mp.start(); btn.setState(PlaybackButton.PAUSE); MAIN.post(tick); }
                     return;
                 }
                 stop();
                 url = u; button = btn; bar = sb;
-                btn.setText("…");
+                btn.setState(PlaybackButton.LOADING);
                 sb.setVisibility(View.VISIBLE);
                 sb.setProgress(0);
                 sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -418,12 +471,12 @@ public class VoiceMessagesHook {
                     if (mp != x) return;
                     prepared = true;
                     x.start();
-                    btn.setText("❚❚");
+                    btn.setState(PlaybackButton.PAUSE);
                     MAIN.post(tick);
                 });
                 p.setOnCompletionListener(x -> {
                     if (mp != x) return;
-                    btn.setText("▶");
+                    btn.setState(PlaybackButton.PLAY);
                     sb.setProgress(0);
                     try { x.seekTo(0); } catch (Throwable ignored) {}
                 });
@@ -447,7 +500,7 @@ public class VoiceMessagesHook {
             mp = null;
             prepared = false;
             url = null;
-            if (button != null) button.setText("▶");
+            if (button != null) button.setState(PlaybackButton.PLAY);
             if (bar != null) { bar.setProgress(0); bar.setVisibility(View.GONE); bar.setOnSeekBarChangeListener(null); }
             button = null;
             bar = null;

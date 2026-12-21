@@ -747,6 +747,20 @@ public class FeedVideoControlsHook {
         if (bar == null || bar.getParent() != frame || barPlayer.get() != fp) {
             if (bar != null) detachBar(bar);
             bar = new SeekBar(frame.getContext());
+            int accent = io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.accentOr(0xFFFFB1C2);
+            final SeekBar createdBar = bar;
+            io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> {
+                createdBar.setProgressTintList(android.content.res.ColorStateList.valueOf(accent));
+                createdBar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0x55FFFFFF));
+                createdBar.setThumbTintList(android.content.res.ColorStateList.valueOf(accent));
+                android.graphics.drawable.GradientDrawable thumb = new android.graphics.drawable.GradientDrawable();
+                thumb.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                thumb.setColor(accent);
+                int tsz = dp(frame, 14);
+                thumb.setSize(tsz, tsz);
+                createdBar.setThumb(thumb);
+            });
+            bar.setSplitTrack(false);
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, dp(frame, BAR_DP), android.view.Gravity.BOTTOM);
             final Object player = fp;

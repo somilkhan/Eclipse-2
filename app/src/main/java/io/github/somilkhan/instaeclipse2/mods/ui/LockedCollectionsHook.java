@@ -208,8 +208,9 @@ public class LockedCollectionsHook {
             // keep it just left of Options when Options is right-aligned (e.g. in a FrameLayout)
             final View opt = options;
             final int shift = w;
+            final boolean isRtl = a.getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
             btn.post(() -> {
-                if (Math.abs(btn.getLeft() - opt.getLeft()) < 4) btn.setTranslationX(-shift);
+                if (Math.abs(btn.getLeft() - opt.getLeft()) < 4) btn.setTranslationX(isRtl ? shift : -shift);
             });
         } catch (Throwable t) {
             ModuleLog.line(TAG + "button: " + t);
@@ -222,7 +223,10 @@ public class LockedCollectionsHook {
         int icon = a.getResources().getIdentifier(locked ? "instagram_lock_pano_filled_24" : "instagram_lock_pano_outline_24",
                 "drawable", a.getPackageName());
         if (icon != 0) btn.setImageResource(icon);
-        btn.setColorFilter(android.graphics.Color.WHITE);
+        boolean dark = (a.getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        btn.setColorFilter(dark ? android.graphics.Color.WHITE : android.graphics.Color.BLACK);
         btn.setAlpha(locked ? 1f : 0.45f);
         btn.setContentDescription(I18n.t(a, locked ? R.string.ig_locked_coll_unlock : R.string.ig_locked_coll_lock));
     }
@@ -271,7 +275,7 @@ public class LockedCollectionsHook {
     /** Passcode dialog (+ fingerprint when enabled); onOk after success, onCancel otherwise. */
     private static void ask(Activity a, Runnable onOk, Runnable onCancel) {
         final io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog d = new io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog(a)
-                .title("🔒 " + I18n.t(a, R.string.ig_locked_coll_title))
+                .title(I18n.t(a, R.string.ig_locked_coll_title))
                 .cancelable(false);
         final EditText code = d.input(I18n.t(a, R.string.ig_locked_coll_hint));
         code.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);

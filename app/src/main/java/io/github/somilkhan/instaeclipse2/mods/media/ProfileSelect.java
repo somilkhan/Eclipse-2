@@ -2,10 +2,13 @@ package io.github.somilkhan.instaeclipse2.mods.media;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.TypedValue;
@@ -13,6 +16,9 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
+import android.view.WindowInsets;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -42,7 +48,7 @@ import io.github.somilkhan.instaeclipse2.utils.ui.ResIds;
 /**
  * Select several posts on a profile and download them (part of the download buttons).
  *
- * <p>A check button goes into the profile action bar ({@code right_action_bar_buttons}). In select
+ * <p>It starts from "Select posts" in the profile dropdown menu (ProfileMenuHook). In select
  * mode every grid cell on screen ({@code image_button}, posts and Reels tabs) gets a layer on top
  * that takes the tap, dims the cell and draws a tick when it's picked. A bar at the bottom shows
  * the count with Select all (every post seen so far), Cancel and Download. Leaving the profile ends
@@ -54,7 +60,6 @@ import io.github.somilkhan.instaeclipse2.utils.ui.ResIds;
 public final class ProfileSelect {
 
     private static final String TAG = "(Eclipse 2 | ProfileSelect) ";
-    private static final String BTN_TAG = "ie_profile_select_btn";
     private static final String LAYER_TAG = "ie_profile_select_layer";
     private static final String FRAGMENT = "com.instagram.profile.fragment.UserDetailFragment";
     private static final int MAX = 100;
@@ -62,7 +67,8 @@ public final class ProfileSelect {
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     /** Profiles with a layout listener, each with the token of its one listener. */
-    private static final Map<View, Object> WATCHED = new WeakHashMap<>();
+    /** Profile screens seen so far (weak); the menu picks the one holding its button. */
+    private static final Map<View, Boolean> PROFILES = new WeakHashMap<>();
 
     /** The one select session (one profile on screen at a time). */
     private static Session session;
@@ -85,9 +91,9 @@ public final class ProfileSelect {
                     try { root = (View) param.thisObject.getClass().getMethod("getView").invoke(param.thisObject); }
                     catch (Throwable t) { return; }
                     if (root == null) return;
-                    root.postDelayed(() -> inject(root), 500);
-                    // IG rebuilds the action bar buttons (dropping ours): add again when missing
-                    if (!WATCHED.containsKey(root)) watch(root);
+                    // Selection starts from the profile dropdown menu (ProfileMenuHook); only
+                    // remember the profile screen here so the menu can find its grid.
+                    PROFILES.put(root, Boolean.TRUE);
                 }
             });
             ModuleLog.line(TAG + "installed");
@@ -97,84 +103,91 @@ public final class ProfileSelect {
         }
     }
 
-    /**
-     * Adds the button again after a layout that dropped it. The listener sits on the window, so it
-     * holds the profile weakly and leaves once that profile is gone (one per profile otherwise
-     * piles up, each looking through its profile on every layout of every screen).
-     */
-    private static void watch(View profile) {
-        java.lang.ref.WeakReference<View> ref = new java.lang.ref.WeakReference<>(profile);
-        Object token = new Object();
-        WATCHED.put(profile, token);
-        ViewTreeObserver vto = profile.getViewTreeObserver();
-        vto.addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
-            @Override public void onGlobalLayout() {
-                View root = ref.get();
-                if (root == null || WATCHED.get(root) != token) {
-                    if (vto.isAlive()) vto.removeOnGlobalLayoutListener(this);
-                    return;
-                }
-                if (on() && root.isShown() && root.findViewWithTag(BTN_TAG) == null) inject(root);
-            }
-        });
-        profile.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
-            @Override public void onViewAttachedToWindow(View v) { }
-            @Override public void onViewDetachedFromWindow(View v) {
-                if (WATCHED.get(v) == token) WATCHED.remove(v);
-                v.removeOnAttachStateChangeListener(this);
-            }
-        });
-    }
-
     private static boolean isProfileFragment(Object f) {
         for (Class<?> c = f.getClass(); c != null && c != Object.class; c = c.getSuperclass())
             if (c.getName().equals(FRAGMENT)) return true;
         return false;
     }
 
-    private static void inject(View root) {
+    /** True when "Select posts" should be offered in the profile menu. */
+    public static boolean available() {
+        return on();
+    }
+
+    /**
+     * Starts (or ends) selection on the profile screen that holds {@code anchor}, the profile
+     * menu's button. Falls back to the newest shown profile screen.
+     */
+    public static void toggleFrom(View anchor) {
         try {
-            Context ctx = root.getContext();
-            int rightId = ResIds.id(ctx, "right_action_bar_buttons");
-            if (rightId == 0 || !(root.findViewById(rightId) instanceof ViewGroup bar)
-                    || bar.findViewWithTag(BTN_TAG) != null) return;
-            int icon = ResIds.drawable(ctx, "instagram_circle_check_outline_24");
-            if (icon == 0) return;
-            ImageView btn = new ImageView(ctx);
-            btn.setTag(BTN_TAG);
-            btn.setImageResource(icon);
-            ImageView sib = null;
-            for (int i = 0; i < bar.getChildCount() && sib == null; i++)
-                if (bar.getChildAt(i) instanceof ImageView iv) sib = iv;
-            if (sib != null && sib.getImageTintList() != null) btn.setImageTintList(sib.getImageTintList());
-            else if (sib != null && sib.getColorFilter() != null) btn.setColorFilter(sib.getColorFilter());
-            else btn.setColorFilter(textColor(ctx));
-            btn.setScaleType(ImageView.ScaleType.CENTER);
-            btn.setContentDescription(I18n.t(ctx, R.string.dl_select_posts));
-            int w = (int) (48 * ctx.getResources().getDisplayMetrics().density);
-            btn.setLayoutParams(new LinearLayout.LayoutParams(w, ViewGroup.LayoutParams.MATCH_PARENT));
-            btn.setOnClickListener(v -> toggle(root));
-            bar.addView(btn, 0);
-            ModuleLog.line(TAG + "button added");
+            View root = null;
+            for (View p : new java.util.ArrayList<>(PROFILES.keySet())) {
+                if (p == null || !p.isAttachedToWindow()) continue;
+                if (anchor != null && isAncestor(p, anchor)) { root = p; break; }
+                if (p.isShown()) root = p;
+            }
+            if (root == null) {
+                if (session != null) { session.end(); return; }
+                Activity a = InlineDownloadButtons.activityOf(anchor) instanceof Activity x ? x : null;
+                if (a != null) io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(
+                        a, I18n.t(a, R.string.ig_profile_dl_none), Toast.LENGTH_SHORT).show();
+                return;
+            }
+            toggle(root);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ inject: " + t);
+            ModuleLog.line(TAG + "⚠️ toggle from menu: " + t);
         }
     }
 
-    private static int textColor(Context ctx) {
-        TypedValue tv = new TypedValue();
-        if (ctx.getTheme().resolveAttribute(android.R.attr.textColorPrimary, tv, true)) {
-            try { return ctx.getResources().getColorStateList(tv.resourceId, ctx.getTheme()).getDefaultColor(); }
-            catch (Throwable ignored) { if (tv.data != 0) return tv.data; }
-        }
-        return Color.WHITE;
+    private static boolean isAncestor(View parent, View child) {
+        for (android.view.ViewParent p = child.getParent(); p != null; p = p.getParent())
+            if (p == parent) return true;
+        return false;
     }
 
     private static void toggle(View root) {
         if (session != null) { session.end(); return; }
         if (!(InlineDownloadButtons.activityOf(root) instanceof Activity a)) return;
+        if (!hasSelectableMedia(root)) {
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(
+                    a, I18n.t(a, R.string.ig_profile_dl_none), Toast.LENGTH_SHORT).show();
+            return;
+        }
         session = new Session(a, root);
         session.start();
+    }
+
+    /** True if the active profile tab has at least one selectable media cell on screen. */
+    static boolean hasSelectableMedia(View root) {
+        if (root == null) return false;
+        int cellId = ResIds.id(root.getContext(), "image_button");
+        int clipId = ResIds.id(root.getContext(), "preview_clip_thumbnail");
+        if (cellId == 0 && clipId == 0) return false;
+        int[] rootLoc = new int[2];
+        root.getLocationOnScreen(rootLoc);
+        int rootLeft = rootLoc[0];
+        int rootRight = rootLeft + root.getWidth();
+        int[] loc = new int[2];
+        ArrayDeque<View> st = new ArrayDeque<>();
+        st.push(root);
+        while (!st.isEmpty()) {
+            View v = st.pop();
+            if (v.getVisibility() != View.VISIBLE) continue;
+            int id = v.getId();
+            if ((id == cellId && cellId != 0) || (id == clipId && clipId != 0)) {
+                if (v.getWidth() > 0 && v.getHeight() > 0 && v.getParent() instanceof ViewGroup) {
+                    v.getLocationOnScreen(loc);
+                    boolean inHorizontalBounds = rootRight <= rootLeft
+                            || (loc[0] + v.getWidth() > rootLeft && loc[0] < rootRight);
+                    if (inHorizontalBounds && mediaOfCell(v) != null) return true;
+                }
+                continue;
+            }
+            if (v instanceof ViewGroup g) {
+                for (int i = 0; i < g.getChildCount(); i++) st.push(g.getChildAt(i));
+            }
+        }
+        return false;
     }
 
     // ---- session ------------------------------------------------------------
@@ -274,45 +287,117 @@ public final class ProfileSelect {
         }
 
         void buildBar(ViewGroup content) {
+            io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> {
             Context c = activity;
             float d = c.getResources().getDisplayMetrics().density;
+            boolean dark = isDark(c);
+            int bgColor = dark ? 0xF51C2126 : 0xF7FFF8F8;
+            int tonalBg = dark ? 0xFF272D34 : 0xFFEEDCE0;
+            int borderColor = dark ? 0x33FFFFFF : 0x1F000000;
+            int textColor = dark ? 0xFFF5F5F5 : 0xFF111111;
+            int subColor = dark ? 0xFFB4BAC0 : 0xFF524345;
+            int accent = accentOf(dark);
+            int onAccent = io.github.somilkhan.instaeclipse2.utils.ui.Contrast.on(accent);
+
             bar = new FrameLayout(c);
-            LinearLayout row = new LinearLayout(c);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            int pad = (int) (12 * d);
-            row.setPadding((int) (18 * d), pad, pad, pad);
+            io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.markModuleDialogView(bar);
+            LinearLayout container = new LinearLayout(c);
+            container.setOrientation(LinearLayout.VERTICAL);
+            container.setPadding((int) (14 * d), (int) (6 * d), (int) (14 * d), (int) (12 * d));
             GradientDrawable bg = new GradientDrawable();
-            bg.setColor(0xF0202020);
+            bg.setColor(bgColor);
             bg.setCornerRadius(28 * d);
-            row.setBackground(bg);
-            row.setClickable(true);
+            bg.setStroke(Math.max(1, (int) d), borderColor);
+            container.setBackground(bg);
+            container.setClickable(true);
+
+            LinearLayout header = new LinearLayout(c);
+            header.setOrientation(LinearLayout.HORIZONTAL);
+            header.setGravity(Gravity.CENTER_VERTICAL);
 
             count = new TextView(c);
-            count.setTextColor(Color.WHITE);
+            count.setTextColor(textColor);
             count.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-            row.addView(count, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            row.addView(action(c, I18n.t(c, R.string.dl_select_all), false, v -> {
+            count.setTypeface(Typeface.DEFAULT_BOLD);
+            count.setSingleLine(true);
+            count.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            count.setPadding((int) (6 * d), 0, (int) (8 * d), 0);
+            header.addView(count, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            header.addView(closeAction(c, d, subColor, v -> end()));
+
+            LinearLayout actions = new LinearLayout(c);
+            actions.setOrientation(LinearLayout.HORIZONTAL);
+            actions.setGravity(Gravity.CENTER_VERTICAL);
+            TextView selectAll = pillAction(c, I18n.t(c, R.string.dl_select_all),
+                    textColor, tonalBg, borderColor, v -> {
                 for (Map.Entry<String, Object> e : seen.entrySet()) {
                     if (picked.size() >= MAX) break;
                     picked.put(e.getKey(), e.getValue());
                 }
                 refresh();
-            }));
-            row.addView(action(c, c.getString(android.R.string.cancel), false, v -> end()));
-            row.addView(action(c, I18n.t(c, R.string.ig_dl_title), true, v -> download()));
+            });
+            LinearLayout.LayoutParams salp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            salp.setMarginEnd((int) (8 * d));
+            actions.addView(selectAll, salp);
+
+            TextView dl = pillAction(c, I18n.t(c, R.string.ig_dl_title),
+                    onAccent, accent, Color.TRANSPARENT, v -> download());
+            actions.addView(dl, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            container.addView(header, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            alp.topMargin = (int) (4 * d);
+            container.addView(actions, alp);
 
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
             int side = (int) (12 * d);
-            lp.setMargins(side, 0, side, bottomGap(content, d));
-            bar.addView(row, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            bar.setElevation(12 * d);
+            int leftInset = horizontalInset(content, true);
+            int rightInset = horizontalInset(content, false);
+            lp.setMargins(side + leftInset, 0, side + rightInset, bottomGap(content, d));
+            bar.addView(container, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            bar.setElevation(4 * d);
             content.addView(bar, lp);
             refresh();
+            });
         }
 
-        /** Space under the bar: keep it above Instagram's tab bar. */
+        View closeAction(Context c, float d, int tint, View.OnClickListener click) {
+            int size = (int) (48 * d);
+            android.graphics.drawable.Drawable ic = I18n.drawable(c, R.drawable.m3_close);
+            View btn;
+            if (ic != null) {
+                ImageView iv = new ImageView(c);
+                iv.setImageDrawable(ic);
+                iv.setImageTintList(android.content.res.ColorStateList.valueOf(tint));
+                iv.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+                int pad = (int) (14 * d);
+                iv.setPadding(pad, pad, pad, pad);
+                btn = iv;
+            } else {
+                TextView tv = new TextView(c);
+                tv.setText("×");
+                tv.setTextColor(tint);
+                tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+                tv.setGravity(Gravity.CENTER);
+                btn = tv;
+            }
+            btn.setContentDescription(c.getString(android.R.string.cancel));
+            btn.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+                @Override
+                public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+                    super.onInitializeAccessibilityNodeInfo(host, info);
+                    info.setClassName(Button.class.getName());
+                }
+            });
+            btn.setOnClickListener(click);
+            btn.setLayoutParams(new LinearLayout.LayoutParams(size, size));
+            return btn;
+        }
+
+        /** Space under the bar: keep it above Instagram's tab bar or system navigation bar. */
         int bottomGap(ViewGroup content, float d) {
             int gap = (int) (12 * d);
             int tabId = ResIds.id(activity, "tab_bar");
@@ -322,31 +407,75 @@ public final class ProfileSelect {
                 tabs.getLocationInWindow(t);
                 content.getLocationInWindow(c);
                 int fromBottom = c[1] + content.getHeight() - t[1];
-                if (fromBottom > 0) gap += fromBottom;
-            } else {
-                gap += (int) (72 * d);
+                if (fromBottom > 0) return gap + fromBottom;
             }
-            return gap;
+            return gap + bottomInset(content);
         }
 
-        TextView action(Context c, String label, boolean primary, View.OnClickListener click) {
+        int bottomInset(View v) {
+            try {
+                WindowInsets insets = v.getRootWindowInsets();
+                if (insets == null) return 0;
+                if (Build.VERSION.SDK_INT >= 30) {
+                    return insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout()).bottom;
+                }
+                return insets.getSystemWindowInsetBottom();
+            } catch (Throwable ignored) {
+                return 0;
+            }
+        }
+
+        int horizontalInset(View v, boolean left) {
+            try {
+                WindowInsets insets = v.getRootWindowInsets();
+                if (insets == null) return 0;
+                if (Build.VERSION.SDK_INT >= 30) {
+                    android.graphics.Insets i = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                    return left ? i.left : i.right;
+                }
+                return left ? insets.getSystemWindowInsetLeft() : insets.getSystemWindowInsetRight();
+            } catch (Throwable ignored) {
+                return 0;
+            }
+        }
+
+        TextView pillAction(Context c, String label, int textColor, int fillColor, int strokeColor,
+                            View.OnClickListener click) {
             float d = c.getResources().getDisplayMetrics().density;
             TextView t = new TextView(c);
             t.setText(label);
-            t.setTextColor(primary ? Color.BLACK : Color.WHITE);
+            t.setTextColor(textColor);
             t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-            t.setPadding((int) (12 * d), (int) (8 * d), (int) (12 * d), (int) (8 * d));
-            if (primary) {
-                GradientDrawable bg = new GradientDrawable();
-                bg.setColor(Color.WHITE);
-                bg.setCornerRadius(18 * d);
-                t.setBackground(bg);
-            }
+            t.setTypeface(Typeface.DEFAULT_BOLD);
+            t.setGravity(Gravity.CENTER);
+            t.setSingleLine(true);
+            t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            t.setMinHeight((int) (48 * d));
+            t.setMinWidth((int) (48 * d));
+            t.setPadding((int) (14 * d), (int) (10 * d), (int) (14 * d), (int) (10 * d));
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(fillColor);
+            bg.setCornerRadius(24 * d);
+            if (strokeColor != Color.TRANSPARENT) bg.setStroke(Math.max(1, (int) d), strokeColor);
+            t.setBackground(bg);
+            t.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+                @Override
+                public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+                    super.onInitializeAccessibilityNodeInfo(host, info);
+                    info.setClassName(Button.class.getName());
+                }
+            });
             t.setOnClickListener(click);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.setMarginStart((int) (4 * d));
-            t.setLayoutParams(lp);
             return t;
+        }
+
+        static boolean isDark(Context c) {
+            return (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                    == Configuration.UI_MODE_NIGHT_YES;
+        }
+
+        static int accentOf(boolean dark) {
+            return io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.accentOr(dark ? 0xFFFFB1C2 : 0xFF9A3D58);
         }
 
         void download() {
@@ -394,20 +523,28 @@ public final class ProfileSelect {
                 boolean on = mediaId != null && picked.containsKey(mediaId);
                 if (on) canvas.drawColor(0x66000000);
                 float r = 11 * d, cx = 10 * d + r, cy = 10 * d + r;
-                stroke.setStrokeWidth(2 * d);
                 if (on) {
-                    fill.setColor(0xFF0095F6);
+                    int accent = accentOf(isDark(getContext()));
+                    int checkColor = io.github.somilkhan.instaeclipse2.utils.ui.Contrast.on(accent);
+                    fill.setColor(accent);
                     canvas.drawCircle(cx, cy, r, fill);
+                    stroke.setColor(checkColor);
+                    stroke.setStrokeWidth(2.2f * d);
                     android.graphics.Path p = new android.graphics.Path();
-                    p.moveTo(cx - r * 0.45f, cy);
-                    p.lineTo(cx - r * 0.1f, cy + r * 0.35f);
-                    p.lineTo(cx + r * 0.5f, cy - r * 0.35f);
+                    p.moveTo(cx - r * 0.42f, cy);
+                    p.lineTo(cx - r * 0.1f, cy + r * 0.34f);
+                    p.lineTo(cx + r * 0.46f, cy - r * 0.32f);
                     canvas.drawPath(p, stroke);
+                    stroke.setColor(0xCCFFFFFF);
+                    stroke.setStrokeWidth(1.5f * d);
+                    canvas.drawCircle(cx, cy, r, stroke);
                 } else {
-                    fill.setColor(0x33000000);
+                    fill.setColor(0x44000000);
                     canvas.drawCircle(cx, cy, r, fill);
+                    stroke.setColor(Color.WHITE);
+                    stroke.setStrokeWidth(2 * d);
+                    canvas.drawCircle(cx, cy, r, stroke);
                 }
-                canvas.drawCircle(cx, cy, r, stroke);
             }
         }
     }
@@ -458,11 +595,12 @@ public final class ProfileSelect {
             if (v.getId() == cellId) { cells.add(v); continue; }
             if (v instanceof ViewGroup g) for (int i = 0; i < g.getChildCount(); i++) st.push(g.getChildAt(i));
         }
+        final boolean rtl = row.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
         cells.sort((a, b) -> {
             int[] la = new int[2], lb = new int[2];
             a.getLocationInWindow(la);
             b.getLocationInWindow(lb);
-            return Integer.compare(la[0], lb[0]);
+            return rtl ? Integer.compare(lb[0], la[0]) : Integer.compare(la[0], lb[0]);
         });
         return cells.indexOf(image);
     }

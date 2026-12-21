@@ -589,6 +589,15 @@ public class Module {
                     } catch (Throwable ignored) {
                     }
 
+                    // Build-expired lockout runs inside InstagramMainActivity.onCreate, before the
+                    // background DexKit sweep finishes. Install the modal-intent guard and any
+                    // cached lockout hooks now so cold and warm launches both block it in time.
+                    try {
+                        if (!skip("BuildExpiredPopupHook")) BuildExpiredPopupHook.installEarly(lpparam.classLoader);
+                    } catch (Throwable t) {
+                        ModuleLog.line("(Eclipse 2 | BuildExpired early): ❌ " + t);
+                    }
+
                     FeatureManager.refreshFeatureStatus(); // Update internal feature states
 
 
@@ -682,10 +691,35 @@ public class Module {
                     }
 
                     try {
+                        if (!skip("GhostViewOnceReplayHook")) new io.github.somilkhan.instaeclipse2.mods.ghost.GhostViewOnceReplayHook().install(dexKitBridge, lpparam.classLoader); // Unlimited view-once replays
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(Eclipse 2 | ViewOnceReplay): ❌ Failed to hook");
+                    }
+
+                    try {
+                        if (!skip("GhostBlendVisitsHook")) new io.github.somilkhan.instaeclipse2.mods.ghost.GhostBlendVisitsHook().install(dexKitBridge, lpparam.classLoader); // Hide Blend visits
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(Eclipse 2 | BlendVisits): ❌ Failed to hook");
+                    }
+
+                    try {
+                        if (!skip("DirectMutationGhostHook")) new io.github.somilkhan.instaeclipse2.mods.ghost.DirectMutationGhostHook().install(dexKitBridge, lpparam.classLoader); // Voice privacy + Seen after reply/reaction + Story reply seen
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(Eclipse 2 | DirectMutation): ❌ Failed to hook");
+                    }
+
+                    try {
                         if (!skip("GhostStorySeenHook")) new GhostStorySeenHook().handleStorySeenBlock(dexKitBridge); // Story Seen
                     } catch (Throwable ignored) {
                         ModuleLog.line("(Eclipse 2 | GhostStorySeen): ❌ Failed to hook");
                     }
+
+                    try {
+                        if (!skip("GhostStoryInteractionHook")) new io.github.somilkhan.instaeclipse2.mods.ghost.GhostStoryInteractionHook().install(dexKitBridge, lpparam.classLoader); // Story seen after like
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(Eclipse 2 | StoryInteraction): ❌ Failed to hook");
+                    }
+
                     try {
                         if (!skip("StoryTrayOrderHook")) io.github.somilkhan.instaeclipse2.mods.ghost.StoryTrayOrderHook.install(dexKitBridge, lpparam.classLoader); // unseen stories first
                     } catch (Throwable ignored) {
