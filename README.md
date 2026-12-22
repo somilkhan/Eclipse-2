@@ -10,6 +10,7 @@
     <a href="https://discord.gg/4WQdnRy5pq"><img alt="Discord" src="https://img.shields.io/badge/Discord-Join-5865F2?style=for-the-badge&logo=discord&labelColor=0d0d0d"/></a>
     <a href="https://www.thankyouverymuch.co/zehen"><img alt="Support the project" src="https://img.shields.io/badge/Support-Leave%20a%20tip-FF6433?style=for-the-badge&labelColor=0d0d0d"/></a>
     <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/License-GPL--3.0-1a1a2e?style=for-the-badge&labelColor=0d0d0d"/></a>
+    <a href="https://github.com/somilkhan/Eclipse-2/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/somilkhan/Eclipse-2/total?style=for-the-badge&labelColor=0d0d0d&label=Downloads"/></a>
   </p>
 
   <p>
