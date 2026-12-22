@@ -625,4 +625,9 @@
     <string name="ie_dl_err_too_large">الملف كبير جدًا</string>
     <string name="an_up_other_account">إنستغرام مفتوح على حساب آخر. بدّل إلى هذا الحساب هناك، ثم حدّث مرة أخرى.</string>
     <string name="file_pick_wrong_type">لا يمكن استخدام هذا الملف هنا. اختر ملف %1$s.</string>
+    <string name="sb_ring_speed">سرعة الحلقة</string>
+    <string name="sb_ring_speed_value">%1$s×</string>
+    <string name="sb_ring_still_short">ثابتة</string>
+    <string name="sb_ring_still">حلقات ثابتة</string>
+    <string name="sb_ring_still_desc">تتوقف الحلقات عن الحركة. موفر البطارية يوقفها دائمًا.</string>
 </resources>

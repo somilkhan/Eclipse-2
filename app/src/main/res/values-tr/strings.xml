@@ -666,4 +666,9 @@
     <string name="ie_dl_err_too_large">dosya çok büyük</string>
     <string name="an_up_other_account">Instagram başka bir hesapta. Orada bu hesaba geçip yeniden güncelleyin.</string>
     <string name="file_pick_wrong_type">Bu dosya burada kullanılamaz. Bir %1$s dosyası seçin.</string>
+    <string name="sb_ring_speed">Halka hızı</string>
+    <string name="sb_ring_speed_value">%1$s×</string>
+    <string name="sb_ring_still_short">Sabit</string>
+    <string name="sb_ring_still">Sabit halkalar</string>
+    <string name="sb_ring_still_desc">Halkalar hareket etmez. Pil tasarrufu onları her zaman durdurur.</string>
 </resources>

@@ -932,4 +932,9 @@ Stay on this screen until it finishes.</string>
     <string name="home_newer_body">InstaEclipse has been checked on this newer version. Update Instagram for the best results.</string>
     <string name="home_newer_dismiss">Dismiss</string>
     <string name="home_compat_newer_supported">Instagram %1$s is now supported too. Update for the best results.</string>
+    <string name="sb_ring_speed">Ring speed</string>
+    <string name="sb_ring_speed_value">%1$s×</string>
+    <string name="sb_ring_still_short">Still</string>
+    <string name="sb_ring_still">Still rings</string>
+    <string name="sb_ring_still_desc">The rings stop moving. Battery saver always stops them.</string>
 </resources>

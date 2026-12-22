@@ -90,6 +90,7 @@ public final class StoryRingHook {
             for (Field f : new Field[]{stateField, modeField, rectField, gradientField}) if (f != null) f.setAccessible(true);
             for (Field f : colorFields) f.setAccessible(true);
             strokeWidth.setAccessible(true);
+            RingArt.SPEED = FeatureFlags::ringSpeed;
             Method onDraw = spinner.getDeclaredMethod("onDraw", Canvas.class);
             XposedBridge.hookMethod(onDraw, new XC_MethodHook() {
                 @Override
@@ -133,7 +134,7 @@ public final class StoryRingHook {
             art = new RingArt(style, System.identityHashCode(v));
             ARTS.put(v, art);
         }
-        boolean moving = moving(v.getContext());
+        boolean moving = moving(v.getContext()) && RingArt.speed(style) > 0f;
         // The character's own ring is drawn over the avatar by the parent's overlay, so it can use
         // the gap round the photo; this view then draws nothing.
         if (art.scene() && v.getParent() instanceof ViewGroup parent) {
@@ -214,7 +215,7 @@ public final class StoryRingHook {
             if (!active || art == null || v == null || v.getParent() != host || !v.isShown() || v.getAlpha() <= 0f) return;
             if (FeatureFlags.seekBarDesign(FeatureFlags.seekBarRing) != art.style()) return;
             setBounds(0, 0, Math.max(1, host.getWidth()), Math.max(1, host.getHeight()));
-            boolean moving = moving(v.getContext());
+            boolean moving = moving(v.getContext()) && RingArt.speed(art.style()) > 0f;
             boolean dark = (v.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
             int n = c.save();
             c.translate(v.getLeft(), v.getTop());

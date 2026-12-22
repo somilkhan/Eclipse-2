@@ -652,4 +652,9 @@
     <string name="ie_dl_err_too_large">το αρχείο είναι πολύ μεγάλο</string>
     <string name="an_up_other_account">Το Instagram είναι σε άλλον λογαριασμό. Άλλαξε εκεί σε αυτόν και ενημέρωσε ξανά.</string>
     <string name="file_pick_wrong_type">Αυτό το αρχείο δεν μπορεί να χρησιμοποιηθεί εδώ. Διάλεξε αρχείο %1$s.</string>
+    <string name="sb_ring_speed">Ταχύτητα δαχτυλιδιού</string>
+    <string name="sb_ring_speed_value">%1$s×</string>
+    <string name="sb_ring_still_short">Ακίνητο</string>
+    <string name="sb_ring_still">Ακίνητα δαχτυλίδια</string>
+    <string name="sb_ring_still_desc">Τα δαχτυλίδια σταματούν να κινούνται. Η εξοικονόμηση μπαταρίας τα σταματά πάντα.</string>
 </resources>

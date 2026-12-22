@@ -24,6 +24,8 @@ public class FeatureFlags {
     public static volatile int seekBarRing = -1;           // moving story rings' own design, -1 = same as Characters
     public static volatile int seekBarVoice = -1;          // voice recording wave's own design, -1 = same as Characters
     public static volatile int seekBarTyping = -1;         // DM typing dots' own design, -1 = same as Characters
+    public static volatile int ringSpeed = 100;             // story ring speed in percent, 0 = still (Sync on, or a design without its own)
+    public static volatile int[] ringSpeeds = new int[0];   // per design while Sync is off, -1 = ringSpeed
     public static volatile boolean syncCharacters = true;  // every place uses the one Characters design
 
     /** The design a place draws: the synced one, or (Sync off) its own choice. */
@@ -32,6 +34,13 @@ public class FeatureFlags {
     }
 
     /** Sync is on unless saved off; older settings with a place's own design start with it off. */
+    /** Story ring speed in percent for a design (0 = still). */
+    public static int ringSpeed(int style) {
+        int[] all = ringSpeeds;
+        if (!syncCharacters && style >= 0 && style < all.length && all[style] >= 0) return all[style];
+        return ringSpeed;
+    }
+
     public static boolean syncCharacters(android.content.SharedPreferences prefs) {
         if (prefs.contains("syncCharacters")) return prefs.getBoolean("syncCharacters", true);
         for (String k : new String[]{"seekBarReels", "seekBarFeed", "seekBarRefresh", "seekBarLike", "seekBarStory", "seekBarChat", "seekBarRing", "seekBarVoice", "seekBarTyping"}) {

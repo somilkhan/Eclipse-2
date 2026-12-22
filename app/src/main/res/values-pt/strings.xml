@@ -626,4 +626,9 @@
     <string name="ie_dl_err_too_large">o arquivo é grande demais</string>
     <string name="an_up_other_account">O Instagram está em outra conta. Mude para esta conta lá e atualize de novo.</string>
     <string name="file_pick_wrong_type">Esse arquivo não pode ser usado aqui. Escolha um arquivo %1$s.</string>
+    <string name="sb_ring_speed">Velocidade do anel</string>
+    <string name="sb_ring_speed_value">%1$s×</string>
+    <string name="sb_ring_still_short">Parado</string>
+    <string name="sb_ring_still">Anéis parados</string>
+    <string name="sb_ring_still_desc">Os anéis param de se mexer. A economia de bateria sempre os para.</string>
 </resources>

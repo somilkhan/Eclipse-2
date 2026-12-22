@@ -92,6 +92,7 @@ public class SettingsManager {
         editor.putInt("seekBarVoice", FeatureFlags.seekBarVoice);
         editor.putInt("seekBarTyping", FeatureFlags.seekBarTyping);
         editor.putBoolean("syncCharacters", FeatureFlags.syncCharacters);
+        editor.putInt("ringSpeed", FeatureFlags.ringSpeed);
         editor.putString("storyRingColor", FeatureFlags.storyRingColor);
         editor.putBoolean("backLeavesHome", FeatureFlags.backLeavesHome);
         editor.putBoolean("hideDmSuggestions", FeatureFlags.hideDmSuggestions);
@@ -516,6 +517,10 @@ public class SettingsManager {
         FeatureFlags.seekBarVoice = prefs.getInt("seekBarVoice", -1);
         FeatureFlags.seekBarTyping = prefs.getInt("seekBarTyping", -1);
         FeatureFlags.syncCharacters = FeatureFlags.syncCharacters(prefs);
+        FeatureFlags.ringSpeed = prefs.getInt("ringSpeed", 100);
+        int[] speeds = new int[ps.reso.instaeclipse.ui.seekbar.SeekBarArt.COUNT + 1];
+        for (int i = 0; i < speeds.length; i++) speeds[i] = prefs.getInt("ringSpeed_" + i, -1);
+        FeatureFlags.ringSpeeds = speeds;
         FeatureFlags.storyRingColor = prefs.getString("storyRingColor", "");
         FeatureFlags.backLeavesHome = prefs.getBoolean("backLeavesHome", false);
         FeatureFlags.hideDmSuggestions = prefs.getBoolean("hideDmSuggestions", false);

@@ -651,4 +651,9 @@
     <string name="ie_dl_err_too_large">文件过大</string>
     <string name="an_up_other_account">Instagram 当前登录的是其他账号。请先切换到此账号，然后再更新。</string>
     <string name="file_pick_wrong_type">此处无法使用该文件。请选择 %1$s 文件。</string>
+    <string name="sb_ring_speed">光圈速度</string>
+    <string name="sb_ring_speed_value">%1$s×</string>
+    <string name="sb_ring_still_short">静止</string>
+    <string name="sb_ring_still">静止光圈</string>
+    <string name="sb_ring_still_desc">光圈不再移动。省电模式始终会让它们停下。</string>
 </resources>

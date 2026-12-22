@@ -403,4 +403,9 @@
     <string name="ie_dl_err_too_large">tệp quá lớn</string>
     <string name="an_up_other_account">Instagram đang dùng tài khoản khác. Hãy chuyển sang tài khoản này rồi cập nhật lại.</string>
     <string name="file_pick_wrong_type">Không thể dùng tệp này ở đây. Hãy chọn tệp %1$s.</string>
+    <string name="sb_ring_speed">Tốc độ vòng</string>
+    <string name="sb_ring_speed_value">%1$s×</string>
+    <string name="sb_ring_still_short">Đứng yên</string>
+    <string name="sb_ring_still">Vòng đứng yên</string>
+    <string name="sb_ring_still_desc">Các vòng ngừng chuyển động. Trình tiết kiệm pin luôn dừng chúng.</string>
 </resources>

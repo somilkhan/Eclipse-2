@@ -630,4 +630,9 @@ Bleibe auf diesem Bildschirm, bis es fertig ist.</string>
     <string name="ie_dl_err_too_large">die Datei ist zu groß</string>
     <string name="an_up_other_account">Instagram nutzt gerade ein anderes Konto. Wechsle dort zu diesem Konto und aktualisiere dann erneut.</string>
     <string name="file_pick_wrong_type">Diese Datei kann hier nicht verwendet werden. Wähle eine %1$s-Datei.</string>
+    <string name="sb_ring_speed">Ring-Tempo</string>
+    <string name="sb_ring_speed_value">%1$s×</string>
+    <string name="sb_ring_still_short">Still</string>
+    <string name="sb_ring_still">Ringe still</string>
+    <string name="sb_ring_still_desc">Die Ringe bewegen sich nicht mehr. Der Energiesparmodus hält sie immer an.</string>
 </resources>

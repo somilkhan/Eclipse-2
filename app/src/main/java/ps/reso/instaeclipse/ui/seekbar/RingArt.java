@@ -78,10 +78,36 @@ public final class RingArt {
     }
 
     /**
+     * Ring speed in percent per design (0 = still, 25..300), set by whoever draws rings: Instagram's
+     * copy reads its flags, the studio its own settings.
+     */
+    public static volatile java.util.function.IntUnaryOperator SPEED = s -> 100;
+
+    /** This design's ring speed, 0..3 (0 = still). */
+    public static float speed(int style) {
+        int v = SPEED.applyAsInt(style);
+        return v <= 0 ? 0f : Math.max(0.25f, Math.min(3f, v / 100f));
+    }
+
+    private double clock;
+    private long lastReal;
+
+    /** The ring's own clock in ms: runs at the chosen speed and stands still when not moving. */
+    private long advance(long now, boolean moving) {
+        float sp = speed(style);
+        if (moving && sp > 0f && now > 0 && lastReal > 0) clock += Math.min(200, now - lastReal) * (double) sp;
+        lastReal = moving && sp > 0f ? now : 0;
+        if (clock > 1e9) clock = 0;
+        return (long) clock + 1;
+    }
+
+    /**
      * Draws the ring into {@code ring} (Instagram's centre line box for a stroke of {@code stroke}).
      * {@code now} drives the motion; pass a fixed time for a still frame.
      */
     public void draw(Canvas c, RectF ring, float stroke, long now, boolean moving) {
+        moving = moving && speed(style) > 0f;
+        now = advance(now, moving);
         float cx = ring.centerX(), cy = ring.centerY();
         float w = stroke * 1.3f;                 // a little fuller than Instagram's line, so it reads round
         float bead = w * BEAD;
@@ -256,6 +282,7 @@ public final class RingArt {
         if (android.os.Build.VERSION.SDK_INT < 33) return false;
         android.graphics.RuntimeShader s = SceneGpu.ring(style);
         if (s == null) return false;
+        now = advance(now, now > 0);
         long loop = SceneShaders.RING_LOOP;
         long t = (now + (long) (seed * loop)) % loop;
         s.setFloatUniform("uC", cx, cy);

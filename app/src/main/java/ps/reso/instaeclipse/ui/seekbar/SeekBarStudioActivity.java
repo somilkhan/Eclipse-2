@@ -57,6 +57,10 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
     private static final int LIKE = 3;
     private static final String FOLLOWS = "likeFollowsCharacters";
     private static final String STATE_PLACE = "place";
+    /** The story ring place, and its speed setting ("ringSpeed", or "ringSpeed_<design>" with Sync off). */
+    private static final int RING = 6;
+    private static final String SPEED = "ringSpeed";
+    private LinearLayout speedBox;
 
     private int selected;
     private boolean sync;
@@ -88,6 +92,7 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
         sync = ps.reso.instaeclipse.utils.feature.FeatureFlags.syncCharacters(prefs);
         if (!prefs.contains(SYNC)) CompanionPrefs.setFeature(this, SYNC, sync);
         CustomCharacter.stamp(prefs.getInt(CustomCharacter.PREF, 0));
+        RingArt.SPEED = this::speedOf;
         if (state != null) place = Math.max(0, Math.min(PLACES.length - 1, state.getInt(STATE_PLACE, 0)));
 
         RowGroup top = Ui.section(screen, null);
@@ -117,6 +122,12 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
 
         // A preview scrolled out of sight stops drawing; wake the ones that come back.
         screen.getViewTreeObserver().addOnScrollChangedListener(this::wake);
+    }
+
+    @Override
+    protected void onDestroy() {
+        RingArt.SPEED = st -> 100;
+        super.onDestroy();
     }
 
     @Override
@@ -190,6 +201,14 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
         SharedPreferences prefs = CompanionPrefs.get(this);
         boolean igLike = place == LIKE && !prefs.getBoolean(FOLLOWS, true);
 
+        if (place == RING) {
+            speedBox = new LinearLayout(this);
+            speedBox.setOrientation(LinearLayout.VERTICAL);
+            placeBox.addView(speedBox, Ui.matchWrap());
+            fillSpeed();
+        } else {
+            speedBox = null;
+        }
         if (place == LIKE) {
             RowGroup g = Ui.section(placeBox, null);
             ((LinearLayout.LayoutParams) g.getLayoutParams()).topMargin = Ui.dp(this, 12);
@@ -308,7 +327,69 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
     }
 
     /** Rings the chosen card and names what it does. */
+    /** Story rings: where the speed is kept, one for all (Sync on) or per character (Sync off). */
+    private String speedKey() {
+        return sync ? SPEED : SPEED + "_" + designOf(RING);
+    }
+
+    /** Ring speed in percent for a design, read the way Instagram's copy reads it (0 = still). */
+    private int speedOf(int style) {
+        SharedPreferences prefs = CompanionPrefs.get(this);
+        int all = prefs.getInt(SPEED, 100);
+        if (sync) return all;
+        int own = prefs.getInt(SPEED + "_" + style, -1);
+        return own >= 0 ? own : all;
+    }
+
+    /** The speed slider and the still switch for the ring place; rebuilt when the character changes. */
+    private void fillSpeed() {
+        if (speedBox == null) return;
+        speedBox.removeAllViews();
+        int now = sync ? speedOf(selected) : speedOf(designOf(RING));
+        boolean still = now <= 0;
+        float x = still ? 1f : Math.max(0.25f, Math.min(3f, Math.round(now / 25f) * 0.25f));
+        RowGroup g = Ui.section(speedBox, null);
+        ((LinearLayout.LayoutParams) g.getLayoutParams()).topMargin = Ui.dp(this, 12);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(0, 0, 0, Ui.dp(this, 4));
+        Row row = new Row(this).title(R.string.sb_ring_speed)
+                .end(still ? getString(R.string.sb_ring_still_short) : getString(R.string.sb_ring_speed_value, speedText(x)));
+        box.addView(row, Ui.matchWrap());
+        com.google.android.material.slider.Slider slider = new com.google.android.material.slider.Slider(this);
+        slider.setValueFrom(0.25f);
+        slider.setValueTo(3f);
+        slider.setStepSize(0.25f);
+        slider.setValue(x);
+        slider.setEnabled(!still);
+        slider.setContentDescription(getString(R.string.sb_ring_speed));
+        slider.setLabelFormatter(v -> getString(R.string.sb_ring_speed_value, speedText(v)));
+        slider.addOnChangeListener((sl, v, user) -> {
+            if (!user) return;
+            row.end(getString(R.string.sb_ring_speed_value, speedText(v)));
+            savePlace(speedKey(), Math.round(v * 100f));
+        });
+        LinearLayout.LayoutParams lp = Ui.matchWrap();
+        lp.setMargins(Ui.dp(this, 4), 0, Ui.dp(this, 4), 0);
+        box.addView(slider, lp);
+        g.addView(box);
+        g.addView(new Row(this).title(R.string.sb_ring_still).support(R.string.sb_ring_still_desc)
+                .toggle(still, on -> {
+                    savePlace(speedKey(), on ? 0 : Math.round(slider.getValue() * 100f));
+                    slider.setEnabled(!on);
+                    row.end(on ? getString(R.string.sb_ring_still_short) : getString(R.string.sb_ring_speed_value, speedText(slider.getValue())));
+                }));
+    }
+
+    private static String speedText(float v) {
+        String t = String.format(java.util.Locale.getDefault(), "%.2f", v);
+        while (t.endsWith("0")) t = t.substring(0, t.length() - 1);
+        if (t.endsWith(".") || t.endsWith(",")) t = t.substring(0, t.length() - 1);
+        return t;
+    }
+
     private void mark() {
+        if (place == RING) fillSpeed();
         int now = chosen();
         int primary = Appearance.color(this, androidx.appcompat.R.attr.colorPrimary);
         int outline = Appearance.color(this, com.google.android.material.R.attr.colorOutlineVariant);
