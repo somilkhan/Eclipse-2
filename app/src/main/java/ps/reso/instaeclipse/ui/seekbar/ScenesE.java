@@ -148,7 +148,7 @@ final class ScenesE {
                 float4 c = float4(0.0);
                 float b = band(p);
                 float L = ringLen();
-                float oct = max(1.0, floor(L / (0.85 * 7.0) + 0.5));
+                float oct = max(1.0, floor(L / (1.3 * 7.0) + 0.5));
                 float n = oct * 7.0;
                 float id;
                 float2 s = cells(p, n, 0.0, id);
@@ -157,38 +157,41 @@ final class ScenesE {
                 // Run of pressed keys: a phrase travels round once every 6 s.
                 float pos = uT / 6.0;
                 float dk = fract(id / n - pos + 0.5) - 0.5;
-                float pr = smoothstep(-0.06, 0.0, dk) * smoothstep(0.02, 0.0, dk);
+                float pr = smoothstep(-0.09, -0.03, dk) * smoothstep(0.03, 0.0, dk);
                 c = over(c, float3(0.03, 0.03, 0.035), fill(abs(v) - 0.64));
                 float3 ivory = mix(float3(0.78, 0.77, 0.74), float3(0.96, 0.95, 0.92), clamp(v + 0.5, 0.0, 1.0));
-                ivory *= 1.0 - pr * 0.25;
+                ivory *= 1.0 - pr * 0.42;
                 float wk = max(abs(s.x) - kw * 0.5 + 0.06, abs(v) - 0.5);
                 c = over(c, ivory, fill(wk));
                 // Black keys on the outer side, after C D F G A (notes 0 1 3 4 5).
-                float hasB = (note == 2.0 || note == 6.0) ? 0.0 : 1.0;
-                float idb = id + 0.5;
+                float side = s.x > 0.0 ? 1.0 : -1.0;
+                float nb = side > 0.0 ? note : note - 1.0;
+                nb = nb < 0.0 ? 6.0 : nb;
+                float hasB = (nb == 2.0 || nb == 6.0) ? 0.0 : 1.0;
+                float idb = id + 0.5 * side;
                 float dkb = fract(idb / n - pos + 0.5) - 0.5;
-                float prb = smoothstep(-0.06, 0.0, dkb) * smoothstep(0.02, 0.0, dkb);
-                float bx = s.x - kw * 0.5;
-                float bk = sdBox(float2(bx, v - 0.16), float2(kw * 0.3, 0.36));
-                float3 ebony = mix(float3(0.06, 0.06, 0.07), float3(0.26, 0.26, 0.28), clamp(v - 0.1 + prb * -0.3, 0.0, 1.0) * 0.6);
+                float prb = smoothstep(-0.09, -0.03, dkb) * smoothstep(0.03, 0.0, dkb);
+                float bx = s.x - kw * 0.5 * side;
+                float bk = sdBox(float2(bx, v - 0.12), float2(kw * 0.3, 0.4));
+                float3 ebony = mix(float3(0.06, 0.06, 0.07), float3(0.26, 0.26, 0.28), clamp(v - 0.1, 0.0, 1.0) * 0.6 + prb * 0.5);
+                c = over(c, float3(0.02), fill(bk - 0.08) * hasB);
                 c = over(c, ebony, fill(bk) * hasB);
-                c = over(c, float3(0.5, 0.5, 0.52), fill(max(bk + 0.06, abs(bx + kw * 0.12) - 0.04)) * hasB * (0.35 - prb * 0.3));
                 // A small rain cloud drifts round in the gap, one lap in 24 s, rain falls onto the keys.
                 float2 q = at(p, uT / 24.0 + 0.3);
                 q.y = -q.y;
-                q -= float2(0.0, 1.15);
+                q = (q - float2(0.0, 1.05)) / 1.5;
                 float cl = smin(smin(sdCircle(q - float2(-0.45, 0.0), 0.42), sdCircle(q - float2(0.15, 0.18), 0.55), 0.2), sdCircle(q - float2(0.7, 0.0), 0.38), 0.2);
                 cl = max(cl, -q.y - 0.3);
                 for (int i = 0; i < 3; i++) {
                     float fi = float(i);
                     float k = fract(uT / 1.0 + fi * 0.37);
-                    float2 dq = q - float2(-0.5 + fi * 0.55, -0.35 - k * 1.3);
-                    float dr = sdSeg(dq, float2(0.0, 0.0), float2(0.0, 0.25)) - 0.06;
+                    float2 dq = q - float2(-0.5 + fi * 0.55, -0.3 - k * 0.55);
+                    float dr = sdSeg(dq, float2(0.0, 0.0), float2(0.0, 0.3)) - 0.07;
                     c = over(c, float3(0.04, 0.05, 0.06), fill(dr - 0.06) * (1.0 - k * 0.5));
-                    c = over(c, float3(0.6, 0.68, 0.76), fill(dr) * (1.0 - k * 0.5));
+                    c = over(c, float3(0.74, 0.8, 0.88), fill(dr) * (1.0 - k * 0.5));
                 }
                 c = over(c, float3(0.04, 0.04, 0.05), fill(cl - 0.14));
-                c = over(c, mix(float3(0.4, 0.41, 0.44), float3(0.66, 0.67, 0.7), clamp(q.y * 0.9 + 0.2, 0.0, 1.0)), fill(cl));
+                c = over(c, mix(float3(0.48, 0.49, 0.52), float3(0.78, 0.79, 0.82), clamp(q.y * 0.9 + 0.2, 0.0, 1.0)), fill(cl));
                 return c;
             }
             """;
