@@ -166,7 +166,7 @@
     <string name="menu_desc_safety_pause">Riprova le funzioni in pausa dopo i crash all\'avvio</string>
     <string name="menu_desc_clear_cache">Libera lo spazio usato dalla cache di Instagram</string>
     <string name="menu_desc_auto_clear_cache">Svuota la cache quando diventa troppo grande</string>
-    <string name="ig_story_ring_color">Colore dell\'anello delle storie non viste (non nella barra home)</string>
+    <string name="ig_story_ring_color">Colore dell\'anello delle storie</string>
     <string name="ie_info_allow_screenshots">Instagram blocca screenshot e registrazione dello schermo in alcune chat e per i contenuti da vedere una volta. Questo toglie il blocco sul tuo dispositivo. Per evitare anche che l\'altra persona venga avvisata, attiva Modalità Fantasma › Aggira il rilevamento degli screenshot.</string>
     <string name="ie_info_bypass_screenshot">Impedisce a Instagram di avvisare l\'altra persona quando fai uno screenshot di una chat o di un contenuto da vedere una volta. Per poter fare screenshot, attiva anche Messaggi › Consenti screenshot nei DM.</string>
     <string name="ie_info_edit_history">Quando qualcuno modifica un messaggio, le versioni precedenti vengono conservate così puoi vedere cosa diceva prima.</string>

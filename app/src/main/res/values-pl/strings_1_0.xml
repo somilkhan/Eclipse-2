@@ -164,7 +164,7 @@
     <string name="menu_desc_safety_pause">Ponów funkcje wstrzymane po awariach przy uruchamianiu</string>
     <string name="menu_desc_clear_cache">Zwolnij miejsce zajmowane przez pamięć podręczną Instagrama</string>
     <string name="menu_desc_auto_clear_cache">Czyść pamięć podręczną, gdy robi się za duża</string>
-    <string name="ig_story_ring_color">Kolor obwódki nieobejrzanych relacji (nie na pasku głównym)</string>
+    <string name="ig_story_ring_color">Kolor obwódki relacji</string>
     <string name="ig_profile_spoofer_bio">Bio</string>
     <string name="ie_info_allow_screenshots">Instagram blokuje zrzuty ekranu i nagrywanie ekranu w niektórych czatach oraz dla multimediów jednorazowego wyświetlenia. To usuwa tę blokadę na Twoim urządzeniu. Aby dodatkowo uniknąć powiadomienia drugiej osoby, włącz Tryb ducha › Obejdź wykrywanie zrzutów ekranu.</string>
     <string name="ie_info_bypass_screenshot">Zapobiega informowaniu przez Instagram drugiej osoby o zrobieniu zrzutu ekranu czatu lub multimediów jednorazowego wyświetlenia. Aby w ogóle móc robić zrzuty ekranu, włącz także Wiadomości › Zezwól na zrzuty ekranu w wiadomościach prywatnych.</string>

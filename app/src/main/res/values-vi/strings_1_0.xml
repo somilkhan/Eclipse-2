@@ -164,7 +164,7 @@
     <string name="menu_desc_safety_pause">Thử lại các tính năng bị tạm dừng sau lỗi khi khởi động</string>
     <string name="menu_desc_clear_cache">Giải phóng dung lượng bộ nhớ đệm của Instagram</string>
     <string name="menu_desc_auto_clear_cache">Xóa bộ nhớ đệm khi quá lớn</string>
-    <string name="ig_story_ring_color">Màu vòng tin chưa xem (không ở khay trang chủ)</string>
+    <string name="ig_story_ring_color">Màu vòng tin</string>
     <string name="ie_info_allow_screenshots">Instagram chặn chụp ảnh màn hình và quay màn hình trong một số đoạn chat và với nội dung Xem 1 lần. Tùy chọn này gỡ chặn đó trên thiết bị của bạn. Để người kia cũng không bị báo, hãy bật Chế độ Ẩn danh › Bỏ qua phát hiện chụp ảnh màn hình.</string>
     <string name="ie_info_bypass_screenshot">Ngăn Instagram báo cho người kia khi bạn chụp ảnh màn hình đoạn chat hoặc nội dung Xem 1 lần. Để chụp được màn hình, hãy bật thêm Tin nhắn › Cho phép chụp ảnh màn hình trong DM.</string>
     <string name="ie_info_edit_history">Khi ai đó sửa tin nhắn, các phiên bản trước được giữ lại để bạn xem nội dung cũ.</string>

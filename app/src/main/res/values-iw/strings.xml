@@ -151,14 +151,14 @@
     <string name="ig_bulk_unsend_done">בוטלה שליחה של %1$d הודעות</string>
     <string name="ig_bulk_unsend_unavailable">ביטול שליחה מרובה לא זמין בגרסה זו של אינסטגרם</string>
     <string name="ig_downloader_folder_hint">בוחרים את התיקייה מתוך אפליקציית InstaEclipse</string>
-    <string name="lock_code_set_in_ig">מגדירים אותו בתוך Instagram: תפריט InstaEclipse &gt; נעילה. הקישו כדי לפתוח את Instagram.</string>
+    <string name="lock_code_set_in_ig">מגדירים אותו בתוך Instagram: תפריט InstaEclipse &gt; נעילה וצ\'אטים מוסתרים. הקישו כדי לפתוח את Instagram.</string>
     <string name="theme_set_light">ערכות נושא למצב בהיר</string>
     <string name="theme_set_dark">ערכות נושא למצב כהה</string>
     <string name="theme_light_same">אותה ערכת נושא כמו במצב כהה</string>
     <string name="theme_light_stock">Instagram המקורי (ערכת נושא רק במצב כהה)</string>
 
     <!-- Distraction-Free options -->
-    <string name="ig_dialog_distraction_extreme_mode">מצב קיצוני (בלתי הפיך עד להתקנה מחדש)</string>
+    <string name="ig_dialog_distraction_extreme_mode">מצב קיצוני</string>
     <string name="ig_dialog_distraction_disable_stories">השבת Stories</string>
     <string name="ig_dialog_distraction_disable_feed">השבת פיד</string>
     <string name="ig_dialog_distraction_disable_reels">השבת ריילז</string>
@@ -172,7 +172,7 @@
     <string name="ig_dialog_misc_disable_story_autoswipe">השבת מעבר אוטומטי בין סטורי</string>
     <string name="ig_dialog_misc_disable_video_autoplay">השבת ניגון אוטומטי של סרטונים</string>
     <string name="ig_dialog_misc_disable_repost">השבת שיתוף מחדש</string>
-    <string name="ig_dialog_clean_feed_expand_captions">הצג תמיד כיתובים מלאים (הפעל מחדש את IG)</string>
+    <string name="ig_dialog_clean_feed_expand_captions">הצג תמיד כיתובים מלאים</string>
     <string name="ig_dialog_clean_feed_hide_plus">הסתר פרסומות של Instagram Plus</string>
     <string name="ig_dialog_clean_feed_hide_community_notes">הסתר הערות קהילה</string>
     <string name="ig_dialog_misc_profile_follows_label">הצג \"עוקב/ת אחריך\" בפרופילים</string>
@@ -470,7 +470,7 @@
     <string name="ig_nav_tab_profile">הסתר לשונית פרופיל</string>
     <string name="ig_dialog_misc_spoof_last_seen">זייף \"נראה לאחרונה\" (הקפא)</string>
     <string name="ig_dialog_misc_copy_caption">העתק כיתוב</string>
-    <string name="ig_dialog_misc_photo_zoom">זום בתמונה (לחיצה ארוכה)</string>
+    <string name="ig_dialog_misc_photo_zoom">זום בתמונה</string>
     <string name="ig_caption_copy_menu_item">העתק כיתוב</string>
     <string name="ig_caption_translate_menu_item">תרגם כיתוב</string>
     <string name="ig_caption_translate_full">הכיתוב המלא</string>
@@ -565,7 +565,7 @@
     <string name="ig_locked_coll_locked">האוסף ננעל: הוא יבקש את קוד הגישה שלך</string>
     <string name="ig_locked_coll_need_passcode">הגדר קודם קוד גישה: הגדרות InstaEclipse באינסטגרם, נעילה</string>
     <string name="ig_locked_coll_open">פתח</string>
-    <string name="ig_locked_coll_setting">אוספים שמורים ניתנים לנעילה (כפתור 🔒 באוסף; משתמש בקוד הגישה שהוגדר באינסטגרם)</string>
+    <string name="ig_locked_coll_setting">אוספים שמורים ניתנים לנעילה</string>
     <string name="ig_locked_coll_setting_short">אוספים שמורים ניתנים לנעילה (🔒 באוסף)</string>
     <string name="ig_locked_coll_title">אוסף נעול</string>
     <string name="ig_locked_coll_unlock">בטל נעילה של האוסף הזה</string>
@@ -574,7 +574,7 @@
     <string name="ig_nav_tab_order">סדר הלשוניות</string>
     <string name="ig_nav_tab_order_hint">השתמש בחיצים כדי לסדר מחדש את הסרגל התחתון. לשוניות מוסתרות שומרות על מקומן. ייכנס לתוקף כשתחזור לאינסטגרם.</string>
     <string name="ig_nav_tab_order_reset">אפס</string>
-    <string name="ig_saved_on_profile">כפתור שמורים בפרופיל שלך (הפעל מחדש את אינסטגרם)</string>
+    <string name="ig_saved_on_profile">כפתור שמורים בפרופיל שלך</string>
     <string name="ig_saved_on_profile_button">שמורים</string>
     <string name="ig_share_dl_loading">InstaEclipse: טוען את הפוסט להורדה…</string>
     <string name="ig_share_dl_not_found">InstaEclipse: לא ניתן לטעון את הפוסט הזה</string>

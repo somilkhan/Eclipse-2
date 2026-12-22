@@ -129,12 +129,12 @@
     <string name="ig_bulk_unsend_done">%1$d meddelande(n) ångrade</string>
     <string name="ig_bulk_unsend_unavailable">Ångra flera är inte tillgängligt i den här Instagram-versionen</string>
     <string name="ig_downloader_folder_hint">Välj mappen i InstaEclipse-appen</string>
-    <string name="lock_code_set_in_ig">Ställs in i Instagram: InstaEclipse-menyn &gt; Lås. Tryck för att öppna Instagram.</string>
+    <string name="lock_code_set_in_ig">Ställs in i Instagram: InstaEclipse-menyn &gt; Lås och dolda chattar. Tryck för att öppna Instagram.</string>
     <string name="theme_set_light">Teman för ljust läge</string>
     <string name="theme_set_dark">Teman för mörkt läge</string>
     <string name="theme_light_same">Samma tema som i mörkt läge</string>
     <string name="theme_light_stock">Standard-Instagram (tema endast i mörkt läge)</string>
-    <string name="ig_dialog_distraction_extreme_mode">Extremläge (Oåterkalleligt tills ominstallation)</string>
+    <string name="ig_dialog_distraction_extreme_mode">Extremläge</string>
     <string name="ig_dialog_distraction_disable_stories">Inaktivera Stories</string>
     <string name="ig_dialog_distraction_disable_feed">Inaktivera flöde</string>
     <string name="ig_dialog_distraction_disable_reels">Inaktivera Reels</string>
@@ -146,7 +146,7 @@
     <string name="ig_dialog_misc_disable_story_autoswipe">Inaktivera automatisk Story-bläddring</string>
     <string name="ig_dialog_misc_disable_video_autoplay">Inaktivera automatisk videouppspelning</string>
     <string name="ig_dialog_misc_disable_repost">Inaktivera repost</string>
-    <string name="ig_dialog_clean_feed_expand_captions">Visa alltid fullständiga bildtexter (starta om IG)</string>
+    <string name="ig_dialog_clean_feed_expand_captions">Visa alltid fullständiga bildtexter</string>
     <string name="ig_dialog_clean_feed_hide_plus">Dölj Instagram Plus-erbjudanden</string>
     <string name="ig_dialog_clean_feed_hide_community_notes">Dölj communityanteckningar</string>
     <string name="ig_dialog_misc_profile_follows_label">Visa \"Följer dig\" på profiler</string>
@@ -446,7 +446,7 @@
     <string name="ig_nav_tab_profile">Dölj fliken Profil</string>
     <string name="ig_dialog_misc_spoof_last_seen">Förfalska Senast sedd (frys)</string>
     <string name="ig_dialog_misc_copy_caption">Kopiera bildtext</string>
-    <string name="ig_dialog_misc_photo_zoom">Fotozoom (långtryck)</string>
+    <string name="ig_dialog_misc_photo_zoom">Fotozoom</string>
     <string name="ig_caption_copy_menu_item">Kopiera bildtext</string>
     <string name="ig_caption_translate_menu_item">Översätt bildtext</string>
     <string name="ig_caption_translate_full">Hela bildtexten</string>
@@ -482,7 +482,7 @@
     <!-- v0.8 UI strings added -->
     <string name="ig_dialog_ghost_chat_export">\"Exportera chatt\"-knapp i chattar</string>
     <string name="ig_chat_export">Exportera chatt</string>
-    <string name="ig_locked_coll_setting">Låsbara sparade samlingar (🔒-knapp i en samling; använder koden du angett i Instagram)</string>
+    <string name="ig_locked_coll_setting">Låsbara sparade samlingar</string>
     <string name="ig_locked_coll_setting_short">Låsbara sparade samlingar (🔒 i en samling)</string>
     <string name="ig_locked_coll_title">Låst samling</string>
     <string name="ig_locked_coll_open">Öppna</string>
@@ -492,7 +492,7 @@
     <string name="ig_locked_coll_locked">Samlingen låst: den frågar efter din kod</string>
     <string name="ig_locked_coll_unlocked">Samlingen upplåst</string>
     <string name="ig_locked_coll_need_passcode">Ange en kod först: InstaEclipse-inställningar i Instagram, Lås</string>
-    <string name="ig_saved_on_profile">Sparat-knapp på din profil (starta om Instagram)</string>
+    <string name="ig_saved_on_profile">Sparat-knapp på din profil</string>
     <string name="ig_saved_on_profile_button">Sparat</string>
     <string name="ig_nav_tab_order">Flikordning</string>
     <string name="ig_nav_tab_order_hint">Använd pilarna för att ändra ordningen i nedre fältet. Dolda flikar behåller sin plats. Träder i kraft när du återvänder till Instagram.</string>

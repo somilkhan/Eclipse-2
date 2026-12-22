@@ -218,14 +218,14 @@
     <string name="ig_bulk_unsend_done">Cofnięto %1$d wiadomości</string>
     <string name="ig_bulk_unsend_unavailable">Cofanie wielu wiadomości nie jest dostępne w tej wersji Instagrama</string>
     <string name="ig_downloader_folder_hint">Folder ustawisz w aplikacji InstaEclipse</string>
-    <string name="lock_code_set_in_ig">Ustawiasz go w Instagramie: menu InstaEclipse &gt; Blokada. Dotknij, aby otworzyć Instagram.</string>
+    <string name="lock_code_set_in_ig">Ustawiasz go w Instagramie: menu InstaEclipse &gt; Blokada i ukryte czaty. Dotknij, aby otworzyć Instagram.</string>
     <string name="theme_set_light">Motywy trybu jasnego</string>
     <string name="theme_set_dark">Motywy trybu ciemnego</string>
     <string name="theme_light_same">Ten sam motyw co w trybie ciemnym</string>
     <string name="theme_light_stock">Oryginalny Instagram (motyw tylko w trybie ciemnym)</string>
 
     <!-- Distraction-Free options -->
-    <string name="ig_dialog_distraction_extreme_mode">Tryb ekstremalny (Nieodwracalny do ponownego zainstalowania)</string>
+    <string name="ig_dialog_distraction_extreme_mode">Tryb ekstremalny</string>
     <string name="ig_dialog_distraction_disable_stories">Wyłącz relacje</string>
     <string name="ig_dialog_distraction_disable_feed">Wyłącz sekcję Dla Ciebie</string>
     <string name="ig_dialog_distraction_disable_reels">Wyłącz rolki</string>
@@ -258,7 +258,7 @@
     <string name="ig_dialog_misc_disable_video_autoplay">Wyłącz autoodtwarzanie wideo</string>
     <string name="ig_dialog_misc_spoof_last_seen">Zamroź status aktywności</string>
     <string name="ig_dialog_misc_disable_repost">Wyłącz reposty</string>
-    <string name="ig_dialog_clean_feed_expand_captions">Zawsze pokazuj pełne opisy (uruchom ponownie IG)</string>
+    <string name="ig_dialog_clean_feed_expand_captions">Zawsze pokazuj pełne opisy</string>
     <string name="ig_dialog_clean_feed_hide_plus">Ukryj promocje Instagram Plus</string>
     <string name="ig_dialog_clean_feed_hide_community_notes">Ukryj uwagi społeczności</string>
     <string name="ig_dialog_misc_profile_follows_label">Pokazuj „Obserwuje Cię” na profilach</string>
@@ -299,7 +299,7 @@
     <string name="ig_dialog_misc_copy_comment">Kopiowanie komentarzy</string>
     <string name="ig_dialog_misc_disable_double_tap_like">Wyłącz polubienie dwukrotnym naciśnięciem</string>
     <string name="ig_dialog_misc_copy_caption">Kopiowanie opisów</string>
-    <string name="ig_dialog_misc_photo_zoom">Powiększanie zdjęć (przytrzymaniem)</string>
+    <string name="ig_dialog_misc_photo_zoom">Powiększanie zdjęć</string>
 
     <!-- Comment Copy dialog (runs in IG process) -->
     <string name="ig_comment_copy_title">Skopiuj komentarz</string>
@@ -522,7 +522,7 @@
     <string name="ig_story_cache_cleared">Zapisane relacje zostały usunięte</string>
     <string name="ig_dialog_ghost_chat_export">Przycisk eksportu czatu w czatach</string>
     <string name="ig_chat_export">Eksportuj czat</string>
-    <string name="ig_locked_coll_setting">Blokowane kolekcje Zapisanych (przycisk 🔒 w kolekcji; używa kodu ustawionego w Instagramie)</string>
+    <string name="ig_locked_coll_setting">Blokowane kolekcje Zapisanych</string>
     <string name="ig_locked_coll_setting_short">Blokowane kolekcje Zapisanych (🔒 w kolekcji)</string>
     <string name="ig_locked_coll_title">Zablokowana kolekcja</string>
     <string name="ig_locked_coll_open">Otwórz</string>
@@ -532,7 +532,7 @@
     <string name="ig_locked_coll_locked">Kolekcja zablokowana: poprosi o Twój kod</string>
     <string name="ig_locked_coll_unlocked">Kolekcja odblokowana</string>
     <string name="ig_locked_coll_need_passcode">Najpierw ustaw kod: ustawienia InstaEclipse w Instagramie, Blokada</string>
-    <string name="ig_saved_on_profile">Przycisk Zapisane na Twoim profilu (uruchom ponownie Instagram)</string>
+    <string name="ig_saved_on_profile">Przycisk Zapisane na Twoim profilu</string>
     <string name="ig_saved_on_profile_button">Zapisane</string>
     <string name="ig_nav_tab_order">Kolejność kart</string>
     <string name="ig_nav_tab_order_hint">Użyj strzałek, aby zmienić kolejność dolnego paska. Ukryte karty zachowują swoje miejsce. Zmiany zadziałają po powrocie do Instagrama.</string>

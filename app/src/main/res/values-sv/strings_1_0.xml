@@ -193,7 +193,7 @@
     <string name="ig_back_leaves_home">Bakåt på Hem lämnar Instagram</string>
     <string name="ig_feed_corner_radius">Rundade inläggshörn</string>
     <string name="ig_story_tray_size">Storlek på storyfältet</string>
-    <string name="ig_story_ring_color">Färg på ring för osedda stories (inte i hemfältet)</string>
+    <string name="ig_story_ring_color">Färg på story-ringen</string>
     <string name="ig_story_ring_default">Instagrams standard</string>
     <string name="ig_spoof_device">Imitera enhet (HDR-video)</string>
     <string name="ig_spoof_device_note">Instagram ser den här telefonen som den valda enheten. Det låser upp HDR-video och andra funktioner som Instagram begränsar till de telefonerna, och lägger till motsvarande utvecklaralternativ. Starta om Instagram för att tillämpa. Instagram kan be dig bekräfta ditt konto en gång.</string>
@@ -490,7 +490,7 @@
     <string name="ig_feat_hide_profile_highlights">Dölj höjdpunkter</string>
     <string name="ig_feat_hide_profile_interests">Dölj intressen</string>
     <string name="ig_feat_hide_profile_song">Dölj låt</string>
-    <string name="ig_free_app_icons">Gratis appikoner (långtryck på Instagram-logotypen)</string>
+    <string name="ig_free_app_icons">Gratis appikoner</string>
     <string name="ig_glass_tab_bar">Glasigt navigeringsfält</string>
     <string name="ig_notif_group_title">Gruppera aviseringar</string>
     <string name="ig_reels_filter_ai">Dölj AI-märkta reels</string>

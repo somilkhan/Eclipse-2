@@ -128,12 +128,12 @@
     <string name="ig_bulk_unsend_done">%1$d Nachricht(en) zurückgezogen</string>
     <string name="ig_bulk_unsend_unavailable">Mehrfaches Zurückziehen ist in dieser Instagram-Version nicht verfügbar</string>
     <string name="ig_downloader_folder_hint">Ordner in der InstaEclipse-App festlegen</string>
-    <string name="lock_code_set_in_ig">Wird in Instagram festgelegt: InstaEclipse-Menü &gt; Sperre. Tippen, um Instagram zu öffnen.</string>
+    <string name="lock_code_set_in_ig">Wird in Instagram festgelegt: InstaEclipse-Menü &gt; Sperre &amp; versteckte Chats. Tippen, um Instagram zu öffnen.</string>
     <string name="theme_set_light">Themes für den hellen Modus</string>
     <string name="theme_set_dark">Themes für den dunklen Modus</string>
     <string name="theme_light_same">Gleiches Design wie im dunklen Modus</string>
     <string name="theme_light_stock">Original-Instagram (Design nur im dunklen Modus)</string>
-    <string name="ig_dialog_distraction_extreme_mode">Extremmodus (Nicht rückgängig bis zur Neuinstallation)</string>
+    <string name="ig_dialog_distraction_extreme_mode">Extremmodus</string>
     <string name="ig_dialog_distraction_disable_stories">Stories deaktivieren</string>
     <string name="ig_dialog_distraction_disable_feed">Feed deaktivieren</string>
     <string name="ig_dialog_distraction_disable_reels">Reels deaktivieren</string>
@@ -145,7 +145,7 @@
     <string name="ig_dialog_misc_disable_story_autoswipe">Automatisches Story-Wechseln deaktivieren</string>
     <string name="ig_dialog_misc_disable_video_autoplay">Video-Autoplay deaktivieren</string>
     <string name="ig_dialog_misc_disable_repost">Repost deaktivieren</string>
-    <string name="ig_dialog_clean_feed_expand_captions">Bildunterschriften immer vollständig anzeigen (IG neu starten)</string>
+    <string name="ig_dialog_clean_feed_expand_captions">Bildunterschriften immer vollständig anzeigen</string>
     <string name="ig_dialog_clean_feed_hide_plus">Instagram-Plus-Werbung verbergen</string>
     <string name="ig_dialog_clean_feed_hide_community_notes">Community-Hinweise verbergen</string>
     <string name="ig_dialog_misc_profile_follows_label">„Folgt dir“ auf Profilen anzeigen</string>
@@ -448,7 +448,7 @@
     <string name="ig_nav_tab_profile">Profil-Tab verbergen</string>
     <string name="ig_dialog_misc_spoof_last_seen">Zuletzt online fälschen (einfrieren)</string>
     <string name="ig_dialog_misc_copy_caption">Bildunterschrift kopieren</string>
-    <string name="ig_dialog_misc_photo_zoom">Foto-Zoom (langes Drücken)</string>
+    <string name="ig_dialog_misc_photo_zoom">Foto-Zoom</string>
     <string name="ig_caption_copy_menu_item">Bildunterschrift kopieren</string>
     <string name="ig_caption_translate_menu_item">Bildunterschrift übersetzen</string>
     <string name="ig_caption_translate_full">Ganze Bildunterschrift</string>
@@ -484,7 +484,7 @@
     <!-- v0.8 UI strings added -->
     <string name="ig_dialog_ghost_chat_export">„Chat exportieren"-Button in Chats</string>
     <string name="ig_chat_export">Chat exportieren</string>
-    <string name="ig_locked_coll_setting">Sperrbare Sammlungen (🔒-Button in einer Sammlung; nutzt den in Instagram festgelegten Code)</string>
+    <string name="ig_locked_coll_setting">Sperrbare Sammlungen</string>
     <string name="ig_locked_coll_setting_short">Sperrbare Sammlungen (🔒 in einer Sammlung)</string>
     <string name="ig_locked_coll_title">Gesperrte Sammlung</string>
     <string name="ig_locked_coll_open">Öffnen</string>
@@ -494,7 +494,7 @@
     <string name="ig_locked_coll_locked">Sammlung gesperrt: Sie fragt nach deinem Code</string>
     <string name="ig_locked_coll_unlocked">Sammlung entsperrt</string>
     <string name="ig_locked_coll_need_passcode">Lege zuerst einen Code fest: InstaEclipse-Einstellungen in Instagram, Sperre</string>
-    <string name="ig_saved_on_profile">Gespeichert-Button in deinem Profil (Instagram neu starten)</string>
+    <string name="ig_saved_on_profile">Gespeichert-Button in deinem Profil</string>
     <string name="ig_saved_on_profile_button">Gespeichert</string>
     <string name="ig_nav_tab_order">Tab-Reihenfolge</string>
     <string name="ig_nav_tab_order_hint">Ordne die untere Leiste mit den Pfeilen neu an. Verborgene Tabs behalten ihren Platz. Wird wirksam, sobald du zu Instagram zurückkehrst.</string>

@@ -164,7 +164,7 @@
     <string name="menu_desc_safety_pause">重試因啟動當機而暫停的功能</string>
     <string name="menu_desc_clear_cache">釋放 Instagram 快取佔用的空間</string>
     <string name="menu_desc_auto_clear_cache">快取過大時自動清除</string>
-    <string name="ig_story_ring_color">未看限時動態的光環顏色（不含首頁列）</string>
+    <string name="ig_story_ring_color">限時動態光環顏色</string>
     <string name="ie_info_allow_screenshots">Instagram 在某些聊天中，以及對限看一次的媒體會封鎖截圖與螢幕錄影。此選項會在你的裝置上解除該限制。若還要避免通知對方，請開啟「幽靈模式」›「繞過截圖偵測」。</string>
     <string name="ie_info_bypass_screenshot">避免 Instagram 在你擷取聊天或限看一次媒體的畫面時通知對方。若要能夠截圖，還需開啟「訊息」›「允許在私訊中截圖」。</string>
     <string name="ie_info_edit_history">當有人編輯訊息時，會保留之前的版本，讓你查看原本的內容。</string>

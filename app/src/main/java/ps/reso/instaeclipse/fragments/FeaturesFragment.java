@@ -638,6 +638,10 @@ public class FeaturesFragment extends Fragment {
             if (!supported) row.tvTitle.setTextColor(Appearance.color(ctx,
                     com.google.android.material.R.attr.colorOnSurfaceVariant));
             String subtitle = supported ? item.subtitle : getString(R.string.feature_unsupported);
+            if (supported && ps.reso.instaeclipse.utils.feature.RestartRequired.isRestartRequired(item.prefKey)) {
+                String note = getString(R.string.ig_feat_restart_needed);
+                subtitle = subtitle == null || subtitle.isEmpty() ? note : subtitle + "\n" + note;
+            }
             row.tvSubtitle.setText(subtitle);
             row.tvSubtitle.setVisibility(subtitle == null || subtitle.isEmpty() ? View.GONE : View.VISIBLE);
             row.tvEnd.setText(item.end);
@@ -864,7 +868,7 @@ public class FeaturesFragment extends Fragment {
             if (def instanceof String) {
                 FeatureItem header = new FeatureItem();
                 header.type = FeatureItem.TYPE_HEADER;
-                header.title = (String) def;
+                header.title = headerText((String) def);
                 displayList.add(header);
             } else if (def instanceof FeatureItem) {
                 displayList.add((FeatureItem) def);
@@ -909,12 +913,18 @@ public class FeaturesFragment extends Fragment {
         if (pendingFocusHeader != null) recyclerFeatures.post(this::focusPendingHeader);
     }
 
+    /** A group header without the trailing colon some older labels carry ("Options:" -> "Options"). */
+    private static String headerText(String label) {
+        String t = label.trim();
+        while (t.endsWith(":") || t.endsWith("\uFF1A")) t = t.substring(0, t.length() - 1).trim();
+        return t;
+    }
+
     /** Translated one-line description for a sub-menu, or null. */
     private String menuDescription(String key) {
         if (key == null) return null;
         switch (key) {
             case "ghost": return ghostStatusSubtitle();
-            case "hidechats": return getString(R.string.menu_desc_hidechats);
             case "lock": return getString(R.string.menu_desc_lock);
             case "ads": return getString(R.string.menu_desc_ads);
             case "location": return getString(R.string.menu_desc_location);
@@ -929,7 +939,6 @@ public class FeaturesFragment extends Fragment {
             case "profiles": return getString(R.string.menu_desc_profiles);
             case "interactions": return getString(R.string.menu_desc_interactions);
             case "postmenu": return getString(R.string.menu_desc_postmenu);
-            case "quality": return getString(R.string.menu_desc_quality);
             case "theme": return getString(R.string.menu_desc_theme);
             case "cosmetics": return getString(R.string.cos_hint);
             case "glass": return getString(R.string.ig_glass_menu_desc);
@@ -1184,8 +1193,8 @@ public class FeaturesFragment extends Fragment {
     private FeatureItem createSwitch(String title, String prefKey) {
         FeatureItem item = new FeatureItem();
         item.type = FeatureItem.TYPE_SWITCH;
-        item.title = ps.reso.instaeclipse.utils.feature.RestartRequired.withNote(
-                title, prefKey, getString(R.string.ig_feat_restart_needed));
+        // A restart note goes on the second line (see bindRow), not into the title.
+        item.title = title;
         item.prefKey = prefKey;
         item.isNew = NEW_FLAGS.contains(prefKey);
         return item;
@@ -1282,7 +1291,7 @@ public class FeaturesFragment extends Fragment {
     // MENUS
     // =========================================================
 
-    private static final int GROUP_APPEARANCE = 0, GROUP_PRIVACY = 1, GROUP_MEDIA = 2, GROUP_SOCIAL = 3, GROUP_TOOLS = 4, GROUP_FIX = 5;
+    private static final int GROUP_APPEARANCE = 0, GROUP_BROWSING = 1, GROUP_MESSAGES = 2, GROUP_PRIVACY = 3, GROUP_MEDIA = 4, GROUP_TOOLS = 5;
     /** Searchable category that is not listed on the main menu (reached from inside another sub-menu). */
     private static final int GROUP_HIDDEN = -1;
 
@@ -1310,43 +1319,44 @@ public class FeaturesFragment extends Fragment {
         }
     }
 
-    /** All sub-menus, in main-menu order. Grouped to match the in-IG dialog: Appearance / Privacy / Media / Social / Tools. */
+    /** All sub-menus, in main-menu order: Appearance / Browsing / Messages / Privacy / Media / Tools. */
     private List<Category> getCategories() {
         List<Category> c = new ArrayList<>();
         c.add(new Category("theme", GROUP_APPEARANCE, R.drawable.ic_palette, getString(R.string.ig_dialog_menu_theme), this::buildThemeDefs, this::loadThemeMenu));
         c.add(new Category("cosmetics", GROUP_APPEARANCE, R.drawable.ic_sparkle, getString(R.string.cos_title), this::buildCosmeticsDefs, this::loadCosmeticsMenu));
         c.add(new Category("glass", GROUP_APPEARANCE, R.drawable.ic_sparkle, getString(R.string.ig_glass_liquid), this::buildGlassDefs, this::loadGlassMenu));
-        c.add(new Category("feed", GROUP_APPEARANCE, R.drawable.ic_sparkle, getString(R.string.menu_feed), this::buildFeedDefs, this::loadFeedMenu));
-        c.add(new Category("navigation", GROUP_APPEARANCE, R.drawable.ic_tune, getString(R.string.menu_navigation), this::buildNavigationDefs, this::loadNavigationMenu));
-        c.add(new Category("reels", GROUP_APPEARANCE, R.drawable.ic_movie, getString(R.string.menu_reels), this::buildReelsDefs, this::loadReelsMenu));
-        c.add(new Category("stories", GROUP_APPEARANCE, R.drawable.ic_story_ring, getString(R.string.menu_stories), this::buildStoriesDefs, this::loadStoriesMenu));
 
-        c.add(new Category("ghost", GROUP_PRIVACY, R.drawable.ic_eye, getString(R.string.ig_dialog_menu_ghost_settings), this::buildGhostDefs, this::loadGhostMenu));
-        c.add(new Category("messages", GROUP_PRIVACY, R.drawable.ic_chat, getString(R.string.menu_messages), this::buildMessagesDefs, this::loadMessagesMenu));
-        c.add(new Category("unsent", GROUP_PRIVACY, R.drawable.ic_ui_delete, getString(R.string.ig_dialog_unsent_title), this::buildUnsentDefs, this::loadUnsentMenu));
-        c.add(new Category("hidechats", GROUP_PRIVACY, R.drawable.ic_eye_off, getString(R.string.ig_hide_chats_title), this::buildHideChatsDefs, this::loadHideChatsMenu));
-        c.add(new Category("lock", GROUP_PRIVACY, R.drawable.ic_shield, getString(R.string.ig_dialog_misc_lock_section), this::buildLockDefs, this::loadLockMenu));
+        c.add(new Category("feed", GROUP_BROWSING, R.drawable.ic_sparkle, getString(R.string.menu_feed), this::buildFeedDefs, this::loadFeedMenu));
+        c.add(new Category("reels", GROUP_BROWSING, R.drawable.ic_movie, getString(R.string.menu_reels), this::buildReelsDefs, this::loadReelsMenu));
+        c.add(new Category("stories", GROUP_BROWSING, R.drawable.ic_story_ring, getString(R.string.menu_stories), this::buildStoriesDefs, this::loadStoriesMenu));
+        c.add(new Category("navigation", GROUP_BROWSING, R.drawable.ic_tune, getString(R.string.menu_navigation), this::buildNavigationDefs, this::loadNavigationMenu));
+        c.add(new Category("interactions", GROUP_BROWSING, R.drawable.ic_heart, getString(R.string.menu_likes_comments), this::buildInteractionsDefs, this::loadInteractionsMenu));
+        c.add(new Category("profiles", GROUP_BROWSING, R.drawable.ic_ui_person, getString(R.string.menu_profiles), this::buildProfilesDefs, this::loadProfilesMenu));
+
+        c.add(new Category("messages", GROUP_MESSAGES, R.drawable.ic_chat, getString(R.string.menu_messages), this::buildMessagesDefs, this::loadMessagesMenu));
+        c.add(new Category("unsent", GROUP_MESSAGES, R.drawable.ic_ui_delete, getString(R.string.ig_dialog_unsent_title), this::buildUnsentDefs, this::loadUnsentMenu));
+        c.add(new Category("instants", GROUP_MESSAGES, R.drawable.ic_sparkle, getString(R.string.menu_instants), this::buildInstantsDefs, this::loadInstantsMenu));
+
+        c.add(new Category("ghost", GROUP_PRIVACY, R.drawable.ic_eye, getString(R.string.ig_dialog_section_ghost_mode), this::buildGhostDefs, this::loadGhostMenu));
+        c.add(new Category("lock", GROUP_PRIVACY, R.drawable.ic_shield, getString(R.string.menu_lock_hidden), this::buildLockDefs, this::loadLockMenu));
         c.add(new Category("ads", GROUP_PRIVACY, R.drawable.ic_block, getString(R.string.menu_ads_tracking), this::buildAdsDefs, this::loadAdsMenu));
         c.add(new Category("location", GROUP_PRIVACY, R.drawable.ic_pin, getString(R.string.ig_dialog_menu_location), this::buildLocationDefs, this::loadLocationMenu));
         c.add(new Category("distract", GROUP_PRIVACY, R.drawable.ic_notification, getString(R.string.ig_dialog_menu_distraction_free), this::buildDistractionDefs, this::loadDistractionMenu));
 
         c.add(new Category("downloader", GROUP_MEDIA, R.drawable.ic_download, getString(R.string.ig_dialog_menu_downloader), this::buildDownloaderDefs, this::loadDownloaderMenu));
-        c.add(new Category("instants", GROUP_MEDIA, R.drawable.ic_sparkle, getString(R.string.menu_instants), this::buildInstantsDefs, this::loadInstantsMenu));
         c.add(new Category("history", GROUP_MEDIA, R.drawable.ic_timer, getString(R.string.menu_history), this::buildHistoryDefs, this::loadHistoryMenu));
         c.add(new Category("postmenu", GROUP_MEDIA, R.drawable.ic_save, getString(R.string.menu_post_menu), this::buildPostMenuDefs, this::loadPostMenuMenu));
-        c.add(new Category("quality", GROUP_MEDIA, R.drawable.ic_ui_gauge, getString(R.string.menu_quality), this::buildQualityDefs, this::loadQualityMenu));
-        c.add(new Category("interactions", GROUP_SOCIAL, R.drawable.ic_heart, getString(R.string.menu_likes_comments), this::buildInteractionsDefs, this::loadInteractionsMenu));
-        c.add(new Category("profiles", GROUP_SOCIAL, R.drawable.ic_ui_person, getString(R.string.menu_profiles), this::buildProfilesDefs, this::loadProfilesMenu));
 
+        // Tools: the main list adds Backup, Restart, App appearance and About around these (buildMainDefs).
         c.add(new Category("app", GROUP_TOOLS, R.drawable.ic_settings_gear, getString(R.string.menu_app), this::buildAppDefs, this::loadAppMenu));
+        c.add(new Category("fix", GROUP_TOOLS, R.drawable.ic_settings_gear, getString(R.string.qa_fix_problems), this::buildFixDefs, this::loadFixMenu));
         c.add(new Category("dev", GROUP_TOOLS, R.drawable.ic_ui_terminal, getString(R.string.ig_dialog_menu_dev_options), this::buildDevDefs, this::loadDevMenu));
 
         // Quick toggles live inside Ghost Mode; searchable, but not a main-menu row.
         c.add(new Category("qt", GROUP_HIDDEN, R.drawable.ic_tune, getString(R.string.ig_dialog_section_quick_toggle), this::buildQuickTogglesDefs, this::loadQuickTogglesMenu));
         // Only for search: the main list has its own Appearance row.
-        c.add(new Category("appstyle", GROUP_APPEARANCE, R.drawable.ic_ui_layers_tray, getString(R.string.feat_appstyle_title), this::buildAppStyleDefs, this::openAppearanceSettings));
+        c.add(new Category("appstyle", GROUP_HIDDEN, R.drawable.ic_ui_layers_tray, getString(R.string.feat_appstyle_title), this::buildAppStyleDefs, this::openAppearanceSettings));
         // Only for search: the main list shows these rows itself, or they live on other tabs.
-        c.add(new Category("fix", GROUP_HIDDEN, R.drawable.ic_settings_gear, getString(R.string.qa_fix_problems), () -> buildFixDefs(false), this::loadMainMenu));
         c.add(new Category("shortcuts", GROUP_HIDDEN, R.drawable.ic_settings_gear, getString(R.string.feat_group_tools), this::buildShortcutDefs, this::loadMainMenu));
         return c;
     }
@@ -1377,14 +1387,15 @@ public class FeaturesFragment extends Fragment {
             case "profiles": loadProfilesMenu(); break;
             case "app": loadAppMenu(); break;
             case "lock": loadLockMenu(); break;
-            case "hidechats": loadHideChatsMenu(); break;
+            case "hidechats": loadLockMenu(); break; // merged into Lock & hidden chats
             case "location": loadLocationMenu(); break;
             case "theme": loadThemeMenu(); break;
             case "cosmetics": loadCosmeticsMenu(); break;
             case "glass": loadGlassMenu(); break;
             case "reels": loadReelsMenu(); break;
             case "stories": loadStoriesMenu(); break;
-            case "quality": loadQualityMenu(); break;
+            case "quality": loadReelsMenu(); break; // Quality was dropped; its rows moved, Reels quality first
+            case "fix": loadFixMenu(); break;
             case "downloader": loadDownloaderMenu(); break;
             case "postmenu": loadPostMenuMenu(); break;
             case "backup": loadBackupMenu(); break;
@@ -1412,49 +1423,66 @@ public class FeaturesFragment extends Fragment {
     private List<Object> buildMainDefs() {
         List<Object> defs = new ArrayList<>();
         int[] groupTitles = {
-                R.string.feat_group_appearance, R.string.feat_group_privacy,
-                R.string.feat_group_media, R.string.feat_group_social, R.string.feat_group_tools,
-                R.string.qa_fix_problems
+                R.string.feat_group_appearance, R.string.feat_group_browsing, R.string.feat_group_messages,
+                R.string.feat_group_privacy, R.string.feat_group_media, R.string.feat_group_tools
         };
         List<Category> categories = getCategories();
         for (int g = 0; g < groupTitles.length; g++) {
             List<FeatureItem> rows = new ArrayList<>();
             for (Category cat : categories) {
-                if (cat.group != g || "appstyle".equals(cat.key)) continue;
+                if (cat.group != g) continue;
                 FeatureItem nav = createNav(cat.title, cat.loader);
                 nav.menuIcon = menuIcon(cat.key);
                 nav.category = cat;
                 applyCategorySubtitle(nav);
                 rows.add(nav);
+                // Tools order: App & account, Backup & restore, Fix problems, Developer options, ...
+                if ("app".equals(cat.key)) {
+                    rows.add(menuRow(R.drawable.m3_save, R.string.ig_dialog_section_backup_restore, this::loadBackupMenu));
+                }
             }
             if (g == GROUP_TOOLS) {
-                rows.add(menuRow(R.drawable.m3_save, R.string.ig_dialog_section_backup_restore, this::loadBackupMenu));
-                rows.add(menuRow(R.drawable.m3_moon, R.string.feat_appstyle_title, this::openAppearanceSettings));
                 rows.add(menuRow(R.drawable.m3_restart, R.string.home_restart_instagram, this::restartInstagram));
-                rows.add(menuRow(R.drawable.m3_info, R.string.help_about_credits, this::showAboutDialog));
+                rows.add(menuRow(R.drawable.m3_moon, R.string.feat_appstyle_title, this::openAppearanceSettings));
+                rows.add(menuRow(R.drawable.m3_info, R.string.ig_dialog_menu_about, this::showAboutDialog));
             }
-            if (g == GROUP_FIX) rows.addAll(flattenItems(buildFixDefs(true)));
             defs.add(getString(groupTitles[g]));
             defs.add(rows);
         }
         return defs;
     }
 
-    /** Fix problems: DexKit cache and crash reports. Icons only on the main list. */
-    private List<Object> buildFixDefs(boolean icons) {
-        FeatureItem dexkit = menuRow(icons ? R.drawable.m3_broom : 0, R.string.igtool_dexkit,
+    private void loadFixMenu() {
+        showMenu("fix", getString(R.string.qa_fix_problems), buildFixDefs());
+    }
+
+    /**
+     * Fix problems: rescan Instagram (DexKit cache), auto-clear cache, patch diagnostics and
+     * crash reports. Restart Instagram stays its own row on the main list.
+     */
+    private List<Object> buildFixDefs() {
+        FeatureItem dexkit = menuRow(0, R.string.igtool_dexkit,
                 () -> InstagramTools.clearDexKitCache(requireContext()));
         dexkit.subtitle = getString(R.string.igtool_dexkit_sub);
         dexkit.keywords = getString(R.string.qa_kw_dexkit);
-        FeatureItem crashes = menuRow(icons ? R.drawable.m3_warn : 0, R.string.igtool_crashes,
+        FeatureItem diagnostics = createTool(R.drawable.ic_terminal, getString(R.string.tool_patch_diagnostics),
+                getString(R.string.tool_patch_diagnostics_sub), this::runPatchDiagnostics);
+        FeatureItem crashes = menuRow(0, R.string.igtool_crashes,
                 () -> InstagramTools.saveCrashReports(requireContext()));
         crashes.subtitle = getString(R.string.igtool_crashes_sub);
         crashes.keywords = getString(R.string.qa_kw_crashes);
-        FeatureItem raw = menuRow(icons ? R.drawable.m3_shield : 0, R.string.ie_crash_raw, this::toggleRawCrashFile);
+        FeatureItem raw = menuRow(0, R.string.ie_crash_raw, this::toggleRawCrashFile);
         raw.subtitle = rawCrashSubtitle();
         raw.keywords = getString(R.string.qa_kw_crashes);
         List<Object> defs = new ArrayList<>();
-        defs.add(Arrays.asList(dexkit, crashes, raw));
+        defs.add(Arrays.asList(dexkit, diagnostics));
+        defs.add(getString(R.string.ig_dialog_section_auto_clear_cache));
+        defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_timer, getString(R.string.ig_dialog_auto_clear_cache), "autoClearCache"),
+                createClickable(R.drawable.ic_folder, getString(R.string.ig_dialog_auto_clear_cache_size, localCache.getInt("autoClearCacheSizeMb", 100)),
+                        this::pickAutoClearSize)
+        ));
+        defs.add(Arrays.asList(crashes, raw));
         return defs;
     }
 
@@ -1483,7 +1511,7 @@ public class FeaturesFragment extends Fragment {
                 () -> startActivity(new Intent(requireContext(), ps.reso.instaeclipse.ui.screens.DefaultLinksActivity.class))));
         rows.add(createNav(getString(R.string.ig_dialog_section_backup_restore), this::loadBackupMenu));
         rows.add(createNav(getString(R.string.home_restart_instagram), this::restartInstagram));
-        rows.add(createNav(getString(R.string.help_about_credits), this::showAboutDialog));
+        rows.add(createNav(getString(R.string.ig_dialog_menu_about), this::showAboutDialog));
         List<Object> defs = new ArrayList<>();
         defs.add(rows);
         return defs;
@@ -1515,14 +1543,13 @@ public class FeaturesFragment extends Fragment {
             case "unsent": return R.drawable.m3_undo;
             case "instants": return R.drawable.m3_bolt;
             case "history": return R.drawable.m3_history;
-            case "hidechats": return R.drawable.m3_user;
             case "lock": return R.drawable.m3_lock;
             case "ads": return R.drawable.m3_block;
             case "location": return R.drawable.m3_pin;
             case "distract": return R.drawable.m3_moon;
             case "downloader": return R.drawable.m3_down;
             case "postmenu": return R.drawable.m3_share;
-            case "quality": return R.drawable.m3_sliders;
+            case "fix": return R.drawable.m3_broom;
             case "interactions": return R.drawable.m3_heart;
             case "profiles": return R.drawable.m3_user;
             case "dev": return R.drawable.m3_code;
@@ -1570,7 +1597,7 @@ public class FeaturesFragment extends Fragment {
         int at = -1;
         for (int i = 0; i < adapter.items.size(); i++) {
             FeatureItem fi = adapter.items.get(i);
-            if (fi.type == FeatureItem.TYPE_HEADER && header.equals(fi.title)) { at = i; break; }
+            if (fi.type == FeatureItem.TYPE_HEADER && headerText(header).equals(fi.title)) { at = i; break; }
         }
         if (at < 0) return;
         int end = at + 1;
@@ -1774,6 +1801,12 @@ public class FeaturesFragment extends Fragment {
             tvHeaderSubtitle.setText(ghostStatusSubtitle());
             tvHeaderSubtitle.setVisibility(View.VISIBLE);
         }
+    }
+
+    /** Second line under the title: how to use it or what it touches. */
+    private FeatureItem withSubtitle(FeatureItem item, int textRes) {
+        item.subtitle = getString(textRes);
+        return item;
     }
 
     private FeatureItem withQuickStar(FeatureItem item) {
@@ -2019,17 +2052,22 @@ public class FeaturesFragment extends Fragment {
     private List<Object> buildAdsDefs() {
         List<Object> defs = new ArrayList<>();
 
-        defs.add(getString(R.string.feat_features));
         defs.add(Arrays.asList(
                 createMasterSwitch(getString(R.string.ig_dialog_enable_disable_all), Arrays.asList("isAdBlockEnabled", "isAnalyticsBlocked", "disableTrackingLinks")),
                 createSwitch(R.drawable.ic_shield, getString(R.string.ig_dialog_ad_block_ads), "isAdBlockEnabled"),
                 createSwitch(R.drawable.ic_shield, getString(R.string.ig_dialog_ad_block_analytics), "isAnalyticsBlocked"),
                 createSwitch(R.drawable.ic_ui_shield, getString(R.string.ig_dialog_ad_disable_tracking), "disableTrackingLinks")
         ));
-        // Outside the master switch: what Instagram keeps about your searches (#280)
-        defs.add(getString(R.string.feat_options));
+        // Outside the master switch: where links open and which domain shared links use.
+        defs.add(getString(R.string.menu_hdr_links));
         defs.add(Arrays.asList(
-                withInfo(createSwitch(R.drawable.ic_ui_search_off, getString(R.string.ig_disable_search_history), "disableSearchHistory"), R.string.ie_info_disable_search_history)
+                createSwitch(R.drawable.ic_ui_external, getString(R.string.ig_dialog_open_links_externally), "openLinksExternally"),
+                createClickable(R.drawable.ic_link, shareDomainLabel(), this::showShareDomainDialog)
+        ));
+        defs.add(getString(R.string.menu_hdr_meta));
+        defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_ui_cancel, getString(R.string.ig_dialog_misc_remove_meta_ai), "removeMetaAI"),
+                createExtrasSwitch("hideOnboardingPrompts")
         ));
 
         return defs;
@@ -2047,19 +2085,12 @@ public class FeaturesFragment extends Fragment {
         defs.add(Arrays.asList(
                 createSwitch(R.drawable.ic_ui_funnel, getString(R.string.ig_dialog_clean_feed_hide_suggested), "hideSuggestionsInFeed"),
                 createSwitch(R.drawable.ic_ui_at, getString(R.string.ig_dialog_clean_feed_hide_threads), "hideThreadsSuggestions"),
-                createSwitch(R.drawable.ic_sparkle, getString(R.string.ig_dialog_clean_feed_hide_suggested_reels), "hideSuggestionsInReels"),
                 createSwitch(R.drawable.ic_block, getString(R.string.ig_dialog_clean_feed_hide_paid), "hidePaidPartnerships"),
                 createSwitch(R.drawable.ic_ui_heart, getString(R.string.ig_dialog_clean_feed_hide_liked), "hideLikedPosts"),
                 createSwitch(R.drawable.ic_ui_chat, getString(R.string.ig_dialog_clean_feed_hide_community_notes), "hideCommunityNotes"),
+                createSwitch(R.drawable.ic_ui_block, getString(R.string.ig_dialog_clean_feed_hide_plus), "hidePlusUpsells"),
                 createSwitch(R.drawable.ic_ui_person, getString(R.string.ig_dialog_clean_feed_following_only), "followingOnlyFeed"),
                 createSwitch(R.drawable.ic_ui_search_off, getString(R.string.ig_dialog_misc_disable_discover_people), "disableDiscoverPeople")
-        ));
-
-        defs.add(getString(R.string.ig_dialog_menu_explore));
-        defs.add(Arrays.asList(
-                createSwitch(R.drawable.ic_search, getString(R.string.ig_explore_hide_grid), "hideExploreGrid"),
-                createSwitch(R.drawable.ic_search, getString(R.string.ig_explore_no_personalization), "exploreNoPersonalization"),
-                createSwitch(R.drawable.ic_search, getString(R.string.ig_explore_hide_search_suggestions), "hideSearchSuggestions")
         ));
 
         defs.add(getString(R.string.feat_options));
@@ -2067,7 +2098,8 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_ui_expand_more, getString(R.string.ig_dialog_clean_feed_expand_captions), "expandCaptions"),
                 createSwitch(R.drawable.ic_timer, getString(R.string.ig_dialog_misc_exact_timestamps), "exactTimestamps"),
                 timestampFormatItem(),
-                createSwitch(R.drawable.ic_search, getString(R.string.ig_dialog_misc_photo_zoom), "enablePhotoZoom"),
+                createExtrasSwitch("highResolutionImages"),
+                withSubtitle(createSwitch(R.drawable.ic_search, getString(R.string.ig_dialog_misc_photo_zoom), "enablePhotoZoom"), R.string.menu_sub_photo_zoom),
                 createSwitch(R.drawable.ic_ui_block, getString(R.string.ig_dialog_misc_disable_video_autoplay), "disableVideoAutoPlay"),
                 withInfo(createSwitch(R.drawable.ic_restart, getString(R.string.ig_confirm_refresh), "confirmFeedRefresh"), R.string.ie_info_confirm_refresh),
                 createClickable(R.drawable.ic_sparkle, feedCornerText(), this::chooseFeedCorner)
@@ -2106,14 +2138,11 @@ public class FeaturesFragment extends Fragment {
         );
 
         // Extreme Mode: only enabled once the user has selected at least one feature
-        FeatureItem extreme = createSwitch(R.drawable.ic_block, getString(R.string.ig_dialog_distraction_extreme_mode), "isExtremeMode");
+        FeatureItem extreme = withSubtitle(createSwitch(R.drawable.ic_block, getString(R.string.ig_dialog_distraction_extreme_mode), "isExtremeMode"), R.string.menu_sub_extreme_mode);
         extreme.isExtreme = true;
         extreme.requiresAnyOf = distractionKeys;
 
-        defs.add(getString(R.string.feat_danger_zone));
-        defs.add(Arrays.asList(extreme, focusLockItem(), focusScheduleItem()));
-
-        // Master switch and all feature toggles: locked once extreme mode is active
+        // What people come here for first; the parts that hold them to it (and can't be undone) last.
         FeatureItem masterSwitch = createMasterSwitch(getString(R.string.ig_dialog_enable_disable_all), distractionKeys);
         masterSwitch.disabledWhenTrue = "isExtremeMode";
 
@@ -2123,7 +2152,6 @@ public class FeaturesFragment extends Fragment {
         FeatureItem disableReelsExceptDM = createSwitchWithDependency(R.drawable.ic_movie, getString(R.string.ig_dialog_distraction_disable_reels_except_dm), "disableReelsExceptDM", "disableReels");
         disableReelsExceptDM.disabledWhenTrue = "isExtremeMode";
 
-        defs.add(getString(R.string.feat_features));
         defs.add(Arrays.asList(
                 masterSwitch,
                 createSwitchLockedByExtreme(R.drawable.ic_story_ring, getString(R.string.ig_dialog_distraction_disable_stories), "disableStories"),
@@ -2133,13 +2161,9 @@ public class FeaturesFragment extends Fragment {
                 createSwitchLockedByExtreme(R.drawable.ic_search, getString(R.string.ig_dialog_distraction_disable_explore), "disableExplore"),
                 createSwitchLockedByExtreme(R.drawable.ic_chat, getString(R.string.ig_dialog_distraction_disable_comments), "disableComments")
         ));
-        // Outside extreme mode: parts of the app removed (Meta AI, prompts, upsells)
-        defs.add(getString(R.string.feat_options));
-        defs.add(Arrays.asList(
-                createSwitch(R.drawable.ic_ui_cancel, getString(R.string.ig_dialog_misc_remove_meta_ai), "removeMetaAI"),
-                createExtrasSwitch("hideOnboardingPrompts"),
-                createSwitch(R.drawable.ic_ui_block, getString(R.string.ig_dialog_clean_feed_hide_plus), "hidePlusUpsells")
-        ));
+
+        defs.add(getString(R.string.feat_danger_zone));
+        defs.add(Arrays.asList(focusScheduleItem(), focusLockItem(), extreme));
         return defs;
     }
 
@@ -2166,6 +2190,14 @@ public class FeaturesFragment extends Fragment {
         defs.add(Arrays.asList(
                 createClickable(R.drawable.ic_tune, getString(R.string.ig_nav_tab_order), this::showTabOrderDialog),
                 createClickable(R.drawable.ic_tune, startupTabLabel(), this::showStartupTabDialog)
+        ));
+
+        defs.add(getString(R.string.menu_explore_search));
+        defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_search, getString(R.string.ig_explore_hide_grid), "hideExploreGrid"),
+                createSwitch(R.drawable.ic_search, getString(R.string.ig_explore_no_personalization), "exploreNoPersonalization"),
+                createSwitch(R.drawable.ic_search, getString(R.string.ig_explore_hide_search_suggestions), "hideSearchSuggestions"),
+                withInfo(createSwitch(R.drawable.ic_ui_search_off, getString(R.string.ig_disable_search_history), "disableSearchHistory"), R.string.ie_info_disable_search_history)
         ));
 
         defs.add(getString(R.string.menu_nav_gestures));
@@ -2434,15 +2466,13 @@ public class FeaturesFragment extends Fragment {
     private List<Object> buildInteractionsDefs() {
         List<Object> defs = new ArrayList<>();
 
-        defs.add(getString(R.string.feat_features));
         defs.add(Arrays.asList(
                 createSwitch(R.drawable.ic_heart, getString(R.string.ig_dialog_misc_disable_double_tap_like), "disableDoubleTapLike"),
                 createSwitch(R.drawable.ic_heart, getString(R.string.ig_dialog_misc_like_undo), "likeUndo"),
                 withInfo(createSwitch(R.drawable.ic_heart, getString(R.string.ig_confirm_likes), "confirmLikes"), R.string.ie_info_confirm_likes),
                 createSwitch(R.drawable.ic_content_copy, getString(R.string.ig_dialog_misc_copy_comment), "enableCopyComment"),
                 createSwitch(R.drawable.ic_search, getString(R.string.ig_dialog_misc_comment_search), "commentSearch"),
-                createSwitch(R.drawable.ic_content_copy, getString(R.string.ig_dialog_misc_copy_caption), "enableCaptionCopy"),
-                createSwitch(R.drawable.ic_block, getString(R.string.ig_dialog_misc_disable_repost), "disableRepost")
+                createSwitch(R.drawable.ic_content_copy, getString(R.string.ig_dialog_misc_copy_caption), "enableCaptionCopy")
         ));
 
         return defs;
@@ -2477,7 +2507,6 @@ public class FeaturesFragment extends Fragment {
     private List<Object> buildProfilesDefs() {
         List<Object> defs = new ArrayList<>();
 
-        defs.add(getString(R.string.feat_features));
         defs.add(Arrays.asList(
                 withInfo(createSwitch(R.drawable.ic_content_copy, getString(R.string.ig_profile_menu_tools), "profileMenuTools"), R.string.ie_info_profile_menu_tools),
                 withInfo(createSwitch(R.drawable.ic_heart, getString(R.string.ig_post_counts_feature), "postCountSpoof"), R.string.ig_post_counts_hint),
@@ -2520,11 +2549,9 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_notification, getString(R.string.ig_notif_group_title), "groupNotifications"),
                 createSwitch(R.drawable.ic_notification, getString(R.string.ig_notif_group_by_type), "groupNotificationsByType"),
                 createSwitch(R.drawable.ic_notification, getString(R.string.ig_dialog_misc_show_feature_toasts), "showFeatureToasts"),
-                createSwitch(R.drawable.ic_ui_external, getString(R.string.ig_dialog_open_links_externally), "openLinksExternally"),
                 createSwitch(R.drawable.ic_timer, getString(R.string.ig_stop_background_heartbeat), "stopBackgroundHeartbeat"),
                 createSwitch(R.drawable.ic_timer, getString(R.string.ig_stop_upload_alarm), "stopUploadAlarm"),
-                createSwitch(R.drawable.ic_timer, getString(R.string.ig_stop_background_prefetch), "stopBackgroundPrefetch"),
-                createClickable(R.drawable.ic_link, shareDomainLabel(), this::showShareDomainDialog)
+                createSwitch(R.drawable.ic_timer, getString(R.string.ig_stop_background_prefetch), "stopBackgroundPrefetch")
         ));
         if (ps.reso.instaeclipse.ota.Ota.available()) {
             defs.add(getString(R.string.ie_updates));
@@ -2542,22 +2569,6 @@ public class FeaturesFragment extends Fragment {
             defs.add(getString(R.string.clone_section));
             defs.add(clones);
         }
-        // Auto-clear cache (mirrors the in-IG dialog's Tools section).
-        defs.add(getString(R.string.ig_dialog_section_auto_clear_cache));
-        defs.add(Arrays.asList(
-                createSwitch(R.drawable.ic_timer, getString(R.string.ig_dialog_auto_clear_cache), "autoClearCache"),
-                createClickable(R.drawable.ic_folder, getString(R.string.ig_dialog_auto_clear_cache_size, localCache.getInt("autoClearCacheSizeMb", 100)),
-                        this::pickAutoClearSize)
-        ));
-
-        // Instagram-side patch diagnostics: the same row the Tools group carried before the
-        // menu rebuild, next to the other Instagram-runtime actions.
-        defs.add(getString(R.string.feat_group_tools));
-        defs.add(Arrays.asList(
-                createTool(R.drawable.ic_terminal, getString(R.string.tool_patch_diagnostics),
-                        getString(R.string.tool_patch_diagnostics_sub), this::runPatchDiagnostics)
-        ));
-
         return defs;
     }
 
@@ -2915,57 +2926,46 @@ public class FeaturesFragment extends Fragment {
                 .setSingleChoiceItems(labels, sel, (dialog, which) -> {
                     putIntPref("autoClearCacheSizeMb", values[which]);
                     dialog.dismiss();
-                    loadAppMenu();
+                    loadFixMenu();
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
     }
 
-    /** Lock (Privacy). Companion app only toggles the persisted flags - the passcode itself is set
-     *  from inside Instagram (the module has no passcode field here). */
+    /** Lock & hidden chats (Privacy). The companion only toggles the persisted flags: the passcode
+     *  is set, and single chats are hidden, from inside Instagram. */
     private void loadLockMenu() {
-        showMenu("lock", getString(R.string.ig_dialog_misc_lock_section), buildLockDefs());
+        showMenu("lock", getString(R.string.menu_lock_hidden), buildLockDefs());
     }
 
     private List<Object> buildLockDefs() {
         List<Object> defs = new ArrayList<>();
 
-        defs.add(getString(R.string.feat_features));
+        // The code comes first: nothing below works without it. It is set from inside Instagram
+        // (stored hashed in IG's own prefs), so the app only points there; tapping opens Instagram.
         defs.add(Arrays.asList(
-                createSwitch(R.drawable.ic_shield, getString(R.string.ig_dialog_misc_lock_dms), "lockDirectMessages"),
-                createSwitch(R.drawable.ic_shield, getString(R.string.ig_dialog_misc_lock_dms_always), "lockDirectAlways"),
-                createSwitch(R.drawable.ic_shield, getString(R.string.ig_dialog_misc_lock_whole_app), "lockWholeApp"),
-                createSwitch(R.drawable.ic_shield, getString(R.string.ig_locked_coll_setting), "lockSavedCollections"),
+                createTool(R.drawable.ic_shield, getString(R.string.ig_dialog_misc_lock_dms_set),
+                        getString(R.string.lock_code_set_in_ig), this::openInstagram),
                 createSwitch(R.drawable.ic_shield, getString(R.string.ig_dialog_misc_lock_fingerprint), "lockUseFingerprint")
         ));
 
-        // The passcode is set from inside Instagram (stored hashed in IG's own prefs), so the app
-        // only points there; tapping opens Instagram.
         defs.add(Arrays.asList(
-                createTool(R.drawable.ic_shield, getString(R.string.ig_dialog_misc_lock_dms_set),
-                        getString(R.string.lock_code_set_in_ig), this::openInstagram)
+                createSwitch(R.drawable.ic_shield, getString(R.string.ig_dialog_misc_lock_whole_app), "lockWholeApp"),
+                createSwitch(R.drawable.ic_shield, getString(R.string.ig_dialog_misc_lock_dms), "lockDirectMessages"),
+                createSwitch(R.drawable.ic_shield, getString(R.string.ig_dialog_misc_lock_dms_always), "lockDirectAlways"),
+                withSubtitle(createSwitch(R.drawable.ic_shield, getString(R.string.ig_locked_coll_setting), "lockSavedCollections"), R.string.menu_sub_saved_collections)
         ));
 
-        return defs;
-    }
-
-
-    /** Hide Specific Chats (Privacy). The companion app toggles the feature; hiding/unhiding a
-     *  specific chat is done from inside Instagram. */
-    private void loadHideChatsMenu() {
-        showMenu("hidechats", getString(R.string.ig_hide_chats_title), buildHideChatsDefs());
-    }
-
-    private List<Object> buildHideChatsDefs() {
-        List<Object> defs = new ArrayList<>();
-
-        defs.add(getString(R.string.feat_features));
+        // Hiding a single chat is done from that chat in Instagram; the note says how.
+        defs.add(getString(R.string.menu_hidden_chats));
         defs.add(Arrays.asList(
                 createSwitch(R.drawable.ic_eye_off, getString(R.string.ig_dialog_misc_hide_chats), "hideSpecificChats"),
                 createSwitch(R.drawable.ic_eye_off, getString(R.string.ie_show_hide_button), "showHideChatButton")
         ));
-
-        // Note: hiding/unhiding a specific chat is done from inside Instagram.
+        FeatureItem howTo = new FeatureItem();
+        howTo.type = FeatureItem.TYPE_EMPTY;
+        howTo.subtitle = getString(R.string.ig_hide_chats_hint);
+        defs.add(howTo);
 
         return defs;
     }
@@ -3095,7 +3095,7 @@ public class FeaturesFragment extends Fragment {
 
         defs.add(getString(R.string.ig_app_icon_title));
         defs.add(Arrays.asList(
-                createSwitch(R.drawable.ic_palette, getString(R.string.ig_free_app_icons), "freeAppIcons")));
+                withSubtitle(createSwitch(R.drawable.ic_palette, getString(R.string.ig_free_app_icons), "freeAppIcons"), R.string.menu_sub_free_app_icons)));
 
         defs.add(getString(R.string.ig_glass_tab_bar_section));
         defs.add(Arrays.asList(
@@ -3144,7 +3144,7 @@ public class FeaturesFragment extends Fragment {
                 likeAnimItem()));
 
         defs.add(getString(R.string.sb_place_ring));
-        defs.add(Arrays.asList(createClickable(R.drawable.ic_palette, storyRingColorText(), this::chooseStoryRingColor)));
+        defs.add(Arrays.asList(withSubtitle(createClickable(R.drawable.ic_palette, storyRingColorText(), this::chooseStoryRingColor), R.string.menu_sub_story_ring)));
 
         // Font and emoji files are picked from inside Instagram; here only the switches.
         defs.add(getString(R.string.theme_section_fonts));
@@ -3285,12 +3285,13 @@ public class FeaturesFragment extends Fragment {
 
     private List<Object> buildReelsDefs() {
         List<Object> defs = new ArrayList<>();
+        int quality = localCache.getInt("forceReelQuality", 0);
         defs.add(Arrays.asList(
+                createClickable(R.drawable.ic_movie, getString(R.string.ig_dialog_quality_force_reels) + "  ·  " + qualityLabel(quality), () -> pickQuality(quality)),
                 createExtrasSwitch("reelsAutoScroll"),
                 createExtrasSwitch("reelsLockScroll"),
                 createSwitch(R.drawable.ic_movie, getString(R.string.ig_dialog_downloader_reel_scrubber), "forceReelScrubber"),
                 createSwitch(R.drawable.ic_ui_timer, getString(R.string.ig_dialog_reels_hold_left_slow), "holdLeftSlowMotion"),
-                createSwitch(R.drawable.ic_movie, getString(R.string.ig_dialog_downloader_offer_speed), "offerPlaybackSpeed"),
                 createSwitch(R.drawable.ic_movie, getString(R.string.ig_background_play_title), "keepVideoPlayingBackground"),
                 pipItem(),
                 createExtrasSwitch("reelsBlurBars"),
@@ -3302,10 +3303,12 @@ public class FeaturesFragment extends Fragment {
 
         defs.add(getString(R.string.ig_dialog_reels_clean_up));
         defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_sparkle, getString(R.string.ig_dialog_clean_feed_hide_suggested_reels), "hideSuggestionsInReels"),
                 createExtrasSwitch("reelsHideFollow"),
                 createExtrasSwitch("reelsHideMetaAi"),
                 createExtrasSwitch("reelsHidePills"),
-                createExtrasSwitch("reelsHideCommentBar")
+                createExtrasSwitch("reelsHideCommentBar"),
+                createSwitch(R.drawable.ic_block, getString(R.string.ig_dialog_misc_disable_repost), "disableRepost")
         ));
         defs.add(getString(R.string.ig_reels_filter_section));
         defs.add(Arrays.asList(
@@ -3405,23 +3408,6 @@ public class FeaturesFragment extends Fragment {
     }
 
 
-    private void loadQualityMenu() {
-        showMenu("quality", getString(R.string.menu_quality), buildQualityDefs());
-    }
-
-    private List<Object> buildQualityDefs() {
-        List<Object> defs = new ArrayList<>();
-        int current = localCache.getInt("forceReelQuality", 0);
-        defs.add(Arrays.asList(
-                createClickable(R.drawable.ic_movie, getString(R.string.ig_dialog_quality_force_reels) + ": " + qualityLabel(current), () -> pickQuality(current)),
-                createExtrasSwitch("highResolutionImages"),
-                createSwitch(R.drawable.ic_upload, getString(R.string.ig_dialog_max_upload_quality), "maxUploadQuality"),
-                createClickable(R.drawable.ic_movie, spoofDeviceLabel(), this::showSpoofDeviceDialog)
-        ));
-        return defs;
-    }
-
-
     private String[] spoofDeviceNames() {
         String[] ids = ps.reso.instaeclipse.mods.misc.DeviceSpoofHook.DEVICES;
         String[] names = new String[ids.length];
@@ -3450,7 +3436,7 @@ public class FeaturesFragment extends Fragment {
                     b.putExtra("value", ids[which]);
                     ps.reso.instaeclipse.utils.core.CommonUtils.broadcastToInstagram(requireContext(), b);
                     d.dismiss();
-                    loadQualityMenu();
+                    loadPostMenuMenu();
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
@@ -3687,7 +3673,7 @@ public class FeaturesFragment extends Fragment {
                     ps.reso.instaeclipse.utils.core.CommonUtils.broadcastToInstagram(requireContext(), b);
 
                     dialog.dismiss();
-                    loadQualityMenu();
+                    loadReelsMenu();
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
@@ -3770,10 +3756,7 @@ public class FeaturesFragment extends Fragment {
                     item.isNav = false;
                     item.subtitle = null;
                 }
-                String title = getString((Integer) section[i + 1]);
-                item.title = item.prefKey == null ? title
-                        : ps.reso.instaeclipse.utils.feature.RestartRequired.withNote(
-                                title, item.prefKey, getString(R.string.ig_feat_restart_needed));
+                item.title = getString((Integer) section[i + 1]); // a restart note is drawn on the second line
                 if ((Integer) section[i + 2] != 0) item.subtitle = getString((Integer) section[i + 2]);
                 group.add(item);
             }
@@ -3870,11 +3853,17 @@ public class FeaturesFragment extends Fragment {
     private List<Object> buildPostMenuDefs() {
         List<Object> defs = new ArrayList<>();
 
-        defs.add(getString(R.string.feat_features));
         defs.add(Arrays.asList(
                 createSwitch(R.drawable.ic_ui_content_copy, getString(R.string.ig_dialog_downloader_copy_link), "copyMediaLink"),
                 createSwitch(R.drawable.ic_content_copy, getString(R.string.ig_dialog_downloader_offer_copy_image), "offerCopyImage"),
-                createSwitch(R.drawable.ic_ui_info, getString(R.string.ig_dialog_downloader_offer_media_info), "offerMediaInfo")
+                createSwitch(R.drawable.ic_ui_info, getString(R.string.ig_dialog_downloader_offer_media_info), "offerMediaInfo"),
+                createSwitch(R.drawable.ic_movie, getString(R.string.ig_dialog_downloader_offer_speed), "offerPlaybackSpeed")
+        ));
+
+        defs.add(getString(R.string.menu_hdr_uploads));
+        defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_upload, getString(R.string.ig_dialog_max_upload_quality), "maxUploadQuality"),
+                createClickable(R.drawable.ic_movie, spoofDeviceLabel(), this::showSpoofDeviceDialog)
         ));
 
         return defs;

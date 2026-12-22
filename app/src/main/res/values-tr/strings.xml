@@ -263,7 +263,7 @@
     <string name="ig_dialog_ad_disable_tracking">Takip Bağlantılarını Devre Dışı Bırak</string>
 
     <!-- Distraction-Free options -->
-    <string name="ig_dialog_distraction_extreme_mode">Aşırı Mod (Yeniden yükleyene kadar geri alınamaz)</string>
+    <string name="ig_dialog_distraction_extreme_mode">Aşırı mod</string>
     <string name="ig_dialog_distraction_disable_stories">Hikayeleri Devre Dışı Bırak</string>
     <string name="ig_dialog_distraction_disable_feed">Akışı Devre Dışı Bırak</string>
     <string name="ig_dialog_distraction_disable_reels">Reels\'i Devre Dışı Bırak</string>
@@ -289,7 +289,7 @@
     <string name="ig_dialog_misc_copy_comment">Yorumu Kopyala</string>
     <string name="ig_dialog_misc_disable_double_tap_like">Çift Dokunuşla Beğenmeyi Devre Dışı Bırak</string>
     <string name="ig_dialog_misc_copy_caption">Açıklamayı Kopyala</string>
-    <string name="ig_dialog_misc_photo_zoom">Fotoğraf Yakınlaştırma (Uzun Basma)</string>
+    <string name="ig_dialog_misc_photo_zoom">Fotoğraf Yakınlaştırma</string>
 
     <!-- Comment Copy dialog (runs in IG process) -->
     <string name="ig_comment_copy_title">Yorumu Kopyala</string>
@@ -440,12 +440,12 @@
     <string name="ig_bulk_unsend_done">%1$d mesaj geri alındı</string>
     <string name="ig_bulk_unsend_unavailable">Toplu geri alma bu Instagram sürümünde kullanılamıyor</string>
     <string name="ig_downloader_folder_hint">Klasörü InstaEclipse uygulamasından ayarlayın</string>
-    <string name="lock_code_set_in_ig">Instagram içinde ayarlanır: InstaEclipse menüsü &gt; Kilit. Instagram\'ı açmak için dokunun.</string>
+    <string name="lock_code_set_in_ig">Instagram içinde ayarlanır: InstaEclipse menüsü &gt; Kilit ve gizli sohbetler. Instagram\'ı açmak için dokunun.</string>
     <string name="theme_set_light">Açık mod temaları</string>
     <string name="theme_set_dark">Koyu mod temaları</string>
     <string name="theme_light_same">Karanlık modla aynı tema</string>
     <string name="theme_light_stock">Standart Instagram (tema yalnızca karanlık modda)</string>
-    <string name="ig_dialog_clean_feed_expand_captions">Açıklamaları Her Zaman Tam Göster (IG\'yi yeniden başlatın)</string>
+    <string name="ig_dialog_clean_feed_expand_captions">Açıklamaları Her Zaman Tam Göster</string>
     <string name="ig_dialog_clean_feed_hide_plus">Instagram Plus Tanıtımlarını Gizle</string>
     <string name="ig_dialog_clean_feed_hide_community_notes">Topluluk Notlarını Gizle</string>
     <string name="ig_dialog_misc_profile_follows_label">Profillerde \"Seni takip ediyor\" Göster</string>
@@ -521,7 +521,7 @@
     <string name="ig_caption_translate_no_hashtags">Hashtag\'ler olmadan</string>
     <string name="ig_dialog_ghost_chat_export">Sohbetlerde Sohbeti Dışa Aktar Düğmesi</string>
     <string name="ig_chat_export">Sohbeti dışa aktar</string>
-    <string name="ig_locked_coll_setting">Kilitlenebilir Kaydedilen koleksiyonlar (koleksiyondaki 🔒 düğmesi; Instagram\'da ayarlanan şifreyi kullanır)</string>
+    <string name="ig_locked_coll_setting">Kilitlenebilir Kaydedilen koleksiyonlar</string>
     <string name="ig_locked_coll_setting_short">Kilitlenebilir Kaydedilen koleksiyonlar (koleksiyonda 🔒)</string>
     <string name="ig_locked_coll_title">Kilitli koleksiyon</string>
     <string name="ig_locked_coll_open">Aç</string>
@@ -531,7 +531,7 @@
     <string name="ig_locked_coll_locked">Koleksiyon kilitlendi: şifreniz istenecek</string>
     <string name="ig_locked_coll_unlocked">Koleksiyon kilidi açıldı</string>
     <string name="ig_locked_coll_need_passcode">Önce bir şifre belirleyin: Instagram\'daki InstaEclipse ayarları, Kilit</string>
-    <string name="ig_saved_on_profile">Profilinizde Kaydedilenler düğmesi (Instagram\'ı yeniden başlatın)</string>
+    <string name="ig_saved_on_profile">Profilinizde Kaydedilenler düğmesi</string>
     <string name="ig_saved_on_profile_button">Kaydedilenler</string>
     <string name="ig_nav_tab_order">Sekme sırası</string>
     <string name="ig_nav_tab_order_hint">Alt çubuğu yeniden sıralamak için okları kullanın. Gizli sekmeler yerini korur. Instagram\'a döndüğünüzde geçerli olur.</string>

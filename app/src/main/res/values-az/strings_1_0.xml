@@ -164,7 +164,7 @@
     <string name="menu_desc_safety_pause">Başlanğıc qəzalarından sonra dayandırılmış funksiyaları yenidən sına</string>
     <string name="menu_desc_clear_cache">Instagram keşinin tutduğu yeri boşalt</string>
     <string name="menu_desc_auto_clear_cache">Keş çox böyüyəndə təmizlə</string>
-    <string name="ig_story_ring_color">Baxılmamış hekayə halqasının rəngi (ana lentdə deyil)</string>
+    <string name="ig_story_ring_color">Hekayə halqasının rəngi</string>
     <string name="ig_profile_spoofer_bio">Bio</string>
     <string name="ie_info_allow_screenshots">Instagram bəzi söhbətlərdə və bir dəfəlik medialar üçün ekran görüntüsünü və ekran yazısını bloklayır. Bu, həmin bloku cihazınızda aradan qaldırır. Qarşı tərəfə bildiriş getməməsi üçün həmçinin Kölgə Rejimi › Ekran Görüntüsü Aşkarlanmasını Atla seçimini aktiv edin.</string>
     <string name="ie_info_bypass_screenshot">Söhbətin və ya bir dəfəlik medianın ekran görüntüsünü çəkdikdə Instagram-ın qarşı tərəfə bildiriş göndərməsinin qarşısını alır. Ekran görüntüsü çəkə bilmək üçün həmçinin Mesajlar › DM-lərdə Ekran Görüntüsünə İcazə Ver seçimini aktiv edin.</string>

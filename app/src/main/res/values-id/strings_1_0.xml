@@ -164,7 +164,7 @@
     <string name="menu_desc_safety_pause">Coba lagi fitur yang dijeda setelah crash saat start</string>
     <string name="menu_desc_clear_cache">Bebaskan ruang yang dipakai cache Instagram</string>
     <string name="menu_desc_auto_clear_cache">Bersihkan cache saat terlalu besar</string>
-    <string name="ig_story_ring_color">Warna cincin Story belum dilihat (bukan di baki beranda)</string>
+    <string name="ig_story_ring_color">Warna cincin Story</string>
     <string name="ig_profile_spoofer_bio">Bio</string>
     <string name="ie_info_allow_screenshots">Instagram memblokir tangkapan layar dan perekaman layar di beberapa obrolan dan untuk media sekali lihat. Ini mencabut blokir tersebut di perangkat Anda. Agar lawan bicara juga tidak diberi tahu, aktifkan Mode Hantu › Lewati Deteksi Tangkapan Layar.</string>
     <string name="ie_info_bypass_screenshot">Mencegah Instagram memberi tahu lawan bicara saat Anda mengambil tangkapan layar obrolan atau media sekali lihat. Agar bisa mengambil tangkapan layar sama sekali, aktifkan juga Pesan › Izinkan Tangkapan Layar di DM.</string>

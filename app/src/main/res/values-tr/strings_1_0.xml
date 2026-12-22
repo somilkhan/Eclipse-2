@@ -164,7 +164,7 @@
     <string name="menu_desc_safety_pause">Başlangıç çökmelerinden sonra duraklatılan özellikleri yeniden dene</string>
     <string name="menu_desc_clear_cache">Instagram önbelleğinin kapladığı alanı boşalt</string>
     <string name="menu_desc_auto_clear_cache">Önbellek çok büyüyünce temizle</string>
-    <string name="ig_story_ring_color">Görülmemiş hikaye halkası rengi (ana sayfa çubuğunda değil)</string>
+    <string name="ig_story_ring_color">Hikaye halkası rengi</string>
     <string name="ie_info_allow_screenshots">Instagram bazı sohbetlerde ve tek seferlik medyada ekran görüntüsünü ve ekran kaydını engeller. Bu seçenek, engeli cihazınızda kaldırır. Karşı tarafın bilgilendirilmesini de önlemek için Hayalet Modu › Ekran Görüntüsü Tespitini Atla seçeneğini açın.</string>
     <string name="ie_info_bypass_screenshot">Bir sohbetin veya tek seferlik medyanın ekran görüntüsünü aldığınızda Instagram\'ın karşı tarafa haber vermesini engeller. Ekran görüntüsü alabilmek için ayrıca Mesajlar › DM\'lerde Ekran Görüntüsüne İzin Ver seçeneğini açın.</string>
     <string name="ie_info_edit_history">Biri bir mesajı düzenlediğinde önceki sürümler saklanır, böylece öncesinde ne yazdığını görebilirsiniz.</string>

@@ -130,12 +130,12 @@
     <string name="ig_bulk_unsend_done">%1$d mesaj geri götürüldü</string>
     <string name="ig_bulk_unsend_unavailable">Toplu geri götürmə bu Instagram versiyasında mövcud deyil</string>
     <string name="ig_downloader_folder_hint">Qovluğu InstaEclipse tətbiqindən təyin edin</string>
-    <string name="lock_code_set_in_ig">Instagram daxilində təyin edin: InstaEclipse menyusu &gt; Kilid. Instagram-ı açmaq üçün toxunun.</string>
+    <string name="lock_code_set_in_ig">Instagram daxilində təyin edin: InstaEclipse menyusu &gt; Kilid və gizli söhbətlər. Instagram-ı açmaq üçün toxunun.</string>
     <string name="theme_set_light">İşıqlı rejim temaları</string>
     <string name="theme_set_dark">Qaranlıq rejim temaları</string>
     <string name="theme_light_same">Qaranlıq rejimlə eyni tema</string>
     <string name="theme_light_stock">Standart Instagram (tema yalnız qaranlıq rejimdə)</string>
-    <string name="ig_dialog_distraction_extreme_mode">Ekstremal Rejim (Yenidən quraşdıranadək geri alınmaz)</string>
+    <string name="ig_dialog_distraction_extreme_mode">Ekstremal rejim</string>
     <string name="ig_dialog_distraction_disable_stories">Hekayələri Deaktiv Et</string>
     <string name="ig_dialog_distraction_disable_feed">Lenti Deaktiv Et</string>
     <string name="ig_dialog_distraction_disable_reels">Reels\'i Deaktiv Et</string>
@@ -147,7 +147,7 @@
     <string name="ig_dialog_misc_disable_story_autoswipe">Hekayə Avtomatik Keçişini Deaktiv Et</string>
     <string name="ig_dialog_misc_disable_video_autoplay">Video Avtomatik Oynatmanı Deaktiv Et</string>
     <string name="ig_dialog_misc_disable_repost">Yenidən Paylaşımı Deaktiv Et</string>
-    <string name="ig_dialog_clean_feed_expand_captions">Tam Açıqlamaları Həmişə Göstər (IG-ni yenidən başladın)</string>
+    <string name="ig_dialog_clean_feed_expand_captions">Tam Açıqlamaları Həmişə Göstər</string>
     <string name="ig_dialog_clean_feed_hide_plus">Instagram Plus Təkliflərini Gizlət</string>
     <string name="ig_dialog_clean_feed_hide_community_notes">İcma Qeydlərini Gizlət</string>
     <string name="ig_dialog_misc_profile_follows_label">Profillərdə \"Sizi izləyir\" Göstər</string>
@@ -449,7 +449,7 @@
     <string name="ig_nav_tab_profile">Profil tabını gizlət</string>
     <string name="ig_dialog_misc_spoof_last_seen">Son Görülməni Saxtalaşdır (dondur)</string>
     <string name="ig_dialog_misc_copy_caption">Başlığı Kopyala</string>
-    <string name="ig_dialog_misc_photo_zoom">Foto Yaxınlaşdırma (Uzun Basma)</string>
+    <string name="ig_dialog_misc_photo_zoom">Foto Yaxınlaşdırma</string>
     <string name="ig_caption_copy_menu_item">Başlığı Kopyala</string>
     <string name="ig_caption_translate_menu_item">Başlığı Tərcümə et</string>
     <string name="ig_caption_translate_full">Tam başlıq</string>
@@ -484,7 +484,7 @@
     <string name="ig_story_cache_cleared">Keşlənmiş hekayələr silindi</string>
     <string name="ig_dialog_ghost_chat_export">Söhbətlərdə Söhbəti İxrac Et Düyməsi</string>
     <string name="ig_chat_export">Söhbəti ixrac et</string>
-    <string name="ig_locked_coll_setting">Kilidlənə bilən Saxlanılan kolleksiyalar (kolleksiyadakı 🔒 düyməsi; Instagram\'da təyin edilən parolu istifadə edir)</string>
+    <string name="ig_locked_coll_setting">Kilidlənə bilən Saxlanılan kolleksiyalar</string>
     <string name="ig_locked_coll_setting_short">Kilidlənə bilən Saxlanılan kolleksiyalar (kolleksiyada 🔒)</string>
     <string name="ig_locked_coll_title">Kilidli kolleksiya</string>
     <string name="ig_locked_coll_open">Aç</string>
@@ -494,7 +494,7 @@
     <string name="ig_locked_coll_locked">Kolleksiya kilidləndi: parolunuz soruşulacaq</string>
     <string name="ig_locked_coll_unlocked">Kolleksiyanın kilidi açıldı</string>
     <string name="ig_locked_coll_need_passcode">Əvvəlcə parol təyin edin: Instagram\'dakı InstaEclipse ayarları, Kilid</string>
-    <string name="ig_saved_on_profile">Profilinizdə Saxlanılanlar düyməsi (Instagram\'ı yenidən başladın)</string>
+    <string name="ig_saved_on_profile">Profilinizdə Saxlanılanlar düyməsi</string>
     <string name="ig_saved_on_profile_button">Saxlanılanlar</string>
     <string name="ig_nav_tab_order">Tab sırası</string>
     <string name="ig_nav_tab_order_hint">Aşağı paneli yenidən sıralamaq üçün oxlardan istifadə edin. Gizli tablar yerini saxlayır. Instagram\'a qayıtdığınızda tətbiq olunur.</string>

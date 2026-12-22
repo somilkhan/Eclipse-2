@@ -165,7 +165,7 @@
     <string name="menu_desc_safety_pause">Nach Startabstürzen pausierte Funktionen erneut versuchen</string>
     <string name="menu_desc_clear_cache">Vom Cache von Instagram belegten Speicher freigeben</string>
     <string name="menu_desc_auto_clear_cache">Cache leeren, wenn er zu groß wird</string>
-    <string name="ig_story_ring_color">Ring ungesehener Stories (nicht in der Startleiste)</string>
+    <string name="ig_story_ring_color">Story-Ring-Farbe</string>
     <string name="ig_profile_spoofer_name">Name</string>
     <string name="ig_profile_spoofer_bio">Bio</string>
     <string name="ig_post_counts_likes">Gefällt mir</string>

@@ -152,7 +152,7 @@
     <string name="menu_desc_safety_pause">إعادة تجربة الميزات التي أُوقفت بعد تعطلات بدء التشغيل</string>
     <string name="menu_desc_clear_cache">تحرير المساحة التي تشغلها ذاكرة Instagram المؤقتة</string>
     <string name="menu_desc_auto_clear_cache">مسح الذاكرة المؤقتة عندما تكبر كثيرًا</string>
-    <string name="ig_story_ring_color">لون حلقة القصة غير المشاهدة (ليس في شريط الصفحة الرئيسية)</string>
+    <string name="ig_story_ring_color">لون حلقة القصة</string>
     <string name="ie_info_allow_screenshots">يمنع Instagram لقطات الشاشة وتسجيلها في بعض المحادثات وللوسائط التي تُعرض مرة واحدة. يرفع هذا الخيار الحظر على جهازك. ولكي لا يتم إشعار الطرف الآخر أيضًا، فعّل وضع الشبح › تجاوز كشف لقطات الشاشة.</string>
     <string name="ie_info_bypass_screenshot">يمنع Instagram من إخبار الطرف الآخر عند التقاطك لقطة شاشة لمحادثة أو وسائط تُعرض مرة واحدة. وللتمكن من التقاط لقطات الشاشة أصلًا، فعّل أيضًا الرسائل › السماح بلقطات الشاشة في الرسائل المباشرة.</string>
     <string name="ie_info_edit_history">عندما يعدّل شخص رسالة، تُحفظ النسخ السابقة لتتمكن من رؤية ما كانت تقوله من قبل.</string>

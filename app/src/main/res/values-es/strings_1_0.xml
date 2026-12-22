@@ -164,7 +164,7 @@
     <string name="menu_desc_safety_pause">Reintenta funciones pausadas tras cierres al iniciar</string>
     <string name="menu_desc_clear_cache">Libera el espacio que usa la caché de Instagram</string>
     <string name="menu_desc_auto_clear_cache">Borra la caché cuando crece demasiado</string>
-    <string name="ig_story_ring_color">Color del aro de historias no vistas (fuera de la bandeja de inicio)</string>
+    <string name="ig_story_ring_color">Color del aro de historias</string>
     <string name="ie_info_allow_screenshots">Instagram bloquea las capturas y la grabación de pantalla en algunos chats y en contenido de una sola vez. Esto quita ese bloqueo en tu dispositivo. Para que además no se avise a la otra persona, activa Modo fantasma › Omitir detección de capturas de pantalla.</string>
     <string name="ie_info_bypass_screenshot">Evita que Instagram avise a la otra persona cuando haces una captura de un chat o de contenido de una sola vez. Para poder hacer capturas, activa también Mensajes › Permitir capturas en mensajes directos.</string>
     <string name="ie_info_edit_history">Cuando alguien edita un mensaje, se conservan las versiones anteriores para que veas lo que decía antes.</string>

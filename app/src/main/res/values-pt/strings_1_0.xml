@@ -164,7 +164,7 @@
     <string name="menu_desc_safety_pause">Tentar de novo funcionalidades pausadas por falhas no arranque</string>
     <string name="menu_desc_clear_cache">Libertar espaço usado pela cache do Instagram</string>
     <string name="menu_desc_auto_clear_cache">Limpar a cache quando ficar demasiado grande</string>
-    <string name="ig_story_ring_color">Cor do anel de story não vista (não na barra inicial)</string>
+    <string name="ig_story_ring_color">Cor do anel de story</string>
     <string name="ie_info_allow_screenshots">O Instagram bloqueia capturas e gravação de ecrã em algumas conversas e em multimédia de visualização única. Isto remove esse bloqueio no seu dispositivo. Para também evitar que a outra pessoa seja avisada, ative Modo fantasma › Contornar deteção de capturas de ecrã.</string>
     <string name="ie_info_bypass_screenshot">Impede o Instagram de avisar a outra pessoa quando captura o ecrã de uma conversa ou de multimédia de visualização única. Para poder fazer capturas, ative também Mensagens › Permitir capturas de ecrã em mensagens diretas.</string>
     <string name="ie_info_edit_history">Quando alguém edita uma mensagem, as versões anteriores são guardadas para ver o que dizia antes.</string>

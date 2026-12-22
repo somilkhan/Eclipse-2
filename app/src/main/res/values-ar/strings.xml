@@ -128,12 +128,12 @@
     <string name="ig_bulk_unsend_done">تم إلغاء إرسال %1$d رسالة</string>
     <string name="ig_bulk_unsend_unavailable">إلغاء الإرسال الجماعي غير متاح في هذا الإصدار من إنستغرام</string>
     <string name="ig_downloader_folder_hint">يتم تعيين المجلد من تطبيق InstaEclipse</string>
-    <string name="lock_code_set_in_ig">يتم تعيينه داخل Instagram: قائمة InstaEclipse &gt; القفل. اضغط لفتح Instagram.</string>
+    <string name="lock_code_set_in_ig">يتم تعيينه داخل Instagram: قائمة InstaEclipse &gt; القفل والمحادثات المخفية. اضغط لفتح Instagram.</string>
     <string name="theme_set_light">سمات الوضع الفاتح</string>
     <string name="theme_set_dark">سمات الوضع الداكن</string>
     <string name="theme_light_same">نفس سمة الوضع الداكن</string>
     <string name="theme_light_stock">Instagram الأصلي (السمة في الوضع الداكن فقط)</string>
-    <string name="ig_dialog_distraction_extreme_mode">الوضع المتطرف (لا رجعة حتى إعادة التثبيت)</string>
+    <string name="ig_dialog_distraction_extreme_mode">الوضع المتطرف</string>
     <string name="ig_dialog_distraction_disable_stories">تعطيل القصص</string>
     <string name="ig_dialog_distraction_disable_feed">تعطيل المحتوى الرئيسي</string>
     <string name="ig_dialog_distraction_disable_reels">تعطيل الريلز</string>
@@ -145,7 +145,7 @@
     <string name="ig_dialog_misc_disable_story_autoswipe">تعطيل التمرير التلقائي للقصص</string>
     <string name="ig_dialog_misc_disable_video_autoplay">تعطيل التشغيل التلقائي للفيديو</string>
     <string name="ig_dialog_misc_disable_repost">تعطيل إعادة النشر</string>
-    <string name="ig_dialog_clean_feed_expand_captions">إظهار الأوصاف كاملة دائماً (أعد تشغيل IG)</string>
+    <string name="ig_dialog_clean_feed_expand_captions">إظهار الأوصاف كاملة دائماً</string>
     <string name="ig_dialog_clean_feed_hide_plus">إخفاء إعلانات الترويج لـ Instagram Plus</string>
     <string name="ig_dialog_clean_feed_hide_community_notes">إخفاء ملاحظات المجتمع</string>
     <string name="ig_dialog_misc_profile_follows_label">عرض \"يتابعك\" في الملفات الشخصية</string>
@@ -445,7 +445,7 @@
     <string name="ig_nav_tab_profile">إخفاء تبويب الملف الشخصي</string>
     <string name="ig_dialog_misc_spoof_last_seen">تزييف آخر ظهور (تجميد)</string>
     <string name="ig_dialog_misc_copy_caption">نسخ الوصف</string>
-    <string name="ig_dialog_misc_photo_zoom">تكبير الصورة (بالضغط المطوّل)</string>
+    <string name="ig_dialog_misc_photo_zoom">تكبير الصورة</string>
     <string name="ig_caption_copy_menu_item">نسخ الوصف</string>
     <string name="ig_caption_translate_menu_item">ترجمة الوصف</string>
     <string name="ig_caption_translate_full">الوصف كاملًا</string>
@@ -540,7 +540,7 @@
     <string name="ig_locked_coll_locked">تم قفل المجموعة: ستطلب رمز المرور</string>
     <string name="ig_locked_coll_need_passcode">عيّن رمز مرور أولاً: إعدادات InstaEclipse في إنستغرام، القفل</string>
     <string name="ig_locked_coll_open">فتح</string>
-    <string name="ig_locked_coll_setting">مجموعات محفوظات قابلة للقفل (زر 🔒 داخل المجموعة؛ يستخدم رمز المرور المعيّن في إنستغرام)</string>
+    <string name="ig_locked_coll_setting">مجموعات محفوظات قابلة للقفل</string>
     <string name="ig_locked_coll_setting_short">مجموعات محفوظات قابلة للقفل (🔒 داخل المجموعة)</string>
     <string name="ig_locked_coll_title">مجموعة مقفلة</string>
     <string name="ig_locked_coll_unlock">إلغاء قفل هذه المجموعة</string>
@@ -549,7 +549,7 @@
     <string name="ig_nav_tab_order">ترتيب علامات التبويب</string>
     <string name="ig_nav_tab_order_hint">استخدم الأسهم لإعادة ترتيب الشريط السفلي. تحتفظ التبويبات المخفية بمكانها. يسري المفعول عند عودتك إلى إنستغرام.</string>
     <string name="ig_nav_tab_order_reset">إعادة تعيين</string>
-    <string name="ig_saved_on_profile">زر المحفوظات في ملفك الشخصي (أعد تشغيل إنستغرام)</string>
+    <string name="ig_saved_on_profile">زر المحفوظات في ملفك الشخصي</string>
     <string name="ig_saved_on_profile_button">المحفوظات</string>
     <string name="ig_share_dl_loading">InstaEclipse: جارٍ تحميل المنشور للتنزيل…</string>
     <string name="ig_share_dl_not_found">InstaEclipse: تعذّر تحميل هذا المنشور</string>

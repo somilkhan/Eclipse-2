@@ -151,14 +151,14 @@
     <string name="ig_bulk_unsend_done">%1$d message(s) retiré(s)</string>
     <string name="ig_bulk_unsend_unavailable">L\'annulation groupée n\'est pas disponible sur cette version d\'Instagram</string>
     <string name="ig_downloader_folder_hint">Choisissez le dossier depuis l\'application InstaEclipse</string>
-    <string name="lock_code_set_in_ig">Se définit dans Instagram : menu InstaEclipse &gt; Verrouillage. Appuyez pour ouvrir Instagram.</string>
+    <string name="lock_code_set_in_ig">Se définit dans Instagram : menu InstaEclipse &gt; Verrou et discussions masquées. Appuyez pour ouvrir Instagram.</string>
     <string name="theme_set_light">Thèmes du mode clair</string>
     <string name="theme_set_dark">Thèmes du mode sombre</string>
     <string name="theme_light_same">Même thème qu\'en mode sombre</string>
     <string name="theme_light_stock">Instagram d\'origine (thème uniquement en mode sombre)</string>
 
     <!-- Distraction-Free options -->
-    <string name="ig_dialog_distraction_extreme_mode">Mode Extrême (Irréversible jusqu\'à réinstallation)</string>
+    <string name="ig_dialog_distraction_extreme_mode">Mode extrême</string>
     <string name="ig_dialog_distraction_disable_stories">Désactiver les Stories</string>
     <string name="ig_dialog_distraction_disable_feed">Désactiver le fil d\'actualité</string>
     <string name="ig_dialog_distraction_disable_reels">Désactiver les Reels</string>
@@ -172,7 +172,7 @@
     <string name="ig_dialog_misc_disable_story_autoswipe">Désactiver défilement auto des Stories</string>
     <string name="ig_dialog_misc_disable_video_autoplay">Désactiver lecture auto des vidéos</string>
     <string name="ig_dialog_misc_disable_repost">Désactiver Repartage</string>
-    <string name="ig_dialog_clean_feed_expand_captions">Toujours afficher les légendes complètes (redémarrer IG)</string>
+    <string name="ig_dialog_clean_feed_expand_captions">Toujours afficher les légendes complètes</string>
     <string name="ig_dialog_clean_feed_hide_plus">Masquer les promotions Instagram Plus</string>
     <string name="ig_dialog_clean_feed_hide_community_notes">Masquer les notes de la communauté</string>
     <string name="ig_dialog_misc_profile_follows_label">Afficher « Vous suit » sur les profils</string>
@@ -472,7 +472,7 @@
     <string name="ig_nav_tab_profile">Masquer l\'onglet Profil</string>
     <string name="ig_dialog_misc_spoof_last_seen">Simuler la dernière connexion (figer)</string>
     <string name="ig_dialog_misc_copy_caption">Copier la légende</string>
-    <string name="ig_dialog_misc_photo_zoom">Zoom photo (appui long)</string>
+    <string name="ig_dialog_misc_photo_zoom">Zoom photo</string>
     <string name="ig_caption_copy_menu_item">Copier la légende</string>
     <string name="ig_caption_translate_menu_item">Traduire la légende</string>
     <string name="ig_caption_translate_full">Légende complète</string>
@@ -508,7 +508,7 @@
     <!-- v0.8 UI strings added -->
     <string name="ig_dialog_ghost_chat_export">Bouton « Exporter » dans les conversations</string>
     <string name="ig_chat_export">Exporter la conversation</string>
-    <string name="ig_locked_coll_setting">Collections enregistrées verrouillables (bouton 🔒 dans une collection ; utilise le code défini dans Instagram)</string>
+    <string name="ig_locked_coll_setting">Collections enregistrées verrouillables</string>
     <string name="ig_locked_coll_setting_short">Collections enregistrées verrouillables (🔒 dans une collection)</string>
     <string name="ig_locked_coll_title">Collection verrouillée</string>
     <string name="ig_locked_coll_open">Ouvrir</string>
@@ -518,7 +518,7 @@
     <string name="ig_locked_coll_locked">Collection verrouillée : elle demandera votre code</string>
     <string name="ig_locked_coll_unlocked">Collection déverrouillée</string>
     <string name="ig_locked_coll_need_passcode">Définissez d\'abord un code : réglages InstaEclipse dans Instagram, Verrou</string>
-    <string name="ig_saved_on_profile">Bouton Enregistré sur votre profil (redémarrez Instagram)</string>
+    <string name="ig_saved_on_profile">Bouton Enregistré sur votre profil</string>
     <string name="ig_saved_on_profile_button">Enregistré</string>
     <string name="ig_nav_tab_order">Ordre des onglets</string>
     <string name="ig_nav_tab_order_hint">Utilisez les flèches pour réorganiser la barre du bas. Les onglets masqués gardent leur place. Effectif à votre retour sur Instagram.</string>
