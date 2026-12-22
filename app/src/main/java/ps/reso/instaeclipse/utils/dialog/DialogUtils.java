@@ -4908,11 +4908,6 @@ public class DialogUtils {
         layout.addView(sectionHeader(context, I18n.t(context, R.string.theme_section_fonts)));
         layout.addView(buildFontsCard(context));
 
-        layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_dialog_menu_theme)));
-        layout.addView(cardOf(context, createActionRow(context, R.drawable.ic_palette,
-                I18n.t(context, R.string.cos_theme_note), A_THEME,
-                v -> showThemeOptions(context))));
-
         registerSectionToggleRows("cosmetics", layout);
         showSectionDialog(context, I18n.t(context, R.string.cos_title), layout, () -> {});
     }

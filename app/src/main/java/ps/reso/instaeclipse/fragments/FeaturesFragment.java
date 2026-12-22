@@ -3152,10 +3152,6 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_ui_text_aa, getString(R.string.ig_dialog_misc_custom_font), "customFontEnabled"),
                 createSwitch(R.drawable.ic_ui_sticker_face, getString(R.string.ig_dialog_misc_custom_emoji), "customEmojiEnabled")));
 
-        defs.add(getString(R.string.ig_dialog_menu_theme));
-        FeatureItem theme = createNav(R.drawable.ic_palette, getString(R.string.ig_dialog_menu_theme), this::loadThemeMenu);
-        theme.subtitle = getString(R.string.cos_theme_note);
-        defs.add(Arrays.asList(theme));
         return defs;
     }
 
