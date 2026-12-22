@@ -421,5 +421,120 @@ final class ScenesF {
                 return c;
             }
             """;
+
+    // Lil Revive: a black band with a fire-red heartbeat traced round; a phoenix feather rides the beat.
+    static final String REVIVE_RING = """
+            // One heartbeat across a cell, x in strokes from the cell centre, returns the line height.
+            float reviveBeat(float x) {
+                float y = 0.08 * exp(-(x + 1.5) * (x + 1.5) * 6.0) + 0.1 * exp(-(x - 1.3) * (x - 1.3) * 4.0);
+                return y;
+            }
+            float reviveQrs(float2 q) {
+                float d = sdSeg(q, float2(-0.45, 0.0), float2(-0.2, -0.16));
+                d = min(d, sdSeg(q, float2(-0.2, -0.16), float2(0.02, 0.85)));
+                d = min(d, sdSeg(q, float2(0.02, 0.85), float2(0.24, -0.75)));
+                d = min(d, sdSeg(q, float2(0.24, -0.75), float2(0.45, 0.0)));
+                return d;
+            }
+            float4 ring(float2 p) {
+                float v = rv(p), a = turns(p);
+                float4 c = float4(0.0);
+                float b = band(p);
+                // Charcoal band with a faint ember grain.
+                float g = hash2(floor(float2(a * ringLen() * 2.0, v * 3.0)));
+                float3 coal = mix(float3(0.07, 0.05, 0.05), float3(0.16, 0.07, 0.05), g * 0.6 + 0.2 * (0.5 - abs(v)));
+                c = over(c, float3(0.02), fill(abs(v) - 0.62));
+                c = over(c, coal, b);
+                c = over(c, float3(0.5, 0.08, 0.05), fill(abs(abs(v) - 0.5) - 0.04) * 0.7);
+                // The heartbeat line, traced round every 4 s: gold at the pen, red behind, dark red where old.
+                float n = fit(7.0);
+                float id;
+                float2 q = cells(p, n, 0.0, id);
+                float flatD = abs(q.y - reviveBeat(q.x));
+                if (abs(q.x) < 0.45) flatD = 9.0;
+                float d = min(flatD, reviveQrs(q)) - 0.1;
+                float h = fract(uT / 4.0);
+                float age = fract(h - a);
+                float hot = 1.0 - smoothstep(0.0, 0.55, age);
+                float3 lc = mix(float3(0.42, 0.06, 0.05), float3(0.95, 0.16, 0.08), hot);
+                lc = mix(lc, float3(1.0, 0.78, 0.35), smoothstep(0.06, 0.0, age));
+                c = over(c, float3(0.9, 0.18, 0.08), fill(d - 0.14) * hot * 0.3);
+                c = over(c, lc, fill(d));
+                // Embers flying off behind the pen.
+                for (int i = 0; i < 3; i++) {
+                    float fi = float(i);
+                    float k = fract(uT / 1.5 + fi / 3.0);
+                    float2 eq = at(p, h) + float2(0.6 + k * 1.6 + fi * 0.3, -0.2 - k * (0.8 + fi * 0.2));
+                    float ed = sdCircle(eq, 0.12 * (1.0 - k));
+                    c = over(c, mix(float3(1.0, 0.8, 0.4), float3(0.9, 0.2, 0.05), k), fill(ed) * (1.0 - k));
+                }
+                // A phoenix feather rides the pen, following the beat.
+                float hx = (fract(h * n) - 0.5) * ringLen() / n;
+                float hy = reviveBeat(hx);
+                if (abs(hx) < 0.45) hy = 0.85 * smoothstep(0.45, 0.0, abs(hx - 0.02));
+                float2 fq = at(p, h);
+                fq.y = -fq.y;
+                fq -= float2(0.0, -hy);
+                fq = rot(fq - float2(-0.1, 0.0), -0.5 + 0.12 * sin(uT * TAU / 1.0)) ;
+                fq = fq / 1.4;
+                fq.x += 0.75;
+                float fe = sdEllipse(fq, float2(0.95, 0.32));
+                fe = max(fe, -sdEllipse(fq - float2(-0.85, 0.12), float2(0.3, 0.12)));
+                c = over(c, float3(0.06, 0.02, 0.02), fill(fe - 0.13));
+                float3 fc = mix(float3(0.78, 0.08, 0.04), float3(1.0, 0.62, 0.18), smoothstep(-0.7, 0.8, fq.x));
+                float barb = step(0.5, fract(fq.x * 3.0 + abs(fq.y) * 2.5));
+                fc = mix(fc, fc * 0.78, barb * 0.6);
+                c = over(c, fc, fill(fe));
+                c = over(c, float3(1.0, 0.88, 0.6), fill(max(abs(fq.y + 0.02 * fq.x) - 0.035, abs(fq.x) - 0.95)) * 0.9);
+                return c;
+            }
+            """;
+
+    // Lil Revive: dark night, embers rising slowly, a faint phoenix-wing glow at the bottom.
+    static final String REVIVE_CHAT = """
+            float3 scene(float2 uv) {
+                float H = uH(), t = uT;
+                float y = uv.y / H;
+                // Night going warm towards the bottom.
+                float3 c = mix(float3(0.05, 0.04, 0.05), float3(0.1, 0.04, 0.04), smoothstep(0.3, 1.0, y));
+                float breathe = 0.75 + 0.25 * sin(t * TAU / 12.0);
+                // Phoenix wings: two fans of long feathers rising from the bottom centre.
+                float2 w = uv - float2(0.5, H + 0.05);
+                w.x = abs(w.x);
+                float fan = 9.0;
+                float tip = 0.0;
+                for (int i = 0; i < 6; i++) {
+                    float fi = float(i);
+                    float ang = -0.3 - fi * 0.2 + 0.02 * sin(t * TAU / 12.0 + fi);
+                    float2 r = rot(w, ang);
+                    float L = 0.8 - fi * 0.07;
+                    float d = sdEllipse(r - float2(0.0, -L * 0.5), float2(0.04 + 0.008 * fi, L * 0.5));
+                    fan = min(fan, d);
+                    tip = max(tip, smoothstep(L * 0.4, L, -r.y) * step(d, 0.0));
+                }
+                float glow = exp(-max(fan, 0.0) * 18.0);
+                c += float3(0.42, 0.08, 0.04) * glow * 0.45 * breathe;
+                float3 wc = mix(float3(0.45, 0.07, 0.04), float3(0.95, 0.45, 0.14), tip);
+                c = mix(c, wc, fillp(fan, 2.0) * 0.55 * breathe);
+                c = mix(c, c * 0.7, fillp(abs(fan + 0.004) - 0.0015, 1.0) * 0.6);
+                // A slow heat haze at the bottom.
+                float hz = vnoise(float2(uv.x * 5.0, uv.y * 3.0 + t / 20.0 * 2.0));
+                c += float3(0.12, 0.03, 0.02) * hz * smoothstep(0.6, 1.0, y);
+                // Embers rising slowly, drifting side to side.
+                for (int i = 0; i < 6; i++) {
+                    float fi = float(i);
+                    float per = fi < 3.0 ? 20.0 : 30.0;
+                    float k = fract(t / per + hash(fi * 2.7));
+                    float x = hash(fi * 5.9) * 0.9 + 0.05 + 0.03 * sin(k * TAU * 2.0 + fi * 1.7);
+                    float2 e = float2(x, H * (1.02 - k * 0.9));
+                    float d = length(uv - e);
+                    float fade = smoothstep(0.0, 0.1, k) * (1.0 - smoothstep(0.55, 1.0, k));
+                    float3 ec = mix(float3(1.0, 0.75, 0.35), float3(0.85, 0.2, 0.06), k);
+                    c += ec * exp(-d * 90.0) * 0.5 * fade;
+                    c = mix(c, ec, fillp(d - 0.006, 1.5) * fade);
+                }
+                return c;
+            }
+            """;
     // ART-END
 }
