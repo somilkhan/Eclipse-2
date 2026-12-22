@@ -27,4 +27,6 @@
     <string name="ig_font_style_handwriting">כתב יד</string>
     <string name="ig_font_style_fun">שובב</string>
     <string name="ig_font_style_arabic">ערבית</string>
+    <string name="ig_font_pick_title">בחירת קובץ גופן (.ttf או .otf)</string>
+    <string name="ig_emoji_pick_title">בחירת קובץ גופן אימוג\'י (.ttf)</string>
 </resources>

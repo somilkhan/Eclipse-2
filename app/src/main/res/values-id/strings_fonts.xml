@@ -27,4 +27,6 @@
     <string name="ig_font_style_handwriting">Tulisan tangan</string>
     <string name="ig_font_style_fun">Seru</string>
     <string name="ig_font_style_arabic">Arab</string>
+    <string name="ig_font_pick_title">Pilih file font (.ttf atau .otf)</string>
+    <string name="ig_emoji_pick_title">Pilih file font emoji (.ttf)</string>
 </resources>

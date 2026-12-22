@@ -27,4 +27,6 @@
     <string name="ig_font_style_handwriting">Χειρόγραφες</string>
     <string name="ig_font_style_fun">Διασκεδαστικές</string>
     <string name="ig_font_style_arabic">Αραβικές</string>
+    <string name="ig_font_pick_title">Επίλεξε αρχείο γραμματοσειράς (.ttf ή .otf)</string>
+    <string name="ig_emoji_pick_title">Επίλεξε αρχείο γραμματοσειράς emoji (.ttf)</string>
 </resources>

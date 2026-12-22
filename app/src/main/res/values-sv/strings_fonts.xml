@@ -27,4 +27,6 @@
     <string name="ig_font_style_handwriting">Handskrift</string>
     <string name="ig_font_style_fun">Lekfulla</string>
     <string name="ig_font_style_arabic">Arabiska</string>
+    <string name="ig_font_pick_title">Välj en typsnittsfil (.ttf eller .otf)</string>
+    <string name="ig_emoji_pick_title">Välj en emoji-typsnittsfil (.ttf)</string>
 </resources>

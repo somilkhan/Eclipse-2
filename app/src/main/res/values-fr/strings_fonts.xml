@@ -27,4 +27,6 @@
     <string name="ig_font_style_handwriting">Manuscrites</string>
     <string name="ig_font_style_fun">Fantaisie</string>
     <string name="ig_font_style_arabic">Arabe</string>
+    <string name="ig_font_pick_title">Choisir un fichier de police (.ttf ou .otf)</string>
+    <string name="ig_emoji_pick_title">Choisir un fichier de police emoji (.ttf)</string>
 </resources>

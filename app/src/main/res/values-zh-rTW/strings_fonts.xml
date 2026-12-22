@@ -27,4 +27,6 @@
     <string name="ig_font_style_handwriting">手寫</string>
     <string name="ig_font_style_fun">趣味</string>
     <string name="ig_font_style_arabic">阿拉伯文</string>
+    <string name="ig_font_pick_title">選擇字型檔（.ttf 或 .otf）</string>
+    <string name="ig_emoji_pick_title">選擇表情字型檔（.ttf）</string>
 </resources>

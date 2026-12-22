@@ -27,4 +27,6 @@
     <string name="ig_font_style_handwriting">Handschrift</string>
     <string name="ig_font_style_fun">Verspielt</string>
     <string name="ig_font_style_arabic">Arabisch</string>
+    <string name="ig_font_pick_title">Schriftdatei wählen (.ttf oder .otf)</string>
+    <string name="ig_emoji_pick_title">Emoji-Schriftdatei wählen (.ttf)</string>
 </resources>

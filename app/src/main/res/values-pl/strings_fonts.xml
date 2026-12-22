@@ -27,4 +27,6 @@
     <string name="ig_font_style_handwriting">Odręczne</string>
     <string name="ig_font_style_fun">Zabawne</string>
     <string name="ig_font_style_arabic">Arabskie</string>
+    <string name="ig_font_pick_title">Wybierz plik czcionki (.ttf lub .otf)</string>
+    <string name="ig_emoji_pick_title">Wybierz plik czcionki emoji (.ttf)</string>
 </resources>

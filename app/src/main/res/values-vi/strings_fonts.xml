@@ -27,4 +27,6 @@
     <string name="ig_font_style_handwriting">Viết tay</string>
     <string name="ig_font_style_fun">Vui nhộn</string>
     <string name="ig_font_style_arabic">Tiếng Ả Rập</string>
+    <string name="ig_font_pick_title">Chọn tệp phông chữ (.ttf hoặc .otf)</string>
+    <string name="ig_emoji_pick_title">Chọn tệp phông emoji (.ttf)</string>
 </resources>

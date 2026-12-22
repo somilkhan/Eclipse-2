@@ -484,12 +484,12 @@ public class CustomFontHook {
 
     /** Launches the system font-file picker from the given Activity. */
     public static void launchPicker(Activity act) {
-        launchPickerFor(act, FONT_PICK_REQUEST, "Pick a font (.ttf / .otf)");
+        launchPickerFor(act, FONT_PICK_REQUEST, ps.reso.instaeclipse.utils.i18n.I18n.t(act, ps.reso.instaeclipse.R.string.ig_font_pick_title));
     }
 
     /** Launches the picker for the emoji font. */
     public static void launchEmojiPicker(Activity act) {
-        launchPickerFor(act, EMOJI_PICK_REQUEST, "Pick an EmojiCompat emoji font (.ttf)");
+        launchPickerFor(act, EMOJI_PICK_REQUEST, ps.reso.instaeclipse.utils.i18n.I18n.t(act, ps.reso.instaeclipse.R.string.ig_emoji_pick_title));
     }
 
     private static void launchPickerFor(Activity act, int req, String title) {

@@ -27,4 +27,6 @@
     <string name="ig_font_style_handwriting">Рукописные</string>
     <string name="ig_font_style_fun">Забавные</string>
     <string name="ig_font_style_arabic">Арабские</string>
+    <string name="ig_font_pick_title">Выберите файл шрифта (.ttf или .otf)</string>
+    <string name="ig_emoji_pick_title">Выберите файл шрифта эмодзи (.ttf)</string>
 </resources>

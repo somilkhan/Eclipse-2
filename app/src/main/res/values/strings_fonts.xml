@@ -27,4 +27,6 @@
     <string name="ig_font_style_handwriting">Handwriting</string>
     <string name="ig_font_style_fun">Fun</string>
     <string name="ig_font_style_arabic">Arabic</string>
+    <string name="ig_font_pick_title">Pick a font file (.ttf or .otf)</string>
+    <string name="ig_emoji_pick_title">Pick an emoji font file (.ttf)</string>
 </resources>

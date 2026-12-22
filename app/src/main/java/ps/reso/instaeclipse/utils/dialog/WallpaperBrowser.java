@@ -312,6 +312,7 @@ public final class WallpaperBrowser {
             c.setTextColor(Color.WHITE);
             c.setShadowLayer(sheet.dp(3), 0, sheet.dp(1), 0x99000000);
             c.setMaxLines(2);
+            c.setEllipsize(android.text.TextUtils.TruncateAt.END);
             c.setPadding(sheet.dp(10), sheet.dp(18), sheet.dp(10), sheet.dp(8));
             c.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, new int[]{0x8C000000, 0x00000000}));
             return c;

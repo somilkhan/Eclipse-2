@@ -27,4 +27,6 @@
     <string name="ig_font_style_handwriting">خط اليد</string>
     <string name="ig_font_style_fun">مرح</string>
     <string name="ig_font_style_arabic">عربي</string>
+    <string name="ig_font_pick_title">اختر ملف خط (.ttf أو .otf)</string>
+    <string name="ig_emoji_pick_title">اختر ملف خط إيموجي (.ttf)</string>
 </resources>

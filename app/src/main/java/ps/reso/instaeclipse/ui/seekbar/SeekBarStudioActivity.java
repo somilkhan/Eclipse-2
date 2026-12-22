@@ -346,6 +346,7 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
         name.setGravity(Gravity.CENTER_HORIZONTAL);
         name.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
         name.setMaxLines(2);
+        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         name.setPadding(Ui.dp(this, 4), Ui.dp(this, 6), Ui.dp(this, 4), 0);
         box.addView(name, Ui.matchWrap());
         frame.setContentDescription(label + ", " + getString(PLACE_NAMES[place]));

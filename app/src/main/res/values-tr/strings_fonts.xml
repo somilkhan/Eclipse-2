@@ -27,4 +27,6 @@
     <string name="ig_font_style_handwriting">El yazısı</string>
     <string name="ig_font_style_fun">Eğlenceli</string>
     <string name="ig_font_style_arabic">Arapça</string>
+    <string name="ig_font_pick_title">Bir yazı tipi dosyası seçin (.ttf veya .otf)</string>
+    <string name="ig_emoji_pick_title">Bir emoji yazı tipi dosyası seçin (.ttf)</string>
 </resources>
