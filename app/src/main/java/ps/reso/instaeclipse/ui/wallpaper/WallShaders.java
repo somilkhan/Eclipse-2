@@ -80,9 +80,9 @@ public final class WallShaders {
             float2 uv = uvOf(p) * 1.1 + uTilt * 0.02; float t = uTime;
             float2 w = float2(fbm(uv + float2(0.0, t * 0.018)), fbm(uv + float2(5.2, 1.3) - float2(t * 0.015, 0.0)));
             float v = fbm(uv * 0.9 + 1.7 * w + t * 0.008);
-            float3 c1 = LD(float3(0.98, 0.86, 0.78), float3(0.035, 0.10, 0.12));
-            float3 c2 = LD(float3(0.80, 0.87, 0.95), float3(0.04, 0.05, 0.11));
-            float3 c3 = LD(float3(0.97, 0.94, 0.88), float3(0.20, 0.11, 0.08));
+            float3 c1 = LD(float3(0.98, 0.86, 0.78), float3(0.06, 0.16, 0.18));
+            float3 c2 = LD(float3(0.80, 0.87, 0.95), float3(0.045, 0.06, 0.12));
+            float3 c3 = LD(float3(0.97, 0.94, 0.88), float3(0.27, 0.15, 0.10));
             float3 col = mix(c1, c2, smoothstep(0.30, 0.70, v));
             col = mix(col, c3, smoothstep(0.50, 0.85, w.x) * 0.8);
             col *= 0.96 + 0.06 * smoothstep(0.3, 0.7, w.y);
@@ -103,9 +103,9 @@ public final class WallShaders {
                 float2 q = uv * s + uTilt * (0.012 * (3.0 - k)) * s + float2(t * 0.004 * s / (k + 1.0), 0.0);
                 float2 id = floor(q); float2 h = h22(id + k * 31.0);
                 float2 f = fract(q) - 0.5 - (h - 0.5) * 0.7;
-                float r = (0.06 + 0.06 * h.x) * (1.0 + 0.3 * (2.0 - k));
+                float r = (0.04 + 0.05 * h.x) * (1.0 + 0.3 * (2.0 - k));
                 float tw = 0.7 + 0.3 * sin(t * (0.6 + h.y) + h.x * 6.28);
-                float b = step(h21(id + 7.0 + k), 0.30) * exp(-dot(f, f) / (r * r)) * tw * (1.0 - 0.25 * k);
+                float b = step(h21(id + 7.0 + k), 0.2) * exp(-dot(f, f) / (r * r)) * tw * (1.0 - 0.25 * k);
                 float3 sc = mix(float3(1.0, 0.92, 0.82), float3(0.82, 0.90, 1.0), h.y);
                 col = mix(col, LD(float3(1.0), sc), b * mix(0.9, 0.75, uDark));
             }
@@ -128,10 +128,10 @@ public final class WallShaders {
             float2 nrm = float2(0.0); float drop = 0.0; float clear = 0.0;
             // still drops that come and go
             float2 q = uv * 26.0; float2 id = floor(q); float2 h = h22(id);
-            float r = 0.12 + 0.2 * h21(id + 1.7);
+            float r = 0.10 + 0.18 * h21(id + 1.7);
             float2 d = fract(q) - 0.5 - (h - 0.5) * (1.0 - 2.0 * r);
             float life = fract(t * 0.04 + h.x * 7.0);
-            float on = step(0.35, h.y) * smoothstep(0.0, 0.15, life) * smoothstep(1.0, 0.7, life);
+            float on = step(0.5, h.y) * smoothstep(0.0, 0.15, life) * smoothstep(1.0, 0.7, life);
             float dl = length(d) / r;
             float m = smoothstep(1.0, 0.8, dl) * on;
             nrm += d / r * m; drop = max(drop, m);
@@ -153,10 +153,11 @@ public final class WallShaders {
             float bead = smoothstep(0.35, 0.15, length(float2((st.x - x) * 18.0, fract(st.y * 14.0) - 0.5))) * tr * step(0.5, h21(cid + floor(st.y * 14.0)));
             nrm += float2(0.0, 0.3) * bead; drop = max(drop, bead * 0.8);
             float3 bg = behind(uv + uTilt * 0.02 - nrm * 0.05);
-            float3 fog = mix(bg, LD(float3(0.90, 0.92, 0.93), float3(0.10, 0.11, 0.13)), 0.45 * (1.0 - max(clear * 0.8, drop)));
+            float3 fog = mix(bg, LD(float3(0.90, 0.92, 0.93), float3(0.10, 0.11, 0.13)), 0.45 * (1.0 - max(clear * 0.7, drop * 0.55)));
             float3 col = fog;
-            col += drop * smoothstep(0.3, 1.0, dot(normalize(nrm + 0.0001), float2(-0.6, 0.8))) * 0.10;
-            col -= drop * smoothstep(0.2, 1.0, dot(normalize(nrm + 0.0001), float2(0.4, -0.9))) * mix(0.06, 0.04, uDark);
+            float2 nn = nrm / (length(nrm) + 0.0001); float edge = clamp(length(nrm), 0.0, 1.0);
+            col += drop * smoothstep(0.2, 1.0, dot(nn, float2(0.2, -1.0))) * edge * mix(0.10, 0.08, uDark);
+            col -= drop * smoothstep(0.4, 1.0, dot(nn, float2(-0.3, 1.0))) * edge * mix(0.07, 0.03, uDark);
             return outc(col, p);
         }
         """;
@@ -210,10 +211,10 @@ public final class WallShaders {
             float w = fbm(q * 0.7 + float2(t * 0.006, -t * 0.004));
             float n = fbm(q + w * 1.6 - float2(0.0, t * 0.005));
             float3 col = LD(float3(0.94, 0.93, 0.91), float3(0.015, 0.02, 0.04));
-            col = mix(col, LD(float3(0.76, 0.85, 0.91), float3(0.04, 0.17, 0.20)), smoothstep(0.35, 0.8, n));
+            col = mix(col, LD(float3(0.76, 0.85, 0.91), float3(0.06, 0.22, 0.25)), smoothstep(0.3, 0.75, n));
             col = mix(col, LD(float3(0.95, 0.83, 0.75), float3(0.30, 0.12, 0.07)), smoothstep(0.5, 0.95, n * w * 1.7) * 0.85);
             float dust = smoothstep(0.55, 0.75, vn(q * 3.0 + w * 2.0));
-            col *= 1.0 - dust * mix(0.06, 0.35, uDark);
+            col *= 1.0 - dust * mix(0.06, 0.25, uDark);
             float2 sq = uvOf(p) * 80.0 + uTilt * 0.6; float2 id = floor(sq);
             float2 f = fract(sq) - 0.5 - (h22(id) - 0.5) * 0.6;
             col += uDark * step(0.92, h21(id)) * smoothstep(0.13, 0.0, length(f)) * 0.35;
@@ -229,16 +230,16 @@ public final class WallShaders {
             for (float i = 0.0; i < 7.0; i += 1.0) {
                 float hx = h21(float2(i, 1.3)); float hy = h21(float2(i, 7.9));
                 float2 c = float2((hx - 0.5) * A * 0.75 + 0.03 * sin(t * 0.17 + i), sin(t * (0.035 + 0.03 * hy) + i * 1.9) * 0.43);
-                float r = 0.055 + 0.05 * hy;
+                float r = 0.035 + 0.035 * hy;
                 float2 d = uv - c - uTilt * 0.01; d.y *= 0.85;
                 fld += r * r / (dot(d, d) + 0.0001);
             }
-            fld += 0.012 / ((uv.y + 0.56) * (uv.y + 0.56) + 0.001);
-            fld += 0.006 / ((0.56 - uv.y) * (0.56 - uv.y) + 0.001);
+            fld += 0.004 / ((uv.y + 0.53) * (uv.y + 0.53) + 0.001);
+            fld += 0.002 / ((0.54 - uv.y) * (0.54 - uv.y) + 0.001);
             float3 bg = mix(LD(float3(0.98, 0.91, 0.84), float3(0.13, 0.04, 0.04)), LD(float3(0.98, 0.95, 0.90), float3(0.07, 0.025, 0.035)), uv.y + 0.5);
-            bg = mix(bg, LD(float3(0.99, 0.86, 0.78), float3(0.16, 0.06, 0.04)), 1.0 - exp(-fld * 0.35));
+            bg = mix(bg, LD(float3(0.99, 0.86, 0.78), float3(0.16, 0.06, 0.04)), (1.0 - exp(-fld * 0.6)) * 0.7);
             float wax = smoothstep(0.92, 1.08, fld);
-            float3 wc = mix(LD(float3(0.95, 0.60, 0.50), float3(0.40, 0.12, 0.06)), LD(float3(0.98, 0.74, 0.60), float3(0.55, 0.22, 0.08)), smoothstep(1.0, 4.0, fld));
+            float3 wc = mix(LD(float3(0.96, 0.66, 0.56), float3(0.30, 0.09, 0.05)), LD(float3(0.98, 0.76, 0.64), float3(0.40, 0.15, 0.07)), smoothstep(1.0, 3.0, min(fld, 3.0)) * 0.6);
             float3 col = mix(bg, wc, wax);
             col *= 1.0 - 0.10 * pow(abs(uv.x) / (0.5 * A), 2.0);
             return outc(col, p);
@@ -249,7 +250,7 @@ public final class WallShaders {
     static final String CODERAIN = """
         half4 main(float2 p) {
             float2 uv = uvOf(p) + uTilt * 0.01; float t = uTime;
-            float2 q = float2(uv.x * 44.0 / 0.62, -uv.y * 44.0);
+            float2 q = float2(uv.x * 30.0 / 0.62, -uv.y * 30.0);
             float cx = floor(q.x); float hc = h21(float2(cx, 2.0));
             float cy = floor(q.y); float2 f = fract(q);
             float L = 48.0 + 30.0 * hc;
@@ -267,7 +268,7 @@ public final class WallShaders {
             float g = inside * bit * dot2;
             float3 col = mix(LD(float3(0.93, 0.95, 0.92), float3(0.015, 0.035, 0.03)), LD(float3(0.90, 0.93, 0.91), float3(0.01, 0.02, 0.025)), uv.y + 0.5);
             float3 gc = mix(LD(float3(0.52, 0.66, 0.58), float3(0.10, 0.34, 0.22)), LD(float3(0.34, 0.48, 0.40), float3(0.55, 0.80, 0.66)), smoothstep(1.5, 0.0, dist));
-            col = mix(col, gc, g * (0.10 + 0.9 * trail) * mix(0.75, 0.85, uDark));
+            col = mix(col, gc, g * (0.05 + 0.95 * trail) * mix(0.75, 0.85, uDark));
             return outc(col, p);
         }
         """;
@@ -300,7 +301,7 @@ public final class WallShaders {
             float mist = fbm(uv * float2(2.0, 5.0) + float2(t * 0.01, 0.0));
             col = mix(col, LD(float3(0.98, 0.97, 0.93), float3(0.06, 0.10, 0.09)), mist * 0.4 * smoothstep(0.2, -0.4, uv.y));
             float hill = -0.30 + 0.05 * vn(float2(uv.x * 3.0 + 2.0, 1.0)) + 0.02 * vn(float2(uv.x * 9.0, 4.0));
-            col = mix(col, LD(float3(0.80, 0.85, 0.74), float3(0.01, 0.025, 0.02)), smoothstep(hill + 0.004, hill - 0.004, uv.y));
+            col = mix(col, LD(float3(0.86, 0.89, 0.80), float3(0.01, 0.025, 0.02)), smoothstep(hill + 0.004, hill - 0.004, uv.y) * mix(0.6, 1.0, uDark));
             for (float k = 0.0; k < 2.0; k += 1.0) {
                 float s = 5.0 + 4.0 * k;
                 float2 q = uv * s + uTilt * (0.02 * (2.0 - k)) * s + k * 9.0;
@@ -308,7 +309,7 @@ public final class WallShaders {
                 float2 c = 0.28 * float2(sin(t * (0.15 + 0.2 * h.x) + h.y * 6.28), cos(t * (0.12 + 0.2 * h.y) + h.x * 6.28));
                 float2 f = fract(q) - 0.5 - c;
                 float blink = smoothstep(0.2, 1.0, sin(t * (0.35 + 0.3 * h.x) + h.y * 20.0));
-                float g = (exp(-dot(f, f) * 900.0) * 0.8 + exp(-dot(f, f) * 120.0) * 0.25) * blink * step(0.35, h21(id + 3.0));
+                float g = (exp(-dot(f, f) * 700.0) * 0.8 + exp(-dot(f, f) * 90.0) * 0.3) * blink * step(0.35, h21(id + 3.0));
                 col = mix(col, LD(float3(0.95, 0.80, 0.50), float3(0.85, 0.82, 0.45)), clamp(g, 0.0, 1.0) * (0.6 + 0.3 * k));
             }
             return outc(col, p);
@@ -330,7 +331,7 @@ public final class WallShaders {
             float3 L = normalize(float3(cos(la), sin(la), 1.6));
             float lit = dot(n, L);
             float edge = smoothstep(0.0, 0.03, min(min(f.x, f.y), abs(1.0 - f.x - f.y)));
-            float3 c0 = LD(float3(0.86, 0.87, 0.89), float3(0.05, 0.065, 0.085));
+            float3 c0 = LD(float3(0.91, 0.915, 0.925), float3(0.05, 0.065, 0.085));
             float3 c1 = LD(float3(0.98, 0.97, 0.95), float3(0.12, 0.15, 0.19));
             float3 col = mix(c0, c1, smoothstep(0.75, 1.0, lit));
             col = mix(col, LD(float3(0.94, 0.89, 0.83), float3(0.07, 0.12, 0.13)), smoothstep(0.55, 0.85, vn(uv * 2.0 + t * 0.01)) * 0.6);
@@ -341,24 +342,21 @@ public final class WallShaders {
 
     // Draped satin: broad folds with a soft sheen.
     static final String SILK = """
-        float fold(float2 q, float t) {
-            return 0.5 * sin(q.x * 2.0 + 1.7 * sin(q.y * 1.2 + t * 0.10) + q.y * 0.9) + 0.3 * sin(q.y * 2.9 + 1.3 * sin(q.x * 1.6 - t * 0.08)) + 0.15 * sin((q.x - q.y) * 4.3 + t * 0.06);
-        }
         half4 main(float2 p) {
             float2 uv = uvOf(p) + uTilt * 0.02; float t = uTime;
-            float2 q = uv * 2.6;
-            float h0 = fold(q, t); float hx = fold(q + float2(0.01, 0.0), t); float hy = fold(q + float2(0.0, 0.01), t);
-            float3 n = normalize(float3((h0 - hx) * 22.0, (h0 - hy) * 22.0, 1.0));
-            float3 L = normalize(float3(-0.4, 0.6, 0.7));
-            float dif = max(dot(n, L), 0.0);
-            float spec = pow(max(dot(reflect(-L, n), float3(0.0, 0.0, 1.0)), 0.0), 18.0);
-            float3 base = LD(float3(0.88, 0.82, 0.80), float3(0.05, 0.065, 0.07));
-            float3 lit = LD(float3(0.98, 0.95, 0.93), float3(0.15, 0.17, 0.17));
-            float3 col = mix(base, lit, dif * dif);
-            col += spec * LD(float3(0.06), float3(0.10, 0.09, 0.07));
+            float2 q = uv * 3.4;
+            float ph = q.x * 2.6 + q.y * 1.1 + 1.9 * sin(q.y * 1.3 + t * 0.09) + 0.8 * sin(q.y * 2.9 - q.x * 1.1 - t * 0.07);
+            float s1 = 0.5 + 0.5 * sin(ph);
+            float s2 = 0.5 + 0.5 * sin(ph * 0.5 + q.y * 0.7 + t * 0.05);
+            float sheen = s1 * s1 * s1;
+            float3 base = LD(float3(0.87, 0.81, 0.79), float3(0.045, 0.055, 0.06));
+            float3 mid = LD(float3(0.94, 0.90, 0.88), float3(0.10, 0.11, 0.115));
+            float3 hi = LD(float3(1.0, 0.98, 0.96), float3(0.21, 0.20, 0.18));
+            float3 col = mix(base, mid, smoothstep(0.1, 0.9, s2));
+            col = mix(col, hi, sheen * (0.5 + 0.5 * s2));
             return outc(col, p);
         }
-        """;
+        """;;
 
     // Sunlight rippling on the floor of a pool.
     static final String CAUSTICS = """
@@ -385,10 +383,10 @@ public final class WallShaders {
         half4 main(float2 p) {
             float2 uv = uvOf(p); float t = uTime; float y = uv.y + 0.5;
             float3 col = mix(LD(float3(0.99, 0.86, 0.76), float3(0.20, 0.10, 0.09)), LD(float3(0.74, 0.82, 0.92), float3(0.03, 0.045, 0.09)), smoothstep(0.0, 0.85, y));
-            float2 q = (uv + uTilt * 0.015) * float2(1.4, 4.5) + float2(t * 0.008, 0.0);
+            float2 q = (uv + uTilt * 0.015) * float2(1.4, 3.6) + float2(t * 0.008, 0.0);
             float n = fbm(q);
             float n2 = fbm(q + float2(0.0, -0.25));
-            float dens = smoothstep(0.48, 0.75, n) * smoothstep(-0.45, -0.1, uv.y) * smoothstep(0.5, 0.2, uv.y);
+            float dens = smoothstep(0.36, 0.66, n) * smoothstep(-0.45, -0.1, uv.y) * smoothstep(0.5, 0.2, uv.y);
             float lit = clamp((n - n2) * 4.0 + 0.5, 0.0, 1.0);
             float3 shade = LD(float3(0.86, 0.80, 0.86), float3(0.07, 0.06, 0.10));
             float3 glow = LD(float3(1.0, 0.92, 0.86), float3(0.38, 0.18, 0.12));
@@ -430,10 +428,10 @@ public final class WallShaders {
             float2 q = uv * 1.6;
             float w = fbm(q + float2(0.0, t * 0.012));
             float n = fbm(q * 1.3 + float2(w * 2.2, -w * 1.4) + float2(t * 0.007, -t * 0.01));
-            float core = smoothstep(0.5, 0.82, n);
-            float wisp = exp(-abs(n - 0.48) * 28.0) * 0.5;
+            float core = smoothstep(0.38, 0.78, n);
+            float wisp = exp(-abs(n - 0.42) * 22.0) * 0.6;
             float3 col = mix(LD(float3(0.96, 0.95, 0.93), float3(0.025, 0.025, 0.035)), LD(float3(0.94, 0.94, 0.93), float3(0.035, 0.04, 0.05)), uv.y + 0.5);
-            float3 ink = LD(float3(0.25, 0.30, 0.44), float3(0.22, 0.26, 0.31));
+            float3 ink = LD(float3(0.25, 0.30, 0.44), float3(0.32, 0.35, 0.40));
             col = mix(col, ink, clamp(core * 0.55 + wisp * 0.35, 0.0, 1.0) * mix(1.0, 0.85, uDark));
             return outc(col, p);
         }
@@ -450,12 +448,12 @@ public final class WallShaders {
             float g = length(float2(hx - h, hy - h)) / e;
             float N = 14.0;
             float v = h * N;
-            float lw = g * N * (1.6 / uRes.y) / 2.4 * 1.2;
+            float lw = g * N * 0.0035;
             float d = abs(fract(v + 0.5) - 0.5);
             float line = smoothstep(lw * 1.5, lw * 0.5, d);
             float major = step(abs(mod(floor(v + 0.5), 5.0)), 0.5);
             float3 col = mix(LD(float3(0.95, 0.94, 0.90), float3(0.045, 0.06, 0.06)), LD(float3(0.92, 0.93, 0.90), float3(0.06, 0.08, 0.08)), h);
-            float3 lc = LD(float3(0.72, 0.68, 0.60), float3(0.17, 0.23, 0.22));
+            float3 lc = LD(float3(0.74, 0.70, 0.62), float3(0.20, 0.27, 0.26));
             col = mix(col, lc, line * (0.55 + 0.45 * major));
             return outc(col, p);
         }
@@ -479,7 +477,7 @@ public final class WallShaders {
                 float3 lit = mix(LD(float3(0.97, 0.88, 0.77), float3(0.13, 0.13, 0.17)), LD(float3(0.93, 0.80, 0.66), float3(0.10, 0.10, 0.13)), fk);
                 float3 shd = mix(LD(float3(0.90, 0.80, 0.72), float3(0.07, 0.07, 0.10)), LD(float3(0.84, 0.70, 0.60), float3(0.045, 0.045, 0.07)), fk);
                 float3 lc = mix(shd, lit, sun);
-                lc *= 1.0 - 0.025 * sin((uv.y * 140.0 + sin(uv.x * 9.0 + k) * 3.0)) * smoothstep(0.0, 0.05, dpt);
+                lc *= 1.0 - 0.012 * sin((uv.y * 140.0 + sin(uv.x * 9.0 + k) * 3.0)) * smoothstep(0.0, 0.05, dpt);
                 col = mix(col, lc, smoothstep(-0.0015, 0.0015, dpt));
             }
             return outc(col, p);
@@ -490,20 +488,20 @@ public final class WallShaders {
     static final String METEORS = """
         half4 main(float2 p) {
             float2 uv = uvOf(p); float t = uTime;
-            float3 col = mix(LD(float3(0.96, 0.90, 0.88), float3(0.05, 0.06, 0.10)), LD(float3(0.80, 0.85, 0.93), float3(0.015, 0.02, 0.045)), uv.y + 0.5);
-            float2 sq = uv * 60.0 + uTilt * 0.6; float2 id = floor(sq); float2 h = h22(id);
+            float3 col = mix(LD(float3(0.96, 0.90, 0.88), float3(0.05, 0.06, 0.10)), LD(float3(0.68, 0.75, 0.88), float3(0.015, 0.02, 0.045)), uv.y + 0.5);
+            float2 sq = uv * 45.0 + uTilt * 0.6; float2 id = floor(sq); float2 h = h22(id);
             float2 f = fract(sq) - 0.5 - (h - 0.5) * 0.6;
-            col = mix(col, LD(float3(1.0), float3(0.85, 0.88, 0.95)), step(0.86, h21(id + 2.0)) * smoothstep(0.15, 0.0, length(f)) * (0.5 + 0.3 * sin(t * h.x + h.y * 6.0)) * mix(0.8, 0.6, uDark));
+            col = mix(col, LD(float3(1.0), float3(0.85, 0.88, 0.95)), step(0.86, h21(id + 2.0)) * smoothstep(0.17, 0.0, length(f)) * (0.6 + 0.3 * sin(t * h.x + h.y * 6.0)) * 0.8);
             float a = -0.55;
             float2 r = float2(cos(a) * uv.x - sin(a) * uv.y, sin(a) * uv.x + cos(a) * uv.y) + uTilt * 0.01;
             float2 g = r * float2(1.6, 14.0);
             float2 cid = floor(g); float2 cf = fract(g) - 0.5;
-            float ph = fract(t * 0.05 + h21(cid + 1.0) * 17.0);
-            float on = step(0.75, h21(cid + 9.0)) * step(ph, 0.15);
+            float ph = fract(t * 0.06 + h21(cid + 1.0) * 17.0);
+            float on = step(0.6, h21(cid + 9.0)) * step(ph, 0.15);
             float x = -0.4 + ph / 0.15 * 0.8;
             float along = x - cf.x;
             float streak = smoothstep(0.0, 0.01, along) * exp(-along * 7.0) * smoothstep(0.06, 0.0, abs(cf.y)) * smoothstep(0.15, 0.05, ph);
-            col = mix(col, LD(float3(1.0), float3(0.75, 0.80, 0.88)), clamp(streak * on, 0.0, 1.0) * 0.7);
+            col = mix(col, LD(float3(1.0), float3(0.80, 0.84, 0.90)), clamp(streak * on, 0.0, 1.0) * 0.8);
             return outc(col, p);
         }
         """;
@@ -568,14 +566,14 @@ public final class WallShaders {
             float sd = length(uv - sc);
             float bands = step(0.0, sin((uv.y - hz) * 120.0 + 1.0) + 1.6 * smoothstep(hz, sc.y, uv.y) - 0.3);
             float sun = smoothstep(0.17, 0.168, sd) * bands * step(hz, uv.y);
-            col = mix(col, mix(LD(float3(0.98, 0.70, 0.62), float3(0.48, 0.20, 0.18)), LD(float3(0.99, 0.86, 0.70), float3(0.55, 0.34, 0.20)), smoothstep(hz, sc.y + 0.17, uv.y)), sun * 0.85);
+            col = mix(col, mix(LD(float3(0.98, 0.74, 0.66), float3(0.36, 0.15, 0.15)), LD(float3(0.99, 0.87, 0.74), float3(0.42, 0.26, 0.17)), smoothstep(hz, sc.y + 0.17, uv.y)), sun * 0.85);
             float below = step(uv.y, hz);
             float z = 0.18 / max(hz - uv.y, 0.002);
-            float gx = uv.x * z; float gz = z + t * 0.4;
-            float w = 0.025 * z;
-            float lx = smoothstep(w + 0.02, w * 0.5, abs(fract(gx) - 0.5) * 2.0 - 1.0 + 0.04);
-            float lz = smoothstep(w + 0.02, w * 0.5, abs(fract(gz) - 0.5) * 2.0 - 1.0 + 0.04);
-            float grid = max(lx, lz) * exp(-z * 0.08);
+            float gx = uv.x * z * 8.0; float gz = z * 3.0 + t * 0.3;
+            float wx = 0.02 * z; float wz = 0.0075 * z * z / 0.18;
+            float lx = smoothstep(wx * 1.5, wx * 0.5, 0.5 - abs(fract(gx) - 0.5));
+            float lz = smoothstep(wz * 1.5, wz * 0.5, 0.5 - abs(fract(gz) - 0.5)) * step(wz, 0.3);
+            float grid = max(lx, lz) * exp(-z * 0.12);
             float3 ground = mix(LD(float3(0.92, 0.88, 0.90), float3(0.05, 0.035, 0.06)), LD(float3(0.96, 0.92, 0.90), float3(0.10, 0.05, 0.08)), exp(-z * 0.15));
             ground = mix(ground, LD(float3(0.86, 0.68, 0.70), float3(0.40, 0.18, 0.22)), grid * 0.6);
             col = mix(col, ground, below);
