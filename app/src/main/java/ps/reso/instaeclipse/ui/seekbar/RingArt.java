@@ -292,6 +292,9 @@ public final class RingArt {
         p.setStyle(Paint.Style.STROKE);
     }
 
+    /** Rings with a smaller outer radius than this (dp) use the small-size motif. */
+    static final float SMALL_RADIUS_DP = 24f;
+
     /** Whether this ring draws the character's own scene (Android 13+, see {@link SceneShaders}). */
     public boolean scene() {
         return style == CustomCharacter.STYLE || SceneGpu.hasRing(style);
@@ -321,7 +324,12 @@ public final class RingArt {
             return true;
         }
         if (android.os.Build.VERSION.SDK_INT < 33) return false;
-        android.graphics.RuntimeShader s = SceneGpu.ring(style);
+        android.graphics.RuntimeShader s = null;
+        // Feed-size avatars get the simplified ring: the full heroes only read as shapes there.
+        if (r + stroke / 2f < SMALL_RADIUS_DP * android.content.res.Resources.getSystem().getDisplayMetrics().density) {
+            s = SceneGpu.ringSmall(style);
+        }
+        if (s == null) s = SceneGpu.ring(style);
         if (s == null) return false;
         now = advance(now, now > 0);
         long loop = SceneShaders.RING_LOOP;

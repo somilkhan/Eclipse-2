@@ -146,6 +146,13 @@ public final class SceneShaders {
         return b == null ? null : COMMON + RING_LIB + b + RING_MAIN;
     }
 
+    /** The small-size ring program for a design (see {@link ScenesSmall}), or null. */
+    @Nullable
+    public static String ringSmall(int style) {
+        String b = ScenesSmall.ring(style);
+        return b == null ? null : COMMON + RING_LIB + ScenesSmall.LIB + b + RING_MAIN;
+    }
+
     /** The whole chat program for a design, or null when it has none. */
     @Nullable
     public static String chat(int style) {

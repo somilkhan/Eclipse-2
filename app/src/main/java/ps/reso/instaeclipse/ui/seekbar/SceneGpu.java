@@ -49,6 +49,27 @@ public final class SceneGpu {
         return (RuntimeShader) s;
     }
 
+    private static final android.util.SparseArray<Object> SMALL = new android.util.SparseArray<>();
+
+    /**
+     * The simplified ring for small avatars (feed, under about 48 dp): one bold hero and a plain
+     * band, so it still reads at that size. Null when the style has none or it failed; the caller
+     * then uses the full ring.
+     */
+    @Nullable
+    static synchronized RuntimeShader ringSmall(int style) {
+        if (!hasRing(style) || FAILED.contains("s" + style)) return null;
+        Object s = SMALL.get(style);
+        if (s == null) {
+            String src = SceneShaders.ringSmall(style);
+            if (src == null) return null;
+            s = make("s" + style, src);
+            if (s == null) return null;
+            SMALL.put(style, s);
+        }
+        return (RuntimeShader) s;
+    }
+
     /** A new chat program for a style, or null. */
     @Nullable
     public static synchronized RuntimeShader chat(int style) {
