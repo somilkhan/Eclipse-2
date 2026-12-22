@@ -301,5 +301,125 @@ final class ScenesF {
                 return c;
             }
             """;
+
+    // Josh A: a thorny black-rose stem; a dark rose travels round shedding petals, a small moon watches.
+    static final String JOSH_RING = """
+            float4 joshRose(float4 c, float2 q) {
+                // q: rose centre at 0, strokes.
+                float a = atan(q.y, q.x), r = length(q);
+                float outer = r - 0.95 * (0.82 + 0.18 * abs(cos(a * 2.5)));
+                float3 ink = float3(0.06, 0.03, 0.04);
+                // Two leaves.
+                float lf = min(sdEllipse(rot(q - float2(-0.95, -0.35), 0.5), float2(0.55, 0.22)), sdEllipse(rot(q - float2(0.9, -0.45), -0.6), float2(0.5, 0.2)));
+                c = over(c, ink, fill(min(outer, lf) - 0.14));
+                c = over(c, float3(0.13, 0.22, 0.13), fill(lf));
+                float3 red = mix(float3(0.2, 0.02, 0.06), float3(0.5, 0.06, 0.12), clamp(r, 0.0, 1.0));
+                c = over(c, red, fill(outer));
+                // The petals curl in a spiral to the heart.
+                float sp = fract(a / TAU * 2.0 + r * 1.35);
+                float curl = smoothstep(0.08, 0.0, abs(sp - 0.5) - 0.02) * step(r, 0.85);
+                c = over(c, float3(0.72, 0.16, 0.22), curl * fill(outer) * 0.85);
+                c = over(c, float3(0.1, 0.01, 0.03), fill(sdCircle(q, 0.18)) * 0.8);
+                return c;
+            }
+            float4 ring(float2 p) {
+                float v = rv(p), a = turns(p);
+                float4 c = float4(0.0);
+                float b = band(p);
+                float3 ink = float3(0.06, 0.04, 0.05);
+                // Thorny stem: two edges of thorns, alternating in and out.
+                float id;
+                float2 q = cells(p, fit(2.4), 0.0, id);
+                float sd = sign(mod(id, 2.0) - 0.5);
+                float2 tq = float2(q.x, q.y * sd - 0.3);
+                float th = max(abs(tq.x + tq.y * 0.35) - (0.32 - tq.y * 0.5), max(-tq.y, tq.y - 0.62));
+                float stem = min(abs(v) - 0.3, th);
+                c = over(c, ink, fill(stem - 0.13));
+                float3 st = mix(float3(0.09, 0.13, 0.1), float3(0.2, 0.27, 0.19), clamp(0.5 - v * 1.5, 0.0, 1.0));
+                c = over(c, st, fill(stem));
+                c = over(c, float3(0.42, 0.5, 0.36), fill(abs(v + 0.08) - 0.04) * fill(abs(v) - 0.3) * 0.6);
+                // A small full moon resting on the stem.
+                float2 mq = at(p, 0.125);
+                float md = sdCircle(mq - float2(0.0, 0.25), 0.62);
+                c = over(c, ink, fill(md - 0.12));
+                c = over(c, mix(float3(0.95, 0.93, 0.85), float3(0.8, 0.79, 0.74), clamp(mq.x * 0.6 + 0.4, 0.0, 1.0)), fill(md));
+                c = over(c, float3(0.74, 0.72, 0.68), fill(sdCircle(mq - float2(-0.15, 0.4), 0.16)) * 0.7);
+                // Dark petals drifting off behind the rose.
+                float pos = uT / 24.0;
+                for (int i = 0; i < 3; i++) {
+                    float fi = float(i);
+                    float k = fract(uT / 3.0 + fi / 3.0);
+                    float2 pq = at(p, pos) + float2(1.2 + k * 3.2, -0.2 - sin(k * PI) * 1.0 + k * 0.3);
+                    pq = rot(pq, k * 4.0 + fi);
+                    float pd = sdEllipse(pq, float2(0.34, 0.2));
+                    float fa = smoothstep(0.0, 0.1, k) * (1.0 - smoothstep(0.7, 1.0, k));
+                    c = over(c, ink, fill(pd - 0.1) * fa);
+                    c = over(c, float3(0.45, 0.06, 0.12), fill(pd) * fa);
+                }
+                // The rose travels round once in 24 s, turning a little.
+                float2 rq = at(p, pos);
+                rq = rot(rq, 0.2 * sin(uT * TAU / 4.0));
+                c = joshRose(c, rq / 1.45);
+                return c;
+            }
+            """;
+
+    // Josh A: a quiet night under a big soft full moon, dark rose petals falling slowly.
+    static final String JOSH_CHAT = """
+            float3 scene(float2 uv) {
+                float H = uH(), t = uT;
+                // Night: deep blue-grey, a little lighter round the moon.
+                float3 c = mix(float3(0.09, 0.11, 0.17), float3(0.04, 0.05, 0.08), uv.y / H);
+                float2 mo = float2(0.7, 0.36);
+                float md = length(uv - mo);
+                c += float3(0.16, 0.16, 0.18) * exp(-md * 4.0) * 0.6;
+                // The full moon, soft edged, with faint seas.
+                float3 moon = float3(0.93, 0.91, 0.84);
+                float sea = vnoise((uv - mo) * 9.0 + 3.0);
+                moon = mix(moon, float3(0.78, 0.77, 0.74), smoothstep(0.5, 0.75, sea) * 0.7);
+                c = mix(c, moon, fillp(md - 0.17, 4.0));
+                // Thin clouds drift across it.
+                float cl = fbm(float2(uv.x * 2.2 - t / 120.0 * 2.2, uv.y * 7.0));
+                c = mix(c, float3(0.2, 0.21, 0.26), smoothstep(0.55, 0.8, cl) * 0.55);
+                // A rose stem rising at the bottom left.
+                float2 sq = uv - float2(0.0, H);
+                float sx = 0.09 + 0.05 * sin(-sq.y * 7.0);
+                float stem = abs(sq.x - sx) - 0.008;
+                stem = max(stem, -sq.y - 0.42);
+                float th = 9.0;
+                for (int i = 0; i < 4; i++) {
+                    float fi = float(i);
+                    float yy = -0.08 - fi * 0.09;
+                    float s = mod(fi, 2.0) < 0.5 ? 1.0 : -1.0;
+                    float xx = 0.09 + 0.05 * sin(-yy * 7.0);
+                    float2 tp = float2(sq.x - xx, sq.y - yy);
+                    tp.x *= s;
+                    th = min(th, max(abs(tp.y + tp.x * 0.5) - (0.012 - tp.x * 0.5), max(-tp.x, tp.x - 0.022)));
+                }
+                float2 rh = sq - float2(0.09 + 0.05 * sin(0.46 * 7.0), -0.47);
+                float ra = atan(rh.y, rh.x), rr = length(rh);
+                float rose = rr - 0.07 * (0.82 + 0.18 * abs(cos(ra * 2.5)));
+                float3 ink = float3(0.05, 0.04, 0.06);
+                c = mix(c, ink, fillp(min(stem, th), 1.5));
+                c = mix(c, float3(0.26, 0.04, 0.08), fillp(rose, 1.5));
+                float sp = fract(ra / TAU * 2.0 + rr * 19.0);
+                c = mix(c, float3(0.45, 0.08, 0.14), smoothstep(0.1, 0.0, abs(sp - 0.5) - 0.02) * fillp(rose + 0.006, 1.0) * 0.8);
+                // Dark petals falling slowly, turning as they go.
+                for (int i = 0; i < 6; i++) {
+                    float fi = float(i);
+                    float per = fi < 3.0 ? 30.0 : 40.0;
+                    float k = fract(t / per + hash(fi * 3.3));
+                    float x = fract(hash(fi * 7.1) + 0.05 * sin(k * TAU * 2.0 + fi));
+                    float2 pc = float2(x, -0.05 + k * (H + 0.1));
+                    float2 q = rot(uv - pc, k * TAU * 2.0 + fi);
+                    float s = 0.6 + 0.4 * hash(fi * 1.9);
+                    q.x *= 0.5 + 0.5 * abs(cos(k * TAU * 3.0 + fi));
+                    float pd = sdEllipse(q, float2(0.018, 0.011) * s);
+                    c = mix(c, float3(0.3, 0.05, 0.09), fillp(pd, 1.5) * 0.9);
+                    c = mix(c, float3(0.52, 0.1, 0.16), fillp(abs(pd + 0.002) - 0.001, 1.0) * 0.5);
+                }
+                return c;
+            }
+            """;
     // ART-END
 }
