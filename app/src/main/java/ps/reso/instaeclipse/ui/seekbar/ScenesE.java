@@ -403,20 +403,20 @@ final class ScenesE {
                 float pos = uT / 8.0;
                 float dm = (fract(a - pos + 0.5) - 0.5) * L;
                 // Its path height at a point dm strokes behind it.
-                float ph = 0.45 * sin((a * 2.0) * TAU) - 0.35;
+                float ph = 0.45 * sin((a * 2.0) * TAU) - 0.5;
                 float slope = 0.45 * cos(pos * 2.0 * TAU) * 2.0 * TAU / L;
                 // Dotted trail: dots fixed on the ring, visible over the stretch behind the plane.
                 float id;
                 float2 s = cells(p, fit(0.7), 0.0, id);
                 float tr = step(dm, -1.2) * smoothstep(-L * 0.4, -1.2, dm);
-                float dot1 = length(float2(s.x, v - ph)) - 0.12;
+                float dot1 = length(float2(s.x, v - ph)) - 0.14;
                 c = over(c, float3(0.45, 0.24, 0.08), fill(dot1 - 0.08) * tr * 0.8);
                 c = over(c, float3(1.0), fill(dot1) * tr);
                 float2 q = at(p, pos);
-                q.y = q.y - (0.45 * sin(pos * 2.0 * TAU) - 0.35);
+                q.y = q.y - (0.45 * sin(pos * 2.0 * TAU) - 0.5);
                 q.y = -q.y;
                 q = rot(q, atan(-slope, 1.0));
-                c = cdPlane(c, q / 1.1);
+                c = cdPlane(c, q / 1.75);
                 return c;
             }
             """;
@@ -427,9 +427,9 @@ final class ScenesE {
             float3 scene(float2 uv) {
                 float H = uH();
                 float t = uT;
-                float3 c = mix(float3(0.56, 0.74, 0.88), float3(0.99, 0.82, 0.6), smoothstep(0.0, H, uv.y));
-                // Sun low on the right, soft halo and broad slow rays.
-                float2 sq = uv - float2(0.86, H * 0.62);
+                float3 c = mix(float3(0.99, 0.84, 0.62), float3(0.6, 0.76, 0.9), smoothstep(0.0, H * 0.8, uv.y));
+                // Sun high on the right, soft halo and broad slow rays.
+                float2 sq = uv - float2(0.84, 0.16);
                 float r = length(sq);
                 float ang = atan(sq.y, sq.x);
                 float rays = 0.5 + 0.5 * sin(ang * 12.0 + t * TAU / 120.0);
@@ -443,17 +443,17 @@ final class ScenesE {
                 float ct = fbm(float2(uv.x * 2.0 - t / 120.0 * 2.0, uv.y * 4.0 + 3.0));
                 float top = smoothstep(0.35, 0.0, uv.y + (0.5 - ct) * 0.3) * smoothstep(0.45, 0.7, ct);
                 c = mix(c, float3(0.98, 0.97, 0.96), top * 0.7);
-                // The paper plane glides across every 30 s on a gentle wave, dotted trail behind.
-                float k = fract(t / 30.0);
+                // The paper plane glides across every 40 s on a gentle wave, dotted trail behind.
+                float k = fract(t / 40.0);
                 float x0 = -0.2 + k * 1.4;
-                float yb = H * 0.22;
+                float yb = H * 0.3;
                 float wy = yb + 0.05 * sin(uv.x * 5.0);
-                float behind = step(uv.x, x0 - 0.05) * smoothstep(x0 - 0.7, x0 - 0.05, uv.x);
-                float dd = length(float2(fract(uv.x / 0.03) - 0.5, (uv.y - wy) / 0.03)) * 0.03 - 0.004;
-                c = mix(c, float3(1.0), fillp(dd, 1.5) * behind * 0.8);
+                float behind = step(uv.x, x0 - 0.1) * smoothstep(x0 - 0.7, x0 - 0.05, uv.x);
+                float dd = length(float2(fract(uv.x / 0.03) - 0.5, (uv.y - wy) / 0.03)) * 0.03 - 0.0055;
+                c = mix(c, float3(1.0), fillp(dd, 1.5) * behind * 0.95);
                 float py = yb + 0.05 * sin(x0 * 5.0);
                 float sl = atan(0.25 * cos(x0 * 5.0), 1.0);
-                float2 q = rot(uv - float2(x0, py), -sl);
+                float2 q = rot(uv - float2(x0, py), -sl) / 1.7;
                 float2 A = float2(0.05, 0.0);
                 float up = max(max(-q.y, q.x - 0.05), q.y - (0.05 - q.x) * 0.3);
                 float lo = max(max(q.y - 0.0, q.x - 0.05), -q.y - (0.05 - q.x) * 0.16);
