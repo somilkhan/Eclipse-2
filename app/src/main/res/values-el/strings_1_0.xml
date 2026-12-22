@@ -706,4 +706,8 @@
     <string name="clone_outdated">Παλαιότερο InstaEclipse μέσα: κάντε ξανά patch</string>
     <string name="menu_repatch_title">Αυτό το Instagram τρέχει παλαιότερο InstaEclipse</string>
     <string name="menu_repatch_sub">Η εφαρμογή InstaEclipse είναι νεότερη. Κάντε ξανά patch σε αυτό το Instagram από εκεί· μέχρι τότε όλα λειτουργούν όπως πριν.</string>
+    <string name="home_newer_title">Το Instagram %1$s υποστηρίζεται πλέον</string>
+    <string name="home_newer_body">Το InstaEclipse ελέγχθηκε σε αυτή τη νεότερη έκδοση. Ενημέρωσε το Instagram για τα καλύτερα αποτελέσματα.</string>
+    <string name="home_newer_dismiss">Απόκρυψη</string>
+    <string name="home_compat_newer_supported">Το Instagram %1$s υποστηρίζεται πλέον κι αυτό. Ενημέρωσε για τα καλύτερα αποτελέσματα.</string>
 </resources>

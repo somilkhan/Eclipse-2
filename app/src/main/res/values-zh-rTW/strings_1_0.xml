@@ -704,4 +704,8 @@
     <string name="clone_outdated">內建舊版 InstaEclipse：請重新修補</string>
     <string name="menu_repatch_title">此 Instagram 執行的是舊版 InstaEclipse</string>
     <string name="menu_repatch_sub">InstaEclipse 應用程式較新。請在應用程式中重新修補此 Instagram；在此之前一切照常運作。</string>
+    <string name="home_newer_title">現已支援 Instagram %1$s</string>
+    <string name="home_newer_body">InstaEclipse 已在這個較新的版本上檢查過。更新 Instagram 以獲得最佳效果。</string>
+    <string name="home_newer_dismiss">關閉</string>
+    <string name="home_compat_newer_supported">現在也支援 Instagram %1$s。更新以獲得最佳效果。</string>
 </resources>

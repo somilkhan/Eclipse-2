@@ -704,4 +704,8 @@
     <string name="clone_outdated">Bên trong là InstaEclipse cũ hơn: hãy vá lại</string>
     <string name="menu_repatch_title">Instagram này đang chạy InstaEclipse cũ hơn</string>
     <string name="menu_repatch_sub">Ứng dụng InstaEclipse mới hơn. Hãy vá lại Instagram này từ ứng dụng đó; trước đó mọi thứ vẫn hoạt động như cũ.</string>
+    <string name="home_newer_title">Instagram %1$s hiện đã được hỗ trợ</string>
+    <string name="home_newer_body">InstaEclipse đã được kiểm tra trên phiên bản mới hơn này. Hãy cập nhật Instagram để có kết quả tốt nhất.</string>
+    <string name="home_newer_dismiss">Bỏ qua</string>
+    <string name="home_compat_newer_supported">Instagram %1$s hiện cũng đã được hỗ trợ. Hãy cập nhật để có kết quả tốt nhất.</string>
 </resources>

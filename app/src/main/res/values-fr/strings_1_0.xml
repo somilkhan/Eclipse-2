@@ -713,4 +713,8 @@
     <string name="clone_outdated">InstaEclipse plus ancien à l\'intérieur : à patcher à nouveau</string>
     <string name="menu_repatch_title">Cet Instagram utilise un InstaEclipse plus ancien</string>
     <string name="menu_repatch_sub">L\'app InstaEclipse est plus récente. Patchez à nouveau cet Instagram depuis l\'app ; d\'ici là, tout fonctionne comme avant.</string>
+    <string name="home_newer_title">Instagram %1$s est maintenant pris en charge</string>
+    <string name="home_newer_body">InstaEclipse a été vérifié sur cette version plus récente. Mets Instagram à jour pour de meilleurs résultats.</string>
+    <string name="home_newer_dismiss">Masquer</string>
+    <string name="home_compat_newer_supported">Instagram %1$s est aussi pris en charge maintenant. Mets à jour pour de meilleurs résultats.</string>
 </resources>

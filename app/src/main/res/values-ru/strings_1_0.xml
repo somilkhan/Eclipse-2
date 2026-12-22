@@ -712,4 +712,8 @@
     <string name="clone_outdated">Внутри старый InstaEclipse: пропатчьте заново</string>
     <string name="menu_repatch_title">В этом Instagram старая версия InstaEclipse</string>
     <string name="menu_repatch_sub">Приложение InstaEclipse новее. Пропатчьте этот Instagram заново в нём; до тех пор всё работает как раньше.</string>
+    <string name="home_newer_title">Instagram %1$s теперь поддерживается</string>
+    <string name="home_newer_body">InstaEclipse проверен на этой более новой версии. Обновите Instagram для лучшей работы.</string>
+    <string name="home_newer_dismiss">Скрыть</string>
+    <string name="home_compat_newer_supported">Instagram %1$s теперь тоже поддерживается. Обновите для лучшей работы.</string>
 </resources>

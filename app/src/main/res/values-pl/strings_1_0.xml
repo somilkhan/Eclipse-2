@@ -715,4 +715,8 @@
     <string name="clone_outdated">Starszy InstaEclipse w środku: załataj ponownie</string>
     <string name="menu_repatch_title">Ten Instagram ma starszy InstaEclipse</string>
     <string name="menu_repatch_sub">Aplikacja InstaEclipse jest nowsza. Załataj ten Instagram ponownie z jej poziomu; do tego czasu wszystko działa jak dotąd.</string>
+    <string name="home_newer_title">Instagram %1$s jest teraz obsługiwany</string>
+    <string name="home_newer_body">InstaEclipse sprawdzono na tej nowszej wersji. Zaktualizuj Instagram, aby uzyskać najlepsze wyniki.</string>
+    <string name="home_newer_dismiss">Odrzuć</string>
+    <string name="home_compat_newer_supported">Instagram %1$s jest teraz również obsługiwany. Zaktualizuj, aby uzyskać najlepsze wyniki.</string>
 </resources>

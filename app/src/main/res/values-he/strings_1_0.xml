@@ -695,4 +695,8 @@
     <string name="clone_outdated">InstaEclipse ישן יותר בפנים: תקן שוב</string>
     <string name="menu_repatch_title">Instagram הזו מריצה InstaEclipse ישן יותר</string>
     <string name="menu_repatch_sub">אפליקציית InstaEclipse חדשה יותר. תקן שוב את Instagram הזו דרכה; עד אז הכול ממשיך לעבוד כרגיל.</string>
+    <string name="home_newer_title">Instagram %1$s נתמך עכשיו</string>
+    <string name="home_newer_body">InstaEclipse נבדק בגרסה החדשה הזו. עדכן את Instagram לתוצאות הטובות ביותר.</string>
+    <string name="home_newer_dismiss">סגירה</string>
+    <string name="home_compat_newer_supported">גם Instagram %1$s נתמך עכשיו. עדכן לתוצאות הטובות ביותר.</string>
 </resources>

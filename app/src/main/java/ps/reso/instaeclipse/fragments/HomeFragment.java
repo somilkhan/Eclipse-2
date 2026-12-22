@@ -164,6 +164,11 @@ public class HomeFragment extends Fragment {
     private MaterialButton open;
     private LinearLayout broken;
     private TextView brokenTitle;
+    /** A newer checked Instagram than the installed one, and the card that offers it. */
+    private LinearLayout newer;
+    private TextView newerTitle;
+    private MaterialButton newerGet;
+    private String newerVersion;
     /** Patched copies with an older InstaEclipse inside, and the notice about them. */
     private LinearLayout stale;
     private TextView staleTitle;
@@ -189,6 +194,7 @@ public class HomeFragment extends Fragment {
         TabPage page = new TabPage(ctx, getString(R.string.app_name));
         screen = page.screen;
         buildStatus(ctx);
+        buildNewer(ctx);
         buildBroken(ctx);
         buildStale(ctx);
         buildUpdates(ctx);
@@ -271,6 +277,83 @@ public class HomeFragment extends Fragment {
         buttons.addView(open, olp);
         status.setOnClickListener(v -> explainStatus());
         screen.addView(status, Ui.matchWrap());
+    }
+
+    /** Small card under the status: a newer Instagram is supported, with a way to get it. */
+    private void buildNewer(Context ctx) {
+        newer = new LinearLayout(ctx);
+        newer.setOrientation(LinearLayout.VERTICAL);
+        newer.setPaddingRelative(Ui.dp(ctx, 20), Ui.dp(ctx, 8), Ui.dp(ctx, 8), Ui.dp(ctx, 16));
+        RowGroup.shape(newer, Appearance.color(ctx, com.google.android.material.R.attr.colorSurfaceContainerHigh),
+                0, true, true);
+        LinearLayout top = new LinearLayout(ctx);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        newerTitle = Ui.text(ctx, R.style.TextAppearance_IE_M3_Row, "");
+        ViewCompat.setAccessibilityHeading(newerTitle, true);
+        top.addView(newerTitle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        ImageButton close = ScreenHeader.iconButton(ctx, R.drawable.m3_close, R.string.home_newer_dismiss, () -> {
+            if (newerVersion != null) notices(ctx).edit().putString(PREF_NEWER_DISMISSED, newerVersion).apply();
+            showNewer();
+        });
+        close.setImageTintList(android.content.res.ColorStateList.valueOf(
+                Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurfaceVariant)));
+        top.addView(close, new LinearLayout.LayoutParams(Ui.dp(ctx, 48), Ui.dp(ctx, 48)));
+        newer.addView(top, Ui.matchWrap());
+        TextView body = Ui.text(ctx, R.style.TextAppearance_IE_M3_Support, getString(R.string.home_newer_body));
+        body.setTextColor(Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurfaceVariant));
+        LinearLayout.LayoutParams blp = Ui.matchWrap();
+        blp.setMarginEnd(Ui.dp(ctx, 12));
+        newer.addView(body, blp);
+        newerGet = Ui.button(ctx, "", true, () -> {
+            if (newerVersion != null) Ui.openUrl(ctx, ExportBrand.apkMirrorUrl(newerVersion));
+        });
+        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        glp.topMargin = Ui.dp(ctx, 12);
+        glp.setMarginEnd(Ui.dp(ctx, 12));
+        glp.gravity = Gravity.END;
+        newer.addView(newerGet, glp);
+        LinearLayout.LayoutParams lp = Ui.matchWrap();
+        lp.topMargin = Ui.dp(ctx, 16);
+        newer.setVisibility(View.GONE);
+        screen.addView(newer, lp);
+    }
+
+    private static final String PREF_NEWER_DISMISSED = "newerSupportedDismissed";
+
+    /** Home's own notes (what was dismissed). Kept out of the settings that go to Instagram. */
+    private static SharedPreferences notices(Context ctx) {
+        return ctx.getSharedPreferences("home_notices", Context.MODE_PRIVATE);
+    }
+
+    /** Shows the card when a newer checked build exists and that build wasn't dismissed. */
+    private void showNewer() {
+        Context ctx = getContext();
+        if (ctx == null) return;
+        String v = checked && instagram != null ? IgCompat.newerSupported(version) : null;
+        newerVersion = v;
+        boolean show = v != null && !v.equals(notices(ctx).getString(PREF_NEWER_DISMISSED, null));
+        newer.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (show) {
+            newerTitle.setText(getString(R.string.home_newer_title, v));
+            newerGet.setText(getString(R.string.home_compat_get_tested, v));
+        }
+    }
+
+    /**
+     * Test builds only: "adb shell setprop debug.ie.igversion 455.0.0.8.72" makes Home act as if
+     * that Instagram were installed. Empty (the default) means the real version.
+     */
+    @Nullable
+    private static String versionOverride() {
+        if (!BuildConfig.VERBOSE_LOG) return null;
+        try {
+            String v = (String) Class.forName("android.os.SystemProperties")
+                    .getMethod("get", String.class).invoke(null, "debug.ie.igversion");
+            return v == null || v.trim().isEmpty() ? null : v.trim();
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     private void buildBroken(Context ctx) {
@@ -456,7 +539,8 @@ public class HomeFragment extends Fragment {
             }
             String active = found.isEmpty() ? null : found.contains(chosen) ? chosen
                     : found.contains(CommonUtils.IG_PACKAGE_NAME) ? CommonUtils.IG_PACKAGE_NAME : found.get(0);
-            String v = active == null ? null : versionOf(pm, active);
+            String override = active == null ? null : versionOverride();
+            String v = active == null ? null : override != null ? override : versionOf(pm, active);
             Map<String, Boolean> hosts = active == null ? null : AppLinks.state(app, active);
             List<String> old = OutdatedCopies.find(app);
             List<String> mine = OutdatedCopies.patched(app);
@@ -563,6 +647,7 @@ public class HomeFragment extends Fragment {
                 statusText.setText(getString(R.string.home_instagram_version, shown) + "\n" + featuresOn());
             }
         }
+        showNewer();
         broken.setVisibility(failed > 0 ? View.VISIBLE : View.GONE);
         if (failed > 0) {
             String first = health.failed.get(0);
@@ -667,11 +752,18 @@ public class HomeFragment extends Fragment {
             default: message = R.string.home_compat_msg_unknown;
         }
         String tested = IgCompat.recommendedFor(version);
+        String newerOne = IgCompat.newerSupported(version);
+        String text = getString(message, version, tested, BuildConfig.VERSION_NAME);
+        if (newerOne != null) text += "\n\n" + getString(R.string.home_compat_newer_supported, newerOne);
         com.google.android.material.dialog.MaterialAlertDialogBuilder b = GlassDialogs.builder(requireContext())
                 .setTitle(getString(R.string.home_compat_dialog_title, version))
-                .setMessage(getString(message, version, tested, BuildConfig.VERSION_NAME))
+                .setMessage(text)
                 .setPositiveButton(android.R.string.ok, null);
-        if (!IgCompat.isVerified(st)) {
+        if (newerOne != null && IgCompat.isVerified(st)) {
+            // The installed build is checked too, but a newer one is: offer that one.
+            b.setNeutralButton(getString(R.string.home_compat_get_tested, newerOne),
+                    (d, w) -> Ui.openUrl(requireContext(), ExportBrand.apkMirrorUrl(newerOne)));
+        } else if (!IgCompat.isVerified(st)) {
             b.setNeutralButton(getString(R.string.home_compat_get_tested, tested),
                     (d, w) -> Ui.openUrl(requireContext(), ExportBrand.apkMirrorUrl(tested)));
         }

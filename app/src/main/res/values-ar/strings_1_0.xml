@@ -707,4 +707,8 @@
     <string name="clone_outdated">يحتوي على InstaEclipse أقدم: أعد ترقيعه</string>
     <string name="menu_repatch_title">يعمل Instagram هذا بنسخة أقدم من InstaEclipse</string>
     <string name="menu_repatch_sub">تطبيق InstaEclipse أحدث. أعد ترقيع Instagram هذا منه؛ وحتى ذلك الحين يستمر كل شيء في العمل كما هو.</string>
+    <string name="home_newer_title">أصبح Instagram %1$s مدعومًا الآن</string>
+    <string name="home_newer_body">تم فحص InstaEclipse على هذا الإصدار الأحدث. حدّث Instagram للحصول على أفضل النتائج.</string>
+    <string name="home_newer_dismiss">إخفاء</string>
+    <string name="home_compat_newer_supported">أصبح Instagram %1$s مدعومًا الآن أيضًا. حدّثه للحصول على أفضل النتائج.</string>
 </resources>

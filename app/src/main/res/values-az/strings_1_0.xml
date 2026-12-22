@@ -705,4 +705,8 @@
     <string name="clone_outdated">Daxilində köhnə InstaEclipse var: yenidən patch edin</string>
     <string name="menu_repatch_title">Bu Instagram köhnə InstaEclipse ilə işləyir</string>
     <string name="menu_repatch_sub">InstaEclipse tətbiqi daha yenidir. Bu Instagram-ı oradan yenidən patch edin; o vaxta qədər hər şey olduğu kimi işləyir.</string>
+    <string name="home_newer_title">Instagram %1$s artıq dəstəklənir</string>
+    <string name="home_newer_body">InstaEclipse bu yeni versiyada yoxlanılıb. Ən yaxşı nəticə üçün Instagram-ı yeniləyin.</string>
+    <string name="home_newer_dismiss">Bağla</string>
+    <string name="home_compat_newer_supported">Instagram %1$s də artıq dəstəklənir. Ən yaxşı nəticə üçün yeniləyin.</string>
 </resources>

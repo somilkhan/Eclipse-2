@@ -116,6 +116,26 @@ public final class IgCompat {
         return ExportBrand.TARGET_INSTAGRAM;
     }
 
+    /**
+     * The newest checked build (device-tested, offline-checked or added by an over-the-air update)
+     * that is newer than {@code versionName} and on the same channel, or null when there is none.
+     * Alpha (x.0.0.0.y) and stable users are never pointed at the other channel.
+     */
+    public static String newerSupported(String versionName) {
+        if (versionName == null) return null;
+        String v = versionName.trim();
+        if (major(v) < 0) return null;
+        boolean alpha = isAlpha(v);
+        String best = null;
+        for (String[] list : new String[][]{DEVICE_TESTED, CHECKED_OFFLINE, fromUpdate}) {
+            for (String t : list) {
+                if (major(t) < 0 || isAlpha(t) != alpha || compare(t, v) <= 0) continue;
+                if (best == null || compare(t, best) > 0) best = t;
+            }
+        }
+        return best;
+    }
+
     /** One-line summary for log exports, e.g. "458.0.0.0.67, 457.0.0.55.73 (offline hook check; no device test)". */
     public static String evidenceSummary() {
         StringBuilder sb = new StringBuilder();
