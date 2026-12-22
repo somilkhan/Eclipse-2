@@ -299,21 +299,21 @@ final class ScenesE {
                 // Moon at about 11 o'clock, grey with craters.
                 float2 mq = at(p, 0.88);
                 mq.y = -mq.y;
-                mq -= float2(0.0, 0.15);
-                float mo = sdCircle(mq, 0.55);
+                mq = (mq - float2(0.0, 0.35)) / 1.5;
+                float mo = sdCircle(mq, 0.6);
                 c = over(c, float3(0.03, 0.03, 0.08), fill(mo - 0.12));
                 float3 mc = mix(float3(0.6, 0.6, 0.66), float3(0.88, 0.88, 0.9), clamp(0.5 - mq.x * 0.6 + mq.y * 0.4, 0.0, 1.0));
-                float cr = min(sdCircle(mq - float2(0.15, 0.18), 0.13), sdCircle(mq - float2(-0.2, -0.15), 0.09));
+                float cr = min(sdCircle(mq - float2(0.22, 0.05), 0.17), sdCircle(mq - float2(-0.2, -0.3), 0.07));
                 mc = mix(mc, mc * 0.78, fill(cr));
                 c = over(c, mc, fill(mo));
                 // Rocket: one lap in 6 s, trail behind it on the band.
                 float pos = uT / 6.0;
                 float dm = (fract(a - pos + 0.5) - 0.5) * L;
-                float tr = step(dm, -0.9) * smoothstep(-L * 0.3, -1.0, dm);
-                c = over(c, float3(0.75, 0.88, 1.0), fill(abs(v - 0.0) - 0.07) * tr * 0.8 * b);
+                float tr = step(dm, -2.2) * smoothstep(-L * 0.3, -2.2, dm);
+                c = over(c, float3(0.75, 0.88, 1.0), fill(abs(v + 0.1) - 0.1) * tr * 0.85 * b);
                 float2 q = at(p, pos);
                 q.y = -q.y;
-                c = lgRocket(c, q / 1.15, 0.5 + 0.5 * sin(uT * TAU * 4.0));
+                c = lgRocket(c, (q - float2(0.0, 0.2)) / 1.9, 0.5 + 0.5 * sin(uT * TAU * 4.0));
                 return c;
             }
             """;
@@ -350,8 +350,8 @@ final class ScenesE {
                 c = mix(c, float3(0.6, 0.56, 0.5) * (1.0 - 0.0), fillp(rg, 1.5) * (1.0 - back) * 0.9);
                 // Moon, upper right.
                 float2 mq = uv - float2(0.84, H * 0.14);
-                float3 mc = mix(float3(0.45, 0.45, 0.52), float3(0.78, 0.78, 0.82), clamp(0.5 - mq.x * 9.0 + mq.y * 6.0, 0.0, 1.0));
-                mc = mix(mc, mc * 0.8, fillp(sdCircle(mq - float2(0.02, 0.015), 0.018), 1.5));
+                float3 mc = mix(float3(0.45, 0.45, 0.52), float3(0.78, 0.78, 0.82), clamp(0.6 - mq.x * 7.0 - mq.y * 5.0, 0.0, 1.0));
+                mc = mix(mc, mc * 0.9, fillp(sdCircle(mq - float2(-0.015, -0.02), 0.014), 1.5));
                 c = mix(c, mc, fillp(sdCircle(mq, 0.065), 1.5));
                 // Rocket crossing high, once a minute, slow, with a fading trail.
                 float k = fract(t / 60.0);
