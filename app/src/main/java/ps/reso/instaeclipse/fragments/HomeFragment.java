@@ -652,7 +652,7 @@ public class HomeFragment extends Fragment {
                 ps.reso.instaeclipse.utils.core.IgSupportList.refresh(app, () -> view.post(() -> {
                     if (!isAdded() || getView() != view) return;
                     releasedOverride();
-                    showNotices();
+                    showStatus();
                 }));
             });
         }, "ie-home-status").start();
