@@ -1549,6 +1549,12 @@ public class DialogUtils {
         }
     }
 
+    /** A muted second line under a switch, for how-to notes that don't belong in the title. */
+    private static ToggleRow withSummary(Context context, ToggleRow row, int summaryRes) {
+        row.setSummary(I18n.t(context, summaryRes));
+        return row;
+    }
+
     private static void setFlagValue(String flag, boolean value) {
         try {
             FeatureFlags.class.getField(flag).setBoolean(null, value);
@@ -3103,6 +3109,7 @@ public class DialogUtils {
 
         // Child switches
         ToggleRow extremeModeSwitch = createSwitch(context, R.drawable.ic_block, A_DANGER, I18n.t(context, R.string.ig_dialog_distraction_extreme_mode), FeatureFlags.isExtremeMode);
+        extremeModeSwitch.setSummary(I18n.t(context, R.string.menu_sub_extreme_mode));
         extremeModeSwitch.markCountExcluded(); // mode master, not a feature switch (see b4 count definition)
         ToggleRow disableStoriesSwitch = createSwitch(context, R.drawable.ic_story_ring, A_SUCCESS, I18n.t(context, R.string.ig_dialog_distraction_disable_stories), FeatureFlags.disableStories);
         ToggleRow disableFeedSwitch = createSwitch(context, R.drawable.ic_block, A_SUCCESS, I18n.t(context, R.string.ig_dialog_distraction_disable_feed), FeatureFlags.disableFeed);
@@ -3512,7 +3519,7 @@ public class DialogUtils {
                         () -> setRowEnabled(tsFormat, FeatureFlags.exactTimestamps)),
                 tsFormat,
                 extraSwitch(context, A_FEED, "highResolutionImages"),
-                flagSwitch(context, R.drawable.ic_search, A_FEED, R.string.ig_dialog_misc_photo_zoom, "enablePhotoZoom"),
+                withSummary(context, flagSwitch(context, R.drawable.ic_search, A_FEED, R.string.ig_dialog_misc_photo_zoom, "enablePhotoZoom"), R.string.menu_sub_photo_zoom),
                 flagSwitch(context, R.drawable.ic_movie, A_FEED, R.string.ig_dialog_misc_disable_video_autoplay, "disableVideoAutoPlay"),
                 flagSwitch(context, R.drawable.ic_restart, A_FEED, R.string.ig_confirm_refresh, "confirmFeedRefresh"),
                 createActionRow(context, R.drawable.ic_ui_corner_radius, feedCornerLabel(context), A_FEED,
@@ -4779,7 +4786,7 @@ public class DialogUtils {
 
         // ---- App icon (long-press the Instagram logo opens the free picker) ----
         layout.addView(cardOf(context,
-                flagSwitch(context, R.drawable.ic_palette, A_THEME, R.string.ig_free_app_icons, "freeAppIcons")));
+                withSummary(context, flagSwitch(context, R.drawable.ic_palette, A_THEME, R.string.ig_free_app_icons, "freeAppIcons"), R.string.menu_sub_free_app_icons)));
 
         layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_glass_tab_bar_section)));
         layout.addView(cardOf(context,
