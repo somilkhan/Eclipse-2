@@ -55,6 +55,7 @@
     <string name="sb_place_chat">רקע הצ׳אט</string>
     <string name="sb_place_ring">טבעות סטוריז</string>
     <string name="sb_place_voice">הקלטה קולית</string>
+    <string name="sb_place_typing">נקודות הקלדה</string>
     <string name="sb_like_follows">הקשה כפולה עוקבת אחרי הדמויות</string>
     <string name="sb_like_follows_desc">עיצוב הדמויות שלך מופיע כשמקישים פעמיים לסימון לייק. כבה כדי להשתמש באנימציות הלייק של אינסטגרם.</string>
     <string name="sb_like_follows_on">עוקב אחרי הדמויות</string>

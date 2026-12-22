@@ -55,6 +55,7 @@
     <string name="sb_place_chat">Chattbakgrund</string>
     <string name="sb_place_ring">Berättelseringar</string>
     <string name="sb_place_voice">Röstinspelning</string>
+    <string name="sb_place_typing">Skrivprickar</string>
     <string name="sb_like_follows">Dubbeltryck följer Figurer</string>
     <string name="sb_like_follows_desc">Din Figurer-design spelas när du gillar med dubbeltryck. Stäng av för att använda Instagrams egna gilla-animationer.</string>
     <string name="sb_like_follows_on">Följer Figurer</string>

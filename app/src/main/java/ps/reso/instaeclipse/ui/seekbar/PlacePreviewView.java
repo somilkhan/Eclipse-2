@@ -18,12 +18,12 @@ import ps.reso.instaeclipse.mods.extras.VoiceWaveHook;
 /**
  * A live preview of one place the Characters drive, drawn with the same code Instagram's copy
  * uses: the feed video bar, pull to refresh, the double-tap like, the story bar, the story rings,
- * the voice recording wave and the chat background. Only the scenery around it (a post, a list,
+ * the voice recording wave, the chat background and the typing dots. Only the scenery around it (a post, a list,
  * a few bubbles) is made up. It plays by itself; a double-tap on the like preview likes again.
  */
 public final class PlacePreviewView extends View {
 
-    public static final int REELS = 0, FEED = 1, REFRESH = 2, LIKE = 3, STORY = 4, CHAT = 5, RING = 6, VOICE = 7;
+    public static final int REELS = 0, FEED = 1, REFRESH = 2, LIKE = 3, STORY = 4, CHAT = 5, RING = 6, VOICE = 7, TYPING = 8;
 
     private static final float[][] AVATARS = {{0.93f, 0.55f, 0.45f}, {0.45f, 0.62f, 0.93f}, {0.55f, 0.80f, 0.55f}, {0.85f, 0.62f, 0.90f}};
 
@@ -36,6 +36,7 @@ public final class PlacePreviewView extends View {
     private SeekBarArt bar;
     private StoryBarArt story;
     private RingArt[] rings;
+    private TypingArt typing;
     private LikeBurst burst;
     private float burstX = Float.NaN, burstY;
     private long nextLike, lastTap;
@@ -58,6 +59,7 @@ public final class PlacePreviewView extends View {
             rings = new RingArt[4];
             for (int i = 0; i < rings.length; i++) rings[i] = new RingArt(style, 9173 * (i + 1));
         }
+        if (place == TYPING) typing = new TypingArt(style);
         nextLike = born + 500;
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     }
@@ -84,6 +86,7 @@ public final class PlacePreviewView extends View {
             case RING: return 112;
             case STORY: return 150;
             case VOICE: return 96;
+            case TYPING: return 120;
             default: return 132;
         }
     }
@@ -109,6 +112,7 @@ public final class PlacePreviewView extends View {
             case CHAT: drawChat(c, w, h, now); return;          // the backdrop moves by itself, the bubbles stay still
             case RING: drawRings(c, w, h, now); break;
             case VOICE: drawVoice(c, w, h, now); break;
+            case TYPING: drawTyping(c, w, h, now); break;
             default: break;
         }
         postInvalidateOnAnimation();
@@ -255,6 +259,32 @@ public final class PlacePreviewView extends View {
     }
 
     /** The recording bar: the wave grows as you speak and the pearl rides the newest bar. */
+    /** A chat: one message from them, then their typing bubble with the dots drawn as the hook draws them. */
+    private void drawTyping(Canvas c, int w, int h, long now) {
+        float pad = 14f * dp, av = 28f * dp;
+        int bubble = dark ? 0xFF2B2930 : 0xFFE9E6EA;
+        fill.setShader(null);
+        // Their earlier message.
+        float top = pad;
+        fill.setColor(ink(0x33));
+        c.drawCircle(pad + av / 2f, top + 18f * dp, av / 2f, fill);
+        fill.setColor(bubble);
+        rect.set(pad + av + 8f * dp, top, pad + av + 8f * dp + 150f * dp, top + 36f * dp);
+        c.drawRoundRect(rect, 18f * dp, 18f * dp, fill);
+        line(c, rect.left + 14f * dp, rect.centerY() - 3f * dp, rect.right - 22f * dp, 6f * dp, ink(0x44));
+        // The typing bubble.
+        float bw = (TypingArt.WIDTH_DP + 20f) * dp, bh = (TypingArt.HEIGHT_DP + 6f) * dp, bt = h - pad - bh;
+        fill.setColor(ink(0x33));
+        c.drawCircle(pad + av / 2f, bt + bh - av / 2f, av / 2f, fill);
+        fill.setColor(bubble);
+        rect.set(pad + av + 8f * dp, bt, pad + av + 8f * dp + bw, bt + bh);
+        c.drawRoundRect(rect, bh / 2f, bh / 2f, fill);
+        int n = c.save();
+        c.translate(rect.left + 10f * dp, bt + 3f * dp);
+        typing.draw(c, TypingArt.WIDTH_DP * dp, TypingArt.HEIGHT_DP * dp, dp, android.animation.ValueAnimator.areAnimatorsEnabled() ? now : 0L);
+        c.restoreToCount(n);
+    }
+
     private void drawVoice(Canvas c, int w, int h, long now) {
         float pad = 12f * dp, pillH = 48f * dp, top = (h - pillH) / 2f;
         fill.setShader(null);

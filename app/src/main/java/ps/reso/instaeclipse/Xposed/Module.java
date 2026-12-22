@@ -941,6 +941,13 @@ public class Module {
                         ModuleLog.line("(InstaEclipse | VoiceWave): ❌ Failed to hook: " + t);
                     }
 
+                    // Characters design on the DM typing bubble (only what we see)
+                    try {
+                        if (!skip("TypingDotsHook")) new ps.reso.instaeclipse.mods.extras.TypingDotsHook().install(dexKitBridge, hostClassLoader);
+                    } catch (Throwable t) {
+                        ModuleLog.line("(InstaEclipse | TypingDots): ❌ Failed to hook: " + t);
+                    }
+
                     // Rounded corners on reels
                     try {
                         if (!skip("RoundedReelsHook")) new ps.reso.instaeclipse.mods.extras.RoundedReelsHook().install(dexKitBridge, hostClassLoader);

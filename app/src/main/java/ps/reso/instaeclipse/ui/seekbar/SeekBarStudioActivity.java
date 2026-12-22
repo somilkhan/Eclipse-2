@@ -48,8 +48,8 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
 
     private static final String TINT = "reelSeekBarTint";
     /** Per place: its own design (used while Sync is off), or -1 for the synced one. */
-    private static final String[] PLACES = {"seekBarReels", "seekBarFeed", "seekBarRefresh", "seekBarLike", "seekBarStory", "seekBarChat", "seekBarRing", "seekBarVoice"};
-    private static final int[] PLACE_NAMES = {R.string.anim_place_reels, R.string.anim_place_feed, R.string.sb_place_refresh, R.string.sb_place_like, R.string.sb_place_story, R.string.anim_place_chat, R.string.sb_place_ring, R.string.sb_place_voice};
+    private static final String[] PLACES = {"seekBarReels", "seekBarFeed", "seekBarRefresh", "seekBarLike", "seekBarStory", "seekBarChat", "seekBarRing", "seekBarVoice", "seekBarTyping"};
+    private static final int[] PLACE_NAMES = {R.string.anim_place_reels, R.string.anim_place_feed, R.string.sb_place_refresh, R.string.sb_place_like, R.string.sb_place_story, R.string.anim_place_chat, R.string.sb_place_ring, R.string.sb_place_voice, R.string.sb_place_typing};
     /** The double-tap like's place, and the switch that hands the like to Characters. */
     private static final int LIKE = 3;
     private static final String FOLLOWS = "likeFollowsCharacters";

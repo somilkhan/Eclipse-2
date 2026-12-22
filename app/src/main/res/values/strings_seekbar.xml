@@ -55,6 +55,7 @@
     <string name="sb_place_chat">Chat background</string>
     <string name="sb_place_ring">Story rings</string>
     <string name="sb_place_voice">Voice recording</string>
+    <string name="sb_place_typing">Typing dots</string>
     <string name="sb_like_follows">Double-tap follows Characters</string>
     <string name="sb_like_follows_desc">Your Characters design plays when you double-tap to like. Turn it off to use Instagram\'s own like animations.</string>
     <string name="sb_like_follows_on">Follows Characters</string>
