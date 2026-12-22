@@ -161,5 +161,145 @@ final class ScenesF {
                 return c;
             }
             """;
+
+    // Cairokee: the ring is the Nile at dusk, gold light on the water; a felucca sails round it.
+    static final String CAIRO_RING = """
+            float cairoTri(float2 p, float2 a, float2 b, float2 c) {
+                float2 e0 = b - a, e1 = c - b, e2 = a - c;
+                float2 v0 = p - a, v1 = p - b, v2 = p - c;
+                float2 q0 = v0 - e0 * clamp(dot(v0, e0) / dot(e0, e0), 0.0, 1.0);
+                float2 q1 = v1 - e1 * clamp(dot(v1, e1) / dot(e1, e1), 0.0, 1.0);
+                float2 q2 = v2 - e2 * clamp(dot(v2, e2) / dot(e2, e2), 0.0, 1.0);
+                float s = sign(e0.x * e2.y - e0.y * e2.x);
+                float2 d = min(min(float2(dot(q0, q0), s * (v0.x * e0.y - v0.y * e0.x)),
+                                   float2(dot(q1, q1), s * (v1.x * e1.y - v1.y * e1.x))),
+                                   float2(dot(q2, q2), s * (v2.x * e2.y - v2.y * e2.x)));
+                return -sqrt(d.x) * sign(d.y);
+            }
+            float4 cairoBoat(float4 c, float2 q) {
+                // q: x forward, y up towards the photo, strokes; waterline at y = 0.
+                float hull = max(sdEllipse(q - float2(0.0, 0.12), float2(0.95, 0.32)), q.y - 0.16);
+                hull = max(hull, -(q.y + 0.3 - 0.25 * q.x * q.x));
+                float mast = sdSeg(q, float2(-0.1, 0.1), float2(-0.1, 1.35)) - 0.05;
+                float sail = cairoTri(q, float2(1.05, 0.38), float2(-0.7, 1.8), float2(-0.45, 0.4));
+                float all = min(min(hull, mast), sail);
+                float3 ink = float3(0.1, 0.07, 0.1);
+                c = over(c, ink, fill(all - 0.13));
+                c = over(c, mix(float3(0.96, 0.9, 0.78), float3(1.0, 0.8, 0.55), clamp(q.y * 0.5, 0.0, 1.0)), fill(sail));
+                c = over(c, float3(0.86, 0.72, 0.56), fill(abs(q.x + 0.45 - (q.y - 0.4) * 0.18) - 0.03) * fill(sail) * 0.5);
+                c = over(c, ink, fill(mast));
+                c = over(c, float3(0.45, 0.24, 0.12), fill(hull));
+                c = over(c, float3(0.78, 0.5, 0.25), fill(abs(q.y - 0.08) - 0.04) * fill(hull));
+                return c;
+            }
+            float4 ring(float2 p) {
+                float v = rv(p), a = turns(p);
+                float4 c = float4(0.0);
+                float b = band(p);
+                // The Nile at dusk: deep blue water, warmer near the outer bank, gold light streaks drifting.
+                float k = clamp(0.5 - v, 0.0, 1.0);
+                float3 w = mix(float3(0.16, 0.3, 0.44), float3(0.07, 0.15, 0.27), k);
+                float n = fit(4.0);
+                float s = sin((a * n - uT / 4.0) * TAU) * 0.5 + sin((a * n * 2.0 + uT / 3.0) * TAU + v * 3.0) * 0.5;
+                float lane = abs(fract(v * 1.5 + 0.25 + 0.1 * sin(a * n * TAU)) - 0.5);
+                w = mix(w, float3(0.98, 0.72, 0.38), smoothstep(0.55, 0.95, s) * smoothstep(0.25, 0.1, lane) * 0.85);
+                c = over(c, float3(0.06, 0.08, 0.12), fill(abs(v) - 0.62));
+                c = over(c, w, b);
+                // A felucca sails round once every 24 s, rocking on the swell.
+                float2 q = at(p, uT / 24.0);
+                q.y = -q.y;
+                q.y -= 0.12;
+                q = rot(q, 0.06 * sin(uT * TAU / 3.0));
+                c = cairoBoat(c, q / 1.2);
+                return c;
+            }
+            """;
+
+    // Cairokee: Cairo at dusk over the Nile, domes and minarets, feluccas drifting, lights on the water.
+    static final String CAIRO_CHAT = """
+            float cairoTriC(float2 p, float2 a, float2 b, float2 c) {
+                float2 e0 = b - a, e1 = c - b, e2 = a - c;
+                float2 v0 = p - a, v1 = p - b, v2 = p - c;
+                float2 q0 = v0 - e0 * clamp(dot(v0, e0) / dot(e0, e0), 0.0, 1.0);
+                float2 q1 = v1 - e1 * clamp(dot(v1, e1) / dot(e1, e1), 0.0, 1.0);
+                float2 q2 = v2 - e2 * clamp(dot(v2, e2) / dot(e2, e2), 0.0, 1.0);
+                float s = sign(e0.x * e2.y - e0.y * e2.x);
+                float2 d = min(min(float2(dot(q0, q0), s * (v0.x * e0.y - v0.y * e0.x)),
+                                   float2(dot(q1, q1), s * (v1.x * e1.y - v1.y * e1.x))),
+                                   float2(dot(q2, q2), s * (v2.x * e2.y - v2.y * e2.x)));
+                return -sqrt(d.x) * sign(d.y);
+            }
+            float cairoSky(float x, out float kind) {
+                // Skyline height above the horizon, width units; kind 1 = minaret.
+                kind = 0.0;
+                float cx = x * 22.0;
+                float id = floor(cx), f = fract(cx);
+                float h = 0.02 + 0.07 * hash(id * 1.37) * hash(id * 2.1);
+                // Domes.
+                float dm = 9.0;
+                float dx = fract(x * 3.0 + 0.2) - 0.5;
+                float hd = sqrt(max(0.0, 0.0036 - dx * dx * 0.36)) + 0.05;
+                if (abs(dx) < 0.1 && hash(floor(x * 3.0 + 0.2)) > 0.3) h = max(h, hd);
+                // Minarets: a wide base, a slim shaft and a pointed cap.
+                float mx = abs(fract(x * 5.0 + 0.55) - 0.5) * 0.2;
+                float mid = floor(x * 5.0 + 0.55);
+                if (hash(mid * 5.3) > 0.3) {
+                    float mh = 0.15 + 0.07 * hash(mid * 9.1);
+                    if (mx < 0.022) h = max(h, mh * 0.45);
+                    if (mx < 0.016) h = max(h, mh * 0.75);
+                    if (mx < 0.01) h = max(h, mh + 0.035 * (1.0 - mx / 0.01));
+                }
+                return h;
+            }
+            float3 scene(float2 uv) {
+                float H = uH(), t = uT;
+                float hz = H * 0.7;
+                float y = uv.y / hz;
+                // Dusk: deep blue above, rose and amber down to the horizon.
+                float3 c = mix(float3(0.12, 0.17, 0.3), float3(0.62, 0.38, 0.4), smoothstep(0.2, 0.85, y));
+                c = mix(c, float3(0.98, 0.66, 0.38), smoothstep(0.8, 1.0, y));
+                float cl = vnoise(float2(uv.x * 2.5 + t / 120.0 * 2.0, uv.y * 14.0));
+                c = mix(c, float3(0.95, 0.62, 0.5), smoothstep(0.6, 0.8, cl) * smoothstep(0.4, 0.8, y) * 0.3);
+                // Skyline silhouette with warm windows.
+                float kind;
+                float sh = cairoSky(uv.x, kind);
+                float3 ink = float3(0.17, 0.12, 0.17);
+                float above = hz - uv.y;
+                float inS = fillp(above - sh, 1.2) * step(0.0, above);
+                float2 wg = float2(uv.x * 90.0, uv.y * 60.0);
+                float win = step(0.8, hash2(floor(wg))) * step(0.004, above) * step(above, sh - 0.006);
+                win *= smoothstep(0.35, 0.15, abs(fract(wg.x) - 0.5)) * smoothstep(0.35, 0.15, abs(fract(wg.y) - 0.5));
+                win *= 0.6 + 0.4 * sin(t * TAU / 30.0 + hash2(floor(wg)) * 6.0);
+                c = mix(c, ink, inS);
+                c = mix(c, float3(1.0, 0.78, 0.42), win * 0.8);
+                // The Nile: dark water with the sky's glow and lights stretched in it.
+                if (uv.y > hz) {
+                    float d = (uv.y - hz) / (H - hz);
+                    float3 wc = mix(float3(0.36, 0.26, 0.32), float3(0.08, 0.12, 0.2), smoothstep(0.0, 0.7, d));
+                    float r = vnoise(float2(uv.x * 40.0, uv.y * 260.0 - t / 20.0 * 4.0));
+                    float lit = step(0.5, sin(uv.x * 90.0 + 1.3) * 0.5 + sin(uv.x * 37.0) * 0.5);
+                    wc = mix(wc, float3(1.0, 0.72, 0.4), smoothstep(0.62, 0.85, r) * lit * (1.0 - d) * 0.7);
+                    wc = mix(wc, float3(0.8, 0.55, 0.45), smoothstep(0.7, 0.9, r) * 0.15);
+                    c = wc;
+                    c = mix(c, ink, fillp(abs(uv.y - hz) - 0.003, 1.2) * 0.7);
+                }
+                // Two feluccas drifting in opposite directions.
+                for (int i = 0; i < 2; i++) {
+                    float fi = float(i);
+                    float dir = fi == 0.0 ? 1.0 : -1.0;
+                    float s = fi == 0.0 ? 1.0 : 0.7;
+                    float bx = fract(t / 120.0 * dir + fi * 0.45) * 1.4 - 0.2;
+                    float2 q = (uv - float2(bx, hz + 0.07 + fi * 0.09)) / s;
+                    q.x *= dir;
+                    q.y -= 0.003 * sin(t * TAU / 6.0 + fi * 2.0);
+                    float hull = max(sdEllipse(q - float2(0.0, -0.004), float2(0.07, 0.024)), -q.y - 0.006);
+                    float sail = cairoTriC(q, float2(0.065, -0.012), float2(-0.06, -0.17), float2(-0.04, -0.014));
+                    c = mix(c, ink, fillp(min(hull, sail) - 0.002, 1.5));
+                    c = mix(c, float3(0.95, 0.86, 0.72), fillp(sail, 1.2) * 0.9);
+                    c = mix(c, float3(0.42, 0.24, 0.14), fillp(hull, 1.2));
+                }
+                return c;
+            }
+            """;
     // ART-END
 }
