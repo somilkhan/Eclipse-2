@@ -1,6 +1,7 @@
 package ps.reso.instaeclipse;
 
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 
@@ -80,6 +81,20 @@ public class MainActivity extends AppCompatActivity {
             showTab(item.getItemId(), true);
             return true;
         });
+        if (savedInstanceState == null) openAskedTab(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        openAskedTab(intent);
+    }
+
+    /** "Open full settings" in Instagram's menu asks for the Features tab. */
+    private void openAskedTab(@Nullable Intent intent) {
+        if (intent != null && "features".equals(intent.getStringExtra("ie_open_tab"))) {
+            nav.post(() -> selectTab(R.id.nav_features));
+        }
     }
 
     private void applyInsets() {
