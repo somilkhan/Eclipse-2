@@ -207,36 +207,6 @@ public final class GlassTopBarHook {
             GlassLive.register(carrier, this::invalidateNow);
         }
 
-        private WeakReference<View> pillRef = new WeakReference<>(null);
-        private Drawable pillOriginal;
-
-        /** The search field itself as a glass capsule (iOS look), over whatever the bar blurs. */
-        private void searchPill(View top) {
-            View host = null;
-            for (int id : new int[]{searchEditId, searchHintsId}) {
-                View v = id != 0 ? top.findViewById(id) : null;
-                if (v == null || v.getWidth() == 0) continue;
-                Drawable bg = v.getBackground();
-                if (bg instanceof SearchPill) return;
-                if (host == null || bg != null) host = v;
-                if (bg != null) break;
-            }
-            if (host == null) return;
-            Drawable bg = host.getBackground();
-            pillOriginal = bg;
-            pillRef = new WeakReference<>(host);
-            boolean dark = Color.luminance(color) < 0.5f;
-            host.setBackground(new SearchPill(density, dark));
-            if (host.getBackgroundTintList() != null) host.setBackgroundTintList(null);
-            if (host.getParent() instanceof ViewGroup row) row.setClipChildren(false);
-        }
-
-        private void restorePill() {
-            View h = pillRef.get();
-            if (h != null && h.getBackground() instanceof SearchPill) h.setBackground(pillOriginal);
-            pillRef = new WeakReference<>(null);
-        }
-
         void invalidateNow() {
             View carrier = carrierRef.get();
             if (carrier == null) return;
@@ -778,6 +748,36 @@ public final class GlassTopBarHook {
             View top = topRef.get();
             if (kind == EXPLORE && top != null) searchPill(top);
             if (top != null && top.isAttachedToWindow() && top.isShown()) redraw(false);
+        }
+
+        private WeakReference<View> pillRef = new WeakReference<>(null);
+        private Drawable pillOriginal;
+
+        /** The search field itself as a glass capsule (iOS look), over whatever the bar blurs. */
+        private void searchPill(View top) {
+            View host = null;
+            for (int id : new int[]{searchEditId, searchHintsId}) {
+                View v = id != 0 ? top.findViewById(id) : null;
+                if (v == null || v.getWidth() == 0) continue;
+                Drawable bg = v.getBackground();
+                if (bg instanceof SearchPill) return;
+                if (host == null || bg != null) host = v;
+                if (bg != null) break;
+            }
+            if (host == null) return;
+            Drawable bg = host.getBackground();
+            pillOriginal = bg;
+            pillRef = new WeakReference<>(host);
+            boolean dark = Color.luminance(color) < 0.5f;
+            host.setBackground(new SearchPill(density, dark));
+            if (host.getBackgroundTintList() != null) host.setBackgroundTintList(null);
+            if (host.getParent() instanceof ViewGroup row) row.setClipChildren(false);
+        }
+
+        private void restorePill() {
+            View h = pillRef.get();
+            if (h != null && h.getBackground() instanceof SearchPill) h.setBackground(pillOriginal);
+            pillRef = new WeakReference<>(null);
         }
 
         void invalidateNow() {
