@@ -208,7 +208,7 @@ public final class FontBrowser {
             ImageView chev = new ImageView(sheet.ctx);
             chev.setImageDrawable(I18n.drawable(sheet.ctx, R.drawable.ic_chevron_right));
             chev.setImageTintList(ColorStateList.valueOf(sheet.sub));
-            chev.setAutoMirrored(true);
+            if (chev.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL || act.getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) chev.setScaleX(-1f);
             chev.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             row.addView(chev, new LinearLayout.LayoutParams(sheet.dp(20), sheet.dp(20)));
             row.setClickable(true);
