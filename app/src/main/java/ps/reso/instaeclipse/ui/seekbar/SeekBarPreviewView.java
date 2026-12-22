@@ -88,7 +88,7 @@ public final class SeekBarPreviewView extends View {
             if (a == MotionEvent.ACTION_UP && !moved) {
                 long now = SystemClock.uptimeMillis();
                 if (now - lastTap < 320) {                         // a double-tap: show this design's like
-                    burst = LikeBurst.of(style, now);
+                    burst = LikeBurst.of(style, now, getContext());
                     burstX = e.getX();
                     burstY = Math.max(getHeight() * 0.3f, Math.min(getHeight() * 0.6f, e.getY()));
                     manualUntil = 0;

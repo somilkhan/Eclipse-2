@@ -53,9 +53,12 @@ final class LikeGpu {
     private final RuntimeShader bar, heart;
     private final Paint barPaint = new Paint(), heartPaint = new Paint(), mask = new Paint(), shadow = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final float phase = (float) (Math.random() * 20.0);
+    /** Countries play their own little scene: no jump, the like's progress drives it. */
+    private final boolean country;
 
     private LikeGpu(int style) {
         this.style = style;
+        country = ExtraShaders.isFlag(style);
         bar = new RuntimeShader(SeekBarShaders.source(style));
         heart = new RuntimeShader(ExtraShaders.heart(style));
         barPaint.setShader(bar);
@@ -94,8 +97,11 @@ final class LikeGpu {
         return 1f + y * y * ((k + 1f) * y + k);
     }
 
-    /** Draws the like at {@code t} (0..1) centred on (cx, cy) for a heart {@code size} px wide. */
-    void draw(Canvas c, float t, float cx, float cy, float size) {
+    /**
+     * Draws the like at {@code t} (0..1) centred on (cx, cy) for a heart {@code size} px wide. In
+     * {@code lite} (battery saver) a country leaves out its scene and plays only its own move.
+     */
+    void draw(Canvas c, float t, float cx, float cy, float size, boolean lite) {
         float u = size / 36f * (style == 11 ? 1.25f : 1f);
         float gx = cx, gy = cy + size * 0.28f;
         float pop = 0.2f + 0.8f * back(span(t, 0f, 0.2f), 2.2f);
@@ -106,6 +112,10 @@ final class LikeGpu {
         if (t > 0.58f) {                                                                           // land and settle
             float k = t - 0.58f;
             sy -= 0.17f * (float) Math.exp(-k * 14f) * (float) Math.cos(k * 38f);
+        }
+        if (country) {                                                // buildings and buses don't jump
+            h = 0f;
+            sy = 1f;
         }
         float sx = 1f / (float) Math.sqrt(sy);
         float touch = span(t, 0.14f, 0.32f) * (1f - span(t, 0.62f, 0.86f));
@@ -144,6 +154,7 @@ final class LikeGpu {
         bar.setFloatUniform("uPlay", 1f);
         bar.setFloatUniform("uPop", pop);
         bar.setFloatUniform("uBlink", 0f);
+        if (country) bar.setFloatUniform("uScene", lite ? 0f : 1f);
         c.drawRect(-r * 1.4f, -r * 1.7f, r * 1.4f, r * 0.6f, barPaint);
         float cut = CUT[style];
         if (!Float.isNaN(cut)) {                                      // the bar under the feet fades away

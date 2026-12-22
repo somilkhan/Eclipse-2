@@ -62,6 +62,10 @@ public final class RingArt {
             a = vivid(a);
             b = vivid(b);
         }
+        if (CountryArt.is(style)) {                 // a country wears its own colours and pattern
+            cols = CountryArt.ringColours(style);
+            return;
+        }
         float[] hsv = new float[3];
         Color.colorToHSV(mix(a, b, 0.5f), hsv);
         hsv[0] = (hsv[0] + 35f) % 360f;
@@ -106,6 +110,7 @@ public final class RingArt {
         body.setLocalMatrix(m);
         shade(body);
         c.drawCircle(cx, cy, r, p);
+        if (CountryArt.is(style)) CountryArt.ringMotif(c, style, cx, cy, r, w, -t * 70f, p);
         if (look == BLADE) {
             m.setRotate(t * 40f, cx, cy);
             m.preTranslate(cx, cy);

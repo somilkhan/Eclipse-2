@@ -126,6 +126,9 @@ public final class StoryBarArt {
             case INK: ink(c, filled, headX, headY, dir, h, dp, tSec); break;
             case BLADE: blade(c, filled, headX, headY, dir, h, dp, tSec); break;
             case PICTURE: picture(c, headX, headY, h, dp, tSec); break;
+            case FLAG:                                         // the country's own little icon rides the bar
+                if (!Float.isNaN(headX)) CountryArt.icon(c, style, headX, headY - 4f * dp, 11f * dp, tSec);
+                break;
             default: glow(c, headX, headY, h, dp, tSec); break;
         }
     }

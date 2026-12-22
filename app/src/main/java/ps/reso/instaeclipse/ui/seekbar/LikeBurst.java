@@ -39,6 +39,22 @@ public final class LikeBurst {
         this.gpu = android.os.Build.VERSION.SDK_INT >= 33 && LikeGpu.has(style);
     }
 
+    /** Battery saver on: the countries play their like without the scene behind. */
+    private boolean lite;
+
+    /** As {@link #of(int, long)}, lighter while battery saver is on. */
+    public static LikeBurst of(int style, long nowMs, android.content.Context ctx) {
+        LikeBurst b = of(style, nowMs);
+        if (b != null && ctx != null) {
+            try {
+                android.os.PowerManager pm = (android.os.PowerManager) ctx.getApplicationContext().getSystemService(android.content.Context.POWER_SERVICE);
+                b.lite = pm != null && pm.isPowerSaveMode();
+            } catch (Throwable ignored) {
+            }
+        }
+        return b;
+    }
+
     /** A burst for design {@code style} starting now, or null when the design has none. */
     public static LikeBurst of(int style, long nowMs) {
         if (style <= 0 || style > SeekBarArt.COUNT || style >= KIND.length && android.os.Build.VERSION.SDK_INT < 33) return null;
@@ -52,7 +68,7 @@ public final class LikeBurst {
         if (t >= 1f) return false;
         if (gpu) {
             try {
-                LikeGpu.of(style).draw(c, t, cx, cy, size);
+                LikeGpu.of(style).draw(c, t, cx, cy, size, lite);
                 return true;
             } catch (Throwable e) {                       // a driver that rejects the shader gets the drawn one
                 gpu = false;

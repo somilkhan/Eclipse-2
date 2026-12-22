@@ -184,7 +184,7 @@ public final class LikeAnimationHook {
                     int ours = ourStyle();
                     if (ours > 0) {
                         PLAYING.remove(self);
-                        ps.reso.instaeclipse.ui.seekbar.LikeBurst b = ps.reso.instaeclipse.ui.seekbar.LikeBurst.of(ours, android.os.SystemClock.uptimeMillis());
+                        ps.reso.instaeclipse.ui.seekbar.LikeBurst b = ps.reso.instaeclipse.ui.seekbar.LikeBurst.of(ours, android.os.SystemClock.uptimeMillis(), (android.content.Context) param.args[0]);
                         if (b != null) BURSTS.put(self, b);
                         if (!loggedBurst) {
                             loggedBurst = true;

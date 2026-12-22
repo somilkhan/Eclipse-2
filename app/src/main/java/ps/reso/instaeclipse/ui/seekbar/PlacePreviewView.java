@@ -201,7 +201,7 @@ public final class PlacePreviewView extends View {
         c.drawRect(0f, 0f, w, h, fill);
         fill.setShader(null);
         if (burst == null && now >= nextLike) {
-            burst = LikeBurst.of(style, now);
+            burst = LikeBurst.of(style, now, getContext());
             burstX = w / 2f;
             burstY = h / 2f;
         }
@@ -310,7 +310,7 @@ public final class PlacePreviewView extends View {
         if (e.getActionMasked() == MotionEvent.ACTION_UP) {
             long now = SystemClock.uptimeMillis();
             if (now - lastTap < 320) {
-                burst = LikeBurst.of(style, now);
+                burst = LikeBurst.of(style, now, getContext());
                 burstX = e.getX();
                 burstY = e.getY();
                 lastTap = 0;
