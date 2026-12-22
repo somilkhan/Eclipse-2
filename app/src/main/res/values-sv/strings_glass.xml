@@ -91,6 +91,7 @@
     <string name="ig_glass_explore_bar">Sökfält i glas i Utforska</string>
     <string name="ig_glass_profile_bar">Övre fält i glas på profilen</string>
     <string name="ig_glass_story_bar">Svarsfält i glas i berättelser</string>
+    <string name="ig_glass_calls">Samtalsskärm i glas</string>
     <string name="ig_glass_menus">Popup-menyer i glas</string>
     <string name="ig_glass_section_top_bars">Övre fält</string>
     <string name="ig_glass_section_stories">Chattar och berättelser</string>

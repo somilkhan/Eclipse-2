@@ -100,6 +100,7 @@
     <string name="ig_glass_explore_bar">Glass search bar on Explore</string>
     <string name="ig_glass_profile_bar">Glass top bar on Profile</string>
     <string name="ig_glass_story_bar">Glass story reply bar</string>
+    <string name="ig_glass_calls">Glass call screen</string>
     <string name="ig_glass_menus">Glass pop-up menus</string>
     <string name="ig_glass_section_top_bars">Top bars</string>
     <string name="ig_glass_section_stories">Chats and stories</string>

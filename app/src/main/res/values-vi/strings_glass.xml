@@ -91,6 +91,7 @@
     <string name="ig_glass_explore_bar">Thanh tìm kiếm kính ở Khám phá</string>
     <string name="ig_glass_profile_bar">Thanh trên cùng kính ở Trang cá nhân</string>
     <string name="ig_glass_story_bar">Thanh trả lời kính trong tin</string>
+    <string name="ig_glass_calls">Màn hình cuộc gọi kính</string>
     <string name="ig_glass_menus">Menu bật lên kính</string>
     <string name="ig_glass_section_top_bars">Thanh trên cùng</string>
     <string name="ig_glass_section_stories">Đoạn chat và tin</string>

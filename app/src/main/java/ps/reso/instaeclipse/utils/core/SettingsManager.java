@@ -349,6 +349,7 @@ public class SettingsManager {
         editor.putBoolean("glassExploreBar", FeatureFlags.glassExploreBar);
         editor.putBoolean("glassProfileBar", FeatureFlags.glassProfileBar);
         editor.putBoolean("glassStoryBar", FeatureFlags.glassStoryBar);
+        editor.putBoolean("glassCalls", FeatureFlags.glassCalls);
         editor.putBoolean("glassMenus", FeatureFlags.glassMenus);
         editor.putString("glassConfigJson", FeatureFlags.glassConfigJson != null ? FeatureFlags.glassConfigJson : "");
         editor.putBoolean("edgeToEdge", FeatureFlags.edgeToEdge);
@@ -683,6 +684,7 @@ public class SettingsManager {
         FeatureFlags.glassExploreBar = prefs.getBoolean("glassExploreBar", false);
         FeatureFlags.glassProfileBar = prefs.getBoolean("glassProfileBar", false);
         FeatureFlags.glassStoryBar = prefs.getBoolean("glassStoryBar", false);
+        FeatureFlags.glassCalls = prefs.getBoolean("glassCalls", true);
         FeatureFlags.glassMenus = prefs.getBoolean("glassMenus", false);
         FeatureFlags.glassConfigJson = prefs.getString("glassConfigJson", "");
         FeatureFlags.edgeToEdge = prefs.getBoolean("edgeToEdge", false);

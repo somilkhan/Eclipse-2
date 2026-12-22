@@ -40,6 +40,7 @@ public final class GlassLive {
                 || "glassExploreBar".equals(key)
                 || "glassProfileBar".equals(key)
                 || "glassStoryBar".equals(key)
+                || "glassCalls".equals(key)
                 || "glassMenus".equals(key);
     }
 
@@ -67,6 +68,7 @@ public final class GlassLive {
                         if (FeatureFlags.glassSheets) GlassSheetHook.watchActivity(a);
                         if (FeatureFlags.glassTopBar || FeatureFlags.glassExploreBar || FeatureFlags.glassProfileBar) GlassTopBarHook.watchActivity(a);
                         if (FeatureFlags.glassStoryBar) GlassStoryBarHook.watchActivity(a);
+                        GlassCallHook.watchActivity(a);
                         if (FeatureFlags.glassMenus) GlassMenuHook.watchActivity(a);
                         if (FeatureFlags.glassChats) GlassChatHook.watchActivity(a);
                         if (FeatureFlags.glassTabBar) GlassTabBarHook.watchActivity(a);

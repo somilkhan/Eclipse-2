@@ -91,6 +91,7 @@
     <string name="ig_glass_explore_bar">探索頁玻璃搜尋列</string>
     <string name="ig_glass_profile_bar">個人檔案玻璃頂欄</string>
     <string name="ig_glass_story_bar">限時動態玻璃回覆列</string>
+    <string name="ig_glass_calls">玻璃通話畫面</string>
     <string name="ig_glass_menus">玻璃彈出式選單</string>
     <string name="ig_glass_section_top_bars">頂欄</string>
     <string name="ig_glass_section_stories">聊天和限時動態</string>

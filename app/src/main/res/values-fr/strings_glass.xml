@@ -91,6 +91,7 @@
     <string name="ig_glass_explore_bar">Barre de recherche en verre dans Explorer</string>
     <string name="ig_glass_profile_bar">Barre du haut en verre sur le profil</string>
     <string name="ig_glass_story_bar">Barre de réponse en verre dans les stories</string>
+    <string name="ig_glass_calls">Écran d\'appel en verre</string>
     <string name="ig_glass_menus">Menus contextuels en verre</string>
     <string name="ig_glass_section_top_bars">Barres du haut</string>
     <string name="ig_glass_section_stories">Discussions et stories</string>

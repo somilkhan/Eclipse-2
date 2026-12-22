@@ -91,6 +91,7 @@
     <string name="ig_glass_explore_bar">探索页玻璃搜索栏</string>
     <string name="ig_glass_profile_bar">个人主页玻璃顶栏</string>
     <string name="ig_glass_story_bar">快拍玻璃回复栏</string>
+    <string name="ig_glass_calls">玻璃通话界面</string>
     <string name="ig_glass_menus">玻璃弹出菜单</string>
     <string name="ig_glass_section_top_bars">顶栏</string>
     <string name="ig_glass_section_stories">聊天和快拍</string>

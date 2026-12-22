@@ -4760,7 +4760,8 @@ public class DialogUtils {
         layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_glass_section_stories)));
         layout.addView(cardOf(context,
                 glassSurface(context, R.string.ig_glass_chats, "glassChats"),
-                glassSurface(context, R.string.ig_glass_story_bar, "glassStoryBar")));
+                glassSurface(context, R.string.ig_glass_story_bar, "glassStoryBar"),
+                flagSwitch(context, R.drawable.ic_tune, A_THEME, R.string.ig_glass_calls, "glassCalls")));
 
         layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_glass_section_sheets)));
         layout.addView(cardOf(context,

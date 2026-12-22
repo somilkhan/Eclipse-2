@@ -91,6 +91,7 @@
     <string name="ig_glass_explore_bar">Γυάλινη γραμμή αναζήτησης στην Εξερεύνηση</string>
     <string name="ig_glass_profile_bar">Γυάλινη επάνω γραμμή στο Προφίλ</string>
     <string name="ig_glass_story_bar">Γυάλινη γραμμή απάντησης στις ιστορίες</string>
+    <string name="ig_glass_calls">Γυάλινη οθόνη κλήσης</string>
     <string name="ig_glass_menus">Γυάλινα αναδυόμενα μενού</string>
     <string name="ig_glass_section_top_bars">Επάνω γραμμές</string>
     <string name="ig_glass_section_stories">Συνομιλίες και ιστορίες</string>

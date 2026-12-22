@@ -91,6 +91,7 @@
     <string name="ig_glass_explore_bar">Keşfet\'te cam arama çubuğu</string>
     <string name="ig_glass_profile_bar">Profilde cam üst çubuk</string>
     <string name="ig_glass_story_bar">Hikâyelerde cam yanıt çubuğu</string>
+    <string name="ig_glass_calls">Cam arama ekranı</string>
     <string name="ig_glass_menus">Cam açılır menüler</string>
     <string name="ig_glass_section_top_bars">Üst çubuklar</string>
     <string name="ig_glass_section_stories">Sohbetler ve hikâyeler</string>

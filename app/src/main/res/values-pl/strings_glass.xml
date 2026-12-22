@@ -91,6 +91,7 @@
     <string name="ig_glass_explore_bar">Szklany pasek wyszukiwania w Eksploruj</string>
     <string name="ig_glass_profile_bar">Szklany górny pasek w profilu</string>
     <string name="ig_glass_story_bar">Szklany pasek odpowiedzi w relacjach</string>
+    <string name="ig_glass_calls">Szklany ekran połączenia</string>
     <string name="ig_glass_menus">Szklane menu podręczne</string>
     <string name="ig_glass_section_top_bars">Górne paski</string>
     <string name="ig_glass_section_stories">Czaty i relacje</string>
