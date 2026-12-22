@@ -50,9 +50,21 @@ public final class ActivityAlertsHook {
     public void install(DexKitBridge bridge, ClassLoader cl) {
         IgModels.ensureUserCache(bridge, cl);
         Class<?> cache = IgModels.userCacheClass(cl);
-        if (cache != null) XposedBridge.hookAllConstructors(cache, new XC_MethodHook() {
-            @Override protected void afterHookedMethod(MethodHookParam p) { userCache = new WeakReference<>(p.thisObject); }
-        });
+        if (cache != null) {
+            XposedBridge.hookAllConstructors(cache, new XC_MethodHook() {
+                @Override protected void afterHookedMethod(MethodHookParam p) { userCache = new WeakReference<>(p.thisObject); }
+            });
+            // The cache is usually made before this hook is in: catch it from its per-session getter too.
+            for (Method m : cache.getDeclaredMethods()) {
+                if (!Modifier.isStatic(m.getModifiers()) || m.getReturnType() != cache || m.getParameterCount() != 1) continue;
+                XposedBridge.hookMethod(m, new XC_MethodHook() {
+                    @Override protected void afterHookedMethod(MethodHookParam p) {
+                        Object r = p.getResult();
+                        if (r != null && userCache.get() != r) userCache = new WeakReference<>(r);
+                    }
+                });
+            }
+        }
         try { typing(bridge, cl); } catch (Throwable t) {
             FeatureStatusTracker.setMissing("TypingAlerts");
             ModuleLog.line(TAG + "typing: " + t);

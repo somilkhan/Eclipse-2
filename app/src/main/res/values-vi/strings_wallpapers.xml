@@ -74,4 +74,8 @@
     <string name="wp_moving_deep_space">Không gian sâu thẳm</string>
     <string name="wp_moving_ocean_cliffs">Vách đá ven biển</string>
     <string name="wp_moving_misty_forest">Rừng sương mù</string>
+    <string name="wp_character_scene">Cảnh nhân vật</string>
+    <string name="wp_character_none">Chưa bật nhân vật</string>
+    <string name="wp_character_note">Cảnh nhân vật là nền sống động của nhân vật bạn. Hình nền bạn chọn sẽ thay thế nó cho đến khi bạn chọn lại Cảnh nhân vật.</string>
+    <string name="wp_character_off_note">Chưa bật nhân vật nào, nên Cảnh nhân vật hiển thị nền của Instagram. Hãy chọn một nhân vật trong Trang trí &gt; Nhân vật.</string>
 </resources>

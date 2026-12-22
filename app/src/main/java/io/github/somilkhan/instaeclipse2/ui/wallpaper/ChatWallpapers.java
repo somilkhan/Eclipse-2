@@ -17,6 +17,9 @@ import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 /**
  * Which wallpaper a chat shows: its own one (per chat, light / dark) or the one for all chats.
  * Light mode uses the light choice only when "separate for light mode" is on.
+ * An empty value means nothing was picked: the chat shows the Characters scene when a character
+ * is on (Sync with character), else Instagram's background. Anything picked, also Instagram's own
+ * ({@link WallpaperSpec#NONE_JSON}), wins until the user picks the Character scene again.
  */
 public final class ChatWallpapers {
     private ChatWallpapers() {}
@@ -56,6 +59,11 @@ public final class ChatWallpapers {
         return s == null ? "" : s;
     }
 
+    /** True when nothing is picked for this chat and mode, so the Characters scene (if on) shows. */
+    public static boolean isDefault(@Nullable String threadId, boolean dark) {
+        return json(threadId, dark).isEmpty();
+    }
+
     @NonNull
     public static WallpaperSpec get(@Nullable String threadId, boolean dark) {
         return WallpaperSpec.fromJson(json(threadId, dark));
@@ -70,10 +78,11 @@ public final class ChatWallpapers {
 
     /**
      * Saves {@code spec} for one chat (threadId) or all chats (null) in the current mode's slot.
-     * A null spec on a chat removes its own choice so it follows all chats again.
+     * A null spec on a chat removes its own choice so it follows all chats again; on all chats it
+     * clears the choice. A NONE spec is saved as a pick of Instagram's own.
      */
     public static synchronized void set(@Nullable String threadId, boolean dark, @Nullable WallpaperSpec spec) {
-        String j = spec == null ? "" : spec.toJson();
+        String j = spec == null ? "" : spec.isNone() ? WallpaperSpec.NONE_JSON : spec.toJson();
         boolean light = useLight(dark);
         if (threadId == null || threadId.isEmpty()) {
             if (light) FeatureFlags.chatWallpaperLight = j;

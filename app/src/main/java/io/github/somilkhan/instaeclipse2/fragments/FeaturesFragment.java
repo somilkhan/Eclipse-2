@@ -477,6 +477,8 @@ public class FeaturesFragment extends Fragment {
         public List<String> requiresAnyOf;
         /** Switch is locked (disabled) when this key is currently true. */
         public String disabledWhenTrue;
+        /** Recomputes the title when the row is refreshed (its value depends on another switch). */
+        public java.util.function.Supplier<String> liveTitle;
 
         public int segmentPosition;
         public int segmentSize;
@@ -847,7 +849,10 @@ public class FeaturesFragment extends Fragment {
         void refreshConditionalItems() {
             for (int i = 0; i < items.size(); i++) {
                 FeatureItem fi = items.get(i);
-                if (fi.requiresAnyOf != null || fi.disabledWhenTrue != null) notifyItemChanged(i);
+                if (fi.requiresAnyOf != null || fi.disabledWhenTrue != null) {
+                    if (fi.liveTitle != null) fi.title = fi.liveTitle.get();
+                    notifyItemChanged(i);
+                }
             }
         }
 
@@ -3516,12 +3521,14 @@ public class FeaturesFragment extends Fragment {
     private FeatureItem likeAnimItem() {
         FeatureItem item = createClickable(R.drawable.ic_heart, likeAnimText(), this::chooseLikeAnimation);
         item.disabledWhenTrue = "likeFollowsCharacters";
+        item.liveTitle = this::likeAnimText;
         return item;
     }
 
     private String likeAnimText() {
         String v = localCache.getString("likeAnimation", io.github.somilkhan.instaeclipse2.mods.feed.LikeAnimationHook.RANDOM);
-        String value = !getCurrentState("customLikeAnimation") ? getString(R.string.feed_like_anim_default)
+        String value = getCurrentState("likeFollowsCharacters") ? getString(R.string.sb_like_follows_on)
+                : !getCurrentState("customLikeAnimation") ? getString(R.string.feed_like_anim_default)
                 : (v == null || v.isEmpty() || io.github.somilkhan.instaeclipse2.mods.feed.LikeAnimationHook.RANDOM.equals(v))
                 ? getString(R.string.feed_like_anim_random)
                 : io.github.somilkhan.instaeclipse2.utils.dialog.LikeAnimationPicker.name(requireContext(), v);

@@ -74,4 +74,8 @@
     <string name="wp_moving_deep_space">Luar angkasa</string>
     <string name="wp_moving_ocean_cliffs">Tebing samudra</string>
     <string name="wp_moving_misty_forest">Hutan berkabut</string>
+    <string name="wp_character_scene">Adegan karakter</string>
+    <string name="wp_character_none">Tidak ada karakter aktif</string>
+    <string name="wp_character_note">Adegan karakter adalah latar hidup karaktermu. Wallpaper yang kamu pilih menggantikannya sampai kamu memilih Adegan karakter lagi.</string>
+    <string name="wp_character_off_note">Tidak ada karakter yang aktif, jadi Adegan karakter menampilkan latar Instagram. Pilih satu di Kosmetik &gt; Karakter.</string>
 </resources>

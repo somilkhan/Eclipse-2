@@ -74,4 +74,8 @@
     <string name="wp_moving_deep_space">Espacio profundo</string>
     <string name="wp_moving_ocean_cliffs">Acantilados marinos</string>
     <string name="wp_moving_misty_forest">Bosque con niebla</string>
+    <string name="wp_character_scene">Escena del personaje</string>
+    <string name="wp_character_none">Ningún personaje activo</string>
+    <string name="wp_character_note">La escena del personaje es el fondo animado de tu personaje. Un fondo que elijas la reemplaza hasta que vuelvas a elegir Escena del personaje.</string>
+    <string name="wp_character_off_note">No hay ningún personaje activo, así que Escena del personaje muestra el fondo de Instagram. Elige uno en Cosméticos &gt; Personajes.</string>
 </resources>

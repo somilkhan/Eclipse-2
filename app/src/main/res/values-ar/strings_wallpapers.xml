@@ -74,4 +74,8 @@
     <string name="wp_moving_deep_space">الفضاء العميق</string>
     <string name="wp_moving_ocean_cliffs">منحدرات المحيط</string>
     <string name="wp_moving_misty_forest">غابة ضبابية</string>
+    <string name="wp_character_scene">مشهد الشخصية</string>
+    <string name="wp_character_none">لا توجد شخصية مفعّلة</string>
+    <string name="wp_character_note">مشهد الشخصية هو الخلفية الحية لشخصيتك. أي خلفية تختارها تحلّ محله إلى أن تختار مشهد الشخصية مجددًا.</string>
+    <string name="wp_character_off_note">لا توجد شخصية مفعّلة، لذا يعرض مشهد الشخصية خلفية Instagram. اختر واحدة من المظهر الجمالي &gt; الشخصيات.</string>
 </resources>

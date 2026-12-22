@@ -74,4 +74,8 @@
     <string name="wp_moving_deep_space">Глубокий космос</string>
     <string name="wp_moving_ocean_cliffs">Скалы у океана</string>
     <string name="wp_moving_misty_forest">Туманный лес</string>
+    <string name="wp_character_scene">Сцена персонажа</string>
+    <string name="wp_character_none">Персонаж не выбран</string>
+    <string name="wp_character_note">Сцена персонажа — это живой фон вашего персонажа. Выбранные обои заменяют её, пока вы снова не выберете «Сцена персонажа».</string>
+    <string name="wp_character_off_note">Персонаж не выбран, поэтому «Сцена персонажа» показывает фон Instagram. Выберите персонажа в разделе Внешний вид &gt; Персонажи.</string>
 </resources>

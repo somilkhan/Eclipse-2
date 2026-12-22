@@ -74,4 +74,8 @@
     <string name="wp_moving_deep_space">深空</string>
     <string name="wp_moving_ocean_cliffs">海边悬崖</string>
     <string name="wp_moving_misty_forest">雾中森林</string>
+    <string name="wp_character_scene">角色场景</string>
+    <string name="wp_character_none">未开启角色</string>
+    <string name="wp_character_note">角色场景是你的角色的动态背景。你选择的壁纸会替换它，直到你再次选择角色场景。</string>
+    <string name="wp_character_off_note">当前没有开启角色，所以角色场景显示 Instagram 的背景。请在 装扮 &gt; 角色 中选择一个。</string>
 </resources>

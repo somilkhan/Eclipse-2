@@ -319,15 +319,22 @@ public final class WallpaperView extends FrameLayout {
         }
     }
 
-    private static int characterStyle(String key) {
+    /**
+     * The design a Character scene wallpaper draws: its own number, else the living chat
+     * background's design (the synced character, or the chat place's own). 0 = no character is on.
+     */
+    public static int characterStyle(String key) {
         try {
             int k = Integer.parseInt(key == null ? "" : key.trim());
             if (k > 0) return k;
         } catch (NumberFormatException ignored) {
         }
-        int s = FeatureFlags.seekBarDesign(FeatureFlags.seekBarChat);
-        if (s <= 0) s = FeatureFlags.reelSeekBarStyle;
-        return s > 0 ? s : 1;
+        return Math.max(0, FeatureFlags.seekBarDesign(FeatureFlags.seekBarChat));
+    }
+
+    /** The send wave of a Character scene. */
+    public void pulse() {
+        if (mode == M_CHAR && backdrop != null) backdrop.pulse();
     }
 
     /** GIFs and videos blur on the GPU (Android 12+); still images are blurred once when decoded. */

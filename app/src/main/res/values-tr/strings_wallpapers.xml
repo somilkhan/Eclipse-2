@@ -74,4 +74,8 @@
     <string name="wp_moving_deep_space">Derin uzay</string>
     <string name="wp_moving_ocean_cliffs">Okyanus kayalıkları</string>
     <string name="wp_moving_misty_forest">Sisli orman</string>
+    <string name="wp_character_scene">Karakter sahnesi</string>
+    <string name="wp_character_none">Açık karakter yok</string>
+    <string name="wp_character_note">Karakter sahnesi, karakterinin canlı arka planıdır. Seçtiğin bir duvar kağıdı, tekrar Karakter sahnesini seçene kadar onun yerini alır.</string>
+    <string name="wp_character_off_note">Açık bir karakter yok, bu yüzden Karakter sahnesi Instagram\'ın arka planını gösterir. Kozmetik &gt; Karakterler bölümünden birini seç.</string>
 </resources>

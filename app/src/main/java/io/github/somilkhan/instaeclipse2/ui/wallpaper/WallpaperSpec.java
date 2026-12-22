@@ -9,12 +9,18 @@ import org.json.JSONObject;
  * ({@code chatWallpaper}, {@code chatWallpaperLight} and the per-chat map).
  */
 public final class WallpaperSpec {
-    public static final int NONE = 0;       // Instagram's own chat background
+    public static final int NONE = 0;       // Instagram's own chat background (saved as NONE_JSON when picked)
     public static final int LIVE = 1;       // procedural shader, key = WallShaders.KEYS[i]
     public static final int MOVING = 2;     // layered parallax scene, key = MovingScenes.KEYS[i]
     public static final int LIBRARY = 3;    // hosted image, key = catalog id (file kept by WallpaperStore)
     public static final int OWN = 4;        // the user's photo / GIF / video, key = file name in WallpaperStore
     public static final int CHARACTER = 5;  // the Characters living background, key = design number or "" for the synced one
+
+    /**
+     * Saved text for a picked "Instagram's own". An empty pref means nothing was picked, so the
+     * Characters scene shows (when a character is on); this one keeps Instagram's background.
+     */
+    public static final String NONE_JSON = "{\"k\":0}";
 
     public static final int MOTION_STILL = 0, MOTION_TILT = 1, MOTION_PAN = 2;
 

@@ -74,4 +74,8 @@
     <string name="wp_moving_deep_space">Spazio profondo</string>
     <string name="wp_moving_ocean_cliffs">Scogliere sull\'oceano</string>
     <string name="wp_moving_misty_forest">Foresta nebbiosa</string>
+    <string name="wp_character_scene">Scena del personaggio</string>
+    <string name="wp_character_none">Nessun personaggio attivo</string>
+    <string name="wp_character_note">La scena del personaggio è lo sfondo animato del tuo personaggio. Uno sfondo che scegli la sostituisce finché non scegli di nuovo Scena del personaggio.</string>
+    <string name="wp_character_off_note">Nessun personaggio è attivo, quindi Scena del personaggio mostra lo sfondo di Instagram. Scegline uno in Estetica &gt; Personaggi.</string>
 </resources>

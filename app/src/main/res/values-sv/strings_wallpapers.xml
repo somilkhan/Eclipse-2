@@ -74,4 +74,8 @@
     <string name="wp_moving_deep_space">Djupa rymden</string>
     <string name="wp_moving_ocean_cliffs">Havsklippor</string>
     <string name="wp_moving_misty_forest">Dimmig skog</string>
+    <string name="wp_character_scene">Figurscen</string>
+    <string name="wp_character_none">Ingen figur på</string>
+    <string name="wp_character_note">Figurscen är din figurs levande bakgrund. En bakgrundsbild du väljer ersätter den tills du väljer Figurscen igen.</string>
+    <string name="wp_character_off_note">Ingen figur är på, så Figurscen visar Instagrams bakgrund. Välj en under Kosmetik &gt; Figurer.</string>
 </resources>

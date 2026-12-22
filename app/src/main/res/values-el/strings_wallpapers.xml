@@ -74,4 +74,8 @@
     <string name="wp_moving_deep_space">Βαθύ διάστημα</string>
     <string name="wp_moving_ocean_cliffs">Γκρεμοί στον ωκεανό</string>
     <string name="wp_moving_misty_forest">Ομιχλώδες δάσος</string>
+    <string name="wp_character_scene">Σκηνή χαρακτήρα</string>
+    <string name="wp_character_none">Κανένας χαρακτήρας</string>
+    <string name="wp_character_note">Η σκηνή χαρακτήρα είναι το ζωντανό φόντο του χαρακτήρα σου. Μια ταπετσαρία που επιλέγεις την αντικαθιστά μέχρι να επιλέξεις ξανά Σκηνή χαρακτήρα.</string>
+    <string name="wp_character_off_note">Δεν είναι ενεργός κανένας χαρακτήρας, οπότε η Σκηνή χαρακτήρα δείχνει το φόντο του Instagram. Διάλεξε έναν στο Εμφάνιση &gt; Χαρακτήρες.</string>
 </resources>
