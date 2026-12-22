@@ -253,7 +253,7 @@ public final class WallShaders {
             float2 q = float2(uv.x * 30.0 / 0.62, -uv.y * 30.0);
             float cx = floor(q.x); float hc = h21(float2(cx, 2.0));
             float cy = floor(q.y); float2 f = fract(q);
-            float L = 48.0 + 30.0 * hc;
+            float L = 24.0 + 22.0 * hc;
             float head = fract(t * (1.2 + 1.8 * h21(float2(cx, 5.0))) / L + hc) * L;
             float dist = mod(head - cy - q.y * 0.0, L);
             float trail = exp(-dist / (6.0 + 8.0 * hc)) * step(0.0, dist);
@@ -612,10 +612,44 @@ public final class WallShaders {
     };
 
     // @gen-begin (measured from renders: top, middle, bottom colour and the average brightness)
-    private static final int[] PAL_DARK = {};
-    private static final int[] PAL_LIGHT = {};
-    private static final float[] LUMA_DARK = {};
-    private static final float[] LUMA_LIGHT = {};
+    private static final int[] PAL_DARK = {
+            0xFF091821, 0xFF0C2225, 0xFF070E14, 0xFF222022, 0xFF1A1F24, 0xFF151F26,
+            0xFF090B11, 0xFF0B0D15, 0xFF090C13, 0xFF1D1E25, 0xFF18191F, 0xFF28211E,
+            0xFF0D1520, 0xFF122530, 0xFF0A1823, 0xFF100C0B, 0xFF120D0B, 0xFF170F0B,
+            0xFF08161C, 0xFF061015, 0xFF071218, 0xFF290E0A, 0xFF270D0A, 0xFF34110B,
+            0xFF050B0A, 0xFF050D0B, 0xFF060E0B, 0xFF0E1119, 0xFF11151E, 0xFF151A23,
+            0xFF060A0D, 0xFF080D0E, 0xFF050A08, 0xFF131A1F, 0xFF13181F, 0xFF13181F,
+            0xFF1E1F1E, 0xFF1F201F, 0xFF1C1E1D, 0xFF091E26, 0xFF081C23, 0xFF071920,
+            0xFF100F18, 0xFF1D1318, 0xFF2E1817, 0xFF0F0C11, 0xFF110E12, 0xFF141013,
+            0xFF16191D, 0xFF0F1014, 0xFF0C0D10, 0xFF0F1414, 0xFF0F1414, 0xFF0E1313,
+            0xFF090B14, 0xFF1D1D27, 0xFF181820, 0xFF06070E, 0xFF090B13, 0xFF0C0E18,
+            0xFF091A21, 0xFF07151B, 0xFF061016, 0xFF070606, 0xFF120907, 0xFF260F08,
+            0xFF130D12, 0xFF381C1C, 0xFF1C0E16, 0xFF050B14, 0xFF09161A, 0xFF040509,
+    };
+    private static final int[] PAL_LIGHT = {
+            0xFFCCDEEB, 0xFFD5E3E4, 0xFFF0EBE3, 0xFFEBE4DF, 0xFFEAE2DD, 0xFFE8DED8,
+            0xFFBFCBE1, 0xFFD2D6E4, 0xFFDDDCE5, 0xFFD9DEDD, 0xFFCDD5D5, 0xFFBEC8C3,
+            0xFFE0E9EB, 0xFFAECCD3, 0xFF8DB6C7, 0xFFFAF1E6, 0xFFF8ECE2, 0xFFF7E7DC,
+            0xFFD6DEE1, 0xFFDCE1E1, 0xFFE2E6E6, 0xFFF1D2C0, 0xFFF1D5C3, 0xFFF0C8B3,
+            0xFFE1EAE4, 0xFFE3EBE4, 0xFFE6EDE5, 0xFFBBCBDD, 0xFFC8D5E2, 0xFFD6DFE8,
+            0xFFF1F0E3, 0xFFEBEDDE, 0xFFE3E8D5, 0xFFEEEBE6, 0xFFEEEEED, 0xFFEEEDEC,
+            0xFFEFE5E0, 0xFFF0E7E2, 0xFFEEE4DE, 0xFFC0E4E9, 0xFFB6DEE4, 0xFFABD8DE,
+            0xFFCBD1E4, 0xFFD9D6DB, 0xFFF4DAC7, 0xFFFBF3EF, 0xFFF9EDEB, 0xFFF6E7E7,
+            0xFFC9CCD1, 0xFFDDDDDE, 0xFFE4E4E2, 0xFFECECE3, 0xFFEDECE3, 0xFFEEEDE3,
+            0xFFE3E4E5, 0xFFF4DCC1, 0xFFEACCAE, 0xFFB9C6E0, 0xFFD1D2E0, 0xFFE9DFE0,
+            0xFFDFF1F2, 0xFFCDE9EB, 0xFFBDE0E4, 0xFFFAF5ED, 0xFFFAEEE2, 0xFFFAE1CC,
+            0xFFDFD8E2, 0xFFF5D7CA, 0xFFF2E6E3, 0xFFCCDBEC, 0xFFD6DFE3, 0xFFA9B8CC,
+    };
+    private static final float[] LUMA_DARK = {
+            0.08f, 0.12f, 0.05f, 0.12f, 0.10f, 0.06f, 0.07f, 0.08f,
+            0.04f, 0.08f, 0.04f, 0.09f, 0.12f, 0.09f, 0.09f, 0.06f,
+            0.07f, 0.07f, 0.09f, 0.04f, 0.07f, 0.05f, 0.09f, 0.05f,
+    };
+    private static final float[] LUMA_LIGHT = {
+            0.89f, 0.89f, 0.83f, 0.82f, 0.79f, 0.93f, 0.88f, 0.84f,
+            0.91f, 0.83f, 0.92f, 0.93f, 0.91f, 0.84f, 0.84f, 0.94f,
+            0.85f, 0.92f, 0.86f, 0.83f, 0.89f, 0.93f, 0.88f, 0.81f,
+    };
     // @gen-end
 
     public static int count() { return KEYS.length; }
