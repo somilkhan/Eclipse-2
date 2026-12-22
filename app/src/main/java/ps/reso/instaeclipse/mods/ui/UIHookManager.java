@@ -299,9 +299,20 @@ public class UIHookManager {
             XposedHelpers.findAndHookMethod(View.class, "performLongClick", new XC_MethodHook() {
                 @Override
                 protected void beforeHookedMethod(MethodHookParam param) { ps.reso.instaeclipse.utils.core.JitGuard.tick(param.method);
-                    if (sInboxButtonId == 0 && sDirectTabId == 0) return;
                     View view = (View) param.thisObject;
                     int id = view.getId();
+                    if (id == 0) return;
+                    // Search tab hold opens the menu. Instagram can rebind the tab bar after
+                    // resume and replace our long-click listener, so catch the hold here too.
+                    if (id == sSearchTabId) {
+                        Activity host = activityOf(view);
+                        if (host == null) return;
+                        MenuHoldTip.markMenuOpened(host);
+                        DialogUtils.showEclipseOptionsDialog(host);
+                        VibrationUtil.vibrate(host);
+                        param.setResult(true);
+                        return;
+                    }
                     if (id != sInboxButtonId && id != sDirectTabId) return;
                     Activity activity = currentActivity;
                     if (activity == null) return;
@@ -379,6 +390,15 @@ public class UIHookManager {
                 ModuleLog.line("(InstaEclipse): UI logic error in onCreate: " + e);
             }
         });
+    }
+
+    private static Activity activityOf(View view) {
+        android.content.Context c = view.getContext();
+        while (c instanceof android.content.ContextWrapper) {
+            if (c instanceof Activity a) return a;
+            c = ((android.content.ContextWrapper) c).getBaseContext();
+        }
+        return currentActivity;
     }
 
     private static void applySearchHook(Activity activity, View v) {
