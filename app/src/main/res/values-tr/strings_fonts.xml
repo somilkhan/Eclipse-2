@@ -7,7 +7,10 @@
     <string name="ig_font_browse_hint">İndirmek için birine dokunun. Instagram yeniden başlatıldıktan sonra kullanılır.</string>
     <string name="ig_font_browse_loading">Yükleniyor…</string>
     <string name="ig_font_browse_offline">Liste yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.</string>
-    <string name="ig_font_browse_footer">Ücretsiz yazı tipleri ve emojiler, her birinin kendi lisansı var</string>
+    <string name="ig_font_licences_row">Lisanslar ve emeği geçenler</string>
+    <string name="ig_font_licences_hint">Her seti kimin yaptığı ve hangi lisansla. Tam lisansı okumak için birine dokunun.</string>
+    <string name="ig_font_source" formatted="true">Kaynak: %1$s</string>
+    <string name="ig_font_licences_close">Kapat</string>
     <string name="ig_font_downloading" formatted="true">%1$s indiriliyor</string>
     <string name="ig_font_download_failed">İndirme başarısız. Tekrar deneyin.</string>
     <string name="ig_font_download_bad">Dosya doğrulamadan geçmedi ve silindi. Tekrar deneyin.</string>

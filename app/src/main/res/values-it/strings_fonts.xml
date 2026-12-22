@@ -7,7 +7,10 @@
     <string name="ig_font_browse_hint">Tocca uno per scaricarlo. Viene usato dopo il riavvio di Instagram.</string>
     <string name="ig_font_browse_loading">Caricamento…</string>
     <string name="ig_font_browse_offline">Impossibile caricare l\'elenco. Controlla la connessione e riprova.</string>
-    <string name="ig_font_browse_footer">Font ed emoji gratuiti, ognuno con la propria licenza</string>
+    <string name="ig_font_licences_row">Licenze e crediti</string>
+    <string name="ig_font_licences_hint">Chi ha creato ogni set e con quale licenza. Tocca un set per leggere la licenza completa.</string>
+    <string name="ig_font_source" formatted="true">Fonte: %1$s</string>
+    <string name="ig_font_licences_close">Chiudi</string>
     <string name="ig_font_downloading" formatted="true">Download di %1$s</string>
     <string name="ig_font_download_failed">Download non riuscito. Riprova.</string>
     <string name="ig_font_download_bad">Il file non ha superato il controllo ed è stato eliminato. Riprova.</string>

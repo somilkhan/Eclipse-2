@@ -7,7 +7,10 @@
     <string name="ig_font_browse_hint">הקישו על אחד כדי להוריד אותו. הוא ישמש אחרי הפעלה מחדש של Instagram.</string>
     <string name="ig_font_browse_loading">טוען…</string>
     <string name="ig_font_browse_offline">לא ניתן לטעון את הרשימה. בדקו את החיבור ונסו שוב.</string>
-    <string name="ig_font_browse_footer">גופנים ואימוג\'י חינמיים, לכל אחד רישיון משלו</string>
+    <string name="ig_font_licences_row">רישיונות וקרדיטים</string>
+    <string name="ig_font_licences_hint">מי יצר כל ערכה ותחת איזה רישיון. הקש על אחת כדי לקרוא את הרישיון המלא.</string>
+    <string name="ig_font_source" formatted="true">מקור: %1$s</string>
+    <string name="ig_font_licences_close">סגירה</string>
     <string name="ig_font_downloading" formatted="true">מוריד את %1$s</string>
     <string name="ig_font_download_failed">ההורדה נכשלה. נסו שוב.</string>
     <string name="ig_font_download_bad">הקובץ לא עבר את הבדיקה ונמחק. נסו שוב.</string>

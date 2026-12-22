@@ -7,7 +7,10 @@
     <string name="ig_font_browse_hint">Πατήστε μία για λήψη. Χρησιμοποιείται μετά την επανεκκίνηση του Instagram.</string>
     <string name="ig_font_browse_loading">Φόρτωση…</string>
     <string name="ig_font_browse_offline">Δεν ήταν δυνατή η φόρτωση της λίστας. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.</string>
-    <string name="ig_font_browse_footer">Δωρεάν γραμματοσειρές και emoji, καθεμία με τη δική της άδεια</string>
+    <string name="ig_font_licences_row">Άδειες και ευχαριστίες</string>
+    <string name="ig_font_licences_hint">Ποιος έφτιαξε κάθε σετ και με ποια άδεια. Πάτησε ένα για να διαβάσεις όλη την άδεια.</string>
+    <string name="ig_font_source" formatted="true">Πηγή: %1$s</string>
+    <string name="ig_font_licences_close">Κλείσιμο</string>
     <string name="ig_font_downloading" formatted="true">Λήψη %1$s</string>
     <string name="ig_font_download_failed">Η λήψη απέτυχε. Δοκιμάστε ξανά.</string>
     <string name="ig_font_download_bad">Το αρχείο δεν πέρασε τον έλεγχο και διαγράφηκε. Δοκιμάστε ξανά.</string>

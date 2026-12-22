@@ -7,7 +7,10 @@
     <string name="ig_font_browse_hint">Tryck på ett för att ladda ner det. Det används efter att Instagram startats om.</string>
     <string name="ig_font_browse_loading">Laddar…</string>
     <string name="ig_font_browse_offline">Kunde inte ladda listan. Kontrollera anslutningen och försök igen.</string>
-    <string name="ig_font_browse_footer">Gratis typsnitt och emojier, var och en med sin egen licens</string>
+    <string name="ig_font_licences_row">Licenser och tack</string>
+    <string name="ig_font_licences_hint">Vem som gjort varje set och under vilken licens. Tryck på ett för att läsa hela licensen.</string>
+    <string name="ig_font_source" formatted="true">Källa: %1$s</string>
+    <string name="ig_font_licences_close">Stäng</string>
     <string name="ig_font_downloading" formatted="true">Laddar ner %1$s</string>
     <string name="ig_font_download_failed">Nedladdningen misslyckades. Försök igen.</string>
     <string name="ig_font_download_bad">Filen klarade inte kontrollen och togs bort. Försök igen.</string>

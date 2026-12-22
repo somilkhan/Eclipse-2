@@ -34,6 +34,8 @@ public final class FontCatalog {
 
     public static final class Entry {
         public final String id, name, kind, file, preview, licence, style, note, sha256;
+        /** Licence text next to the file, who made it (CC BY needs it) and where it comes from. */
+        public final String licenceFile, credit, source;
         public final long bytes;
 
         Entry(JSONObject o) {
@@ -46,6 +48,9 @@ public final class FontCatalog {
             style = o.optString("style");
             note = o.optString("note");
             sha256 = o.optString("sha256").toLowerCase(Locale.ROOT);
+            licenceFile = o.optString("licence_file");
+            credit = o.optString("credit");
+            source = o.optString("source");
             bytes = o.optLong("bytes");
         }
 
@@ -75,6 +80,9 @@ public final class FontCatalog {
     // Room kept free on top of the file itself when downloading.
     private static final long SPACE_SLACK = 8L * 1024 * 1024;
     // Paths inside the folder: plain names and sub folders only.
+    private static final int LICENCE_MAX = 128 * 1024;
+    /** Like SAFE_PATH, but the name may have more dots (Twemoji.LICENSE.txt). */
+    private static final String SAFE_LICENCE_PATH = "[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*(\\.[A-Za-z0-9_-]+)+";
     private static final String SAFE_PATH = "[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*\\.[A-Za-z0-9]+";
 
     private FontCatalog() {}
@@ -147,6 +155,25 @@ public final class FontCatalog {
             }
         }
         return f.isFile() ? BitmapFactory.decodeFile(f.getAbsolutePath()) : null;
+    }
+
+    /** The full licence text, from the cache or fetched (kept a day); null when there is none. */
+    public static String licenceText(Context ctx, Entry e) {
+        if (e.licenceFile.isEmpty() || !e.licenceFile.matches(SAFE_LICENCE_PATH)) return null;
+        File f = new File(new File(dir(ctx), "licence"), e.licenceFile.replace('/', '_'));
+        boolean fresh = f.isFile() && System.currentTimeMillis() - f.lastModified() < DAY_MS;
+        if (!fresh) {
+            try {
+                write(f, FontsHttp.get(FontsHttp.base() + e.licenceFile, LICENCE_MAX));
+            } catch (Throwable ignored) {
+                // offline or not there: use what we have
+            }
+        }
+        try {
+            return f.isFile() ? new String(java.nio.file.Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8) : null;
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     /**

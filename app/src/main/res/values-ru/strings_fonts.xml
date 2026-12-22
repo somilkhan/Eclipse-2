@@ -7,7 +7,10 @@
     <string name="ig_font_browse_hint">Нажмите, чтобы скачать. Применится после перезапуска Instagram.</string>
     <string name="ig_font_browse_loading">Загрузка…</string>
     <string name="ig_font_browse_offline">Не удалось загрузить список. Проверьте подключение и попробуйте снова.</string>
-    <string name="ig_font_browse_footer">Бесплатные шрифты и эмодзи, у каждого своя лицензия</string>
+    <string name="ig_font_licences_row">Лицензии и благодарности</string>
+    <string name="ig_font_licences_hint">Кто сделал каждый набор и по какой лицензии. Нажмите на набор, чтобы прочитать полную лицензию.</string>
+    <string name="ig_font_source" formatted="true">Источник: %1$s</string>
+    <string name="ig_font_licences_close">Закрыть</string>
     <string name="ig_font_downloading" formatted="true">Скачивание: %1$s</string>
     <string name="ig_font_download_failed">Не удалось скачать. Попробуйте снова.</string>
     <string name="ig_font_download_bad">Файл не прошёл проверку и был удалён. Попробуйте снова.</string>
