@@ -2,7 +2,11 @@ package ps.reso.instaeclipse.mods.extras;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.Canvas;
+import android.graphics.ColorFilter;
+import android.graphics.PixelFormat;
+import android.graphics.drawable.Drawable;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.os.Handler;
@@ -10,6 +14,12 @@ import android.os.Looper;
 import android.os.PowerManager;
 import android.os.SystemClock;
 import android.view.View;
+import android.view.ViewGroup;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import java.lang.ref.WeakReference;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -105,14 +115,14 @@ public final class StoryRingHook {
     }
 
     private static boolean draw(View v, Canvas c, int style) throws Exception {
-        Object state = stateField.get(v), mode = modeField.get(v);
-        if (state == null || mode == null) return false;
-        // Only the still, unseen ring: seen (grey), error and the loading spin stay Instagram's.
-        if (!"ACTIVE".equals(((Enum<?>) state).name()) || !"SOLID".equals(((Enum<?>) mode).name())) return false;
-        if (gradientField != null && gradientField.get(v) == null) return false;
-        for (Field f : colorFields) {
-            int[] cols = (int[]) f.get(v);
-            if (cols != null && cols.length > 0 && StoryTrayHook.isCloseFriends(cols)) return false;
+        boolean ok = ownRing(v);
+        RingOverlay over = OVERLAYS.get(v);
+        if (!ok) {
+            if (over != null && over.active) {
+                over.active = false;
+                over.invalidateSelf();
+            }
+            return false;
         }
         RectF r = (RectF) rectField.get(v);
         float w = (Float) strokeWidth.invoke(v);
@@ -124,6 +134,28 @@ public final class StoryRingHook {
             ARTS.put(v, art);
         }
         boolean moving = moving(v.getContext());
+        // The character's own ring is drawn over the avatar by the parent's overlay, so it can use
+        // the gap round the photo; this view then draws nothing.
+        if (art.scene() && v.getParent() instanceof ViewGroup parent) {
+            if (over == null || over.host != parent) {
+                if (over != null && over.host != null) over.host.getOverlay().remove(over);
+                over = new RingOverlay(v, parent);
+                parent.getOverlay().add(over);
+                OVERLAYS.put(v, over);
+            }
+            over.set(art, r, w);
+            if (!loggedDraw) {
+                loggedDraw = true;
+                ModuleLog.line(TAG + "first ring: own scene " + style + ", size " + v.getWidth() + ", stroke " + w
+                        + ", host " + parent.getClass().getSimpleName() + " " + parent.getWidth() + "x" + parent.getHeight());
+            }
+            if (moving && LIVE.add(v)) startTicker();
+            return true;
+        }
+        if (over != null && over.active) {
+            over.active = false;
+            over.invalidateSelf();
+        }
         art.draw(c, RING, w, moving ? SystemClock.uptimeMillis() : 0L, moving);
         if (!loggedDraw) {
             loggedDraw = true;
@@ -131,6 +163,73 @@ public final class StoryRingHook {
         }
         if (moving && LIVE.add(v)) startTicker();
         return true;
+    }
+
+    /** Only the still, unseen ring: seen (grey), error, the loading spin and Close Friends stay Instagram's. */
+    private static boolean ownRing(View v) throws Exception {
+        Object state = stateField.get(v), mode = modeField.get(v);
+        if (state == null || mode == null) return false;
+        if (!"ACTIVE".equals(((Enum<?>) state).name()) || !"SOLID".equals(((Enum<?>) mode).name())) return false;
+        if (gradientField != null && gradientField.get(v) == null) return false;
+        for (Field f : colorFields) {
+            int[] cols = (int[]) f.get(v);
+            if (cols != null && cols.length > 0 && StoryTrayHook.isCloseFriends(cols)) return false;
+        }
+        return true;
+    }
+
+    private static final Map<View, RingOverlay> OVERLAYS = Collections.synchronizedMap(new WeakHashMap<>());
+
+    /**
+     * Draws one ring's character scene in its parent's overlay, on top of the avatar, at the ring's
+     * place. It follows the ring's moves and press animation, and hides as soon as the ring is seen,
+     * hidden, recycled away or the design is turned off.
+     */
+    private static final class RingOverlay extends Drawable {
+        final WeakReference<View> ring;
+        final ViewGroup host;
+        RingArt art;
+        final RectF box = new RectF();
+        float stroke;
+        boolean active;
+
+        RingOverlay(View ring, ViewGroup host) {
+            this.ring = new WeakReference<>(ring);
+            this.host = host;
+        }
+
+        void set(RingArt a, RectF r, float w) {
+            boolean changed = !active || art != a || !box.equals(r) || stroke != w;
+            art = a;
+            box.set(r);
+            stroke = w;
+            active = true;
+            setBounds(0, 0, Math.max(1, host.getWidth()), Math.max(1, host.getHeight()));
+            if (changed) invalidateSelf();
+        }
+
+        @Override
+        public void draw(@NonNull Canvas c) {
+            View v = ring.get();
+            if (!active || art == null || v == null || v.getParent() != host || !v.isShown() || v.getAlpha() <= 0f) return;
+            if (FeatureFlags.seekBarDesign(FeatureFlags.seekBarRing) != art.style()) return;
+            setBounds(0, 0, Math.max(1, host.getWidth()), Math.max(1, host.getHeight()));
+            boolean moving = moving(v.getContext());
+            boolean dark = (v.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+            int n = c.save();
+            c.translate(v.getLeft(), v.getTop());
+            if (!v.getMatrix().isIdentity()) c.concat(v.getMatrix());
+            float cx = box.centerX(), cy = box.centerY();
+            float r = Math.min(box.width(), box.height()) / 2f;
+            float outer = r + stroke / 2f;
+            float avatar = outer - stroke * 2.25f;
+            art.drawScene(c, cx, cy, r, stroke, avatar, moving ? SystemClock.uptimeMillis() : 0L, dark);
+            c.restoreToCount(n);
+        }
+
+        @Override public void setAlpha(int alpha) {}
+        @Override public void setColorFilter(@Nullable ColorFilter cf) {}
+        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 
     private static boolean moving(Context ctx) {
@@ -162,7 +261,9 @@ public final class StoryRingHook {
                 if (v == null) continue;
                 if (moving && v.isAttachedToWindow() && v.getWindowVisibility() == View.VISIBLE
                         && v.isShown() && v.getGlobalVisibleRect(TMP) && v.hasWindowFocus()) {
-                    v.invalidate();
+                    RingOverlay o = OVERLAYS.get(v);
+                    if (o != null && o.active) o.invalidateSelf();
+                    else v.invalidate();
                     any = true;
                 } else {
                     synchronized (LIVE) {

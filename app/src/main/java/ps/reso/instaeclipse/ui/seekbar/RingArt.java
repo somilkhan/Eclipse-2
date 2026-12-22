@@ -242,6 +242,37 @@ public final class RingArt {
         p.setStyle(Paint.Style.STROKE);
     }
 
+    /** Whether this ring draws the character's own scene (Android 13+, see {@link SceneShaders}). */
+    public boolean scene() {
+        return SceneGpu.hasRing(style);
+    }
+
+    /**
+     * Draws the character's own ring on top of the avatar: centre line radius {@code r}, Instagram's
+     * stroke, the avatar's radius. It may reach a stroke past the outer edge. Returns false when the
+     * program is not there, so the caller can draw the shared ring instead.
+     */
+    public boolean drawScene(Canvas c, float cx, float cy, float r, float stroke, float avatar, long now, boolean dark) {
+        if (android.os.Build.VERSION.SDK_INT < 33) return false;
+        android.graphics.RuntimeShader s = SceneGpu.ring(style);
+        if (s == null) return false;
+        long loop = SceneShaders.RING_LOOP;
+        long t = (now + (long) (seed * loop)) % loop;
+        s.setFloatUniform("uC", cx, cy);
+        s.setFloatUniform("uR", r);
+        s.setFloatUniform("uW", stroke);
+        s.setFloatUniform("uA", avatar);
+        s.setFloatUniform("uT", t / 1000f);
+        s.setFloatUniform("uDark", dark ? 1f : 0f);
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(0xFF000000);
+        p.setShader(s);
+        float m = r + stroke * 1.7f;
+        c.drawRect(cx - m, cy - m, cx + m, cy + m, p);
+        p.setShader(null);
+        return true;
+    }
+
     private float trailF = -1f;
 
     private void make(float r, float w) {
