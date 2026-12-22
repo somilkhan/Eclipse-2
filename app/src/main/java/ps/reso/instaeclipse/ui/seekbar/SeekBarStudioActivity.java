@@ -230,9 +230,15 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
         placeBox.addView(Ui.label(this, sync ? getString(R.string.anim_character) : getString(PLACE_NAMES[place])), llp);
 
         if (!sync) options.add(-1);
-        for (int i = 0; i <= SeekBarArt.COUNT; i++) {
-            if (!SeekBarArt.available(i) || !sync && place == LIKE && i == 0) continue;   // Instagram's like is the switch's off
-            options.add(i);
+        java.util.Map<Integer, Integer> heads = new java.util.HashMap<>();   // option -> the pack heading shown before it
+        for (int g = 0; g < PACKS.length; g++) {
+            boolean first = true;
+            for (int i : PACKS[g]) {
+                if (!SeekBarArt.available(i) || !sync && place == LIKE && i == 0) continue;   // Instagram's like is the switch's off
+                if (first && PACK_NAMES[g] != 0) heads.put(i, PACK_NAMES[g]);
+                first = false;
+                options.add(i);
+            }
         }
         boolean night = Appearance.isNight(this);
         int columns = getResources().getConfiguration().screenWidthDp >= 600 ? 3 : 2;
@@ -240,11 +246,12 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
         LinearLayout row = null;
         int col = 0;
         for (int k = 0; k < options.size(); k++) {
-            if (options.get(k) == MusicArt.FIRST) {                         // the music pack gets its own heading
+            Integer head = heads.get(options.get(k));
+            if (head != null) {                                             // each pack starts on a new row under its heading
                 padRow(row, col, columns, gap);
                 LinearLayout.LayoutParams hlp = Ui.matchWrap();
                 hlp.topMargin = Ui.dp(this, 20);
-                placeBox.addView(Ui.label(this, getString(R.string.sb_pack_music)), hlp);
+                placeBox.addView(Ui.label(this, getString(head)), hlp);
                 col = 0;
             }
             if (col % columns == 0) {
@@ -270,6 +277,18 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
         pic.addView(pictureRow);
         mark();
     }
+
+    /** The grid's packs in order, each under its heading (0 = none): every design id appears once. */
+    private static final int[][] PACKS = {
+            {0},
+            {1, 2, 4, 5, 7, 8, 9, 14, 15, 17, 28, 29},
+            {3, 6, 10, 11, 12, 13, 16, 18, 19},
+            {21, 22, 23, 24, 25, 26, 27},
+            {30, 31, 32, 33, 34, 35, 36, 37},
+            {38, 39, 40, 41, 42, 43, 44, 45},
+            {CustomCharacter.STYLE}};
+    private static final int[] PACK_NAMES = {0, R.string.sb_pack_cartoons, R.string.sb_pack_effects, R.string.sb_pack_countries,
+            R.string.sb_pack_artists, R.string.sb_pack_vibes, R.string.sb_pack_yours};
 
     /** Keeps the last cards of a row the same width as the others. */
     private void padRow(LinearLayout row, int count, int columns, int gap) {

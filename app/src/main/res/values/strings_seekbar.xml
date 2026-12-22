@@ -97,7 +97,6 @@
     <string name="anim_place_reels">Reels seek bar</string>
     <string name="anim_place_feed">Feed video seek bar</string>
     <string name="anim_place_chat">Living chat background</string>
-    <string name="sb_pack_music">Music pack</string>
     <string name="sb_style_eminem">Eminem</string>
     <string name="sb_style_nf">NF</string>
     <string name="sb_style_logic">Logic</string>
@@ -114,4 +113,26 @@
     <string name="sb_desc_cairokee">The Cairokee singer in fan art plays his guitar over the Nile. Like it and the band joins him before Cairo at dusk.</string>
     <string name="sb_desc_josha">A fan-art Josh A in his black hood holds a black rose. Like it and the full moon rises as dark petals fall.</string>
     <string name="sb_desc_revive">A fan-art Lil Revive in black and fire red walks a heartbeat line. Like it and phoenix wings open behind him.</string>
+    <string name="sb_pack_cartoons">Cartoons</string>
+    <string name="sb_pack_effects">Effects</string>
+    <string name="sb_pack_countries">Countries</string>
+    <string name="sb_pack_artists">Artists</string>
+    <string name="sb_pack_vibes">Music vibes</string>
+    <string name="sb_pack_yours">Your own</string>
+    <string name="sb_style_mic_drop">Mic Drop</string>
+    <string name="sb_style_storm_keys">Storm Keys</string>
+    <string name="sb_style_orbit">Orbit</string>
+    <string name="sb_style_paper_plane">Paper Plane</string>
+    <string name="sb_style_lowrider">Lowrider</string>
+    <string name="sb_style_cairo_rock">Cairo Rock</string>
+    <string name="sb_style_black_rose">Black Rose</string>
+    <string name="sb_style_phoenix">Phoenix</string>
+    <string name="sb_desc_mic_drop">A fox in a red hoodie raps on a notebook page. Like it and the spotlight comes on, the mic drops with a shockwave and pages fly.</string>
+    <string name="sb_desc_storm_keys">A panda in a long coat walks the piano keys. Like it and a keyboard rises under a rain cloud.</string>
+    <string name="sb_desc_orbit">An astronaut with a gold chain rides a starfield. Like it and a galaxy turns as a rocket flies past the planets.</string>
+    <string name="sb_desc_paper_plane">A bunny in a yellow hoodie walks on sunshine. Like it and the sun comes up, balloons drift and a paper plane loops.</string>
+    <string name="sb_desc_lowrider">A dog in shades and a bucket hat leans back on a sunset. Like it and a lowrider bounces past the palm trees.</string>
+    <string name="sb_desc_cairo_rock">A sand cat rocks a red guitar over the Nile. Like it and the band joins in before Cairo at dusk.</string>
+    <string name="sb_desc_black_rose">A black wolf holds a black rose. Like it and chains come down as the full moon rises and petals fall.</string>
+    <string name="sb_desc_phoenix">A little firebird walks a heartbeat line. Like it and it rises from the embers with wings of fire.</string>
 </resources>

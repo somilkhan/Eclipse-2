@@ -97,7 +97,6 @@
     <string name="anim_place_reels">Γραμμή αναζήτησης Reels</string>
     <string name="anim_place_feed">Γραμμή βίντεο ροής</string>
     <string name="anim_place_chat">Ζωντανό φόντο συνομιλίας</string>
-    <string name="sb_pack_music">Πακέτο μουσικής</string>
     <string name="sb_style_eminem">Eminem</string>
     <string name="sb_style_nf">NF</string>
     <string name="sb_style_logic">Logic</string>
@@ -114,4 +113,26 @@
     <string name="sb_desc_cairokee">Ο τραγουδιστής των Cairokee σε fan art παίζει κιθάρα πάνω από τον Νείλο. Κάνε like και η μπάντα έρχεται μαζί του μπροστά στο Κάιρο το σούρουπο.</string>
     <string name="sb_desc_josha">Ένας fan-art Josh A με μαύρη κουκούλα κρατά ένα μαύρο τριαντάφυλλο. Κάνε like και η πανσέληνος ανατέλλει καθώς πέφτουν σκούρα πέταλα.</string>
     <string name="sb_desc_revive">Ένας fan-art Lil Revive σε μαύρο και κόκκινο της φωτιάς περπατά σε μια γραμμή καρδιογραφήματος. Κάνε like και φτερά φοίνικα ανοίγουν πίσω του.</string>
+    <string name="sb_pack_cartoons">Κινούμενα σχέδια</string>
+    <string name="sb_pack_effects">Εφέ</string>
+    <string name="sb_pack_countries">Χώρες</string>
+    <string name="sb_pack_artists">Καλλιτέχνες</string>
+    <string name="sb_pack_vibes">Μουσικές διαθέσεις</string>
+    <string name="sb_pack_yours">Δικό σου</string>
+    <string name="sb_style_mic_drop">Πτώση μικροφώνου</string>
+    <string name="sb_style_storm_keys">Πλήκτρα καταιγίδας</string>
+    <string name="sb_style_orbit">Τροχιά</string>
+    <string name="sb_style_paper_plane">Χάρτινο αεροπλάνο</string>
+    <string name="sb_style_lowrider">Lowrider</string>
+    <string name="sb_style_cairo_rock">Ροκ του Καΐρου</string>
+    <string name="sb_style_black_rose">Μαύρο τριαντάφυλλο</string>
+    <string name="sb_style_phoenix">Φοίνικας</string>
+    <string name="sb_desc_mic_drop">Μια αλεπού με κόκκινο φούτερ ραπάρει σε σελίδα τετραδίου. Κάνε like και ανάβει ο προβολέας, το μικρόφωνο πέφτει με κρουστικό κύμα και πετούν σελίδες.</string>
+    <string name="sb_desc_storm_keys">Ένα πάντα με μακρύ παλτό περπατά στα πλήκτρα του πιάνου. Κάνε like και ένα πληκτρολόγιο υψώνεται κάτω από σύννεφο βροχής.</string>
+    <string name="sb_desc_orbit">Ένας αστροναύτης με χρυσή αλυσίδα ταξιδεύει σε έναν έναστρο ουρανό. Κάνε like και ένας γαλαξίας γυρίζει καθώς ένας πύραυλος περνά από τους πλανήτες.</string>
+    <string name="sb_desc_paper_plane">Ένα κουνελάκι με κίτρινο φούτερ περπατά στον ήλιο. Κάνε like και ο ήλιος ανατέλλει, μπαλόνια ανεβαίνουν και ένα χάρτινο αεροπλάνο κάνει λούπες.</string>
+    <string name="sb_desc_lowrider">Ένας σκύλος με γυαλιά ηλίου και καπέλο χαλαρώνει στο ηλιοβασίλεμα. Κάνε like και ένα lowrider περνά χοροπηδώντας δίπλα στους φοίνικες.</string>
+    <string name="sb_desc_cairo_rock">Μια γάτα της ερήμου παίζει κόκκινη κιθάρα πάνω από τον Νείλο. Κάνε like και η μπάντα μπαίνει μπροστά στο Κάιρο το σούρουπο.</string>
+    <string name="sb_desc_black_rose">Ένας μαύρος λύκος κρατά ένα μαύρο τριαντάφυλλο. Κάνε like και κατεβαίνουν αλυσίδες, ανατέλλει η πανσέληνος και πέφτουν πέταλα.</string>
+    <string name="sb_desc_phoenix">Ένα μικρό πουλί της φωτιάς περπατά σε μια γραμμή παλμού. Κάνε like και υψώνεται από τη χόβολη με φτερά από φωτιά.</string>
 </resources>

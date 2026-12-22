@@ -97,7 +97,6 @@
     <string name="anim_place_reels">Reels irəliləmə zolağı</string>
     <string name="anim_place_feed">Lent videosu zolağı</string>
     <string name="anim_place_chat">Canlı söhbət fonu</string>
-    <string name="sb_pack_music">Musiqi paketi</string>
     <string name="sb_style_eminem">Eminem</string>
     <string name="sb_style_nf">NF</string>
     <string name="sb_style_logic">Logic</string>
@@ -114,4 +113,26 @@
     <string name="sb_desc_cairokee">Fan-art Cairokee müğənnisi Nil üzərində gitara çalır. Bəyən və qrup axşam Qahirə önündə ona qoşulur.</string>
     <string name="sb_desc_josha">Qara kapüşonlu fan-art Josh A qara qızılgül tutur. Bəyən və bədirlənmiş ay doğur, tünd ləçəklər düşür.</string>
     <string name="sb_desc_revive">Qara və od qırmızısı geyinmiş fan-art Lil Revive ürək döyüntüsü xətti üzərində gəzir. Bəyən və arxasında feniks qanadları açılır.</string>
+    <string name="sb_pack_cartoons">Cizgi filmlər</string>
+    <string name="sb_pack_effects">Effektlər</string>
+    <string name="sb_pack_countries">Ölkələr</string>
+    <string name="sb_pack_artists">İfaçılar</string>
+    <string name="sb_pack_vibes">Musiqi ab-havası</string>
+    <string name="sb_pack_yours">Sənin</string>
+    <string name="sb_style_mic_drop">Mikrofon düşür</string>
+    <string name="sb_style_storm_keys">Fırtına klavişləri</string>
+    <string name="sb_style_orbit">Orbit</string>
+    <string name="sb_style_paper_plane">Kağız təyyarə</string>
+    <string name="sb_style_lowrider">Lowrider</string>
+    <string name="sb_style_cairo_rock">Qahirə rok</string>
+    <string name="sb_style_black_rose">Qara qızılgül</string>
+    <string name="sb_style_phoenix">Feniks</string>
+    <string name="sb_desc_mic_drop">Qırmızı hudili tülkü dəftər səhifəsində rep oxuyur. Bəyən və işıq yanır, mikrofon zərbə dalğası ilə düşür, səhifələr uçur.</string>
+    <string name="sb_desc_storm_keys">Uzun paltolu panda piano klavişləri üzərində gəzir. Bəyən və yağış buludunun altında klaviatura qalxır.</string>
+    <string name="sb_desc_orbit">Qızıl zəncirli astronavt ulduzlar üzərində gedir. Bəyən və qalaktika fırlanır, raket planetlərin yanından uçur.</string>
+    <string name="sb_desc_paper_plane">Sarı hudili dovşan günəşdə gəzir. Bəyən və günəş doğur, şarlar uçur, kağız təyyarə dövrə vurur.</string>
+    <string name="sb_desc_lowrider">Gün eynəkli və panamalı it gün batımında rahatlanır. Bəyən və lowrider palmaların yanından tullana-tullana keçir.</string>
+    <string name="sb_desc_cairo_rock">Qum pişiyi Nil üzərində qırmızı gitara çalır. Bəyən və qrup axşam Qahirəsi önündə qoşulur.</string>
+    <string name="sb_desc_black_rose">Qara canavar qara qızılgül tutur. Bəyən və zəncirlər enir, bədirlənmiş ay doğur, ləçəklər tökülür.</string>
+    <string name="sb_desc_phoenix">Balaca od quşu ürək döyüntüsü xətti üzərində gəzir. Bəyən və o, odlu qanadlarla közlərdən qalxır.</string>
 </resources>

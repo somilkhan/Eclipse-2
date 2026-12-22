@@ -97,7 +97,6 @@
     <string name="anim_place_reels">Reels-Suchleiste</string>
     <string name="anim_place_feed">Feed-Video-Leiste</string>
     <string name="anim_place_chat">Lebendiger Chat-Hintergrund</string>
-    <string name="sb_pack_music">Musik-Paket</string>
     <string name="sb_style_eminem">Eminem</string>
     <string name="sb_style_nf">NF</string>
     <string name="sb_style_logic">Logic</string>
@@ -114,4 +113,26 @@
     <string name="sb_desc_cairokee">Der Cairokee-Sänger als Fan-Art spielt Gitarre über dem Nil. Gefällt es dir, kommt die Band dazu, vor Kairo in der Abenddämmerung.</string>
     <string name="sb_desc_josha">Ein Fan-Art-Josh-A mit schwarzer Kapuze hält eine schwarze Rose. Gefällt es dir, geht der Vollmond auf und dunkle Blütenblätter fallen.</string>
     <string name="sb_desc_revive">Ein Fan-Art-Lil-Revive in Schwarz und Feuerrot läuft eine Herzschlaglinie entlang. Gefällt es dir, öffnen sich Phönixflügel hinter ihm.</string>
+    <string name="sb_pack_cartoons">Cartoons</string>
+    <string name="sb_pack_effects">Effekte</string>
+    <string name="sb_pack_countries">Länder</string>
+    <string name="sb_pack_artists">Künstler</string>
+    <string name="sb_pack_vibes">Musik-Vibes</string>
+    <string name="sb_pack_yours">Dein eigenes</string>
+    <string name="sb_style_mic_drop">Mic Drop</string>
+    <string name="sb_style_storm_keys">Sturmtasten</string>
+    <string name="sb_style_orbit">Orbit</string>
+    <string name="sb_style_paper_plane">Papierflieger</string>
+    <string name="sb_style_lowrider">Lowrider</string>
+    <string name="sb_style_cairo_rock">Cairo Rock</string>
+    <string name="sb_style_black_rose">Schwarze Rose</string>
+    <string name="sb_style_phoenix">Phönix</string>
+    <string name="sb_desc_mic_drop">Ein Fuchs im roten Hoodie rappt auf einer Notizbuchseite. Like es und der Scheinwerfer geht an, das Mikro fällt mit einer Druckwelle und Seiten fliegen.</string>
+    <string name="sb_desc_storm_keys">Ein Panda im langen Mantel läuft über Klaviertasten. Like es und eine Tastatur steigt unter einer Regenwolke auf.</string>
+    <string name="sb_desc_orbit">Ein Astronaut mit Goldkette fährt über ein Sternenfeld. Like es und eine Galaxie dreht sich, während eine Rakete an den Planeten vorbeifliegt.</string>
+    <string name="sb_desc_paper_plane">Ein Hase im gelben Hoodie läuft im Sonnenschein. Like es und die Sonne geht auf, Ballons steigen und ein Papierflieger dreht Loopings.</string>
+    <string name="sb_desc_lowrider">Ein Hund mit Sonnenbrille und Fischerhut lehnt sich vor dem Sonnenuntergang zurück. Like es und ein Lowrider hüpft an Palmen vorbei.</string>
+    <string name="sb_desc_cairo_rock">Eine Sandkatze rockt eine rote Gitarre über dem Nil. Like es und die Band stimmt vor Kairo in der Dämmerung ein.</string>
+    <string name="sb_desc_black_rose">Ein schwarzer Wolf hält eine schwarze Rose. Like es und Ketten kommen herab, der Vollmond geht auf und Blütenblätter fallen.</string>
+    <string name="sb_desc_phoenix">Ein kleiner Feuervogel läuft über eine Herzschlaglinie. Like es und er steigt mit Feuerflügeln aus der Glut.</string>
 </resources>

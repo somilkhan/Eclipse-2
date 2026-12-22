@@ -97,7 +97,6 @@
     <string name="anim_place_reels">Barra dei Reels</string>
     <string name="anim_place_feed">Barra dei video del feed</string>
     <string name="anim_place_chat">Sfondo chat animato</string>
-    <string name="sb_pack_music">Pacchetto musica</string>
     <string name="sb_style_eminem">Eminem</string>
     <string name="sb_style_nf">NF</string>
     <string name="sb_style_logic">Logic</string>
@@ -114,4 +113,26 @@
     <string name="sb_desc_cairokee">Il cantante dei Cairokee in fan art suona la chitarra sopra il Nilo. Metti mi piace e la band lo raggiunge davanti al Cairo al tramonto.</string>
     <string name="sb_desc_josha">Un Josh A in fan art con il cappuccio nero tiene una rosa nera. Metti mi piace e sorge la luna piena mentre cadono petali scuri.</string>
     <string name="sb_desc_revive">Un Lil Revive in fan art in nero e rosso fuoco cammina su una linea del battito cardiaco. Metti mi piace e dietro di lui si aprono ali di fenice.</string>
+    <string name="sb_pack_cartoons">Cartoni</string>
+    <string name="sb_pack_effects">Effetti</string>
+    <string name="sb_pack_countries">Paesi</string>
+    <string name="sb_pack_artists">Artisti</string>
+    <string name="sb_pack_vibes">Atmosfere musicali</string>
+    <string name="sb_pack_yours">Il tuo</string>
+    <string name="sb_style_mic_drop">Mic Drop</string>
+    <string name="sb_style_storm_keys">Tasti in tempesta</string>
+    <string name="sb_style_orbit">Orbita</string>
+    <string name="sb_style_paper_plane">Aereo di carta</string>
+    <string name="sb_style_lowrider">Lowrider</string>
+    <string name="sb_style_cairo_rock">Rock del Cairo</string>
+    <string name="sb_style_black_rose">Rosa nera</string>
+    <string name="sb_style_phoenix">Fenice</string>
+    <string name="sb_desc_mic_drop">Una volpe con la felpa rossa rappa su una pagina di quaderno. Metti mi piace e si accende il riflettore, il microfono cade con un\'onda d\'urto e volano le pagine.</string>
+    <string name="sb_desc_storm_keys">Un panda col cappotto lungo cammina sui tasti del pianoforte. Metti mi piace e una tastiera si alza sotto una nuvola di pioggia.</string>
+    <string name="sb_desc_orbit">Un astronauta con una catena d\'oro viaggia su un campo di stelle. Metti mi piace e una galassia gira mentre un razzo passa accanto ai pianeti.</string>
+    <string name="sb_desc_paper_plane">Un coniglio con la felpa gialla cammina nel sole. Metti mi piace e sorge il sole, salgono palloncini e un aereo di carta fa le giravolte.</string>
+    <string name="sb_desc_lowrider">Un cane con occhiali da sole e cappello alla pescatora si rilassa al tramonto. Metti mi piace e una lowrider passa saltellando tra le palme.</string>
+    <string name="sb_desc_cairo_rock">Un gatto delle sabbie suona una chitarra rossa sul Nilo. Metti mi piace e la band si unisce davanti al Cairo al crepuscolo.</string>
+    <string name="sb_desc_black_rose">Un lupo nero tiene una rosa nera. Metti mi piace e scendono catene, sorge la luna piena e cadono petali.</string>
+    <string name="sb_desc_phoenix">Un piccolo uccello di fuoco cammina su una linea del battito. Metti mi piace e risorge dalle braci con ali di fuoco.</string>
 </resources>

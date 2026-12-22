@@ -97,7 +97,6 @@
     <string name="anim_place_reels">Полоса перемотки Reels</string>
     <string name="anim_place_feed">Полоса видео в ленте</string>
     <string name="anim_place_chat">Живой фон чата</string>
-    <string name="sb_pack_music">Музыкальный набор</string>
     <string name="sb_style_eminem">Eminem</string>
     <string name="sb_style_nf">NF</string>
     <string name="sb_style_logic">Logic</string>
@@ -114,4 +113,26 @@
     <string name="sb_desc_cairokee">Солист Cairokee в стиле фан-арт играет на гитаре над Нилом. Лайкни, и к нему присоединяется группа на фоне Каира в сумерках.</string>
     <string name="sb_desc_josha">Фан-арт Josh A в чёрном капюшоне держит чёрную розу. Лайкни, и восходит полная луна, а падают тёмные лепестки.</string>
     <string name="sb_desc_revive">Фан-арт Lil Revive в чёрном и огненно-красном идёт по линии сердцебиения. Лайкни, и за ним раскрываются крылья феникса.</string>
+    <string name="sb_pack_cartoons">Мультяшки</string>
+    <string name="sb_pack_effects">Эффекты</string>
+    <string name="sb_pack_countries">Страны</string>
+    <string name="sb_pack_artists">Артисты</string>
+    <string name="sb_pack_vibes">Музыкальные вайбы</string>
+    <string name="sb_pack_yours">Свой</string>
+    <string name="sb_style_mic_drop">Мик-дроп</string>
+    <string name="sb_style_storm_keys">Штормовые клавиши</string>
+    <string name="sb_style_orbit">Орбита</string>
+    <string name="sb_style_paper_plane">Бумажный самолётик</string>
+    <string name="sb_style_lowrider">Лоурайдер</string>
+    <string name="sb_style_cairo_rock">Каирский рок</string>
+    <string name="sb_style_black_rose">Чёрная роза</string>
+    <string name="sb_style_phoenix">Феникс</string>
+    <string name="sb_desc_mic_drop">Лис в красном худи читает рэп на тетрадном листе. Поставь лайк: зажжётся прожектор, микрофон упадёт с ударной волной и полетят страницы.</string>
+    <string name="sb_desc_storm_keys">Панда в длинном пальто идёт по клавишам пианино. Поставь лайк: под дождевой тучей поднимется клавиатура.</string>
+    <string name="sb_desc_orbit">Астронавт с золотой цепью едет по звёздному полю. Поставь лайк: закрутится галактика, а мимо планет пролетит ракета.</string>
+    <string name="sb_desc_paper_plane">Кролик в жёлтом худи гуляет на солнце. Поставь лайк: взойдёт солнце, поплывут шарики и бумажный самолётик сделает петлю.</string>
+    <string name="sb_desc_lowrider">Пёс в тёмных очках и панамке отдыхает на закате. Поставь лайк: мимо пальм, подпрыгивая, проедет лоурайдер.</string>
+    <string name="sb_desc_cairo_rock">Барханный кот играет на красной гитаре над Нилом. Поставь лайк: группа подхватит перед вечерним Каиром.</string>
+    <string name="sb_desc_black_rose">Чёрный волк держит чёрную розу. Поставь лайк: опустятся цепи, взойдёт полная луна и упадут лепестки.</string>
+    <string name="sb_desc_phoenix">Маленькая огненная птица идёт по линии пульса. Поставь лайк: она восстанет из углей на огненных крыльях.</string>
 </resources>

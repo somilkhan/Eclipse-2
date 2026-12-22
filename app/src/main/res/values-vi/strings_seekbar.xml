@@ -97,7 +97,6 @@
     <string name="anim_place_reels">Thanh tua Reels</string>
     <string name="anim_place_feed">Thanh video trên bảng tin</string>
     <string name="anim_place_chat">Nền trò chuyện sống động</string>
-    <string name="sb_pack_music">Gói âm nhạc</string>
     <string name="sb_style_eminem">Eminem</string>
     <string name="sb_style_nf">NF</string>
     <string name="sb_style_logic">Logic</string>
@@ -114,4 +113,26 @@
     <string name="sb_desc_cairokee">Ca sĩ của Cairokee phong cách fan art chơi guitar trên sông Nile. Thích để cả ban nhạc cùng anh ấy trước Cairo lúc chạng vạng.</string>
     <string name="sb_desc_josha">Josh A phong cách fan art đội mũ trùm đen cầm một bông hồng đen. Thích để trăng tròn mọc lên khi những cánh hoa sẫm rơi xuống.</string>
     <string name="sb_desc_revive">Lil Revive phong cách fan art mặc đen và đỏ lửa bước trên đường nhịp tim. Thích để đôi cánh phượng hoàng mở ra sau lưng anh ấy.</string>
+    <string name="sb_pack_cartoons">Hoạt hình</string>
+    <string name="sb_pack_effects">Hiệu ứng</string>
+    <string name="sb_pack_countries">Quốc gia</string>
+    <string name="sb_pack_artists">Nghệ sĩ</string>
+    <string name="sb_pack_vibes">Chất nhạc</string>
+    <string name="sb_pack_yours">Của bạn</string>
+    <string name="sb_style_mic_drop">Mic Drop</string>
+    <string name="sb_style_storm_keys">Phím bão</string>
+    <string name="sb_style_orbit">Quỹ đạo</string>
+    <string name="sb_style_paper_plane">Máy bay giấy</string>
+    <string name="sb_style_lowrider">Lowrider</string>
+    <string name="sb_style_cairo_rock">Rock Cairo</string>
+    <string name="sb_style_black_rose">Hồng đen</string>
+    <string name="sb_style_phoenix">Phượng hoàng</string>
+    <string name="sb_desc_mic_drop">Một chú cáo mặc hoodie đỏ đọc rap trên trang vở. Thích để đèn sân khấu bật sáng, mic rơi tạo sóng xung kích và các trang giấy bay lên.</string>
+    <string name="sb_desc_storm_keys">Một chú gấu trúc mặc áo khoác dài đi trên phím đàn piano. Thích để một bàn phím nhô lên dưới đám mây mưa.</string>
+    <string name="sb_desc_orbit">Một phi hành gia đeo dây chuyền vàng lướt qua cánh đồng sao. Thích để một thiên hà xoay tròn khi tên lửa bay ngang các hành tinh.</string>
+    <string name="sb_desc_paper_plane">Một chú thỏ mặc hoodie vàng dạo bước dưới nắng. Thích để mặt trời mọc, bóng bay lơ lửng và máy bay giấy nhào lộn.</string>
+    <string name="sb_desc_lowrider">Một chú chó đeo kính râm và mũ tai bèo thư giãn trước hoàng hôn. Thích để một chiếc lowrider nhún nhảy chạy qua hàng cọ.</string>
+    <string name="sb_desc_cairo_rock">Một chú mèo cát chơi guitar đỏ trên sông Nile. Thích để ban nhạc cùng hòa giọng trước Cairo lúc chạng vạng.</string>
+    <string name="sb_desc_black_rose">Một con sói đen cầm bông hồng đen. Thích để xiềng xích hạ xuống, trăng tròn mọc và cánh hoa rơi.</string>
+    <string name="sb_desc_phoenix">Một chú chim lửa nhỏ đi trên đường nhịp tim. Thích để nó vươn lên từ than hồng với đôi cánh lửa.</string>
 </resources>

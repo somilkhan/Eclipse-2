@@ -97,7 +97,6 @@
     <string name="anim_place_reels">סרגל ההתקדמות של Reels</string>
     <string name="anim_place_feed">סרגל וידאו בפיד</string>
     <string name="anim_place_chat">רקע צ\'אט חי</string>
-    <string name="sb_pack_music">חבילת מוזיקה</string>
     <string name="sb_style_eminem">Eminem</string>
     <string name="sb_style_nf">NF</string>
     <string name="sb_style_logic">Logic</string>
@@ -114,4 +113,26 @@
     <string name="sb_desc_cairokee">הזמר של Cairokee בציור מעריצים מנגן בגיטרה מעל הנילוס. תעשו לייק והלהקה מצטרפת אליו מול קהיר בשעת בין ערביים.</string>
     <string name="sb_desc_josha">Josh A בציור מעריצים, בקפוצ\'ון שחור, מחזיק ורד שחור. תעשו לייק והירח המלא עולה בזמן שעלי כותרת כהים נושרים.</string>
     <string name="sb_desc_revive">Lil Revive בציור מעריצים, בשחור ואדום אש, הולך על קו דופק. תעשו לייק וכנפי עוף החול נפתחות מאחוריו.</string>
+    <string name="sb_pack_cartoons">סרטים מצוירים</string>
+    <string name="sb_pack_effects">אפקטים</string>
+    <string name="sb_pack_countries">מדינות</string>
+    <string name="sb_pack_artists">אמנים</string>
+    <string name="sb_pack_vibes">אווירות מוזיקה</string>
+    <string name="sb_pack_yours">משלך</string>
+    <string name="sb_style_mic_drop">הפלת מיקרופון</string>
+    <string name="sb_style_storm_keys">קלידי סערה</string>
+    <string name="sb_style_orbit">מסלול</string>
+    <string name="sb_style_paper_plane">מטוס נייר</string>
+    <string name="sb_style_lowrider">לואורייד</string>
+    <string name="sb_style_cairo_rock">רוק קהיר</string>
+    <string name="sb_style_black_rose">ורד שחור</string>
+    <string name="sb_style_phoenix">עוף החול</string>
+    <string name="sb_desc_mic_drop">שועל בקפוצ\'ון אדום עושה ראפ על דף מחברת. עשו לייק והזרקור נדלק, המיקרופון נופל עם גל הדף והדפים עפים.</string>
+    <string name="sb_desc_storm_keys">פנדה במעיל ארוך הולכת על קלידי פסנתר. עשו לייק ומקלדת עולה מתחת לענן גשם.</string>
+    <string name="sb_desc_orbit">אסטרונאוט עם שרשרת זהב נוסע על שדה כוכבים. עשו לייק וגלקסיה מסתובבת כשטיל חולף ליד הכוכבים.</string>
+    <string name="sb_desc_paper_plane">ארנב בקפוצ\'ון צהוב הולך בשמש. עשו לייק והשמש זורחת, בלונים מרחפים ומטוס נייר עושה לולאות.</string>
+    <string name="sb_desc_lowrider">כלב עם משקפי שמש וכובע טמבל נשען אחורה מול השקיעה. עשו לייק ולואורייד קופצני חולף ליד עצי הדקל.</string>
+    <string name="sb_desc_cairo_rock">חתול חולות מנגן בגיטרה אדומה מעל הנילוס. עשו לייק והלהקה מצטרפת מול קהיר בשעת בין ערביים.</string>
+    <string name="sb_desc_black_rose">זאב שחור מחזיק ורד שחור. עשו לייק ושרשראות יורדות, הירח המלא עולה ועלי כותרת נושרים.</string>
+    <string name="sb_desc_phoenix">ציפור אש קטנה הולכת על קו דופק. עשו לייק והיא קמה מהגחלים עם כנפי אש.</string>
 </resources>

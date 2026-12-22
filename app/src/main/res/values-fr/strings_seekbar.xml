@@ -97,7 +97,6 @@
     <string name="anim_place_reels">Barre des Reels</string>
     <string name="anim_place_feed">Barre des vidéos du fil</string>
     <string name="anim_place_chat">Fond de discussion animé</string>
-    <string name="sb_pack_music">Pack musique</string>
     <string name="sb_style_eminem">Eminem</string>
     <string name="sb_style_nf">NF</string>
     <string name="sb_style_logic">Logic</string>
@@ -114,4 +113,26 @@
     <string name="sb_desc_cairokee">Le chanteur de Cairokee en fan art joue de la guitare au-dessus du Nil. Aime-le et le groupe le rejoint devant Le Caire au crépuscule.</string>
     <string name="sb_desc_josha">Un Josh A en fan art, capuche noire, tient une rose noire. Aime-le et la pleine lune se lève pendant que tombent des pétales sombres.</string>
     <string name="sb_desc_revive">Un Lil Revive en fan art, en noir et rouge feu, marche sur une ligne de battements de cœur. Aime-le et des ailes de phénix s\'ouvrent derrière lui.</string>
+    <string name="sb_pack_cartoons">Dessins animés</string>
+    <string name="sb_pack_effects">Effets</string>
+    <string name="sb_pack_countries">Pays</string>
+    <string name="sb_pack_artists">Artistes</string>
+    <string name="sb_pack_vibes">Ambiances musicales</string>
+    <string name="sb_pack_yours">Le tien</string>
+    <string name="sb_style_mic_drop">Mic Drop</string>
+    <string name="sb_style_storm_keys">Touches d\'orage</string>
+    <string name="sb_style_orbit">Orbite</string>
+    <string name="sb_style_paper_plane">Avion en papier</string>
+    <string name="sb_style_lowrider">Lowrider</string>
+    <string name="sb_style_cairo_rock">Rock du Caire</string>
+    <string name="sb_style_black_rose">Rose noire</string>
+    <string name="sb_style_phoenix">Phénix</string>
+    <string name="sb_desc_mic_drop">Un renard en sweat rouge rappe sur une page de cahier. Aime-le et le projecteur s\'allume, le micro tombe avec une onde de choc et les pages s\'envolent.</string>
+    <string name="sb_desc_storm_keys">Un panda en long manteau marche sur les touches du piano. Aime-le et un clavier se lève sous un nuage de pluie.</string>
+    <string name="sb_desc_orbit">Un astronaute avec une chaîne en or parcourt un champ d\'étoiles. Aime-le et une galaxie tourne pendant qu\'une fusée passe près des planètes.</string>
+    <string name="sb_desc_paper_plane">Un lapin en sweat jaune marche au soleil. Aime-le et le soleil se lève, des ballons s\'envolent et un avion en papier fait des loopings.</string>
+    <string name="sb_desc_lowrider">Un chien en lunettes de soleil et bob se détend devant le coucher de soleil. Aime-le et un lowrider passe en rebondissant près des palmiers.</string>
+    <string name="sb_desc_cairo_rock">Un chat des sables joue d\'une guitare rouge au-dessus du Nil. Aime-le et le groupe le rejoint devant Le Caire au crépuscule.</string>
+    <string name="sb_desc_black_rose">Un loup noir tient une rose noire. Aime-le et des chaînes descendent, la pleine lune se lève et des pétales tombent.</string>
+    <string name="sb_desc_phoenix">Un petit oiseau de feu marche sur une ligne de pouls. Aime-le et il renaît des braises avec des ailes de feu.</string>
 </resources>

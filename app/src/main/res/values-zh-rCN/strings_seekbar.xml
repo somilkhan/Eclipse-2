@@ -97,7 +97,6 @@
     <string name="anim_place_reels">Reels 进度条</string>
     <string name="anim_place_feed">动态视频进度条</string>
     <string name="anim_place_chat">动态聊天背景</string>
-    <string name="sb_pack_music">音乐包</string>
     <string name="sb_style_eminem">Eminem</string>
     <string name="sb_style_nf">NF</string>
     <string name="sb_style_logic">Logic</string>
@@ -114,4 +113,26 @@
     <string name="sb_desc_cairokee">同人风格的 Cairokee 主唱在尼罗河上弹吉他。点赞后乐队在黄昏的开罗前与他会合。</string>
     <string name="sb_desc_josha">同人风格的 Josh A 戴着黑色兜帽，手拿一朵黑玫瑰。点赞后满月升起，深色花瓣飘落。</string>
     <string name="sb_desc_revive">同人风格的 Lil Revive 一身黑与火红，走在心跳线上。点赞后他身后展开凤凰的翅膀。</string>
+    <string name="sb_pack_cartoons">卡通</string>
+    <string name="sb_pack_effects">特效</string>
+    <string name="sb_pack_countries">国家</string>
+    <string name="sb_pack_artists">艺人</string>
+    <string name="sb_pack_vibes">音乐氛围</string>
+    <string name="sb_pack_yours">你自己的</string>
+    <string name="sb_style_mic_drop">扔麦</string>
+    <string name="sb_style_storm_keys">风暴琴键</string>
+    <string name="sb_style_orbit">轨道</string>
+    <string name="sb_style_paper_plane">纸飞机</string>
+    <string name="sb_style_lowrider">低底盘车</string>
+    <string name="sb_style_cairo_rock">开罗摇滚</string>
+    <string name="sb_style_black_rose">黑玫瑰</string>
+    <string name="sb_style_phoenix">凤凰</string>
+    <string name="sb_desc_mic_drop">穿红色卫衣的狐狸在笔记本纸上说唱。点赞后聚光灯亮起，麦克风落地激起冲击波，纸页四处飞舞。</string>
+    <string name="sb_desc_storm_keys">穿长外套的熊猫走在钢琴键上。点赞后一架键盘在雨云下升起。</string>
+    <string name="sb_desc_orbit">戴金链的宇航员驶过星空。点赞后星系旋转，火箭从行星旁飞过。</string>
+    <string name="sb_desc_paper_plane">穿黄色卫衣的兔子在阳光下散步。点赞后太阳升起，气球飘起，纸飞机绕圈飞行。</string>
+    <string name="sb_desc_lowrider">戴墨镜和渔夫帽的狗狗在夕阳下悠闲靠着。点赞后一辆低底盘车蹦跳着驶过棕榈树。</string>
+    <string name="sb_desc_cairo_rock">沙漠猫在尼罗河上弹奏红色吉他。点赞后乐队在黄昏的开罗前一起演奏。</string>
+    <string name="sb_desc_black_rose">黑狼手握一朵黑玫瑰。点赞后锁链垂下，满月升起，花瓣飘落。</string>
+    <string name="sb_desc_phoenix">小火鸟走在心跳线上。点赞后它带着火焰之翼从余烬中重生。</string>
 </resources>
