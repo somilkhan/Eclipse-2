@@ -180,6 +180,13 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
         return own < 0 || own > SeekBarArt.COUNT || place == LIKE && own == 0 ? -1 : own;
     }
 
+    /** Sets the top margin whatever the parent's layout params are (Linear or Frame). */
+    private void topMargin(View v, int dp) {
+        android.view.ViewGroup.LayoutParams lp = v.getLayoutParams();
+        if (lp instanceof android.view.ViewGroup.MarginLayoutParams)
+            ((android.view.ViewGroup.MarginLayoutParams) lp).topMargin = Ui.dp(this, dp);
+    }
+
     /** Everything under the chips: notes for this place, then the grid. */
     private void fillPlace() {
         placeBox.removeAllViews();
@@ -192,7 +199,7 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
 
         if (place == LIKE) {
             RowGroup g = Ui.section(placeBox, null);
-            ((LinearLayout.LayoutParams) g.getLayoutParams()).topMargin = Ui.dp(this, 12);
+            topMargin(g, 12);
             g.addView(new Row(this).title(R.string.sb_like_follows).support(R.string.sb_like_follows_desc)
                     .toggle(prefs.getBoolean(FOLLOWS, true), on -> {
                         CompanionPrefs.setFeature(this, FOLLOWS, on);
@@ -202,7 +209,7 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
         }
         if (place == PlacePreviewView.FEED && !prefs.getBoolean("feedVideoSeekBar", false)) {
             RowGroup g = Ui.section(placeBox, null);
-            ((LinearLayout.LayoutParams) g.getLayoutParams()).topMargin = Ui.dp(this, 12);
+            topMargin(g, 12);
             Ui.note(g, getString(R.string.sb_place_feed_off));
         }
 
