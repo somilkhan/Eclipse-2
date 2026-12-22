@@ -56,12 +56,11 @@ public class DexKitCache {
     private static final char   SEP        = '\u0000';
     /**
      * Baked descriptor snapshot generated once from a completed phone sweep (see seed export).
-     * Best-effort, single build only: the seed key is one exact {@code IG vc|s<schema>} pair
-     * (currently {@code 386314291|s4}), so fresh installs on that exact Instagram build start
-     * warm and every other build starts cold. A per-build/multi-key seed needs a completed
-     * sweep export per build (debug.instaeclipse.exportcache) and is future work - the key
-     * check in {@link #seedFromAsset} already refuses a mismatched build, so a stale seed
-     * can never be applied to the wrong Instagram.
+     * One seed per Instagram build in {@code seeds[]}, each keyed by its exact {@code IG vc|s<schema>}
+     * pair, so fresh installs on a seeded build start warm and every other build starts cold. Each
+     * comes from a completed sweep export on that build (debug.instaeclipse.exportcache). The key
+     * check in {@link #seedEntries} refuses a mismatched build, so a seed can never be applied to
+     * the wrong Instagram.
      */
     private static final String SEED_ASSET = "instaeclipse_dexkit_seed.json";
     /**
@@ -370,10 +369,12 @@ public class DexKitCache {
             // here and stamped onto the imported entries below. Callers pass either a plain
             // Instagram version code (schema appended here) or a full "ig|s<schema>|m<module>"
             // build key (module part dropped by seedKey).
-            String checkKey = igVersion.contains("|s") ? igVersion : igVersion + "|s" + CACHE_SCHEMA;
-            if (!seedKey(checkKey).equals(root.optString("key"))) return false;
-            JSONObject entries = root.optJSONObject("entries");
-            if (entries == null || entries.length() == 0) return false;
+            String checkKey = seedKey(igVersion.contains("|s") ? igVersion : igVersion + "|s" + CACHE_SCHEMA);
+            JSONObject entries = seedEntries(root, checkKey);
+            if (entries == null || entries.length() == 0) {
+                ModuleLog.line("(DexKitCache) no seed for " + checkKey + ", first start searches everything");
+                return false;
+            }
             SharedPreferences.Editor editor = prefs.edit();
             int n = 0;
             for (Iterator<String> it = entries.keys(); it.hasNext(); ) {
@@ -400,6 +401,23 @@ public class DexKitCache {
             ModuleLog.line("(DexKitCache) seed failed: " + t);
             return false;
         }
+    }
+
+    /**
+     * The seed entries written for exactly this Instagram build + schema. The file holds one seed
+     * per supported Instagram version in {@code seeds[]}; an older single-seed file has its one
+     * {@code key}/{@code entries} pair at the top.
+     */
+    static JSONObject seedEntries(JSONObject root, String checkKey) {
+        org.json.JSONArray seeds = root.optJSONArray("seeds");
+        if (seeds != null) {
+            for (int i = 0; i < seeds.length(); i++) {
+                JSONObject one = seeds.optJSONObject(i);
+                if (one != null && checkKey.equals(one.optString("key"))) return one.optJSONObject("entries");
+            }
+            return null;
+        }
+        return checkKey.equals(root.optString("key")) ? root.optJSONObject("entries") : null;
     }
 
     /**

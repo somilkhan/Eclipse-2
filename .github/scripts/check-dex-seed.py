@@ -41,6 +41,23 @@ def fail(message: str) -> None:
     sys.exit(1)
 
 
+def check_seed(seed: dict, schema: int) -> None:
+    key = seed.get("key", "")
+    if not key.endswith(f"|s{schema}"):
+        fail(f"{SEED.name} key {key!r} is not for CACHE_SCHEMA {schema}; regenerate the seed")
+    entries = seed.get("entries")
+    if not isinstance(entries, dict) or not entries:
+        fail(f"{SEED.name} seed {key!r} has no entries")
+    if entries.get("_v") != key:
+        fail(f"{SEED.name} _v {entries.get('_v')!r} does not match key {key!r}")
+    if "s_InstallComplete" not in entries:
+        fail(f"{SEED.name} seed {key!r} is missing s_InstallComplete (the sweep-complete marker); "
+             "regenerate the seed from a completed sweep so fresh installs read as warm")
+    for name in entries:
+        if name.startswith("s_q_") and not (QUERY_KEY.match(name) or CALLERS_KEY.match(name)):
+            fail(f"{SEED.name} has a query entry that is not in DexKitQueryCache's key format: {name!r}")
+
+
 def main() -> int:
     source = CACHE_JAVA.read_text(encoding="utf-8")
     match = re.search(r"CACHE_SCHEMA\s*=\s*(\d+)", source)
@@ -48,27 +65,19 @@ def main() -> int:
         fail(f"CACHE_SCHEMA not found in {CACHE_JAVA}")
     schema = int(match.group(1))
 
-    seed = json.loads(SEED.read_text(encoding="utf-8"))
-    key = seed.get("key", "")
-    if not key.endswith(f"|s{schema}"):
-        fail(f"{SEED.name} key {key!r} is not for CACHE_SCHEMA {schema}; regenerate the seed")
-    entries = seed.get("entries")
-    if not isinstance(entries, dict) or not entries:
-        fail(f"{SEED.name} has no entries")
-    if entries.get("_v") != key:
-        fail(f"{SEED.name} _v {entries.get('_v')!r} does not match key {key!r}")
-
-    if "s_InstallComplete" not in entries:
-        fail(f"{SEED.name} is missing s_InstallComplete (the sweep-complete marker); "
-             "regenerate the seed from a completed sweep so fresh installs read as warm")
-
-    for name in entries:
-        if not name.startswith("s_q_"):
-            continue
-        if not (QUERY_KEY.match(name) or CALLERS_KEY.match(name)):
-            fail(f"{SEED.name} has a query entry that is not in DexKitQueryCache's key format: {name!r}")
-
-    print(f"ok: {SEED.name} schema={schema} entries={len(entries)}")
+    root = json.loads(SEED.read_text(encoding="utf-8"))
+    # One seed per Instagram build in seeds[]; an older file has one key/entries pair at the top.
+    seeds = root.get("seeds") if "seeds" in root else [root]
+    if not isinstance(seeds, list) or not seeds:
+        fail(f"{SEED.name} has no seeds")
+    keys = [s.get("key", "") for s in seeds]
+    if len(set(keys)) != len(keys):
+        fail(f"{SEED.name} has two seeds for the same key")
+    total = 0
+    for seed in seeds:
+        check_seed(seed, schema)
+        total += len(seed["entries"])
+    print(f"ok: {SEED.name} schema={schema} seeds={len(seeds)} entries={total}")
     return 0
 
 
