@@ -45,7 +45,14 @@ public final class Credits {
             this.discordName = id ? null : discord;
             this.telegram = telegram == null ? null : "https://t.me/" + telegram;
             List<String> from = new ArrayList<>();
-            if (photo != null && BuildConfig.OTA_URL.startsWith("https://")) from.add(BuildConfig.OTA_URL.replaceFirst("/ota/?$", "") + "/people/" + photo);
+            // Our own copy first. It was served by the OTA host; with OTA off it comes from our repo.
+            if (photo != null) {
+                String base = BuildConfig.OTA_URL.startsWith("https://")
+                        ? BuildConfig.OTA_URL.replaceFirst("/ota/?$", "")
+                        : BuildConfig.GITHUB_REPO.isEmpty() ? null
+                        : "https://raw.githubusercontent.com/" + BuildConfig.GITHUB_REPO + "/main";
+                if (base != null) from.add(base + "/people/" + photo);
+            }
             if (this.github != null) from.add(this.github + ".png?size=144");
             this.pictures = from.toArray(new String[0]);
         }

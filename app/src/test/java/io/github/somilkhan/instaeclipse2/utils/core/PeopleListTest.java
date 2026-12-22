@@ -118,7 +118,7 @@ public class PeopleListTest {
         List<Credits.Person> p = Credits.thanks(new JSONObject("{\"thanks\":[{\"name\":\"a\",\"github\":\"a\",\"photo\":\"a.jpg\"},"
                 + "{\"name\":\"b\",\"github\":\"b\",\"photo\":\"../b.jpg\"},{\"name\":\"c\"}]}"));
         assertEquals(2, p.get(0).pictures.length);
-        assertTrue(p.get(0).pictures[0].endsWith("/instaeclipse/people/a.jpg"));
+        assertTrue(p.get(0).pictures[0].endsWith("/people/a.jpg"));
         assertEquals("https://github.com/b.png?size=144", p.get(1).pictures[0]);
         assertEquals(0, p.get(2).pictures.length);
     }
