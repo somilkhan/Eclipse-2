@@ -556,6 +556,7 @@ public class Module {
                         ((android.app.Application) param.thisObject).registerActivityLifecycleCallbacks(
                                 new android.app.Application.ActivityLifecycleCallbacks() {
                                     @Override public void onActivityResumed(android.app.Activity a) {
+                                        io.github.somilkhan.instaeclipse2.mods.ui.UIHookManager.noteResumed(a);
                                         io.github.somilkhan.instaeclipse2.utils.core.CompanionSync.pullAsync(a);
                                         io.github.somilkhan.instaeclipse2.utils.core.DiagnosticsMemory.sendSoon(a, () -> diagnosticReport(a));
                                     }
