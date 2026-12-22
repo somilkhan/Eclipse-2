@@ -134,7 +134,7 @@ final class ScenesF {
                 float cut = step(0.55, fract((uv.y - so.y) * 28.0)) * smoothstep(-0.02, 0.18, uv.y - so.y);
                 c = mix(c, float3(1.0, 0.84, 0.5), fillp(sd, 2.0) * (1.0 - cut));
                 // Thin cloud streaks drifting.
-                float cl = vnoise(float2(uv.x * 3.0 + t / 60.0, uv.y * 30.0));
+                float cl = vnoise(float2(uv.x * 3.0 + 0.6 * sin(t * TAU / 120.0), uv.y * 30.0));
                 c = mix(c, float3(0.95, 0.6, 0.55), smoothstep(0.62, 0.8, cl) * smoothstep(0.2, 0.6, y) * 0.25);
                 float3 ink = float3(0.2, 0.08, 0.14);
                 // Boulevard and far hills.
@@ -258,7 +258,7 @@ final class ScenesF {
                 // Dusk: deep blue above, rose and amber down to the horizon.
                 float3 c = mix(float3(0.12, 0.17, 0.3), float3(0.62, 0.38, 0.4), smoothstep(0.2, 0.85, y));
                 c = mix(c, float3(0.98, 0.66, 0.38), smoothstep(0.8, 1.0, y));
-                float cl = vnoise(float2(uv.x * 2.5 + t / 120.0 * 2.0, uv.y * 14.0));
+                float cl = vnoise(float2(uv.x * 2.5 + 0.6 * sin(t * TAU / 120.0), uv.y * 14.0));
                 c = mix(c, float3(0.95, 0.62, 0.5), smoothstep(0.6, 0.8, cl) * smoothstep(0.4, 0.8, y) * 0.3);
                 // Skyline silhouette with warm windows.
                 float kind;
@@ -276,7 +276,7 @@ final class ScenesF {
                 if (uv.y > hz) {
                     float d = (uv.y - hz) / (H - hz);
                     float3 wc = mix(float3(0.36, 0.26, 0.32), float3(0.08, 0.12, 0.2), smoothstep(0.0, 0.7, d));
-                    float r = vnoise(float2(uv.x * 40.0, uv.y * 260.0 - t / 20.0 * 4.0));
+                    float r = vnoise(float2(uv.x * 40.0, uv.y * 260.0 - 3.0 * sin(t * TAU / 20.0)));
                     float lit = step(0.5, sin(uv.x * 90.0 + 1.3) * 0.5 + sin(uv.x * 37.0) * 0.5);
                     wc = mix(wc, float3(1.0, 0.72, 0.4), smoothstep(0.62, 0.85, r) * lit * (1.0 - d) * 0.7);
                     wc = mix(wc, float3(0.8, 0.55, 0.45), smoothstep(0.7, 0.9, r) * 0.15);
@@ -379,7 +379,7 @@ final class ScenesF {
                 moon = mix(moon, float3(0.78, 0.77, 0.74), smoothstep(0.5, 0.75, sea) * 0.7);
                 c = mix(c, moon, fillp(md - 0.17, 4.0));
                 // Thin clouds drift across it.
-                float cl = fbm(float2(uv.x * 2.2 - t / 120.0 * 2.2, uv.y * 7.0));
+                float cl = fbm(float2(uv.x * 2.2 - 0.8 * sin(t * TAU / 120.0), uv.y * 7.0));
                 c = mix(c, float3(0.2, 0.21, 0.26), smoothstep(0.55, 0.8, cl) * 0.55);
                 // A rose stem rising at the bottom left.
                 float2 sq = uv - float2(0.0, H);
@@ -518,7 +518,7 @@ final class ScenesF {
                 c = mix(c, wc, fillp(fan, 2.0) * 0.55 * breathe);
                 c = mix(c, c * 0.7, fillp(abs(fan + 0.004) - 0.0015, 1.0) * 0.6);
                 // A slow heat haze at the bottom.
-                float hz = vnoise(float2(uv.x * 5.0, uv.y * 3.0 + t / 20.0 * 2.0));
+                float hz = vnoise(float2(uv.x * 5.0, uv.y * 3.0 + 1.5 * sin(t * TAU / 40.0)));
                 c += float3(0.12, 0.03, 0.02) * hz * smoothstep(0.6, 1.0, y);
                 // Embers rising slowly, drifting side to side.
                 for (int i = 0; i < 6; i++) {
