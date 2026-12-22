@@ -97,4 +97,21 @@
     <string name="anim_place_reels">Reels 進度列</string>
     <string name="anim_place_feed">動態影片進度列</string>
     <string name="anim_place_chat">動態聊天背景</string>
+    <string name="sb_pack_music">音樂包</string>
+    <string name="sb_style_eminem">Eminem</string>
+    <string name="sb_style_nf">NF</string>
+    <string name="sb_style_logic">Logic</string>
+    <string name="sb_style_cordae">Cordae</string>
+    <string name="sb_style_snoop">Snoop Dogg</string>
+    <string name="sb_style_cairokee">Cairokee</string>
+    <string name="sb_style_josha">Josh A</string>
+    <string name="sb_style_revive">Lil Revive</string>
+    <string name="sb_desc_eminem">同人風格的 Eminem，留著漂白的平頭，在筆記本紙上對著麥克風饒舌。按讚後他丟下麥克風：一道衝擊波，紙頁紛飛。</string>
+    <string name="sb_desc_nf">同人風格的 NF 一身黑衣，走在鋼琴鍵上。按讚後一架鍵盤在雨雲下升起。</string>
+    <string name="sb_desc_logic">同人風格的 Logic 戴著帽子和眼鏡，走過星空。按讚後他指向天空，一枚火箭從行星旁飛過。</string>
+    <string name="sb_desc_cordae">同人風格的 Cordae 留著扭辮，帶著溫暖的笑容走在陽光上。按讚後太陽升起，一架紙飛機繞著他飛。</string>
+    <string name="sb_desc_snoop">同人風格的 Snoop Dogg 留著長辮、戴著圓墨鏡，在夕陽下悠閒後仰。按讚後一輛低底盤車從棕櫚樹旁彈跳而過。</string>
+    <string name="sb_desc_cairokee">同人風格的 Cairokee 主唱在尼羅河上彈吉他。按讚後樂團在黃昏的開羅前與他會合。</string>
+    <string name="sb_desc_josha">同人風格的 Josh A 戴著黑色兜帽，手拿一朵黑玫瑰。按讚後滿月升起，深色花瓣飄落。</string>
+    <string name="sb_desc_revive">同人風格的 Lil Revive 一身黑與火紅，走在心跳線上。按讚後他身後展開鳳凰的翅膀。</string>
 </resources>

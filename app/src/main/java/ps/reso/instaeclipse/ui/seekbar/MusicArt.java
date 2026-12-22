@@ -1,0 +1,343 @@
+package ps.reso.instaeclipse.ui.seekbar;
+
+import android.graphics.Canvas;
+import android.graphics.DashPathEffect;
+import android.graphics.Paint;
+import android.graphics.Path;
+
+import static ps.reso.instaeclipse.ui.seekbar.CountryArt.circle;
+import static ps.reso.instaeclipse.ui.seekbar.CountryArt.fill;
+import static ps.reso.instaeclipse.ui.seekbar.CountryArt.half;
+import static ps.reso.instaeclipse.ui.seekbar.CountryArt.ip;
+import static ps.reso.instaeclipse.ui.seekbar.CountryArt.oval;
+import static ps.reso.instaeclipse.ui.seekbar.CountryArt.path;
+import static ps.reso.instaeclipse.ui.seekbar.CountryArt.rect;
+import static ps.reso.instaeclipse.ui.seekbar.CountryArt.tri;
+
+/**
+ * The music pack on the places drawn with a Canvas (story bar, story rings, voice wave, typing dots,
+ * chat background), all our own drawings: a little chibi head of each artist (hair, glasses, shades,
+ * hood) for the bar and the wave, a scene outline for the chat and a pattern for the rings. Reached
+ * through {@link CountryArt}, which hands music styles over to this class.
+ */
+public final class MusicArt {
+
+    public static final int FIRST = ExtraShaders.MUSIC_ID, LAST = ExtraShaders.MUSIC_ID + 7;
+    private static final int EMINEM = 0, NF = 1, LOGIC = 2, CORDAE = 3, SNOOP = 4, CAIROKEE = 5, JOSHA = 6, REVIVE = 7;
+
+    private MusicArt() {}
+
+    public static boolean is(int style) {
+        return style >= FIRST && style <= LAST;
+    }
+
+    /** Two colours for the story bar and the chat's soft background. */
+    public static int[] barColours(int style) {
+        switch (style - FIRST) {
+            case EMINEM: return new int[]{0xFFF2EFE6, 0xFF8FA6D8};     // notebook paper, ruled blue
+            case NF: return new int[]{0xFFEDEDED, 0xFF2A2A2E};         // piano white to black
+            case LOGIC: return new int[]{0xFF3B4FD8, 0xFF7A35B8};      // deep space
+            case CORDAE: return new int[]{0xFFFFD54A, 0xFFFF8A2E};     // sunshine
+            case SNOOP: return new int[]{0xFFFFB347, 0xFF9A4FB8};      // sunset
+            case CAIROKEE: return new int[]{0xFFF2A33A, 0xFF2E4A8C};   // dusk over the Nile
+            case JOSHA: return new int[]{0xFF7A0E22, 0xFF151317};      // a black rose
+            default: return new int[]{0xFFFFB238, 0xFFE0321E};         // phoenix fire
+        }
+    }
+
+    // ---- rings ------------------------------------------------------------------------------------
+
+    static int[] ringColours(int style) {
+        int[] b = barColours(style);
+        return new int[]{b[0], b[1], b[0]};
+    }
+
+    private static DashPathEffect dash;
+    private static float dashW = -1f;
+    private static int dashKind = -1;
+
+    /** The pattern on an artist's ring, turning with {@code deg}. Leaves the paint stroking without a shader. */
+    static void ringMotif(Canvas c, int style, float cx, float cy, float r, float w, float deg, Paint p) {
+        int k = style - FIRST;
+        float circ = (float) (Math.PI * 2 * r);
+        if (dash == null || dashW != w || dashKind != k) {
+            float[] iv;
+            switch (k) {
+                case NF: iv = new float[]{w * 0.5f, w * 0.75f, w * 0.5f, w * 1.6f}; break;    // black keys in twos
+                case JOSHA: iv = new float[]{w * 0.25f, w * 1.4f}; break;                     // thorns
+                case REVIVE: iv = new float[]{w * 2.4f, w * 1.2f}; break;                     // a pulse line
+                default: iv = new float[]{0.01f, w * 1.2f}; break;                            // dots: stars, sparks, glints
+            }
+            float sum = 0f;
+            for (float v : iv) sum += v;
+            float n = Math.max(1f, Math.round(circ / sum));
+            for (int i = 0; i < iv.length; i++) iv[i] *= circ / (n * sum);
+            dash = new DashPathEffect(iv, 0f);
+            dashW = w;
+            dashKind = k;
+        }
+        int[] col = {0xFF5577CC, 0xFF141416, 0xFFFFF2C0, 0xFFFFFFFF, 0xFFFFE08A, 0xFFFFD27A, 0xFF1A1A1C, 0xFFFFF0B0};
+        p.setShader(null);
+        p.setStyle(Paint.Style.STROKE);
+        p.setPathEffect(dash);
+        p.setColor(col[k]);
+        boolean dots = k != NF && k != JOSHA && k != REVIVE;
+        p.setStrokeCap(dots ? Paint.Cap.ROUND : Paint.Cap.BUTT);
+        p.setStrokeWidth(w * (dots ? 0.36f : k == NF ? 0.55f : 0.3f));
+        c.save();
+        c.rotate(deg, cx, cy);
+        c.drawCircle(cx, cy, r, p);
+        c.restore();
+        p.setStrokeCap(Paint.Cap.BUTT);
+        p.setPathEffect(null);
+    }
+
+    // ---- the little head that rides the story bar, the voice wave and the typing dots ------------
+
+    /** Draws the artist's head in a 10 x 10 box round the origin (the caller scaled and placed it). */
+    static void icon(Canvas c, int style, float t) {
+        int k = style - FIRST;
+        float bob = 0.25f * (float) Math.sin(t * 5f);
+        c.translate(0f, bob);
+        int[] skin = {0xFFF4CBB0, 0xFFEFD2C2, 0xFFE4B898, 0xFF8E5E40, 0xFF7E5238, 0xFFD2A07C, 0xFFF4DDD4, 0xFFBC8A68};
+        int[] top = {0xFF8C8F94, 0xFF1C1C1F, 0xFF24305A, 0xFFF2CE6E, 0xFF77A8EA, 0xFF2A2A2E, 0xFF161618, 0xFF19191B};
+        if (k == JOSHA) {                                               // the hood behind the head
+            fill(c, 0xFF161618);
+            c.drawCircle(0f, -0.9f, 4.4f, ip);
+        }
+        fill(c, top[k]);                                                // shoulders
+        c.drawArc(-4.2f, 1.8f, 4.2f, 8.2f, 180f, 180f, true, ip);
+        if (k == SNOOP) {                                               // braids hang behind
+            fill(c, 0xFF1A1210);
+            c.drawRoundRect(-4.0f, -2.5f, -2.6f, 3.6f, 0.7f, 0.7f, ip);
+            c.drawRoundRect(2.6f, -2.5f, 4.0f, 3.6f, 0.7f, 0.7f, ip);
+        }
+        fill(c, skin[k]);
+        c.drawCircle(0f, -0.9f, 3.3f, ip);
+        switch (k) {
+            case EMINEM:
+                fill(c, 0xFFFBEFB8);
+                c.drawArc(-3.35f, -4.3f, 3.35f, 2.4f, 190f, 160f, false, ip);
+                break;
+            case NF:
+                fill(c, 0xFF19191B);
+                c.drawArc(-3.35f, -4.3f, 3.35f, 2.4f, 185f, 170f, false, ip);
+                c.drawOval(-2.2f, -5.2f, 2.6f, -2.9f, ip);                  // swept up
+                beard(c, 0xFF242022);
+                break;
+            case LOGIC:
+                fill(c, 0xFF141416);
+                c.drawArc(-3.5f, -4.6f, 3.5f, 1.6f, 180f, 180f, true, ip);   // the cap
+                c.drawRoundRect(0.5f, -1.75f, 5.0f, -1.05f, 0.35f, 0.35f, ip);
+                beard(c, 0xFF4A3424);
+                break;
+            case CORDAE:
+                fill(c, 0xFF1C130E);
+                for (int i = 0; i < 9; i++) {                                // twists all round the top
+                    double a = Math.PI * (1.05 + i * 0.112);
+                    c.drawCircle((float) (Math.cos(a) * 3.2), -0.9f + (float) (Math.sin(a) * 3.3), 1.05f, ip);
+                }
+                break;
+            case SNOOP:
+                fill(c, 0xFF1A1210);
+                c.drawArc(-3.35f, -4.3f, 3.35f, 2.4f, 190f, 160f, false, ip);
+                break;
+            case CAIROKEE:
+                fill(c, 0xFF17120F);
+                for (int i = 0; i < 6; i++) c.drawCircle(-2.6f + i * 1.05f, -3.5f - 0.5f * (float) Math.sin(i * 1.7f), 1.15f, ip);
+                beard(c, 0xFF2E241E);
+                break;
+            case JOSHA:
+                fill(c, 0xFF0E0E10);
+                c.drawOval(-3.0f, -4.4f, 2.4f, -1.4f, ip);                    // the fringe
+                break;
+            default: {                                                        // red-tipped twists, a flicker of fire
+                fill(c, 0xFF141012);
+                c.drawArc(-3.35f, -4.3f, 3.35f, 2.4f, 190f, 160f, false, ip);
+                fill(c, 0xFFFF5A1F);
+                for (int i = 0; i < 4; i++) {
+                    float x = -2.1f + i * 1.4f, h = 1.0f + 0.35f * (float) Math.sin(t * 9f + i * 2f);
+                    path.reset();
+                    path.moveTo(x - 0.6f, -3.6f);
+                    path.lineTo(x, -3.8f - h);
+                    path.lineTo(x + 0.6f, -3.6f);
+                    path.close();
+                    c.drawPath(path, ip);
+                }
+            }
+        }
+        if (k == SNOOP || k == LOGIC) {                                      // shades or glasses
+            ip.setColor(k == SNOOP ? 0xFF101014 : 0xFF101012);
+            ip.setStyle(k == SNOOP ? Paint.Style.FILL : Paint.Style.STROKE);
+            ip.setStrokeWidth(0.45f);
+            c.drawCircle(-1.25f, -0.7f, 1.0f, ip);
+            c.drawCircle(1.25f, -0.7f, 1.0f, ip);
+            ip.setStyle(Paint.Style.STROKE);
+            c.drawLine(-0.3f, -0.8f, 0.3f, -0.8f, ip);
+        }
+        if (k != SNOOP) {                                                     // eyes
+            fill(c, 0xFF141214);
+            c.drawCircle(-1.25f, -0.7f, 0.5f, ip);
+            c.drawCircle(1.25f, -0.7f, 0.5f, ip);
+        }
+        if (k == EMINEM) {                                                    // a mic at the side
+            fill(c, 0xFF1C1C1E);
+            c.drawRoundRect(3.0f, 0.0f, 3.8f, 3.4f, 0.35f, 0.35f, ip);
+            fill(c, 0xFFB8BCC2);
+            c.drawCircle(3.4f, -0.4f, 1.0f, ip);
+        } else if (k == JOSHA) {                                              // a black rose
+            fill(c, 0xFF2E4A2E);
+            c.drawRect(3.25f, 0.2f, 3.55f, 4.0f, ip);
+            fill(c, 0xFF4A0A16);
+            c.drawCircle(3.4f, -0.2f, 1.1f, ip);
+        } else if (k == CAIROKEE) {                                           // the guitar's neck
+            fill(c, 0xFF5A3418);
+            c.save();
+            c.rotate(-35f, 3.2f, 2.6f);
+            c.drawRect(2.9f, -2.0f, 3.5f, 2.6f, ip);
+            c.restore();
+            fill(c, 0xFFC98A3E);
+            c.drawOval(1.6f, 1.6f, 4.8f, 4.6f, ip);
+        }
+        if (k == CORDAE || k == SNOOP || k == REVIVE) {                       // a smile
+            ip.setStyle(Paint.Style.STROKE);
+            ip.setStrokeWidth(0.4f);
+            ip.setColor(0xFF4A1A16);
+            c.drawArc(-1.0f, 0.2f, 1.0f, 1.6f, 20f, 140f, false, ip);
+        }
+        ip.setStyle(Paint.Style.FILL);
+    }
+
+    private static void beard(Canvas c, int colour) {
+        fill(c, colour);
+        c.drawArc(-3.2f, -2.6f, 3.2f, 2.5f, 15f, 150f, true, ip);
+    }
+
+    // ---- the chat background --------------------------------------------------------------------
+
+    /** Top and bottom colours for the chat outline. */
+    public static int[] skyColours(int style) {
+        switch (style - FIRST) {
+            case EMINEM: return new int[]{0xFF8A8E96, 0xFF4A5A86};
+            case NF: return new int[]{0xFF6C6E74, 0xFF26262A};
+            case LOGIC: return new int[]{0xFF8A70E0, 0xFF2E3C9A};
+            case CORDAE: return new int[]{0xFFFFC94A, 0xFFE07A2A};
+            case SNOOP: return new int[]{0xFFFF9A5A, 0xFF6A2E86};
+            case CAIROKEE: return new int[]{0xFFE29A4A, 0xFF4A2A5A};
+            case JOSHA: return new int[]{0xFFC8CADC, 0xFF5A0E1E};
+            default: return new int[]{0xFFFFB238, 0xFFC81E14};
+        }
+    }
+
+    /** The artist's scene as one filled outline, {@code w} wide and {@code h} tall, base at y = 0, centred on x = 0. */
+    public static Path landmark(int style, float w, float h) {
+        Path out = new Path();
+        float u = Math.min(w / 40f, h / 30f);                         // a 40 x 30 box
+        switch (style - FIRST) {
+            case EMINEM: {                                            // a mic on a stand, a stack of notebooks
+                oval(out, u, 0f, 0.4f, 5f, 0.8f);
+                rect(out, u, -0.5f, 0f, 0.5f, 18f);
+                rect(out, u, -0.9f, 18f, 0.9f, 22f);
+                circle(out, u, 0f, 23.5f, 2.4f);
+                rect(out, u, -16f, 0f, -6f, 2.2f);
+                rect(out, u, -15f, 2.6f, -7f, 4.6f);
+                rect(out, u, -15.6f, 5.0f, -6.4f, 7.0f);
+                rect(out, u, 8f, 0f, 15f, 1.2f);
+                break;
+            }
+            case NF: {                                                // a grand piano under a rain cloud
+                rect(out, u, -14f, 6f, 6f, 9f);
+                half(out, u, 6f, 6f, 6f, 3f);
+                tri(out, u, -10f, 9f, 3.5f, 6f);
+                rect(out, u, -13f, 0f, -12f, 6f);
+                rect(out, u, 3f, 0f, 4f, 6f);
+                rect(out, u, 9f, 0f, 10f, 6f);
+                circle(out, u, 8f, 22f, 4f);
+                circle(out, u, 13f, 21f, 3.2f);
+                circle(out, u, 3.5f, 21f, 3f);
+                rect(out, u, 3.5f, 18f, 13f, 21f);
+                for (int i = 0; i < 4; i++) rect(out, u, 4.5f + i * 2.6f, 11f + (i % 2) * 2f, 5.0f + i * 2.6f, 15f + (i % 2) * 2f);
+                break;
+            }
+            case LOGIC: {                                             // a rocket, a ringed planet, a moon
+                rect(out, u, -1.6f, 4f, 1.6f, 15f);
+                tri(out, u, 0f, 15f, 1.6f, 4f);
+                tri(out, u, -1.6f, 4f, 1.8f, 3.5f);
+                tri(out, u, 1.6f, 4f, 1.8f, 3.5f);
+                tri(out, u, 0f, 4f, 1.0f, -3f);
+                circle(out, u, -12f, 20f, 4.5f);
+                oval(out, u, -12f, 20f, 8.5f, 1.2f);
+                circle(out, u, 12f, 24f, 2.2f);
+                break;
+            }
+            case CORDAE: {                                            // the sun on the horizon, a paper plane
+                half(out, u, 0f, 0f, 8f, 8f);
+                for (int i = 0; i < 7; i++) {
+                    double a = Math.PI * (0.1 + i * 0.133);
+                    float x = (float) Math.cos(a) * 11f, y = (float) Math.sin(a) * 11f;
+                    circle(out, u, x, y, 1.1f);
+                }
+                Path pl = new Path();
+                pl.moveTo(9f * u, -20f * u);
+                pl.lineTo(17f * u, -24f * u);
+                pl.lineTo(12f * u, -17f * u);
+                pl.close();
+                out.op(pl, Path.Op.UNION);
+                break;
+            }
+            case SNOOP: {                                             // two palms and a lowrider
+                for (int s = -1; s <= 1; s += 2) {
+                    rect(out, u, s * 14f - 0.6f, 0f, s * 14f + 0.6f, 16f);
+                    oval(out, u, s * 14f - 3f, 16.5f, 4f, 1.0f);
+                    oval(out, u, s * 14f + 3f, 16.5f, 4f, 1.0f);
+                    oval(out, u, s * 14f, 17.5f, 1.2f, 3.0f);
+                }
+                rect(out, u, -8f, 1.4f, 8f, 4f);
+                half(out, u, -1f, 4f, 5f, 3f);
+                circle(out, u, -5f, 1.4f, 1.4f);
+                circle(out, u, 5f, 1.4f, 1.4f);
+                break;
+            }
+            case CAIROKEE: {                                          // the pyramids, the tower, a minaret and a dome
+                tri(out, u, -14f, 0f, 6f, 7f);
+                tri(out, u, -6f, 0f, 4f, 4.5f);
+                rect(out, u, 3.2f, 0f, 4.8f, 20f);
+                oval(out, u, 4f, 20.5f, 2.2f, 1.2f);
+                tri(out, u, 4f, 21.5f, 0.6f, 3.5f);
+                rect(out, u, 13.5f, 0f, 14.5f, 12f);
+                tri(out, u, 14f, 12f, 0.6f, 2.5f);
+                half(out, u, 9.5f, 3f, 2.8f, 2.8f);
+                rect(out, u, 6.5f, 0f, 12.5f, 3f);
+                rect(out, u, -20f, 0f, 20f, 0.6f);
+                break;
+            }
+            case JOSHA: {                                             // the full moon and a rose
+                circle(out, u, 8f, 19f, 7f);
+                rect(out, u, -9.3f, 0f, -8.7f, 12f);
+                oval(out, u, -7f, 6f, 2f, 0.8f);
+                oval(out, u, -11f, 8f, 2f, 0.8f);
+                circle(out, u, -9f, 13.5f, 2.6f);
+                break;
+            }
+            default: {                                                // a phoenix over a heartbeat line
+                for (int s = -1; s <= 1; s += 2) {
+                    Path wg = new Path();
+                    wg.moveTo(0f, -12f * u);
+                    wg.cubicTo(s * 8f * u, -24f * u, s * 16f * u, -26f * u, s * 19f * u, -24f * u);
+                    wg.cubicTo(s * 14f * u, -20f * u, s * 12f * u, -15f * u, 0f, -9f * u);
+                    wg.close();
+                    out.op(wg, Path.Op.UNION);
+                }
+                oval(out, u, 0f, 13f, 1.6f, 4f);
+                circle(out, u, 0f, 18f, 1.4f);
+                tri(out, u, 0f, 3f, 2.5f, 6f);
+                rect(out, u, -18f, 0.8f, -4f, 1.4f);
+                rect(out, u, 4f, 0.8f, 18f, 1.4f);
+                tri(out, u, -2.5f, 1.0f, 1.5f, 5f);
+                tri(out, u, 2.5f, 1.0f, 1.5f, -3f);
+                break;
+            }
+        }
+        return out;
+    }
+}

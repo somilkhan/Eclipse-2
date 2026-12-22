@@ -15,7 +15,7 @@ import android.graphics.Shader;
  */
 public final class StoryBarArt {
 
-    private static final int GLOW = 0, THREAD = 1, INK = 2, BLADE = 3, PICTURE = 4, FLAG = 5;
+    private static final int GLOW = 0, THREAD = 1, INK = 2, BLADE = 3, PICTURE = 4, FLAG = 5, MUSIC = 6;
     /** The flags' colours, top to bottom (France runs left to right). */
     private static final int[][] FLAGS = {
             {0xFF141416, 0xFFFAFAF8, 0xFF007A3D}, {0xFF141416, 0xFFFAFAF8, 0xFF009639}, {0xFF003EA0, 0xFFFAFAF8, 0xFFE82E34},
@@ -43,7 +43,7 @@ public final class StoryBarArt {
             case 21: case 22: case 23: case 24: case 25: case 26: case 27:                         // the flags
                 look = FLAG; from = FLAGS[style - 21][0]; to = FLAGS[style - 21][2]; break;
             default: {
-                look = GLOW;
+                look = MusicArt.is(style) ? MUSIC : GLOW;                    // the music pack: its colours and the artist's head
                 int[] c = colours(style);
                 from = c[0];
                 to = c[1];
@@ -71,6 +71,7 @@ public final class StoryBarArt {
     }
 
     private static int[] colours(int style) {
+        if (MusicArt.is(style)) return MusicArt.barColours(style);
         switch (style) {
             case 1: return new int[]{0xFFFFD54F, 0xFFFF9800};   // duck
             case 2: return new int[]{0xFFFFB3C7, 0xFFFF6F91};   // cat
@@ -127,6 +128,7 @@ public final class StoryBarArt {
             case BLADE: blade(c, filled, headX, headY, dir, h, dp, tSec); break;
             case PICTURE: picture(c, headX, headY, h, dp, tSec); break;
             case FLAG:                                         // the country's own little icon rides the bar
+            case MUSIC:
                 if (!Float.isNaN(headX)) CountryArt.icon(c, style, headX, headY - 4f * dp, 11f * dp, tSec);
                 break;
             default: glow(c, headX, headY, h, dp, tSec); break;

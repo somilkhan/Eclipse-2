@@ -97,4 +97,21 @@
     <string name="anim_place_reels">Barre des Reels</string>
     <string name="anim_place_feed">Barre des vidéos du fil</string>
     <string name="anim_place_chat">Fond de discussion animé</string>
+    <string name="sb_pack_music">Pack musique</string>
+    <string name="sb_style_eminem">Eminem</string>
+    <string name="sb_style_nf">NF</string>
+    <string name="sb_style_logic">Logic</string>
+    <string name="sb_style_cordae">Cordae</string>
+    <string name="sb_style_snoop">Snoop Dogg</string>
+    <string name="sb_style_cairokee">Cairokee</string>
+    <string name="sb_style_josha">Josh A</string>
+    <string name="sb_style_revive">Lil Revive</string>
+    <string name="sb_desc_eminem">Un Eminem en fan art, cheveux rasés décolorés, rappe dans son micro sur une page de cahier. Aime-le et il lâche le micro : une onde de choc et des pages qui s\'envolent.</string>
+    <string name="sb_desc_nf">Un NF en fan art tout en noir marche sur les touches d\'un piano. Aime-le et un clavier se lève sous un nuage de pluie.</string>
+    <string name="sb_desc_logic">Un Logic en fan art, casquette et lunettes, parcourt un ciel étoilé. Aime-le et il pointe le ciel pendant qu\'une fusée passe devant les planètes.</string>
+    <string name="sb_desc_cordae">Un Cordae en fan art, avec ses twists et un sourire chaleureux, marche sur un rayon de soleil. Aime-le et le soleil se lève pendant qu\'un avion en papier tourne autour de lui.</string>
+    <string name="sb_desc_snoop">Un Snoop Dogg en fan art, longues tresses et lunettes rondes, se détend au coucher du soleil. Aime-le et une lowrider passe en rebondissant devant les palmiers.</string>
+    <string name="sb_desc_cairokee">Le chanteur de Cairokee en fan art joue de la guitare au-dessus du Nil. Aime-le et le groupe le rejoint devant Le Caire au crépuscule.</string>
+    <string name="sb_desc_josha">Un Josh A en fan art, capuche noire, tient une rose noire. Aime-le et la pleine lune se lève pendant que tombent des pétales sombres.</string>
+    <string name="sb_desc_revive">Un Lil Revive en fan art, en noir et rouge feu, marche sur une ligne de battements de cœur. Aime-le et des ailes de phénix s\'ouvrent derrière lui.</string>
 </resources>

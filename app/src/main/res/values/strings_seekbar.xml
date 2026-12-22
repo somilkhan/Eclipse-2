@@ -97,4 +97,21 @@
     <string name="anim_place_reels">Reels seek bar</string>
     <string name="anim_place_feed">Feed video seek bar</string>
     <string name="anim_place_chat">Living chat background</string>
+    <string name="sb_pack_music">Music pack</string>
+    <string name="sb_style_eminem">Eminem</string>
+    <string name="sb_style_nf">NF</string>
+    <string name="sb_style_logic">Logic</string>
+    <string name="sb_style_cordae">Cordae</string>
+    <string name="sb_style_snoop">Snoop Dogg</string>
+    <string name="sb_style_cairokee">Cairokee</string>
+    <string name="sb_style_josha">Josh A</string>
+    <string name="sb_style_revive">Lil Revive</string>
+    <string name="sb_desc_eminem">A fan-art Eminem with a bleached buzz cut raps into his mic on a notebook page. Like it and he drops the mic: a shockwave and flying pages.</string>
+    <string name="sb_desc_nf">A fan-art NF all in black walks the piano keys. Like it and a keyboard rises under a rain cloud.</string>
+    <string name="sb_desc_logic">A fan-art Logic in his cap and glasses rides a starfield. Like it and he points up as a rocket flies past the planets.</string>
+    <string name="sb_desc_cordae">A fan-art Cordae with his twists and a warm smile walks on sunshine. Like it and the sun comes up while a paper plane loops round him.</string>
+    <string name="sb_desc_snoop">A fan-art Snoop Dogg with long braids and round shades leans back on a sunset. Like it and a lowrider bounces past the palm trees.</string>
+    <string name="sb_desc_cairokee">The Cairokee singer in fan art plays his guitar over the Nile. Like it and the band joins him before Cairo at dusk.</string>
+    <string name="sb_desc_josha">A fan-art Josh A in his black hood holds a black rose. Like it and the full moon rises as dark petals fall.</string>
+    <string name="sb_desc_revive">A fan-art Lil Revive in black and fire red walks a heartbeat line. Like it and phoenix wings open behind him.</string>
 </resources>
