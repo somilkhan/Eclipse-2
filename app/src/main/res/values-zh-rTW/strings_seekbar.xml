@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sb_title">角色</string>
-    <string name="sb_hint">展開樣式即可查看動畫，拖動預覽可試用。 點兩下即可查看按讚動畫。</string>
     <string name="sb_selected">已選取</string>
     <string name="sb_style_default">Instagram 預設</string>
     <string name="sb_style_duck">小鴨</string>
@@ -46,13 +45,9 @@
     <string name="sb_tint">配合影片顏色</string>
     <string name="sb_tint_desc">已播放部分使用影片的主色。</string>
     <string name="sb_needs_13">需要 Android 13 以上版本</string>
-    <string name="sb_places">按位置</string>
-    <string name="sb_place_reels">Reels</string>
-    <string name="sb_place_feed">動態影片</string>
     <string name="sb_place_refresh">下拉重新整理</string>
     <string name="sb_place_like">點兩下按讚</string>
     <string name="sb_place_story">限時動態進度條</string>
-    <string name="sb_place_chat">聊天背景</string>
     <string name="sb_place_ring">限時動態圓環</string>
     <string name="sb_place_voice">錄製語音</string>
     <string name="sb_place_typing">輸入中圓點</string>
@@ -81,19 +76,13 @@
     <string name="sb_desc_india">孟加拉虎在進度條上漫步，長按會吼叫。按讚後泰姬瑪哈陵升起，蓮花綻放。</string>
     <string name="sb_desc_ninja">小忍者圍巾飛揚地衝刺。按住它會蹲下。</string>
     <string name="sb_desc_sea">友善的章魚邊游邊吐泡泡。按住它會被壓扁。</string>
-    <string name="sb_pic_pick">選擇圖片</string>
     <string name="sb_pic_change">更換圖片</string>
     <string name="sb_pic_too_big">這個 GIF 太大了。請選擇小於 3 MB 的。</string>
     <string name="sb_pic_failed">無法開啟這張圖片。請換一張試試。</string>
-    <string name="anim_title">自訂動畫</string>
-    <string name="anim_hint">在 Instagram 各處移動的角色。打開一個位置即可即時預覽。</string>
     <string name="anim_sync">同步角色</string>
     <string name="anim_sync_desc">所有位置使用同一個角色</string>
     <string name="anim_character">角色</string>
     <string name="anim_following">跟隨同步的角色</string>
-    <string name="anim_change">變更</string>
-    <string name="anim_all">全部角色</string>
-    <string name="anim_instagram_like">Instagram 的按讚動畫</string>
     <string name="anim_place_reels">Reels 進度列</string>
     <string name="anim_place_feed">動態影片進度列</string>
     <string name="anim_place_chat">動態聊天背景</string>

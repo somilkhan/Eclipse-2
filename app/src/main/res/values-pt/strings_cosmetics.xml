@@ -2,7 +2,6 @@
 <resources>
     <string name="cos_title">Cosméticos</string>
     <string name="cos_hint">Como o Instagram parece e se move: personagens, curtidas, anéis de story, fontes e emoji.</string>
-    <string name="cos_moved">Movido para Cosméticos</string>
     <string name="cos_characters">Personagens</string>
     <string name="cos_studio_hint">Escolha um lugar e depois um cartão. Cada cartão toca ao vivo, como no Instagram.</string>
     <string name="cos_show_in">Mostrar em</string>

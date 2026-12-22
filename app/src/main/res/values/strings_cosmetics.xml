@@ -2,7 +2,6 @@
 <resources>
     <string name="cos_title">Cosmetics</string>
     <string name="cos_hint">How Instagram looks and moves: characters, likes, story rings, fonts and emoji.</string>
-    <string name="cos_moved">Moved to Cosmetics</string>
     <string name="cos_characters">Characters</string>
     <string name="cos_studio_hint">Pick a place, then a card. Every card plays live, exactly as it looks in Instagram.</string>
     <string name="cos_show_in">Show in</string>

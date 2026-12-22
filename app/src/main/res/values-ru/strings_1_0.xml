@@ -250,17 +250,7 @@
     <string name="logs_clear_confirm_title">Очистить все логи?</string>
     <string name="logs_clear_confirm_body">Это безвозвратно очистит сохранённые логи Instagram и InstaEclipse. Сначала экспортируйте всё нужное.</string>
     <string name="logs_clear_confirm_action">Очистить логи</string>
-    <string name="menu_health_summary">Работает %1$d · Установлено %2$d · Ожидает %3$d · Сбой %4$d</string>
-    <string name="menu_health_title">Состояние функций</string>
-    <string name="menu_health_runtime">Замечено в работе (%1$d)</string>
-    <string name="menu_health_installed">Установлено, ожидает сигнала от работы (%1$d)</string>
-    <string name="menu_health_unverified">Пока не использовано и не проверено (%1$d)</string>
-    <string name="menu_health_failed">Сбой (%1$d)</string>
     <string name="menu_health_note">«Работает» означает, что Instagram успешно использовал функцию. «Готово» означает, что она настроена, но ещё не сообщала об использовании. «Не проверено» означает, что сигнала об успехе пока нет, попробуйте её в Instagram. «Сбой» означает, что настройка не завершилась, причину смотрите в Логах.</string>
-    <string name="menu_health_state_runtime">Замечено в работе</string>
-    <string name="menu_health_state_installed">Установлено, ожидает сигнала от работы</string>
-    <string name="menu_health_state_unverified">Пока не использовано и не проверено</string>
-    <string name="menu_health_state_failed">Сбой</string>
     <string name="menu_health_sheet_intro">Состояние %1$d включённых функций в этом процессе Instagram</string>
     <string name="menu_health_short_runtime">Работает</string>
     <string name="menu_health_short_installed">Готово</string>

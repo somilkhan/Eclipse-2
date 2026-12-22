@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sb_title">Personnages</string>
-    <string name="sb_hint">Ouvrez un style pour le voir bouger. Faites glisser l\'aperçu pour l\'essayer. Appuyez deux fois pour voir son j\'aime.</string>
     <string name="sb_selected">Sélectionné</string>
     <string name="sb_style_default">Par défaut d\'Instagram</string>
     <string name="sb_style_duck">Canard</string>
@@ -46,13 +45,9 @@
     <string name="sb_tint">Reprendre les couleurs du reel</string>
     <string name="sb_tint_desc">La partie lue prend la couleur principale du reel.</string>
     <string name="sb_needs_13">Nécessite Android 13+</string>
-    <string name="sb_places">Par endroit</string>
-    <string name="sb_place_reels">Reels</string>
-    <string name="sb_place_feed">Vidéos du fil</string>
     <string name="sb_place_refresh">Tirer pour actualiser</string>
     <string name="sb_place_like">Double appui pour aimer</string>
     <string name="sb_place_story">Barre de progression des stories</string>
-    <string name="sb_place_chat">Fond des discussions</string>
     <string name="sb_place_ring">Anneaux des stories</string>
     <string name="sb_place_voice">Enregistrement vocal</string>
     <string name="sb_place_typing">Points de saisie</string>
@@ -81,19 +76,13 @@
     <string name="sb_desc_india">Un tigre du Bengale arpente la barre et rugit quand tu le maintiens. Aime-le et le Taj Mahal s\'élève pendant qu\'un lotus s\'ouvre.</string>
     <string name="sb_desc_ninja">Un petit ninja file, écharpe au vent. Maintiens-le et il s\'accroupit.</string>
     <string name="sb_desc_sea">Une pieuvre sympa nage en faisant des bulles. Maintiens-la et elle s\'écrase.</string>
-    <string name="sb_pic_pick">Choisir une image</string>
     <string name="sb_pic_change">Changer d\'image</string>
     <string name="sb_pic_too_big">Ce GIF est trop lourd. Choisis-en un de moins de 3 Mo.</string>
     <string name="sb_pic_failed">Impossible d\'ouvrir cette image. Essaie une autre.</string>
-    <string name="anim_title">Animations personnalisées</string>
-    <string name="anim_hint">Des personnages qui bougent dans Instagram. Ouvre un endroit pour le voir en direct.</string>
     <string name="anim_sync">Synchroniser les personnages</string>
     <string name="anim_sync_desc">Un seul personnage partout</string>
     <string name="anim_character">Personnage</string>
     <string name="anim_following">Suit le personnage synchronisé</string>
-    <string name="anim_change">Changer</string>
-    <string name="anim_all">Tous les personnages</string>
-    <string name="anim_instagram_like">Animations de j\'aime d\'Instagram</string>
     <string name="anim_place_reels">Barre des Reels</string>
     <string name="anim_place_feed">Barre des vidéos du fil</string>
     <string name="anim_place_chat">Fond de discussion animé</string>

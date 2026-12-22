@@ -251,17 +251,7 @@
     <string name="logs_clear_confirm_title">Effacer tous les journaux ?</string>
     <string name="logs_clear_confirm_body">Cela efface définitivement les journaux enregistrés d\'Instagram et d\'InstaEclipse. Exportez d\'abord ce dont vous avez besoin.</string>
     <string name="logs_clear_confirm_action">Effacer les journaux</string>
-    <string name="menu_health_summary">Exécution %1$d · Installé %2$d · En attente %3$d · Échec %4$d</string>
-    <string name="menu_health_title">État des fonctionnalités</string>
-    <string name="menu_health_runtime">Observé à l\'exécution (%1$d)</string>
-    <string name="menu_health_installed">Installé ; en attente d\'un signal d\'exécution (%1$d)</string>
-    <string name="menu_health_unverified">Pas encore utilisé ni vérifié (%1$d)</string>
-    <string name="menu_health_failed">Échec (%1$d)</string>
     <string name="menu_health_note">Fonctionne signifie qu\'Instagram a utilisé cette fonctionnalité avec succès. Prête signifie qu\'elle est en place mais n\'a pas encore signalé d\'utilisation. Non vérifié signifie qu\'il n\'y a pas encore de signal de réussite ; essayez-la dans Instagram. Échec signifie que la mise en place n\'a pas abouti : ouvrez les journaux pour connaître la raison.</string>
-    <string name="menu_health_state_runtime">Observé à l\'exécution</string>
-    <string name="menu_health_state_installed">Installé ; en attente d\'un signal d\'exécution</string>
-    <string name="menu_health_state_unverified">Pas encore utilisé ni vérifié</string>
-    <string name="menu_health_state_failed">Échec</string>
     <string name="menu_health_sheet_intro">État de %1$d fonctionnalités activées dans ce processus Instagram</string>
     <string name="menu_health_short_runtime">Fonctionne</string>
     <string name="menu_health_short_installed">Prête</string>

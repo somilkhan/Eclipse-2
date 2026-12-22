@@ -2070,8 +2070,7 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_search, getString(R.string.ig_dialog_misc_photo_zoom), "enablePhotoZoom"),
                 createSwitch(R.drawable.ic_ui_block, getString(R.string.ig_dialog_misc_disable_video_autoplay), "disableVideoAutoPlay"),
                 withInfo(createSwitch(R.drawable.ic_restart, getString(R.string.ig_confirm_refresh), "confirmFeedRefresh"), R.string.ie_info_confirm_refresh),
-                createClickable(R.drawable.ic_sparkle, feedCornerText(), this::chooseFeedCorner),
-                cosmeticsLink()
+                createClickable(R.drawable.ic_sparkle, feedCornerText(), this::chooseFeedCorner)
         ));
 
         defs.add(getString(R.string.ig_dialog_feed_declutter));
@@ -3124,20 +3123,11 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_palette, getString(R.string.theme_accent_only), "themeAccentOnly")
         ));
 
-        // Characters, likes, rings, fonts and emoji live in Cosmetics, right under this menu.
-        defs.add(getString(R.string.cos_title));
-        defs.add(Arrays.asList(cosmeticsLink()));
-
         return defs;
     }
 
     private void loadCosmeticsMenu() {
         showMenu("cosmetics", getString(R.string.cos_title), buildCosmeticsDefs());
-    }
-
-    /** "Moved to Cosmetics", left where the moved settings used to be. */
-    private FeatureItem cosmeticsLink() {
-        return createNav(R.drawable.ic_sparkle, getString(R.string.cos_moved), this::loadCosmeticsMenu);
     }
 
     /** Cosmetics (mirrors the in-IG menu): Characters, the like, story ring colour, fonts and emoji. */
@@ -3307,9 +3297,6 @@ public class FeaturesFragment extends Fragment {
                 createExtrasSwitch("roundReelCorners")
         ));
 
-        // The seek bar designs moved to Cosmetics; one link for this release.
-        defs.add(Arrays.asList(cosmeticsLink()));
-
         defs.add(getString(R.string.ig_reels_limit));
         defs.add(reelsLimitItems());
 
@@ -3411,8 +3398,7 @@ public class FeaturesFragment extends Fragment {
         ));
         defs.add(Arrays.asList(
                 createClickable(R.drawable.ic_story_ring, getString(R.string.ig_story_tray_size) + "  ·  " + localCache.getInt("storyTrayScale", 100) + "%",
-                        this::chooseStoryTraySize),
-                cosmeticsLink()
+                        this::chooseStoryTraySize)
         ));
 
         return defs;

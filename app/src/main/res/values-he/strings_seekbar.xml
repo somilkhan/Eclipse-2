@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sb_title">דמויות</string>
-    <string name="sb_hint">פתח עיצוב כדי לראות אותו זז. גרור את התצוגה המקדימה כדי לנסות. הקשה כפולה תציג את הלייק שלו.</string>
     <string name="sb_selected">נבחר</string>
     <string name="sb_style_default">ברירת המחדל של אינסטגרם</string>
     <string name="sb_style_duck">ברווז</string>
@@ -46,13 +45,9 @@
     <string name="sb_tint">התאמה לצבעי הריל</string>
     <string name="sb_tint_desc">החלק שנוגן מקבל את הצבע העיקרי של הריל.</string>
     <string name="sb_needs_13">נדרש Android 13 ומעלה</string>
-    <string name="sb_places">לפי מקום</string>
-    <string name="sb_place_reels">רילס</string>
-    <string name="sb_place_feed">סרטוני הפיד</string>
     <string name="sb_place_refresh">משיכה לרענון</string>
     <string name="sb_place_like">הקשה כפולה לסימון לייק</string>
     <string name="sb_place_story">סרגל ההתקדמות של הסטורי</string>
-    <string name="sb_place_chat">רקע הצ׳אט</string>
     <string name="sb_place_ring">טבעות סטוריז</string>
     <string name="sb_place_voice">הקלטה קולית</string>
     <string name="sb_place_typing">נקודות הקלדה</string>
@@ -81,19 +76,13 @@
     <string name="sb_desc_india">נמר בנגלי משוטט על הפס ושואג כשמחזיקים אותו. עשו לייק והטאג\' מהאל עולה בזמן שלוטוס נפתח.</string>
     <string name="sb_desc_ninja">נינג\'ה קטן רץ והצעיף שלו עף. החזק אותו והוא מתכופף.</string>
     <string name="sb_desc_sea">תמנון חביב שוחה ומנשף בועות. החזק אותו והוא נמעך.</string>
-    <string name="sb_pic_pick">בחירת תמונה</string>
     <string name="sb_pic_change">החלפת תמונה</string>
     <string name="sb_pic_too_big">ה-GIF הזה גדול מדי. בחר אחד קטן מ-3 MB.</string>
     <string name="sb_pic_failed">לא ניתן לפתוח את התמונה. נסה אחרת.</string>
-    <string name="anim_title">אנימציות מותאמות</string>
-    <string name="anim_hint">דמויות שזזות ברחבי אינסטגרם. פתח מקום כדי לראות אותו בשידור חי.</string>
     <string name="anim_sync">סנכרון דמויות</string>
     <string name="anim_sync_desc">דמות אחת בכל מקום</string>
     <string name="anim_character">דמות</string>
     <string name="anim_following">עוקב אחרי הדמות המסונכרנת</string>
-    <string name="anim_change">שינוי</string>
-    <string name="anim_all">כל הדמויות</string>
-    <string name="anim_instagram_like">אנימציות הלייק של אינסטגרם</string>
     <string name="anim_place_reels">סרגל ההתקדמות של Reels</string>
     <string name="anim_place_feed">סרגל וידאו בפיד</string>
     <string name="anim_place_chat">רקע צ\'אט חי</string>

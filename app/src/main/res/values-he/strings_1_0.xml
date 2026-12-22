@@ -238,17 +238,7 @@
     <string name="logs_clear_confirm_title">לנקות את כל היומנים?</string>
     <string name="logs_clear_confirm_body">פעולה זו מוחקת לצמיתות את היומנים השמורים של Instagram ושל InstaEclipse. ייצא קודם את מה שאתה צריך.</string>
     <string name="logs_clear_confirm_action">נקה יומנים</string>
-    <string name="menu_health_summary">זמן ריצה %1$d · מותקן %2$d · ממתין %3$d · נכשל %4$d</string>
-    <string name="menu_health_title">תקינות התכונות</string>
-    <string name="menu_health_runtime">נצפה בזמן ריצה (%1$d)</string>
-    <string name="menu_health_installed">מותקן; ממתין לאות בזמן ריצה (%1$d)</string>
-    <string name="menu_health_unverified">טרם נוסה או אומת (%1$d)</string>
-    <string name="menu_health_failed">נכשל (%1$d)</string>
     <string name="menu_health_note">\"פועל\" אומר ש-Instagram השתמשה בתכונה בהצלחה. \"מוכן\" אומר שהיא הוגדרה אך עדיין לא דיווחה על שימוש. \"לא נבדק\" אומר שעדיין אין אות הצלחה; נסה אותה ב-Instagram. \"נכשל\" אומר שההגדרה לא הושלמה; פתח יומנים כדי לראות את הסיבה.</string>
-    <string name="menu_health_state_runtime">נצפה בזמן ריצה</string>
-    <string name="menu_health_state_installed">מותקן; ממתין לאות בזמן ריצה</string>
-    <string name="menu_health_state_unverified">טרם נוסה או אומת</string>
-    <string name="menu_health_state_failed">נכשל</string>
     <string name="menu_health_sheet_intro">מצב של %1$d תכונות פעילות בתהליך Instagram זה</string>
     <string name="menu_health_short_runtime">פועל</string>
     <string name="menu_health_short_installed">מוכן</string>

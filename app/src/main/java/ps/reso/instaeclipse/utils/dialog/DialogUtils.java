@@ -3485,10 +3485,6 @@ public class DialogUtils {
                 createActionRow(context, R.drawable.ic_ui_corner_radius, feedCornerLabel(context), A_FEED,
                         v -> showFeedCornerDialog(context, (TextView) findFirstText(v)))));
 
-        // Like animations moved to Cosmetics.
-        layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_post_counts_likes)));
-        layout.addView(cardOf(context, cosmeticsLink(context, A_FEED)));
-
         layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_post_counts_comments)));
         layout.addView(cardOf(context, feedCatalogRows(context, "comments_without_keyboard", "comment_gif_name", "select_text")));
 
@@ -3637,9 +3633,6 @@ public class DialogUtils {
                 extraSwitch(context, A_APPEARANCE, "reelsBlurBars"),
                 extraSwitch(context, A_APPEARANCE, "roundReelCorners"),
                 flagSwitch(context, R.drawable.ic_block, A_APPEARANCE, R.string.ig_dialog_misc_disable_repost, "disableRepost")));
-
-        // The seek bar designs moved to Cosmetics; one link for this release.
-        layout.addView(cardOf(context, cosmeticsLink(context, A_APPEARANCE)));
 
         Runnable[] limitChanged = {null};
         Runnable onLimit = () -> {
@@ -3798,13 +3791,9 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_search, A_APPEARANCE, R.string.ig_dialog_misc_viewer_search, "storyViewerSearch"),
                 flagSwitch(context, R.drawable.ic_ui_person, A_APPEARANCE, R.string.ig_dialog_clean_feed_hide_suggested_stories, "hideStorySuggestions")));
 
-        // Story tray filter and ring size (Piko ports)
-        // Story tray size + ring color (Ports)
-        // The ring colour moved to Cosmetics.
         layout.addView(cardOf(context,
                 createActionRow(context, R.drawable.ic_ui_layers_tray, storyTraySizeLabel(context), A_APPEARANCE,
-                        v -> showStoryTraySizeDialog(context, (TextView) findFirstText(v))),
-                cosmeticsLink(context, A_APPEARANCE)));
+                        v -> showStoryTraySizeDialog(context, (TextView) findFirstText(v)))));
 
         registerSectionToggleRows("stories", layout);
         showSectionDialog(context, I18n.t(context, R.string.menu_stories), layout, () -> {});
@@ -4839,24 +4828,10 @@ public class DialogUtils {
                 A_THEME, v -> pickAccentColor(context)));
         layout.addView(sectionHeader(context, I18n.t(context, R.string.theme_section_extras)));
         layout.addView(extrasCard);
-        // ---- Fonts & Emoji ----
-        // Custom Font + Custom Emoji now live under Custom Theme (moved out of Misc). Both apply on
-        // the next Instagram start (Typeface cache). Emoji uses the font-fallback method, so any
-        // color emoji .ttf/.otf works.
-        // Characters, likes, rings, fonts and emoji live in Cosmetics, right under this section.
-        layout.addView(sectionHeader(context, I18n.t(context, R.string.cos_title)));
-        layout.addView(cardOf(context, cosmeticsLink(context, A_THEME)));
-
         addCatalogCard(context, layout, ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_PERSONAL, A_SOCIAL);
         registerSectionToggleRows("theme", layout);
         showSectionDialog(context, I18n.t(context, R.string.theme_title), layout, () -> {
         });
-    }
-
-    /** "Moved to Cosmetics": one row that opens it, left where the moved settings used to be. */
-    private static View cosmeticsLink(Context context, String area) {
-        return createActionRow(context, R.drawable.ic_sparkle, I18n.t(context, R.string.cos_moved), area,
-                v -> showCosmeticsOptions(context));
     }
 
     /**

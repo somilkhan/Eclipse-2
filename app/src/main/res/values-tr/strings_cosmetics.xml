@@ -2,7 +2,6 @@
 <resources>
     <string name="cos_title">Kozmetik</string>
     <string name="cos_hint">Instagram\'ın görünüşü ve hareketi: karakterler, beğeniler, hikaye halkaları, yazı tipleri ve emoji.</string>
-    <string name="cos_moved">Kozmetik\'e taşındı</string>
     <string name="cos_characters">Karakterler</string>
     <string name="cos_studio_hint">Bir yer, sonra bir kart seç. Her kart Instagram\'daki gibi canlı oynar.</string>
     <string name="cos_show_in">Göster</string>

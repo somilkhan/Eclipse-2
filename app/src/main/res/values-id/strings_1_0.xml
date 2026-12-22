@@ -251,17 +251,7 @@
     <string name="logs_clear_confirm_title">Bersihkan semua log?</string>
     <string name="logs_clear_confirm_body">Ini menghapus permanen log Instagram dan InstaEclipse yang tersimpan. Ekspor dulu yang Anda perlukan.</string>
     <string name="logs_clear_confirm_action">Bersihkan log</string>
-    <string name="menu_health_summary">Runtime %1$d · Terpasang %2$d · Tertunda %3$d · Gagal %4$d</string>
-    <string name="menu_health_title">Kesehatan fitur</string>
-    <string name="menu_health_runtime">Runtime teramati (%1$d)</string>
-    <string name="menu_health_installed">Terpasang; menunggu sinyal runtime (%1$d)</string>
-    <string name="menu_health_unverified">Belum dicoba atau diverifikasi (%1$d)</string>
-    <string name="menu_health_failed">Gagal (%1$d)</string>
     <string name="menu_health_note">Berfungsi berarti Instagram telah berhasil memakai fitur ini. Siap berarti sudah disiapkan tetapi belum melaporkan pemakaian. Belum dicek berarti belum ada sinyal berhasil; coba di Instagram. Gagal berarti penyiapan tidak selesai, buka Log untuk melihat alasannya.</string>
-    <string name="menu_health_state_runtime">Runtime teramati</string>
-    <string name="menu_health_state_installed">Terpasang; menunggu sinyal runtime</string>
-    <string name="menu_health_state_unverified">Belum dicoba atau diverifikasi</string>
-    <string name="menu_health_state_failed">Gagal</string>
     <string name="menu_health_sheet_intro">Status %1$d fitur aktif pada proses Instagram ini</string>
     <string name="menu_health_short_runtime">Berfungsi</string>
     <string name="menu_health_short_installed">Siap</string>

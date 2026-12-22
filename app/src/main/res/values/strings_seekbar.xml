@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sb_title">Characters</string>
-    <string name="sb_hint">Open a design to see it move. Drag the preview to try it. Double-tap it to see its like.</string>
     <string name="sb_selected">Selected</string>
     <string name="sb_style_default">Instagram default</string>
     <string name="sb_style_duck">Duck</string>
@@ -46,13 +45,9 @@
     <string name="sb_tint">Match the reel\'s colours</string>
     <string name="sb_tint_desc">The played part takes the main colour of the reel.</string>
     <string name="sb_needs_13">Requires Android 13+</string>
-    <string name="sb_places">Per place</string>
-    <string name="sb_place_reels">Reels</string>
-    <string name="sb_place_feed">Feed videos</string>
     <string name="sb_place_refresh">Pull to refresh</string>
     <string name="sb_place_like">Double-tap like</string>
     <string name="sb_place_story">Story progress bar</string>
-    <string name="sb_place_chat">Chat background</string>
     <string name="sb_place_ring">Story rings</string>
     <string name="sb_place_voice">Voice recording</string>
     <string name="sb_place_typing">Typing dots</string>
@@ -81,19 +76,13 @@
     <string name="sb_desc_india">A Bengal tiger prowls the bar and roars when you hold it. Like it and the Taj Mahal rises as a lotus opens.</string>
     <string name="sb_desc_ninja">A little ninja dashes along, scarf flying. Hold it and it crouches.</string>
     <string name="sb_desc_sea">A friendly octopus swims along blowing bubbles. Hold it and it squishes.</string>
-    <string name="sb_pic_pick">Pick picture</string>
     <string name="sb_pic_change">Change picture</string>
     <string name="sb_pic_too_big">That GIF is too big. Pick one under 3 MB.</string>
     <string name="sb_pic_failed">Couldn\'t open that picture. Try another one.</string>
-    <string name="anim_title">Custom animations</string>
-    <string name="anim_hint">Characters that move across Instagram. Open a place to see it live.</string>
     <string name="anim_sync">Sync characters</string>
     <string name="anim_sync_desc">Use one character everywhere</string>
     <string name="anim_character">Character</string>
     <string name="anim_following">Following synced character</string>
-    <string name="anim_change">Change</string>
-    <string name="anim_all">All characters</string>
-    <string name="anim_instagram_like">Instagram\'s like animations</string>
     <string name="anim_place_reels">Reels seek bar</string>
     <string name="anim_place_feed">Feed video seek bar</string>
     <string name="anim_place_chat">Living chat background</string>

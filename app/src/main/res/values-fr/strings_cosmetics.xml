@@ -2,7 +2,6 @@
 <resources>
     <string name="cos_title">Cosmétiques</string>
     <string name="cos_hint">L\'apparence et les mouvements d\'Instagram : personnages, j\'aime, anneaux de story, polices et emoji.</string>
-    <string name="cos_moved">Déplacé vers Cosmétiques</string>
     <string name="cos_characters">Personnages</string>
     <string name="cos_studio_hint">Choisis un endroit, puis une carte. Chaque carte s\'anime en direct, comme dans Instagram.</string>
     <string name="cos_show_in">Afficher dans</string>

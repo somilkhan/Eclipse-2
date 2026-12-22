@@ -250,17 +250,7 @@
     <string name="logs_clear_confirm_title">清除所有日誌？</string>
     <string name="logs_clear_confirm_body">這會永久清除已儲存的 Instagram 與 InstaEclipse 日誌。請先匯出你需要的內容。</string>
     <string name="logs_clear_confirm_action">清除日誌</string>
-    <string name="menu_health_summary">執行中 %1$d · 已安裝 %2$d · 待處理 %3$d · 失敗 %4$d</string>
-    <string name="menu_health_title">功能狀態</string>
-    <string name="menu_health_runtime">已觀察到執行（%1$d）</string>
-    <string name="menu_health_installed">已安裝；等待執行訊號（%1$d）</string>
-    <string name="menu_health_unverified">尚未觸發或驗證（%1$d）</string>
-    <string name="menu_health_failed">失敗（%1$d）</string>
     <string name="menu_health_note">「正常」表示 Instagram 已成功使用此功能。「已就緒」表示已設定好，但尚未回報使用。「未檢查」表示尚無成功訊號，請在 Instagram 中試用。「失敗」表示設定未完成，請開啟日誌查看原因。</string>
-    <string name="menu_health_state_runtime">已觀察到執行</string>
-    <string name="menu_health_state_installed">已安裝；等待執行訊號</string>
-    <string name="menu_health_state_unverified">尚未觸發或驗證</string>
-    <string name="menu_health_state_failed">失敗</string>
     <string name="menu_health_sheet_intro">此 Instagram 處理程序中 %1$d 個已啟用功能的狀態</string>
     <string name="menu_health_short_runtime">正常</string>
     <string name="menu_health_short_installed">已就緒</string>

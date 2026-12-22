@@ -225,17 +225,7 @@
     <string name="ig_feat_mark_read_after_reply_hint">يعمل مع تفعيل «إخفاء رؤية الرسائل المباشرة»: تبقى القراءة مخفية إلى أن ترسل رسالة في تلك المحادثة.</string>
     <string name="logs_clear_confirm_body">سيؤدي هذا إلى مسح سجلات Instagram وInstaEclipse المحفوظة نهائيًا. صدّر ما تحتاجه أولًا.</string>
     <string name="logs_clear_confirm_action">مسح السجلات</string>
-    <string name="menu_health_summary">وقت التشغيل %1$d · مثبّتة %2$d · قيد الانتظار %3$d · فاشلة %4$d</string>
-    <string name="menu_health_title">حالة الميزات</string>
-    <string name="menu_health_runtime">رُصدت أثناء التشغيل (%1$d)</string>
-    <string name="menu_health_installed">مثبّتة؛ بانتظار إشارة التشغيل (%1$d)</string>
-    <string name="menu_health_unverified">لم تُجرَّب أو يُتحقق منها بعد (%1$d)</string>
-    <string name="menu_health_failed">فاشلة (%1$d)</string>
     <string name="menu_health_note">«تعمل» تعني أن Instagram استخدم هذه الميزة بنجاح. «جاهزة» تعني أنها جاهزة لكنها لم تُبلغ عن استخدام بعد. «لم تُفحص» تعني عدم وجود إشارة نجاح بعد، جرّبها في Instagram. «فشلت» تعني أن الإعداد لم يكتمل، فتح السجلات لمعرفة السبب.</string>
-    <string name="menu_health_state_runtime">رُصدت أثناء التشغيل</string>
-    <string name="menu_health_state_installed">مثبّتة؛ بانتظار إشارة التشغيل</string>
-    <string name="menu_health_state_unverified">لم تُجرَّب أو يُتحقق منها بعد</string>
-    <string name="menu_health_state_failed">فشلت</string>
     <string name="menu_health_sheet_intro">حالة %1$d من الميزات المفعّلة في عملية Instagram هذه</string>
     <string name="menu_health_short_runtime">تعمل</string>
     <string name="menu_health_short_installed">جاهزة</string>

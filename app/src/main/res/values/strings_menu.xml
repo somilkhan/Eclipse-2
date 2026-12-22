@@ -2,17 +2,8 @@
 <resources>
     <!-- In-Instagram menu: version and health chips -->
     <string name="menu_chip_instagram">Instagram %1$s</string>
-    <string name="menu_health_summary">Runtime %1$d · Installed %2$d · Pending %3$d · Failed %4$d</string>
     <string name="menu_health_title">Feature health</string>
-    <string name="menu_health_runtime">Runtime observed (%1$d)</string>
-    <string name="menu_health_installed">Installed; awaiting a runtime signal (%1$d)</string>
-    <string name="menu_health_unverified">Not yet exercised or verified (%1$d)</string>
-    <string name="menu_health_failed">Failed (%1$d)</string>
     <string name="menu_health_note">Working means Instagram has used this feature. Ready means it is set up but hasn\'t been used yet. Not checked means there is no sign of it working yet; try it in Instagram. Failed means it couldn\'t be set up; Logs in the InstaEclipse app say why.</string>
-    <string name="menu_health_state_runtime">Runtime observed</string>
-    <string name="menu_health_state_installed">Installed; awaiting a runtime signal</string>
-    <string name="menu_health_state_unverified">Not yet exercised or verified</string>
-    <string name="menu_health_state_failed">Failed</string>
     <string name="menu_health_sheet_intro">Status for %1$d enabled features on this Instagram process</string>
     <string name="menu_health_short_runtime">Working</string>
     <string name="menu_health_short_installed">Ready</string>

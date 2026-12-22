@@ -2,7 +2,6 @@
 <resources>
     <string name="cos_title">Kosmetik</string>
     <string name="cos_hint">Tampilan dan gerak Instagram: karakter, suka, cincin cerita, font, dan emoji.</string>
-    <string name="cos_moved">Dipindah ke Kosmetik</string>
     <string name="cos_characters">Karakter</string>
     <string name="cos_studio_hint">Pilih tempat, lalu kartu. Setiap kartu diputar langsung, persis seperti di Instagram.</string>
     <string name="cos_show_in">Tampilkan di</string>

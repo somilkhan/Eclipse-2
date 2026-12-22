@@ -2,7 +2,6 @@
 <resources>
     <string name="cos_title">Kosmetik</string>
     <string name="cos_hint">Wie Instagram aussieht und sich bewegt: Figuren, Likes, Story-Ringe, Schriften und Emoji.</string>
-    <string name="cos_moved">Nach Kosmetik verschoben</string>
     <string name="cos_characters">Figuren</string>
     <string name="cos_studio_hint">Wähle einen Ort, dann eine Karte. Jede Karte läuft live, genau wie in Instagram.</string>
     <string name="cos_show_in">Zeigen in</string>

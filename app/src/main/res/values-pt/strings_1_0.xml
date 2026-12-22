@@ -250,17 +250,7 @@
     <string name="logs_clear_confirm_title">Limpar todos os registos?</string>
     <string name="logs_clear_confirm_body">Isto limpa permanentemente os registos guardados do Instagram e do InstaEclipse. Exporte antes o que precisar.</string>
     <string name="logs_clear_confirm_action">Limpar registos</string>
-    <string name="menu_health_summary">Execução %1$d · Instaladas %2$d · Pendentes %3$d · Falhadas %4$d</string>
-    <string name="menu_health_title">Estado das funcionalidades</string>
-    <string name="menu_health_runtime">Observadas em execução (%1$d)</string>
-    <string name="menu_health_installed">Instaladas; a aguardar sinal de execução (%1$d)</string>
-    <string name="menu_health_unverified">Ainda não usadas ou verificadas (%1$d)</string>
-    <string name="menu_health_failed">Falhadas (%1$d)</string>
     <string name="menu_health_note">A funcionar significa que o Instagram usou esta funcionalidade com êxito. Pronta significa que está configurada mas ainda não registou uso. Não verificada significa que ainda não há sinal de êxito; experimente no Instagram. Falhada significa que a configuração não terminou: abra os Registos para ver o motivo.</string>
-    <string name="menu_health_state_runtime">Observada em execução</string>
-    <string name="menu_health_state_installed">Instalada; a aguardar sinal de execução</string>
-    <string name="menu_health_state_unverified">Ainda não usada ou verificada</string>
-    <string name="menu_health_state_failed">Falhada</string>
     <string name="menu_health_sheet_intro">Estado de %1$d funcionalidades ativas neste processo do Instagram</string>
     <string name="menu_health_short_runtime">A funcionar</string>
     <string name="menu_health_short_installed">Pronta</string>

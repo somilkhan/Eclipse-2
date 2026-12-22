@@ -2,7 +2,6 @@
 <resources>
     <string name="cos_title">קוסמטיקה</string>
     <string name="cos_hint">איך אינסטגרם נראה וזז: דמויות, לייקים, טבעות סטורי, גופנים ואימוג\'י.</string>
-    <string name="cos_moved">הועבר לקוסמטיקה</string>
     <string name="cos_characters">דמויות</string>
     <string name="cos_studio_hint">בחרו מקום ואז כרטיס. כל כרטיס מתנגן בשידור חי, בדיוק כמו באינסטגרם.</string>
     <string name="cos_show_in">הצג ב</string>

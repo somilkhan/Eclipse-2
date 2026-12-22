@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sb_title">Figurer</string>
-    <string name="sb_hint">Öppna en design för att se den röra sig. Dra i förhandsvisningen för att prova. Dubbeltryck för att se dess gilla.</string>
     <string name="sb_selected">Vald</string>
     <string name="sb_style_default">Instagrams standard</string>
     <string name="sb_style_duck">Anka</string>
@@ -46,13 +45,9 @@
     <string name="sb_tint">Matcha reelens färger</string>
     <string name="sb_tint_desc">Den spelade delen får reelens huvudfärg.</string>
     <string name="sb_needs_13">Kräver Android 13+</string>
-    <string name="sb_places">Per plats</string>
-    <string name="sb_place_reels">Reels</string>
-    <string name="sb_place_feed">Flödesvideor</string>
     <string name="sb_place_refresh">Dra för att uppdatera</string>
     <string name="sb_place_like">Dubbeltryck för att gilla</string>
     <string name="sb_place_story">Förloppsindikator för stories</string>
-    <string name="sb_place_chat">Chattbakgrund</string>
     <string name="sb_place_ring">Berättelseringar</string>
     <string name="sb_place_voice">Röstinspelning</string>
     <string name="sb_place_typing">Skrivprickar</string>
@@ -81,19 +76,13 @@
     <string name="sb_desc_india">En bengalisk tiger smyger längs fältet och ryter när du håller in. Gilla och Taj Mahal reser sig medan en lotus slår ut.</string>
     <string name="sb_desc_ninja">En liten ninja rusar fram med fladdrande halsduk. Håll den så hukar den sig.</string>
     <string name="sb_desc_sea">En vänlig bläckfisk simmar och blåser bubblor. Håll den så kläms den ihop.</string>
-    <string name="sb_pic_pick">Välj bild</string>
     <string name="sb_pic_change">Byt bild</string>
     <string name="sb_pic_too_big">Den GIF:en är för stor. Välj en under 3 MB.</string>
     <string name="sb_pic_failed">Det gick inte att öppna bilden. Prova en annan.</string>
-    <string name="anim_title">Egna animationer</string>
-    <string name="anim_hint">Figurer som rör sig i Instagram. Öppna en plats för att se den live.</string>
     <string name="anim_sync">Synka figurer</string>
     <string name="anim_sync_desc">Använd en figur överallt</string>
     <string name="anim_character">Figur</string>
     <string name="anim_following">Följer den synkade figuren</string>
-    <string name="anim_change">Ändra</string>
-    <string name="anim_all">Alla figurer</string>
-    <string name="anim_instagram_like">Instagrams gilla-animationer</string>
     <string name="anim_place_reels">Reels-spolfält</string>
     <string name="anim_place_feed">Flödets videofält</string>
     <string name="anim_place_chat">Levande chattbakgrund</string>

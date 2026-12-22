@@ -2,7 +2,6 @@
 <resources>
     <string name="cos_title">Внешний вид</string>
     <string name="cos_hint">Как Instagram выглядит и двигается: персонажи, лайки, кольца историй, шрифты и эмодзи.</string>
-    <string name="cos_moved">Перенесено во Внешний вид</string>
     <string name="cos_characters">Персонажи</string>
     <string name="cos_studio_hint">Выберите место, затем карточку. Каждая карточка играет вживую, как в Instagram.</string>
     <string name="cos_show_in">Показать в</string>

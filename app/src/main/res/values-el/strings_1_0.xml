@@ -252,17 +252,7 @@
     <string name="logs_clear_confirm_title">Εκκαθάριση όλων των καταγραφών;</string>
     <string name="logs_clear_confirm_body">Αυτό διαγράφει μόνιμα τις αποθηκευμένες καταγραφές Instagram και InstaEclipse. Εξαγάγετε πρώτα ό,τι χρειάζεστε.</string>
     <string name="logs_clear_confirm_action">Εκκαθάριση καταγραφών</string>
-    <string name="menu_health_summary">Εκτέλεση %1$d · Εγκατεστημένα %2$d · Σε αναμονή %3$d · Αποτυχημένα %4$d</string>
-    <string name="menu_health_title">Κατάσταση λειτουργιών</string>
-    <string name="menu_health_runtime">Παρατηρήθηκε στην εκτέλεση (%1$d)</string>
-    <string name="menu_health_installed">Εγκατεστημένο, αναμένει σήμα εκτέλεσης (%1$d)</string>
-    <string name="menu_health_unverified">Δεν έχει ακόμα χρησιμοποιηθεί ή επαληθευτεί (%1$d)</string>
-    <string name="menu_health_failed">Απέτυχε (%1$d)</string>
     <string name="menu_health_note">Το Λειτουργεί σημαίνει ότι το Instagram χρησιμοποίησε με επιτυχία αυτή τη λειτουργία. Το Έτοιμη σημαίνει ότι έχει ρυθμιστεί αλλά δεν έχει αναφέρει ακόμα χρήση. Το Δεν ελέγχθηκε σημαίνει ότι δεν υπάρχει ακόμα σήμα επιτυχίας, δοκιμάστε την στο Instagram. Το Απέτυχε σημαίνει ότι η ρύθμιση δεν ολοκληρώθηκε, δείτε τον λόγο στις Καταγραφές.</string>
-    <string name="menu_health_state_runtime">Παρατηρήθηκε στην εκτέλεση</string>
-    <string name="menu_health_state_installed">Εγκατεστημένο, αναμένει σήμα εκτέλεσης</string>
-    <string name="menu_health_state_unverified">Δεν έχει ακόμα χρησιμοποιηθεί ή επαληθευτεί</string>
-    <string name="menu_health_state_failed">Απέτυχε</string>
     <string name="menu_health_sheet_intro">Κατάσταση %1$d ενεργοποιημένων λειτουργιών σε αυτή τη διεργασία του Instagram</string>
     <string name="menu_health_short_runtime">Λειτουργεί</string>
     <string name="menu_health_short_installed">Έτοιμη</string>

@@ -2,7 +2,6 @@
 <resources>
     <string name="cos_title">المظهر الجمالي</string>
     <string name="cos_hint">كيف يبدو إنستغرام ويتحرك: الشخصيات والإعجابات وحلقات القصص والخطوط والإيموجي.</string>
-    <string name="cos_moved">نُقل إلى المظهر الجمالي</string>
     <string name="cos_characters">الشخصيات</string>
     <string name="cos_studio_hint">اختر مكانًا ثم بطاقة. كل بطاقة تعمل مباشرة كما تبدو في إنستغرام.</string>
     <string name="cos_show_in">اعرض في</string>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sb_title">Figuren</string>
-    <string name="sb_hint">Öffne ein Design, um es in Bewegung zu sehen. Zieh an der Vorschau, um es auszuprobieren. Doppeltippe, um sein Like zu sehen.</string>
     <string name="sb_selected">Ausgewählt</string>
     <string name="sb_style_default">Instagram-Standard</string>
     <string name="sb_style_duck">Ente</string>
@@ -46,13 +45,9 @@
     <string name="sb_tint">An Reel-Farben anpassen</string>
     <string name="sb_tint_desc">Der abgespielte Teil nimmt die Hauptfarbe des Reels an.</string>
     <string name="sb_needs_13">Erfordert Android 13+</string>
-    <string name="sb_places">Pro Ort</string>
-    <string name="sb_place_reels">Reels</string>
-    <string name="sb_place_feed">Feed-Videos</string>
     <string name="sb_place_refresh">Zum Aktualisieren ziehen</string>
     <string name="sb_place_like">Doppeltippen zum Liken</string>
     <string name="sb_place_story">Story-Fortschrittsbalken</string>
-    <string name="sb_place_chat">Chat-Hintergrund</string>
     <string name="sb_place_ring">Story-Ringe</string>
     <string name="sb_place_voice">Sprachaufnahme</string>
     <string name="sb_place_typing">Tipp-Punkte</string>
@@ -81,19 +76,13 @@
     <string name="sb_desc_india">Ein Bengal-Tiger streift über die Leiste und brüllt, wenn du ihn hältst. Like es und das Taj Mahal erscheint, eine Lotusblüte öffnet sich.</string>
     <string name="sb_desc_ninja">Ein kleiner Ninja flitzt mit wehendem Schal. Halte ihn und er duckt sich.</string>
     <string name="sb_desc_sea">Ein freundlicher Oktopus schwimmt und pustet Blasen. Halte ihn und er wird zerdrückt.</string>
-    <string name="sb_pic_pick">Bild wählen</string>
     <string name="sb_pic_change">Bild ändern</string>
     <string name="sb_pic_too_big">Dieses GIF ist zu groß. Wähle eins unter 3 MB.</string>
     <string name="sb_pic_failed">Dieses Bild ließ sich nicht öffnen. Versuch ein anderes.</string>
-    <string name="anim_title">Eigene Animationen</string>
-    <string name="anim_hint">Figuren, die sich durch Instagram bewegen. Öffne einen Ort, um ihn live zu sehen.</string>
     <string name="anim_sync">Figuren synchronisieren</string>
     <string name="anim_sync_desc">Eine Figur für alle Orte</string>
     <string name="anim_character">Figur</string>
     <string name="anim_following">Folgt der synchronisierten Figur</string>
-    <string name="anim_change">Ändern</string>
-    <string name="anim_all">Alle Figuren</string>
-    <string name="anim_instagram_like">Instagrams Like-Animationen</string>
     <string name="anim_place_reels">Reels-Suchleiste</string>
     <string name="anim_place_feed">Feed-Video-Leiste</string>
     <string name="anim_place_chat">Lebendiger Chat-Hintergrund</string>

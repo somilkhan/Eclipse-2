@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sb_title">Personaggi</string>
-    <string name="sb_hint">Apri uno stile per vederlo in movimento. Trascina l\'anteprima per provarlo. Tocca due volte per vedere il suo mi piace.</string>
     <string name="sb_selected">Selezionato</string>
     <string name="sb_style_default">Predefinito di Instagram</string>
     <string name="sb_style_duck">Papera</string>
@@ -46,13 +45,9 @@
     <string name="sb_tint">Usa i colori del reel</string>
     <string name="sb_tint_desc">La parte riprodotta prende il colore principale del reel.</string>
     <string name="sb_needs_13">Richiede Android 13+</string>
-    <string name="sb_places">Per posizione</string>
-    <string name="sb_place_reels">Reels</string>
-    <string name="sb_place_feed">Video del feed</string>
     <string name="sb_place_refresh">Trascina per aggiornare</string>
     <string name="sb_place_like">Doppio tocco per mettere mi piace</string>
     <string name="sb_place_story">Barra di avanzamento delle storie</string>
-    <string name="sb_place_chat">Sfondo della chat</string>
     <string name="sb_place_ring">Anelli delle storie</string>
     <string name="sb_place_voice">Registrazione vocale</string>
     <string name="sb_place_typing">Puntini di scrittura</string>
@@ -81,19 +76,13 @@
     <string name="sb_desc_india">Una tigre del Bengala percorre la barra e ruggisce quando la tieni premuta. Metti mi piace e sorge il Taj Mahal mentre si apre un loto.</string>
     <string name="sb_desc_ninja">Un piccolo ninja sfreccia con la sciarpa al vento. Tienilo premuto e si accovaccia.</string>
     <string name="sb_desc_sea">Un polpo simpatico nuota soffiando bolle. Tienilo premuto e si schiaccia.</string>
-    <string name="sb_pic_pick">Scegli immagine</string>
     <string name="sb_pic_change">Cambia immagine</string>
     <string name="sb_pic_too_big">Questa GIF è troppo grande. Scegline una sotto i 3 MB.</string>
     <string name="sb_pic_failed">Impossibile aprire l\'immagine. Provane un\'altra.</string>
-    <string name="anim_title">Animazioni personalizzate</string>
-    <string name="anim_hint">Personaggi che si muovono in Instagram. Apri un punto per vederlo dal vivo.</string>
     <string name="anim_sync">Sincronizza i personaggi</string>
     <string name="anim_sync_desc">Un solo personaggio ovunque</string>
     <string name="anim_character">Personaggio</string>
     <string name="anim_following">Segue il personaggio sincronizzato</string>
-    <string name="anim_change">Cambia</string>
-    <string name="anim_all">Tutti i personaggi</string>
-    <string name="anim_instagram_like">Animazioni dei Mi piace di Instagram</string>
     <string name="anim_place_reels">Barra dei Reels</string>
     <string name="anim_place_feed">Barra dei video del feed</string>
     <string name="anim_place_chat">Sfondo chat animato</string>

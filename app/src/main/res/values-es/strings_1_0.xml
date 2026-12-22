@@ -250,17 +250,7 @@
     <string name="logs_clear_confirm_title">¿Borrar todos los registros?</string>
     <string name="logs_clear_confirm_body">Esto borra de forma permanente los registros guardados de Instagram e InstaEclipse. Exporta antes lo que necesites.</string>
     <string name="logs_clear_confirm_action">Borrar registros</string>
-    <string name="menu_health_summary">En ejecución %1$d · Instaladas %2$d · Pendientes %3$d · Fallidas %4$d</string>
-    <string name="menu_health_title">Estado de las funciones</string>
-    <string name="menu_health_runtime">Observadas en ejecución (%1$d)</string>
-    <string name="menu_health_installed">Instaladas; esperando señal de ejecución (%1$d)</string>
-    <string name="menu_health_unverified">Sin usar ni verificar aún (%1$d)</string>
-    <string name="menu_health_failed">Fallidas (%1$d)</string>
     <string name="menu_health_note">Funcionando significa que Instagram ya usó esta función con éxito. Lista significa que está configurada pero aún no ha informado de ningún uso. Sin comprobar significa que aún no hay señal de éxito; pruébala en Instagram. Fallida significa que la configuración no se completó; abre Registros para ver el motivo.</string>
-    <string name="menu_health_state_runtime">Observada en ejecución</string>
-    <string name="menu_health_state_installed">Instalada; esperando señal de ejecución</string>
-    <string name="menu_health_state_unverified">Sin usar ni verificar aún</string>
-    <string name="menu_health_state_failed">Fallida</string>
     <string name="menu_health_sheet_intro">Estado de %1$d funciones activadas en este proceso de Instagram</string>
     <string name="menu_health_short_runtime">Funcionando</string>
     <string name="menu_health_short_installed">Lista</string>

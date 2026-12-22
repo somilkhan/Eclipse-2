@@ -250,17 +250,7 @@
     <string name="logs_clear_confirm_title">Tüm günlükler temizlensin mi?</string>
     <string name="logs_clear_confirm_body">Bu işlem kayıtlı Instagram ve InstaEclipse günlüklerini kalıcı olarak siler. İhtiyacınız olanı önce dışa aktarın.</string>
     <string name="logs_clear_confirm_action">Günlükleri temizle</string>
-    <string name="menu_health_summary">Çalışma zamanı %1$d · Yüklü %2$d · Bekleyen %3$d · Başarısız %4$d</string>
-    <string name="menu_health_title">Özellik durumu</string>
-    <string name="menu_health_runtime">Çalışma zamanında görüldü (%1$d)</string>
-    <string name="menu_health_installed">Yüklü; çalışma zamanı sinyali bekleniyor (%1$d)</string>
-    <string name="menu_health_unverified">Henüz denenmedi veya doğrulanmadı (%1$d)</string>
-    <string name="menu_health_failed">Başarısız (%1$d)</string>
     <string name="menu_health_note">Çalışıyor, Instagram\'ın bu özelliği başarıyla kullandığı anlamına gelir. Hazır, kurulduğu ama henüz kullanım bildirmediği anlamına gelir. Denetlenmedi, henüz başarı sinyali olmadığı anlamına gelir; Instagram\'da deneyin. Başarısız, kurulumun tamamlanmadığı anlamına gelir; nedeni için Günlükleri aç\'a dokunun.</string>
-    <string name="menu_health_state_runtime">Çalışma zamanında görüldü</string>
-    <string name="menu_health_state_installed">Yüklü; çalışma zamanı sinyali bekleniyor</string>
-    <string name="menu_health_state_unverified">Henüz denenmedi veya doğrulanmadı</string>
-    <string name="menu_health_state_failed">Başarısız</string>
     <string name="menu_health_sheet_intro">Bu Instagram işlemindeki %1$d etkin özelliğin durumu</string>
     <string name="menu_health_short_runtime">Çalışıyor</string>
     <string name="menu_health_short_installed">Hazır</string>

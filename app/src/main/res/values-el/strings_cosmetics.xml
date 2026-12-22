@@ -2,7 +2,6 @@
 <resources>
     <string name="cos_title">Εμφάνιση</string>
     <string name="cos_hint">Πώς φαίνεται και κινείται το Instagram: χαρακτήρες, likes, δαχτυλίδια ιστοριών, γραμματοσειρές και emoji.</string>
-    <string name="cos_moved">Μεταφέρθηκε στην Εμφάνιση</string>
     <string name="cos_characters">Χαρακτήρες</string>
     <string name="cos_studio_hint">Διάλεξε ένα σημείο και μετά μια κάρτα. Κάθε κάρτα παίζει ζωντανά, όπως στο Instagram.</string>
     <string name="cos_show_in">Εμφάνιση σε</string>

@@ -2,7 +2,6 @@
 <resources>
     <string name="cos_title">Kosmetik</string>
     <string name="cos_hint">Hur Instagram ser ut och rör sig: figurer, gilla-markeringar, storyringar, typsnitt och emoji.</string>
-    <string name="cos_moved">Flyttad till Kosmetik</string>
     <string name="cos_characters">Figurer</string>
     <string name="cos_studio_hint">Välj en plats och sedan ett kort. Varje kort spelas live, precis som i Instagram.</string>
     <string name="cos_show_in">Visa i</string>
