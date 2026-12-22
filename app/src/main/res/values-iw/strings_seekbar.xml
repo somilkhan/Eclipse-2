@@ -124,4 +124,9 @@
     <string name="sb_desc_cairo_rock">חתול חולות מנגן בגיטרה אדומה מעל הנילוס. עשו לייק והלהקה מצטרפת מול קהיר בשעת בין ערביים.</string>
     <string name="sb_desc_black_rose">זאב שחור מחזיק ורד שחור. עשו לייק ושרשראות יורדות, הירח המלא עולה ועלי כותרת נושרים.</string>
     <string name="sb_desc_phoenix">ציפור אש קטנה הולכת על קו דופק. עשו לייק והיא קמה מהגחלים עם כנפי אש.</string>
+    <string name="sb_pic_kinds">תמונה, GIF או WebP מונפש (GIF עד 3 MB)</string>
+    <string name="sb_pic_position">מיקום</string>
+    <string name="sb_pic_position_hint">גרור כדי להזיז, צבוט כדי להגדיל. החלק שבתוך הריבוע הוא שישמש.</string>
+    <string name="sb_pic_use">שימוש</string>
+    <string name="sb_pic_whole">התמונה כולה</string>
 </resources>

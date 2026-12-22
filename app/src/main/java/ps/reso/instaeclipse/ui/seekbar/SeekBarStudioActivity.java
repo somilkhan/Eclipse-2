@@ -91,6 +91,7 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
         // Settings from before Sync: a place with its own design keeps it, with Sync off.
         sync = ps.reso.instaeclipse.utils.feature.FeatureFlags.syncCharacters(prefs);
         if (!prefs.contains(SYNC)) CompanionPrefs.setFeature(this, SYNC, sync);
+        CustomCharacter.crop(prefs.getInt(CustomCharacter.CROP_PREF, 0));
         CustomCharacter.stamp(prefs.getInt(CustomCharacter.PREF, 0));
         RingArt.SPEED = this::speedOf;
         if (state != null) place = Math.max(0, Math.min(PLACES.length - 1, state.getInt(STATE_PLACE, 0)));
@@ -229,13 +230,17 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
         llp.topMargin = Ui.dp(this, 20);
         placeBox.addView(Ui.label(this, sync ? getString(R.string.anim_character) : getString(PLACE_NAMES[place])), llp);
 
-        if (!sync) options.add(-1);
-        java.util.Map<Integer, Integer> heads = new java.util.HashMap<>();   // option -> the pack heading shown before it
+        java.util.Map<Integer, Integer> heads = new java.util.HashMap<>();   // option -> the pack heading shown before it (-1: a new row, no heading)
         for (int g = 0; g < PACKS.length; g++) {
             boolean first = true;
+            if (g == 1 && !sync) {                       // "Same as the character" opens the row after Your own
+                heads.put(-1, -1);
+                options.add(-1);
+                first = false;
+            }
             for (int i : PACKS[g]) {
                 if (!SeekBarArt.available(i) || !sync && place == LIKE && i == 0) continue;   // Instagram's like is the switch's off
-                if (first && PACK_NAMES[g] != 0) heads.put(i, PACK_NAMES[g]);
+                if (first) heads.put(i, PACK_NAMES[g] != 0 ? PACK_NAMES[g] : -1);
                 first = false;
                 options.add(i);
             }
@@ -247,12 +252,14 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
         int col = 0;
         for (int k = 0; k < options.size(); k++) {
             Integer head = heads.get(options.get(k));
-            if (head != null) {                                             // each pack starts on a new row under its heading
+            if (head != null && k > 0) {                                    // each pack starts on a new row under its heading
                 padRow(row, col, columns, gap);
-                LinearLayout.LayoutParams hlp = Ui.matchWrap();
-                hlp.topMargin = Ui.dp(this, 20);
-                placeBox.addView(Ui.label(this, getString(head)), hlp);
                 col = 0;
+            }
+            if (head != null && head > 0) {
+                LinearLayout.LayoutParams hlp = Ui.matchWrap();
+                hlp.topMargin = Ui.dp(this, k > 0 ? 20 : 12);
+                placeBox.addView(Ui.label(this, getString(head)), hlp);
             }
             if (col % columns == 0) {
                 row = new LinearLayout(this);
@@ -273,22 +280,23 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
         about.setPaddingRelative(Ui.dp(this, 4), Ui.dp(this, 16), Ui.dp(this, 4), 0);
         placeBox.addView(about, Ui.matchWrap());
         RowGroup pic = Ui.section(placeBox, null);
-        pictureRow = new Row(this).title(R.string.sb_pic_change).opens(this::pickPicture);
+        pictureRow = new Row(this).title(R.string.sb_pic_change).support(R.string.sb_pic_kinds).opens(this::pickPicture);
         pic.addView(pictureRow);
+        pic.addView(new Row(this).title(R.string.sb_pic_position).opens(this::positionPicture));
         mark();
     }
 
     /** The grid's packs in order, each under its heading (0 = none): every design id appears once. */
     private static final int[][] PACKS = {
+            {CustomCharacter.STYLE},
             {0},
             {1, 2, 4, 5, 7, 8, 9, 14, 15, 17, 28, 29},
             {3, 6, 10, 11, 12, 13, 16, 18, 19},
             {21, 22, 23, 24, 25, 26, 27},
             {30, 31, 32, 33, 34, 35, 36, 37},
-            {38, 39, 40, 41, 42, 43, 44, 45},
-            {CustomCharacter.STYLE}};
-    private static final int[] PACK_NAMES = {0, R.string.sb_pack_cartoons, R.string.sb_pack_effects, R.string.sb_pack_countries,
-            R.string.sb_pack_artists, R.string.sb_pack_vibes, R.string.sb_pack_yours};
+            {38, 39, 40, 41, 42, 43, 44, 45}};
+    private static final int[] PACK_NAMES = {R.string.sb_pack_yours, 0, R.string.sb_pack_cartoons, R.string.sb_pack_effects,
+            R.string.sb_pack_countries, R.string.sb_pack_artists, R.string.sb_pack_vibes};
 
     /** Keeps the last cards of a row the same width as the others. */
     private void padRow(LinearLayout row, int count, int columns, int gap) {
@@ -484,16 +492,63 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
                     Ui.toast(this, error);
                     return;
                 }
-                int stamp = (int) (System.currentTimeMillis() / 1000L);
-                CustomCharacter.stamp(stamp);
-                savePlace(CustomCharacter.PREF, stamp);
+                applyCrop(0);
                 if (sync) choose(CustomCharacter.STYLE);
                 else {
                     savePlace(PLACES[place], CustomCharacter.STYLE);
                     fillPlace();
                 }
+                positionPicture();
             });
         }, "IE-character-save").start();
+    }
+
+    /** Saves the part of the picture to use and tells every place (and Instagram) to load it again. */
+    private void applyCrop(int crop) {
+        CustomCharacter.crop(crop);
+        savePlace(CustomCharacter.CROP_PREF, crop);
+        int stamp = (int) (System.currentTimeMillis() / 1000L);
+        if (stamp == CompanionPrefs.get(this).getInt(CustomCharacter.PREF, 0)) stamp++;
+        CustomCharacter.stamp(stamp);
+        savePlace(CustomCharacter.PREF, stamp);
+    }
+
+    /** The crop screen: move and zoom the picture in a square; the part in the square is used. */
+    private void positionPicture() {
+        new Thread(() -> {
+            android.graphics.drawable.Drawable d = CustomCharacter.forEditing(getApplicationContext());
+            runOnUiThread(() -> {
+                if (d == null || isFinishing() || isDestroyed()) return;
+                int now = CompanionPrefs.get(this).getInt(CustomCharacter.CROP_PREF, 0);
+                int scrim = Appearance.color(this, com.google.android.material.R.attr.colorSurfaceContainerHighest);
+                PictureCropView crop = new PictureCropView(this, d, now,
+                        Appearance.color(this, androidx.appcompat.R.attr.colorPrimary),
+                        (scrim & 0x00FFFFFF) | 0xB0000000);
+                LinearLayout box = new LinearLayout(this);
+                box.setOrientation(LinearLayout.VERTICAL);
+                int pad = Ui.dp(this, 20);
+                box.setPadding(pad, Ui.dp(this, 8), pad, 0);
+                TextView hint = Ui.text(this, R.style.TextAppearance_IE_M3_Support, getString(R.string.sb_pic_position_hint));
+                hint.setTextColor(Appearance.color(this, com.google.android.material.R.attr.colorOnSurfaceVariant));
+                box.addView(hint, Ui.matchWrap());
+                LinearLayout.LayoutParams clp = Ui.matchWrap();
+                clp.topMargin = Ui.dp(this, 12);
+                box.addView(crop, clp);
+                new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.sb_pic_position)
+                        .setView(box)
+                        .setPositiveButton(R.string.sb_pic_use, (dlg, w) -> {
+                            applyCrop(crop.crop());
+                            fillPlace();
+                        })
+                        .setNeutralButton(R.string.sb_pic_whole, (dlg, w) -> {
+                            applyCrop(0);
+                            fillPlace();
+                        })
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
+            });
+        }, "IE-character-edit").start();
     }
 
     private void choose(int style) {

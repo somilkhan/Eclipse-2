@@ -124,4 +124,9 @@
     <string name="sb_desc_cairo_rock">Un gato del desierto toca una guitarra roja sobre el Nilo. Dale me gusta y la banda se une ante El Cairo al anochecer.</string>
     <string name="sb_desc_black_rose">Un lobo negro sostiene una rosa negra. Dale me gusta y bajan cadenas, sale la luna llena y caen pétalos.</string>
     <string name="sb_desc_phoenix">Un pequeño pájaro de fuego camina sobre una línea de latidos. Dale me gusta y renace de las brasas con alas de fuego.</string>
+    <string name="sb_pic_kinds">Una imagen, GIF o WebP animado (GIF de hasta 3 MB)</string>
+    <string name="sb_pic_position">Posición</string>
+    <string name="sb_pic_position_hint">Arrastra para mover y pellizca para hacer zoom. Se usa la parte dentro del cuadrado.</string>
+    <string name="sb_pic_use">Usar</string>
+    <string name="sb_pic_whole">Imagen completa</string>
 </resources>

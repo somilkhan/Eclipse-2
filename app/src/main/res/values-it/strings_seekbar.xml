@@ -124,4 +124,9 @@
     <string name="sb_desc_cairo_rock">Un gatto delle sabbie suona una chitarra rossa sul Nilo. Metti mi piace e la band si unisce davanti al Cairo al crepuscolo.</string>
     <string name="sb_desc_black_rose">Un lupo nero tiene una rosa nera. Metti mi piace e scendono catene, sorge la luna piena e cadono petali.</string>
     <string name="sb_desc_phoenix">Un piccolo uccello di fuoco cammina su una linea del battito. Metti mi piace e risorge dalle braci con ali di fuoco.</string>
+    <string name="sb_pic_kinds">Un\'immagine, una GIF o un WebP animato (GIF fino a 3 MB)</string>
+    <string name="sb_pic_position">Posizione</string>
+    <string name="sb_pic_position_hint">Trascina per spostare, pizzica per ingrandire. Viene usata la parte nel quadrato.</string>
+    <string name="sb_pic_use">Usa</string>
+    <string name="sb_pic_whole">Immagine intera</string>
 </resources>

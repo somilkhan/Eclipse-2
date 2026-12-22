@@ -124,4 +124,9 @@
     <string name="sb_desc_cairo_rock">Qum pişiyi Nil üzərində qırmızı gitara çalır. Bəyən və qrup axşam Qahirəsi önündə qoşulur.</string>
     <string name="sb_desc_black_rose">Qara canavar qara qızılgül tutur. Bəyən və zəncirlər enir, bədirlənmiş ay doğur, ləçəklər tökülür.</string>
     <string name="sb_desc_phoenix">Balaca od quşu ürək döyüntüsü xətti üzərində gəzir. Bəyən və o, odlu qanadlarla közlərdən qalxır.</string>
+    <string name="sb_pic_kinds">Şəkil, GIF və ya animasiyalı WebP (GIF 3 MB-a qədər)</string>
+    <string name="sb_pic_position">Mövqe</string>
+    <string name="sb_pic_position_hint">Sürüşdürərək hərəkət etdirin, iki barmaqla böyüdün. Kvadratdakı hissə istifadə olunur.</string>
+    <string name="sb_pic_use">İstifadə et</string>
+    <string name="sb_pic_whole">Bütün şəkil</string>
 </resources>

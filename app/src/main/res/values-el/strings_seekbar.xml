@@ -124,4 +124,9 @@
     <string name="sb_desc_cairo_rock">Μια γάτα της ερήμου παίζει κόκκινη κιθάρα πάνω από τον Νείλο. Κάνε like και η μπάντα μπαίνει μπροστά στο Κάιρο το σούρουπο.</string>
     <string name="sb_desc_black_rose">Ένας μαύρος λύκος κρατά ένα μαύρο τριαντάφυλλο. Κάνε like και κατεβαίνουν αλυσίδες, ανατέλλει η πανσέληνος και πέφτουν πέταλα.</string>
     <string name="sb_desc_phoenix">Ένα μικρό πουλί της φωτιάς περπατά σε μια γραμμή παλμού. Κάνε like και υψώνεται από τη χόβολη με φτερά από φωτιά.</string>
+    <string name="sb_pic_kinds">Εικόνα, GIF ή κινούμενο WebP (GIF έως 3 MB)</string>
+    <string name="sb_pic_position">Θέση</string>
+    <string name="sb_pic_position_hint">Σύρε για μετακίνηση, τσίμπησε για ζουμ. Χρησιμοποιείται το κομμάτι μέσα στο τετράγωνο.</string>
+    <string name="sb_pic_use">Χρήση</string>
+    <string name="sb_pic_whole">Όλη η εικόνα</string>
 </resources>

@@ -124,4 +124,9 @@
     <string name="sb_desc_cairo_rock">Kot pustynny gra na czerwonej gitarze nad Nilem. Polub, a zespół dołącza przed Kairem o zmierzchu.</string>
     <string name="sb_desc_black_rose">Czarny wilk trzyma czarną różę. Polub, a opadają łańcuchy, wschodzi pełnia i spadają płatki.</string>
     <string name="sb_desc_phoenix">Mały ognisty ptak idzie po linii pulsu. Polub, a odradza się z żaru na skrzydłach z ognia.</string>
+    <string name="sb_pic_kinds">Obraz, GIF lub animowany WebP (GIF do 3 MB)</string>
+    <string name="sb_pic_position">Położenie</string>
+    <string name="sb_pic_position_hint">Przeciągnij, aby przesunąć, zsuń palce, aby powiększyć. Używana jest część w kwadracie.</string>
+    <string name="sb_pic_use">Użyj</string>
+    <string name="sb_pic_whole">Cały obraz</string>
 </resources>

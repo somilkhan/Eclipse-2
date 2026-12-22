@@ -124,4 +124,9 @@
     <string name="sb_desc_cairo_rock">沙漠猫在尼罗河上弹奏红色吉他。点赞后乐队在黄昏的开罗前一起演奏。</string>
     <string name="sb_desc_black_rose">黑狼手握一朵黑玫瑰。点赞后锁链垂下，满月升起，花瓣飘落。</string>
     <string name="sb_desc_phoenix">小火鸟走在心跳线上。点赞后它带着火焰之翼从余烬中重生。</string>
+    <string name="sb_pic_kinds">图片、GIF 或动态 WebP（GIF 不超过 3 MB）</string>
+    <string name="sb_pic_position">位置</string>
+    <string name="sb_pic_position_hint">拖动来移动，双指缩放。方框里的部分会被使用。</string>
+    <string name="sb_pic_use">使用</string>
+    <string name="sb_pic_whole">整张图片</string>
 </resources>

@@ -124,4 +124,9 @@
     <string name="sb_desc_cairo_rock">Kucing pasir memainkan gitar merah di atas Sungai Nil. Sukai dan band ikut bermain di depan Kairo saat senja.</string>
     <string name="sb_desc_black_rose">Serigala hitam memegang mawar hitam. Sukai dan rantai turun, bulan purnama terbit dan kelopak berjatuhan.</string>
     <string name="sb_desc_phoenix">Burung api kecil berjalan di garis detak jantung. Sukai dan ia bangkit dari bara dengan sayap api.</string>
+    <string name="sb_pic_kinds">Gambar, GIF, atau WebP animasi (GIF maksimal 3 MB)</string>
+    <string name="sb_pic_position">Posisi</string>
+    <string name="sb_pic_position_hint">Seret untuk memindahkan, cubit untuk memperbesar. Bagian di dalam kotak yang dipakai.</string>
+    <string name="sb_pic_use">Pakai</string>
+    <string name="sb_pic_whole">Seluruh gambar</string>
 </resources>

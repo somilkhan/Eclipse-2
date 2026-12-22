@@ -124,4 +124,9 @@
     <string name="sb_desc_cairo_rock">Bir kum kedisi Nil üzerinde kırmızı gitar çalıyor. Beğen; grup alacakaranlıkta Kahire önünde ona katılır.</string>
     <string name="sb_desc_black_rose">Kara bir kurt kara bir gül tutuyor. Beğen; zincirler iner, dolunay doğar ve yapraklar düşer.</string>
     <string name="sb_desc_phoenix">Küçük bir ateş kuşu kalp atışı çizgisinde yürüyor. Beğen; ateşten kanatlarla korların içinden yükselir.</string>
+    <string name="sb_pic_kinds">Bir resim, GIF veya hareketli WebP (GIF en fazla 3 MB)</string>
+    <string name="sb_pic_position">Konum</string>
+    <string name="sb_pic_position_hint">Taşımak için sürükleyin, yakınlaştırmak için iki parmakla açın. Karenin içindeki kısım kullanılır.</string>
+    <string name="sb_pic_use">Kullan</string>
+    <string name="sb_pic_whole">Resmin tamamı</string>
 </resources>

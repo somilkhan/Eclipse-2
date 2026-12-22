@@ -124,4 +124,9 @@
     <string name="sb_desc_cairo_rock">沙漠貓在尼羅河上彈奏紅色吉他。按讚後樂團在黃昏的開羅前一起演奏。</string>
     <string name="sb_desc_black_rose">黑狼手握一朵黑玫瑰。按讚後鎖鏈垂下，滿月升起，花瓣飄落。</string>
     <string name="sb_desc_phoenix">小火鳥走在心跳線上。按讚後牠帶著火焰之翼從餘燼中重生。</string>
+    <string name="sb_pic_kinds">圖片、GIF 或動態 WebP（GIF 不超過 3 MB）</string>
+    <string name="sb_pic_position">位置</string>
+    <string name="sb_pic_position_hint">拖曳來移動，雙指縮放。方框內的部分會被使用。</string>
+    <string name="sb_pic_use">使用</string>
+    <string name="sb_pic_whole">整張圖片</string>
 </resources>

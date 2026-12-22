@@ -124,4 +124,9 @@
     <string name="sb_desc_cairo_rock">A sand cat rocks a red guitar over the Nile. Like it and the band joins in before Cairo at dusk.</string>
     <string name="sb_desc_black_rose">A black wolf holds a black rose. Like it and chains come down as the full moon rises and petals fall.</string>
     <string name="sb_desc_phoenix">A little firebird walks a heartbeat line. Like it and it rises from the embers with wings of fire.</string>
+    <string name="sb_pic_kinds">A picture, GIF or animated WebP (GIFs up to 3 MB)</string>
+    <string name="sb_pic_position">Position</string>
+    <string name="sb_pic_position_hint">Drag to move, pinch to zoom. The part in the square is used.</string>
+    <string name="sb_pic_use">Use</string>
+    <string name="sb_pic_whole">Whole picture</string>
 </resources>

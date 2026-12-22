@@ -124,4 +124,9 @@
     <string name="sb_desc_cairo_rock">Um gato-do-deserto toca uma guitarra vermelha sobre o Nilo. Curta e a banda entra diante do Cairo ao entardecer.</string>
     <string name="sb_desc_black_rose">Um lobo negro segura uma rosa negra. Curta e correntes descem, a lua cheia nasce e pétalas caem.</string>
     <string name="sb_desc_phoenix">Um pequeno pássaro de fogo anda sobre uma linha de batimentos. Curta e ele renasce das brasas com asas de fogo.</string>
+    <string name="sb_pic_kinds">Uma imagem, GIF ou WebP animado (GIF até 3 MB)</string>
+    <string name="sb_pic_position">Posição</string>
+    <string name="sb_pic_position_hint">Arraste para mover e faça pinça para ampliar. A parte dentro do quadrado é usada.</string>
+    <string name="sb_pic_use">Usar</string>
+    <string name="sb_pic_whole">Imagem inteira</string>
 </resources>

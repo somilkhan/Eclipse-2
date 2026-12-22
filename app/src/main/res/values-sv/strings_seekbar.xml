@@ -124,4 +124,9 @@
     <string name="sb_desc_cairo_rock">En sandkatt spelar röd gitarr över Nilen. Gilla och bandet hänger på framför Kairo i skymningen.</string>
     <string name="sb_desc_black_rose">En svart varg håller en svart ros. Gilla och kedjor sänks, fullmånen går upp och kronblad faller.</string>
     <string name="sb_desc_phoenix">En liten eldfågel går på en pulslinje. Gilla och den reser sig ur glöden med vingar av eld.</string>
+    <string name="sb_pic_kinds">En bild, GIF eller animerad WebP (GIF upp till 3 MB)</string>
+    <string name="sb_pic_position">Placering</string>
+    <string name="sb_pic_position_hint">Dra för att flytta, nyp för att zooma. Delen i rutan används.</string>
+    <string name="sb_pic_use">Använd</string>
+    <string name="sb_pic_whole">Hela bilden</string>
 </resources>

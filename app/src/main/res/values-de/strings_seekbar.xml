@@ -124,4 +124,9 @@
     <string name="sb_desc_cairo_rock">Eine Sandkatze rockt eine rote Gitarre über dem Nil. Like es und die Band stimmt vor Kairo in der Dämmerung ein.</string>
     <string name="sb_desc_black_rose">Ein schwarzer Wolf hält eine schwarze Rose. Like es und Ketten kommen herab, der Vollmond geht auf und Blütenblätter fallen.</string>
     <string name="sb_desc_phoenix">Ein kleiner Feuervogel läuft über eine Herzschlaglinie. Like es und er steigt mit Feuerflügeln aus der Glut.</string>
+    <string name="sb_pic_kinds">Ein Bild, GIF oder animiertes WebP (GIFs bis 3 MB)</string>
+    <string name="sb_pic_position">Ausschnitt</string>
+    <string name="sb_pic_position_hint">Ziehen zum Verschieben, mit zwei Fingern zoomen. Der Teil im Quadrat wird verwendet.</string>
+    <string name="sb_pic_use">Verwenden</string>
+    <string name="sb_pic_whole">Ganzes Bild</string>
 </resources>

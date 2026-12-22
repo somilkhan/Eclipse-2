@@ -124,4 +124,9 @@
     <string name="sb_desc_cairo_rock">Un chat des sables joue d\'une guitare rouge au-dessus du Nil. Aime-le et le groupe le rejoint devant Le Caire au crépuscule.</string>
     <string name="sb_desc_black_rose">Un loup noir tient une rose noire. Aime-le et des chaînes descendent, la pleine lune se lève et des pétales tombent.</string>
     <string name="sb_desc_phoenix">Un petit oiseau de feu marche sur une ligne de pouls. Aime-le et il renaît des braises avec des ailes de feu.</string>
+    <string name="sb_pic_kinds">Une image, un GIF ou un WebP animé (GIF jusqu’à 3 Mo)</string>
+    <string name="sb_pic_position">Position</string>
+    <string name="sb_pic_position_hint">Faites glisser pour déplacer, pincez pour zoomer. La partie dans le carré est utilisée.</string>
+    <string name="sb_pic_use">Utiliser</string>
+    <string name="sb_pic_whole">Image entière</string>
 </resources>

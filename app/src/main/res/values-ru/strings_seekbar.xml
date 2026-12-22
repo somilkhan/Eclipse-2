@@ -124,4 +124,9 @@
     <string name="sb_desc_cairo_rock">Барханный кот играет на красной гитаре над Нилом. Поставь лайк: группа подхватит перед вечерним Каиром.</string>
     <string name="sb_desc_black_rose">Чёрный волк держит чёрную розу. Поставь лайк: опустятся цепи, взойдёт полная луна и упадут лепестки.</string>
     <string name="sb_desc_phoenix">Маленькая огненная птица идёт по линии пульса. Поставь лайк: она восстанет из углей на огненных крыльях.</string>
+    <string name="sb_pic_kinds">Картинка, GIF или анимированный WebP (GIF до 3 МБ)</string>
+    <string name="sb_pic_position">Положение</string>
+    <string name="sb_pic_position_hint">Перетащите, чтобы сдвинуть, сведите пальцы, чтобы увеличить. Используется часть в квадрате.</string>
+    <string name="sb_pic_use">Готово</string>
+    <string name="sb_pic_whole">Вся картинка</string>
 </resources>
