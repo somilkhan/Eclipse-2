@@ -3660,13 +3660,9 @@ public class DialogUtils {
                 extraSwitch(context, A_APPEARANCE, "roundReelCorners"),
                 flagSwitch(context, R.drawable.ic_block, A_APPEARANCE, R.string.ig_dialog_misc_disable_repost, "disableRepost")));
 
-        layout.addView(sectionHeader(context, I18n.t(context, R.string.sb_title)));
-        layout.addView(cardOf(context,
-                createActionRow(context, R.drawable.ic_movie, I18n.t(context, R.string.sb_title) + "  \u00b7  "
-                        + I18n.t(context, io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.NAMES[Math.max(0, Math.min(
-                        io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.COUNT, FeatureFlags.reelSeekBarStyle))]), A_APPEARANCE,
-                        v -> ModuleActivityLauncher.launch(context, io.github.somilkhan.instaeclipse2.utils.ipc.BrokerPayload.SEEK_BAR, null)),
-                needsSdk(context, extraSwitch(context, A_APPEARANCE, "reelSeekBarTint"), 33, R.string.sb_needs_13)));
+        // The Characters live in Custom theme > Custom animations; Reels keeps a way there.
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.anim_title)));
+        layout.addView(cardOf(context, animationsRow(context, A_APPEARANCE)));
 
         Runnable[] limitChanged = {null};
         Runnable onLimit = () -> {
@@ -4875,11 +4871,22 @@ public class DialogUtils {
         // color emoji .ttf/.otf works.
         layout.addView(sectionHeader(context, I18n.t(context, R.string.theme_section_fonts)));
         layout.addView(buildFontsCard(context));
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.anim_title)));
+        layout.addView(cardOf(context, animationsRow(context, A_THEME),
+                needsSdk(context, extraSwitch(context, A_THEME, "reelSeekBarTint"), 33, R.string.sb_needs_13)));
 
         addCatalogCard(context, layout, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PERSONAL, A_SOCIAL);
         registerSectionToggleRows("theme", layout);
         showSectionDialog(context, I18n.t(context, R.string.theme_title), layout, () -> {
         });
+    }
+
+    /** Opens Custom animations (the Characters) in the app, with the synced character's name. */
+    private static View animationsRow(Context context, String area) {
+        return createActionRow(context, R.drawable.ic_movie, I18n.t(context, R.string.anim_title) + "  \u00b7  "
+                + I18n.t(context, io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.NAMES[Math.max(0, Math.min(
+                io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.COUNT, FeatureFlags.reelSeekBarStyle))]), area,
+                v -> ModuleActivityLauncher.launch(context, io.github.somilkhan.instaeclipse2.utils.ipc.BrokerPayload.SEEK_BAR, null));
     }
 
     private static String lightModeLabel(Context context, int value) {

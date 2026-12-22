@@ -3175,7 +3175,22 @@ public class FeaturesFragment extends Fragment {
         ));
         // Note: font & emoji files are picked from inside Instagram.
 
+        defs.add(getString(R.string.anim_title));
+        FeatureItem seekBarTint = createExtrasSwitch("reelSeekBarTint");
+        if (Build.VERSION.SDK_INT < 33) seekBarTint.subtitle = getString(R.string.sb_needs_13);
+        defs.add(Arrays.asList(animationsRow(), seekBarTint));
+
         return defs;
+    }
+
+    /** Opens Custom animations (the Characters), with the synced character's name. */
+    private FeatureItem animationsRow() {
+        FeatureItem row = createNav(getString(R.string.anim_title), () ->
+                seekBarLauncher.launch(new Intent(requireContext(),
+                        io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarStudioActivity.class)));
+        int sbStyle = Math.max(0, Math.min(io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.COUNT, localCache.getInt("reelSeekBarStyle", 0)));
+        row.subtitle = getString(io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.NAMES[sbStyle]);
+        return row;
     }
 
 
@@ -3306,15 +3321,9 @@ public class FeaturesFragment extends Fragment {
                 createExtrasSwitch("roundReelCorners")
         ));
 
-        defs.add(getString(R.string.sb_title));
-        FeatureItem seekBar = createNav(getString(R.string.sb_title), () ->
-                seekBarLauncher.launch(new Intent(requireContext(),
-                        io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarStudioActivity.class)));
-        int sbStyle = Math.max(0, Math.min(io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.COUNT, localCache.getInt("reelSeekBarStyle", 0)));
-        seekBar.subtitle = getString(io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.NAMES[sbStyle]);
-        FeatureItem seekBarTint = createExtrasSwitch("reelSeekBarTint");
-        if (Build.VERSION.SDK_INT < 33) seekBarTint.subtitle = getString(R.string.sb_needs_13);
-        defs.add(Arrays.asList(seekBar, seekBarTint));
+        // The Characters live in Custom theme > Custom animations; Reels keeps a way there.
+        defs.add(getString(R.string.anim_title));
+        defs.add(Arrays.asList(animationsRow()));
 
         defs.add(getString(R.string.ig_reels_limit));
         defs.add(reelsLimitItems());
