@@ -3080,14 +3080,14 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_link, A_DANGER, R.string.ig_dialog_ad_disable_tracking, "disableTrackingLinks"));
 
         // Links: outside the master switch, it is about where links open and what they look like.
-        layout.addView(createDivider(context));
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.menu_hdr_links)));
         layout.addView(cardOf(context,
                 flagSwitch(context, R.drawable.ic_link, A_DANGER, R.string.ig_dialog_open_links_externally, "openLinksExternally"),
                 createActionRow(context, R.drawable.ic_link, shareDomainLabel(context), A_DANGER,
                         v -> showShareDomainDialog(context, (TextView) findFirstText(v)))));
 
         // Meta: Meta AI and Instagram's own prompts.
-        layout.addView(createDivider(context));
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.menu_hdr_meta)));
         layout.addView(cardOf(context,
                 flagSwitch(context, R.drawable.ic_sparkle, A_DANGER, R.string.ig_dialog_misc_remove_meta_ai, "removeMetaAI"),
                 extraSwitch(context, A_DANGER, "hideOnboardingPrompts")));
