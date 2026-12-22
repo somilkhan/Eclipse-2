@@ -143,7 +143,7 @@
     <string name="menu_desc_history">المنشورات والريلز التي شاهدتها</string>
     <string name="menu_desc_media_center">تصفّح تنزيلاتك وشاركها واحذفها</string>
     <string name="menu_desc_analyzer">المتابِعون ومن ألغى المتابعة والمتابَعون المتبادلون</string>
-    <string name="menu_desc_theme">الألوان والخطوط والإيموجي</string>
+    <string name="menu_desc_theme">الألوان وأيقونة التطبيق والعرض من الحافة إلى الحافة</string>
     <string name="menu_desc_distract">إيقاف الصفحة الرئيسية والريلز والتعليقات</string>
     <string name="menu_desc_foldable">تخطيطات للأجهزة القابلة للطي واللوحية</string>
     <string name="menu_desc_app">الحسابات والإشعارات والوتيرة</string>

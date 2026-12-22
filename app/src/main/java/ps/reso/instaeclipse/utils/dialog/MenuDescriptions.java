@@ -17,7 +17,7 @@ public final class MenuDescriptions {
             "feed", "navigation", "reels", "stories", "profiles", "interactions", "filter", "gestures",
             "discover", "story_organizer", "instants",
             "downloader", "postmenu", "quality", "history", "media_center", "analyzer",
-            "theme", "distract", "foldable",
+            "theme", "cosmetics", "distract", "foldable",
             "app", "dev", "restart", "clear_cache", "auto_clear_cache", "safety_pause"};
 
     /** The description string resource for {@code key}, or 0 when it has none. */
@@ -52,6 +52,7 @@ public final class MenuDescriptions {
             case "media_center": return R.string.menu_desc_media_center;
             case "analyzer": return R.string.menu_desc_analyzer;
             case "theme": return R.string.menu_desc_theme;
+            case "cosmetics": return R.string.cos_hint;
             case "distract": return R.string.menu_desc_distract;
             case "foldable": return R.string.menu_desc_foldable;
             case "app": return R.string.menu_desc_app;

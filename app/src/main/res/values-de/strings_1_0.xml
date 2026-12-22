@@ -156,7 +156,7 @@
     <string name="menu_desc_history">Beiträge und Reels, die du gesehen hast</string>
     <string name="menu_desc_media_center">Deine Downloads ansehen, teilen und löschen</string>
     <string name="menu_desc_analyzer">Follower, Entfolgte und gegenseitige Follower</string>
-    <string name="menu_desc_theme">Farben, Schriften und Emoji</string>
+    <string name="menu_desc_theme">Farben, App-Symbol und randlose Ansicht</string>
     <string name="menu_desc_distract">Feeds, Reels und Kommentare ausschalten</string>
     <string name="menu_desc_foldable">Layouts für Foldables und Tablets</string>
     <string name="menu_desc_app">Konten, Benachrichtigungen und Tempo</string>

@@ -155,7 +155,7 @@
     <string name="menu_desc_history">Публикации и Reels, которые вы смотрели</string>
     <string name="menu_desc_media_center">Просматривайте, отправляйте и удаляйте свои загрузки</string>
     <string name="menu_desc_analyzer">Подписчики, отписавшиеся и взаимные</string>
-    <string name="menu_desc_theme">Цвета, шрифты и эмодзи</string>
+    <string name="menu_desc_theme">Цвета, значок приложения и полноэкранный режим</string>
     <string name="menu_desc_distract">Отключите ленты, Reels и комментарии</string>
     <string name="menu_desc_foldable">Макеты для складных устройств и планшетов</string>
     <string name="menu_desc_app">Аккаунты, уведомления и темп</string>

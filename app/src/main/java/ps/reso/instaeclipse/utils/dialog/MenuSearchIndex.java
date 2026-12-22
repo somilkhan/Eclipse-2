@@ -36,6 +36,7 @@ final class MenuSearchIndex {
         {"showSafetyPauseSection", R.drawable.m3_shield, R.string.ig_dialog_safety_pause},
         {"showStoriesOptions", R.drawable.m3_story, R.string.menu_stories},
         {"showThemeOptions", R.drawable.m3_paint, R.string.ig_dialog_menu_theme},
+        {"showCosmeticsOptions", R.drawable.m3_sparkle, R.string.cos_title},
         {"showUnsentOptions", R.drawable.m3_undo, R.string.ig_dialog_unsent_title},
     };
 
@@ -168,6 +169,10 @@ final class MenuSearchIndex {
         {R.string.ig_free_app_icons, "freeAppIcons", "showThemeOptions"},
         {R.string.ig_edge_to_edge, "edgeToEdge", "showThemeOptions"},
         {R.string.theme_dynamic_accent, "themeDynamicAccent", "showThemeOptions"},
+        {R.string.sb_like_follows, "likeFollowsCharacters", "showCosmeticsOptions"},
+        {0, "reelSeekBarTint", "showCosmeticsOptions"},
+        {R.string.ig_dialog_misc_custom_font, "customFontEnabled", "showCosmeticsOptions"},
+        {R.string.ig_dialog_misc_custom_emoji, "customEmojiEnabled", "showCosmeticsOptions"},
         {R.string.theme_oled_surfaces, "themeOledSurfaces", "showThemeOptions"},
         {R.string.theme_accent_only, "themeAccentOnly", "showThemeOptions"},
         {R.string.ig_dialog_downloader_posts, "enablePostDownload", "showDownloaderOptions"},

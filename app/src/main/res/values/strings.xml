@@ -729,7 +729,7 @@ Stay on this screen until it finishes.</string>
     <string name="menu_desc_history">Posts and reels you have seen</string>
     <string name="menu_desc_media_center">Browse, share and delete your downloads</string>
     <string name="menu_desc_analyzer">Followers, unfollowers and mutuals</string>
-    <string name="menu_desc_theme">Colors, fonts and emoji</string>
+    <string name="menu_desc_theme">Colors, app icon and edge to edge</string>
     <string name="menu_desc_distract">Turn off feeds, reels and comments</string>
     <string name="menu_desc_foldable">Layouts for foldables and tablets</string>
     <string name="menu_desc_app">Accounts, notifications and pacing</string>

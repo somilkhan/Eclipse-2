@@ -155,7 +155,7 @@
     <string name="menu_desc_history">Posty i rolki, które widziałeś</string>
     <string name="menu_desc_media_center">Przeglądaj, udostępniaj i usuwaj pobrane pliki</string>
     <string name="menu_desc_analyzer">Obserwujący, osoby, które przestały obserwować, i wzajemni</string>
-    <string name="menu_desc_theme">Kolory, czcionki i emoji</string>
+    <string name="menu_desc_theme">Kolory, ikona aplikacji i pełny ekran</string>
     <string name="menu_desc_distract">Wyłącz feedy, rolki i komentarze</string>
     <string name="menu_desc_foldable">Układy dla składanych urządzeń i tabletów</string>
     <string name="menu_desc_app">Konta, powiadomienia i tempo</string>

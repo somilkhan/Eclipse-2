@@ -155,7 +155,7 @@
     <string name="menu_desc_history">Publicaciones y reels que has visto</string>
     <string name="menu_desc_media_center">Explora, comparte y borra tus descargas</string>
     <string name="menu_desc_analyzer">Seguidores, quienes dejaron de seguirte y mutuos</string>
-    <string name="menu_desc_theme">Colores, fuentes y emojis</string>
+    <string name="menu_desc_theme">Colores, icono de la app y pantalla completa</string>
     <string name="menu_desc_distract">Desactiva feeds, reels y comentarios</string>
     <string name="menu_desc_foldable">Diseños para plegables y tabletas</string>
     <string name="menu_desc_app">Cuentas, notificaciones y ritmo de uso</string>

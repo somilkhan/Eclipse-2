@@ -18,6 +18,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.PathInterpolator;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -36,10 +37,10 @@ import ps.reso.instaeclipse.utils.core.CommonUtils;
 import ps.reso.instaeclipse.utils.core.CompanionPrefs;
 
 /**
- * Custom animations (Custom theme): the Characters that move across Instagram. One synced design
- * for every place, or (Sync off) each place with its own. Every place has a live preview drawn
- * with the same code Instagram's copy uses; only one preview plays at a time, all start closed.
- * Below, every design with its seek bar preview, to browse and pick the synced one.
+ * Characters (Cosmetics): the designs that move across Instagram. Sync on, one character drives
+ * every place; Sync off, each place has its own. A chip row picks the place and the grid below
+ * shows every option there as a large card with a live preview drawn by the same code Instagram's
+ * copy uses; the chosen card is ringed. Previews off screen stop, battery saver shows still frames.
  */
 public final class SeekBarStudioActivity extends SubScreenActivity {
 
@@ -50,31 +51,33 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
     /** Per place: its own design (used while Sync is off), or -1 for the synced one. */
     private static final String[] PLACES = {"seekBarReels", "seekBarFeed", "seekBarRefresh", "seekBarLike", "seekBarStory", "seekBarChat", "seekBarRing", "seekBarVoice", "seekBarTyping"};
     private static final int[] PLACE_NAMES = {R.string.anim_place_reels, R.string.anim_place_feed, R.string.sb_place_refresh, R.string.sb_place_like, R.string.sb_place_story, R.string.anim_place_chat, R.string.sb_place_ring, R.string.sb_place_voice, R.string.sb_place_typing};
+    /** Card preview heights per place, in dp (the cards are half the width of the old rows). */
+    private static final int[] CARD_DP = {110, 140, 140, 150, 110, 150, 96, 72, 124};
     /** The double-tap like's place, and the switch that hands the like to Characters. */
     private static final int LIKE = 3;
     private static final String FOLLOWS = "likeFollowsCharacters";
-    private static final String STATE_OPEN = "open";
-    /** Open ids at and above this are places, below are designs. */
-    private static final int PLACE_BASE = 1000;
+    private static final String STATE_PLACE = "place";
 
     private int selected;
     private boolean sync;
-    /** The one design or place whose preview is open; -1 when all are closed. */
-    private int open = -1;
-    private Row characterRow;
-    private final LinearLayout[] placeItems = new LinearLayout[PLACES.length];
-    private LinearLayout[] designItems;
-    private RowGroup group;
-    @Nullable private SeekBarPreviewView playing;
+    /** The place the grid shows. */
+    private int place;
+    private LinearLayout placeBox;
+    private final java.util.List<FrameLayout> cards = new java.util.ArrayList<>();
+    private final java.util.List<Integer> options = new java.util.ArrayList<>();
+    private final java.util.List<View> previews = new java.util.ArrayList<>();
+    private final java.util.List<SeekBarPreviewView> bars = new java.util.ArrayList<>();
+    private TextView about;
+    private Row pictureRow;
 
     @NonNull @Override
     protected CharSequence title() {
-        return getString(R.string.anim_title);
+        return getString(R.string.cos_characters);
     }
 
     @Nullable @Override
     protected CharSequence note() {
-        return getString(R.string.anim_hint);
+        return getString(R.string.cos_studio_hint);
     }
 
     @Override
@@ -85,283 +88,249 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
         sync = ps.reso.instaeclipse.utils.feature.FeatureFlags.syncCharacters(prefs);
         if (!prefs.contains(SYNC)) CompanionPrefs.setFeature(this, SYNC, sync);
         CustomCharacter.stamp(prefs.getInt(CustomCharacter.PREF, 0));
-        if (state != null) open = state.getInt(STATE_OPEN, -1);
+        if (state != null) place = Math.max(0, Math.min(PLACES.length - 1, state.getInt(STATE_PLACE, 0)));
 
         RowGroup top = Ui.section(screen, null);
         top.addView(new Row(this).title(R.string.anim_sync).support(R.string.anim_sync_desc)
                 .toggle(sync, on -> {
                     sync = on;
                     CompanionPrefs.setFeature(this, SYNC, on);
-                    for (int i = 0; i < PLACES.length; i++) fillPlace(placeItems[i], i);
+                    fillPlace();
                 }));
-        characterRow = new Row(this).title(R.string.anim_character).opens(this::chooseCharacter);
-        top.addView(characterRow);
         Row tint = new Row(this).title(R.string.sb_tint).support(R.string.sb_tint_desc)
                 .toggle(prefs.getBoolean(TINT, false), on -> {
                     CompanionPrefs.setFeature(this, TINT, on);
-                    if (playing != null) playing.tinted(on);
+                    for (SeekBarPreviewView b : bars) b.tinted(on);
                 });
         if (Build.VERSION.SDK_INT < 33) tint.unsupported(R.string.sb_needs_13);
         top.addView(tint);
-        showCharacter();
 
-        RowGroup places = Ui.section(screen, getString(R.string.sb_places));
-        for (int i = 0; i < PLACES.length; i++) {
-            if (i == LIKE) {
-                // One switch decides whose double-tap like plays: ours, or Instagram's own animations.
-                places.addView(new Row(this).title(R.string.sb_like_follows).support(R.string.sb_like_follows_desc)
-                        .toggle(prefs.getBoolean(FOLLOWS, true), on -> {
-                            CompanionPrefs.setFeature(this, FOLLOWS, on);
-                            fillPlace(placeItems[LIKE], LIKE);
-                        }));
-            }
-            placeItems[i] = new LinearLayout(this);
-            placeItems[i].setOrientation(LinearLayout.VERTICAL);
-            placeItems[i].setLayoutParams(Ui.matchWrap());
-            fillPlace(placeItems[i], i);
-            places.addView(placeItems[i]);
-        }
+        LinearLayout.LayoutParams llp = Ui.matchWrap();
+        llp.topMargin = Ui.dp(this, 20);
+        screen.addView(Ui.label(this, getString(R.string.cos_show_in)), llp);
+        screen.addView(chips(), Ui.matchWrap());
 
-        group = Ui.section(screen, getString(R.string.anim_all));
-        designItems = new LinearLayout[SeekBarArt.COUNT + 1];
-        for (int i = 0; i <= SeekBarArt.COUNT; i++) {
-            designItems[i] = (LinearLayout) item(i);
-            if (!SeekBarArt.available(i)) designItems[i].setVisibility(View.GONE);   // drawn on the GPU, this Android is too old
-            group.addView(designItems[i]);
-        }
+        placeBox = new LinearLayout(this);
+        placeBox.setOrientation(LinearLayout.VERTICAL);
+        screen.addView(placeBox, Ui.matchWrap());
+        fillPlace();
+
+        // A preview scrolled out of sight stops drawing; wake the ones that come back.
+        screen.getViewTreeObserver().addOnScrollChangedListener(this::wake);
     }
 
     @Override
     protected void onSaveInstanceState(@NonNull Bundle out) {
         super.onSaveInstanceState(out);
-        out.putInt(STATE_OPEN, open);
+        out.putInt(STATE_PLACE, place);
     }
 
-    private void showCharacter() {
-        characterRow.support(getString(SeekBarArt.NAMES[Math.max(0, Math.min(SeekBarArt.COUNT, selected))]));
+    private void wake() {
+        for (View v : previews) {
+            if (v instanceof ViewGroup g) {
+                for (int i = 0; i < g.getChildCount(); i++) g.getChildAt(i).invalidate();
+            } else {
+                v.invalidate();
+            }
+        }
+    }
+
+    /** One chip per place; the checked one is the place the grid shows. */
+    private View chips() {
+        android.widget.HorizontalScrollView scroll = new android.widget.HorizontalScrollView(this);
+        scroll.setHorizontalScrollBarEnabled(false);
+        scroll.setClipToPadding(false);
+        com.google.android.material.chip.ChipGroup group = new com.google.android.material.chip.ChipGroup(this);
+        group.setSingleLine(true);
+        group.setSingleSelection(true);
+        group.setSelectionRequired(true);
+        group.setChipSpacingHorizontal(Ui.dp(this, 8));
+        for (int i = 0; i < PLACES.length; i++) {
+            com.google.android.material.chip.Chip chip = new com.google.android.material.chip.Chip(this);
+            chip.setText(PLACE_NAMES[i]);
+            chip.setCheckable(true);
+            chip.setCheckedIconVisible(true);
+            chip.setId(View.generateViewId());
+            chip.setChecked(i == place);
+            int at = i;
+            chip.setOnCheckedChangeListener((b, on) -> {
+                if (!on || place == at) return;
+                place = at;
+                fillPlace();
+            });
+            group.addView(chip);
+            if (i == place) scroll.post(() -> scroll.requestChildRectangleOnScreen(group,
+                    new Rect(chip.getLeft(), 0, chip.getRight(), chip.getHeight()), true));
+        }
+        scroll.addView(group);
+        return scroll;
     }
 
     /** The design a place draws right now. */
-    private int designOf(int place) {
-        int own = CompanionPrefs.get(this).getInt(PLACES[place], -1);
+    private int designOf(int at) {
+        int own = CompanionPrefs.get(this).getInt(PLACES[at], -1);
         int style = !sync && own >= 0 && own <= SeekBarArt.COUNT ? own : selected;
         return SeekBarArt.available(style) ? style : 0;
     }
 
-    /** A place: its name and design; open, a live preview of that place in that design. */
-    private void fillPlace(LinearLayout item, int place) {
-        item.removeAllViews();
+    /** The option that is ringed: the character (Sync on), or this place's own choice (-1 = the character). */
+    private int chosen() {
+        if (sync) return selected;
+        int own = CompanionPrefs.get(this).getInt(PLACES[place], -1);
+        return own < 0 || own > SeekBarArt.COUNT || place == LIKE && own == 0 ? -1 : own;
+    }
+
+    /** Everything under the chips: notes for this place, then the grid. */
+    private void fillPlace() {
+        placeBox.removeAllViews();
+        cards.clear();
+        options.clear();
+        previews.clear();
+        bars.clear();
         SharedPreferences prefs = CompanionPrefs.get(this);
-        boolean opened = open == PLACE_BASE + place;
         boolean igLike = place == LIKE && !prefs.getBoolean(FOLLOWS, true);
-        int side = Ui.dp(this, 16), quiet = Appearance.color(this, com.google.android.material.R.attr.colorOnSurfaceVariant);
-        int own = prefs.getInt(PLACES[place], -1), style = designOf(place);
 
-        LinearLayout head = new LinearLayout(this);
-        head.setGravity(Gravity.CENTER_VERTICAL);
-        head.setMinimumHeight(Ui.dp(this, 64));
-        head.setPaddingRelative(side, Ui.dp(this, 10), side, Ui.dp(this, 10));
-        LinearLayout words = new LinearLayout(this);
-        words.setOrientation(LinearLayout.VERTICAL);
-        words.addView(Ui.text(this, R.style.TextAppearance_IE_M3_Row, getString(PLACE_NAMES[place])));
-        CharSequence now;
-        if (igLike) now = getString(R.string.anim_instagram_like);
-        else if (sync) now = getString(R.string.anim_following) + " \u00b7 " + getString(SeekBarArt.NAMES[style]);
-        else if (own < 0 || own > SeekBarArt.COUNT || place == LIKE && own == 0) now = getString(R.string.sb_place_same);
-        else now = getString(SeekBarArt.NAMES[own]);
-        // The feed design is drawn on our own feed seek bar, which is a switch of its own.
-        if (place == PlacePreviewView.FEED && !prefs.getBoolean("feedVideoSeekBar", false)) now = now + "\n" + getString(R.string.sb_place_feed_off);
-        TextView support = Ui.text(this, R.style.TextAppearance_IE_M3_Support, now);
-        support.setTextColor(quiet);
-        words.addView(support);
-        head.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        head.addView(icon(opened ? R.drawable.ic_ui_expand_less : R.drawable.ic_ui_expand_more, quiet));
-        head.setContentDescription(getString(PLACE_NAMES[place]) + ", " + now);
-        head.setBackground(new RippleDrawable(ColorStateList.valueOf(Ui.ripple(this)), null, new ColorDrawable(Color.WHITE)));
-        head.setOnClickListener(v -> toggle(PLACE_BASE + place));
-        item.addView(head, Ui.matchWrap());
-        if (!opened) return;
+        if (place == LIKE) {
+            RowGroup g = Ui.section(placeBox, null);
+            ((LinearLayout.LayoutParams) g.getLayoutParams()).topMargin = Ui.dp(this, 12);
+            g.addView(new Row(this).title(R.string.sb_like_follows).support(R.string.sb_like_follows_desc)
+                    .toggle(prefs.getBoolean(FOLLOWS, true), on -> {
+                        CompanionPrefs.setFeature(this, FOLLOWS, on);
+                        fillPlace();
+                    }));
+            if (igLike) Ui.note(g, getString(R.string.cos_like_in_instagram));
+        }
+        if (place == PlacePreviewView.FEED && !prefs.getBoolean("feedVideoSeekBar", false)) {
+            RowGroup g = Ui.section(placeBox, null);
+            ((LinearLayout.LayoutParams) g.getLayoutParams()).topMargin = Ui.dp(this, 12);
+            Ui.note(g, getString(R.string.sb_place_feed_off));
+        }
 
+        LinearLayout.LayoutParams llp = Ui.matchWrap();
+        llp.topMargin = Ui.dp(this, 20);
+        placeBox.addView(Ui.label(this, sync ? getString(R.string.anim_character) : getString(PLACE_NAMES[place])), llp);
+
+        if (!sync) options.add(-1);
+        for (int i = 0; i <= SeekBarArt.COUNT; i++) {
+            if (!SeekBarArt.available(i) || !sync && place == LIKE && i == 0) continue;   // Instagram's like is the switch's off
+            options.add(i);
+        }
         boolean night = Appearance.isNight(this);
-        if (style > 0 && !igLike) {
-            View preview = PlacePreviewView.make(this, place, style, night);
-            if (preview instanceof SeekBarPreviewView bar) {
-                playing = bar;
-                bar.tinted(prefs.getBoolean(TINT, false));
+        int columns = getResources().getConfiguration().screenWidthDp >= 600 ? 3 : 2;
+        int gap = Ui.dp(this, 12);
+        LinearLayout row = null;
+        for (int k = 0; k < options.size(); k++) {
+            if (k % columns == 0) {
+                row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                LinearLayout.LayoutParams rlp = Ui.matchWrap();
+                if (k > 0) rlp.topMargin = gap;
+                placeBox.addView(row, rlp);
             }
-            GradientDrawable stage = new GradientDrawable();
-            stage.setColor(PlacePreviewView.stage(place, night));
-            stage.setCornerRadius(Ui.dp(this, 16));
-            preview.setBackground(stage);
-            preview.setClipToOutline(true);
-            preview.setContentDescription(getString(PLACE_NAMES[place]) + ", " + getString(SeekBarArt.NAMES[style]));
-            LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                    Ui.dp(this, PlacePreviewView.heightDp(place)));
-            plp.setMargins(side, 0, side, 0);
-            item.addView(preview, plp);
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            if (k % columns > 0) clp.setMarginStart(gap);
+            row.addView(card(options.get(k), night, igLike), clp);
         }
-        LinearLayout foot = new LinearLayout(this);
-        foot.setGravity(Gravity.CENTER_VERTICAL);
-        foot.setPaddingRelative(side, Ui.dp(this, style > 0 && !igLike ? 10 : 0), side, Ui.dp(this, 12));
-        TextView desc = Ui.text(this, R.style.TextAppearance_IE_M3_Support,
-                getString(igLike ? R.string.sb_like_follows_desc : SeekBarArt.DESCS[style]));
-        desc.setTextColor(quiet);
-        foot.addView(desc, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        View change = Ui.button(this, getString(R.string.anim_change), false, () -> choosePlace(place));
-        boolean can = !sync && !igLike;
-        change.setEnabled(can);
-        change.setAlpha(can ? 1f : 0.45f);
-        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        clp.setMarginStart(Ui.dp(this, 12));
-        foot.addView(change, clp);
-        item.addView(foot, Ui.matchWrap());
-    }
-
-    /** A row with the name; tapping it opens its live preview below and closes the one before. */
-    private View item(int style) {
-        LinearLayout item = new LinearLayout(this);
-        item.setOrientation(LinearLayout.VERTICAL);
-        item.setLayoutParams(Ui.matchWrap());
-        fill(item, style);
-        return item;
-    }
-
-    private void fill(LinearLayout item, int style) {
-        item.removeAllViews();
-        boolean on = style == selected, opened = style == open;
-        int side = Ui.dp(this, 16), primary = Appearance.color(this, androidx.appcompat.R.attr.colorPrimary),
-                quiet = Appearance.color(this, com.google.android.material.R.attr.colorOnSurfaceVariant);
-
-        LinearLayout head = new LinearLayout(this);
-        head.setGravity(Gravity.CENTER_VERTICAL);
-        head.setMinimumHeight(Ui.dp(this, 56));
-        head.setPaddingRelative(side, 0, side, 0);
-        TextView name = Ui.text(this, R.style.TextAppearance_IE_M3_Row, getString(SeekBarArt.NAMES[style]));
-        head.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        if (on) head.addView(icon(R.drawable.ic_ui_check, primary));
-        head.addView(icon(opened ? R.drawable.ic_ui_expand_less : R.drawable.ic_ui_expand_more, quiet));
-        head.setContentDescription(getString(SeekBarArt.NAMES[style]) + (on ? ", " + getString(R.string.sb_selected) : ""));
-        head.setBackground(new RippleDrawable(ColorStateList.valueOf(Ui.ripple(this)), null, new ColorDrawable(Color.WHITE)));
-        head.setOnClickListener(v -> toggle(style));
-        item.addView(head, Ui.matchWrap());
-        if (!opened) return;
-
-        if (style > 0) {
-            SeekBarPreviewView preview = playing = new SeekBarPreviewView(this, style);
-            preview.tinted(CompanionPrefs.get(this).getBoolean(TINT, false));
-            GradientDrawable stage = new GradientDrawable();      // a plain dark stage, like a dim reel
-            stage.setColor(0xFF23262B);
-            stage.setCornerRadius(Ui.dp(this, 16));
-            preview.setBackground(stage);
-            preview.setClipToOutline(true);
-            preview.setContentDescription(getString(SeekBarArt.DESCS[style]));
-            LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 132));
-            plp.setMargins(side, 0, side, 0);
-            item.addView(preview, plp);
+        if (row != null) for (int k = options.size() % columns; k > 0 && k < columns; k++) {   // keep the last cards the same width
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, 1, 1f);
+            clp.setMarginStart(gap);
+            row.addView(new View(this), clp);
         }
-        LinearLayout foot = new LinearLayout(this);
-        foot.setGravity(Gravity.CENTER_VERTICAL);
-        foot.setPaddingRelative(side, Ui.dp(this, style > 0 ? 10 : 0), side, Ui.dp(this, 12));
-        TextView desc = Ui.text(this, R.style.TextAppearance_IE_M3_Support, getString(SeekBarArt.DESCS[style]));
-        desc.setTextColor(quiet);
-        foot.addView(desc, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        boolean mine = style == CustomCharacter.STYLE, has = mine && CustomCharacter.has(this);
-        if (mine) {
-            View pick = Ui.button(this, getString(has ? R.string.sb_pic_change : R.string.sb_pic_pick), !has || on, this::pickPicture);
-            LinearLayout.LayoutParams klp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            klp.setMarginStart(Ui.dp(this, 12));
-            foot.addView(pick, klp);
+
+        about = Ui.text(this, R.style.TextAppearance_IE_M3_Support, "");
+        about.setTextColor(Appearance.color(this, com.google.android.material.R.attr.colorOnSurfaceVariant));
+        about.setPaddingRelative(Ui.dp(this, 4), Ui.dp(this, 16), Ui.dp(this, 4), 0);
+        placeBox.addView(about, Ui.matchWrap());
+        RowGroup pic = Ui.section(placeBox, null);
+        pictureRow = new Row(this).title(R.string.sb_pic_change).opens(this::pickPicture);
+        pic.addView(pictureRow);
+        mark();
+    }
+
+    /** One large card: the live preview of this option in this place, ringed when chosen, the name under it. */
+    private View card(int option, boolean night, boolean dim) {
+        int style = option < 0 ? designOf(place) : option;
+        if (!sync && option < 0) style = SeekBarArt.available(selected) ? selected : 0;
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+
+        FrameLayout frame = new FrameLayout(this) {
+            @Override public boolean onInterceptTouchEvent(android.view.MotionEvent e) {
+                return true;                                     // the whole card is one button
+            }
+        };
+        int ring = Ui.dp(this, 3);
+        frame.setPadding(ring + Ui.dp(this, 2), ring + Ui.dp(this, 2), ring + Ui.dp(this, 2), ring + Ui.dp(this, 2));
+        View preview = PlacePreviewView.make(this, place, style, night);
+        if (preview instanceof SeekBarPreviewView bar) {
+            bar.tinted(CompanionPrefs.get(this).getBoolean(TINT, false));
+            bars.add(bar);
         }
-        if (!on && (!mine || has)) {
-            View use = Ui.button(this, getString(R.string.patch_use), true, () -> choose(style));
-            LinearLayout.LayoutParams ulp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            ulp.setMarginStart(Ui.dp(this, 12));
-            foot.addView(use, ulp);
+        GradientDrawable stage = new GradientDrawable();
+        stage.setColor(PlacePreviewView.stage(place, night));
+        stage.setCornerRadius(Ui.dp(this, 18));
+        preview.setBackground(stage);
+        preview.setClipToOutline(true);
+        preview.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        previews.add(preview);
+        frame.addView(preview, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, CARD_DP[place])));
+        frame.setClickable(!dim);
+        frame.setFocusable(!dim);
+        frame.setOnClickListener(v -> pick(option));
+        if (dim) box.setAlpha(0.4f);
+        box.addView(frame, Ui.matchWrap());
+
+        String label = option < 0 ? getString(R.string.sb_place_same) : getString(SeekBarArt.NAMES[option]);
+        TextView name = Ui.text(this, R.style.TextAppearance_IE_M3_Support, label);
+        name.setTextColor(Appearance.color(this, com.google.android.material.R.attr.colorOnSurface));
+        name.setGravity(Gravity.CENTER_HORIZONTAL);
+        name.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+        name.setMaxLines(2);
+        name.setPadding(Ui.dp(this, 4), Ui.dp(this, 6), Ui.dp(this, 4), 0);
+        box.addView(name, Ui.matchWrap());
+        frame.setContentDescription(label + ", " + getString(PLACE_NAMES[place]));
+        cards.add(frame);
+        return box;
+    }
+
+    /** Rings the chosen card and names what it does. */
+    private void mark() {
+        int now = chosen();
+        int primary = Appearance.color(this, androidx.appcompat.R.attr.colorPrimary);
+        int outline = Appearance.color(this, com.google.android.material.R.attr.colorOutlineVariant);
+        for (int k = 0; k < cards.size(); k++) {
+            boolean on = options.get(k) == now;
+            GradientDrawable g = new GradientDrawable();
+            g.setCornerRadius(Ui.dp(this, 23));
+            g.setColor(Color.TRANSPARENT);
+            g.setStroke(Ui.dp(this, on ? 3 : 1), on ? primary : outline);
+            FrameLayout card = cards.get(k);
+            card.setForeground(g);
+            card.setSelected(on);
+            String label = options.get(k) < 0 ? getString(R.string.sb_place_same) : getString(SeekBarArt.NAMES[options.get(k)]);
+            card.setContentDescription(label + ", " + getString(PLACE_NAMES[place]) + (on ? ", " + getString(R.string.sb_selected) : ""));
         }
-        item.addView(foot, Ui.matchWrap());
+        int style = now < 0 ? (SeekBarArt.available(selected) ? selected : 0) : now;
+        CharSequence words = getString(SeekBarArt.NAMES[style]) + ": " + getString(SeekBarArt.DESCS[style]);
+        if (now < 0) words = getString(R.string.anim_following) + " \u00b7 " + words;
+        about.setText(words);
+        boolean pic = style == CustomCharacter.STYLE && CustomCharacter.has(this);
+        ((View) pictureRow.getParent()).setVisibility(pic ? View.VISIBLE : View.GONE);
     }
 
-    private ImageView icon(int res, int tint) {
-        ImageView v = new ImageView(this);
-        v.setImageResource(res);
-        v.setImageTintList(ColorStateList.valueOf(tint));
-        int size = Ui.dp(this, 24);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
-        lp.setMarginStart(Ui.dp(this, 8));
-        v.setLayoutParams(lp);
-        v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        return v;
-    }
-
-    private void toggle(int key) {
-        int before = open;
-        open = key == open ? -1 : key;
-        playing = null;
-        refresh(before, key);
-        if (open < 0) return;
-        View item = viewOf(key);                                   // keep the whole preview in view
-        item.postDelayed(() -> item.requestRectangleOnScreen(new Rect(0, 0, item.getWidth(), item.getHeight())), 240);
-    }
-
-    private LinearLayout viewOf(int key) {
-        return key >= PLACE_BASE ? placeItems[key - PLACE_BASE] : designItems[key];
-    }
-
-    /** Redraws only the rows that changed, the rest slides. */
-    private void refresh(int a, int b) {
-        View root = group.getRootView();
-        if (root instanceof ViewGroup scene && ValueAnimator.areAnimatorsEnabled()) {
-            TransitionManager.beginDelayedTransition(scene, new AutoTransition().setOrdering(TransitionSet.ORDERING_TOGETHER)
-                    .setDuration(220).setInterpolator(new PathInterpolator(0.2f, 0f, 0f, 1f)));
+    /** A card tapped: the character (Sync on) or this place's own design. */
+    private void pick(int option) {
+        if (option == CustomCharacter.STYLE && !CustomCharacter.has(this)) {
+            pickPicture();
+            return;
         }
-        redraw(a);
-        if (b != a) redraw(b);
-    }
-
-    private void redraw(int key) {
-        if (key < 0) return;
-        if (key >= PLACE_BASE) fillPlace(placeItems[key - PLACE_BASE], key - PLACE_BASE);
-        else fill(designItems[key], key);
-    }
-
-    /** The synced character, picked from a list (the designs below show each one moving). */
-    private void chooseCharacter() {
-        java.util.List<Integer> values = new java.util.ArrayList<>();
-        java.util.List<String> labels = new java.util.ArrayList<>();
-        for (int i = 0; i <= SeekBarArt.COUNT; i++) {
-            if (!SeekBarArt.available(i)) continue;
-            values.add(i);
-            labels.add(getString(SeekBarArt.NAMES[i]));
+        if (sync) {
+            choose(option);
+            return;
         }
-        GlassDialogs.builder(this).setTitle(R.string.anim_character)
-                .setSingleChoiceItems(labels.toArray(new String[0]), Math.max(0, values.indexOf(selected)), (d, w) -> {
-                    d.dismiss();
-                    int v = values.get(w);
-                    if (v == CustomCharacter.STYLE && !CustomCharacter.has(this)) pickPicture();
-                    else choose(v);
-                }).show();
-    }
-
-    private void choosePlace(int place) {
-        java.util.List<Integer> values = new java.util.ArrayList<>();
-        java.util.List<String> labels = new java.util.ArrayList<>();
-        values.add(-1);
-        labels.add(getString(R.string.sb_place_same));
-        for (int i = 0; i <= SeekBarArt.COUNT; i++) {
-            if (!SeekBarArt.available(i) || place == LIKE && i == 0) continue;   // Instagram's like is the switch's off
-            if (i == CustomCharacter.STYLE && !CustomCharacter.has(this)) continue;
-            values.add(i);
-            labels.add(getString(SeekBarArt.NAMES[i]));
-        }
-        int now = CompanionPrefs.get(this).getInt(PLACES[place], -1);
-        GlassDialogs.builder(this).setTitle(PLACE_NAMES[place])
-                .setSingleChoiceItems(labels.toArray(new String[0]), Math.max(0, values.indexOf(now)), (d, w) -> {
-                    d.dismiss();
-                    int v = values.get(w);
-                    savePlace(PLACES[place], v);
-                    if (place == 0 && v > 0) needReelBar();
-                    refresh(PLACE_BASE + place, -1);
-                }).show();
+        savePlace(PLACES[place], option);
+        if (place == 0 && option > 0) needReelBar();
+        mark();
     }
 
     private void savePlace(String key, int value) {
@@ -404,21 +373,20 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
                 int stamp = (int) (System.currentTimeMillis() / 1000L);
                 CustomCharacter.stamp(stamp);
                 savePlace(CustomCharacter.PREF, stamp);
-                if (selected != CustomCharacter.STYLE) choose(CustomCharacter.STYLE);
-                else refresh(selected, -1);
-                for (int i = 0; i < PLACES.length; i++) fillPlace(placeItems[i], i);
+                if (sync) choose(CustomCharacter.STYLE);
+                else {
+                    savePlace(PLACES[place], CustomCharacter.STYLE);
+                    fillPlace();
+                }
             });
         }, "IE-character-save").start();
     }
 
     private void choose(int style) {
         if (style == selected) return;
-        int before = selected;
         selected = style;
         savePlace(PREF, style);
         if (style > 0 && (sync || CompanionPrefs.get(this).getInt(PLACES[0], -1) < 0)) needReelBar();
-        refresh(before, style);
-        showCharacter();
-        for (int i = 0; i < PLACES.length; i++) fillPlace(placeItems[i], i);
+        mark();
     }
 }

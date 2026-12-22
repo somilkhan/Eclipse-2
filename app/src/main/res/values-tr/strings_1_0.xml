@@ -155,7 +155,7 @@
     <string name="menu_desc_history">Gördüğünüz gönderiler ve reelsler</string>
     <string name="menu_desc_media_center">İndirmelerinize göz atın, paylaşın ve silin</string>
     <string name="menu_desc_analyzer">Takipçiler, takibi bırakanlar ve karşılıklılar</string>
-    <string name="menu_desc_theme">Renkler, yazı tipleri ve emoji</string>
+    <string name="menu_desc_theme">Renkler, uygulama simgesi ve kenardan kenara</string>
     <string name="menu_desc_distract">Akışları, reelsleri ve yorumları kapat</string>
     <string name="menu_desc_foldable">Katlanabilir cihazlar ve tabletler için düzenler</string>
     <string name="menu_desc_app">Hesaplar, bildirimler ve tempo</string>

@@ -155,7 +155,7 @@
     <string name="menu_desc_history">Postingan dan reel yang pernah Anda lihat</string>
     <string name="menu_desc_media_center">Telusuri, bagikan, dan hapus unduhan Anda</string>
     <string name="menu_desc_analyzer">Pengikut, yang berhenti mengikuti, dan saling ikuti</string>
-    <string name="menu_desc_theme">Warna, font, dan emoji</string>
+    <string name="menu_desc_theme">Warna, ikon aplikasi, dan layar penuh</string>
     <string name="menu_desc_distract">Matikan feed, reel, dan komentar</string>
     <string name="menu_desc_foldable">Tata letak untuk perangkat lipat dan tablet</string>
     <string name="menu_desc_app">Akun, notifikasi, dan tempo</string>

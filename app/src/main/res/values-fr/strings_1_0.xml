@@ -156,7 +156,7 @@
     <string name="menu_desc_history">Publications et Reels que vous avez vus</string>
     <string name="menu_desc_media_center">Parcourir, partager et supprimer vos téléchargements</string>
     <string name="menu_desc_analyzer">Abonnés, désabonnés et abonnés mutuels</string>
-    <string name="menu_desc_theme">Couleurs, polices et emojis</string>
+    <string name="menu_desc_theme">Couleurs, icône de l\'app et plein écran</string>
     <string name="menu_desc_distract">Désactiver fils, Reels et commentaires</string>
     <string name="menu_desc_foldable">Mises en page pour pliables et tablettes</string>
     <string name="menu_desc_app">Comptes, notifications et rythme</string>

@@ -169,7 +169,7 @@
     <string name="menu_desc_history">Inlägg och reels du har sett</string>
     <string name="menu_desc_media_center">Bläddra bland, dela och radera dina nedladdningar</string>
     <string name="menu_desc_analyzer">Följare, avföljare och ömsesidiga</string>
-    <string name="menu_desc_theme">Färger, typsnitt och emoji</string>
+    <string name="menu_desc_theme">Färger, appikon och kant till kant</string>
     <string name="menu_desc_distract">Stäng av flöden, reels och kommentarer</string>
     <string name="menu_desc_foldable">Layouter för vikbara enheter och surfplattor</string>
     <string name="menu_desc_app">Konton, aviseringar och takt</string>
