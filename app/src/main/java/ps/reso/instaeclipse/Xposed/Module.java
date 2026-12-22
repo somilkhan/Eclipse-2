@@ -553,6 +553,11 @@ public class Module {
                     } catch (Throwable t) {
                         ModuleLog.line("(InstaEclipse | CustomFont): early install failed: " + t);
                     }
+                    try {
+                        ps.reso.instaeclipse.ui.wallpaper.OwnPicker.install();
+                    } catch (Throwable t) {
+                        ModuleLog.line("(InstaEclipse | Wallpaper): picker install failed: " + t);
+                    }
                     // Allow screenshots: framework hooks only, no DexKit. In the background sweep it
                     // was lost whenever the startup guard paused the sweep, and windows made before
                     // the sweep got there kept FLAG_SECURE.

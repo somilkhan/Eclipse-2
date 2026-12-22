@@ -114,6 +114,16 @@ public final class ChatBackdropHook {
         return h != null && h.isShown();
     }
 
+    /** Re-checks open chats after a wallpaper choice changed. */
+    public static void refresh() {
+        try {
+            for (View root : watched.toArray(new View[0]))
+                if (root != null && root.isAttachedToWindow()) find(root);
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "⚠️ refresh: " + t);
+        }
+    }
+
     /** Right above Instagram's own chat background. */
     private static int slot(ViewGroup frame) {
         View bg = backgroundId == 0 ? null : frame.findViewById(backgroundId);
