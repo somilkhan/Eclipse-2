@@ -11,6 +11,8 @@
     <string name="ig_font_downloading" formatted="true">Đang tải %1$s</string>
     <string name="ig_font_download_failed">Tải xuống thất bại. Hãy thử lại.</string>
     <string name="ig_font_download_bad">Tệp không vượt qua kiểm tra nên đã bị xóa. Hãy thử lại.</string>
+    <string name="ig_font_large_download">Tệp tải xuống lớn</string>
+    <string name="ig_font_download_space">Không đủ dung lượng trống cho lần tải xuống này.</string>
     <string name="ig_font_ready" formatted="true">Đã đặt %1$s. Khởi động lại Instagram để áp dụng.</string>
     <string name="ig_emoji_needs_android10">Cần Android 10 trở lên</string>
     <string name="ig_font_style_clean">Gọn gàng</string>

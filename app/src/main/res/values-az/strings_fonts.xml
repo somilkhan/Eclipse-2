@@ -11,6 +11,8 @@
     <string name="ig_font_downloading" formatted="true">%1$s yüklənir</string>
     <string name="ig_font_download_failed">Yükləmə alınmadı. Yenidən cəhd edin.</string>
     <string name="ig_font_download_bad">Fayl yoxlamadan keçmədi və silindi. Yenidən cəhd edin.</string>
+    <string name="ig_font_large_download">Böyük yükləmə</string>
+    <string name="ig_font_download_space">Bu yükləmə üçün kifayət qədər boş yer yoxdur.</string>
     <string name="ig_font_ready" formatted="true">%1$s quraşdırıldı. Tətbiq etmək üçün Instagram-ı yenidən başladın.</string>
     <string name="ig_emoji_needs_android10">Android 10 və ya daha yenisi lazımdır</string>
     <string name="ig_font_style_clean">Sadə</string>

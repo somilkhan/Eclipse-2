@@ -11,6 +11,8 @@
     <string name="ig_font_downloading" formatted="true">جارٍ تنزيل %1$s</string>
     <string name="ig_font_download_failed">فشل التنزيل. حاول مرة أخرى.</string>
     <string name="ig_font_download_bad">الملف لم يجتز التحقق فحُذف. حاول مرة أخرى.</string>
+    <string name="ig_font_large_download">تنزيل كبير</string>
+    <string name="ig_font_download_space">لا توجد مساحة كافية لهذا التنزيل.</string>
     <string name="ig_font_ready" formatted="true">تم تعيين %1$s. أعد تشغيل Instagram للتطبيق.</string>
     <string name="ig_emoji_needs_android10">يتطلب Android 10 أو أحدث</string>
     <string name="ig_font_style_clean">بسيط</string>

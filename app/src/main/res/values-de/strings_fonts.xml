@@ -11,6 +11,8 @@
     <string name="ig_font_downloading" formatted="true">%1$s wird heruntergeladen</string>
     <string name="ig_font_download_failed">Download fehlgeschlagen. Versuche es erneut.</string>
     <string name="ig_font_download_bad">Die Datei hat die Prüfung nicht bestanden und wurde gelöscht. Versuche es erneut.</string>
+    <string name="ig_font_large_download">Großer Download</string>
+    <string name="ig_font_download_space">Nicht genug freier Speicher für diesen Download.</string>
     <string name="ig_font_ready" formatted="true">%1$s ist eingestellt. Starte Instagram neu, um es anzuwenden.</string>
     <string name="ig_emoji_needs_android10">Benötigt Android 10 oder neuer</string>
     <string name="ig_font_style_clean">Klar</string>

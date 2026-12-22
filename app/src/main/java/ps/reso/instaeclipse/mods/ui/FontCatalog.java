@@ -59,10 +59,21 @@ public final class FontCatalog {
 
     public interface Progress { void on(long done, long total); }
 
+    /** Not enough free storage for the download (checked before it starts). */
+    public static final class NoSpaceException extends IOException {
+        NoSpaceException(long need, long free) { super("need " + need + " bytes, free " + free); }
+    }
+
     private static final long DAY_MS = 24L * 60 * 60 * 1000;
     private static final int CATALOG_MAX = 256 * 1024;
     private static final int PREVIEW_MAX = 512 * 1024;
-    private static final long FILE_MAX = 32L * 1024 * 1024;
+    // Largest font or emoji file accepted (the Fonts admin page takes up to 64 MB). Android maps
+    // font files (Typeface.createFromFile, Font.Builder(File)), so size doesn't cost heap.
+    static final long FILE_MAX = 64L * 1024 * 1024;
+    /** Above this the browse sheet marks an entry as a large download. */
+    public static final long LARGE_BYTES = 20L * 1024 * 1024;
+    // Room kept free on top of the file itself when downloading.
+    private static final long SPACE_SLACK = 8L * 1024 * 1024;
     // Paths inside the folder: plain names and sub folders only.
     private static final String SAFE_PATH = "[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*\\.[A-Za-z0-9]+";
 
@@ -145,6 +156,11 @@ public final class FontCatalog {
      */
     public static boolean download(Context ctx, Entry e, Progress progress, AtomicBoolean cancel) throws IOException {
         File tmp = CustomFontHook.downloadTemp(ctx, e.isEmoji());
+        //noinspection ResultOfMethodCallIgnored
+        tmp.delete(); // a leftover part from an earlier try doesn't count as used space
+        File parent = tmp.getParentFile();
+        long free = parent != null ? parent.getUsableSpace() : 0;
+        if (free > 0 && free < e.bytes + SPACE_SLACK) throw new NoSpaceException(e.bytes + SPACE_SLACK, free);
         boolean ok = false;
         HttpURLConnection c = null;
         try {

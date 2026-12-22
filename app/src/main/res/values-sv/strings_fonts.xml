@@ -11,6 +11,8 @@
     <string name="ig_font_downloading" formatted="true">Laddar ner %1$s</string>
     <string name="ig_font_download_failed">Nedladdningen misslyckades. Försök igen.</string>
     <string name="ig_font_download_bad">Filen klarade inte kontrollen och togs bort. Försök igen.</string>
+    <string name="ig_font_large_download">Stor nedladdning</string>
+    <string name="ig_font_download_space">Inte tillräckligt med ledigt utrymme för den här nedladdningen.</string>
     <string name="ig_font_ready" formatted="true">%1$s är inställt. Starta om Instagram för att använda det.</string>
     <string name="ig_emoji_needs_android10">Kräver Android 10 eller senare</string>
     <string name="ig_font_style_clean">Rena</string>

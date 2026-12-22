@@ -167,6 +167,7 @@ public final class FontBrowser {
 
             TextView sub = new TextView(sheet.ctx);
             String size = android.text.format.Formatter.formatShortFileSize(sheet.ctx, e.bytes);
+            if (e.bytes > FontCatalog.LARGE_BYTES) size += "  ·  " + I18n.t(sheet.ctx, R.string.ig_font_large_download);
             sub.setText(e.licence.isEmpty() ? size : size + "  ·  " + e.licence);
             sub.setTextColor(sheet.sub);
             sub.setTextSize(14);
@@ -255,6 +256,9 @@ public final class FontBrowser {
                 }
             } catch (InterruptedIOException cancelled) {
                 error = -1;
+            } catch (FontCatalog.NoSpaceException full) {
+                ModuleLog.line("(InstaEclipse | Font) download " + e.id + ": " + full.getMessage());
+                error = R.string.ig_font_download_space;
             } catch (SecurityException bad) {
                 ModuleLog.line("(InstaEclipse | Font) " + e.id + ": " + bad.getMessage());
                 error = R.string.ig_font_download_bad;

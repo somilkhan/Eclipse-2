@@ -11,6 +11,8 @@
     <string name="ig_font_downloading" formatted="true">Mengunduh %1$s</string>
     <string name="ig_font_download_failed">Unduhan gagal. Coba lagi.</string>
     <string name="ig_font_download_bad">File tidak lolos pemeriksaan, jadi dihapus. Coba lagi.</string>
+    <string name="ig_font_large_download">Unduhan besar</string>
+    <string name="ig_font_download_space">Ruang kosong tidak cukup untuk unduhan ini.</string>
     <string name="ig_font_ready" formatted="true">%1$s sudah diatur. Mulai ulang Instagram untuk menerapkan.</string>
     <string name="ig_emoji_needs_android10">Perlu Android 10 atau lebih baru</string>
     <string name="ig_font_style_clean">Bersih</string>
