@@ -61,7 +61,10 @@ public final class StoryBarArt {
             case 13: case 14: case 4: return new int[]{0xFFE53950, 0xFFFF8A80};
             case 15: case 9: return new int[]{0xFF3A1458, 0xFF101014};
             case 16: case 3: case 17: return new int[]{0xFF5E7480, 0xFFCFDCE3};
-            case CustomCharacter.STYLE: return new int[]{0xFF7C4DFF, 0xFF00E5A0};
+            case CustomCharacter.STYLE: {
+                int[] own = CustomCharacter.colours();
+                return own != null ? own : new int[]{0xFF7C4DFF, 0xFF00E5A0};
+            }
             case 21: case 22: case 23: case 24: case 25: case 26: case 27: {
                 int[] f = FLAGS[style - 21];
                 return new int[]{f[0] == 0xFFFAFAF8 || f[0] == 0xFF141416 ? f[1] : f[0], f[2]};

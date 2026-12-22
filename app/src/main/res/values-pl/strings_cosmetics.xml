@@ -2,10 +2,8 @@
 <resources>
     <string name="cos_title">Kosmetyka</string>
     <string name="cos_hint">Jak Instagram wygląda i się porusza: postacie, polubienia, pierścienie relacji, czcionki i emoji.</string>
-    <string name="cos_moved">Przeniesiono do Kosmetyki</string>
     <string name="cos_characters">Postacie</string>
     <string name="cos_studio_hint">Wybierz miejsce, potem kartę. Każda karta działa na żywo, dokładnie jak w Instagramie.</string>
     <string name="cos_show_in">Pokaż w</string>
     <string name="cos_like_in_instagram">Własne animacje polubień Instagrama wybierasz w menu w Instagramie, w Kosmetyce.</string>
-    <string name="cos_theme_note">Kolory zostają we Własnym motywie.</string>
 </resources>

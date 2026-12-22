@@ -225,13 +225,11 @@
     <string name="ig_bulk_unsend_go">Annulla invio</string>
     <string name="ig_bulk_unsend_done">Invio annullato per %1$d messaggi</string>
     <string name="ig_bulk_unsend_unavailable">L\'annullamento multiplo non è disponibile in questa versione di Instagram</string>
-    <string name="ig_downloader_folder_hint">Imposta la cartella dall\'app Eclipse 2</string>
-    <string name="lock_code_set_in_ig">Si imposta dentro Instagram: menu Eclipse 2 &gt; Blocco. Tocca per aprire Instagram.</string>
-    <string name="theme_set_light">Temi per la modalità chiara</string>
+<string name="ig_downloader_folder_hint">Imposta la cartella dall\'app Eclipse 2</string><string name="lock_code_set_in_ig">Si imposta dentro Instagram: menu Eclipse 2 &gt; Blocco e chat nascoste. Tocca per aprire Instagram.</string>    <string name="theme_set_light">Temi per la modalità chiara</string>
     <string name="theme_set_dark">Temi per la modalità scura</string>
     <string name="theme_light_same">Stesso tema della modalità scura</string>
     <string name="theme_light_stock">Instagram originale (tema solo in modalità scura)</string>
-    <string name="ig_dialog_distraction_extreme_mode">Modalità Estrema (Irreversibile fino alla reinstallazione)</string>
+    <string name="ig_dialog_distraction_extreme_mode">Modalità estrema</string>
     <string name="ig_dialog_distraction_disable_stories">Disabilita Storie</string>
     <string name="ig_dialog_distraction_disable_feed">Disabilita Feed</string>
     <string name="ig_dialog_distraction_disable_reels">Disabilita Reels</string>
@@ -260,7 +258,7 @@
     <string name="ig_dialog_misc_disable_video_autoplay">Disabilita riproduzione automatica video</string>
     <string name="ig_dialog_misc_spoof_last_seen">Falsifica ultimo accesso (congela)</string>
     <string name="ig_dialog_misc_disable_repost">Disabilita repost</string>
-    <string name="ig_dialog_clean_feed_expand_captions">Mostra sempre le didascalie complete (riavvia IG)</string>
+    <string name="ig_dialog_clean_feed_expand_captions">Mostra sempre le didascalie complete</string>
     <string name="ig_dialog_clean_feed_hide_plus">Nascondi le promozioni di Instagram Plus</string>
     <string name="ig_dialog_clean_feed_hide_community_notes">Nascondi le note della community</string>
     <string name="ig_dialog_misc_profile_follows_label">Mostra \"Ti segue\" nei profili</string>
@@ -301,7 +299,7 @@
     <string name="ig_dialog_misc_copy_comment">Copia commento</string>
     <string name="ig_dialog_misc_disable_double_tap_like">Disabilita doppio tocco per mettere Mi piace</string>
     <string name="ig_dialog_misc_copy_caption">Copia didascalia</string>
-    <string name="ig_dialog_misc_photo_zoom">Zoom foto (pressione prolungata)</string>
+    <string name="ig_dialog_misc_photo_zoom">Zoom foto</string>
     <string name="ig_comment_copy_title">Copia commento</string>
     <string name="ig_comment_copy_full">Copia commento completo</string>
     <string name="ig_comment_select_part">Seleziona la parte da copiare</string>
@@ -416,7 +414,7 @@
     <!-- v0.8 UI strings added -->
     <string name="ig_dialog_ghost_chat_export">Pulsante \"Esporta chat\" nelle chat</string>
     <string name="ig_chat_export">Esporta chat</string>
-    <string name="ig_locked_coll_setting">Raccolte salvate bloccabili (pulsante 🔒 in una raccolta; usa il codice impostato in Instagram)</string>
+    <string name="ig_locked_coll_setting">Raccolte salvate bloccabili</string>
     <string name="ig_locked_coll_setting_short">Raccolte salvate bloccabili (🔒 in una raccolta)</string>
     <string name="ig_locked_coll_title">Raccolta bloccata</string>
     <string name="ig_locked_coll_open">Apri</string>
@@ -425,9 +423,7 @@
     <string name="ig_locked_coll_unlock">Sblocca questa raccolta</string>
     <string name="ig_locked_coll_locked">Raccolta bloccata: chiederà il tuo codice</string>
     <string name="ig_locked_coll_unlocked">Raccolta sbloccata</string>
-    <string name="ig_locked_coll_need_passcode">Imposta prima un codice: impostazioni Eclipse 2 in Instagram, Blocco</string>
-    <string name="ig_saved_on_profile">Pulsante Salvati sul tuo profilo (riavvia Instagram)</string>
-    <string name="ig_saved_on_profile_button">Salvati</string>
+<string name="ig_locked_coll_need_passcode">Imposta prima un codice: impostazioni Eclipse 2 in Instagram, Blocco</string><string name="ig_saved_on_profile">Pulsante Salvati sul tuo profilo</string>    <string name="ig_saved_on_profile_button">Salvati</string>
     <string name="ig_nav_tab_order">Ordine delle schede</string>
     <string name="ig_nav_tab_order_hint">Usa le frecce per riordinare la barra inferiore. Le schede nascoste mantengono la loro posizione. Ha effetto quando torni su Instagram.</string>
     <string name="ig_nav_tab_order_reset">Reimposta</string>

@@ -152,7 +152,7 @@
     <string name="menu_desc_safety_pause">נסה שוב תכונות שהושהו לאחר קריסות הפעלה</string>
     <string name="menu_desc_clear_cache">פנה מקום שתופסת המטמון של Instagram</string>
     <string name="menu_desc_auto_clear_cache">נקה את המטמון כשהוא גדל יותר מדי</string>
-    <string name="ig_story_ring_color">צבע טבעת סטורי שלא נצפה (לא במגש הבית)</string>
+    <string name="ig_story_ring_color">צבע טבעת הסטורי</string>
     <string name="ie_info_allow_screenshots">Instagram חוסמת צילומי מסך והקלטת מסך בחלק מהשיחות ובמדיה לצפייה חד-פעמית. אפשרות זו מסירה את החסימה במכשיר שלך. כדי שגם הצד השני לא יקבל התראה, הפעל מצב רפאים › עקוף זיהוי צילום מסך.</string>
     <string name="ie_info_bypass_screenshot">מונע מ-Instagram להודיע לצד השני כשאתה מצלם מסך של שיחה או של מדיה לצפייה חד-פעמית. כדי שתוכל לצלם מסך בכלל, הפעל גם הודעות › אפשר צילומי מסך בהודעות.</string>
     <string name="ie_info_edit_history">כשמישהו עורך הודעה, הגרסאות הקודמות נשמרות כדי שתוכל לראות מה נכתב בה קודם.</string>
@@ -238,17 +238,7 @@
     <string name="logs_clear_confirm_title">לנקות את כל היומנים?</string>
     <string name="logs_clear_confirm_body">פעולה זו מוחקת לצמיתות את היומנים השמורים של Instagram ושל Eclipse 2. ייצא קודם את מה שאתה צריך.</string>
     <string name="logs_clear_confirm_action">נקה יומנים</string>
-    <string name="menu_health_summary">זמן ריצה %1$d · מותקן %2$d · ממתין %3$d · נכשל %4$d</string>
-    <string name="menu_health_title">תקינות התכונות</string>
-    <string name="menu_health_runtime">נצפה בזמן ריצה (%1$d)</string>
-    <string name="menu_health_installed">מותקן; ממתין לאות בזמן ריצה (%1$d)</string>
-    <string name="menu_health_unverified">טרם נוסה או אומת (%1$d)</string>
-    <string name="menu_health_failed">נכשל (%1$d)</string>
     <string name="menu_health_note">\"פועל\" אומר ש-Instagram השתמשה בתכונה בהצלחה. \"מוכן\" אומר שהיא הוגדרה אך עדיין לא דיווחה על שימוש. \"לא נבדק\" אומר שעדיין אין אות הצלחה; נסה אותה ב-Instagram. \"נכשל\" אומר שההגדרה לא הושלמה; פתח יומנים כדי לראות את הסיבה.</string>
-    <string name="menu_health_state_runtime">נצפה בזמן ריצה</string>
-    <string name="menu_health_state_installed">מותקן; ממתין לאות בזמן ריצה</string>
-    <string name="menu_health_state_unverified">טרם נוסה או אומת</string>
-    <string name="menu_health_state_failed">נכשל</string>
     <string name="menu_health_sheet_intro">מצב של %1$d תכונות פעילות בתהליך Instagram זה</string>
     <string name="menu_health_short_runtime">פועל</string>
     <string name="menu_health_short_installed">מוכן</string>

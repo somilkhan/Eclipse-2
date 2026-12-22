@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sb_title">Karakter</string>
-    <string name="sb_hint">Buka desain untuk melihatnya bergerak. Geser pratinjau untuk mencobanya. Ketuk dua kali untuk melihat suka-nya.</string>
     <string name="sb_selected">Dipilih</string>
     <string name="sb_style_default">Bawaan Instagram</string>
     <string name="sb_style_duck">Bebek</string>
@@ -46,13 +45,9 @@
     <string name="sb_tint">Samakan dengan warna reel</string>
     <string name="sb_tint_desc">Bagian yang sudah diputar memakai warna utama reel.</string>
     <string name="sb_needs_13">Memerlukan Android 13+</string>
-    <string name="sb_places">Per tempat</string>
-    <string name="sb_place_reels">Reels</string>
-    <string name="sb_place_feed">Video feed</string>
     <string name="sb_place_refresh">Tarik untuk memuat ulang</string>
     <string name="sb_place_like">Ketuk dua kali untuk menyukai</string>
     <string name="sb_place_story">Bilah progres cerita</string>
-    <string name="sb_place_chat">Latar obrolan</string>
     <string name="sb_place_ring">Cincin cerita</string>
     <string name="sb_place_voice">Rekaman suara</string>
     <string name="sb_place_typing">Titik mengetik</string>
@@ -81,19 +76,13 @@
     <string name="sb_desc_india">Harimau Benggala menjelajahi bilah dan mengaum saat kamu tahan. Sukai dan Taj Mahal muncul saat teratai mekar.</string>
     <string name="sb_desc_ninja">Ninja kecil berlari dengan syal berkibar. Tahan dan ia berjongkok.</string>
     <string name="sb_desc_sea">Gurita ramah berenang sambil meniup gelembung. Tahan dan ia gepeng.</string>
-    <string name="sb_pic_pick">Pilih gambar</string>
     <string name="sb_pic_change">Ganti gambar</string>
     <string name="sb_pic_too_big">GIF itu terlalu besar. Pilih yang di bawah 3 MB.</string>
     <string name="sb_pic_failed">Gambar itu tidak bisa dibuka. Coba yang lain.</string>
-    <string name="anim_title">Animasi kustom</string>
-    <string name="anim_hint">Karakter yang bergerak di seluruh Instagram. Buka satu tempat untuk melihatnya langsung.</string>
     <string name="anim_sync">Sinkronkan karakter</string>
     <string name="anim_sync_desc">Gunakan satu karakter di mana saja</string>
     <string name="anim_character">Karakter</string>
     <string name="anim_following">Mengikuti karakter yang disinkronkan</string>
-    <string name="anim_change">Ubah</string>
-    <string name="anim_all">Semua karakter</string>
-    <string name="anim_instagram_like">Animasi suka Instagram</string>
     <string name="anim_place_reels">Bilah geser Reels</string>
     <string name="anim_place_feed">Bilah video feed</string>
     <string name="anim_place_chat">Latar obrolan hidup</string>
@@ -135,4 +124,9 @@
     <string name="sb_desc_cairo_rock">Kucing pasir memainkan gitar merah di atas Sungai Nil. Sukai dan band ikut bermain di depan Kairo saat senja.</string>
     <string name="sb_desc_black_rose">Serigala hitam memegang mawar hitam. Sukai dan rantai turun, bulan purnama terbit dan kelopak berjatuhan.</string>
     <string name="sb_desc_phoenix">Burung api kecil berjalan di garis detak jantung. Sukai dan ia bangkit dari bara dengan sayap api.</string>
+    <string name="sb_pic_kinds">Gambar, GIF, atau WebP animasi (GIF maksimal 3 MB)</string>
+    <string name="sb_pic_position">Posisi</string>
+    <string name="sb_pic_position_hint">Seret untuk memindahkan, cubit untuk memperbesar. Bagian di dalam kotak yang dipakai.</string>
+    <string name="sb_pic_use">Pakai</string>
+    <string name="sb_pic_whole">Seluruh gambar</string>
 </resources>

@@ -150,15 +150,13 @@
     <string name="ig_bulk_unsend_go">Batalkan kirim</string>
     <string name="ig_bulk_unsend_done">%1$d pesan dibatalkan</string>
     <string name="ig_bulk_unsend_unavailable">Batalkan massal tidak tersedia di versi Instagram ini</string>
-    <string name="ig_downloader_folder_hint">Atur folder dari aplikasi Eclipse 2</string>
-    <string name="lock_code_set_in_ig">Atur di dalam Instagram: menu Eclipse 2 &gt; Kunci. Ketuk untuk membuka Instagram.</string>
-    <string name="theme_set_light">Tema mode terang</string>
+<string name="ig_downloader_folder_hint">Atur folder dari aplikasi Eclipse 2</string><string name="lock_code_set_in_ig">Atur di dalam Instagram: menu Eclipse 2 &gt; Kunci &amp; chat tersembunyi. Ketuk untuk membuka Instagram.</string>    <string name="theme_set_light">Tema mode terang</string>
     <string name="theme_set_dark">Tema mode gelap</string>
     <string name="theme_light_same">Tema sama seperti mode gelap</string>
     <string name="theme_light_stock">Instagram bawaan (tema hanya di mode gelap)</string>
 
     <!-- Distraction-Free options -->
-    <string name="ig_dialog_distraction_extreme_mode">Mode Ekstrem (Tidak dapat dipulihkan hingga reinstall)</string>
+    <string name="ig_dialog_distraction_extreme_mode">Mode ekstrem</string>
     <string name="ig_dialog_distraction_disable_stories">Nonaktifkan Story</string>
     <string name="ig_dialog_distraction_disable_feed">Nonaktifkan Feed</string>
     <string name="ig_dialog_distraction_disable_reels">Nonaktifkan Reels</string>
@@ -172,7 +170,7 @@
     <string name="ig_dialog_misc_disable_story_autoswipe">Nonaktifkan Auto-Geser Story</string>
     <string name="ig_dialog_misc_disable_video_autoplay">Nonaktifkan Putar Otomatis Video</string>
     <string name="ig_dialog_misc_disable_repost">Nonaktifkan Repost</string>
-    <string name="ig_dialog_clean_feed_expand_captions">Selalu Tampilkan Keterangan Lengkap (mulai ulang IG)</string>
+    <string name="ig_dialog_clean_feed_expand_captions">Selalu Tampilkan Keterangan Lengkap</string>
     <string name="ig_dialog_clean_feed_hide_plus">Sembunyikan Promosi Instagram Plus</string>
     <string name="ig_dialog_clean_feed_hide_community_notes">Sembunyikan Catatan Komunitas</string>
     <string name="ig_dialog_misc_profile_follows_label">Tampilkan \"Mengikuti Anda\" di Profil</string>
@@ -470,7 +468,7 @@
     <string name="ig_nav_tab_profile">Sembunyikan tab Profil</string>
     <string name="ig_dialog_misc_spoof_last_seen">Palsukan Terakhir Dilihat (bekukan)</string>
     <string name="ig_dialog_misc_copy_caption">Salin Keterangan</string>
-    <string name="ig_dialog_misc_photo_zoom">Zoom Foto (Tekan Lama)</string>
+    <string name="ig_dialog_misc_photo_zoom">Zoom Foto</string>
     <string name="ig_caption_copy_menu_item">Salin Keterangan</string>
     <string name="ig_caption_translate_menu_item">Terjemahkan Keterangan</string>
     <string name="ig_caption_translate_full">Keterangan lengkap</string>
@@ -505,7 +503,7 @@
     <string name="ig_story_cache_cleared">Story yang di-cache dihapus</string>
     <string name="ig_dialog_ghost_chat_export">Tombol Ekspor Obrolan di Obrolan</string>
     <string name="ig_chat_export">Ekspor obrolan</string>
-    <string name="ig_locked_coll_setting">Koleksi Tersimpan yang dapat dikunci (tombol 🔒 di koleksi; memakai kode sandi yang diatur di Instagram)</string>
+    <string name="ig_locked_coll_setting">Koleksi Tersimpan yang dapat dikunci</string>
     <string name="ig_locked_coll_setting_short">Koleksi Tersimpan yang dapat dikunci (🔒 di koleksi)</string>
     <string name="ig_locked_coll_title">Koleksi terkunci</string>
     <string name="ig_locked_coll_open">Buka</string>
@@ -514,9 +512,7 @@
     <string name="ig_locked_coll_unlock">Buka kunci koleksi ini</string>
     <string name="ig_locked_coll_locked">Koleksi dikunci: akan meminta kode sandi Anda</string>
     <string name="ig_locked_coll_unlocked">Koleksi dibuka kuncinya</string>
-    <string name="ig_locked_coll_need_passcode">Atur kode sandi dulu: pengaturan Eclipse 2 di Instagram, Kunci</string>
-    <string name="ig_saved_on_profile">Tombol Tersimpan di profil Anda (mulai ulang Instagram)</string>
-    <string name="ig_saved_on_profile_button">Tersimpan</string>
+<string name="ig_locked_coll_need_passcode">Atur kode sandi dulu: pengaturan Eclipse 2 di Instagram, Kunci</string><string name="ig_saved_on_profile">Tombol Tersimpan di profil Anda</string>    <string name="ig_saved_on_profile_button">Tersimpan</string>
     <string name="ig_nav_tab_order">Urutan tab</string>
     <string name="ig_nav_tab_order_hint">Gunakan panah untuk mengurutkan ulang bilah bawah. Tab tersembunyi tetap di tempatnya. Berlaku saat Anda kembali ke Instagram.</string>
     <string name="ig_nav_tab_order_reset">Reset</string>

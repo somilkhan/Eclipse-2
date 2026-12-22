@@ -226,7 +226,7 @@
     <string name="ig_dialog_ghost_keep_unsent">Log unsent messages</string>
     <string name="ig_dialog_ghost_chat_export">Export-chat button in chats</string>
     <string name="ig_chat_export">Export chat</string>
-    <string name="ig_locked_coll_setting">Lockable Saved collections (lock button in a collection; uses the passcode set in Instagram)</string>
+    <string name="ig_locked_coll_setting">Lockable Saved collections</string>
     <string name="ig_locked_coll_setting_short">Lockable Saved collections</string>
     <string name="ig_locked_coll_title">Locked collection</string>
     <string name="ig_locked_coll_open">Open</string>
@@ -235,9 +235,7 @@
     <string name="ig_locked_coll_unlock">Unlock this collection</string>
     <string name="ig_locked_coll_locked">Collection locked: it will ask for your passcode</string>
     <string name="ig_locked_coll_unlocked">Collection unlocked</string>
-    <string name="ig_locked_coll_need_passcode">Set a passcode first: Eclipse 2 settings in Instagram, Lock</string>
-    <string name="ig_saved_on_profile">Saved button on your profile (restart Instagram)</string>
-    <string name="ig_saved_on_profile_button">Saved</string>
+<string name="ig_locked_coll_need_passcode">Set a passcode first: Eclipse 2 settings in Instagram, Lock</string><string name="ig_saved_on_profile">Saved button on your profile</string>    <string name="ig_saved_on_profile_button">Saved</string>
     <string name="ig_nav_tab_order">Tab order</string>
     <string name="ig_nav_tab_order_hint">Use the arrows to reorder the bottom bar. Hidden tabs keep their place. Takes effect when you return to Instagram.</string>
     <string name="ig_nav_tab_order_reset">Reset</string>
@@ -364,15 +362,13 @@
     <string name="ig_bulk_unsend_go">Unsend</string>
     <string name="ig_bulk_unsend_done">Unsent %1$d message(s)</string>
     <string name="ig_bulk_unsend_unavailable">Bulk unsend is not available on this Instagram version</string>
-    <string name="ig_downloader_folder_hint">Set the folder from the Eclipse 2 app</string>
-    <string name="lock_code_set_in_ig">Set it inside Instagram: Eclipse 2 menu &gt; Lock. Tap to open Instagram.</string>
-    <string name="theme_set_light">Light mode themes</string>
+<string name="ig_downloader_folder_hint">Set the folder from the Eclipse 2 app</string><string name="lock_code_set_in_ig">Set it inside Instagram: Eclipse 2 menu &gt; Lock &amp; hidden chats. Tap to open Instagram.</string>    <string name="theme_set_light">Light mode themes</string>
     <string name="theme_set_dark">Dark mode themes</string>
     <string name="theme_light_same">Same theme as dark mode</string>
     <string name="theme_light_stock">Stock Instagram (theme only in dark mode)</string>
 
     <!-- Distraction-Free options -->
-    <string name="ig_dialog_distraction_extreme_mode">Extreme Mode (Irreversible until reinstall)</string>
+    <string name="ig_dialog_distraction_extreme_mode">Extreme mode</string>
     <string name="ig_dialog_distraction_disable_stories">Disable stories</string>
     <string name="ig_dialog_distraction_disable_feed">Disable feed</string>
     <string name="ig_dialog_distraction_disable_reels">Disable Reels</string>
@@ -405,7 +401,7 @@
     <string name="ig_dialog_misc_disable_video_autoplay">Disable video autoplay</string>
     <string name="ig_dialog_misc_spoof_last_seen">Spoof last seen (freeze)</string>
     <string name="ig_dialog_misc_disable_repost">Disable repost</string>
-    <string name="ig_dialog_clean_feed_expand_captions">Always show full captions (restart IG)</string>
+    <string name="ig_dialog_clean_feed_expand_captions">Always show full captions</string>
     <string name="ig_dialog_clean_feed_hide_plus">Hide Instagram Plus upsells</string>
     <string name="ig_dialog_clean_feed_hide_community_notes">Hide community notes</string>
     <string name="ig_dialog_misc_profile_follows_label">Show \"Follows you\" on profiles</string>
@@ -487,7 +483,7 @@ Stay on this screen until it finishes.</string>
     <string name="ig_dialog_misc_copy_comment">Copy comment</string>
     <string name="ig_dialog_misc_disable_double_tap_like">Disable double tap to like</string>
     <string name="ig_dialog_misc_copy_caption">Copy caption</string>
-    <string name="ig_dialog_misc_photo_zoom">Photo zoom (long-press)</string>
+    <string name="ig_dialog_misc_photo_zoom">Photo zoom</string>
 
     <!-- Comment Copy dialog (runs in IG process) -->
     <string name="ig_comment_copy_title">Copy comment</string>
@@ -758,7 +754,7 @@ Stay on this screen until it finishes.</string>
     <string name="ig_back_leaves_home">Back on Home leaves Instagram</string>
     <string name="ig_feed_corner_radius">Rounded post corners</string>
     <string name="ig_story_tray_size">Story tray size</string>
-    <string name="ig_story_ring_color">Unseen story ring color (not in the home tray)</string>
+    <string name="ig_story_ring_color">Story ring color</string>
     <string name="ig_story_ring_default">Instagram default</string>
     <string name="ig_spoof_device">Spoof device (HDR video)</string>
     <string name="ig_spoof_device_note">Instagram sees this phone as the chosen device. This unlocks HDR video and other features Instagram limits to those phones, and adds the matching developer options. Restart Instagram to apply. Instagram may ask you to confirm your account once.</string>

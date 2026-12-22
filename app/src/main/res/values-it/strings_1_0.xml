@@ -166,7 +166,7 @@
     <string name="menu_desc_safety_pause">Riprova le funzioni in pausa dopo i crash all\'avvio</string>
     <string name="menu_desc_clear_cache">Libera lo spazio usato dalla cache di Instagram</string>
     <string name="menu_desc_auto_clear_cache">Svuota la cache quando diventa troppo grande</string>
-    <string name="ig_story_ring_color">Colore dell\'anello delle storie non viste (non nella barra home)</string>
+    <string name="ig_story_ring_color">Colore dell\'anello delle storie</string>
     <string name="ie_info_allow_screenshots">Instagram blocca screenshot e registrazione dello schermo in alcune chat e per i contenuti da vedere una volta. Questo toglie il blocco sul tuo dispositivo. Per evitare anche che l\'altra persona venga avvisata, attiva Modalità Fantasma › Aggira il rilevamento degli screenshot.</string>
     <string name="ie_info_bypass_screenshot">Impedisce a Instagram di avvisare l\'altra persona quando fai uno screenshot di una chat o di un contenuto da vedere una volta. Per poter fare screenshot, attiva anche Messaggi › Consenti screenshot nei DM.</string>
     <string name="ie_info_edit_history">Quando qualcuno modifica un messaggio, le versioni precedenti vengono conservate così puoi vedere cosa diceva prima.</string>
@@ -253,17 +253,7 @@
     <string name="logs_clear_confirm_title">Cancellare tutti i log?</string>
     <string name="logs_clear_confirm_body">Questo cancella definitivamente i log salvati di Instagram e Eclipse 2. Esporta prima ciò che ti serve.</string>
     <string name="logs_clear_confirm_action">Cancella log</string>
-    <string name="menu_health_summary">Runtime %1$d · Installate %2$d · In attesa %3$d · Non riuscite %4$d</string>
-    <string name="menu_health_title">Stato delle funzioni</string>
-    <string name="menu_health_runtime">Osservate in esecuzione (%1$d)</string>
-    <string name="menu_health_installed">Installate; in attesa di un segnale di esecuzione (%1$d)</string>
-    <string name="menu_health_unverified">Non ancora provate o verificate (%1$d)</string>
-    <string name="menu_health_failed">Non riuscite (%1$d)</string>
     <string name="menu_health_note">Funziona significa che Instagram ha usato con successo questa funzione. Pronta significa che è configurata ma non ha ancora segnalato un uso. Non verificata significa che non c\'è ancora un segnale di successo; provala in Instagram. Non riuscita significa che la configurazione non è stata completata: apri i Log per il motivo.</string>
-    <string name="menu_health_state_runtime">Osservata in esecuzione</string>
-    <string name="menu_health_state_installed">Installata; in attesa di un segnale di esecuzione</string>
-    <string name="menu_health_state_unverified">Non ancora provata o verificata</string>
-    <string name="menu_health_state_failed">Non riuscita</string>
     <string name="menu_health_sheet_intro">Stato di %1$d funzioni attive in questo processo di Instagram</string>
     <string name="menu_health_short_runtime">Funziona</string>
     <string name="menu_health_short_installed">Pronta</string>

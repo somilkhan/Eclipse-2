@@ -81,6 +81,7 @@ public class SettingsManager {
         editor.putInt("feedCornerRadius", FeatureFlags.feedCornerRadius);
         editor.putInt("reelSeekBarStyle", FeatureFlags.reelSeekBarStyle);
         editor.putInt("characterPicture", FeatureFlags.characterPicture);
+        editor.putInt("characterPictureCrop", FeatureFlags.characterPictureCrop);
         editor.putInt("seekBarReels", FeatureFlags.seekBarReels);
         editor.putInt("seekBarFeed", FeatureFlags.seekBarFeed);
         editor.putInt("seekBarRefresh", FeatureFlags.seekBarRefresh);
@@ -504,6 +505,8 @@ public class SettingsManager {
         FeatureFlags.storyTrayScale = prefs.getInt("storyTrayScale", 100);
         FeatureFlags.feedCornerRadius = prefs.getInt("feedCornerRadius", 0);
         FeatureFlags.reelSeekBarStyle = prefs.getInt("reelSeekBarStyle", 0);
+        FeatureFlags.characterPictureCrop = prefs.getInt("characterPictureCrop", 0);
+        io.github.somilkhan.instaeclipse2.ui.seekbar.CustomCharacter.crop(FeatureFlags.characterPictureCrop);
         FeatureFlags.characterPicture = prefs.getInt("characterPicture", 0);
         io.github.somilkhan.instaeclipse2.ui.seekbar.CustomCharacter.stamp(FeatureFlags.characterPicture);
         FeatureFlags.seekBarReels = prefs.getInt("seekBarReels", -1);

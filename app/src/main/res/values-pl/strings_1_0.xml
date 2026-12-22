@@ -164,7 +164,7 @@
     <string name="menu_desc_safety_pause">Ponów funkcje wstrzymane po awariach przy uruchamianiu</string>
     <string name="menu_desc_clear_cache">Zwolnij miejsce zajmowane przez pamięć podręczną Instagrama</string>
     <string name="menu_desc_auto_clear_cache">Czyść pamięć podręczną, gdy robi się za duża</string>
-    <string name="ig_story_ring_color">Kolor obwódki nieobejrzanych relacji (nie na pasku głównym)</string>
+    <string name="ig_story_ring_color">Kolor obwódki relacji</string>
     <string name="ig_profile_spoofer_bio">Bio</string>
     <string name="ie_info_allow_screenshots">Instagram blokuje zrzuty ekranu i nagrywanie ekranu w niektórych czatach oraz dla multimediów jednorazowego wyświetlenia. To usuwa tę blokadę na Twoim urządzeniu. Aby dodatkowo uniknąć powiadomienia drugiej osoby, włącz Tryb ducha › Obejdź wykrywanie zrzutów ekranu.</string>
     <string name="ie_info_bypass_screenshot">Zapobiega informowaniu przez Instagram drugiej osoby o zrobieniu zrzutu ekranu czatu lub multimediów jednorazowego wyświetlenia. Aby w ogóle móc robić zrzuty ekranu, włącz także Wiadomości › Zezwól na zrzuty ekranu w wiadomościach prywatnych.</string>
@@ -252,17 +252,7 @@
     <string name="logs_clear_confirm_title">Wyczyścić wszystkie logi?</string>
     <string name="logs_clear_confirm_body">To trwale czyści zapisane logi Instagrama i Eclipse 2. Najpierw wyeksportuj wszystko, czego potrzebujesz.</string>
     <string name="logs_clear_confirm_action">Wyczyść logi</string>
-    <string name="menu_health_summary">Działanie %1$d · Zainstalowane %2$d · Oczekujące %3$d · Nieudane %4$d</string>
-    <string name="menu_health_title">Stan funkcji</string>
-    <string name="menu_health_runtime">Zaobserwowane w działaniu (%1$d)</string>
-    <string name="menu_health_installed">Zainstalowane, oczekuje na sygnał z działania (%1$d)</string>
-    <string name="menu_health_unverified">Jeszcze nieużyte ani niezweryfikowane (%1$d)</string>
-    <string name="menu_health_failed">Nieudane (%1$d)</string>
     <string name="menu_health_note">Działa oznacza, że Instagram pomyślnie użył tej funkcji. Gotowe oznacza, że jest skonfigurowana, ale nie zgłosiła jeszcze użycia. Niesprawdzone oznacza, że nie ma jeszcze sygnału powodzenia, więc wypróbuj ją w Instagramie. Nieudane oznacza, że konfiguracja nie została ukończona, powód znajdziesz w Logach.</string>
-    <string name="menu_health_state_runtime">Zaobserwowane w działaniu</string>
-    <string name="menu_health_state_installed">Zainstalowane, oczekuje na sygnał z działania</string>
-    <string name="menu_health_state_unverified">Jeszcze nieużyte ani niezweryfikowane</string>
-    <string name="menu_health_state_failed">Nieudane</string>
     <string name="menu_health_sheet_intro">Stan %1$d włączonych funkcji w tym procesie Instagrama</string>
     <string name="menu_health_short_runtime">Działa</string>
     <string name="menu_health_short_installed">Gotowe</string>

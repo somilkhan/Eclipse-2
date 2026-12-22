@@ -164,7 +164,7 @@
     <string name="menu_desc_safety_pause">Başlangıç çökmelerinden sonra duraklatılan özellikleri yeniden dene</string>
     <string name="menu_desc_clear_cache">Instagram önbelleğinin kapladığı alanı boşalt</string>
     <string name="menu_desc_auto_clear_cache">Önbellek çok büyüyünce temizle</string>
-    <string name="ig_story_ring_color">Görülmemiş hikaye halkası rengi (ana sayfa çubuğunda değil)</string>
+    <string name="ig_story_ring_color">Hikaye halkası rengi</string>
     <string name="ie_info_allow_screenshots">Instagram bazı sohbetlerde ve tek seferlik medyada ekran görüntüsünü ve ekran kaydını engeller. Bu seçenek, engeli cihazınızda kaldırır. Karşı tarafın bilgilendirilmesini de önlemek için Hayalet Modu › Ekran Görüntüsü Tespitini Atla seçeneğini açın.</string>
     <string name="ie_info_bypass_screenshot">Bir sohbetin veya tek seferlik medyanın ekran görüntüsünü aldığınızda Instagram\'ın karşı tarafa haber vermesini engeller. Ekran görüntüsü alabilmek için ayrıca Mesajlar › DM\'lerde Ekran Görüntüsüne İzin Ver seçeneğini açın.</string>
     <string name="ie_info_edit_history">Biri bir mesajı düzenlediğinde önceki sürümler saklanır, böylece öncesinde ne yazdığını görebilirsiniz.</string>
@@ -250,17 +250,7 @@
     <string name="logs_clear_confirm_title">Tüm günlükler temizlensin mi?</string>
     <string name="logs_clear_confirm_body">Bu işlem kayıtlı Instagram ve Eclipse 2 günlüklerini kalıcı olarak siler. İhtiyacınız olanı önce dışa aktarın.</string>
     <string name="logs_clear_confirm_action">Günlükleri temizle</string>
-    <string name="menu_health_summary">Çalışma zamanı %1$d · Yüklü %2$d · Bekleyen %3$d · Başarısız %4$d</string>
-    <string name="menu_health_title">Özellik durumu</string>
-    <string name="menu_health_runtime">Çalışma zamanında görüldü (%1$d)</string>
-    <string name="menu_health_installed">Yüklü; çalışma zamanı sinyali bekleniyor (%1$d)</string>
-    <string name="menu_health_unverified">Henüz denenmedi veya doğrulanmadı (%1$d)</string>
-    <string name="menu_health_failed">Başarısız (%1$d)</string>
     <string name="menu_health_note">Çalışıyor, Instagram\'ın bu özelliği başarıyla kullandığı anlamına gelir. Hazır, kurulduğu ama henüz kullanım bildirmediği anlamına gelir. Denetlenmedi, henüz başarı sinyali olmadığı anlamına gelir; Instagram\'da deneyin. Başarısız, kurulumun tamamlanmadığı anlamına gelir; nedeni için Günlükleri aç\'a dokunun.</string>
-    <string name="menu_health_state_runtime">Çalışma zamanında görüldü</string>
-    <string name="menu_health_state_installed">Yüklü; çalışma zamanı sinyali bekleniyor</string>
-    <string name="menu_health_state_unverified">Henüz denenmedi veya doğrulanmadı</string>
-    <string name="menu_health_state_failed">Başarısız</string>
     <string name="menu_health_sheet_intro">Bu Instagram işlemindeki %1$d etkin özelliğin durumu</string>
     <string name="menu_health_short_runtime">Çalışıyor</string>
     <string name="menu_health_short_installed">Hazır</string>

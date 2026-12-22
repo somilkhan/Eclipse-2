@@ -41,7 +41,8 @@ public final class LikeAnimationPicker {
         Context ctx = dlg.ctx;
         String[] styles = LikeAnimationHook.available();
         boolean previews = LikeAnimationHook.canPreview();
-        int n = styles.length + 2;
+        // Card 0 is "Your own" (a picture or GIF through Characters), then Instagram's, Random and the styles.
+        int n = styles.length + 3;
         Cell[] cells = new Cell[n];
         Handler main = new Handler(Looper.getMainLooper());
 
@@ -58,26 +59,39 @@ public final class LikeAnimationPicker {
                 if (i > 0) rlp.topMargin = dlg.dp(8);
                 grid.addView(row, rlp);
             }
-            String style = i >= 2 ? styles[i - 2] : null;
-            String label = i == 0 ? I18n.t(ctx, R.string.feed_like_anim_default)
-                    : i == 1 ? I18n.t(ctx, R.string.feed_like_anim_random) : name(ctx, style);
+            String style = i >= 3 ? styles[i - 3] : null;
+            String label = i == 0 ? I18n.t(ctx, R.string.sb_pack_yours)
+                    : i == 1 ? I18n.t(ctx, R.string.feed_like_anim_default)
+                    : i == 2 ? I18n.t(ctx, R.string.feed_like_anim_random) : name(ctx, style);
             Cell c = new Cell(dlg, label, style);
             cells[i] = c;
-            if (i == 0) c.icon(R.drawable.ic_ui_heart);
-            else if (i == 1) c.icon(R.drawable.ic_ui_sparkle);
+            if (i == 0) c.icon(R.drawable.ic_ui_gallery);
+            else if (i == 1) c.icon(R.drawable.ic_ui_heart);
+            else if (i == 2) c.icon(R.drawable.ic_ui_sparkle);
             else if (!previews || !c.still()) c.icon(R.drawable.ic_ui_heart);
-            if (i == 1) c.pool = styles;
+            if (i == 2) c.pool = styles;
             final int idx = i;
             c.root.setOnClickListener(v -> {
                 if (idx == 0) {
+                    // Your own picture plays through Characters: hand the like to it and open the
+                    // Characters screen, where "Your own" is the first card of every place.
+                    FeatureFlags.likeFollowsCharacters = true;
+                    SettingsManager.saveAllFlags();
+                    if (onChanged != null) onChanged.run();
+                    dlg.dismiss();
+                    io.github.somilkhan.instaeclipse2.utils.core.ModuleActivityLauncher.launch(context,
+                            io.github.somilkhan.instaeclipse2.utils.ipc.BrokerPayload.SEEK_BAR, null);
+                    return;
+                }
+                if (idx == 1) {
                     FeatureFlags.customLikeAnimation = false;
                 } else {
                     FeatureFlags.customLikeAnimation = true;
-                    FeatureFlags.likeAnimation = idx == 1 ? LikeAnimationHook.RANDOM : styles[idx - 2];
+                    FeatureFlags.likeAnimation = idx == 2 ? LikeAnimationHook.RANDOM : styles[idx - 3];
                 }
                 SettingsManager.saveAllFlags();
                 for (int k = 0; k < n; k++) cells[k].setSelected(k == idx);
-                if (idx >= 1 && previews) cells[idx].play(main, live(ctx));
+                if (idx >= 2 && previews) cells[idx].play(main, live(ctx));
                 if (onChanged != null) onChanged.run();
             });
             LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1);
@@ -95,8 +109,8 @@ public final class LikeAnimationPicker {
         for (int k = 0; k < n; k++) cells[k].setSelected(k == current);
         // Every card plays by itself, a little after the one before; Instagram's own is its plain heart popping.
         if (live(ctx)) {
-            cells[0].pop(main);
-            for (int k = 1; k < n && previews; k++) {
+            cells[1].pop(main);
+            for (int k = 2; k < n && previews; k++) {
                 Cell c = cells[k];
                 main.postDelayed(() -> c.play(main, true), 350L + 220L * k);
             }
@@ -117,13 +131,14 @@ public final class LikeAnimationPicker {
         return pm == null || !pm.isPowerSaveMode();
     }
 
-    /** The grid index of the saved choice: 0 Instagram's, 1 Random, then the styles. */
+    /** The grid index of the saved choice: 0 Your own, 1 Instagram's, 2 Random, then the styles. */
     private static int current(String[] styles) {
-        if (!FeatureFlags.customLikeAnimation) return 0;
+        if (FeatureFlags.likeFollowsCharacters) return 0;
+        if (!FeatureFlags.customLikeAnimation) return 1;
         String v = FeatureFlags.likeAnimation;
-        if (v == null || v.isEmpty() || LikeAnimationHook.RANDOM.equals(v)) return 1;
-        for (int i = 0; i < styles.length; i++) if (styles[i].equals(v)) return i + 2;
-        return 0;
+        if (v == null || v.isEmpty() || LikeAnimationHook.RANDOM.equals(v)) return 2;
+        for (int i = 0; i < styles.length; i++) if (styles[i].equals(v)) return i + 3;
+        return 1;
     }
 
     /** One card: a preview box on top, the name under it. */

@@ -7,7 +7,10 @@
     <string name="ig_font_browse_hint">Chạm vào một mục để tải xuống. Sẽ được dùng sau khi khởi động lại Instagram.</string>
     <string name="ig_font_browse_loading">Đang tải…</string>
     <string name="ig_font_browse_offline">Không tải được danh sách. Kiểm tra kết nối và thử lại.</string>
-    <string name="ig_font_browse_footer">Phông chữ và emoji miễn phí, mỗi mục có giấy phép riêng</string>
+    <string name="ig_font_licences_row">Giấy phép và ghi công</string>
+    <string name="ig_font_licences_hint">Ai tạo ra từng bộ và theo giấy phép nào. Chạm vào một bộ để đọc toàn bộ giấy phép.</string>
+    <string name="ig_font_source" formatted="true">Nguồn: %1$s</string>
+    <string name="ig_font_licences_close">Đóng</string>
     <string name="ig_font_downloading" formatted="true">Đang tải %1$s</string>
     <string name="ig_font_download_failed">Tải xuống thất bại. Hãy thử lại.</string>
     <string name="ig_font_download_bad">Tệp không vượt qua kiểm tra nên đã bị xóa. Hãy thử lại.</string>
@@ -24,4 +27,6 @@
     <string name="ig_font_style_handwriting">Viết tay</string>
     <string name="ig_font_style_fun">Vui nhộn</string>
     <string name="ig_font_style_arabic">Tiếng Ả Rập</string>
+    <string name="ig_font_pick_title">Chọn tệp phông chữ (.ttf hoặc .otf)</string>
+    <string name="ig_emoji_pick_title">Chọn tệp phông emoji (.ttf)</string>
 </resources>

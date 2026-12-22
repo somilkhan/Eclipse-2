@@ -8,8 +8,8 @@ import java.util.Set;
 
 /**
  * Features whose hooks are only installed when the flag is on at Instagram startup, so switching
- * them (on, at least) needs an Instagram restart. Both settings UIs (companion and in-IG dialog)
- * use {@link #withNote} so the label says so.
+ * them (on, at least) needs an Instagram restart. The in-IG dialog adds the note to the label with
+ * {@link #withNote}; the companion shows it as the row's second line ({@link #isRestartRequired}).
  */
 public final class RestartRequired {
 
@@ -22,8 +22,8 @@ public final class RestartRequired {
             "floatingTabBar",       // GlassTabBarHook: the bar style is chosen at startup
             "edgeToEdge",           // EdgeToEdgeHook: installed at startup only
             "holdLeftSlowMotion",   // PlaybackSpeedHook: its text hint hooks only when on at startup
-            "savedOnProfile",       // label already says so
-            "expandCaptions")));    // label already says so
+            "savedOnProfile",       // SavedOnProfileHook: takes effect after a restart
+            "expandCaptions")));    // ExpandCaptionsHook: takes effect after a restart
 
     private RestartRequired() {}
 

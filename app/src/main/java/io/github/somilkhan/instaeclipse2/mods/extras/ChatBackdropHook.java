@@ -249,6 +249,7 @@ public final class ChatBackdropHook {
 
         private void build() {
             sky = null;
+            builtColours = io.github.somilkhan.instaeclipse2.ui.seekbar.CustomCharacter.coloursVersion;
             scene = android.os.Build.VERSION.SDK_INT >= 33 ? io.github.somilkhan.instaeclipse2.ui.seekbar.SceneGpu.chat(style) : null;
             dirty = true;
             int[] p = StoryBarArt.palette(style);
@@ -311,6 +312,8 @@ public final class ChatBackdropHook {
         @Override
         protected void onDraw(Canvas canvas) {
             if (style <= 0 || blobs[0] == null) return;
+            boolean own = style == io.github.somilkhan.instaeclipse2.ui.seekbar.CustomCharacter.STYLE;
+            if (own && builtColours != io.github.somilkhan.instaeclipse2.ui.seekbar.CustomCharacter.coloursVersion) build();
             int w = getWidth(), h = getHeight();
             if (w == 0 || h == 0) return;
             boolean moving = moving();
@@ -340,6 +343,7 @@ public final class ChatBackdropHook {
                     canvas.drawRect(0, 0, w, h, paint);
                 }
                 if (io.github.somilkhan.instaeclipse2.ui.seekbar.CountryArt.is(style)) drawSky(canvas, w, h);
+                if (own) drawPicture(canvas, w, h);
             }
             if (waveAt >= 0 && moving) {
                 float e = 1f - (1f - k) * (1f - k) * (1f - k);     // ease out
@@ -398,6 +402,26 @@ public final class ChatBackdropHook {
         private Object renderer;
         private final android.graphics.Rect dst = new android.graphics.Rect();
         private final Paint bitmapPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
+
+        private int builtColours = -1;
+
+        /**
+         * "Your picture" in the chat: big, faint and slowly drifting in the middle, so the bubbles on
+         * top stay easy to read.
+         */
+        private void drawPicture(Canvas canvas, int w, int h) {
+            if (io.github.somilkhan.instaeclipse2.ui.seekbar.CustomCharacter.drawable() == null) return;
+            boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+            float size = Math.min(w, h) * 0.46f;
+            float x = w / 2f + w * 0.05f * (float) Math.sin(phase * 0.21f);
+            float y = h * 0.46f + h * 0.025f * (float) Math.sin(phase * 0.33f + 1.1f);
+            int n = canvas.saveLayerAlpha(x - size * 1.1f, y - size * 0.6f, x + size * 1.1f, y + size * 0.6f, dark ? 0x3C : 0x30);
+            canvas.rotate(4f * (float) Math.sin(phase * 0.17f), x, y);
+            io.github.somilkhan.instaeclipse2.ui.seekbar.CustomCharacter.draw(canvas, x, y, size, picPaint);
+            canvas.restoreToCount(n);
+        }
+
+        private final Paint picPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
 
         private void drawSky(Canvas canvas, int w, int h) {
             if (sky == null || skyW != w || skyH != h) {

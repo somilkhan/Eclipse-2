@@ -151,15 +151,13 @@
     <string name="ig_bulk_unsend_go">Αναίρεση</string>
     <string name="ig_bulk_unsend_done">Αναιρέθηκαν %1$d μηνύματα</string>
     <string name="ig_bulk_unsend_unavailable">Η μαζική αναίρεση δεν είναι διαθέσιμη σε αυτή την έκδοση του Instagram</string>
-    <string name="ig_downloader_folder_hint">Ορίστε τον φάκελο από την εφαρμογή Eclipse 2</string>
-    <string name="lock_code_set_in_ig">Ορίζεται μέσα στο Instagram: μενού Eclipse 2 &gt; Κλείδωμα. Πατήστε για άνοιγμα του Instagram.</string>
-    <string name="theme_set_light">Θέματα φωτεινής λειτουργίας</string>
+<string name="ig_downloader_folder_hint">Ορίστε τον φάκελο από την εφαρμογή Eclipse 2</string><string name="lock_code_set_in_ig">Ορίζεται μέσα στο Instagram: μενού Eclipse 2 &gt; Κλείδωμα &amp; κρυφές συνομιλίες. Πατήστε για άνοιγμα του Instagram.</string>    <string name="theme_set_light">Θέματα φωτεινής λειτουργίας</string>
     <string name="theme_set_dark">Θέματα σκοτεινής λειτουργίας</string>
     <string name="theme_light_same">Ίδιο θέμα με τη σκοτεινή λειτουργία</string>
     <string name="theme_light_stock">Αρχικό Instagram (θέμα μόνο στη σκοτεινή λειτουργία)</string>
 
     <!-- Distraction-Free options -->
-    <string name="ig_dialog_distraction_extreme_mode">Ακραία Λειτουργία (Μη αναστρέψιμο μέχρι επανεγκατάσταση)</string>
+    <string name="ig_dialog_distraction_extreme_mode">Ακραία λειτουργία</string>
     <string name="ig_dialog_distraction_disable_stories">Απενεργοποίηση Ιστοριών</string>
     <string name="ig_dialog_distraction_disable_feed">Απενεργοποίηση Ροής</string>
     <string name="ig_dialog_distraction_disable_reels">Απενεργοποίηση Reels</string>
@@ -173,7 +171,7 @@
     <string name="ig_dialog_misc_disable_story_autoswipe">Απενεργοποίηση Αυτόματης Εναλλαγής Story</string>
     <string name="ig_dialog_misc_disable_video_autoplay">Απενεργοποίηση Αυτόματης Αναπαραγωγής Βίντεο</string>
     <string name="ig_dialog_misc_disable_repost">Απενεργοποίηση Αναδημοσίευσης</string>
-    <string name="ig_dialog_clean_feed_expand_captions">Πάντα Εμφάνιση Πλήρων Λεζάντων (επανεκκίνηση IG)</string>
+    <string name="ig_dialog_clean_feed_expand_captions">Πάντα Εμφάνιση Πλήρων Λεζάντων</string>
     <string name="ig_dialog_clean_feed_hide_plus">Απόκρυψη Προωθήσεων Instagram Plus</string>
     <string name="ig_dialog_clean_feed_hide_community_notes">Απόκρυψη Σημειώσεων Κοινότητας</string>
     <string name="ig_dialog_misc_profile_follows_label">Εμφάνιση «Σας ακολουθεί» στα Προφίλ</string>
@@ -471,7 +469,7 @@
     <string name="ig_nav_tab_profile">Απόκρυψη καρτέλας Προφίλ</string>
     <string name="ig_dialog_misc_spoof_last_seen">Πλαστογράφηση Τελευταίας Εμφάνισης (πάγωμα)</string>
     <string name="ig_dialog_misc_copy_caption">Αντιγραφή Λεζάντας</string>
-    <string name="ig_dialog_misc_photo_zoom">Ζουμ Φωτογραφίας (Παρατεταμένο Πάτημα)</string>
+    <string name="ig_dialog_misc_photo_zoom">Ζουμ Φωτογραφίας</string>
     <string name="ig_caption_copy_menu_item">Αντιγραφή Λεζάντας</string>
     <string name="ig_caption_translate_menu_item">Μετάφραση Λεζάντας</string>
     <string name="ig_caption_translate_full">Ολόκληρη η λεζάντα</string>
@@ -506,7 +504,7 @@
     <string name="ig_story_cache_cleared">Οι αποθηκευμένες ιστορίες διαγράφηκαν</string>
     <string name="ig_dialog_ghost_chat_export">Κουμπί Εξαγωγής Συνομιλίας στις Συνομιλίες</string>
     <string name="ig_chat_export">Εξαγωγή συνομιλίας</string>
-    <string name="ig_locked_coll_setting">Κλειδωνόμενες συλλογές Αποθηκευμένων (κουμπί 🔒 σε μια συλλογή· χρησιμοποιεί τον κωδικό που έχει οριστεί στο Instagram)</string>
+    <string name="ig_locked_coll_setting">Κλειδωνόμενες συλλογές Αποθηκευμένων</string>
     <string name="ig_locked_coll_setting_short">Κλειδωνόμενες συλλογές Αποθηκευμένων (🔒 σε μια συλλογή)</string>
     <string name="ig_locked_coll_title">Κλειδωμένη συλλογή</string>
     <string name="ig_locked_coll_open">Άνοιγμα</string>
@@ -515,9 +513,7 @@
     <string name="ig_locked_coll_unlock">Ξεκλείδωμα αυτής της συλλογής</string>
     <string name="ig_locked_coll_locked">Η συλλογή κλειδώθηκε: θα ζητά τον κωδικό σας</string>
     <string name="ig_locked_coll_unlocked">Η συλλογή ξεκλειδώθηκε</string>
-    <string name="ig_locked_coll_need_passcode">Ορίστε πρώτα έναν κωδικό: ρυθμίσεις Eclipse 2 στο Instagram, Κλείδωμα</string>
-    <string name="ig_saved_on_profile">Κουμπί Αποθηκευμένα στο προφίλ σας (επανεκκινήστε το Instagram)</string>
-    <string name="ig_saved_on_profile_button">Αποθηκευμένα</string>
+<string name="ig_locked_coll_need_passcode">Ορίστε πρώτα έναν κωδικό: ρυθμίσεις Eclipse 2 στο Instagram, Κλείδωμα</string><string name="ig_saved_on_profile">Κουμπί Αποθηκευμένα στο προφίλ σας</string>    <string name="ig_saved_on_profile_button">Αποθηκευμένα</string>
     <string name="ig_nav_tab_order">Σειρά καρτελών</string>
     <string name="ig_nav_tab_order_hint">Χρησιμοποιήστε τα βέλη για να αλλάξετε τη σειρά της κάτω μπάρας. Οι κρυμμένες καρτέλες διατηρούν τη θέση τους. Ισχύει μόλις επιστρέψετε στο Instagram.</string>
     <string name="ig_nav_tab_order_reset">Επαναφορά</string>

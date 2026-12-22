@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sb_title">Nhân vật</string>
-    <string name="sb_hint">Mở một kiểu để xem nó chuyển động. Kéo bản xem trước để thử. Nhấn đúp để xem hiệu ứng thích.</string>
     <string name="sb_selected">Đã chọn</string>
     <string name="sb_style_default">Mặc định của Instagram</string>
     <string name="sb_style_duck">Vịt</string>
@@ -46,13 +45,9 @@
     <string name="sb_tint">Theo màu của thước phim</string>
     <string name="sb_tint_desc">Phần đã phát lấy màu chính của thước phim.</string>
     <string name="sb_needs_13">Yêu cầu Android 13+</string>
-    <string name="sb_places">Theo từng nơi</string>
-    <string name="sb_place_reels">Reels</string>
-    <string name="sb_place_feed">Video trên bảng tin</string>
     <string name="sb_place_refresh">Kéo để làm mới</string>
     <string name="sb_place_like">Nhấn đúp để thích</string>
     <string name="sb_place_story">Thanh tiến trình tin</string>
-    <string name="sb_place_chat">Nền trò chuyện</string>
     <string name="sb_place_ring">Vòng tin</string>
     <string name="sb_place_voice">Ghi âm giọng nói</string>
     <string name="sb_place_typing">Dấu chấm đang nhập</string>
@@ -81,19 +76,13 @@
     <string name="sb_desc_india">Một con hổ Bengal dạo trên thanh và gầm lên khi bạn giữ. Thích để Taj Mahal hiện lên khi hoa sen nở.</string>
     <string name="sb_desc_ninja">Một ninja nhỏ lao đi, khăn bay phấp phới. Giữ thì nó cúi người.</string>
     <string name="sb_desc_sea">Một chú bạch tuộc thân thiện bơi và thổi bong bóng. Giữ thì nó bẹp lại.</string>
-    <string name="sb_pic_pick">Chọn ảnh</string>
     <string name="sb_pic_change">Đổi ảnh</string>
     <string name="sb_pic_too_big">GIF này quá lớn. Hãy chọn cái dưới 3 MB.</string>
     <string name="sb_pic_failed">Không mở được ảnh này. Hãy thử ảnh khác.</string>
-    <string name="anim_title">Hoạt ảnh tùy chỉnh</string>
-    <string name="anim_hint">Nhân vật di chuyển khắp Instagram. Mở một chỗ để xem trực tiếp.</string>
     <string name="anim_sync">Đồng bộ nhân vật</string>
     <string name="anim_sync_desc">Dùng một nhân vật ở mọi nơi</string>
     <string name="anim_character">Nhân vật</string>
     <string name="anim_following">Theo nhân vật đã đồng bộ</string>
-    <string name="anim_change">Đổi</string>
-    <string name="anim_all">Tất cả nhân vật</string>
-    <string name="anim_instagram_like">Hoạt ảnh thích của Instagram</string>
     <string name="anim_place_reels">Thanh tua Reels</string>
     <string name="anim_place_feed">Thanh video trên bảng tin</string>
     <string name="anim_place_chat">Nền trò chuyện sống động</string>
@@ -135,4 +124,9 @@
     <string name="sb_desc_cairo_rock">Một chú mèo cát chơi guitar đỏ trên sông Nile. Thích để ban nhạc cùng hòa giọng trước Cairo lúc chạng vạng.</string>
     <string name="sb_desc_black_rose">Một con sói đen cầm bông hồng đen. Thích để xiềng xích hạ xuống, trăng tròn mọc và cánh hoa rơi.</string>
     <string name="sb_desc_phoenix">Một chú chim lửa nhỏ đi trên đường nhịp tim. Thích để nó vươn lên từ than hồng với đôi cánh lửa.</string>
+    <string name="sb_pic_kinds">Ảnh, GIF hoặc WebP động (GIF tối đa 3 MB)</string>
+    <string name="sb_pic_position">Vị trí</string>
+    <string name="sb_pic_position_hint">Kéo để di chuyển, chụm để phóng to. Phần trong ô vuông sẽ được dùng.</string>
+    <string name="sb_pic_use">Dùng</string>
+    <string name="sb_pic_whole">Cả ảnh</string>
 </resources>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sb_title">Персонажи</string>
-    <string name="sb_hint">Откройте стиль, чтобы увидеть его в движении. Потяните превью, чтобы попробовать. Нажмите дважды, чтобы увидеть лайк.</string>
     <string name="sb_selected">Выбрано</string>
     <string name="sb_style_default">По умолчанию Instagram</string>
     <string name="sb_style_duck">Утка</string>
@@ -46,13 +45,9 @@
     <string name="sb_tint">Под цвета рилса</string>
     <string name="sb_tint_desc">Просмотренная часть принимает главный цвет рилса.</string>
     <string name="sb_needs_13">Требуется Android 13+</string>
-    <string name="sb_places">Для каждого места</string>
-    <string name="sb_place_reels">Reels</string>
-    <string name="sb_place_feed">Видео в ленте</string>
     <string name="sb_place_refresh">Потянуть для обновления</string>
     <string name="sb_place_like">Двойное нажатие для лайка</string>
     <string name="sb_place_story">Полоса прогресса историй</string>
-    <string name="sb_place_chat">Фон чата</string>
     <string name="sb_place_ring">Кольца историй</string>
     <string name="sb_place_voice">Запись голоса</string>
     <string name="sb_place_typing">Точки набора</string>
@@ -81,19 +76,13 @@
     <string name="sb_desc_india">Бенгальский тигр бродит по полосе и рычит, когда вы его удерживаете. Лайкните, и поднимется Тадж-Махал, а лотос раскроется.</string>
     <string name="sb_desc_ninja">Маленький ниндзя мчится, шарф развевается. Удерживай, и он пригнётся.</string>
     <string name="sb_desc_sea">Добрый осьминог плывёт и пускает пузыри. Удерживай, и он сплющится.</string>
-    <string name="sb_pic_pick">Выбрать картинку</string>
     <string name="sb_pic_change">Сменить картинку</string>
     <string name="sb_pic_too_big">Этот GIF слишком большой. Выбери меньше 3 МБ.</string>
     <string name="sb_pic_failed">Не удалось открыть картинку. Попробуй другую.</string>
-    <string name="anim_title">Свои анимации</string>
-    <string name="anim_hint">Персонажи, которые двигаются по Instagram. Откройте место, чтобы увидеть его вживую.</string>
     <string name="anim_sync">Синхронизировать персонажей</string>
     <string name="anim_sync_desc">Один персонаж везде</string>
     <string name="anim_character">Персонаж</string>
     <string name="anim_following">Следует за общим персонажем</string>
-    <string name="anim_change">Изменить</string>
-    <string name="anim_all">Все персонажи</string>
-    <string name="anim_instagram_like">Анимации лайков Instagram</string>
     <string name="anim_place_reels">Полоса перемотки Reels</string>
     <string name="anim_place_feed">Полоса видео в ленте</string>
     <string name="anim_place_chat">Живой фон чата</string>
@@ -135,4 +124,9 @@
     <string name="sb_desc_cairo_rock">Барханный кот играет на красной гитаре над Нилом. Поставь лайк: группа подхватит перед вечерним Каиром.</string>
     <string name="sb_desc_black_rose">Чёрный волк держит чёрную розу. Поставь лайк: опустятся цепи, взойдёт полная луна и упадут лепестки.</string>
     <string name="sb_desc_phoenix">Маленькая огненная птица идёт по линии пульса. Поставь лайк: она восстанет из углей на огненных крыльях.</string>
+    <string name="sb_pic_kinds">Картинка, GIF или анимированный WebP (GIF до 3 МБ)</string>
+    <string name="sb_pic_position">Положение</string>
+    <string name="sb_pic_position_hint">Перетащите, чтобы сдвинуть, сведите пальцы, чтобы увеличить. Используется часть в квадрате.</string>
+    <string name="sb_pic_use">Готово</string>
+    <string name="sb_pic_whole">Вся картинка</string>
 </resources>

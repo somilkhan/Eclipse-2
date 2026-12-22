@@ -165,7 +165,7 @@
     <string name="menu_desc_safety_pause">Réessayer les fonctions mises en pause après des plantages</string>
     <string name="menu_desc_clear_cache">Libérer l\'espace utilisé par le cache d\'Instagram</string>
     <string name="menu_desc_auto_clear_cache">Vider le cache quand il devient trop gros</string>
-    <string name="ig_story_ring_color">Couleur du cercle des stories non vues (hors barre d\'accueil)</string>
+    <string name="ig_story_ring_color">Couleur du cercle des stories</string>
     <string name="ie_info_allow_screenshots">Instagram bloque les captures et l\'enregistrement d\'écran dans certaines discussions et pour les médias à vue unique. Ceci lève ce blocage sur votre appareil. Pour aussi éviter que l\'autre personne soit prévenue, activez Mode Fantôme › Contourner Détection de capture d\'écran.</string>
     <string name="ie_info_bypass_screenshot">Empêche Instagram d\'informer l\'autre personne quand vous faites une capture d\'écran d\'une discussion ou d\'un média à vue unique. Pour pouvoir faire des captures, activez aussi Messages › Autoriser captures d\'écran en DM.</string>
     <string name="ie_info_edit_history">Quand quelqu\'un modifie un message, les versions précédentes sont conservées pour que vous puissiez voir ce qu\'il disait avant.</string>
@@ -251,17 +251,7 @@
     <string name="logs_clear_confirm_title">Effacer tous les journaux ?</string>
     <string name="logs_clear_confirm_body">Cela efface définitivement les journaux enregistrés d\'Instagram et d\'Eclipse 2. Exportez d\'abord ce dont vous avez besoin.</string>
     <string name="logs_clear_confirm_action">Effacer les journaux</string>
-    <string name="menu_health_summary">Exécution %1$d · Installé %2$d · En attente %3$d · Échec %4$d</string>
-    <string name="menu_health_title">État des fonctionnalités</string>
-    <string name="menu_health_runtime">Observé à l\'exécution (%1$d)</string>
-    <string name="menu_health_installed">Installé ; en attente d\'un signal d\'exécution (%1$d)</string>
-    <string name="menu_health_unverified">Pas encore utilisé ni vérifié (%1$d)</string>
-    <string name="menu_health_failed">Échec (%1$d)</string>
     <string name="menu_health_note">Fonctionne signifie qu\'Instagram a utilisé cette fonctionnalité avec succès. Prête signifie qu\'elle est en place mais n\'a pas encore signalé d\'utilisation. Non vérifié signifie qu\'il n\'y a pas encore de signal de réussite ; essayez-la dans Instagram. Échec signifie que la mise en place n\'a pas abouti : ouvrez les journaux pour connaître la raison.</string>
-    <string name="menu_health_state_runtime">Observé à l\'exécution</string>
-    <string name="menu_health_state_installed">Installé ; en attente d\'un signal d\'exécution</string>
-    <string name="menu_health_state_unverified">Pas encore utilisé ni vérifié</string>
-    <string name="menu_health_state_failed">Échec</string>
     <string name="menu_health_sheet_intro">État de %1$d fonctionnalités activées dans ce processus Instagram</string>
     <string name="menu_health_short_runtime">Fonctionne</string>
     <string name="menu_health_short_installed">Prête</string>

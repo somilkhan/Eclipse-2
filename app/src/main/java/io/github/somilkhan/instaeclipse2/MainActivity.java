@@ -1,6 +1,7 @@
 package io.github.somilkhan.instaeclipse2;
 
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.PointF;
@@ -106,7 +107,21 @@ public class MainActivity extends AppCompatActivity {
                 return true;
             });
         }
+        if (savedInstanceState == null) openAskedTab(getIntent());
         startEntranceIfCold();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        openAskedTab(intent);
+    }
+
+    /** "Open full settings" in Instagram's menu asks for the Features tab. */
+    private void openAskedTab(@Nullable Intent intent) {
+        if (intent != null && "features".equals(intent.getStringExtra("ie_open_tab"))) {
+            nav.post(() -> selectTab(R.id.nav_features));
+        }
     }
 
     /** Companion-only cold-start entrance on the Home page, once it has real bounds. */

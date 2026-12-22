@@ -20,10 +20,8 @@ public final class NewSeen {
      * entries carry their own "since"). Next release: replace the list; seen keys stay seen.
      */
     public static final Set<String> NEW_FLAGS = java.util.Collections.unmodifiableSet(new java.util.HashSet<>(
-            java.util.Arrays.asList("confirmCalls", "confirmLikes", "confirmFollows", "confirmFeedRefresh",
-                    "backLeavesHome", "disableSearchHistory", "hideInstants", "hideDmSuggestions", "hideStorySuggestions",
-                    "enableStickerDownload", "profileSpoofer", "profileMenuTools", "postCountSpoof",
-                    "profileAnalyzer", "profileFollowsYouLabel", "confirmFollow", "confirmUnfollow",
+            java.util.Arrays.asList(
+                    // 1.0: the new Liquid glass surfaces.
                     "glassExploreBar", "glassProfileBar", "glassStoryBar", "glassCalls", "glassMenus")));
 
     private static final Pattern ITEM = Pattern.compile("[A-Za-z0-9_.:-]{1,80}");

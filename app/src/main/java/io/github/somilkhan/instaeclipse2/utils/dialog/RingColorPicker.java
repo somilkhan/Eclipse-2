@@ -114,7 +114,9 @@ public final class RingColorPicker {
             t.setText(I18n.t(ctx, labels[i]));
             t.setGravity(Gravity.CENTER);
             t.setTextSize(13.5f);
-            t.setSingleLine(true);
+            t.setMaxLines(2);
+            // Greek, Russian and large fonts: shrink a little before cutting the word.
+            t.setAutoSizeTextTypeUniformWithConfiguration(10, 14, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
             t.setEllipsize(android.text.TextUtils.TruncateAt.END);
             t.setMinHeight(dp(44));
             t.setPadding(dp(8), dp(10), dp(8), dp(10));
@@ -168,7 +170,8 @@ public final class RingColorPicker {
         hex.setGravity(Gravity.CENTER);
         hex.setBackground(round(p.field, 12));
         hex.setPadding(dp(12), dp(10), dp(12), dp(10));
-        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(dp(150), ViewGroup.LayoutParams.WRAP_CONTENT);
+        hex.setMinWidth(dp(150));
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         hlp.gravity = Gravity.CENTER_HORIZONTAL;
         hlp.topMargin = dp(14);
         editor.addView(hex, hlp);

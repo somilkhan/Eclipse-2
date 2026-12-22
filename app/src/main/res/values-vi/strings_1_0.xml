@@ -164,7 +164,7 @@
     <string name="menu_desc_safety_pause">Thử lại các tính năng bị tạm dừng sau lỗi khi khởi động</string>
     <string name="menu_desc_clear_cache">Giải phóng dung lượng bộ nhớ đệm của Instagram</string>
     <string name="menu_desc_auto_clear_cache">Xóa bộ nhớ đệm khi quá lớn</string>
-    <string name="ig_story_ring_color">Màu vòng tin chưa xem (không ở khay trang chủ)</string>
+    <string name="ig_story_ring_color">Màu vòng tin</string>
     <string name="ie_info_allow_screenshots">Instagram chặn chụp ảnh màn hình và quay màn hình trong một số đoạn chat và với nội dung Xem 1 lần. Tùy chọn này gỡ chặn đó trên thiết bị của bạn. Để người kia cũng không bị báo, hãy bật Chế độ Ẩn danh › Bỏ qua phát hiện chụp ảnh màn hình.</string>
     <string name="ie_info_bypass_screenshot">Ngăn Instagram báo cho người kia khi bạn chụp ảnh màn hình đoạn chat hoặc nội dung Xem 1 lần. Để chụp được màn hình, hãy bật thêm Tin nhắn › Cho phép chụp ảnh màn hình trong DM.</string>
     <string name="ie_info_edit_history">Khi ai đó sửa tin nhắn, các phiên bản trước được giữ lại để bạn xem nội dung cũ.</string>
@@ -250,17 +250,7 @@
     <string name="logs_clear_confirm_title">Xóa toàn bộ nhật ký?</string>
     <string name="logs_clear_confirm_body">Việc này xóa vĩnh viễn nhật ký Instagram và Eclipse 2 đã lưu. Hãy xuất những gì bạn cần trước.</string>
     <string name="logs_clear_confirm_action">Xóa nhật ký</string>
-    <string name="menu_health_summary">Đang chạy %1$d · Đã cài %2$d · Đang chờ %3$d · Lỗi %4$d</string>
-    <string name="menu_health_title">Tình trạng tính năng</string>
-    <string name="menu_health_runtime">Đã thấy chạy (%1$d)</string>
-    <string name="menu_health_installed">Đã cài; chờ tín hiệu chạy (%1$d)</string>
-    <string name="menu_health_unverified">Chưa dùng thử hoặc xác minh (%1$d)</string>
-    <string name="menu_health_failed">Lỗi (%1$d)</string>
     <string name="menu_health_note">Hoạt động nghĩa là Instagram đã dùng thành công tính năng này. Sẵn sàng nghĩa là đã thiết lập nhưng chưa báo lần dùng nào. Chưa kiểm tra nghĩa là chưa có tín hiệu thành công; hãy thử trong Instagram. Lỗi nghĩa là thiết lập chưa hoàn tất, hãy mở Nhật ký để xem lý do.</string>
-    <string name="menu_health_state_runtime">Đã thấy chạy</string>
-    <string name="menu_health_state_installed">Đã cài; chờ tín hiệu chạy</string>
-    <string name="menu_health_state_unverified">Chưa dùng thử hoặc xác minh</string>
-    <string name="menu_health_state_failed">Lỗi</string>
     <string name="menu_health_sheet_intro">Trạng thái của %1$d tính năng đang bật trong tiến trình Instagram này</string>
     <string name="menu_health_short_runtime">Hoạt động</string>
     <string name="menu_health_short_installed">Sẵn sàng</string>

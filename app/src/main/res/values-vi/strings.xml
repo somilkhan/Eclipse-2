@@ -193,7 +193,7 @@
     <string name="ig_dialog_ad_disable_tracking">Loại bỏ liên kết theo dõi (Tracking Links)</string>
 
     <!-- Distraction-Free options -->
-    <string name="ig_dialog_distraction_extreme_mode">Chế độ Nghiêm ngặt (Cần gỡ app và cài lại để tắt)</string>
+    <string name="ig_dialog_distraction_extreme_mode">Chế độ nghiêm ngặt</string>
     <string name="ig_dialog_distraction_disable_stories">Ẩn Story</string>
     <string name="ig_dialog_distraction_disable_feed">Ẩn Bảng tin</string>
     <string name="ig_dialog_distraction_disable_reels">Ẩn Reels</string>
@@ -219,7 +219,7 @@
     <string name="ig_dialog_misc_copy_comment">Sao chép nội dung bình luận</string>
     <string name="ig_dialog_misc_disable_double_tap_like">Tắt nhấn 2 lần để Thích</string>
     <string name="ig_dialog_misc_copy_caption">Sao chép chú thích bài viết</string>
-    <string name="ig_dialog_misc_photo_zoom">Phóng to hình ảnh (Nhấn giữ)</string>
+    <string name="ig_dialog_misc_photo_zoom">Phóng to hình ảnh</string>
 
     <!-- Comment Copy dialog (runs in IG process) -->
     <string name="ig_comment_copy_title">Sao chép bình luận</string>

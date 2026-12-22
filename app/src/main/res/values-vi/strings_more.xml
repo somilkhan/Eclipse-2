@@ -10,7 +10,7 @@
     <string name="ig_dialog_ghost_keep_unsent">Ghi lại tin nhắn đã thu hồi</string>
     <string name="ig_dialog_ghost_chat_export">Nút xuất đoạn chat trong cuộc trò chuyện</string>
     <string name="ig_chat_export">Xuất đoạn chat</string>
-    <string name="ig_locked_coll_setting">Khóa bộ sưu tập đã lưu (nút 🔒 trong bộ sưu tập; dùng mã khóa đặt trong Instagram)</string>
+    <string name="ig_locked_coll_setting">Khóa bộ sưu tập đã lưu</string>
     <string name="ig_locked_coll_setting_short">Khóa bộ sưu tập đã lưu (🔒 trong bộ sưu tập)</string>
     <string name="ig_locked_coll_title">Bộ sưu tập bị khóa</string>
     <string name="ig_locked_coll_open">Mở</string>
@@ -19,9 +19,7 @@
     <string name="ig_locked_coll_unlock">Mở khóa bộ sưu tập này</string>
     <string name="ig_locked_coll_locked">Đã khóa bộ sưu tập: sẽ yêu cầu mã khóa của bạn</string>
     <string name="ig_locked_coll_unlocked">Đã mở khóa bộ sưu tập</string>
-    <string name="ig_locked_coll_need_passcode">Hãy đặt mã khóa trước: cài đặt Eclipse 2 trong Instagram, mục Khóa</string>
-    <string name="ig_saved_on_profile">Nút Đã lưu trên trang cá nhân (khởi động lại Instagram)</string>
-    <string name="ig_saved_on_profile_button">Đã lưu</string>
+<string name="ig_locked_coll_need_passcode">Hãy đặt mã khóa trước: cài đặt Eclipse 2 trong Instagram, mục Khóa</string><string name="ig_saved_on_profile">Nút Đã lưu trên trang cá nhân</string>    <string name="ig_saved_on_profile_button">Đã lưu</string>
     <string name="ig_nav_tab_order">Thứ tự tab</string>
     <string name="ig_nav_tab_order_hint">Dùng các mũi tên để sắp xếp lại thanh dưới cùng. Tab bị ẩn vẫn giữ vị trí. Có hiệu lực khi bạn quay lại Instagram.</string>
     <string name="ig_nav_tab_order_reset">Đặt lại</string>
@@ -128,9 +126,7 @@
     <string name="ig_bulk_unsend_go">Thu hồi</string>
     <string name="ig_bulk_unsend_done">Đã thu hồi %1$d tin nhắn</string>
     <string name="ig_bulk_unsend_unavailable">Thu hồi hàng loạt không khả dụng trên phiên bản Instagram này</string>
-    <string name="ig_downloader_folder_hint">Chọn thư mục trong ứng dụng Eclipse 2</string>
-    <string name="lock_code_set_in_ig">Đặt trong Instagram: menu Eclipse 2 &gt; Khóa. Nhấn để mở Instagram.</string>
-    <string name="theme_set_light">Giao diện chế độ sáng</string>
+<string name="ig_downloader_folder_hint">Chọn thư mục trong ứng dụng Eclipse 2</string><string name="lock_code_set_in_ig">Đặt trong Instagram: menu Eclipse 2 &gt; Khóa và đoạn chat ẩn. Nhấn để mở Instagram.</string>    <string name="theme_set_light">Giao diện chế độ sáng</string>
     <string name="theme_set_dark">Giao diện chế độ tối</string>
     <string name="theme_light_same">Giống giao diện chế độ tối</string>
     <string name="theme_light_stock">Instagram gốc (chỉ áp dụng giao diện ở chế độ tối)</string>
@@ -148,7 +144,7 @@
     <string name="ig_nav_tab_messages">Ẩn tab Tin nhắn</string>
     <string name="ig_nav_tab_activity">Ẩn tab Hoạt động</string>
     <string name="ig_nav_tab_profile">Ẩn tab Trang cá nhân</string>
-    <string name="ig_dialog_clean_feed_expand_captions">Luôn hiện đầy đủ chú thích (khởi động lại IG)</string>
+    <string name="ig_dialog_clean_feed_expand_captions">Luôn hiện đầy đủ chú thích</string>
     <string name="ig_dialog_clean_feed_hide_plus">Ẩn quảng cáo Instagram Plus</string>
     <string name="ig_dialog_clean_feed_hide_community_notes">Ẩn Ghi chú cộng đồng</string>
     <string name="ig_dialog_misc_profile_follows_label">Hiện \"Theo dõi bạn\" trên trang cá nhân</string>

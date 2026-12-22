@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sb_title">Postacie</string>
-    <string name="sb_hint">Otwórz styl, aby zobaczyć go w ruchu. Przeciągnij podgląd, aby go wypróbować. Dotknij dwukrotnie, aby zobaczyć polubienie.</string>
     <string name="sb_selected">Wybrano</string>
     <string name="sb_style_default">Domyślny Instagrama</string>
     <string name="sb_style_duck">Kaczka</string>
@@ -46,13 +45,9 @@
     <string name="sb_tint">Dopasuj do kolorów rolki</string>
     <string name="sb_tint_desc">Odtworzona część przyjmuje główny kolor rolki.</string>
     <string name="sb_needs_13">Wymaga Androida 13+</string>
-    <string name="sb_places">Dla każdego miejsca</string>
-    <string name="sb_place_reels">Reels</string>
-    <string name="sb_place_feed">Filmy w feedzie</string>
     <string name="sb_place_refresh">Przeciągnij, aby odświeżyć</string>
     <string name="sb_place_like">Podwójne dotknięcie, aby polubić</string>
     <string name="sb_place_story">Pasek postępu relacji</string>
-    <string name="sb_place_chat">Tło czatu</string>
     <string name="sb_place_ring">Pierścienie relacji</string>
     <string name="sb_place_voice">Nagrywanie głosu</string>
     <string name="sb_place_typing">Kropki pisania</string>
@@ -81,19 +76,13 @@
     <string name="sb_desc_india">Tygrys bengalski przemierza pasek i ryczy, gdy go przytrzymasz. Polub, a wyłoni się Tadż Mahal i rozwinie lotos.</string>
     <string name="sb_desc_ninja">Mały ninja pędzi z powiewającym szalikiem. Przytrzymaj, a przykucnie.</string>
     <string name="sb_desc_sea">Przyjazna ośmiornica płynie i puszcza bańki. Przytrzymaj, a się spłaszczy.</string>
-    <string name="sb_pic_pick">Wybierz obrazek</string>
     <string name="sb_pic_change">Zmień obrazek</string>
     <string name="sb_pic_too_big">Ten GIF jest za duży. Wybierz mniejszy niż 3 MB.</string>
     <string name="sb_pic_failed">Nie udało się otworzyć obrazka. Spróbuj innego.</string>
-    <string name="anim_title">Własne animacje</string>
-    <string name="anim_hint">Postacie, które poruszają się po Instagramie. Otwórz miejsce, aby zobaczyć je na żywo.</string>
     <string name="anim_sync">Synchronizuj postacie</string>
     <string name="anim_sync_desc">Jedna postać wszędzie</string>
     <string name="anim_character">Postać</string>
     <string name="anim_following">Podąża za zsynchronizowaną postacią</string>
-    <string name="anim_change">Zmień</string>
-    <string name="anim_all">Wszystkie postacie</string>
-    <string name="anim_instagram_like">Animacje polubień Instagrama</string>
     <string name="anim_place_reels">Pasek przewijania Reels</string>
     <string name="anim_place_feed">Pasek filmów w aktualnościach</string>
     <string name="anim_place_chat">Żywe tło czatu</string>
@@ -135,4 +124,9 @@
     <string name="sb_desc_cairo_rock">Kot pustynny gra na czerwonej gitarze nad Nilem. Polub, a zespół dołącza przed Kairem o zmierzchu.</string>
     <string name="sb_desc_black_rose">Czarny wilk trzyma czarną różę. Polub, a opadają łańcuchy, wschodzi pełnia i spadają płatki.</string>
     <string name="sb_desc_phoenix">Mały ognisty ptak idzie po linii pulsu. Polub, a odradza się z żaru na skrzydłach z ognia.</string>
+    <string name="sb_pic_kinds">Obraz, GIF lub animowany WebP (GIF do 3 MB)</string>
+    <string name="sb_pic_position">Położenie</string>
+    <string name="sb_pic_position_hint">Przeciągnij, aby przesunąć, zsuń palce, aby powiększyć. Używana jest część w kwadracie.</string>
+    <string name="sb_pic_use">Użyj</string>
+    <string name="sb_pic_whole">Cały obraz</string>
 </resources>

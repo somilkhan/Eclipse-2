@@ -164,7 +164,7 @@
     <string name="menu_desc_safety_pause">Повторить функции, приостановленные после сбоев при запуске</string>
     <string name="menu_desc_clear_cache">Освободить место, занятое кэшем Instagram</string>
     <string name="menu_desc_auto_clear_cache">Очищать кэш, когда он слишком вырастет</string>
-    <string name="ig_story_ring_color">Цвет кольца непросмотренных историй (не на главной ленте)</string>
+    <string name="ig_story_ring_color">Цвет кольца историй</string>
     <string name="ie_info_allow_screenshots">Instagram блокирует скриншоты и запись экрана в некоторых чатах и для одноразовых медиа. Это снимает блокировку на вашем устройстве. Чтобы собеседник к тому же не получал уведомление, включите Режим призрака › Обойти обнаружение скриншотов.</string>
     <string name="ie_info_bypass_screenshot">Не позволяет Instagram сообщать собеседнику, когда вы делаете скриншот чата или одноразового медиа. Чтобы вообще иметь возможность делать скриншоты, также включите Сообщения › Разрешить скриншоты в личных сообщениях.</string>
     <string name="ie_info_edit_history">Когда кто-то редактирует сообщение, прежние версии сохраняются, чтобы вы могли увидеть, что было написано раньше.</string>
@@ -250,17 +250,7 @@
     <string name="logs_clear_confirm_title">Очистить все логи?</string>
     <string name="logs_clear_confirm_body">Это безвозвратно очистит сохранённые логи Instagram и Eclipse 2. Сначала экспортируйте всё нужное.</string>
     <string name="logs_clear_confirm_action">Очистить логи</string>
-    <string name="menu_health_summary">Работает %1$d · Установлено %2$d · Ожидает %3$d · Сбой %4$d</string>
-    <string name="menu_health_title">Состояние функций</string>
-    <string name="menu_health_runtime">Замечено в работе (%1$d)</string>
-    <string name="menu_health_installed">Установлено, ожидает сигнала от работы (%1$d)</string>
-    <string name="menu_health_unverified">Пока не использовано и не проверено (%1$d)</string>
-    <string name="menu_health_failed">Сбой (%1$d)</string>
     <string name="menu_health_note">«Работает» означает, что Instagram успешно использовал функцию. «Готово» означает, что она настроена, но ещё не сообщала об использовании. «Не проверено» означает, что сигнала об успехе пока нет, попробуйте её в Instagram. «Сбой» означает, что настройка не завершилась, причину смотрите в Логах.</string>
-    <string name="menu_health_state_runtime">Замечено в работе</string>
-    <string name="menu_health_state_installed">Установлено, ожидает сигнала от работы</string>
-    <string name="menu_health_state_unverified">Пока не использовано и не проверено</string>
-    <string name="menu_health_state_failed">Сбой</string>
     <string name="menu_health_sheet_intro">Состояние %1$d включённых функций в этом процессе Instagram</string>
     <string name="menu_health_short_runtime">Работает</string>
     <string name="menu_health_short_installed">Готово</string>

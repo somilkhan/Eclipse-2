@@ -7,7 +7,10 @@
     <string name="ig_font_browse_hint">Ketuk salah satu untuk mengunduhnya. Dipakai setelah Instagram dimulai ulang.</string>
     <string name="ig_font_browse_loading">Memuat…</string>
     <string name="ig_font_browse_offline">Tidak dapat memuat daftar. Periksa koneksi Anda dan coba lagi.</string>
-    <string name="ig_font_browse_footer">Font dan emoji gratis, masing-masing dengan lisensinya sendiri</string>
+    <string name="ig_font_licences_row">Lisensi dan kredit</string>
+    <string name="ig_font_licences_hint">Siapa pembuat setiap set dan dengan lisensi apa. Ketuk salah satu untuk membaca lisensi lengkapnya.</string>
+    <string name="ig_font_source" formatted="true">Sumber: %1$s</string>
+    <string name="ig_font_licences_close">Tutup</string>
     <string name="ig_font_downloading" formatted="true">Mengunduh %1$s</string>
     <string name="ig_font_download_failed">Unduhan gagal. Coba lagi.</string>
     <string name="ig_font_download_bad">File tidak lolos pemeriksaan, jadi dihapus. Coba lagi.</string>
@@ -24,4 +27,6 @@
     <string name="ig_font_style_handwriting">Tulisan tangan</string>
     <string name="ig_font_style_fun">Seru</string>
     <string name="ig_font_style_arabic">Arab</string>
+    <string name="ig_font_pick_title">Pilih file font (.ttf atau .otf)</string>
+    <string name="ig_emoji_pick_title">Pilih file font emoji (.ttf)</string>
 </resources>

@@ -129,13 +129,11 @@
     <string name="ig_bulk_unsend_go">Отменить отправку</string>
     <string name="ig_bulk_unsend_done">Отменено сообщений: %1$d</string>
     <string name="ig_bulk_unsend_unavailable">Массовая отмена недоступна в этой версии Instagram</string>
-    <string name="ig_downloader_folder_hint">Папку можно выбрать в приложении Eclipse 2</string>
-    <string name="lock_code_set_in_ig">Задаётся внутри Instagram: меню Eclipse 2 &gt; Блокировка. Нажмите, чтобы открыть Instagram.</string>
-    <string name="theme_set_light">Темы для светлого режима</string>
+<string name="ig_downloader_folder_hint">Папку можно выбрать в приложении Eclipse 2</string><string name="lock_code_set_in_ig">Задаётся внутри Instagram: меню Eclipse 2 &gt; Блокировка и скрытые чаты. Нажмите, чтобы открыть Instagram.</string>    <string name="theme_set_light">Темы для светлого режима</string>
     <string name="theme_set_dark">Темы для тёмного режима</string>
     <string name="theme_light_same">Та же тема, что и в тёмном режиме</string>
     <string name="theme_light_stock">Стандартный Instagram (тема только в тёмном режиме)</string>
-    <string name="ig_dialog_distraction_extreme_mode">Экстремальный режим (Необратимо до переустановки)</string>
+    <string name="ig_dialog_distraction_extreme_mode">Экстремальный режим</string>
     <string name="ig_dialog_distraction_disable_stories">Отключить истории</string>
     <string name="ig_dialog_distraction_disable_feed">Отключить ленту</string>
     <string name="ig_dialog_distraction_disable_reels">Отключить Reels</string>
@@ -147,7 +145,7 @@
     <string name="ig_dialog_misc_disable_story_autoswipe">Отключить автопролистывание историй</string>
     <string name="ig_dialog_misc_disable_video_autoplay">Отключить автовоспроизведение видео</string>
     <string name="ig_dialog_misc_disable_repost">Отключить репост</string>
-    <string name="ig_dialog_clean_feed_expand_captions">Всегда показывать подписи полностью (перезапустите IG)</string>
+    <string name="ig_dialog_clean_feed_expand_captions">Всегда показывать подписи полностью</string>
     <string name="ig_dialog_clean_feed_hide_plus">Скрыть рекламу Instagram Plus</string>
     <string name="ig_dialog_clean_feed_hide_community_notes">Скрыть заметки сообщества</string>
     <string name="ig_dialog_misc_profile_follows_label">Показывать «Подписан(а) на вас» в профилях</string>
@@ -447,7 +445,7 @@
     <string name="ig_nav_tab_profile">Скрыть вкладку «Профиль»</string>
     <string name="ig_dialog_misc_spoof_last_seen">Подменять «был(а) в сети» (заморозить)</string>
     <string name="ig_dialog_misc_copy_caption">Копировать подпись</string>
-    <string name="ig_dialog_misc_photo_zoom">Увеличение фото (долгое нажатие)</string>
+    <string name="ig_dialog_misc_photo_zoom">Увеличение фото</string>
     <string name="ig_caption_copy_menu_item">Копировать подпись</string>
     <string name="ig_caption_translate_menu_item">Перевести подпись</string>
     <string name="ig_caption_translate_full">Подпись целиком</string>
@@ -482,7 +480,7 @@
     <string name="ig_story_cache_cleared">Кэшированные истории удалены</string>
     <string name="ig_dialog_ghost_chat_export">Кнопка экспорта чата в чатах</string>
     <string name="ig_chat_export">Экспорт чата</string>
-    <string name="ig_locked_coll_setting">Блокируемые коллекции Сохранённого (кнопка 🔒 в коллекции; использует код-пароль, заданный в Instagram)</string>
+    <string name="ig_locked_coll_setting">Блокируемые коллекции Сохранённого</string>
     <string name="ig_locked_coll_setting_short">Блокируемые коллекции Сохранённого (🔒 в коллекции)</string>
     <string name="ig_locked_coll_title">Заблокированная коллекция</string>
     <string name="ig_locked_coll_open">Открыть</string>
@@ -491,9 +489,7 @@
     <string name="ig_locked_coll_unlock">Разблокировать эту коллекцию</string>
     <string name="ig_locked_coll_locked">Коллекция заблокирована: она запросит ваш код-пароль</string>
     <string name="ig_locked_coll_unlocked">Коллекция разблокирована</string>
-    <string name="ig_locked_coll_need_passcode">Сначала задайте код-пароль: настройки Eclipse 2 в Instagram, Блокировка</string>
-    <string name="ig_saved_on_profile">Кнопка «Сохранённое» в вашем профиле (перезапустите Instagram)</string>
-    <string name="ig_saved_on_profile_button">Сохранённое</string>
+<string name="ig_locked_coll_need_passcode">Сначала задайте код-пароль: настройки Eclipse 2 в Instagram, Блокировка</string><string name="ig_saved_on_profile">Кнопка «Сохранённое» в вашем профиле</string>    <string name="ig_saved_on_profile_button">Сохранённое</string>
     <string name="ig_nav_tab_order">Порядок вкладок</string>
     <string name="ig_nav_tab_order_hint">Используйте стрелки, чтобы изменить порядок нижней панели. Скрытые вкладки сохраняют своё место. Изменения вступят в силу после возврата в Instagram.</string>
     <string name="ig_nav_tab_order_reset">Сбросить</string>

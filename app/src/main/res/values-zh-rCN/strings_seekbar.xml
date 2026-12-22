@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sb_title">角色</string>
-    <string name="sb_hint">展开样式即可查看动画，拖动预览可试用。 双击可查看点赞动画。</string>
     <string name="sb_selected">已选择</string>
     <string name="sb_style_default">Instagram 默认</string>
     <string name="sb_style_duck">小鸭</string>
@@ -46,13 +45,9 @@
     <string name="sb_tint">匹配视频颜色</string>
     <string name="sb_tint_desc">已播放部分使用视频的主色。</string>
     <string name="sb_needs_13">需要 Android 13 或更高版本</string>
-    <string name="sb_places">按位置</string>
-    <string name="sb_place_reels">Reels</string>
-    <string name="sb_place_feed">动态视频</string>
     <string name="sb_place_refresh">下拉刷新</string>
     <string name="sb_place_like">双击点赞</string>
     <string name="sb_place_story">快拍进度条</string>
-    <string name="sb_place_chat">聊天背景</string>
     <string name="sb_place_ring">快拍圆环</string>
     <string name="sb_place_voice">录制语音</string>
     <string name="sb_place_typing">输入中圆点</string>
@@ -81,19 +76,13 @@
     <string name="sb_desc_india">孟加拉虎在进度条上漫步，长按会吼叫。点赞后泰姬陵升起，莲花绽放。</string>
     <string name="sb_desc_ninja">小忍者围巾飞扬地冲刺。按住它会蹲下。</string>
     <string name="sb_desc_sea">友善的章鱼边游边吐泡泡。按住它会被压扁。</string>
-    <string name="sb_pic_pick">选择图片</string>
     <string name="sb_pic_change">更换图片</string>
     <string name="sb_pic_too_big">这个 GIF 太大了。请选择小于 3 MB 的。</string>
     <string name="sb_pic_failed">无法打开这张图片。请换一张试试。</string>
-    <string name="anim_title">自定义动画</string>
-    <string name="anim_hint">在 Instagram 各处移动的角色。打开一个位置即可实时预览。</string>
     <string name="anim_sync">同步角色</string>
     <string name="anim_sync_desc">所有位置使用同一个角色</string>
     <string name="anim_character">角色</string>
     <string name="anim_following">跟随同步的角色</string>
-    <string name="anim_change">更改</string>
-    <string name="anim_all">全部角色</string>
-    <string name="anim_instagram_like">Instagram 的点赞动画</string>
     <string name="anim_place_reels">Reels 进度条</string>
     <string name="anim_place_feed">动态视频进度条</string>
     <string name="anim_place_chat">动态聊天背景</string>
@@ -135,4 +124,9 @@
     <string name="sb_desc_cairo_rock">沙漠猫在尼罗河上弹奏红色吉他。点赞后乐队在黄昏的开罗前一起演奏。</string>
     <string name="sb_desc_black_rose">黑狼手握一朵黑玫瑰。点赞后锁链垂下，满月升起，花瓣飘落。</string>
     <string name="sb_desc_phoenix">小火鸟走在心跳线上。点赞后它带着火焰之翼从余烬中重生。</string>
+    <string name="sb_pic_kinds">图片、GIF 或动态 WebP（GIF 不超过 3 MB）</string>
+    <string name="sb_pic_position">位置</string>
+    <string name="sb_pic_position_hint">拖动来移动，双指缩放。方框里的部分会被使用。</string>
+    <string name="sb_pic_use">使用</string>
+    <string name="sb_pic_whole">整张图片</string>
 </resources>

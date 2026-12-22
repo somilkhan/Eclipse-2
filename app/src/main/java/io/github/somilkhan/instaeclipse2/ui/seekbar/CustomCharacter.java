@@ -36,14 +36,21 @@ public final class CustomCharacter {
     /** Settings key: when the picture last changed (seconds), 0 when there is none. */
     public static final String PREF = "characterPicture";
     public static final String FILE = "character_picture";
-    /** Longest side of the decoded picture. */
-    static final int MAX_PX = 160;
+    /** Settings key: the part of the picture to use, see {@link #packCrop}; 0 = all of it. */
+    public static final String CROP_PREF = "characterPictureCrop";
+    /** Longest side of the decoded picture (after the crop). */
+    static final int MAX_PX = 256;
+    /** Longest side a still picture is stored at, so a crop still has pixels to work with. */
+    private static final int STORE_PX = 768;
     /** Biggest GIF we keep as it is (still pictures are always shrunk). */
     public static final int MAX_ANIMATED_BYTES = 3 * 1024 * 1024;
     private static final int MAX_INPUT_BYTES = 24 * 1024 * 1024;
 
     private static volatile Drawable current;
-    private static volatile int loadedStamp, stamp;
+    private static volatile int loadedStamp, stamp, crop;
+    private static volatile int[] colours;
+    /** Goes up each time the picture's colours change, so tinted places can redo theirs. */
+    public static volatile int coloursVersion;
     private static volatile boolean loading;
     private static volatile long retryAt;
 
@@ -52,6 +59,41 @@ public final class CustomCharacter {
     /** The current picture stamp from the settings (both processes keep it up to date). */
     public static void stamp(int value) {
         stamp = value;
+    }
+
+    /** The part of the picture to use (packed, see {@link #packCrop}); set before the stamp. */
+    public static void crop(int value) {
+        crop = value;
+    }
+
+    /**
+     * A crop as one int: left, top, right and bottom in 1/255ths of the picture. 0 (or anything
+     * that is not a real box) means the whole picture.
+     */
+    public static int packCrop(float l, float t, float r, float b) {
+        int pl = Math.round(clamp01(l) * 255), pt = Math.round(clamp01(t) * 255);
+        int pr = Math.round(clamp01(r) * 255), pb = Math.round(clamp01(b) * 255);
+        if (pr - pl < 8 || pb - pt < 8 || pl == 0 && pt == 0 && pr == 255 && pb == 255) return 0;
+        return pl << 24 | pt << 16 | pr << 8 | pb;
+    }
+
+    /** {@link #packCrop} back to {l, t, r, b} in 0..1, or null for the whole picture. */
+    @Nullable
+    public static float[] unpackCrop(int v) {
+        if (v == 0) return null;
+        float l = (v >>> 24 & 255) / 255f, t = (v >>> 16 & 255) / 255f, r = (v >>> 8 & 255) / 255f, b = (v & 255) / 255f;
+        return r - l > 0.02f && b - t > 0.02f ? new float[]{l, t, r, b} : null;
+    }
+
+    private static float clamp01(float v) {
+        return Math.max(0f, Math.min(1f, v));
+    }
+
+    /** Two colours taken from the picture (most colourful, then the rest), or null before it loads. */
+    @Nullable
+    public static int[] colours() {
+        drawable();
+        return colours;
     }
 
     /** The picture to draw, or null while it loads or when there is none (then the plain bar shows). */
@@ -87,12 +129,13 @@ public final class CustomCharacter {
                     }
                     if (!part.renameTo(f)) throw new java.io.IOException("rename");
                 }
-                if (f.length() > 0) d = decode(ImageDecoder.createSource(f));
+                if (f.length() > 0) d = decode(ImageDecoder.createSource(f), crop);
             }
         } catch (Throwable t) {
             android.util.Log.w("InstaEclipse", "character picture: " + t);
         }
         Drawable done = d;
+        int[] cols = d != null ? pickColours(d) : null;
         new Handler(Looper.getMainLooper()).post(() -> {
             if (done instanceof AnimatedImageDrawable a) {
                 a.setRepeatCount(AnimatedImageDrawable.REPEAT_INFINITE);
@@ -101,7 +144,11 @@ public final class CustomCharacter {
             Drawable old = current;
             current = done;
             if (old instanceof AnimatedImageDrawable a && old != done) a.stop();
-            if (done != null) loadedStamp = want;
+            if (done != null) {
+                loadedStamp = want;
+                colours = cols;
+                coloursVersion++;
+            }
             else retryAt = SystemClock.uptimeMillis() + 30_000;
             loading = false;
         });
@@ -109,11 +156,28 @@ public final class CustomCharacter {
 
     /** Decodes a picture with its longest side at most {@link #MAX_PX}; GIFs stay animated. */
     static Drawable decode(ImageDecoder.Source src) throws java.io.IOException {
+        return decode(src, 0, MAX_PX);
+    }
+
+    /** As {@link #decode(ImageDecoder.Source)}, cut to {@code crop} first (it works on GIFs too). */
+    static Drawable decode(ImageDecoder.Source src, int crop) throws java.io.IOException {
+        return decode(src, crop, MAX_PX);
+    }
+
+    static Drawable decode(ImageDecoder.Source src, int crop, int maxPx) throws java.io.IOException {
+        float[] box = unpackCrop(crop);
         Drawable d = ImageDecoder.decodeDrawable(src, (dec, info, s) -> {
             dec.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);   // also fine on software canvases
             int w = info.getSize().getWidth(), h = info.getSize().getHeight();
-            float k = Math.min(1f, MAX_PX / (float) Math.max(1, Math.max(w, h)));
-            if (k < 1f) dec.setTargetSize(Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)));
+            float cw = box == null ? w : w * (box[2] - box[0]), ch = box == null ? h : h * (box[3] - box[1]);
+            float k = Math.min(1f, maxPx / Math.max(1f, Math.max(cw, ch)));
+            int tw = Math.max(1, Math.round(w * k)), th = Math.max(1, Math.round(h * k));
+            if (k < 1f) dec.setTargetSize(tw, th);
+            if (box != null) {
+                android.graphics.Rect r = new android.graphics.Rect(Math.round(box[0] * tw), Math.round(box[1] * th),
+                        Math.round(box[2] * tw), Math.round(box[3] * th));
+                if (r.width() > 0 && r.height() > 0) dec.setCrop(r);
+            }
         });
         d.setBounds(0, 0, Math.max(1, d.getIntrinsicWidth()), Math.max(1, d.getIntrinsicHeight()));
         return d;
@@ -132,7 +196,7 @@ public final class CustomCharacter {
                 if (in == null) return io.github.somilkhan.instaeclipse2.R.string.sb_pic_failed;
                 copy(in, out, MAX_INPUT_BYTES);
             }
-            Drawable d = decode(ImageDecoder.createSource(tmp));
+            Drawable d = decode(ImageDecoder.createSource(tmp), 0, STORE_PX);
             if (d instanceof AnimatedImageDrawable) {
                 if (tmp.length() > MAX_ANIMATED_BYTES) return io.github.somilkhan.instaeclipse2.R.string.sb_pic_too_big;
             } else {
@@ -164,6 +228,59 @@ public final class CustomCharacter {
         return new File(ctx.getFilesDir(), FILE).length() > 0;
     }
 
+    /** The stored picture at editing size (for the crop screen), or null. Companion side, off the main thread. */
+    @Nullable
+    public static Drawable forEditing(Context ctx) {
+        try {
+            File f = new File(ctx.getFilesDir(), FILE);
+            return f.length() > 0 ? decode(ImageDecoder.createSource(f), 0, STORE_PX) : null;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** The most colourful quarter of the picture's pixels and the rest, averaged, as two colours. */
+    private static int[] pickColours(Drawable d) {
+        try {
+            Bitmap b = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(b);
+            Drawable.ConstantState cs = d.getConstantState();
+            Drawable copy = cs != null ? cs.newDrawable().mutate() : d;
+            android.graphics.Rect old = new android.graphics.Rect(d.getBounds());
+            copy.setBounds(0, 0, 16, 16);
+            copy.draw(c);
+            if (copy == d) d.setBounds(old);
+            int[] px = new int[256];
+            b.getPixels(px, 0, 16, 0, 0, 16, 16);
+            b.recycle();
+            java.util.List<float[]> hsv = new java.util.ArrayList<>();
+            for (int p : px) {
+                if ((p >>> 24) < 128) continue;
+                float[] v = new float[3];
+                android.graphics.Color.colorToHSV(p, v);
+                hsv.add(v);
+            }
+            if (hsv.size() < 4) return null;
+            hsv.sort((x, y) -> Float.compare(y[1] * y[2], x[1] * x[2]));
+            int q = Math.max(1, hsv.size() / 4);
+            return new int[]{mean(hsv.subList(0, q)), mean(hsv.subList(q, hsv.size()))};
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private static int mean(java.util.List<float[]> list) {
+        float r = 0, g = 0, b = 0;
+        for (float[] v : list) {
+            int c = android.graphics.Color.HSVToColor(v);
+            r += (c >> 16 & 255);
+            g += (c >> 8 & 255);
+            b += (c & 255);
+        }
+        int n = list.size();
+        return 0xFF000000 | Math.round(r / n) << 16 | Math.round(g / n) << 8 | Math.round(b / n);
+    }
+
     private static final class TooBig extends java.io.IOException {}
 
     private static void copy(InputStream in, java.io.OutputStream out, int max) throws java.io.IOException {
@@ -182,7 +299,7 @@ public final class CustomCharacter {
      * Draws the picture centred on (cx, cy), {@code h} tall (width follows the picture), or a
      * plain white dot while there is none.
      */
-    static void draw(Canvas c, float cx, float cy, float h, android.graphics.Paint dotPaint) {
+    public static void draw(Canvas c, float cx, float cy, float h, android.graphics.Paint dotPaint) {
         Drawable d = drawable();
         if (d == null) {
             dotPaint.setShader(null);

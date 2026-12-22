@@ -165,7 +165,7 @@
     <string name="menu_desc_safety_pause">Nach Startabstürzen pausierte Funktionen erneut versuchen</string>
     <string name="menu_desc_clear_cache">Vom Cache von Instagram belegten Speicher freigeben</string>
     <string name="menu_desc_auto_clear_cache">Cache leeren, wenn er zu groß wird</string>
-    <string name="ig_story_ring_color">Ring ungesehener Stories (nicht in der Startleiste)</string>
+    <string name="ig_story_ring_color">Story-Ring-Farbe</string>
     <string name="ig_profile_spoofer_name">Name</string>
     <string name="ig_profile_spoofer_bio">Bio</string>
     <string name="ig_post_counts_likes">Gefällt mir</string>
@@ -255,17 +255,7 @@
     <string name="logs_clear_confirm_title">Alle Protokolle löschen?</string>
     <string name="logs_clear_confirm_body">Dadurch werden die gespeicherten Instagram- und Eclipse 2-Protokolle dauerhaft gelöscht. Exportiere vorher alles, was du brauchst.</string>
     <string name="logs_clear_confirm_action">Protokolle löschen</string>
-    <string name="menu_health_summary">Laufzeit %1$d · Installiert %2$d · Ausstehend %3$d · Fehlgeschlagen %4$d</string>
-    <string name="menu_health_title">Funktionszustand</string>
-    <string name="menu_health_runtime">Zur Laufzeit beobachtet (%1$d)</string>
-    <string name="menu_health_installed">Installiert, wartet auf ein Laufzeitsignal (%1$d)</string>
-    <string name="menu_health_unverified">Noch nicht ausgeführt oder überprüft (%1$d)</string>
-    <string name="menu_health_failed">Fehlgeschlagen (%1$d)</string>
     <string name="menu_health_note">„Funktioniert“ bedeutet, dass Instagram diese Funktion erfolgreich genutzt hat. „Bereit“ bedeutet, dass sie eingerichtet ist, aber noch keine Nutzung gemeldet hat. „Nicht geprüft“ bedeutet, dass es noch kein Erfolgssignal gibt. Probiere sie in Instagram aus. „Fehlgeschlagen“ bedeutet, dass die Einrichtung nicht abgeschlossen wurde. Den Grund findest du in den Protokollen.</string>
-    <string name="menu_health_state_runtime">Zur Laufzeit beobachtet</string>
-    <string name="menu_health_state_installed">Installiert, wartet auf ein Laufzeitsignal</string>
-    <string name="menu_health_state_unverified">Noch nicht ausgeführt oder überprüft</string>
-    <string name="menu_health_state_failed">Fehlgeschlagen</string>
     <string name="menu_health_sheet_intro">Status von %1$d aktivierten Funktionen in diesem Instagram-Prozess</string>
     <string name="menu_health_short_runtime">Funktioniert</string>
     <string name="menu_health_short_installed">Bereit</string>

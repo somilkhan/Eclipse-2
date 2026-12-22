@@ -193,7 +193,7 @@
     <string name="ig_back_leaves_home">Bakåt på Hem lämnar Instagram</string>
     <string name="ig_feed_corner_radius">Rundade inläggshörn</string>
     <string name="ig_story_tray_size">Storlek på storyfältet</string>
-    <string name="ig_story_ring_color">Färg på ring för osedda stories (inte i hemfältet)</string>
+    <string name="ig_story_ring_color">Färg på story-ringen</string>
     <string name="ig_story_ring_default">Instagrams standard</string>
     <string name="ig_spoof_device">Imitera enhet (HDR-video)</string>
     <string name="ig_spoof_device_note">Instagram ser den här telefonen som den valda enheten. Det låser upp HDR-video och andra funktioner som Instagram begränsar till de telefonerna, och lägger till motsvarande utvecklaralternativ. Starta om Instagram för att tillämpa. Instagram kan be dig bekräfta ditt konto en gång.</string>
@@ -389,17 +389,7 @@
     <string name="logs_clear_confirm_title">Rensa alla loggar?</string>
     <string name="logs_clear_confirm_body">Det här rensar sparade Instagram- och Eclipse 2-loggar permanent. Exportera först allt du behöver.</string>
     <string name="logs_clear_confirm_action">Rensa loggar</string>
-    <string name="menu_health_summary">Körtid %1$d · Installerade %2$d · Väntande %3$d · Misslyckade %4$d</string>
-    <string name="menu_health_title">Funktionshälsa</string>
-    <string name="menu_health_runtime">Observerad vid körning (%1$d)</string>
-    <string name="menu_health_installed">Installerad, väntar på en körningssignal (%1$d)</string>
-    <string name="menu_health_unverified">Ännu inte använd eller verifierad (%1$d)</string>
-    <string name="menu_health_failed">Misslyckades (%1$d)</string>
     <string name="menu_health_note">Fungerar betyder att Instagram har använt funktionen. Redo betyder att den är inställd men ännu inte har rapporterat någon användning. Inte kontrollerad betyder att det ännu inte finns någon lyckad signal, så prova den i Instagram. Misslyckades betyder att installationen inte slutfördes, öppna Loggar för att se orsaken.</string>
-    <string name="menu_health_state_runtime">Observerad vid körning</string>
-    <string name="menu_health_state_installed">Installerad, väntar på en körningssignal</string>
-    <string name="menu_health_state_unverified">Ännu inte använd eller verifierad</string>
-    <string name="menu_health_state_failed">Misslyckades</string>
     <string name="menu_health_sheet_intro">Status för %1$d aktiverade funktioner i den här Instagram-processen</string>
     <string name="menu_health_short_runtime">Fungerar</string>
     <string name="menu_health_short_installed">Redo</string>
@@ -500,7 +490,7 @@
     <string name="ig_feat_hide_profile_highlights">Dölj höjdpunkter</string>
     <string name="ig_feat_hide_profile_interests">Dölj intressen</string>
     <string name="ig_feat_hide_profile_song">Dölj låt</string>
-    <string name="ig_free_app_icons">Gratis appikoner (långtryck på Instagram-logotypen)</string>
+    <string name="ig_free_app_icons">Gratis appikoner</string>
     <string name="ig_glass_tab_bar">Glasigt navigeringsfält</string>
     <string name="ig_notif_group_title">Gruppera aviseringar</string>
     <string name="ig_reels_filter_ai">Dölj AI-märkta reels</string>

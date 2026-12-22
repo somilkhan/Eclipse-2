@@ -257,19 +257,19 @@ public class CompanionFeaturesTest {
         }
     }
 
-    @Test public void appAndAccountOffersPatchDiagnostics() {
+    @Test public void fixProblemsOffersPatchDiagnostics() {
         FeaturesFragment f = features();
         String label = controller.get().getString(R.string.tool_patch_diagnostics);
         String sub = controller.get().getString(R.string.tool_patch_diagnostics_sub);
         assertTrue("the row must be reachable from the app menu", !label.trim().isEmpty() && !sub.trim().isEmpty());
 
-        openSection(f, R.string.menu_app);
+        openSection(f, R.string.qa_fix_problems);
         int row = -1;
         List<FeaturesFragment.FeatureItem> rows = items(f);
         for (int i = 0; i < rows.size(); i++) {
             if (label.equals(rows.get(i).title)) { row = i; break; }
         }
-        assertTrue("App & Account shows \"" + label + "\"", row >= 0);
+        assertTrue("Fix problems shows \"" + label + "\"", row >= 0);
         assertEquals(FeaturesFragment.FeatureItem.TYPE_CLICKABLE, rows.get(row).type);
         assertEquals(sub, rows.get(row).subtitle);
 

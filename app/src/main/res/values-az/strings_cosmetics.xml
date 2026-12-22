@@ -2,10 +2,8 @@
 <resources>
     <string name="cos_title">Kosmetika</string>
     <string name="cos_hint">Instagram necə görünür və hərəkət edir: personajlar, bəyənmələr, hekayə halqaları, şriftlər və emoji.</string>
-    <string name="cos_moved">Kosmetikaya köçürüldü</string>
     <string name="cos_characters">Personajlar</string>
     <string name="cos_studio_hint">Yer seçin, sonra kart. Hər kart Instagram-da olduğu kimi canlı oynayır.</string>
     <string name="cos_show_in">Göstər</string>
     <string name="cos_like_in_instagram">Instagram-ın öz bəyənmə animasiyaları Instagram menyusunda, Kosmetika bölməsində seçilir.</string>
-    <string name="cos_theme_note">Rənglər Fərdi mövzuda qalır.</string>
 </resources>

@@ -59,8 +59,8 @@ public class IeDialog {
             dark = night;
             bg = own(R.attr.ieSurfaceHigh, dark ? 0xFF1C2126 : 0xFFFFF8F8);
             field = own(R.attr.ieSurfaceHighest, dark ? 0xFF2A3036 : 0xFFF6E4E6);
-            text = dark ? 0xFFF5F5F5 : 0xFF111111;
-            sub = dark ? 0xFFB4BAC0 : 0xFF524345;
+            text = own(R.attr.ieOnSurface, dark ? 0xFFF5F5F5 : 0xFF111111);
+            sub = own(R.attr.ieOnSurfaceVariant, dark ? 0xFFB4BAC0 : 0xFF524345);
             line = dark ? 0x22FFFFFF : 0x14000000;
             accent = own(R.attr.iePrimary, dark ? 0xFFFFB1C2 : 0xFF9A3D58);
             border = dark ? 0x33FFFFFF : 0x1F000000;

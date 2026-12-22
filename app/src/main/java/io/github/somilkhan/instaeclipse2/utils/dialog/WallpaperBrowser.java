@@ -180,10 +180,12 @@ public final class WallpaperBrowser {
 
     private void buildTabs() {
         tabRow.removeAllViews();
-        int[] labels = {R.string.wp_tab_live, R.string.wp_tab_moving, R.string.wp_tab_library, R.string.wp_tab_own};
+        // "Your own" comes first, like in every Cosmetics grid.
+        int[] order = {TAB_OWN, TAB_LIVE, TAB_MOVING, TAB_LIBRARY};
+        int[] labels = {R.string.wp_tab_own, R.string.wp_tab_live, R.string.wp_tab_moving, R.string.wp_tab_library};
         for (int i = 0; i < labels.length; i++) {
-            final int k = i;
-            tabRow.addView(chip(t(labels[i]), tab == i, () -> {
+            final int k = order[i];
+            tabRow.addView(chip(t(labels[i]), tab == k, () -> {
                 tab = k;
                 lastTab = k;
                 buildTabs();
@@ -243,7 +245,7 @@ public final class WallpaperBrowser {
 
     private LinearLayout.LayoutParams cell(boolean first) {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
-        if (first) lp.rightMargin = sheet.dp(5); else lp.leftMargin = sheet.dp(5);
+        if (first) lp.setMarginEnd(sheet.dp(5)); else lp.setMarginStart(sheet.dp(5));
         return lp;
     }
 
@@ -310,6 +312,7 @@ public final class WallpaperBrowser {
             c.setTextColor(Color.WHITE);
             c.setShadowLayer(sheet.dp(3), 0, sheet.dp(1), 0x99000000);
             c.setMaxLines(2);
+            c.setEllipsize(android.text.TextUtils.TruncateAt.END);
             c.setPadding(sheet.dp(10), sheet.dp(18), sheet.dp(10), sheet.dp(8));
             c.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, new int[]{0x8C000000, 0x00000000}));
             return c;
@@ -656,6 +659,9 @@ public final class WallpaperBrowser {
             c.setTextSize(13);
             c.setGravity(Gravity.CENTER);
             c.setMaxLines(2);
+            // Long words (Russian, Greek, French) shrink a little instead of breaking mid-word.
+            c.setAutoSizeTextTypeUniformWithConfiguration(10, 13, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+            c.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
             c.setMinHeight(sheet.dp(40));
             c.setPadding(sheet.dp(6), sheet.dp(8), sheet.dp(6), sheet.dp(8));
             c.setTypeface(active ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
@@ -679,7 +685,7 @@ public final class WallpaperBrowser {
             l.setTextSize(14);
             l.setTypeface(Typeface.DEFAULT_BOLD);
             l.setTextColor(sheet.sub);
-            l.setPadding(sheet.dp(4), sheet.dp(18), 0, sheet.dp(2));
+            l.setPaddingRelative(sheet.dp(4), sheet.dp(18), 0, sheet.dp(2));
             return l;
         });
     }
@@ -690,7 +696,7 @@ public final class WallpaperBrowser {
             l.setText(s);
             l.setTextSize(15);
             l.setTextColor(sheet.text);
-            l.setPadding(sheet.dp(4), sheet.dp(10), 0, sheet.dp(2));
+            l.setPaddingRelative(sheet.dp(4), sheet.dp(10), 0, sheet.dp(2));
             return l;
         });
     }
@@ -765,7 +771,7 @@ public final class WallpaperBrowser {
             b.setTextColor(sheet.sub);
             texts.addView(a);
             texts.addView(b);
-            texts.setPadding(sheet.dp(4), 0, sheet.dp(8), 0);
+            texts.setPaddingRelative(sheet.dp(4), 0, sheet.dp(8), 0);
             r.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             android.widget.Switch sw = new android.widget.Switch(sheet.ctx);
             sw.setChecked(on);

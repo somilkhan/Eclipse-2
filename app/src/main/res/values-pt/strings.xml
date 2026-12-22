@@ -128,13 +128,11 @@
     <string name="ig_bulk_unsend_go">Cancelar envio</string>
     <string name="ig_bulk_unsend_done">Envio cancelado de %1$d mensagem(ns)</string>
     <string name="ig_bulk_unsend_unavailable">Cancelar várias não está disponível nesta versão do Instagram</string>
-    <string name="ig_downloader_folder_hint">Defina a pasta pelo app Eclipse 2</string>
-    <string name="lock_code_set_in_ig">Defina dentro do Instagram: menu do Eclipse 2 &gt; Bloqueio. Toque para abrir o Instagram.</string>
-    <string name="theme_set_light">Temas do modo claro</string>
+<string name="ig_downloader_folder_hint">Defina a pasta pelo app Eclipse 2</string><string name="lock_code_set_in_ig">Defina dentro do Instagram: menu do Eclipse 2 &gt; Bloqueio e conversas ocultas. Toque para abrir o Instagram.</string>    <string name="theme_set_light">Temas do modo claro</string>
     <string name="theme_set_dark">Temas do modo escuro</string>
     <string name="theme_light_same">Mesmo tema do modo escuro</string>
     <string name="theme_light_stock">Instagram original (tema só no modo escuro)</string>
-    <string name="ig_dialog_distraction_extreme_mode">Modo extremo (Irreversível até reinstalar)</string>
+    <string name="ig_dialog_distraction_extreme_mode">Modo extremo</string>
     <string name="ig_dialog_distraction_disable_stories">Desativar stories</string>
     <string name="ig_dialog_distraction_disable_feed">Desativar feed</string>
     <string name="ig_dialog_distraction_disable_reels">Desativar Reels</string>
@@ -146,7 +144,7 @@
     <string name="ig_dialog_misc_disable_story_autoswipe">Desativar avanço automático de stories</string>
     <string name="ig_dialog_misc_disable_video_autoplay">Desativar reprodução automática de vídeo</string>
     <string name="ig_dialog_misc_disable_repost">Desativar repostagem</string>
-    <string name="ig_dialog_clean_feed_expand_captions">Mostrar Sempre Legendas Completas (reiniciar IG)</string>
+    <string name="ig_dialog_clean_feed_expand_captions">Mostrar Sempre Legendas Completas</string>
     <string name="ig_dialog_clean_feed_hide_plus">Ocultar Promoções do Instagram Plus</string>
     <string name="ig_dialog_clean_feed_hide_community_notes">Ocultar Notas da Comunidade</string>
     <string name="ig_dialog_misc_profile_follows_label">Mostrar \"Segue-te\" nos Perfis</string>
@@ -446,7 +444,7 @@
     <string name="ig_nav_tab_profile">Ocultar separador Perfil</string>
     <string name="ig_dialog_misc_spoof_last_seen">Simular Visto por Último (congelar)</string>
     <string name="ig_dialog_misc_copy_caption">Copiar Legenda</string>
-    <string name="ig_dialog_misc_photo_zoom">Zoom de Foto (Toque Prolongado)</string>
+    <string name="ig_dialog_misc_photo_zoom">Zoom de Foto</string>
     <string name="ig_caption_copy_menu_item">Copiar Legenda</string>
     <string name="ig_caption_translate_menu_item">Traduzir Legenda</string>
     <string name="ig_caption_translate_full">Legenda completa</string>
@@ -481,7 +479,7 @@
     <string name="ig_story_cache_cleared">Stories em cache eliminadas</string>
     <string name="ig_dialog_ghost_chat_export">Botão de exportar conversa nas conversas</string>
     <string name="ig_chat_export">Exportar conversa</string>
-    <string name="ig_locked_coll_setting">Coleções guardadas bloqueáveis (botão 🔒 numa coleção; usa o código definido no Instagram)</string>
+    <string name="ig_locked_coll_setting">Coleções guardadas bloqueáveis</string>
     <string name="ig_locked_coll_setting_short">Coleções guardadas bloqueáveis (🔒 numa coleção)</string>
     <string name="ig_locked_coll_title">Coleção bloqueada</string>
     <string name="ig_locked_coll_open">Abrir</string>
@@ -490,9 +488,7 @@
     <string name="ig_locked_coll_unlock">Desbloquear esta coleção</string>
     <string name="ig_locked_coll_locked">Coleção bloqueada: vai pedir o seu código</string>
     <string name="ig_locked_coll_unlocked">Coleção desbloqueada</string>
-    <string name="ig_locked_coll_need_passcode">Defina primeiro um código: definições do Eclipse 2 no Instagram, Bloqueio</string>
-    <string name="ig_saved_on_profile">Botão Guardados no seu perfil (reinicie o Instagram)</string>
-    <string name="ig_saved_on_profile_button">Guardados</string>
+<string name="ig_locked_coll_need_passcode">Defina primeiro um código: definições do Eclipse 2 no Instagram, Bloqueio</string><string name="ig_saved_on_profile">Botão Guardados no seu perfil</string>    <string name="ig_saved_on_profile_button">Guardados</string>
     <string name="ig_nav_tab_order">Ordem dos separadores</string>
     <string name="ig_nav_tab_order_hint">Use as setas para reordenar a barra inferior. Os separadores ocultos mantêm a sua posição. Aplica-se quando voltar ao Instagram.</string>
     <string name="ig_nav_tab_order_reset">Repor</string>

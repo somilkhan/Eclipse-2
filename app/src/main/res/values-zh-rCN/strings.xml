@@ -151,15 +151,13 @@
     <string name="ig_bulk_unsend_go">撤回</string>
     <string name="ig_bulk_unsend_done">已撤回 %1$d 条消息</string>
     <string name="ig_bulk_unsend_unavailable">此 Instagram 版本不支持批量撤回</string>
-    <string name="ig_downloader_folder_hint">请在 Eclipse 2 应用中设置文件夹</string>
-    <string name="lock_code_set_in_ig">请在 Instagram 内设置：Eclipse 2 菜单 &gt; 锁定。点按打开 Instagram。</string>
-    <string name="theme_set_light">浅色模式主题</string>
+<string name="ig_downloader_folder_hint">请在 Eclipse 2 应用中设置文件夹</string><string name="lock_code_set_in_ig">请在 Instagram 内设置：Eclipse 2 菜单 &gt; 锁定和隐藏的聊天。点按打开 Instagram。</string>    <string name="theme_set_light">浅色模式主题</string>
     <string name="theme_set_dark">深色模式主题</string>
     <string name="theme_light_same">与深色模式相同的主题</string>
     <string name="theme_light_stock">原版 Instagram（仅在深色模式下应用主题）</string>
 
     <!-- Distraction-Free options -->
-    <string name="ig_dialog_distraction_extreme_mode">极端模式 (重新安装前不可逆)</string>
+    <string name="ig_dialog_distraction_extreme_mode">极端模式</string>
     <string name="ig_dialog_distraction_disable_stories">关闭限时动态</string>
     <string name="ig_dialog_distraction_disable_feed">关闭动态</string>
     <string name="ig_dialog_distraction_disable_reels">关闭连续短片</string>
@@ -173,7 +171,7 @@
     <string name="ig_dialog_misc_disable_story_autoswipe">禁用限时动态自动切换</string>
     <string name="ig_dialog_misc_disable_video_autoplay">禁用视频自动播放</string>
     <string name="ig_dialog_misc_disable_repost">禁用转发</string>
-    <string name="ig_dialog_clean_feed_expand_captions">始终显示完整说明文字（需重启 IG）</string>
+    <string name="ig_dialog_clean_feed_expand_captions">始终显示完整说明文字</string>
     <string name="ig_dialog_clean_feed_hide_plus">隐藏 Instagram Plus 推广</string>
     <string name="ig_dialog_clean_feed_hide_community_notes">隐藏社区注释</string>
     <string name="ig_dialog_misc_profile_follows_label">在主页上显示“关注了你”</string>
@@ -471,7 +469,7 @@
     <string name="ig_nav_tab_profile">隐藏个人主页标签</string>
     <string name="ig_dialog_misc_spoof_last_seen">伪造最后上线时间（冻结）</string>
     <string name="ig_dialog_misc_copy_caption">复制标题</string>
-    <string name="ig_dialog_misc_photo_zoom">图片缩放（长按）</string>
+    <string name="ig_dialog_misc_photo_zoom">图片缩放</string>
     <string name="ig_caption_copy_menu_item">复制标题</string>
     <string name="ig_caption_translate_menu_item">翻译标题</string>
     <string name="ig_caption_translate_full">完整标题</string>
@@ -506,7 +504,7 @@
     <string name="ig_story_cache_cleared">已清除缓存的限时动态</string>
     <string name="ig_dialog_ghost_chat_export">聊天中的“导出聊天”按钮</string>
     <string name="ig_chat_export">导出聊天</string>
-    <string name="ig_locked_coll_setting">可锁定的收藏夹（收藏夹内的 🔒 按钮；使用在 Instagram 中设置的密码）</string>
+    <string name="ig_locked_coll_setting">可锁定的收藏夹</string>
     <string name="ig_locked_coll_setting_short">可锁定的收藏夹（收藏夹内的 🔒）</string>
     <string name="ig_locked_coll_title">已锁定的收藏夹</string>
     <string name="ig_locked_coll_open">打开</string>
@@ -515,9 +513,7 @@
     <string name="ig_locked_coll_unlock">解锁此收藏夹</string>
     <string name="ig_locked_coll_locked">收藏夹已锁定：将会要求输入密码</string>
     <string name="ig_locked_coll_unlocked">收藏夹已解锁</string>
-    <string name="ig_locked_coll_need_passcode">请先设置密码：在 Instagram 中打开 Eclipse 2 设置 → 锁定</string>
-    <string name="ig_saved_on_profile">在主页上显示“收藏”按钮（需重启 Instagram）</string>
-    <string name="ig_saved_on_profile_button">收藏</string>
+<string name="ig_locked_coll_need_passcode">请先设置密码：在 Instagram 中打开 Eclipse 2 设置 → 锁定</string><string name="ig_saved_on_profile">在主页上显示“收藏”按钮</string>    <string name="ig_saved_on_profile_button">收藏</string>
     <string name="ig_nav_tab_order">标签顺序</string>
     <string name="ig_nav_tab_order_hint">使用箭头重新排列底部栏。隐藏的标签会保留原位。返回 Instagram 后生效。</string>
     <string name="ig_nav_tab_order_reset">重置</string>

@@ -1,10 +1,8 @@
 package io.github.somilkhan.instaeclipse2.utils.dialog;
 
 import android.app.Activity;
-import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
-import android.graphics.Paint;
 import android.graphics.PorterDuff;
 import android.graphics.Typeface;
 import android.view.Gravity;
@@ -34,12 +32,11 @@ import io.github.somilkhan.instaeclipse2.utils.toast.IeToast;
 
 /**
  * "Browse" sheet for Custom font / Custom emoji: the free sets from {@link FontCatalog} with a
- * preview, name, size and licence (text fonts grouped by style). Tapping one downloads it with a
+ * preview, name and size (text fonts grouped by style), and one "Licences and credits" row at the end. Tapping one downloads it with a
  * cancelable progress dialog, checks it and turns it on like a picked file; applies after restart.
  */
 public final class FontBrowser {
 
-    private static final String LICENCES_URL = "https://eclipsemods.com/projects/instaeclipse/#fonts";
     private static final String[] STYLES = {"clean", "round", "techy", "easy to read", "serif", "mono",
             "handwriting", "fun", "arabic"};
     private static final int[] STYLE_LABELS = {R.string.ig_font_style_clean, R.string.ig_font_style_round,
@@ -99,7 +96,7 @@ public final class FontBrowser {
                 }
             }
         }
-        sheet.view(footer(act, sheet));
+        sheet.grouped(licencesRow(act, sheet, list));
         new Thread(() -> {
             for (Map.Entry<FontCatalog.Entry, ImageView> p : previews.entrySet()) {
                 if (!sheet.isShowing()) return;
@@ -168,7 +165,7 @@ public final class FontBrowser {
             TextView sub = new TextView(sheet.ctx);
             String size = android.text.format.Formatter.formatShortFileSize(sheet.ctx, e.bytes);
             if (e.bytes > FontCatalog.LARGE_BYTES) size += "  ·  " + I18n.t(sheet.ctx, R.string.ig_font_large_download);
-            sub.setText(e.licence.isEmpty() ? size : size + "  ·  " + e.licence);
+            sub.setText(size);
             sub.setTextColor(sheet.sub);
             sub.setTextSize(14);
             LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
@@ -195,25 +192,83 @@ public final class FontBrowser {
         });
     }
 
-    private static TextView footer(Activity act, IeDialog sheet) {
+    /** The one place that names every set with its licence and credit; each opens its full licence. */
+    private static View licencesRow(Activity act, IeDialog sheet, List<FontCatalog.Entry> list) {
         return IgColorRemapEngine.withBypass(() -> {
+            LinearLayout row = new LinearLayout(sheet.ctx);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setMinimumHeight(sheet.dp(56));
+            row.setPaddingRelative(sheet.dp(16), sheet.dp(10), sheet.dp(16), sheet.dp(10));
             TextView t = new TextView(sheet.ctx);
-            t.setText(I18n.t(act, R.string.ig_font_browse_footer));
-            t.setTextColor(sheet.sub);
-            t.setTextSize(14);
-            t.setGravity(Gravity.CENTER);
-            t.setPaintFlags(t.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
-            t.setPadding(sheet.dp(8), sheet.dp(14), sheet.dp(8), sheet.dp(6));
-            t.setMinHeight(sheet.dp(48));
-            t.setOnClickListener(v -> {
-                try {
-                    Intent i = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(LICENCES_URL));
-                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    act.startActivity(i);
-                } catch (Throwable ignored) {}
-            });
-            return t;
+            t.setText(I18n.t(act, R.string.ig_font_licences_row));
+            t.setTextColor(sheet.text);
+            t.setTextSize(16);
+            t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            row.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+            ImageView chev = new ImageView(sheet.ctx);
+            chev.setImageDrawable(I18n.drawable(sheet.ctx, R.drawable.ic_chevron_right));
+            chev.setImageTintList(ColorStateList.valueOf(sheet.sub));
+            if (chev.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL || act.getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) chev.setScaleX(-1f);
+            chev.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            row.addView(chev, new LinearLayout.LayoutParams(sheet.dp(20), sheet.dp(20)));
+            row.setClickable(true);
+            row.setFocusable(true);
+            row.setOnClickListener(v -> showLicences(act, list));
+            return row;
         });
+    }
+
+    private static void showLicences(Activity act, List<FontCatalog.Entry> list) {
+        IeDialog d = new IeDialog(act);
+        d.title(I18n.t(act, R.string.ig_font_licences_row)).message(I18n.t(act, R.string.ig_font_licences_hint));
+        for (FontCatalog.Entry e : list) {
+            d.grouped(IgColorRemapEngine.withBypass(() -> {
+                LinearLayout col = new LinearLayout(d.ctx);
+                col.setOrientation(LinearLayout.VERTICAL);
+                col.setMinimumHeight(d.dp(56));
+                col.setGravity(Gravity.CENTER_VERTICAL);
+                col.setPaddingRelative(d.dp(16), d.dp(10), d.dp(16), d.dp(10));
+                TextView name = new TextView(d.ctx);
+                name.setText(e.name);
+                name.setTextColor(d.text);
+                name.setTextSize(16);
+                name.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+                col.addView(name);
+                StringBuilder sb = new StringBuilder();
+                if (!e.licence.isEmpty()) sb.append(e.licence);
+                if (!e.credit.isEmpty()) sb.append(sb.length() > 0 ? "\n" : "").append(e.credit);
+                if (!e.source.isEmpty()) sb.append(sb.length() > 0 ? "\n" : "")
+                        .append(I18n.t(act, R.string.ig_font_source, e.source));
+                if (sb.length() > 0) {
+                    TextView sub = new TextView(d.ctx);
+                    sub.setText(sb);
+                    sub.setTextColor(d.sub);
+                    sub.setTextSize(14);
+                    col.addView(sub);
+                }
+                col.setClickable(true);
+                col.setFocusable(true);
+                col.setContentDescription(e.name + ", " + sb);
+                col.setOnClickListener(v -> showLicenceText(act, e));
+                return col;
+            }));
+        }
+        d.secondary(I18n.t(act, R.string.ig_font_licences_close), () -> {});
+        d.show();
+    }
+
+    private static void showLicenceText(Activity act, FontCatalog.Entry e) {
+        new Thread(() -> {
+            String text = FontCatalog.licenceText(act, e);
+            act.runOnUiThread(() -> {
+                IeDialog d = new IeDialog(act);
+                d.title(e.name);
+                if (text == null) d.message(I18n.t(act, R.string.ig_font_browse_offline));
+                else d.selectableText(text.trim(), 400).setSelection(0);
+                d.secondary(I18n.t(act, R.string.ig_font_licences_close), () -> {});
+                d.show();
+            });
+        }, "ie-font-licence").start();
     }
 
     private static void download(Activity act, IeDialog sheet, FontCatalog.Entry e, Runnable onApplied) {

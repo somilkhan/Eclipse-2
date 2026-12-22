@@ -26,7 +26,11 @@ public final class RingArt {
     private static final float LIGHT_X = -0.62f, LIGHT_Y = -0.78f;  // light comes from the top left
 
     private final int style, look;
-    private final int[] cols;
+    private int[] cols;
+    private int colsVersion = -1;
+    // "Your picture": where the ride is, so the picture can be drawn there over the avatar.
+    private float picX, picY, picW;
+    private boolean picRide;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Matrix m = new Matrix();
     private final RectF rf = new RectF();
@@ -52,6 +56,12 @@ public final class RingArt {
             case 16: case 3: case 17: look = BLADE; break;
             default: look = GLOW;
         }
+        colours();
+    }
+
+    /** The tube's colours; "Your picture" takes them from the picture, once it has loaded. */
+    private void colours() {
+        colsVersion = CustomCharacter.coloursVersion;
         int[] pal = StoryBarArt.palette(style);
         int a = pal[0], b = pal[1];
         if (look == INK) {                     // ink is near black: lift it so the shading still reads
@@ -66,6 +76,7 @@ public final class RingArt {
             cols = CountryArt.ringColours(style);
             return;
         }
+        madeR = -1f;
         float[] hsv = new float[3];
         Color.colorToHSV(mix(a, b, 0.5f), hsv);
         hsv[0] = (hsv[0] + 35f) % 360f;
@@ -117,6 +128,7 @@ public final class RingArt {
         // Outer edge where Instagram's is; the extra width goes inwards, under the avatar's edge.
         float r = Math.min(ring.width(), ring.height()) / 2f + stroke / 2f - w / 2f - 0.5f;
         if (r <= w) return;
+        if (style == CustomCharacter.STYLE && colsVersion != CustomCharacter.coloursVersion) colours();
         if (Math.abs(r - madeR) > 0.5f || Math.abs(w - madeW) > 0.5f) make(r, w);
 
         float t = ((now + (long) (seed * LAP_MS)) % (LAP_MS * 60)) / (float) LAP_MS;
@@ -222,6 +234,15 @@ public final class RingArt {
         c.drawArc(rf, deg - 90f - tail, tail, false, p);
         p.setStrokeCap(Paint.Cap.BUTT);
 
+        if (picRide) {                       // "Your picture" rides here; drawn over the avatar by drawScene
+            picX = px;
+            picY = py;
+            picW = w;
+            p.setStrokeWidth(w);
+            p.setShader(null);
+            p.setStyle(Paint.Style.STROKE);
+            return;
+        }
         // The drop: a round head and a tail that grows when it rushes and pulls in, bulging a little,
         // when it brakes. It rides inside the tube, so the avatar on top never hides it.
         float h = bead * (1f + 0.4f * Math.max(0f, -stretch));
@@ -273,7 +294,7 @@ public final class RingArt {
 
     /** Whether this ring draws the character's own scene (Android 13+, see {@link SceneShaders}). */
     public boolean scene() {
-        return SceneGpu.hasRing(style);
+        return style == CustomCharacter.STYLE || SceneGpu.hasRing(style);
     }
 
     /**
@@ -282,6 +303,23 @@ public final class RingArt {
      * program is not there, so the caller can draw the shared ring instead.
      */
     public boolean drawScene(Canvas c, float cx, float cy, float r, float stroke, float avatar, long now, boolean dark) {
+        if (style == CustomCharacter.STYLE) {
+            // The picture's colours as the tube, and the picture itself riding round it, upright.
+            rf.set(cx - r, cy - r, cx + r, cy + r);
+            picRide = CustomCharacter.drawable() != null;
+            draw(c, rf, stroke, now, now > 0);
+            if (picRide && picW > 0f) {
+                float h = Math.max(stroke * 4.2f, r * 0.42f);
+                p.setShader(null);
+                p.setStyle(Paint.Style.FILL);
+                p.setColor(0x40000000);                     // a soft shadow so it reads on any photo
+                c.drawCircle(picX, picY + h * 0.06f, h * 0.5f, p);
+                CustomCharacter.draw(c, picX, picY, h, p);
+                p.setStyle(Paint.Style.STROKE);
+            }
+            picRide = false;
+            return true;
+        }
         if (android.os.Build.VERSION.SDK_INT < 33) return false;
         android.graphics.RuntimeShader s = SceneGpu.ring(style);
         if (s == null) return false;

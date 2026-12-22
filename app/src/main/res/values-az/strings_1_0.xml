@@ -164,7 +164,7 @@
     <string name="menu_desc_safety_pause">Başlanğıc qəzalarından sonra dayandırılmış funksiyaları yenidən sına</string>
     <string name="menu_desc_clear_cache">Instagram keşinin tutduğu yeri boşalt</string>
     <string name="menu_desc_auto_clear_cache">Keş çox böyüyəndə təmizlə</string>
-    <string name="ig_story_ring_color">Baxılmamış hekayə halqasının rəngi (ana lentdə deyil)</string>
+    <string name="ig_story_ring_color">Hekayə halqasının rəngi</string>
     <string name="ig_profile_spoofer_bio">Bio</string>
     <string name="ie_info_allow_screenshots">Instagram bəzi söhbətlərdə və bir dəfəlik medialar üçün ekran görüntüsünü və ekran yazısını bloklayır. Bu, həmin bloku cihazınızda aradan qaldırır. Qarşı tərəfə bildiriş getməməsi üçün həmçinin Kölgə Rejimi › Ekran Görüntüsü Aşkarlanmasını Atla seçimini aktiv edin.</string>
     <string name="ie_info_bypass_screenshot">Söhbətin və ya bir dəfəlik medianın ekran görüntüsünü çəkdikdə Instagram-ın qarşı tərəfə bildiriş göndərməsinin qarşısını alır. Ekran görüntüsü çəkə bilmək üçün həmçinin Mesajlar › DM-lərdə Ekran Görüntüsünə İcazə Ver seçimini aktiv edin.</string>
@@ -251,17 +251,7 @@
     <string name="logs_clear_confirm_title">Bütün qeydlər təmizlənsin?</string>
     <string name="logs_clear_confirm_body">Bu, saxlanmış Instagram və Eclipse 2 qeydlərini həmişəlik silir. Əvvəlcə lazım olanları ixrac edin.</string>
     <string name="logs_clear_confirm_action">Qeydləri təmizlə</string>
-    <string name="menu_health_summary">İcra %1$d · Quraşdırılıb %2$d · Gözləyir %3$d · Uğursuz %4$d</string>
-    <string name="menu_health_title">Funksiya vəziyyəti</string>
-    <string name="menu_health_runtime">İcra müşahidə edilib (%1$d)</string>
-    <string name="menu_health_installed">Quraşdırılıb; icra siqnalı gözlənilir (%1$d)</string>
-    <string name="menu_health_unverified">Hələ sınanmayıb və ya yoxlanmayıb (%1$d)</string>
-    <string name="menu_health_failed">Uğursuz (%1$d)</string>
     <string name="menu_health_note">İşləyir Instagram-ın bu funksiyadan uğurla istifadə etdiyini bildirir. Hazır qurulduğunu, lakin hələ istifadə bildirmədiyini bildirir. Yoxlanmayıb hələ uğur siqnalı olmadığını bildirir; Instagram-da sınayın. Uğursuz qurulmanın tamamlanmadığını bildirir; səbəb üçün Qeydləri açın.</string>
-    <string name="menu_health_state_runtime">İcra müşahidə edilib</string>
-    <string name="menu_health_state_installed">Quraşdırılıb; icra siqnalı gözlənilir</string>
-    <string name="menu_health_state_unverified">Hələ sınanmayıb və ya yoxlanmayıb</string>
-    <string name="menu_health_state_failed">Uğursuz</string>
     <string name="menu_health_sheet_intro">Bu Instagram prosesində %1$d aktiv funksiyanın vəziyyəti</string>
     <string name="menu_health_short_runtime">İşləyir</string>
     <string name="menu_health_short_installed">Hazır</string>

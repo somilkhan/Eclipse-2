@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sb_title">Personajlar</string>
-    <string name="sb_hint">Hərəkətini görmək üçün dizaynı açın. Sınamaq üçün önizləməni sürüşdürün. Bəyənməsini görmək üçün iki dəfə toxun.</string>
     <string name="sb_selected">Seçildi</string>
     <string name="sb_style_default">Instagram standartı</string>
     <string name="sb_style_duck">Ördək</string>
@@ -46,13 +45,9 @@
     <string name="sb_tint">Videonun rənglərinə uyğunlaşdır</string>
     <string name="sb_tint_desc">Oynadılmış hissə videonun əsas rəngini alır.</string>
     <string name="sb_needs_13">Android 13+ tələb olunur</string>
-    <string name="sb_places">Hər yer üçün</string>
-    <string name="sb_place_reels">Reels</string>
-    <string name="sb_place_feed">Lent videoları</string>
     <string name="sb_place_refresh">Yeniləmək üçün çək</string>
     <string name="sb_place_like">İki dəfə toxunaraq bəyən</string>
     <string name="sb_place_story">Hekayə irəliləmə zolağı</string>
-    <string name="sb_place_chat">Söhbət fonu</string>
     <string name="sb_place_ring">Hekayə halqaları</string>
     <string name="sb_place_voice">Səs yazısı</string>
     <string name="sb_place_typing">Yazma nöqtələri</string>
@@ -81,19 +76,13 @@
     <string name="sb_desc_india">Benqal pələngi zolaqda gəzir və basıb saxlayanda nərə çəkir. Bəyən: Tac Mahal yüksəlir, lotus açılır.</string>
     <string name="sb_desc_ninja">Kiçik ninja şərfi uçuşaraq qaçır. Tutsan, çömbəlir.</string>
     <string name="sb_desc_sea">Mehriban ahtapot qabarcıq üfürərək üzür. Tutsan, sıxılır.</string>
-    <string name="sb_pic_pick">Şəkil seç</string>
     <string name="sb_pic_change">Şəkli dəyiş</string>
     <string name="sb_pic_too_big">Bu GIF çox böyükdür. 3 MB-dan kiçik birini seç.</string>
     <string name="sb_pic_failed">Bu şəkli açmaq olmadı. Başqasını yoxla.</string>
-    <string name="anim_title">Fərdi animasiyalar</string>
-    <string name="anim_hint">Instagram boyunca hərəkət edən personajlar. Canlı görmək üçün bir yeri açın.</string>
     <string name="anim_sync">Personajları sinxronlaşdır</string>
     <string name="anim_sync_desc">Hər yerdə bir personaj istifadə et</string>
     <string name="anim_character">Personaj</string>
     <string name="anim_following">Sinxron personajı izləyir</string>
-    <string name="anim_change">Dəyiş</string>
-    <string name="anim_all">Bütün personajlar</string>
-    <string name="anim_instagram_like">Instagram-ın bəyənmə animasiyaları</string>
     <string name="anim_place_reels">Reels irəliləmə zolağı</string>
     <string name="anim_place_feed">Lent videosu zolağı</string>
     <string name="anim_place_chat">Canlı söhbət fonu</string>
@@ -135,4 +124,9 @@
     <string name="sb_desc_cairo_rock">Qum pişiyi Nil üzərində qırmızı gitara çalır. Bəyən və qrup axşam Qahirəsi önündə qoşulur.</string>
     <string name="sb_desc_black_rose">Qara canavar qara qızılgül tutur. Bəyən və zəncirlər enir, bədirlənmiş ay doğur, ləçəklər tökülür.</string>
     <string name="sb_desc_phoenix">Balaca od quşu ürək döyüntüsü xətti üzərində gəzir. Bəyən və o, odlu qanadlarla közlərdən qalxır.</string>
+    <string name="sb_pic_kinds">Şəkil, GIF və ya animasiyalı WebP (GIF 3 MB-a qədər)</string>
+    <string name="sb_pic_position">Mövqe</string>
+    <string name="sb_pic_position_hint">Sürüşdürərək hərəkət etdirin, iki barmaqla böyüdün. Kvadratdakı hissə istifadə olunur.</string>
+    <string name="sb_pic_use">İstifadə et</string>
+    <string name="sb_pic_whole">Bütün şəkil</string>
 </resources>
