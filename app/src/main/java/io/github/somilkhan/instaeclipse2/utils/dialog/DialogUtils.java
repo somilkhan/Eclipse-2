@@ -165,11 +165,15 @@ public class DialogUtils {
         });
         top.addView(close);
         outer.addView(top);
-        outer.addView(statusChips(context));
-        View repatch = repatchBar(context);
-        if (repatch != null) outer.addView(repatch);
 
-        LinearLayout mainLayout = buildMainMenu(context);
+        // Chips, quick buttons and notices scroll away with the list, so the list gets the room;
+        // only the handle and the title row stay put (and the search field when it is open).
+        LinearLayout mainLayout = new LinearLayout(context);
+        mainLayout.setOrientation(LinearLayout.VERTICAL);
+        mainLayout.addView(statusChips(context));
+        View repatch = repatchBar(context);
+        if (repatch != null) mainLayout.addView(repatch);
+        mainLayout.addView(buildMainMenu(context));
         ScrollView scrollView = new ScrollView(context);
         scrollView.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
         scrollView.setVerticalScrollBarEnabled(false);
@@ -1200,7 +1204,7 @@ public class DialogUtils {
 
         LinearLayout privacy = card(context);
         privacy.addView(menuRow(context, R.drawable.m3_eye, R.string.ig_dialog_section_ghost_mode, "ghost", () -> showGhostOptions(context),
-                sectionCount(context, "ghost",
+                ghostCount(context, "ghost",
                         "isGhostSeen", "markSeenReadLocally", "markReadAfterReply", "seenAfterReacting", "markChatRead", "markReadEyeButton",
                         "readReceiptChats", "isGhostTyping", "secretVoiceNotes", "hideBlendVisits",
                         "isGhostStory", "storySeenAfterInteraction", "isGhostLive",
@@ -1417,6 +1421,13 @@ public class DialogUtils {
             ViewGroup g = (ViewGroup) v;
             for (int i = 0; i < g.getChildCount(); i++) collectToggleRows(g.getChildAt(i), out);
         }
+    }
+
+    /** Ghost mode row: the same count as its page header (main protections only), so "2 on" never sits beside "All protections off". */
+    private static String ghostCount(Context context, String sectionId, String... flagNames) {
+        SECTION_FLAGS.put(sectionId, flagNames);
+        int on = io.github.somilkhan.instaeclipse2.utils.ghost.GhostPolicy.activeProtectionCount();
+        return on > 0 ? I18n.t(context, R.string.feat_count_on, on) : I18n.t(context, R.string.feat_count_off);
     }
 
     private static String sectionCount(Context context, String sectionId, String... flagNames) {
@@ -3453,6 +3464,13 @@ public class DialogUtils {
                 extraSwitch(context, A_APPEARANCE, "reelsBlurBars"),
                 extraSwitch(context, A_APPEARANCE, "roundReelCorners"),
                 flagSwitch(context, R.drawable.ic_block, A_APPEARANCE, R.string.ig_dialog_misc_disable_repost, "disableRepost")));
+
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.sb_title)));
+        layout.addView(cardOf(context,
+                createActionRow(context, R.drawable.ic_movie, I18n.t(context, R.string.sb_title) + "  \u00b7  "
+                        + I18n.t(context, io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.NAMES[Math.max(0, Math.min(
+                        io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.COUNT, FeatureFlags.reelSeekBarStyle))]), A_APPEARANCE,
+                        v -> ModuleActivityLauncher.launch(context, io.github.somilkhan.instaeclipse2.utils.ipc.BrokerPayload.SEEK_BAR, null))));
 
         Runnable[] limitChanged = {null};
         Runnable onLimit = () -> {

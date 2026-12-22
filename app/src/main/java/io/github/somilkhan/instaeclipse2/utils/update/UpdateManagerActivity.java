@@ -29,6 +29,8 @@ import io.github.somilkhan.instaeclipse2.ui.kit.Row;
 import io.github.somilkhan.instaeclipse2.ui.kit.RowGroup;
 import io.github.somilkhan.instaeclipse2.ui.kit.SubScreenActivity;
 import io.github.somilkhan.instaeclipse2.ui.kit.Ui;
+import io.github.somilkhan.instaeclipse2.utils.core.CompanionPrefs;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 
 /**
  * In-app update manager (Requirement #6, A11): installed vs latest version, stable/prerelease
@@ -50,6 +52,8 @@ public class UpdateManagerActivity extends SubScreenActivity implements UpdateCo
     private MaterialButton primary;
     private boolean awaitingPermission;
     private static final String STATE_AWAITING_PERMISSION = "awaiting_permission";
+    /** Over-the-air fixes; the same key the Features tab uses. */
+    private static final String AUTO_FIXES = "autoFixes";
 
     @NonNull @Override
     protected CharSequence title() {
@@ -127,6 +131,20 @@ public class UpdateManagerActivity extends SubScreenActivity implements UpdateCo
                 .support(R.string.update_channel_prerelease_sub)
                 .toggle(controller.includePrerelease(), on -> controller.setIncludePrerelease(on));
         actions.addView(channelRow, Ui.matchWrap());
+        if (io.github.somilkhan.instaeclipse2.ota.Ota.available()) {
+            // The same switch as Features > App & account: same key, saved and sent to Instagram the same way.
+            android.content.SharedPreferences prefs = CompanionPrefs.get(this);
+            actions.addView(new Row(this)
+                    .title(R.string.ie_auto_fixes)
+                    .support(R.string.ie_auto_fixes_hint)
+                    .toggle(prefs.getBoolean(AUTO_FIXES, FeatureFlags.defaultOn(AUTO_FIXES)),
+                            on -> CompanionPrefs.setFeature(this, AUTO_FIXES, on)), Ui.matchWrap());
+            int fix = fixInUse();
+            actions.addView(new Row(this)
+                    .title(R.string.qa_fix_in_use)
+                    .end(fix > 0 ? io.github.somilkhan.instaeclipse2.ota.OtaVersion.name(fix) : getString(R.string.qa_fix_none)),
+                    Ui.matchWrap());
+        }
         actions.addView(new Row(this)
                 .icon(R.drawable.m3_open)
                 .title(R.string.update_open_releases)
@@ -336,6 +354,15 @@ public class UpdateManagerActivity extends SubScreenActivity implements UpdateCo
             if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("Eclipse 2", url));
             status.setText(R.string.community_no_browser);
         }
+    }
+
+    /**
+     * The fix (over-the-air update) Instagram last said it runs on top of this app version, or 0.
+     * Read the way {@link CompanionPrefs#version} reads it.
+     */
+    private int fixInUse() {
+        android.content.SharedPreferences p = getSharedPreferences("ota_seen", MODE_PRIVATE);
+        return p.getInt("app", 0) == io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_CODE ? p.getInt("ota", 0) : 0;
     }
 
     private static String mb(long bytes) { return String.format(java.util.Locale.getDefault(), "%.1f MB", bytes / 1048576.0); }

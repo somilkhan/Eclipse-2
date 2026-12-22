@@ -19,6 +19,7 @@ import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.List;
 
 import io.github.somilkhan.instaeclipse2.BuildConfig;
 import io.github.somilkhan.instaeclipse2.R;
@@ -27,6 +28,7 @@ import io.github.somilkhan.instaeclipse2.ui.kit.Row;
 import io.github.somilkhan.instaeclipse2.ui.kit.RowGroup;
 import io.github.somilkhan.instaeclipse2.ui.kit.SubScreenActivity;
 import io.github.somilkhan.instaeclipse2.ui.kit.Ui;
+import io.github.somilkhan.instaeclipse2.utils.core.CommonUtils;
 import io.github.somilkhan.instaeclipse2.utils.core.ExportBrand;
 import io.github.somilkhan.instaeclipse2.utils.core.IgCompat;
 import io.github.somilkhan.instaeclipse2.utils.ipc.CompanionBridge;
@@ -34,6 +36,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 import io.github.somilkhan.instaeclipse2.utils.patcher.InstallProblem;
 import io.github.somilkhan.instaeclipse2.utils.patcher.InstagramFile;
 import io.github.somilkhan.instaeclipse2.utils.patcher.InstagramSignature;
+import io.github.somilkhan.instaeclipse2.utils.patcher.OutdatedCopies;
 import io.github.somilkhan.instaeclipse2.utils.patcher.PatcherActivity;
 import io.github.somilkhan.instaeclipse2.utils.patcher.SessionInstaller;
 
@@ -150,9 +153,24 @@ public final class GetInstagramActivity extends SubScreenActivity implements Ses
     private void showVersion() {
         if (versionRow == null) return;
         String have = installedVersion();
-        versionRow.support(have == null ? getString(R.string.get_none)
-                : have.equals(tested) ? getString(R.string.get_you_have_same)
-                : getString(R.string.get_you_have, have));
+        if (have != null) {
+            versionRow.support(have.equals(tested) ? getString(R.string.get_you_have_same)
+                    : getString(R.string.get_you_have, have));
+            return;
+        }
+        versionRow.support(getString(R.string.get_none));
+        // No official Instagram, but maybe a patched copy under another name.
+        android.content.Context app = getApplicationContext();
+        Row row = versionRow;
+        new Thread(() -> {
+            List<String> copies = OutdatedCopies.patched(app);
+            if (copies.isEmpty()) return;
+            String label = CommonUtils.getVariantLabel(copies.get(0));
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed() || versionRow != row || installedVersion() != null) return;
+                row.support(getString(R.string.qa_get_patched_copy, label));
+            });
+        }, "ie-get-copies").start();
     }
 
     /**

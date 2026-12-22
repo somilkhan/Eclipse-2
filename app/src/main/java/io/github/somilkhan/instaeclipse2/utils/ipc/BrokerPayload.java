@@ -22,6 +22,7 @@ public final class BrokerPayload {
     public static final String EXPORT = "io.github.somilkhan.instaeclipse2.mods.devops.config.JsonExportActivity";
     public static final String LOCATION = "io.github.somilkhan.instaeclipse2.mods.location.LocationPickerActivity";
     public static final String THEME = "io.github.somilkhan.instaeclipse2.ui.theme.ThemeCustomizerActivity";
+    public static final String SEEK_BAR = "io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarStudioActivity";
     public static final String GLASS = "io.github.somilkhan.instaeclipse2.ui.glass.LiquidGlassStudioActivity";
     public static final String PROFILE_PHOTO = "io.github.somilkhan.instaeclipse2.ui.ProfilePhotoPickerActivity";
     public static final String FRAME = "io.github.somilkhan.instaeclipse2.mods.media.VideoFramePickerActivity";
@@ -80,7 +81,7 @@ public final class BrokerPayload {
         else if (DATA_IMPORT.equals(target)) allowed = set("target_package");
         else if (EXPORT.equals(target)) allowed = set("json_content", "file_name");
         else if (LOCATION.equals(target)) allowed = set("lat", "lng");
-        else if (THEME.equals(target) || GLASS.equals(target) || PROFILE_PHOTO.equals(target) || PATCHER.equals(target)) allowed = Collections.emptySet();
+        else if (THEME.equals(target) || GLASS.equals(target) || SEEK_BAR.equals(target) || PROFILE_PHOTO.equals(target) || PATCHER.equals(target)) allowed = Collections.emptySet();
         else if (FRAME.equals(target)) allowed = set(FRAME_REQUEST);
         else if (MEDIA_CENTER.equals(target) || ANALYZER.equals(target)) allowed = set("account");
         else { invalid(); return Collections.emptyMap(); }

@@ -873,6 +873,13 @@ public class Module {
                         ModuleLog.line("(Eclipse 2 | ReelsBlurBars): ❌ Failed to hook: " + t);
                     }
 
+                    // Animated Reels seek bar designs
+                    try {
+                        if (!skip("ReelSeekBarHook")) new io.github.somilkhan.instaeclipse2.mods.extras.ReelSeekBarHook().install(hostClassLoader);
+                    } catch (Throwable t) {
+                        ModuleLog.line("(InstaEclipse | ReelSeekBar): ❌ Failed to hook: " + t);
+                    }
+
                     // Rounded corners on reels
                     try {
                         if (!skip("RoundedReelsHook")) new io.github.somilkhan.instaeclipse2.mods.extras.RoundedReelsHook().install(dexKitBridge, hostClassLoader);
