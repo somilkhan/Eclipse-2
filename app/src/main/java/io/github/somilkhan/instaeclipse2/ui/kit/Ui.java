@@ -163,6 +163,7 @@ public final class Ui {
 
     /** Starts a screen or another app; a restricted or missing one shows a message, not a crash. */
     public static void start(@NonNull Context ctx, @NonNull Intent intent) {
+        if (!(ctx instanceof android.app.Activity)) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
             ctx.startActivity(intent);
         } catch (ActivityNotFoundException | SecurityException e) {
@@ -172,9 +173,12 @@ public final class Ui {
 
     /** Opens a link; with no browser the address is copied. */
     public static void openUrl(@NonNull Context ctx, @NonNull String url) {
+        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                .addCategory(Intent.CATEGORY_BROWSABLE);
+        // A non-Activity context (application context, service) needs its own task.
+        if (!(ctx instanceof android.app.Activity)) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
-            ctx.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                    .addCategory(Intent.CATEGORY_BROWSABLE));
+            ctx.startActivity(intent);
         } catch (ActivityNotFoundException | SecurityException e) {
             android.content.ClipboardManager cm = (android.content.ClipboardManager)
                     ctx.getSystemService(Context.CLIPBOARD_SERVICE);
