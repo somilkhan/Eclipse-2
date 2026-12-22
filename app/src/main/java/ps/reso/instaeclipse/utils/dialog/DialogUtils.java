@@ -4882,19 +4882,21 @@ public class DialogUtils {
 
         layout.addView(sectionHeader(context, I18n.t(context, R.string.sb_place_like)));
         View likeAnim = createActionRow(context, R.drawable.ic_heart, likeAnimLabel(context), A_THEME, null);
+        // One switch: our Characters likes, or Instagram's own like animations, never both.
+        setRowEnabled(likeAnim, !FeatureFlags.likeFollowsCharacters);
+        ToggleRow likeFollows = flagSwitch(context, R.drawable.ic_sparkle, A_THEME, R.string.sb_like_follows, "likeFollowsCharacters", () -> {
+            setRowEnabled(likeAnim, !FeatureFlags.likeFollowsCharacters);
+            TextView t = (TextView) findFirstText(likeAnim);
+            if (t != null) t.setText(likeAnimLabel(context));
+        });
         likeAnim.setOnClickListener(v -> LikeAnimationPicker.show(context, () -> {
+            // "Your own" in the picker turns the switch on; keep the row in step with it.
+            if (likeFollows.isChecked() != FeatureFlags.likeFollowsCharacters) likeFollows.setChecked(FeatureFlags.likeFollowsCharacters);
+            setRowEnabled(likeAnim, !FeatureFlags.likeFollowsCharacters);
             TextView t = (TextView) findFirstText(likeAnim);
             if (t != null) t.setText(likeAnimLabel(context));
         }));
-        // One switch: our Characters likes, or Instagram's own like animations, never both.
-        setRowEnabled(likeAnim, !FeatureFlags.likeFollowsCharacters);
-        layout.addView(cardOf(context,
-                flagSwitch(context, R.drawable.ic_sparkle, A_THEME, R.string.sb_like_follows, "likeFollowsCharacters", () -> {
-                    setRowEnabled(likeAnim, !FeatureFlags.likeFollowsCharacters);
-                    TextView t = (TextView) findFirstText(likeAnim);
-                    if (t != null) t.setText(likeAnimLabel(context));
-                }),
-                likeAnim));
+        layout.addView(cardOf(context, likeFollows, likeAnim));
 
         layout.addView(sectionHeader(context, I18n.t(context, R.string.sb_place_ring)));
         View ringColorRow = createActionRow(context, R.drawable.ic_ui_droplet, storyRingColorLabel(context).toString(), A_THEME,
