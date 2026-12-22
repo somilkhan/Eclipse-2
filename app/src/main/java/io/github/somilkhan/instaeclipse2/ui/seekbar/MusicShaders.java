@@ -106,6 +106,7 @@ final class MusicShaders {
             if (abs(fract(x / 24.0) - 0.1) < 0.012) c = float3(0.92, 0.32, 0.34);
             return c;
         }
+        //@char
         float3 gN = float3(0.0), gF = float3(0.0);
         float gSw = 0.0;
         float mic(float3 p) {                                  // in the near hand, held up to the mouth
@@ -158,6 +159,7 @@ final class MusicShaders {
             float3x3 R = pose(-0.85 - (1.0 - uYaw) * 0.7, 0.12, uLean * 0.5);
             return over(model(q - float2(0.0, 8.0), R, float3(0.0, 8.0, 0.0), 10.5, 0.0, float3(0.45, 0.42, 0.40)), ground(p, 0.0, 4.0));
         }
+        //@scene
         float4 front(float2 p, float k) {
             float4 col = float4(0.0);
             if (uScene < 0.5) return col;
@@ -199,6 +201,7 @@ final class MusicShaders {
             if (v < 0.6 && (w > 0.7 && o != 2.0 && o != 6.0 || w < 0.3 && o != 0.0 && o != 3.0)) c = float3(0.07) + 0.12 * (1.0 - v / 0.6);
             return c;
         }
+        //@char
         float3 gN = float3(0.0), gF = float3(0.0);
         float gSw = 0.0;
         float hair(float3 p) {
@@ -232,6 +235,7 @@ final class MusicShaders {
             float3x3 R = pose(-0.85 - (1.0 - uYaw) * 0.7, 0.12 + 0.12 * uTouch, uLean * 0.5);
             return over(model(q - float2(0.0, 8.0), R, float3(0.0, 8.0, 0.0), 10.5, 0.0, float3(0.30, 0.32, 0.36)), ground(p, 0.0, 4.0));
         }
+        //@scene
         float cloud(float2 p) {
             float d = length((p - float2(0.0, 0.0)) / float2(1.0, 0.8)) - 3.0;
             d = smin(d, length(p - float2(-3.6, -0.8)) - 2.2, 1.0);
@@ -276,6 +280,7 @@ final class MusicShaders {
             if (h > 0.82) c += float3(1.0, 0.95, 0.85) * smoothstep(0.22, 0.0, length(f * float2(1.0, 1.4))) * (0.6 + 0.4 * sin(uT * 3.0 + h * 40.0));
             return c;
         }
+        //@char
         float3 gN = float3(0.0), gF = float3(0.0);
         float gSw = 0.0;
         float capD(float3 p) {
@@ -323,6 +328,7 @@ final class MusicShaders {
             float3x3 R = pose(-0.85 - (1.0 - uYaw) * 0.7, 0.12, uLean * 0.5);
             return over(model(q - float2(0.0, 8.5), R, float3(0.0, 8.5, 0.0), 11.0, 0.0, float3(0.30, 0.32, 0.55)), ground(p, 0.0, 4.0));
         }
+        //@scene
         float4 planet(float2 p, float2 c, float r, float3 a, float3 b, float ring) {
             float2 q = p - c;
             float4 col = float4(0.0);
@@ -376,6 +382,7 @@ final class MusicShaders {
             float r = sat(sin((x - v * 4.0) * 0.5 - uT * 1.5) * 2.0);
             return mix(c, float3(1.0, 0.95, 0.70), 0.35 * r);
         }
+        //@char
         float3 gN = float3(0.0), gF = float3(0.0);
         float gSw = 0.0;
         float hair(float3 p) {                                 // short twists all round, the face left open
@@ -411,6 +418,7 @@ final class MusicShaders {
             float3x3 R = pose(-0.85 - (1.0 - uYaw) * 0.7, 0.12, uLean * 0.5);
             return over(model(q - float2(0.0, 8.5), R, float3(0.0, 8.5, 0.0), 11.0, 0.0, float3(0.60, 0.45, 0.30)), ground(p, 0.0, 4.0));
         }
+        //@scene
         float4 back(float2 p, float k) {                       // the sun comes up behind him
             float a = smoothstep(0.0, 0.2, k) * (1.0 - span(k, 0.88, 1.0));
             float2 c = float2(-7.0, mix(2.0, 16.0, easeOut(span(k, 0.0, 0.45))));
@@ -451,6 +459,7 @@ final class MusicShaders {
             c = mix(c, float3(0.50, 0.25, 0.55), sat(v * 2.0 - 1.0));
             return c * (0.94 + 0.06 * step(0.5, fract(v * 6.0)));
         }
+        //@char
         float3 gN = float3(0.0), gF = float3(0.0);
         float gSw = 0.0;
         float braids(float3 p) {
@@ -499,6 +508,7 @@ final class MusicShaders {
             float3x3 R = pose(-0.85 - (1.0 - uYaw) * 0.7, 0.10, uLean * 0.5 + 0.06 * sway - 0.06 - 0.08 * uTouch);   // leaning back, swaying
             return over(model(q - float2(0.0, 8.5), R, float3(0.0, 8.5, 0.0), 11.0, 0.0, float3(0.70, 0.45, 0.40)), ground(p, 0.0, 4.0));
         }
+        //@scene
         float palm(float2 p, float bend) {
             float d = seg2(p, float2(0.0, 0.0), float2(bend, 11.0), 0.45);
             float2 t = p - float2(bend, 11.0);
@@ -555,6 +565,7 @@ final class MusicShaders {
             float s = noise(float2(x * 0.9 - uT * 1.2, v * 9.0));
             return c + float3(1.0, 0.70, 0.30) * smoothstep(0.62, 0.8, s) * (1.0 - v) * 0.9;
         }
+        //@char
         float3 gN = float3(0.0), gF = float3(0.0);
         float gSw = 0.0;
         float hair(float3 p) {                                 // dark curls
@@ -599,6 +610,7 @@ final class MusicShaders {
             float3x3 R = pose(-0.95 - (1.0 - uYaw) * 0.6, 0.12, uLean * 0.5 + 0.04 * strum * uTouch);
             return over(model(q - float2(0.0, 8.5), R, float3(0.0, 8.5, 0.0), 11.0, 0.0, float3(0.75, 0.45, 0.35)), ground(p, 0.0, 4.0));
         }
+        //@scene
         float skyline(float2 p) {
             float d = tri2(p - float2(-13.0, 0.0), 5.0, 5.0);                       // the pyramids far off
             d = min(d, tri2(p - float2(-7.5, 0.0), 3.2, 3.2));
@@ -660,6 +672,7 @@ final class MusicShaders {
             if (length(r * float2(7.0, 1.6)) < 0.9) c = mix(float3(0.45, 0.04, 0.10), float3(0.22, 0.02, 0.05), step(0.5, fract(atan(r.y, r.x) * 1.6)));
             return c;
         }
+        //@char
         float3 gN = float3(0.0), gF = float3(0.0);
         float gSw = 0.0;
         float hood(float3 p) {                                 // the hood up, open at the face
@@ -701,6 +714,7 @@ final class MusicShaders {
             float3x3 R = pose(-0.85 - (1.0 - uYaw) * 0.7, 0.14 + 0.1 * lift, uLean * 0.5);
             return over(model(q - float2(0.0, 8.5), R, float3(0.0, 8.5, 0.0), 11.0, 0.0, float3(0.30, 0.28, 0.40)), ground(p, 0.0, 4.0));
         }
+        //@scene
         float4 back(float2 p, float k) {                       // the full moon rises behind, clouds drifting over
             float a = smoothstep(0.0, 0.25, k) * (1.0 - span(k, 0.88, 1.0));
             float2 m = p - float2(-3.0, mix(6.0, 17.0, easeOut(span(k, 0.0, 0.5))));
@@ -739,6 +753,7 @@ final class MusicShaders {
             float y = 0.5 - ecg(x - uT * 4.0) * 0.18;
             return c + float3(1.0, 0.40, 0.15) * (smoothstep(0.08, 0.0, abs(v - y)) + 0.3 * exp(-abs(v - y) * 8.0));
         }
+        //@char
         float3 gN = float3(0.0), gF = float3(0.0);
         float gSw = 0.0;
         float hair(float3 p) {                                 // short twists, the tips dyed fire red
@@ -771,6 +786,7 @@ final class MusicShaders {
             float3x3 R = pose(-0.85 - (1.0 - uYaw) * 0.7, 0.12, uLean * 0.5);
             return over(model(q - float2(0.0, 8.5), R, float3(0.0, 8.5, 0.0), 11.0, 0.0, float3(0.80, 0.35, 0.25)), ground(p, 0.0, 4.0));
         }
+        //@scene
         float4 back(float2 p, float k) {                       // a phoenix opens its wings of fire behind him
             float a = smoothstep(0.0, 0.2, k) * (1.0 - span(k, 0.88, 1.0));
             float open = easeOut(span(k, 0.1, 0.5));
@@ -801,6 +817,15 @@ final class MusicShaders {
         """;
 
     private static final String[] ALL = {EMINEM, NF, LOGIC, CORDAE, SNOOP, CAIROKEE, JOSHA, REVIVE};
+
+    /**
+     * Artist {@code i}'s scene without the artist: the ribbon, the backdrop and the like scene, for
+     * {@link VibeShaders} to put its own character in. The artist sits between //@char and //@scene.
+     */
+    static String scene(int i) {
+        String s = ALL[i];
+        return s.substring(0, s.indexOf("//@char")) + s.substring(s.indexOf("//@scene"));
+    }
 
     /** The bar program for artist {@code i} (0 = the first in the pack). */
     static String source(int i) {

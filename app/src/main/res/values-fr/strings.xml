@@ -654,4 +654,9 @@ Restez sur cet écran jusqu\'à la fin.</string>
     <string name="ie_dl_err_too_large">le fichier est trop volumineux</string>
     <string name="an_up_other_account">Instagram est sur un autre compte. Passez à celui-ci, puis relancez la mise à jour.</string>
     <string name="file_pick_wrong_type">Ce fichier ne peut pas être utilisé ici. Choisis un fichier %1$s.</string>
+    <string name="sb_ring_speed">Vitesse de l\'anneau</string>
+    <string name="sb_ring_speed_value">%1$s×</string>
+    <string name="sb_ring_still_short">Fixe</string>
+    <string name="sb_ring_still">Anneaux fixes</string>
+    <string name="sb_ring_still_desc">Les anneaux ne bougent plus. L\'économiseur de batterie les arrête toujours.</string>
 </resources>

@@ -226,6 +226,9 @@ public final class ChatBackdropHook {
         private android.graphics.Path sky;
         private int skyW, skyH;
         private final Paint skyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        // The character's own living scene (Android 13+), a RuntimeShader; null = the colour blobs.
+        private Object scene;
+        private long sceneMs = SystemClock.uptimeMillis() % io.github.somilkhan.instaeclipse2.ui.seekbar.SceneShaders.CHAT_LOOP;
 
         public Backdrop(Context c) {
             super(c);
@@ -246,6 +249,8 @@ public final class ChatBackdropHook {
 
         private void build() {
             sky = null;
+            scene = android.os.Build.VERSION.SDK_INT >= 33 ? io.github.somilkhan.instaeclipse2.ui.seekbar.SceneGpu.chat(style) : null;
+            dirty = true;
             int[] p = StoryBarArt.palette(style);
             float[] hsv = new float[3];
             Color.colorToHSV(blend(p[0], p[1]), hsv);
@@ -292,6 +297,8 @@ public final class ChatBackdropHook {
         @Override
         protected void onDetachedFromWindow() {
             removeCallbacks(tick);
+            if (renderer != null && android.os.Build.VERSION.SDK_INT >= 33) ((io.github.somilkhan.instaeclipse2.ui.seekbar.SceneRenderer) renderer).release();
+            renderer = null;
             super.onDetachedFromWindow();
         }
 
@@ -317,19 +324,23 @@ public final class ChatBackdropHook {
             }
             last = now;
 
-            float r = Math.max(w, h) * 0.6f;
-            for (int i = 0; i < 3; i++) {
-                float x = w * (0.5f + 0.42f * (float) Math.sin(phase * SX[i] + OX[i]));
-                float y = h * (0.5f + 0.42f * (float) Math.cos(phase * SY[i] + OY[i]));
-                m.setScale(r / R0, r / R0);
-                m.postTranslate(x, y);
-                RadialGradient g = blobs[(i + first) % 3];
-                g.setLocalMatrix(m);
-                paint.setShader(g);
-                paint.setAlpha(255);
-                canvas.drawRect(0, 0, w, h, paint);
+            if (scene != null && android.os.Build.VERSION.SDK_INT >= 33) {
+                drawScene(canvas, w, h, moving);
+            } else {
+                float r = Math.max(w, h) * 0.6f;
+                for (int i = 0; i < 3; i++) {
+                    float x = w * (0.5f + 0.42f * (float) Math.sin(phase * SX[i] + OX[i]));
+                    float y = h * (0.5f + 0.42f * (float) Math.cos(phase * SY[i] + OY[i]));
+                    m.setScale(r / R0, r / R0);
+                    m.postTranslate(x, y);
+                    RadialGradient g = blobs[(i + first) % 3];
+                    g.setLocalMatrix(m);
+                    paint.setShader(g);
+                    paint.setAlpha(255);
+                    canvas.drawRect(0, 0, w, h, paint);
+                }
+                if (io.github.somilkhan.instaeclipse2.ui.seekbar.CountryArt.is(style)) drawSky(canvas, w, h);
             }
-            if (io.github.somilkhan.instaeclipse2.ui.seekbar.CountryArt.is(style)) drawSky(canvas, w, h);
             if (waveAt >= 0 && moving) {
                 float e = 1f - (1f - k) * (1f - k) * (1f - k);     // ease out
                 float wr = Math.max(1f, h * 1.2f * e);
@@ -347,8 +358,46 @@ public final class ChatBackdropHook {
             removeCallbacks(tick);
             if (!moving) return;
             if (waveAt >= 0) postInvalidateOnAnimation();
-            else postDelayed(tick, 66);
+            else postDelayed(tick, scene != null ? 33 : 66);
         }
+
+        /**
+         * The scene at about 30 frames a second, drawn small off the UI thread and stretched over the
+         * chat (SceneRenderer). Its clock only runs while it moves, so a pause keeps the frame.
+         */
+        @androidx.annotation.RequiresApi(33)
+        private void drawScene(Canvas canvas, int w, int h, boolean moving) {
+            android.graphics.RuntimeShader s = (android.graphics.RuntimeShader) scene;
+            if (renderer == null) renderer = new io.github.somilkhan.instaeclipse2.ui.seekbar.SceneRenderer(this);
+            io.github.somilkhan.instaeclipse2.ui.seekbar.SceneRenderer sr = (io.github.somilkhan.instaeclipse2.ui.seekbar.SceneRenderer) renderer;
+            long now = SystemClock.uptimeMillis();
+            android.graphics.Bitmap f = sr.frame();
+            if (f == null || dirty || moving && now - sceneLast >= 30) {
+                if (moving && sceneLast != 0) sceneMs = (sceneMs + Math.min(100, now - sceneLast)) % io.github.somilkhan.instaeclipse2.ui.seekbar.SceneShaders.CHAT_LOOP;
+                sceneLast = moving ? now : 0;
+                dirty = false;
+                boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+                s.setFloatUniform("uRes", sr.width(w), sr.height(h));
+                s.setFloatUniform("uT", sceneMs / 1000f);
+                s.setFloatUniform("uDark", dark ? 1f : 0f);
+                try {
+                    sr.render(s, w, h);
+                } catch (Throwable t) {
+                    ModuleLog.line(TAG + "⚠️ scene: " + t);
+                    scene = null;
+                }
+            }
+            if (f != null) {
+                dst.set(0, 0, w, h);
+                canvas.drawBitmap(f, null, dst, bitmapPaint);
+            }
+        }
+
+        private long sceneLast;
+        private boolean dirty = true;
+        private Object renderer;
+        private final android.graphics.Rect dst = new android.graphics.Rect();
+        private final Paint bitmapPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
 
         private void drawSky(Canvas canvas, int w, int h) {
             if (sky == null || skyW != w || skyH != h) {

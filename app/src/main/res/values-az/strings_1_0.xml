@@ -709,4 +709,17 @@
     <string name="home_newer_body">Eclipse 2 bu yeni versiyada yoxlanılıb. Ən yaxşı nəticə üçün Instagram-ı yeniləyin.</string>
     <string name="home_newer_dismiss">Bağla</string>
     <string name="home_compat_newer_supported">Instagram %1$s də artıq dəstəklənir. Ən yaxşı nəticə üçün yeniləyin.</string>
+    <string name="home_ig_row">Instagram</string>
+    <string name="home_ig_state">%1$s · %2$s</string>
+    <string name="home_ig_state_supported">Dəstəklənir</string>
+    <string name="home_ig_state_offline">Oflayn yoxlanılıb</string>
+    <string name="home_ig_state_newer">Dəstəklənəndən yenidir</string>
+    <string name="home_ig_state_older">Dəstəklənəndən köhnədir</string>
+    <string name="home_ig_state_unchecked">Hələ yoxlanılmayıb</string>
+    <string name="home_ig_state_unknown">Naməlum versiya</string>
+    <string name="home_ig_newest">Ən yeni dəstəklənən: %1$s</string>
+    <string name="home_ig_not_installed">Quraşdırılmayıb</string>
+    <string name="home_out_title">Instagram %1$s çıxdı</string>
+    <string name="home_out_body">Onun dəstəyi hələ yoxlanılır. Hələlik %1$s versiyasında qalın.</string>
+    <string name="home_out_body_on">Siz %1$s versiyasındasınız. Onun dəstəyi hələ yoxlanılır, ona görə bəzi funksiyalar hələ işləməyə bilər. Ən yeni dəstəklənən versiya %2$s-dir.</string>
 </resources>

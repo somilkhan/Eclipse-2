@@ -331,7 +331,8 @@ public final class PlacePreviewView extends View {
             c.drawCircle(cx, cy, r - 2.5f * stroke, fill);
             rect.set(cx - r + stroke / 2f, cy - r + stroke / 2f, cx + r - stroke / 2f, cy + r - stroke / 2f);
             if (style == 0) stockRing(c, rect, stroke);
-            else rings[i].draw(c, rect, stroke, moving ? now : 0L, moving);
+            else if (!rings[i].scene() || !rings[i].drawScene(c, cx, cy, r - stroke / 2f, stroke, r - 2.5f * stroke,
+                    moving ? now : 0L, dark)) rings[i].draw(c, rect, stroke, moving ? now : 0L, moving);
             line(c, cx - r * 0.7f, cy + r + 10f * dp, cx + r * 0.7f, 8f * dp, ink(40));
         }
     }

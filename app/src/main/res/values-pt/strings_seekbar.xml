@@ -97,7 +97,6 @@
     <string name="anim_place_reels">Barra de Reels</string>
     <string name="anim_place_feed">Barra de vídeos do feed</string>
     <string name="anim_place_chat">Fundo de conversa animado</string>
-    <string name="sb_pack_music">Pacote de música</string>
     <string name="sb_style_eminem">Eminem</string>
     <string name="sb_style_nf">NF</string>
     <string name="sb_style_logic">Logic</string>
@@ -114,4 +113,26 @@
     <string name="sb_desc_cairokee">O vocalista do Cairokee em fan art toca violão sobre o Nilo. Curta e a banda se junta a ele diante do Cairo ao entardecer.</string>
     <string name="sb_desc_josha">Um Josh A em fan art de capuz preto segura uma rosa negra. Curta e a lua cheia nasce enquanto pétalas escuras caem.</string>
     <string name="sb_desc_revive">Um Lil Revive em fan art de preto e vermelho fogo caminha sobre uma linha de batimentos. Curta e asas de fênix se abrem atrás dele.</string>
+    <string name="sb_pack_cartoons">Desenhos</string>
+    <string name="sb_pack_effects">Efeitos</string>
+    <string name="sb_pack_countries">Países</string>
+    <string name="sb_pack_artists">Artistas</string>
+    <string name="sb_pack_vibes">Vibes musicais</string>
+    <string name="sb_pack_yours">O seu</string>
+    <string name="sb_style_mic_drop">Mic Drop</string>
+    <string name="sb_style_storm_keys">Teclas da tempestade</string>
+    <string name="sb_style_orbit">Órbita</string>
+    <string name="sb_style_paper_plane">Avião de papel</string>
+    <string name="sb_style_lowrider">Lowrider</string>
+    <string name="sb_style_cairo_rock">Rock do Cairo</string>
+    <string name="sb_style_black_rose">Rosa negra</string>
+    <string name="sb_style_phoenix">Fênix</string>
+    <string name="sb_desc_mic_drop">Uma raposa de moletom vermelho faz rap numa folha de caderno. Curta e o holofote acende, o microfone cai com uma onda de choque e as folhas voam.</string>
+    <string name="sb_desc_storm_keys">Um panda de casaco longo anda sobre as teclas do piano. Curta e um teclado sobe sob uma nuvem de chuva.</string>
+    <string name="sb_desc_orbit">Um astronauta com corrente de ouro percorre um campo de estrelas. Curta e uma galáxia gira enquanto um foguete passa pelos planetas.</string>
+    <string name="sb_desc_paper_plane">Um coelho de moletom amarelo caminha no sol. Curta e o sol nasce, balões sobem e um avião de papel dá voltas.</string>
+    <string name="sb_desc_lowrider">Um cachorro de óculos escuros e chapéu bucket relaxa no pôr do sol. Curta e um lowrider passa pulando entre as palmeiras.</string>
+    <string name="sb_desc_cairo_rock">Um gato-do-deserto toca uma guitarra vermelha sobre o Nilo. Curta e a banda entra diante do Cairo ao entardecer.</string>
+    <string name="sb_desc_black_rose">Um lobo negro segura uma rosa negra. Curta e correntes descem, a lua cheia nasce e pétalas caem.</string>
+    <string name="sb_desc_phoenix">Um pequeno pássaro de fogo anda sobre uma linha de batimentos. Curta e ele renasce das brasas com asas de fogo.</string>
 </resources>

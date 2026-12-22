@@ -97,7 +97,6 @@
     <string name="anim_place_reels">شريط تقديم الريلز</string>
     <string name="anim_place_feed">شريط فيديو الخلاصة</string>
     <string name="anim_place_chat">خلفية دردشة حية</string>
-    <string name="sb_pack_music">حزمة الموسيقى</string>
     <string name="sb_style_eminem">Eminem</string>
     <string name="sb_style_nf">NF</string>
     <string name="sb_style_logic">Logic</string>
@@ -114,4 +113,26 @@
     <string name="sb_desc_cairokee">مغني كايروكي برسم معجبين يعزف على جيتاره فوق النيل. اضغط إعجاب فتنضم إليه الفرقة أمام القاهرة وقت الغروب.</string>
     <string name="sb_desc_josha">رسم معجبين لـ Josh A بقلنسوته السوداء يحمل وردة سوداء. اضغط إعجاب فيطلع البدر وتتساقط بتلات داكنة.</string>
     <string name="sb_desc_revive">رسم معجبين لـ Lil Revive بالأسود والأحمر الناري يمشي على خط نبض القلب. اضغط إعجاب فتنفتح أجنحة العنقاء خلفه.</string>
+    <string name="sb_pack_cartoons">رسوم كرتونية</string>
+    <string name="sb_pack_effects">مؤثرات</string>
+    <string name="sb_pack_countries">دول</string>
+    <string name="sb_pack_artists">فنانون</string>
+    <string name="sb_pack_vibes">أجواء موسيقية</string>
+    <string name="sb_pack_yours">الخاص بك</string>
+    <string name="sb_style_mic_drop">إسقاط المايك</string>
+    <string name="sb_style_storm_keys">مفاتيح العاصفة</string>
+    <string name="sb_style_orbit">مدار</string>
+    <string name="sb_style_paper_plane">طائرة ورقية</string>
+    <string name="sb_style_lowrider">لوورايدر</string>
+    <string name="sb_style_cairo_rock">روك القاهرة</string>
+    <string name="sb_style_black_rose">الوردة السوداء</string>
+    <string name="sb_style_phoenix">العنقاء</string>
+    <string name="sb_desc_mic_drop">ثعلب بهودي أحمر يغني الراب على صفحة دفتر. اضغط إعجاب فيضيء الضوء ويسقط المايك بموجة صدمة وتتطاير الصفحات.</string>
+    <string name="sb_desc_storm_keys">باندا بمعطف طويل يمشي على مفاتيح البيانو. اضغط إعجاب فترتفع لوحة مفاتيح تحت غيمة مطر.</string>
+    <string name="sb_desc_orbit">رائد فضاء بسلسلة ذهبية يسير على حقل من النجوم. اضغط إعجاب فتدور مجرة ويطير صاروخ بجانب الكواكب.</string>
+    <string name="sb_desc_paper_plane">أرنب بهودي أصفر يمشي في الشمس. اضغط إعجاب فتشرق الشمس وتطفو البالونات وتدور طائرة ورقية.</string>
+    <string name="sb_desc_lowrider">كلب بنظارة شمسية وقبعة يسترخي أمام الغروب. اضغط إعجاب فتمر سيارة لوورايدر تقفز بين النخيل.</string>
+    <string name="sb_desc_cairo_rock">قطة رملية تعزف على غيتار أحمر فوق النيل. اضغط إعجاب فتنضم الفرقة أمام القاهرة عند الغروب.</string>
+    <string name="sb_desc_black_rose">ذئب أسود يحمل وردة سوداء. اضغط إعجاب فتنزل السلاسل ويطلع البدر وتتساقط البتلات.</string>
+    <string name="sb_desc_phoenix">طائر ناري صغير يمشي على خط نبض. اضغط إعجاب فينهض من الجمر بأجنحة من نار.</string>
 </resources>

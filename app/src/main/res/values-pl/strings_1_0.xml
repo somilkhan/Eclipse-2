@@ -719,4 +719,17 @@
     <string name="home_newer_body">Eclipse 2 sprawdzono na tej nowszej wersji. Zaktualizuj Instagram, aby uzyskać najlepsze wyniki.</string>
     <string name="home_newer_dismiss">Odrzuć</string>
     <string name="home_compat_newer_supported">Instagram %1$s jest teraz również obsługiwany. Zaktualizuj, aby uzyskać najlepsze wyniki.</string>
+    <string name="home_ig_row">Instagram</string>
+    <string name="home_ig_state">%1$s · %2$s</string>
+    <string name="home_ig_state_supported">Obsługiwany</string>
+    <string name="home_ig_state_offline">Sprawdzony offline</string>
+    <string name="home_ig_state_newer">Nowszy niż obsługiwany</string>
+    <string name="home_ig_state_older">Starszy niż obsługiwany</string>
+    <string name="home_ig_state_unchecked">Jeszcze niesprawdzony</string>
+    <string name="home_ig_state_unknown">Nieznana wersja</string>
+    <string name="home_ig_newest">Najnowsza obsługiwana: %1$s</string>
+    <string name="home_ig_not_installed">Nie zainstalowano</string>
+    <string name="home_out_title">Wyszedł Instagram %1$s</string>
+    <string name="home_out_body">Obsługa jest jeszcze sprawdzana. Na razie zostań przy %1$s.</string>
+    <string name="home_out_body_on">Masz %1$s. Obsługa jest jeszcze sprawdzana, więc niektóre funkcje mogą jeszcze nie działać. Najnowsza obsługiwana wersja to %2$s.</string>
 </resources>

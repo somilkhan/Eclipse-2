@@ -628,4 +628,9 @@
     <string name="ie_dl_err_too_large">файл слишком большой</string>
     <string name="an_up_other_account">В Instagram открыт другой аккаунт. Переключитесь там на этот и обновите снова.</string>
     <string name="file_pick_wrong_type">Этот файл здесь не подходит. Выберите файл %1$s.</string>
+    <string name="sb_ring_speed">Скорость кольца</string>
+    <string name="sb_ring_speed_value">%1$s×</string>
+    <string name="sb_ring_still_short">Стоит</string>
+    <string name="sb_ring_still">Неподвижные кольца</string>
+    <string name="sb_ring_still_desc">Кольца перестают двигаться. Режим энергосбережения всегда их останавливает.</string>
 </resources>

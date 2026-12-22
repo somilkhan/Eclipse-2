@@ -55,6 +55,15 @@ public final class UpdateSource {
         return inFolder(u) && path.startsWith(URI.create(base).getRawPath() + "/fonts/");
     }
 
+    /** The list of checked and released Instagram builds ("" when there is no hosted source). */
+    static String igSupportUrl() { return hosted() ? base + "/instagram.json" : ""; }
+
+    /** True when {@code u} (already known to be plain https) is exactly that list. */
+    static boolean isIgSupport(URI u) {
+        String path = u.getRawPath();
+        return inFolder(u) && (URI.create(base).getRawPath() + "/instagram.json").equals(path);
+    }
+
     /** The chat wallpapers folder of the hosted source ("" when there is none). */
     static String wallpapersBase() { return hosted() ? base + "/wallpapers/" : ""; }
 

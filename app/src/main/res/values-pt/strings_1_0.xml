@@ -717,4 +717,17 @@
     <string name="home_newer_body">O Eclipse 2 foi verificado nesta versão mais recente. Atualize o Instagram para ter os melhores resultados.</string>
     <string name="home_newer_dismiss">Dispensar</string>
     <string name="home_compat_newer_supported">O Instagram %1$s agora também é compatível. Atualize para ter os melhores resultados.</string>
+    <string name="home_ig_row">Instagram</string>
+    <string name="home_ig_state">%1$s · %2$s</string>
+    <string name="home_ig_state_supported">Compatível</string>
+    <string name="home_ig_state_offline">Verificado offline</string>
+    <string name="home_ig_state_newer">Mais recente que a compatível</string>
+    <string name="home_ig_state_older">Mais antigo que a compatível</string>
+    <string name="home_ig_state_unchecked">Ainda não verificado</string>
+    <string name="home_ig_state_unknown">Versão desconhecida</string>
+    <string name="home_ig_newest">Mais recente compatível: %1$s</string>
+    <string name="home_ig_not_installed">Não instalado</string>
+    <string name="home_out_title">Saiu o Instagram %1$s</string>
+    <string name="home_out_body">O suporte ainda está sendo verificado. Fique na %1$s por enquanto.</string>
+    <string name="home_out_body_on">Você está na %1$s. O suporte ainda está sendo verificado, então alguns recursos podem não funcionar ainda. A versão compatível mais recente é a %2$s.</string>
 </resources>

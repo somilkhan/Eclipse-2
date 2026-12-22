@@ -668,4 +668,9 @@ Pozostań na tym ekranie do zakończenia.</string>
     <string name="ie_dl_err_too_large">plik jest za duży</string>
     <string name="an_up_other_account">Instagram działa na innym koncie. Przełącz się tam na to konto i zaktualizuj ponownie.</string>
     <string name="file_pick_wrong_type">Tego pliku nie można tu użyć. Wybierz plik %1$s.</string>
+    <string name="sb_ring_speed">Szybkość pierścienia</string>
+    <string name="sb_ring_speed_value">%1$s×</string>
+    <string name="sb_ring_still_short">Stoi</string>
+    <string name="sb_ring_still">Nieruchome pierścienie</string>
+    <string name="sb_ring_still_desc">Pierścienie przestają się ruszać. Oszczędzanie baterii zawsze je zatrzymuje.</string>
 </resources>

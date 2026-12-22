@@ -562,4 +562,9 @@ Resta su questa schermata fino al termine.</string>
     <string name="ie_dl_err_too_large">il file è troppo grande</string>
     <string name="an_up_other_account">Instagram è su un altro account. Passa a questo, poi aggiorna di nuovo.</string>
     <string name="file_pick_wrong_type">Questo file non può essere usato qui. Scegli un file %1$s.</string>
+    <string name="sb_ring_speed">Velocità dell\'anello</string>
+    <string name="sb_ring_speed_value">%1$s×</string>
+    <string name="sb_ring_still_short">Fermo</string>
+    <string name="sb_ring_still">Anelli fermi</string>
+    <string name="sb_ring_still_desc">Gli anelli smettono di muoversi. Il risparmio energetico li ferma sempre.</string>
 </resources>

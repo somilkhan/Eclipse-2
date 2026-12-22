@@ -97,7 +97,6 @@
     <string name="anim_place_reels">Reels 進度列</string>
     <string name="anim_place_feed">動態影片進度列</string>
     <string name="anim_place_chat">動態聊天背景</string>
-    <string name="sb_pack_music">音樂包</string>
     <string name="sb_style_eminem">Eminem</string>
     <string name="sb_style_nf">NF</string>
     <string name="sb_style_logic">Logic</string>
@@ -114,4 +113,26 @@
     <string name="sb_desc_cairokee">同人風格的 Cairokee 主唱在尼羅河上彈吉他。按讚後樂團在黃昏的開羅前與他會合。</string>
     <string name="sb_desc_josha">同人風格的 Josh A 戴著黑色兜帽，手拿一朵黑玫瑰。按讚後滿月升起，深色花瓣飄落。</string>
     <string name="sb_desc_revive">同人風格的 Lil Revive 一身黑與火紅，走在心跳線上。按讚後他身後展開鳳凰的翅膀。</string>
+    <string name="sb_pack_cartoons">卡通</string>
+    <string name="sb_pack_effects">特效</string>
+    <string name="sb_pack_countries">國家</string>
+    <string name="sb_pack_artists">藝人</string>
+    <string name="sb_pack_vibes">音樂氛圍</string>
+    <string name="sb_pack_yours">你自己的</string>
+    <string name="sb_style_mic_drop">丟麥</string>
+    <string name="sb_style_storm_keys">風暴琴鍵</string>
+    <string name="sb_style_orbit">軌道</string>
+    <string name="sb_style_paper_plane">紙飛機</string>
+    <string name="sb_style_lowrider">低底盤車</string>
+    <string name="sb_style_cairo_rock">開羅搖滾</string>
+    <string name="sb_style_black_rose">黑玫瑰</string>
+    <string name="sb_style_phoenix">鳳凰</string>
+    <string name="sb_desc_mic_drop">穿紅色帽T的狐狸在筆記本紙上饒舌。按讚後聚光燈亮起，麥克風落地激起衝擊波，紙頁四處飛舞。</string>
+    <string name="sb_desc_storm_keys">穿長大衣的熊貓走在鋼琴鍵上。按讚後一架鍵盤在雨雲下升起。</string>
+    <string name="sb_desc_orbit">戴金鍊的太空人駛過星空。按讚後星系旋轉，火箭從行星旁飛過。</string>
+    <string name="sb_desc_paper_plane">穿黃色帽T的兔子在陽光下散步。按讚後太陽升起，氣球飄起，紙飛機繞圈飛行。</string>
+    <string name="sb_desc_lowrider">戴墨鏡和漁夫帽的狗狗在夕陽下悠閒靠著。按讚後一輛低底盤車蹦跳著駛過棕櫚樹。</string>
+    <string name="sb_desc_cairo_rock">沙漠貓在尼羅河上彈奏紅色吉他。按讚後樂團在黃昏的開羅前一起演奏。</string>
+    <string name="sb_desc_black_rose">黑狼手握一朵黑玫瑰。按讚後鎖鏈垂下，滿月升起，花瓣飄落。</string>
+    <string name="sb_desc_phoenix">小火鳥走在心跳線上。按讚後牠帶著火焰之翼從餘燼中重生。</string>
 </resources>

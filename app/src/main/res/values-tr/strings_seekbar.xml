@@ -97,7 +97,6 @@
     <string name="anim_place_reels">Reels ilerleme çubuğu</string>
     <string name="anim_place_feed">Akış video çubuğu</string>
     <string name="anim_place_chat">Canlı sohbet arka planı</string>
-    <string name="sb_pack_music">Müzik paketi</string>
     <string name="sb_style_eminem">Eminem</string>
     <string name="sb_style_nf">NF</string>
     <string name="sb_style_logic">Logic</string>
@@ -114,4 +113,26 @@
     <string name="sb_desc_cairokee">Hayran çizimi Cairokee solisti Nil üzerinde gitar çalıyor. Beğen ve grup alacakaranlıkta Kahire önünde ona katılıyor.</string>
     <string name="sb_desc_josha">Siyah kapüşonuyla hayran çizimi Josh A siyah bir gül tutuyor. Beğen ve dolunay doğarken koyu taç yapraklar düşüyor.</string>
     <string name="sb_desc_revive">Siyah ve ateş kırmızısı giymiş hayran çizimi Lil Revive bir kalp atışı çizgisinde yürüyor. Beğen ve arkasında anka kuşu kanatları açılıyor.</string>
+    <string name="sb_pack_cartoons">Çizgi filmler</string>
+    <string name="sb_pack_effects">Efektler</string>
+    <string name="sb_pack_countries">Ülkeler</string>
+    <string name="sb_pack_artists">Sanatçılar</string>
+    <string name="sb_pack_vibes">Müzik havası</string>
+    <string name="sb_pack_yours">Seninki</string>
+    <string name="sb_style_mic_drop">Mikrofon düşür</string>
+    <string name="sb_style_storm_keys">Fırtına tuşları</string>
+    <string name="sb_style_orbit">Yörünge</string>
+    <string name="sb_style_paper_plane">Kâğıt uçak</string>
+    <string name="sb_style_lowrider">Lowrider</string>
+    <string name="sb_style_cairo_rock">Kahire rock</string>
+    <string name="sb_style_black_rose">Kara gül</string>
+    <string name="sb_style_phoenix">Anka</string>
+    <string name="sb_desc_mic_drop">Kırmızı kapüşonlu bir tilki defter sayfasında rap yapıyor. Beğen; spot ışığı yanar, mikrofon şok dalgasıyla düşer ve sayfalar uçuşur.</string>
+    <string name="sb_desc_storm_keys">Uzun paltolu bir panda piyano tuşlarında yürüyor. Beğen; bir yağmur bulutunun altında klavye yükselir.</string>
+    <string name="sb_desc_orbit">Altın zincirli bir astronot yıldız tarlasında ilerliyor. Beğen; bir galaksi döner, bir roket gezegenlerin yanından geçer.</string>
+    <string name="sb_desc_paper_plane">Sarı kapüşonlu bir tavşan güneşte yürüyor. Beğen; güneş doğar, balonlar süzülür ve kâğıt uçak takla atar.</string>
+    <string name="sb_desc_lowrider">Güneş gözlüklü ve balıkçı şapkalı bir köpek gün batımında keyif yapıyor. Beğen; bir lowrider zıplayarak palmiyelerin yanından geçer.</string>
+    <string name="sb_desc_cairo_rock">Bir kum kedisi Nil üzerinde kırmızı gitar çalıyor. Beğen; grup alacakaranlıkta Kahire önünde ona katılır.</string>
+    <string name="sb_desc_black_rose">Kara bir kurt kara bir gül tutuyor. Beğen; zincirler iner, dolunay doğar ve yapraklar düşer.</string>
+    <string name="sb_desc_phoenix">Küçük bir ateş kuşu kalp atışı çizgisinde yürüyor. Beğen; ateşten kanatlarla korların içinden yükselir.</string>
 </resources>

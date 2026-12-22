@@ -97,7 +97,6 @@
     <string name="anim_place_reels">Bilah geser Reels</string>
     <string name="anim_place_feed">Bilah video feed</string>
     <string name="anim_place_chat">Latar obrolan hidup</string>
-    <string name="sb_pack_music">Paket musik</string>
     <string name="sb_style_eminem">Eminem</string>
     <string name="sb_style_nf">NF</string>
     <string name="sb_style_logic">Logic</string>
@@ -114,4 +113,26 @@
     <string name="sb_desc_cairokee">Vokalis Cairokee versi fan art memainkan gitar di atas Sungai Nil. Sukai dan bandnya bergabung di depan Kairo saat senja.</string>
     <string name="sb_desc_josha">Josh A versi fan art dengan tudung hitam memegang mawar hitam. Sukai dan bulan purnama terbit saat kelopak gelap berjatuhan.</string>
     <string name="sb_desc_revive">Lil Revive versi fan art berbaju hitam dan merah api berjalan di atas garis detak jantung. Sukai dan sayap phoenix terbuka di belakangnya.</string>
+    <string name="sb_pack_cartoons">Kartun</string>
+    <string name="sb_pack_effects">Efek</string>
+    <string name="sb_pack_countries">Negara</string>
+    <string name="sb_pack_artists">Artis</string>
+    <string name="sb_pack_vibes">Nuansa musik</string>
+    <string name="sb_pack_yours">Milikmu</string>
+    <string name="sb_style_mic_drop">Mic Drop</string>
+    <string name="sb_style_storm_keys">Tuts Badai</string>
+    <string name="sb_style_orbit">Orbit</string>
+    <string name="sb_style_paper_plane">Pesawat Kertas</string>
+    <string name="sb_style_lowrider">Lowrider</string>
+    <string name="sb_style_cairo_rock">Rock Kairo</string>
+    <string name="sb_style_black_rose">Mawar Hitam</string>
+    <string name="sb_style_phoenix">Phoenix</string>
+    <string name="sb_desc_mic_drop">Rubah berhoodie merah nge-rap di halaman buku catatan. Sukai dan lampu sorot menyala, mik jatuh dengan gelombang kejut dan halaman beterbangan.</string>
+    <string name="sb_desc_storm_keys">Panda bermantel panjang berjalan di tuts piano. Sukai dan keyboard muncul di bawah awan hujan.</string>
+    <string name="sb_desc_orbit">Astronot berkalung emas melaju di hamparan bintang. Sukai dan galaksi berputar saat roket melintas di dekat planet.</string>
+    <string name="sb_desc_paper_plane">Kelinci berhoodie kuning berjalan di bawah sinar matahari. Sukai dan matahari terbit, balon melayang dan pesawat kertas berputar.</string>
+    <string name="sb_desc_lowrider">Anjing berkacamata hitam dan topi bucket bersantai di depan senja. Sukai dan lowrider lewat melompat-lompat di dekat pohon palem.</string>
+    <string name="sb_desc_cairo_rock">Kucing pasir memainkan gitar merah di atas Sungai Nil. Sukai dan band ikut bermain di depan Kairo saat senja.</string>
+    <string name="sb_desc_black_rose">Serigala hitam memegang mawar hitam. Sukai dan rantai turun, bulan purnama terbit dan kelopak berjatuhan.</string>
+    <string name="sb_desc_phoenix">Burung api kecil berjalan di garis detak jantung. Sukai dan ia bangkit dari bara dengan sayap api.</string>
 </resources>

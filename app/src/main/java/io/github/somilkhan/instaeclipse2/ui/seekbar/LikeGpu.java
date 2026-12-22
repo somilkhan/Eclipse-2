@@ -29,20 +29,25 @@ final class LikeGpu {
     private static final float N = Float.NaN;
     private static final float[] STUB = {0, 7, 6, 5, 6, 7, 6, 6, 6, 7, 6, 6, 6, 7, 6, 6, 6, 6, 7, 6, 0,
             5, 5, 5, 5, 5, 5, 5, 6, 8,
+            5, 5, 5, 5, 5, 5, 5, 5,
             5, 5, 5, 5, 5, 5, 5, 5};
     private static final float[] CUT = {N, N, N, N, N, 1.3f, N, N, N, N, N, N, N, N, N, N, N, N, N, N, N,
             0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, N, N,
+            0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f,
             0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f};
     private static final float[] EX = {0, 9, 7, 3, 6, 3, 0, 3, 7, 3, 0, 0, 0, 4, 0, 1, 2, 4, 0, 0, 0,
             -7, -7, -7, -7, -7, -7, -7, 3, 3,
+            3, 3, 3, 3, 3, 3, 3, 3,
             3, 3, 3, 3, 3, 3, 3, 3};
     private static final float[] EY = {0, 15, 13, 10, 8, 15, 7, 9, 5, 7, 5, 0, 5, 6, 10, 10, 7, 13, 6, 6, 0,
             13, 13, 13, 13, 13, 13, 13, 17, 16,
+            17, 17, 17, 17, 17, 17, 17, 17,
             17, 17, 17, 17, 17, 17, 17, 17};
     private static final int[] HEART = {0, 0xFFFF5A3C, 0xFFFF7AA2, 0xFFFFC23C, 0xFFFF8A9A, 0xFFFF6B8A, 0xFFB9E6FF,
             0xFF2FE0B0, 0xFFFF7A2E, 0xFFFF7A3D, 0xFF3DDBB4, 0, 0xFF8FD3FF, 0xFFE0303E, 0xFFE53950, 0xFF6A3BA8,
             0xFFE8283C, 0xFFC8102E, 0xFFFF4FA3, 0xFF35E06A, 0, 0, 0, 0, 0, 0, 0, 0, 0xFFE0262E, 0xFFFF6B6B,
-            0xFFE8E4DA, 0xFF9AA0A8, 0xFF6E7BFF, 0xFFFFB02E, 0xFFFF7A3C, 0xFFE8A23A, 0xFF8A0F24, 0xFFFF5A1F};
+            0xFFE8E4DA, 0xFF9AA0A8, 0xFF6E7BFF, 0xFFFFB02E, 0xFFFF7A3C, 0xFFE8A23A, 0xFF8A0F24, 0xFFFF5A1F,
+            0xFFFF4A3C, 0xFFB8BCC4, 0xFFB07CFF, 0xFFFFC43A, 0xFFFF7A5C, 0xFFE0303A, 0xFF8A0F24, 0xFFFF6A1F};
     private static final boolean[] GLASS = new boolean[SeekBarArt.COUNT + 1];
     /** Whether a design has a shown shadow of its own under the feet (water, a pill, a strip). */
     private static final boolean[] OWN_GROUND = new boolean[SeekBarArt.COUNT + 1];

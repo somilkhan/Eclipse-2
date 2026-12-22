@@ -628,4 +628,9 @@ Stanna på den här skärmen tills det är klart.</string>
     <string name="ie_dl_err_too_large">filen är för stor</string>
     <string name="an_up_other_account">Instagram använder ett annat konto. Byt till det här kontot där och uppdatera igen.</string>
     <string name="file_pick_wrong_type">Den filen kan inte användas här. Välj en %1$s-fil.</string>
+    <string name="sb_ring_speed">Ringhastighet</string>
+    <string name="sb_ring_speed_value">%1$s×</string>
+    <string name="sb_ring_still_short">Stilla</string>
+    <string name="sb_ring_still">Stilla ringar</string>
+    <string name="sb_ring_still_desc">Ringarna slutar röra sig. Batterisparläget stoppar dem alltid.</string>
 </resources>

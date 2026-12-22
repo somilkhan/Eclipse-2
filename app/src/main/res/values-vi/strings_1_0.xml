@@ -708,4 +708,17 @@
     <string name="home_newer_body">Eclipse 2 đã được kiểm tra trên phiên bản mới hơn này. Hãy cập nhật Instagram để có kết quả tốt nhất.</string>
     <string name="home_newer_dismiss">Bỏ qua</string>
     <string name="home_compat_newer_supported">Instagram %1$s hiện cũng đã được hỗ trợ. Hãy cập nhật để có kết quả tốt nhất.</string>
+    <string name="home_ig_row">Instagram</string>
+    <string name="home_ig_state">%1$s · %2$s</string>
+    <string name="home_ig_state_supported">Được hỗ trợ</string>
+    <string name="home_ig_state_offline">Đã kiểm tra ngoại tuyến</string>
+    <string name="home_ig_state_newer">Mới hơn bản được hỗ trợ</string>
+    <string name="home_ig_state_older">Cũ hơn bản được hỗ trợ</string>
+    <string name="home_ig_state_unchecked">Chưa được kiểm tra</string>
+    <string name="home_ig_state_unknown">Phiên bản không xác định</string>
+    <string name="home_ig_newest">Bản hỗ trợ mới nhất: %1$s</string>
+    <string name="home_ig_not_installed">Chưa cài đặt</string>
+    <string name="home_out_title">Instagram %1$s đã ra mắt</string>
+    <string name="home_out_body">Việc hỗ trợ vẫn đang được kiểm tra. Hãy dùng %1$s lúc này.</string>
+    <string name="home_out_body_on">Bạn đang dùng %1$s. Việc hỗ trợ vẫn đang được kiểm tra nên một số tính năng có thể chưa hoạt động. Phiên bản được hỗ trợ mới nhất là %2$s.</string>
 </resources>

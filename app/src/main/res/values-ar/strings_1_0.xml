@@ -711,4 +711,17 @@
     <string name="home_newer_body">تم فحص Eclipse 2 على هذا الإصدار الأحدث. حدّث Instagram للحصول على أفضل النتائج.</string>
     <string name="home_newer_dismiss">إخفاء</string>
     <string name="home_compat_newer_supported">أصبح Instagram %1$s مدعومًا الآن أيضًا. حدّثه للحصول على أفضل النتائج.</string>
+    <string name="home_ig_row">Instagram</string>
+    <string name="home_ig_state">%1$s · %2$s</string>
+    <string name="home_ig_state_supported">مدعوم</string>
+    <string name="home_ig_state_offline">تم فحصه دون اتصال</string>
+    <string name="home_ig_state_newer">أحدث من المدعوم</string>
+    <string name="home_ig_state_older">أقدم من المدعوم</string>
+    <string name="home_ig_state_unchecked">لم يُفحص بعد</string>
+    <string name="home_ig_state_unknown">إصدار غير معروف</string>
+    <string name="home_ig_newest">أحدث إصدار مدعوم: %1$s</string>
+    <string name="home_ig_not_installed">غير مثبّت</string>
+    <string name="home_out_title">صدر Instagram %1$s</string>
+    <string name="home_out_body">ما زال دعمه قيد الفحص. ابقَ على %1$s حاليًا.</string>
+    <string name="home_out_body_on">أنت على %1$s. ما زال دعمه قيد الفحص، لذا قد لا تعمل بعض الميزات بعد. أحدث إصدار مدعوم هو %2$s.</string>
 </resources>
