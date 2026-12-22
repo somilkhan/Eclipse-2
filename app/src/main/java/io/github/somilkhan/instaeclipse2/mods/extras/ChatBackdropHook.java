@@ -132,6 +132,10 @@ public final class ChatBackdropHook {
         private long last, waveAt = -1;
         private boolean visible;
         private PowerManager pm;
+        // A country's landmark along the bottom, our own outline in its colours.
+        private android.graphics.Path sky;
+        private int skyW, skyH;
+        private final Paint skyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
         public Backdrop(Context c) {
             super(c);
@@ -151,6 +155,7 @@ public final class ChatBackdropHook {
         }
 
         private void build() {
+            sky = null;
             int[] p = StoryBarArt.palette(style);
             float[] hsv = new float[3];
             Color.colorToHSV(blend(p[0], p[1]), hsv);
@@ -234,6 +239,7 @@ public final class ChatBackdropHook {
                 paint.setAlpha(255);
                 canvas.drawRect(0, 0, w, h, paint);
             }
+            if (io.github.somilkhan.instaeclipse2.ui.seekbar.CountryArt.is(style)) drawSky(canvas, w, h);
             if (waveAt >= 0 && moving) {
                 float e = 1f - (1f - k) * (1f - k) * (1f - k);     // ease out
                 float wr = Math.max(1f, h * 1.2f * e);
@@ -252,6 +258,24 @@ public final class ChatBackdropHook {
             if (!moving) return;
             if (waveAt >= 0) postInvalidateOnAnimation();
             else postDelayed(tick, 66);
+        }
+
+        private void drawSky(Canvas canvas, int w, int h) {
+            if (sky == null || skyW != w || skyH != h) {
+                skyW = w;
+                skyH = h;
+                float lw = Math.min(w * 0.9f, h * 0.42f * 40f / 30f);
+                sky = io.github.somilkhan.instaeclipse2.ui.seekbar.CountryArt.landmark(style, lw, lw * 0.75f);
+                int[] p = io.github.somilkhan.instaeclipse2.ui.seekbar.CountryArt.skyColours(style);
+                boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+                int a = dark ? 0x48 : 0x34;
+                skyPaint.setShader(new android.graphics.LinearGradient(0f, -lw * 0.75f, 0f, 0f,
+                        withAlpha(p[0], a), withAlpha(p[1], a * 3 / 4), Shader.TileMode.CLAMP));
+            }
+            int n = canvas.save();
+            canvas.translate(w / 2f + w * 0.015f * (float) Math.sin(phase * 0.12f), h);
+            canvas.drawPath(sky, skyPaint);
+            canvas.restoreToCount(n);
         }
 
         private static int blend(int a, int b) {

@@ -155,7 +155,7 @@
     <string name="menu_desc_history">Αναρτήσεις και reels που έχετε δει</string>
     <string name="menu_desc_media_center">Περιήγηση, κοινοποίηση και διαγραφή των λήψεών σας</string>
     <string name="menu_desc_analyzer">Ακόλουθοι, όσοι σταμάτησαν να σας ακολουθούν και αμοιβαίοι</string>
-    <string name="menu_desc_theme">Χρώματα, γραμματοσειρές και emoji</string>
+    <string name="menu_desc_theme">Χρώματα, εικονίδιο εφαρμογής και πλήρης οθόνη</string>
     <string name="menu_desc_distract">Απενεργοποίηση ροών, reels και σχολίων</string>
     <string name="menu_desc_foldable">Διατάξεις για αναδιπλούμενες συσκευές και tablet</string>
     <string name="menu_desc_app">Λογαριασμοί, ειδοποιήσεις και ρυθμός</string>
@@ -706,4 +706,8 @@
     <string name="clone_outdated">Παλαιότερο Eclipse 2 μέσα: κάντε ξανά patch</string>
     <string name="menu_repatch_title">Αυτό το Instagram τρέχει παλαιότερο Eclipse 2</string>
     <string name="menu_repatch_sub">Η εφαρμογή Eclipse 2 είναι νεότερη. Κάντε ξανά patch σε αυτό το Instagram από εκεί· μέχρι τότε όλα λειτουργούν όπως πριν.</string>
+    <string name="home_newer_title">Το Instagram %1$s υποστηρίζεται πλέον</string>
+    <string name="home_newer_body">Το Eclipse 2 ελέγχθηκε σε αυτή τη νεότερη έκδοση. Ενημέρωσε το Instagram για τα καλύτερα αποτελέσματα.</string>
+    <string name="home_newer_dismiss">Απόκρυψη</string>
+    <string name="home_compat_newer_supported">Το Instagram %1$s υποστηρίζεται πλέον κι αυτό. Ενημέρωσε για τα καλύτερα αποτελέσματα.</string>
 </resources>

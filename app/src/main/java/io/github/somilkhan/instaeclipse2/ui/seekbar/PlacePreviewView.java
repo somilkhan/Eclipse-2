@@ -18,12 +18,12 @@ import io.github.somilkhan.instaeclipse2.mods.extras.VoiceWaveHook;
 /**
  * A live preview of one place the Characters drive, drawn with the same code Instagram's copy
  * uses: the feed video bar, pull to refresh, the double-tap like, the story bar, the story rings,
- * the voice recording wave and the chat background. Only the scenery around it (a post, a list,
+ * the voice recording wave, the chat background and the typing dots. Only the scenery around it (a post, a list,
  * a few bubbles) is made up. It plays by itself; a double-tap on the like preview likes again.
  */
 public final class PlacePreviewView extends View {
 
-    public static final int REELS = 0, FEED = 1, REFRESH = 2, LIKE = 3, STORY = 4, CHAT = 5, RING = 6, VOICE = 7;
+    public static final int REELS = 0, FEED = 1, REFRESH = 2, LIKE = 3, STORY = 4, CHAT = 5, RING = 6, VOICE = 7, TYPING = 8;
 
     private static final float[][] AVATARS = {{0.93f, 0.55f, 0.45f}, {0.45f, 0.62f, 0.93f}, {0.55f, 0.80f, 0.55f}, {0.85f, 0.62f, 0.90f}};
 
@@ -36,6 +36,7 @@ public final class PlacePreviewView extends View {
     private SeekBarArt bar;
     private StoryBarArt story;
     private RingArt[] rings;
+    private TypingArt typing;
     private LikeBurst burst;
     private float burstX = Float.NaN, burstY;
     private long nextLike, lastTap;
@@ -53,18 +54,19 @@ public final class PlacePreviewView extends View {
         this.dark = dark;
         dp = ctx.getResources().getDisplayMetrics().density;
         if (place == FEED || place == REFRESH) bar = new SeekBarArt(style);
-        if (place == STORY) story = new StoryBarArt(style);
-        if (place == RING) {
+        if (place == STORY && style > 0) story = new StoryBarArt(style);
+        if (place == RING && style > 0) {
             rings = new RingArt[4];
             for (int i = 0; i < rings.length; i++) rings[i] = new RingArt(style, 9173 * (i + 1));
         }
+        if (place == TYPING && style > 0) typing = new TypingArt(style);
         nextLike = born + 500;
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     }
 
     /** The preview for {@code place} in design {@code style}; the chat one comes with its moving background. */
     public static View make(Context ctx, int place, int style, boolean dark) {
-        if (place == REELS) return new SeekBarPreviewView(ctx, style);
+        if (place == REELS && style > 0) return new SeekBarPreviewView(ctx, style);
         PlacePreviewView v = new PlacePreviewView(ctx, place, style, dark);
         if (place != CHAT) return v;
         FrameLayout stage = new FrameLayout(ctx);
@@ -84,6 +86,7 @@ public final class PlacePreviewView extends View {
             case RING: return 112;
             case STORY: return 150;
             case VOICE: return 96;
+            case TYPING: return 120;
             default: return 132;
         }
     }
@@ -102,6 +105,7 @@ public final class PlacePreviewView extends View {
         int w = getWidth(), h = getHeight();
         if (w <= 0 || h <= 0) return;
         switch (place) {
+            case REELS: drawReels(c, w, h, now); break;
             case FEED: drawFeed(c, w, h, now); break;
             case REFRESH: drawRefresh(c, w, h, now); break;
             case LIKE: drawLike(c, w, h, now); break;
@@ -109,9 +113,62 @@ public final class PlacePreviewView extends View {
             case CHAT: drawChat(c, w, h, now); return;          // the backdrop moves by itself, the bubbles stay still
             case RING: drawRings(c, w, h, now); break;
             case VOICE: drawVoice(c, w, h, now); break;
+            case TYPING: drawTyping(c, w, h, now); break;
             default: break;
         }
-        postInvalidateOnAnimation();
+        if (live(this)) next(this);
+    }
+
+    private static final android.graphics.Rect SEEN = new android.graphics.Rect();
+    private static android.os.PowerManager power;
+
+    /**
+     * Whether a preview should draw its next frame: on screen, animations on and battery saver off.
+     * A preview scrolled out of sight stops; the screen holding it invalidates it when it scrolls back.
+     */
+    public static boolean live(View v) {
+        if (!v.isShown() || !v.getGlobalVisibleRect(SEEN) || !android.animation.ValueAnimator.areAnimatorsEnabled()) return false;
+        if (power == null) power = (android.os.PowerManager) v.getContext().getApplicationContext().getSystemService(Context.POWER_SERVICE);
+        return power == null || !power.isPowerSaveMode();
+    }
+
+    /** The next frame at 60 fps at most: a 120 Hz screen would double the GPU work for no visible gain. */
+    public static void next(View v) {
+        android.view.Display d = v.getDisplay();
+        if (d != null && d.getRefreshRate() > 70f) v.postInvalidateDelayed(14);
+        else v.postInvalidateOnAnimation();
+    }
+
+    /** Instagram's own thin bar with its round thumb (the look with no design). */
+    private void stockBar(Canvas c, float l, float r, float cy, float prog, boolean grabbed) {
+        float th = (grabbed ? 4f : 2f) * dp;
+        line(c, l, cy - th / 2f, r, th, 0x4DFFFFFF);
+        float x = l + (r - l) * prog;
+        line(c, l, cy - th / 2f, x, th, 0xFFFFFFFF);
+        fill.setColor(0xFFFFFFFF);
+        c.drawCircle(x, cy, (grabbed ? 7f : 5f) * dp, fill);
+    }
+
+    /** A reel with Instagram's bar: no design, as Instagram draws it. */
+    private void drawReels(Canvas c, int w, int h, long now) {
+        float ph = (now - born) % 9000L / 9000f;
+        stockBar(c, 18f * dp, w - 18f * dp, h * 0.70f, 0.08f + 0.92f * ph, ph > 0.33f && ph < 0.55f);
+    }
+
+    /** Instagram's heart: pops up, settles and fades. */
+    private void stockHeart(Canvas c, float cx, float cy, float size, float k) {
+        float s = k < 0.18f ? k / 0.18f * 1.2f : k < 0.3f ? 1.2f - (k - 0.18f) / 0.12f * 0.2f : 1f;
+        int alpha = k < 0.7f ? 255 : (int) (255 * Math.max(0f, 1f - (k - 0.7f) / 0.3f));
+        android.graphics.Path heart = new android.graphics.Path();
+        float r = size * s / 2f;
+        heart.moveTo(cx, cy + r * 0.9f);
+        heart.cubicTo(cx - r * 1.6f, cy - r * 0.1f, cx - r * 0.7f, cy - r * 1.3f, cx, cy - r * 0.45f);
+        heart.cubicTo(cx + r * 0.7f, cy - r * 1.3f, cx + r * 1.6f, cy - r * 0.1f, cx, cy + r * 0.9f);
+        fill.setShader(null);
+        fill.setColor(0xFFFFFFFF);
+        fill.setAlpha(alpha);
+        c.drawPath(heart, fill);
+        fill.setAlpha(255);
     }
 
     private int ink(int alpha) {
@@ -140,6 +197,10 @@ public final class PlacePreviewView extends View {
         float u = dp * 1.4f * (bar.below() >= 8f ? 0.5f : 0.6f);
         float cy = Math.min(h - 14f * dp, h - bar.below() * u);
         float prog = (now - born) % 12000L / 12000f;
+        if (style == 0) {
+            stockBar(c, pad + 4f * dp, w - pad - 4f * dp, h - 14f * dp, prog, false);
+            return;
+        }
         bar.tint(null);
         bar.draw(c, pad + 4f * dp, w - pad - 4f * dp, cy, prog, false, u, now);
     }
@@ -164,7 +225,18 @@ public final class PlacePreviewView extends View {
             pull = 0f;
         }
         float open = pull * distance;
-        if (pull > 0f) {
+        if (pull > 0f && style == 0) {                      // Instagram's spinner
+            float r = 11f * dp, cx = w / 2f, cy = open / 2f;
+            fill.setShader(null);
+            fill.setStyle(Paint.Style.STROKE);
+            fill.setStrokeWidth(2.5f * dp);
+            fill.setStrokeCap(Paint.Cap.ROUND);
+            fill.setColor(ink(0xB0));
+            rect.set(cx - r, cy - r, cx + r, cy + r);
+            float start = refreshing ? (now % 900L) / 900f * 360f : -90f;
+            c.drawArc(rect, start, refreshing ? 270f : 300f * Math.min(pull, 1f), false, fill);
+            fill.setStyle(Paint.Style.FILL);
+        } else if (pull > 0f) {
             float u = Math.min(dp * 1.15f, distance / 44f);
             float below = bar.below() * u, above = 30f * u;
             float grow = Math.min(pull, 1f);
@@ -200,8 +272,13 @@ public final class PlacePreviewView extends View {
         fill.setShader(new android.graphics.LinearGradient(0f, 0f, w, h, 0xFF2E5A57, 0xFF5B4B72, android.graphics.Shader.TileMode.CLAMP));
         c.drawRect(0f, 0f, w, h, fill);
         fill.setShader(null);
+        if (style == 0) {
+            long t = (now - born) % 2600L;
+            if (t < 1000L) stockHeart(c, w / 2f, h / 2f, Math.min(h * 0.45f, 90f * dp), t / 1000f);
+            return;
+        }
         if (burst == null && now >= nextLike) {
-            burst = LikeBurst.of(style, now);
+            burst = LikeBurst.of(style, now, getContext());
             burstX = w / 2f;
             burstY = h / 2f;
         }
@@ -230,7 +307,11 @@ public final class PlacePreviewView extends View {
             if (k > 0f && k < 1f) headX = l + seg * k;
         }
         float t = android.animation.ValueAnimator.areAnimatorsEnabled() ? now / 1000f : 0f;
-        story.draw(c, filled, th / 2f, pad, w - pad, headX, headY, 1, dp, t);
+        if (style == 0) for (RectF f : filled) {
+            fill.setColor(0xFFFFFFFF);
+            c.drawRoundRect(f, th / 2f, th / 2f, fill);
+        }
+        else story.draw(c, filled, th / 2f, pad, w - pad, headX, headY, 1, dp, t);
         // The poster's name under the bar.
         fill.setColor(0x40FFFFFF);
         c.drawCircle(pad + 14f * dp, top + 28f * dp, 14f * dp, fill);
@@ -239,8 +320,8 @@ public final class PlacePreviewView extends View {
 
     /** A row of unseen story rings, each with its own moving ring. */
     private void drawRings(Canvas c, int w, int h, long now) {
-        int n = rings.length;
-        float r = 30f * dp, stroke = 2.5f * dp, cell = w / (float) n, cy = 12f * dp + r;
+        int n = 4;
+        float cell = w / (float) n, r = Math.min(30f * dp, cell * 0.4f), stroke = 2.5f * dp, cy = (h - 18f * dp) / 2f;
         boolean moving = android.animation.ValueAnimator.areAnimatorsEnabled();
         for (int i = 0; i < n; i++) {
             float cx = cell * (i + 0.5f);
@@ -249,12 +330,63 @@ public final class PlacePreviewView extends View {
             fill.setColor(android.graphics.Color.rgb((int) (a[0] * 200), (int) (a[1] * 200), (int) (a[2] * 200)));
             c.drawCircle(cx, cy, r - 2.5f * stroke, fill);
             rect.set(cx - r + stroke / 2f, cy - r + stroke / 2f, cx + r - stroke / 2f, cy + r - stroke / 2f);
-            rings[i].draw(c, rect, stroke, moving ? now : 0L, moving);
-            line(c, cx - 22f * dp, cy + r + 10f * dp, cx + 22f * dp, 8f * dp, ink(40));
+            if (style == 0) stockRing(c, rect, stroke);
+            else rings[i].draw(c, rect, stroke, moving ? now : 0L, moving);
+            line(c, cx - r * 0.7f, cy + r + 10f * dp, cx + r * 0.7f, 8f * dp, ink(40));
         }
     }
 
+    private android.graphics.SweepGradient igRing;
+
+    /** Instagram's unseen ring: its yellow to purple gradient. */
+    private void stockRing(Canvas c, RectF r, float stroke) {
+        if (igRing == null) igRing = new android.graphics.SweepGradient(0f, 0f,
+                new int[]{0xFFFEDA75, 0xFFFA7E1E, 0xFFD62976, 0xFF962FBF, 0xFF4F5BD5, 0xFFFEDA75}, null);
+        android.graphics.Matrix m = new android.graphics.Matrix();
+        m.setRotate(135f);
+        m.postTranslate(r.centerX(), r.centerY());
+        igRing.setLocalMatrix(m);
+        fill.setShader(igRing);
+        fill.setStyle(Paint.Style.STROKE);
+        fill.setStrokeWidth(stroke);
+        c.drawOval(r, fill);
+        fill.setStyle(Paint.Style.FILL);
+        fill.setShader(null);
+    }
+
     /** The recording bar: the wave grows as you speak and the pearl rides the newest bar. */
+    /** A chat: one message from them, then their typing bubble with the dots drawn as the hook draws them. */
+    private void drawTyping(Canvas c, int w, int h, long now) {
+        float pad = 14f * dp, av = 28f * dp;
+        int bubble = dark ? 0xFF2B2930 : 0xFFE9E6EA;
+        fill.setShader(null);
+        // Their earlier message.
+        float top = pad;
+        fill.setColor(ink(0x33));
+        c.drawCircle(pad + av / 2f, top + 18f * dp, av / 2f, fill);
+        fill.setColor(bubble);
+        rect.set(pad + av + 8f * dp, top, Math.min(pad + av + 8f * dp + 150f * dp, w - pad), top + 36f * dp);
+        c.drawRoundRect(rect, 18f * dp, 18f * dp, fill);
+        line(c, rect.left + 14f * dp, rect.centerY() - 3f * dp, rect.right - 22f * dp, 6f * dp, ink(0x44));
+        // The typing bubble.
+        float bw = (TypingArt.WIDTH_DP + 20f) * dp, bh = (TypingArt.HEIGHT_DP + 6f) * dp, bt = h - pad - bh;
+        fill.setColor(ink(0x33));
+        c.drawCircle(pad + av / 2f, bt + bh - av / 2f, av / 2f, fill);
+        fill.setColor(bubble);
+        rect.set(pad + av + 8f * dp, bt, pad + av + 8f * dp + bw, bt + bh);
+        c.drawRoundRect(rect, bh / 2f, bh / 2f, fill);
+        int n = c.save();
+        c.translate(rect.left + 10f * dp, bt + 3f * dp);
+        if (style == 0) {                                   // Instagram's grey dots, brightening one after another
+            for (int i = 0; i < 3; i++) {
+                float k = ((now + 1200L - i * 200L) % 1200L) / 1200f;
+                fill.setColor(ink(k < 0.5f ? (int) (0x55 + 0x70 * Math.sin(k * 2f * Math.PI)) : 0x55));
+                c.drawCircle(TypingArt.WIDTH_DP * dp / 2f + (i - 1) * 10f * dp, TypingArt.HEIGHT_DP * dp - 9f * dp, 3.8f * dp, fill);
+            }
+        } else typing.draw(c, TypingArt.WIDTH_DP * dp, TypingArt.HEIGHT_DP * dp, dp, android.animation.ValueAnimator.areAnimatorsEnabled() ? now : 0L);
+        c.restoreToCount(n);
+    }
+
     private void drawVoice(Canvas c, int w, int h, long now) {
         float pad = 12f * dp, pillH = 48f * dp, top = (h - pillH) / 2f;
         fill.setShader(null);
@@ -276,6 +408,16 @@ public final class PlacePreviewView extends View {
             if (count < 6) waveSeed++;
             wave = next;
             waveAt = now;
+        }
+        if (style == 0) {                                   // Instagram's plain bars
+            fill.setStyle(Paint.Style.STROKE);
+            fill.setStrokeCap(Paint.Cap.ROUND);
+            fill.setStrokeWidth(2.6f * dp);
+            fill.setColor(dark ? 0x99FFFFFF : 0x99000000);
+            float cy = top + pillH / 2f;
+            for (int i = 0; i < wave.length; i++) c.drawLine(left + i * stride, cy - wave[i], left + i * stride, cy + wave[i], fill);
+            fill.setStyle(Paint.Style.FILL);
+            return;
         }
         VoiceWaveHook.preview(this, c, style, left, stride, top + pillH / 2f, wave, 2.6f * dp,
                 dark ? 0x99FFFFFF : 0x99000000, Float.NaN);
@@ -300,7 +442,7 @@ public final class PlacePreviewView extends View {
             if (nextSend != 0) backdrop.pulse();
             nextSend = now + 3600;
         }
-        postInvalidateDelayed(nextSend - now);
+        if (live(this)) postInvalidateDelayed(nextSend - now);
     }
 
     @Override
@@ -310,7 +452,7 @@ public final class PlacePreviewView extends View {
         if (e.getActionMasked() == MotionEvent.ACTION_UP) {
             long now = SystemClock.uptimeMillis();
             if (now - lastTap < 320) {
-                burst = LikeBurst.of(style, now);
+                burst = LikeBurst.of(style, now, getContext());
                 burstX = e.getX();
                 burstY = e.getY();
                 lastTap = 0;

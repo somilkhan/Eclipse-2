@@ -91,6 +91,7 @@
     <string name="ig_glass_explore_bar">Glas-Suchleiste in Entdecken</string>
     <string name="ig_glass_profile_bar">Glas-Leiste oben im Profil</string>
     <string name="ig_glass_story_bar">Glas-Antwortleiste in Stories</string>
+    <string name="ig_glass_calls">Glas-Anrufbildschirm</string>
     <string name="ig_glass_menus">Glas-Popup-Menüs</string>
     <string name="ig_glass_section_top_bars">Obere Leisten</string>
     <string name="ig_glass_section_stories">Chats und Stories</string>

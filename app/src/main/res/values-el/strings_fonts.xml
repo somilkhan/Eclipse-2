@@ -11,6 +11,8 @@
     <string name="ig_font_downloading" formatted="true">Λήψη %1$s</string>
     <string name="ig_font_download_failed">Η λήψη απέτυχε. Δοκιμάστε ξανά.</string>
     <string name="ig_font_download_bad">Το αρχείο δεν πέρασε τον έλεγχο και διαγράφηκε. Δοκιμάστε ξανά.</string>
+    <string name="ig_font_large_download">Μεγάλη λήψη</string>
+    <string name="ig_font_download_space">Δεν υπάρχει αρκετός ελεύθερος χώρος για αυτή τη λήψη.</string>
     <string name="ig_font_ready" formatted="true">Ορίστηκε το %1$s. Επανεκκινήστε το Instagram για εφαρμογή.</string>
     <string name="ig_emoji_needs_android10">Απαιτεί Android 10 ή νεότερο</string>
     <string name="ig_font_style_clean">Λιτές</string>

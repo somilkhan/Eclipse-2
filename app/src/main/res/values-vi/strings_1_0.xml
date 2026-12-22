@@ -155,7 +155,7 @@
     <string name="menu_desc_history">Bài viết và reel bạn đã xem</string>
     <string name="menu_desc_media_center">Duyệt, chia sẻ và xóa nội dung đã tải</string>
     <string name="menu_desc_analyzer">Người theo dõi, người bỏ theo dõi và theo dõi lẫn nhau</string>
-    <string name="menu_desc_theme">Màu sắc, phông chữ và emoji</string>
+    <string name="menu_desc_theme">Màu sắc, biểu tượng ứng dụng và tràn viền</string>
     <string name="menu_desc_distract">Tắt bảng tin, reel và bình luận</string>
     <string name="menu_desc_foldable">Bố cục cho máy gập và máy tính bảng</string>
     <string name="menu_desc_app">Tài khoản, thông báo và nhịp độ</string>
@@ -704,4 +704,8 @@
     <string name="clone_outdated">Bên trong là Eclipse 2 cũ hơn: hãy vá lại</string>
     <string name="menu_repatch_title">Instagram này đang chạy Eclipse 2 cũ hơn</string>
     <string name="menu_repatch_sub">Ứng dụng Eclipse 2 mới hơn. Hãy vá lại Instagram này từ ứng dụng đó; trước đó mọi thứ vẫn hoạt động như cũ.</string>
+    <string name="home_newer_title">Instagram %1$s hiện đã được hỗ trợ</string>
+    <string name="home_newer_body">Eclipse 2 đã được kiểm tra trên phiên bản mới hơn này. Hãy cập nhật Instagram để có kết quả tốt nhất.</string>
+    <string name="home_newer_dismiss">Bỏ qua</string>
+    <string name="home_compat_newer_supported">Instagram %1$s hiện cũng đã được hỗ trợ. Hãy cập nhật để có kết quả tốt nhất.</string>
 </resources>

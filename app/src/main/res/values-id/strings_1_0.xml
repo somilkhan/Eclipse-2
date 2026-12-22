@@ -155,7 +155,7 @@
     <string name="menu_desc_history">Postingan dan reel yang pernah Anda lihat</string>
     <string name="menu_desc_media_center">Telusuri, bagikan, dan hapus unduhan Anda</string>
     <string name="menu_desc_analyzer">Pengikut, yang berhenti mengikuti, dan saling ikuti</string>
-    <string name="menu_desc_theme">Warna, font, dan emoji</string>
+    <string name="menu_desc_theme">Warna, ikon aplikasi, dan layar penuh</string>
     <string name="menu_desc_distract">Matikan feed, reel, dan komentar</string>
     <string name="menu_desc_foldable">Tata letak untuk perangkat lipat dan tablet</string>
     <string name="menu_desc_app">Akun, notifikasi, dan tempo</string>
@@ -706,4 +706,8 @@
     <string name="clone_outdated">Berisi Eclipse 2 lama: patch ulang</string>
     <string name="menu_repatch_title">Instagram ini menjalankan Eclipse 2 yang lebih lama</string>
     <string name="menu_repatch_sub">Aplikasi Eclipse 2 lebih baru. Patch ulang Instagram ini dari sana; sampai saat itu semuanya tetap berfungsi seperti biasa.</string>
+    <string name="home_newer_title">Instagram %1$s kini didukung</string>
+    <string name="home_newer_body">Eclipse 2 sudah diperiksa di versi yang lebih baru ini. Perbarui Instagram untuk hasil terbaik.</string>
+    <string name="home_newer_dismiss">Tutup</string>
+    <string name="home_compat_newer_supported">Instagram %1$s kini juga didukung. Perbarui untuk hasil terbaik.</string>
 </resources>

@@ -23,6 +23,7 @@ public class FeatureFlags {
     public static volatile int seekBarChat = -1;           // living chat background's own design, -1 = same as Characters
     public static volatile int seekBarRing = -1;           // moving story rings' own design, -1 = same as Characters
     public static volatile int seekBarVoice = -1;          // voice recording wave's own design, -1 = same as Characters
+    public static volatile int seekBarTyping = -1;         // DM typing dots' own design, -1 = same as Characters
     public static volatile boolean syncCharacters = true;  // every place uses the one Characters design
 
     /** The design a place draws: the synced one, or (Sync off) its own choice. */
@@ -33,7 +34,7 @@ public class FeatureFlags {
     /** Sync is on unless saved off; older settings with a place's own design start with it off. */
     public static boolean syncCharacters(android.content.SharedPreferences prefs) {
         if (prefs.contains("syncCharacters")) return prefs.getBoolean("syncCharacters", true);
-        for (String k : new String[]{"seekBarReels", "seekBarFeed", "seekBarRefresh", "seekBarLike", "seekBarStory", "seekBarChat", "seekBarRing", "seekBarVoice"}) {
+        for (String k : new String[]{"seekBarReels", "seekBarFeed", "seekBarRefresh", "seekBarLike", "seekBarStory", "seekBarChat", "seekBarRing", "seekBarVoice", "seekBarTyping"}) {
             int v = prefs.getInt(k, -1);
             if (v > 0 || v == 0 && !"seekBarLike".equals(k)) return false;
         }
@@ -229,7 +230,7 @@ public class FeatureFlags {
     public static boolean defaultOn(String key) {
         return "markSeenReadLocally".equals(key) || "markReadEyeButton".equals(key)
                 || "downloaderUseOriginal".equals(key) || "lockUseFingerprint".equals(key) || "safePacing".equals(key) || "autoFixes".equals(key)
-                || "crashReports".equals(key) || "mediaCenter".equals(key) || "likeFollowsCharacters".equals(key);
+                || "crashReports".equals(key) || "mediaCenter".equals(key) || "likeFollowsCharacters".equals(key) || "glassCalls".equals(key);
     }
     public static volatile boolean commentSearch = false; // search the loaded comments of a post (#230)
     public static volatile boolean storyInfo = false; // Story Info / Quiz Answer / Poll Results in the story menu
@@ -415,6 +416,7 @@ public class FeatureFlags {
     public static volatile boolean glassExploreBar = false; // Explore: the grid scrolls under a glass search bar
     public static volatile boolean glassProfileBar = false; // Profile: glass top bar (username row)
     public static volatile boolean glassStoryBar = false; // Stories: glass reply bar and buttons under a story
+    public static volatile boolean glassCalls = true; // Calls: glass control bar, header, incoming buttons and minimised pill (only while another glass switch is on)
     public static volatile boolean glassMenus = false; // small pop-up menus drawn as glass (window blur where the phone allows it)
     public static volatile String  glassConfigJson = ""; // global Liquid Glass config + per-surface overrides (GlassConfig)
     // Advanced Theme Extras - layer on top of the custom-theme engine; all default off.

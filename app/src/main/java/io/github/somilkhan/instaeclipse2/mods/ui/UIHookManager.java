@@ -59,6 +59,8 @@ public class UIHookManager {
         try {
             io.github.somilkhan.instaeclipse2.mods.ui.GlassSheetHook.watchActivity(a);
             io.github.somilkhan.instaeclipse2.mods.ui.GlassMenuHook.watchActivity(a);
+            // Glass call screen: the call activity and the minimised call pill over Instagram.
+            io.github.somilkhan.instaeclipse2.mods.ui.GlassCallHook.watchActivity(a);
         } catch (Throwable ignored) {}
     }
 

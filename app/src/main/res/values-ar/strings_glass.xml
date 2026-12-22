@@ -91,6 +91,7 @@
     <string name="ig_glass_explore_bar">شريط بحث زجاجي في الاستكشاف</string>
     <string name="ig_glass_profile_bar">شريط علوي زجاجي في الملف الشخصي</string>
     <string name="ig_glass_story_bar">شريط رد زجاجي في القصص</string>
+    <string name="ig_glass_calls">شاشة مكالمة زجاجية</string>
     <string name="ig_glass_menus">قوائم منبثقة زجاجية</string>
     <string name="ig_glass_section_top_bars">الأشرطة العلوية</string>
     <string name="ig_glass_section_stories">المحادثات والقصص</string>

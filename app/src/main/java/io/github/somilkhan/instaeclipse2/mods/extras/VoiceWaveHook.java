@@ -253,7 +253,9 @@ public final class VoiceWaveHook {
             }
         }
         if (!handle && headX > left - stride && headX < right + stride) {
-            drawPearl(c, Math.min(Math.max(headX, left), right), mid, bars.get(0).paint.getStrokeWidth(), dp, pal, play, t);
+            float hx = Math.min(Math.max(headX, left), right);
+            if (io.github.somilkhan.instaeclipse2.ui.seekbar.CountryArt.is(style)) io.github.somilkhan.instaeclipse2.ui.seekbar.CountryArt.icon(c, style, hx, mid, 15f * dp, t);
+            else drawPearl(c, hx, mid, bars.get(0).paint.getStrokeWidth(), dp, pal, play, t);
         }
         if (play > 0f) v.postInvalidateDelayed(33);
         if (!loggedDraw && !preview) {

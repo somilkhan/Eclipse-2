@@ -63,9 +63,10 @@ public final class LikeAnimationPicker {
                     : i == 1 ? I18n.t(ctx, R.string.feed_like_anim_random) : name(ctx, style);
             Cell c = new Cell(dlg, label, style);
             cells[i] = c;
-            if (i == 0) c.icon(R.drawable.ic_ui_instagram);
+            if (i == 0) c.icon(R.drawable.ic_ui_heart);
             else if (i == 1) c.icon(R.drawable.ic_ui_sparkle);
             else if (!previews || !c.still()) c.icon(R.drawable.ic_ui_heart);
+            if (i == 1) c.pool = styles;
             final int idx = i;
             c.root.setOnClickListener(v -> {
                 if (idx == 0) {
@@ -76,7 +77,7 @@ public final class LikeAnimationPicker {
                 }
                 SettingsManager.saveAllFlags();
                 for (int k = 0; k < n; k++) cells[k].setSelected(k == idx);
-                if (idx >= 2 && previews) cells[idx].play(main);
+                if (idx >= 1 && previews) cells[idx].play(main, live(ctx));
                 if (onChanged != null) onChanged.run();
             });
             LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1);
@@ -92,6 +93,14 @@ public final class LikeAnimationPicker {
         }
         int current = current(styles);
         for (int k = 0; k < n; k++) cells[k].setSelected(k == current);
+        // Every card plays by itself, a little after the one before; Instagram's own is its plain heart popping.
+        if (live(ctx)) {
+            cells[0].pop(main);
+            for (int k = 1; k < n && previews; k++) {
+                Cell c = cells[k];
+                main.postDelayed(() -> c.play(main, true), 350L + 220L * k);
+            }
+        }
 
         dlg.title(I18n.t(ctx, R.string.feed_like_anim))
                 .message(I18n.t(ctx, R.string.feed_like_anim_sub))
@@ -99,6 +108,13 @@ public final class LikeAnimationPicker {
                 .onDismiss(() -> main.removeCallbacksAndMessages(null));
         dlg.primary(I18n.t(ctx, R.string.menu_health_sheet_done), null);
         dlg.show();
+    }
+
+    /** Previews move unless animations are off or battery saver is on. */
+    static boolean live(Context ctx) {
+        if (!android.animation.ValueAnimator.areAnimatorsEnabled()) return false;
+        android.os.PowerManager pm = (android.os.PowerManager) ctx.getApplicationContext().getSystemService(Context.POWER_SERVICE);
+        return pm == null || !pm.isPowerSaveMode();
     }
 
     /** The grid index of the saved choice: 0 Instagram's, 1 Random, then the styles. */
@@ -120,6 +136,8 @@ public final class LikeAnimationPicker {
         boolean selected;
         /** Bumped on each play so an older play's check stops. */
         int playId;
+        /** Random's card: the animations it picks from, a new one each time it plays. */
+        String[] pool;
 
         Cell(IeDialog dlg, String label, String style) {
             this.dlg = dlg;
@@ -179,9 +197,37 @@ public final class LikeAnimationPicker {
             return true;
         }
 
-        /** Plays the animation once, then goes back to the still frame. */
-        void play(Handler main) {
-            Drawable d = LikeAnimationHook.preview(dlg.ctx, style, true);
+        /** Whether the card is on screen (the sheet scrolls). */
+        boolean onScreen() {
+            return image.isAttachedToWindow() && image.isShown() && image.getGlobalVisibleRect(new android.graphics.Rect());
+        }
+
+        /** Instagram's own heart: pops up and settles, again and again. */
+        void pop(Handler main) {
+            main.postDelayed(new Runnable() {
+                @Override public void run() {
+                    if (!image.isAttachedToWindow()) return;
+                    if (onScreen()) {
+                        image.setScaleX(0.6f);
+                        image.setScaleY(0.6f);
+                        image.animate().scaleX(1.15f).scaleY(1.15f).setDuration(180)
+                                .withEndAction(() -> image.animate().scaleX(1f).scaleY(1f).setDuration(140).start()).start();
+                    }
+                    main.postDelayed(this, 1800);
+                }
+            }, 600);
+        }
+
+        /** Plays the animation once, then goes back to the still frame; {@code loop} plays it again while on screen. */
+        void play(Handler main, boolean loop) {
+            if (loop && !onScreen()) {                             // scrolled away: look again in a moment
+                if (image.isAttachedToWindow()) main.postDelayed(() -> play(main, true), 1200);
+                return;
+            }
+            String which = style != null ? style : pool != null && pool.length > 0
+                    ? pool[(int) (Math.random() * pool.length)] : null;
+            if (which == null) return;
+            Drawable d = LikeAnimationHook.preview(dlg.ctx, which, true);
             if (d == null) return;
             image.setScaleType(ImageView.ScaleType.FIT_CENTER);
             image.setPadding(0, 0, 0, 0);
@@ -203,10 +249,12 @@ public final class LikeAnimationPicker {
                         return;
                     }
                     try {
-                        if (!still()) icon(R.drawable.ic_ui_heart);
+                        if (style == null) icon(R.drawable.ic_ui_sparkle);
+                        else if (!still()) icon(R.drawable.ic_ui_heart);
                     } catch (Throwable t) {
                         ModuleLog.line(TAG + "picker: " + t);
                     }
+                    if (loop && id == playId && image.isAttachedToWindow()) main.postDelayed(() -> play(main, true), 900);
                 }
             }, 300);
         }

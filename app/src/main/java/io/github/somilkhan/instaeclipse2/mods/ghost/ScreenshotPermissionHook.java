@@ -75,6 +75,40 @@ public class ScreenshotPermissionHook {
                         }
                     });
 
+            // Every window reaches the window manager through addView / updateViewLayout,
+            // whatever set FLAG_SECURE on its LayoutParams (setAttributes, a popup's own
+            // params, a window made before this hook): strip it there too.
+            try {
+                Class<?> wmImpl = XposedHelpers.findClassIfExists(
+                        "android.view.WindowManagerImpl", ClassLoader.getSystemClassLoader());
+                if (wmImpl != null) {
+                    XC_MethodHook stripParams = new XC_MethodHook() {
+                        @Override
+                        protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
+                            if (!FeatureFlags.allowScreenshots) return;
+                            if (param.args[1] instanceof WindowManager.LayoutParams lp)
+                                lp.flags &= ~WindowManager.LayoutParams.FLAG_SECURE;
+                        }
+                    };
+                    XposedHelpers.findAndHookMethod(wmImpl, "addView",
+                            android.view.View.class, android.view.ViewGroup.LayoutParams.class, stripParams);
+                    XposedHelpers.findAndHookMethod(wmImpl, "updateViewLayout",
+                            android.view.View.class, android.view.ViewGroup.LayoutParams.class, stripParams);
+                }
+                XposedHelpers.findAndHookMethod(Window.class, "setAttributes",
+                        WindowManager.LayoutParams.class, new XC_MethodHook() {
+                            @Override
+                            protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
+                                if (!FeatureFlags.allowScreenshots && !InstantViewerHook.allowsScreenshots(param.thisObject)) return;
+                                if (param.args[0] instanceof WindowManager.LayoutParams lp)
+                                    lp.flags &= ~WindowManager.LayoutParams.FLAG_SECURE;
+                            }
+                        });
+                ModuleLog.line("(Eclipse 2 | ScreenshotPermission): ✅ Hooked addView / updateViewLayout / setAttributes");
+            } catch (Throwable t) {
+                ModuleLog.line("(Eclipse 2 | ScreenshotPermission): window params hook: " + t.getMessage());
+            }
+
             // Windows created with FLAG_SECURE in their initial LayoutParams
             // (DM threads, message-action popups) never pass through
             // setFlags/addFlags - strip it from the live attributes instead so
@@ -99,6 +133,19 @@ public class ScreenshotPermissionHook {
             // DM thread surfaces can additionally be marked secure at the SurfaceHolder
             // level (separate from the window flag): on non-secure virtual displays those
             // layers composite black even with FLAG_SECURE stripped. Force it off.
+            try {
+                XposedHelpers.findAndHookMethod(android.view.SurfaceView.class, "setSecure", boolean.class,
+                        new XC_MethodHook() {
+                            @Override
+                            protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
+                                if (!FeatureFlags.allowScreenshots) return;
+                                param.args[0] = false;
+                            }
+                        });
+                ModuleLog.line("(Eclipse 2 | ScreenshotPermission): SurfaceView.setSecure forced off");
+            } catch (Throwable t) {
+                ModuleLog.line("(Eclipse 2 | ScreenshotPermission): SurfaceView.setSecure hook: " + t.getMessage());
+            }
             try {
                 Class<?> holderImpl = XposedHelpers.findClassIfExists(
                         "android.view.SurfaceHolderImpl", ClassLoader.getSystemClassLoader());

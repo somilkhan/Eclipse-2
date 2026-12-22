@@ -62,7 +62,7 @@ public final class SeekBarPreviewView extends View {
         art.tint(tinted ? REELS[(int) (now / 3000L % REELS.length)] : null);
         art.draw(c, pad, getWidth() - pad, getHeight() * 0.70f, prog, touching, dp * 2f, now);
         if (burst != null && !burst.draw(c, burstX, burstY, Math.min(getHeight() * 0.45f, 64f * dp), now)) burst = null;
-        postInvalidateOnAnimation();
+        if (PlacePreviewView.live(this)) PlacePreviewView.next(this);
     }
 
     @Override
@@ -88,7 +88,7 @@ public final class SeekBarPreviewView extends View {
             if (a == MotionEvent.ACTION_UP && !moved) {
                 long now = SystemClock.uptimeMillis();
                 if (now - lastTap < 320) {                         // a double-tap: show this design's like
-                    burst = LikeBurst.of(style, now);
+                    burst = LikeBurst.of(style, now, getContext());
                     burstX = e.getX();
                     burstY = Math.max(getHeight() * 0.3f, Math.min(getHeight() * 0.6f, e.getY()));
                     manualUntil = 0;

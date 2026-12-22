@@ -143,7 +143,7 @@
     <string name="menu_desc_history">المنشورات والريلز التي شاهدتها</string>
     <string name="menu_desc_media_center">تصفّح تنزيلاتك وشاركها واحذفها</string>
     <string name="menu_desc_analyzer">المتابِعون ومن ألغى المتابعة والمتابَعون المتبادلون</string>
-    <string name="menu_desc_theme">الألوان والخطوط والإيموجي</string>
+    <string name="menu_desc_theme">الألوان وأيقونة التطبيق والعرض من الحافة إلى الحافة</string>
     <string name="menu_desc_distract">إيقاف الصفحة الرئيسية والريلز والتعليقات</string>
     <string name="menu_desc_foldable">تخطيطات للأجهزة القابلة للطي واللوحية</string>
     <string name="menu_desc_app">الحسابات والإشعارات والوتيرة</string>
@@ -707,4 +707,8 @@
     <string name="clone_outdated">يحتوي على Eclipse 2 أقدم: أعد ترقيعه</string>
     <string name="menu_repatch_title">يعمل Instagram هذا بنسخة أقدم من Eclipse 2</string>
     <string name="menu_repatch_sub">تطبيق Eclipse 2 أحدث. أعد ترقيع Instagram هذا منه؛ وحتى ذلك الحين يستمر كل شيء في العمل كما هو.</string>
+    <string name="home_newer_title">أصبح Instagram %1$s مدعومًا الآن</string>
+    <string name="home_newer_body">تم فحص Eclipse 2 على هذا الإصدار الأحدث. حدّث Instagram للحصول على أفضل النتائج.</string>
+    <string name="home_newer_dismiss">إخفاء</string>
+    <string name="home_compat_newer_supported">أصبح Instagram %1$s مدعومًا الآن أيضًا. حدّثه للحصول على أفضل النتائج.</string>
 </resources>

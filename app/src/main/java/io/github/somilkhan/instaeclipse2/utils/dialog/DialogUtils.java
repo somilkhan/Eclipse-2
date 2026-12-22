@@ -991,6 +991,7 @@ public class DialogUtils {
             case "showDownloaderOptions": return "downloader";
             case "showPostMenuOptions": return "postmenu";
             case "showThemeOptions": return "theme";
+            case "showCosmeticsOptions": return "cosmetics";
             case "showGlassOptions": return "glass";
             case "showDistractionOptions": return "distract";
             case "showAppOptions": return "app";
@@ -1039,6 +1040,7 @@ public class DialogUtils {
             case "showSafetyPauseSection": showSafetyPauseSection(context); break;
             case "showStoriesOptions": showStoriesOptions(context); break;
             case "showThemeOptions": showThemeOptions(context); break;
+            case "showCosmeticsOptions": showCosmeticsOptions(context); break;
             case "showGlassOptions": showGlassOptions(context); break;
             case "showUnsentOptions": showUnsentOptions(context); break;
             case "showInstantsOptions": showInstantsOptions(context); break;
@@ -1235,7 +1237,9 @@ public class DialogUtils {
 
         LinearLayout appearance = card(context);
         appearance.addView(menuRow(context, R.drawable.m3_paint, R.string.ig_dialog_menu_theme, "theme", () -> showThemeOptions(context),
-                sectionCount(context, "theme", catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PERSONAL), "customThemeEnabled", "customFontEnabled", "customEmojiEnabled", "freeAppIcons", "edgeToEdge", "themeDynamicAccent", "themeOledSurfaces", "themeAccentOnly")));
+                sectionCount(context, "theme", catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PERSONAL), "customThemeEnabled", "freeAppIcons", "edgeToEdge", "themeDynamicAccent", "themeOledSurfaces", "themeAccentOnly")));
+        appearance.addView(menuRow(context, R.drawable.m3_sparkle, R.string.cos_title, "cosmetics", () -> showCosmeticsOptions(context),
+                sectionCount(context, "cosmetics", "likeFollowsCharacters", "customLikeAnimation", "reelSeekBarTint", "customFontEnabled", "customEmojiEnabled")));
         appearance.addView(menuRow(context, R.drawable.m3_sliders, R.string.ig_glass_liquid, "glass", () -> showGlassOptions(context),
                 sectionCount(context, "glass", "glassTabBar", "floatingTabBar", "glassReelsBehind", "glassSheets", "glassTopBar", "glassChats", "glassReelsButtons", "glassExploreBar", "glassProfileBar", "glassStoryBar", "glassMenus")));
         appearance.addView(withNew(context, menuRow(context, R.drawable.m3_feed, R.string.menu_feed, "feed", () -> showFeedOptions(context),
@@ -3495,21 +3499,9 @@ public class DialogUtils {
                 createActionRow(context, R.drawable.ic_ui_corner_radius, feedCornerLabel(context), A_FEED,
                         v -> showFeedCornerDialog(context, (TextView) findFirstText(v)))));
 
+        // Like animations moved to Cosmetics.
         layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_post_counts_likes)));
-        View likeAnim = createActionRow(context, R.drawable.ic_heart, likeAnimLabel(context), A_FEED, null);
-        likeAnim.setOnClickListener(v -> LikeAnimationPicker.show(context, () -> {
-            TextView t = (TextView) findFirstText(likeAnim);
-            if (t != null) t.setText(likeAnimLabel(context));
-        }));
-        // One switch: our Characters likes, or Instagram's own like animations, never both.
-        setRowEnabled(likeAnim, !FeatureFlags.likeFollowsCharacters);
-        layout.addView(cardOf(context,
-                flagSwitch(context, R.drawable.ic_sparkle, A_FEED, R.string.sb_like_follows, "likeFollowsCharacters", () -> {
-                    setRowEnabled(likeAnim, !FeatureFlags.likeFollowsCharacters);
-                    TextView t = (TextView) findFirstText(likeAnim);
-                    if (t != null) t.setText(likeAnimLabel(context));
-                }),
-                likeAnim));
+        layout.addView(cardOf(context, cosmeticsLink(context, A_FEED)));
 
         layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_post_counts_comments)));
         layout.addView(cardOf(context, feedCatalogRows(context, "comments_without_keyboard", "comment_gif_name", "select_text")));
@@ -3660,9 +3652,8 @@ public class DialogUtils {
                 extraSwitch(context, A_APPEARANCE, "roundReelCorners"),
                 flagSwitch(context, R.drawable.ic_block, A_APPEARANCE, R.string.ig_dialog_misc_disable_repost, "disableRepost")));
 
-        // The Characters live in Custom theme > Custom animations; Reels keeps a way there.
-        layout.addView(sectionHeader(context, I18n.t(context, R.string.anim_title)));
-        layout.addView(cardOf(context, animationsRow(context, A_APPEARANCE)));
+        // The seek bar designs moved to Cosmetics; one link for this release.
+        layout.addView(cardOf(context, cosmeticsLink(context, A_APPEARANCE)));
 
         Runnable[] limitChanged = {null};
         Runnable onLimit = () -> {
@@ -3823,14 +3814,11 @@ public class DialogUtils {
 
         // Story tray filter and ring size (Piko ports)
         // Story tray size + ring color (Ports)
-        View ringColorRow = createActionRow(context, R.drawable.ic_ui_droplet, storyRingColorLabel(context).toString(), A_APPEARANCE,
-                v -> showStoryRingColorDialog(context, (TextView) findFirstText(v)));
-        View ringSwatchText = findFirstText(ringColorRow);
-        if (ringSwatchText instanceof TextView tv) tv.setText(storyRingColorLabel(context));
+        // The ring colour moved to Cosmetics.
         layout.addView(cardOf(context,
                 createActionRow(context, R.drawable.ic_ui_layers_tray, storyTraySizeLabel(context), A_APPEARANCE,
                         v -> showStoryTraySizeDialog(context, (TextView) findFirstText(v))),
-                ringColorRow));
+                cosmeticsLink(context, A_APPEARANCE)));
 
         registerSectionToggleRows("stories", layout);
         showSectionDialog(context, I18n.t(context, R.string.menu_stories), layout, () -> {});
@@ -4774,7 +4762,8 @@ public class DialogUtils {
         layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_glass_section_stories)));
         layout.addView(cardOf(context,
                 glassSurface(context, R.string.ig_glass_chats, "glassChats"),
-                glassSurface(context, R.string.ig_glass_story_bar, "glassStoryBar")));
+                glassSurface(context, R.string.ig_glass_story_bar, "glassStoryBar"),
+                flagSwitch(context, R.drawable.ic_tune, A_THEME, R.string.ig_glass_calls, "glassCalls")));
 
         layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_glass_section_sheets)));
         layout.addView(cardOf(context,
@@ -4869,11 +4858,9 @@ public class DialogUtils {
         // Custom Font + Custom Emoji now live under Custom Theme (moved out of Misc). Both apply on
         // the next Instagram start (Typeface cache). Emoji uses the font-fallback method, so any
         // color emoji .ttf/.otf works.
-        layout.addView(sectionHeader(context, I18n.t(context, R.string.theme_section_fonts)));
-        layout.addView(buildFontsCard(context));
-        layout.addView(sectionHeader(context, I18n.t(context, R.string.anim_title)));
-        layout.addView(cardOf(context, animationsRow(context, A_THEME),
-                needsSdk(context, extraSwitch(context, A_THEME, "reelSeekBarTint"), 33, R.string.sb_needs_13)));
+        // Characters, likes, rings, fonts and emoji live in Cosmetics, right under this section.
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.cos_title)));
+        layout.addView(cardOf(context, cosmeticsLink(context, A_THEME)));
 
         addCatalogCard(context, layout, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PERSONAL, A_SOCIAL);
         registerSectionToggleRows("theme", layout);
@@ -4881,9 +4868,62 @@ public class DialogUtils {
         });
     }
 
+    /** "Moved to Cosmetics": one row that opens it, left where the moved settings used to be. */
+    private static View cosmeticsLink(Context context, String area) {
+        return createActionRow(context, R.drawable.ic_sparkle, I18n.t(context, R.string.cos_moved), area,
+                v -> showCosmeticsOptions(context));
+    }
+
+    /**
+     * Cosmetics: every look-and-feel choice in one place. Characters (all places, opened in the
+     * app with live previews), the double-tap like, the story ring colour, fonts and emoji. The
+     * theme colours stay in Custom theme, linked from here.
+     */
+    private static void showCosmeticsOptions(Context context) {
+        LinearLayout layout = createSwitchLayout(context);
+
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.cos_characters)));
+        layout.addView(cardOf(context, animationsRow(context, A_THEME),
+                needsSdk(context, extraSwitch(context, A_THEME, "reelSeekBarTint"), 33, R.string.sb_needs_13)));
+
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.sb_place_like)));
+        View likeAnim = createActionRow(context, R.drawable.ic_heart, likeAnimLabel(context), A_THEME, null);
+        likeAnim.setOnClickListener(v -> LikeAnimationPicker.show(context, () -> {
+            TextView t = (TextView) findFirstText(likeAnim);
+            if (t != null) t.setText(likeAnimLabel(context));
+        }));
+        // One switch: our Characters likes, or Instagram's own like animations, never both.
+        setRowEnabled(likeAnim, !FeatureFlags.likeFollowsCharacters);
+        layout.addView(cardOf(context,
+                flagSwitch(context, R.drawable.ic_sparkle, A_THEME, R.string.sb_like_follows, "likeFollowsCharacters", () -> {
+                    setRowEnabled(likeAnim, !FeatureFlags.likeFollowsCharacters);
+                    TextView t = (TextView) findFirstText(likeAnim);
+                    if (t != null) t.setText(likeAnimLabel(context));
+                }),
+                likeAnim));
+
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.sb_place_ring)));
+        View ringColorRow = createActionRow(context, R.drawable.ic_ui_droplet, storyRingColorLabel(context).toString(), A_THEME,
+                v -> showStoryRingColorDialog(context, (TextView) findFirstText(v)));
+        View ringSwatchText = findFirstText(ringColorRow);
+        if (ringSwatchText instanceof TextView tv) tv.setText(storyRingColorLabel(context));
+        layout.addView(cardOf(context, ringColorRow));
+
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.theme_section_fonts)));
+        layout.addView(buildFontsCard(context));
+
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_dialog_menu_theme)));
+        layout.addView(cardOf(context, createActionRow(context, R.drawable.ic_palette,
+                I18n.t(context, R.string.cos_theme_note), A_THEME,
+                v -> showThemeOptions(context))));
+
+        registerSectionToggleRows("cosmetics", layout);
+        showSectionDialog(context, I18n.t(context, R.string.cos_title), layout, () -> {});
+    }
+
     /** Opens Custom animations (the Characters) in the app, with the synced character's name. */
     private static View animationsRow(Context context, String area) {
-        return createActionRow(context, R.drawable.ic_movie, I18n.t(context, R.string.anim_title) + "  \u00b7  "
+        return createActionRow(context, R.drawable.ic_movie, I18n.t(context, R.string.cos_characters) + "  \u00b7  "
                 + I18n.t(context, io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.NAMES[Math.max(0, Math.min(
                 io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.COUNT, FeatureFlags.reelSeekBarStyle))]), area,
                 v -> ModuleActivityLauncher.launch(context, io.github.somilkhan.instaeclipse2.utils.ipc.BrokerPayload.SEEK_BAR, null));

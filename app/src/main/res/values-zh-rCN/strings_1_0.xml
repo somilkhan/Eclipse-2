@@ -155,7 +155,7 @@
     <string name="menu_desc_history">你看过的帖子和 连续短片</string>
     <string name="menu_desc_media_center">浏览、分享和删除你的下载内容</string>
     <string name="menu_desc_analyzer">粉丝、取关者和互相关注者</string>
-    <string name="menu_desc_theme">颜色、字体和表情符号</string>
+    <string name="menu_desc_theme">颜色、应用图标和全面屏</string>
     <string name="menu_desc_distract">关闭动态、连续短片和评论</string>
     <string name="menu_desc_foldable">适用于折叠屏和平板的布局</string>
     <string name="menu_desc_app">账号、通知和节奏</string>
@@ -703,4 +703,8 @@
     <string name="clone_outdated">内置旧版 Eclipse 2：请重新修补</string>
     <string name="menu_repatch_title">此 Instagram 运行的是旧版 Eclipse 2</string>
     <string name="menu_repatch_sub">Eclipse 2 应用更新。请在应用中重新修补此 Instagram；在此之前一切照常工作。</string>
+    <string name="home_newer_title">现已支持 Instagram %1$s</string>
+    <string name="home_newer_body">Eclipse 2 已在这个较新的版本上检查过。更新 Instagram 以获得最佳效果。</string>
+    <string name="home_newer_dismiss">关闭</string>
+    <string name="home_compat_newer_supported">现在也支持 Instagram %1$s。更新以获得最佳效果。</string>
 </resources>

@@ -143,7 +143,7 @@
     <string name="menu_desc_history">פוסטים ו-Reels שצפית בהם</string>
     <string name="menu_desc_media_center">עיין בהורדות שלך, שתף ומחק אותן</string>
     <string name="menu_desc_analyzer">עוקבים, מפסיקי מעקב ועוקבים הדדיים</string>
-    <string name="menu_desc_theme">צבעים, גופנים ואימוג׳י</string>
+    <string name="menu_desc_theme">צבעים, סמל האפליקציה ותצוגה מקצה לקצה</string>
     <string name="menu_desc_distract">כבה פידים, Reels ותגובות</string>
     <string name="menu_desc_foldable">פריסות למכשירים מתקפלים וטאבלטים</string>
     <string name="menu_desc_app">חשבונות, התראות וקצב</string>
@@ -695,4 +695,8 @@
     <string name="clone_outdated">Eclipse 2 ישן יותר בפנים: תקן שוב</string>
     <string name="menu_repatch_title">Instagram הזו מריצה Eclipse 2 ישן יותר</string>
     <string name="menu_repatch_sub">אפליקציית Eclipse 2 חדשה יותר. תקן שוב את Instagram הזו דרכה; עד אז הכול ממשיך לעבוד כרגיל.</string>
+    <string name="home_newer_title">Instagram %1$s נתמך עכשיו</string>
+    <string name="home_newer_body">Eclipse 2 נבדק בגרסה החדשה הזו. עדכן את Instagram לתוצאות הטובות ביותר.</string>
+    <string name="home_newer_dismiss">סגירה</string>
+    <string name="home_compat_newer_supported">גם Instagram %1$s נתמך עכשיו. עדכן לתוצאות הטובות ביותר.</string>
 </resources>

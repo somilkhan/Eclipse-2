@@ -255,6 +255,7 @@ public class FeaturesFragment extends Fragment {
         seekBarLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(), result -> {
                     if ("reels".equals(currentMenu)) loadReelsMenu();
+                    if ("cosmetics".equals(currentMenu)) loadCosmeticsMenu();
                 });
         glassStudioLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -974,6 +975,7 @@ public class FeaturesFragment extends Fragment {
             case "postmenu": return getString(R.string.menu_desc_postmenu);
             case "quality": return getString(R.string.menu_desc_quality);
             case "theme": return getString(R.string.menu_desc_theme);
+            case "cosmetics": return getString(R.string.cos_hint);
             case "glass": return getString(R.string.ig_glass_menu_desc);
             case "distract": return getString(R.string.menu_desc_distract);
             case "app": return getString(R.string.menu_desc_app);
@@ -1356,6 +1358,7 @@ public class FeaturesFragment extends Fragment {
     private List<Category> getCategories() {
         List<Category> c = new ArrayList<>();
         c.add(new Category("theme", GROUP_APPEARANCE, R.drawable.ic_palette, getString(R.string.ig_dialog_menu_theme), this::buildThemeDefs, this::loadThemeMenu));
+        c.add(new Category("cosmetics", GROUP_APPEARANCE, R.drawable.ic_sparkle, getString(R.string.cos_title), this::buildCosmeticsDefs, this::loadCosmeticsMenu));
         c.add(new Category("glass", GROUP_APPEARANCE, R.drawable.ic_sparkle, getString(R.string.ig_glass_liquid), this::buildGlassDefs, this::loadGlassMenu));
         c.add(new Category("feed", GROUP_APPEARANCE, R.drawable.ic_sparkle, getString(R.string.menu_feed), this::buildFeedDefs, this::loadFeedMenu));
         c.add(new Category("navigation", GROUP_APPEARANCE, R.drawable.ic_tune, getString(R.string.menu_navigation), this::buildNavigationDefs, this::loadNavigationMenu));
@@ -1421,6 +1424,7 @@ public class FeaturesFragment extends Fragment {
             case "hidechats": loadHideChatsMenu(); break;
             case "location": loadLocationMenu(); break;
             case "theme": loadThemeMenu(); break;
+            case "cosmetics": loadCosmeticsMenu(); break;
             case "glass": loadGlassMenu(); break;
             case "reels": loadReelsMenu(); break;
             case "stories": loadStoriesMenu(); break;
@@ -1544,6 +1548,7 @@ public class FeaturesFragment extends Fragment {
     private static int menuIcon(String key) {
         switch (key) {
             case "theme": return R.drawable.m3_paint;
+            case "cosmetics": return R.drawable.m3_sparkle;
             case "glass": return R.drawable.m3_sliders;
             case "feed": return R.drawable.m3_feed;
             case "navigation": return R.drawable.m3_home;
@@ -2110,8 +2115,7 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_ui_block, getString(R.string.ig_dialog_misc_disable_video_autoplay), "disableVideoAutoPlay"),
                 withInfo(createSwitch(R.drawable.ic_restart, getString(R.string.ig_confirm_refresh), "confirmFeedRefresh"), R.string.ie_info_confirm_refresh),
                 createClickable(R.drawable.ic_sparkle, feedCornerText(), this::chooseFeedCorner),
-                createSwitch(R.drawable.ic_sparkle, getString(R.string.sb_like_follows), "likeFollowsCharacters"),
-                likeAnimItem()
+                cosmeticsLink()
         ));
 
         defs.add(getString(R.string.ig_dialog_feed_declutter));
@@ -3115,7 +3119,8 @@ public class FeaturesFragment extends Fragment {
         defs.add(getString(R.string.ig_glass_section_stories));
         defs.add(Arrays.asList(
                 glassSurfaceSwitch(R.string.ig_glass_chats, "glassChats"),
-                glassSurfaceSwitch(R.string.ig_glass_story_bar, "glassStoryBar")));
+                glassSurfaceSwitch(R.string.ig_glass_story_bar, "glassStoryBar"),
+                createSwitch(R.drawable.ic_tune, getString(R.string.ig_glass_calls), "glassCalls")));
 
         defs.add(getString(R.string.ig_glass_section_sheets));
         defs.add(Arrays.asList(
@@ -3166,26 +3171,54 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_palette, getString(R.string.theme_accent_only), "themeAccentOnly")
         ));
 
-        // Fonts & Emoji now live under Custom Theme (mirrors the in-IG dialog). File pickers run
-        // inside Instagram; here the companion app only toggles the flags.
-        defs.add(getString(R.string.theme_section_fonts));
-        defs.add(Arrays.asList(
-                createSwitch(R.drawable.ic_ui_text_aa, getString(R.string.ig_dialog_misc_custom_font), "customFontEnabled"),
-                createSwitch(R.drawable.ic_ui_sticker_face, getString(R.string.ig_dialog_misc_custom_emoji), "customEmojiEnabled")
-        ));
-        // Note: font & emoji files are picked from inside Instagram.
+        // Characters, likes, rings, fonts and emoji live in Cosmetics, right under this menu.
+        defs.add(getString(R.string.cos_title));
+        defs.add(Arrays.asList(cosmeticsLink()));
 
-        defs.add(getString(R.string.anim_title));
+        return defs;
+    }
+
+    private void loadCosmeticsMenu() {
+        showMenu("cosmetics", getString(R.string.cos_title), buildCosmeticsDefs());
+    }
+
+    /** "Moved to Cosmetics", left where the moved settings used to be. */
+    private FeatureItem cosmeticsLink() {
+        return createNav(R.drawable.ic_sparkle, getString(R.string.cos_moved), this::loadCosmeticsMenu);
+    }
+
+    /** Cosmetics (mirrors the in-IG menu): Characters, the like, story ring colour, fonts and emoji. */
+    private List<Object> buildCosmeticsDefs() {
+        List<Object> defs = new ArrayList<>();
+        defs.add(getString(R.string.cos_characters));
         FeatureItem seekBarTint = createExtrasSwitch("reelSeekBarTint");
         if (Build.VERSION.SDK_INT < 33) seekBarTint.subtitle = getString(R.string.sb_needs_13);
         defs.add(Arrays.asList(animationsRow(), seekBarTint));
 
+        defs.add(getString(R.string.sb_place_like));
+        defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_sparkle, getString(R.string.sb_like_follows), "likeFollowsCharacters"),
+                likeAnimItem()));
+
+        defs.add(getString(R.string.sb_place_ring));
+        defs.add(Arrays.asList(createClickable(R.drawable.ic_palette, storyRingColorText(), this::chooseStoryRingColor)));
+
+        // Font and emoji files are picked from inside Instagram; here only the switches.
+        defs.add(getString(R.string.theme_section_fonts));
+        defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_ui_text_aa, getString(R.string.ig_dialog_misc_custom_font), "customFontEnabled"),
+                createSwitch(R.drawable.ic_ui_sticker_face, getString(R.string.ig_dialog_misc_custom_emoji), "customEmojiEnabled")));
+
+        defs.add(getString(R.string.ig_dialog_menu_theme));
+        FeatureItem theme = createNav(R.drawable.ic_palette, getString(R.string.ig_dialog_menu_theme), this::loadThemeMenu);
+        theme.subtitle = getString(R.string.cos_theme_note);
+        defs.add(Arrays.asList(theme));
         return defs;
     }
 
     /** Opens Custom animations (the Characters), with the synced character's name. */
     private FeatureItem animationsRow() {
-        FeatureItem row = createNav(getString(R.string.anim_title), () ->
+        FeatureItem row = createNav(getString(R.string.cos_characters), () ->
                 seekBarLauncher.launch(new Intent(requireContext(),
                         io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarStudioActivity.class)));
         int sbStyle = Math.max(0, Math.min(io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.COUNT, localCache.getInt("reelSeekBarStyle", 0)));
@@ -3321,9 +3354,8 @@ public class FeaturesFragment extends Fragment {
                 createExtrasSwitch("roundReelCorners")
         ));
 
-        // The Characters live in Custom theme > Custom animations; Reels keeps a way there.
-        defs.add(getString(R.string.anim_title));
-        defs.add(Arrays.asList(animationsRow()));
+        // The seek bar designs moved to Cosmetics; one link for this release.
+        defs.add(Arrays.asList(cosmeticsLink()));
 
         defs.add(getString(R.string.ig_reels_limit));
         defs.add(reelsLimitItems());
@@ -3427,7 +3459,7 @@ public class FeaturesFragment extends Fragment {
         defs.add(Arrays.asList(
                 createClickable(R.drawable.ic_story_ring, getString(R.string.ig_story_tray_size) + "  ·  " + localCache.getInt("storyTrayScale", 100) + "%",
                         this::chooseStoryTraySize),
-                createClickable(R.drawable.ic_palette, storyRingColorText(), this::chooseStoryRingColor)
+                cosmeticsLink()
         ));
 
         return defs;
@@ -3545,7 +3577,7 @@ public class FeaturesFragment extends Fragment {
                     putBoolPref("customLikeAnimation", which != 0);
                     if (which != 0) putStringPref("likeAnimation",
                             which == 1 ? io.github.somilkhan.instaeclipse2.mods.feed.LikeAnimationHook.RANDOM : styles[which - 2]);
-                    dialog.dismiss(); loadFeedMenu();
+                    dialog.dismiss(); loadCosmeticsMenu();
                 }).setNegativeButton(android.R.string.cancel, null).show();
     }
 
@@ -3683,7 +3715,7 @@ public class FeaturesFragment extends Fragment {
                 .setView(scroll)
                 .setPositiveButton(android.R.string.ok, (d, w) -> {
                     putStringPref("storyRingColor", picked[0]);
-                    loadStoriesMenu();
+                    loadCosmeticsMenu();
                 })
                 .setNegativeButton(android.R.string.cancel, null).show();
     }

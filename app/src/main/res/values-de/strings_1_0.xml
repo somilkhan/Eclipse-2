@@ -156,7 +156,7 @@
     <string name="menu_desc_history">Beiträge und Reels, die du gesehen hast</string>
     <string name="menu_desc_media_center">Deine Downloads ansehen, teilen und löschen</string>
     <string name="menu_desc_analyzer">Follower, Entfolgte und gegenseitige Follower</string>
-    <string name="menu_desc_theme">Farben, Schriften und Emoji</string>
+    <string name="menu_desc_theme">Farben, App-Symbol und randlose Ansicht</string>
     <string name="menu_desc_distract">Feeds, Reels und Kommentare ausschalten</string>
     <string name="menu_desc_foldable">Layouts für Foldables und Tablets</string>
     <string name="menu_desc_app">Konten, Benachrichtigungen und Tempo</string>
@@ -712,4 +712,8 @@
     <string name="clone_outdated">Älteres Eclipse 2 darin: erneut patchen</string>
     <string name="menu_repatch_title">Dieses Instagram nutzt ein älteres Eclipse 2</string>
     <string name="menu_repatch_sub">Die Eclipse 2-App ist neuer. Patche dieses Instagram dort erneut; bis dahin funktioniert alles wie bisher.</string>
+    <string name="home_newer_title">Instagram %1$s wird jetzt unterstützt</string>
+    <string name="home_newer_body">Eclipse 2 wurde mit dieser neueren Version geprüft. Aktualisiere Instagram für die besten Ergebnisse.</string>
+    <string name="home_newer_dismiss">Ausblenden</string>
+    <string name="home_compat_newer_supported">Instagram %1$s wird jetzt ebenfalls unterstützt. Aktualisiere für die besten Ergebnisse.</string>
 </resources>

@@ -101,4 +101,43 @@ public class IgCompatTest {
         }
         assertEquals(Status.NEWER, IgCompat.classify("999.0.0.3.4"));
     }
+
+    @Test public void newerSupportedStable() {
+        assertEquals(TARGET, IgCompat.newerSupported("455.0.0.8.72"));
+        assertEquals(TARGET, IgCompat.newerSupported(" 447.0.0.1.81 "));
+        assertEquals(TARGET, IgCompat.newerSupported("440.0.0.12.34"));
+        // A stable user is never pointed at the newer 458 alpha builds.
+        assertEquals(TARGET, IgCompat.newerSupported("457.0.0.55.73"));
+        assertEquals(TARGET, IgCompat.newerSupported(MAX + ".0.0.1.1"));
+    }
+
+    @Test public void nothingNewerForTheNewest() {
+        assertEquals(null, IgCompat.newerSupported(TARGET));
+        assertEquals(null, IgCompat.newerSupported((MAX + 1) + ".0.0.40.71"));
+        assertEquals(null, IgCompat.newerSupported(MAX + ".0.0.40.1"));
+        assertEquals(null, IgCompat.newerSupported(null));
+        assertEquals(null, IgCompat.newerSupported("beta"));
+        assertEquals(null, IgCompat.newerSupported("?"));
+    }
+
+    @Test public void newerSupportedAlphaStaysAlpha() {
+        assertEquals("458.0.0.0.67", IgCompat.newerSupported("458.0.0.0.57"));
+        assertEquals("458.0.0.0.67", IgCompat.newerSupported("455.0.0.0.10"));
+        // The checked stable 459 is newer, but an alpha user is not told to leave the testing programme.
+        assertEquals(null, IgCompat.newerSupported("458.0.0.0.67"));
+        assertEquals(null, IgCompat.newerSupported("458.0.0.0.72"));
+    }
+
+    @Test public void newerSupportedSeesVersionsFromAnUpdate() {
+        try {
+            IgCompat.setFromUpdate(TARGET + "," + (MAX + 1) + ".0.0.30.5," + (MAX + 2) + ".0.0.0.9");
+            assertEquals((MAX + 1) + ".0.0.30.5", IgCompat.newerSupported("455.0.0.8.72"));
+            assertEquals((MAX + 1) + ".0.0.30.5", IgCompat.newerSupported(TARGET));
+            assertEquals((MAX + 2) + ".0.0.0.9", IgCompat.newerSupported("458.0.0.0.67"));
+            assertEquals(null, IgCompat.newerSupported((MAX + 1) + ".0.0.30.5"));
+        } finally {
+            IgCompat.setFromUpdate(null);
+        }
+        assertEquals(null, IgCompat.newerSupported(TARGET));
+    }
 }

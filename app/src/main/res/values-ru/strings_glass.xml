@@ -91,6 +91,7 @@
     <string name="ig_glass_explore_bar">Стеклянная строка поиска в «Интересном»</string>
     <string name="ig_glass_profile_bar">Стеклянная верхняя панель в профиле</string>
     <string name="ig_glass_story_bar">Стеклянная панель ответа в историях</string>
+    <string name="ig_glass_calls">Стеклянный экран звонка</string>
     <string name="ig_glass_menus">Стеклянные всплывающие меню</string>
     <string name="ig_glass_section_top_bars">Верхние панели</string>
     <string name="ig_glass_section_stories">Чаты и истории</string>

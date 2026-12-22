@@ -155,7 +155,7 @@
     <string name="menu_desc_history">Gördüğünüz gönderiler ve reelsler</string>
     <string name="menu_desc_media_center">İndirmelerinize göz atın, paylaşın ve silin</string>
     <string name="menu_desc_analyzer">Takipçiler, takibi bırakanlar ve karşılıklılar</string>
-    <string name="menu_desc_theme">Renkler, yazı tipleri ve emoji</string>
+    <string name="menu_desc_theme">Renkler, uygulama simgesi ve kenardan kenara</string>
     <string name="menu_desc_distract">Akışları, reelsleri ve yorumları kapat</string>
     <string name="menu_desc_foldable">Katlanabilir cihazlar ve tabletler için düzenler</string>
     <string name="menu_desc_app">Hesaplar, bildirimler ve tempo</string>
@@ -704,4 +704,8 @@
     <string name="clone_outdated">İçinde eski Eclipse 2 var: yeniden yamalayın</string>
     <string name="menu_repatch_title">Bu Instagram daha eski bir Eclipse 2 çalıştırıyor</string>
     <string name="menu_repatch_sub">Eclipse 2 uygulaması daha yeni. Bu Instagram\'ı oradan yeniden yamalayın; o zamana kadar her şey olduğu gibi çalışır.</string>
+    <string name="home_newer_title">Instagram %1$s artık destekleniyor</string>
+    <string name="home_newer_body">Eclipse 2 bu yeni sürümde kontrol edildi. En iyi sonuç için Instagram\'ı güncelleyin.</string>
+    <string name="home_newer_dismiss">Kapat</string>
+    <string name="home_compat_newer_supported">Instagram %1$s de artık destekleniyor. En iyi sonuç için güncelleyin.</string>
 </resources>

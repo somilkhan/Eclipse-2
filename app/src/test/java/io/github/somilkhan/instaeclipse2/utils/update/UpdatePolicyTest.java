@@ -116,12 +116,12 @@ public class UpdatePolicyTest {
 
     @Test public void newUpdateLogLinesAreRedacted() {
         String e = "Unable to resolve host \"objects.githubusercontent.com\": https://objects.githubusercontent.com/github-production-release-asset/1?X-Amz-Signature=abc123&token=zzz";
-        String line = LogRedact.text("(InstaEclipse | Update) releases check failed: " + e);
+        String line = LogRedact.text("(Eclipse 2 | Update) releases check failed: " + e);
         assertFalse(line, line.contains("X-Amz-Signature=abc123"));
         assertFalse(line, line.contains("token=zzz"));
-        assertEquals("(InstaEclipse | Update) releases API returned 403 (rate limited)",
-                LogRedact.text("(InstaEclipse | Update) releases API returned 403 (rate limited)"));
-        assertEquals("(InstaEclipse | Update) downloaded APK rejected: SIGNATURE_MISMATCH",
-                LogRedact.text("(InstaEclipse | Update) downloaded APK rejected: SIGNATURE_MISMATCH"));
+        assertEquals("(Eclipse 2 | Update) releases API returned 403 (rate limited)",
+                LogRedact.text("(Eclipse 2 | Update) releases API returned 403 (rate limited)"));
+        assertEquals("(Eclipse 2 | Update) downloaded APK rejected: SIGNATURE_MISMATCH",
+                LogRedact.text("(Eclipse 2 | Update) downloaded APK rejected: SIGNATURE_MISMATCH"));
     }
 }

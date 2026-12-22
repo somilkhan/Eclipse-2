@@ -408,13 +408,13 @@ final class ExtraShaders {
 
     /** The bar program for designs 21 to 29. */
     static String source(int style) {
-        if (isFlag(style)) return SeekBarShaders.LIB + FLAG_LIB + FLAGS[style - JORDAN_ID] + FLAG;
+        if (isFlag(style)) return CountryShaders.source(style - JORDAN_ID, FLAGS[style - JORDAN_ID]);
         return SeekBarShaders.LIB + (style == NINJA_ID ? NINJA : SEA).replace("//@studio", SeekBarShaders.STUDIO);
     }
 
     /** The heart program for a design's like animation: flags wear their flag, the rest their colour. */
     static String heart(int style) {
-        if (isFlag(style)) return HEART_UNIFORMS + FLAG_LIB + FLAGS[style - JORDAN_ID] + FLAG_PAT + HEART;
+        if (isFlag(style)) return HEART_UNIFORMS + FLAG_LIB + FLAGS[style - JORDAN_ID] + CountryShaders.heartPattern(style - JORDAN_ID) + HEART;
         return HEART_UNIFORMS + PLAIN + HEART;
     }
 }

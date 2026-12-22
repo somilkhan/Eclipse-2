@@ -156,7 +156,7 @@
     <string name="menu_desc_history">Publications et Reels que vous avez vus</string>
     <string name="menu_desc_media_center">Parcourir, partager et supprimer vos téléchargements</string>
     <string name="menu_desc_analyzer">Abonnés, désabonnés et abonnés mutuels</string>
-    <string name="menu_desc_theme">Couleurs, polices et emojis</string>
+    <string name="menu_desc_theme">Couleurs, icône de l\'app et plein écran</string>
     <string name="menu_desc_distract">Désactiver fils, Reels et commentaires</string>
     <string name="menu_desc_foldable">Mises en page pour pliables et tablettes</string>
     <string name="menu_desc_app">Comptes, notifications et rythme</string>
@@ -713,4 +713,8 @@
     <string name="clone_outdated">Eclipse 2 plus ancien à l\'intérieur : à patcher à nouveau</string>
     <string name="menu_repatch_title">Cet Instagram utilise un Eclipse 2 plus ancien</string>
     <string name="menu_repatch_sub">L\'app Eclipse 2 est plus récente. Patchez à nouveau cet Instagram depuis l\'app ; d\'ici là, tout fonctionne comme avant.</string>
+    <string name="home_newer_title">Instagram %1$s est maintenant pris en charge</string>
+    <string name="home_newer_body">Eclipse 2 a été vérifié sur cette version plus récente. Mets Instagram à jour pour de meilleurs résultats.</string>
+    <string name="home_newer_dismiss">Masquer</string>
+    <string name="home_compat_newer_supported">Instagram %1$s est aussi pris en charge maintenant. Mets à jour pour de meilleurs résultats.</string>
 </resources>

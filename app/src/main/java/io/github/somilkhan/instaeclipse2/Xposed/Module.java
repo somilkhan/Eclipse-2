@@ -553,6 +553,14 @@ public class Module {
                     } catch (Throwable t) {
                         ModuleLog.line("(Eclipse 2 | CustomFont): early install failed: " + t);
                     }
+                    // Allow screenshots: framework hooks only, no DexKit. In the background sweep it
+                    // was lost whenever the startup guard paused the sweep, and windows made before
+                    // the sweep got there kept FLAG_SECURE.
+                    try {
+                        if (!skip("ScreenshotPermissionHook")) new ScreenshotPermissionHook().install(context.getClassLoader());
+                    } catch (Throwable t) {
+                        ModuleLog.line("(Eclipse 2 | ScreenshotPermission): early install failed: " + t);
+                    }
                     // ...and the other way: bring the companion's copy up to date with changes
                     // made in this menu (newer side wins per key, see PrefsMerge).
                     io.github.somilkhan.instaeclipse2.utils.core.CompanionSync.pushAsync(context);
@@ -685,12 +693,6 @@ public class Module {
                         if (!skip("GhostScreenshotDetectionHook")) new GhostScreenshotDetectionHook().handleScreenshotBlock(dexKitBridge); // Screenshot
                     } catch (Throwable ignored) {
                         ModuleLog.line("(Eclipse 2 | GhostScreenshot): ❌ Failed to hook");
-                    }
-
-                    try {
-                        if (!skip("ScreenshotPermissionHook")) new ScreenshotPermissionHook().install(lpparam.classLoader); // Allow Screenshots
-                    } catch (Throwable ignored) {
-                        ModuleLog.line("(Eclipse 2 | ScreenshotPermission): ❌ Failed to hook");
                     }
 
                     try {
@@ -939,6 +941,13 @@ public class Module {
                         ModuleLog.line("(Eclipse 2 | VoiceWave): ❌ Failed to hook: " + t);
                     }
 
+                    // Characters design on the DM typing bubble (only what we see)
+                    try {
+                        if (!skip("TypingDotsHook")) new io.github.somilkhan.instaeclipse2.mods.extras.TypingDotsHook().install(dexKitBridge, hostClassLoader);
+                    } catch (Throwable t) {
+                        ModuleLog.line("(Eclipse 2 | TypingDots): ❌ Failed to hook: " + t);
+                    }
+
                     // Rounded corners on reels
                     try {
                         if (!skip("RoundedReelsHook")) new io.github.somilkhan.instaeclipse2.mods.extras.RoundedReelsHook().install(dexKitBridge, hostClassLoader);
@@ -1092,6 +1101,11 @@ public class Module {
                     } catch (Throwable ignored) {
                         ModuleLog.line("(Eclipse 2 | NotesTray): ❌ Failed to hook");
                     }
+
+                    // Keep the Notes tray in Instagram's own colors under a custom theme
+                    try {
+                        if (!skip("NotesThemeGuard")) io.github.somilkhan.instaeclipse2.mods.ui.theme.NotesThemeGuard.install(dexKitBridge, hostClassLoader);
+                    } catch (Throwable ignored) {}
 
                     // Download DM voice messages (#223)
                     try {

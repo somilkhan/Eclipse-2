@@ -11,6 +11,8 @@
     <string name="ig_font_downloading" formatted="true">正在下載 %1$s</string>
     <string name="ig_font_download_failed">下載失敗，請再試一次。</string>
     <string name="ig_font_download_bad">檔案未通過驗證，已刪除。請再試一次。</string>
+    <string name="ig_font_large_download">下載較大</string>
+    <string name="ig_font_download_space">剩餘空間不足，無法下載。</string>
     <string name="ig_font_ready" formatted="true">已設定 %1$s。重新啟動 Instagram 後生效。</string>
     <string name="ig_emoji_needs_android10">需要 Android 10 或更新版本</string>
     <string name="ig_font_style_clean">簡潔</string>

@@ -8,11 +8,11 @@ public class LoggingFragmentClassifyTest {
 
     @Test public void shieldInstalledLineIsOkNotError() {
         assertEquals(LoggingFragment.KIND_OK, LoggingFragment.classify(
-                "(InstaEclipse | Shield) installed: linkage problems on loopers and worker threads are contained"));
+                "(Eclipse 2 | Shield) installed: linkage problems on loopers and worker threads are contained"));
         // Pre-rename wording read from existing logs: the generic word
         // "errors" must not outweigh the unambiguous "installed" success.
         assertEquals(LoggingFragment.KIND_OK, LoggingFragment.classify(
-                "(InstaEclipse | Shield) installed: linkage errors on loopers and worker threads are contained"));
+                "(Eclipse 2 | Shield) installed: linkage errors on loopers and worker threads are contained"));
     }
 
     @Test public void verifySuccessLineIsOk() {
@@ -24,7 +24,7 @@ public class LoggingFragmentClassifyTest {
 
     @Test public void checkmarkSuccessBeatsIncidentalErrorWord() {
         assertEquals(LoggingFragment.KIND_OK, LoggingFragment.classify(
-                "(InstaEclipse | Font) ✅ installed"));
+                "(Eclipse 2 | Font) ✅ installed"));
     }
 
     @Test public void realErrorsStayErrors() {
@@ -35,7 +35,7 @@ public class LoggingFragmentClassifyTest {
         assertEquals(LoggingFragment.KIND_ERROR, LoggingFragment.classify(
                 "[patcher] patch failed"));
         assertEquals(LoggingFragment.KIND_ERROR, LoggingFragment.classify(
-                "(InstaEclipse | Shield) message install failed: java.lang.RuntimeException: boom"));
+                "(Eclipse 2 | Shield) message install failed: java.lang.RuntimeException: boom"));
         assertEquals(LoggingFragment.KIND_ERROR, LoggingFragment.classify(
                 "java.lang.IllegalStateException: unexpected error"));
     }

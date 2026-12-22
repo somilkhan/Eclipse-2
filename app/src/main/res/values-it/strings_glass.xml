@@ -91,6 +91,7 @@
     <string name="ig_glass_explore_bar">Barra di ricerca in vetro in Esplora</string>
     <string name="ig_glass_profile_bar">Barra superiore in vetro nel profilo</string>
     <string name="ig_glass_story_bar">Barra di risposta in vetro nelle storie</string>
+    <string name="ig_glass_calls">Schermata di chiamata in vetro</string>
     <string name="ig_glass_menus">Menu a comparsa in vetro</string>
     <string name="ig_glass_section_top_bars">Barre superiori</string>
     <string name="ig_glass_section_stories">Chat e storie</string>
