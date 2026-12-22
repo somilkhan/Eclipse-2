@@ -440,8 +440,8 @@ public final class GlassTopBarHook {
      * blurs only what is behind the bar itself, so the header resting under it stays out of it.
      */
     private static final class PageBar {
-        static final int EXPLORE = 0, PROFILE = 1;
-        private static int exploreBarId, exploreRowId, gridId, pillId, profileBarId, profileRowId, coordinatorId, appBarId, profileHeaderId, searchHintsId, searchEditId;
+        static final int EXPLORE = 0, PROFILE = 1, SEARCH = 2;
+        private static int exploreBarId, exploreRowId, gridId, pillId, profileBarId, profileRowId, coordinatorId, appBarId, profileHeaderId, searchHintsId, searchEditId, searchBarId, searchWrapperId, searchActionBarId;
         private static final Map<View, PageBar> all = new java.util.WeakHashMap<>();
         private static final java.util.Set<View> skipped =
                 java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
@@ -481,7 +481,18 @@ public final class GlassTopBarHook {
             appBarId = r.getIdentifier("tab_appbar", "id", pkg);
             searchHintsId = r.getIdentifier("action_bar_search_hints_text_layout", "id", pkg);
             searchEditId = r.getIdentifier("action_bar_search_edit_text", "id", pkg);
+            searchBarId = r.getIdentifier("action_bar_container", "id", pkg);
+            searchWrapperId = r.getIdentifier("action_bar_wrapper", "id", pkg);
+            searchActionBarId = r.getIdentifier("action_bar", "id", pkg);
         }
+
+        /** The search page (Explore search field tapped): Instagram's shared bar holding a search field. */
+        private static boolean searchShown(View bar) {
+            View edit = searchEditId != 0 ? bar.findViewById(searchEditId) : null;
+            return edit != null && edit.isShown() && edit.getWidth() > 0;
+        }
+
+        String what() { return kind == EXPLORE ? "Explore" : kind == SEARCH ? "Search" : "Profile"; }
 
         private PageBar(int kind, View top, View watch, View clip, int color, float density) {
             this.kind = kind;
@@ -493,7 +504,7 @@ public final class GlassTopBarHook {
             GlassLive.register(top, this::invalidateNow);
         }
 
-        boolean kindOn() { return kind == EXPLORE ? exploreOn() : profileOn(); }
+        boolean kindOn() { return kind == PROFILE ? profileOn() : exploreOn(); }
 
         /** On every layout of the watched root: look for new bars (at most every 250 ms). */
         static void find(ViewGroup root) {
@@ -527,6 +538,10 @@ public final class GlassTopBarHook {
                 if (id != View.NO_ID) {
                     if (id == exploreBarId) { if (exploreOn()) attach(c, EXPLORE); continue; }
                     if (id == profileBarId) { if (profileOn()) attach(c, PROFILE); continue; }
+                    if (id == searchBarId && searchBarId != 0) {
+                        if (exploreOn() && searchShown(c)) attach(c, SEARCH);
+                        continue;
+                    }
                     // Header buttons (Edit profile, Share profile, Follow/Message...) as glass bubbles.
                     if (id == profileHeaderId && profileHeaderId != 0) {
                         if (profileOn()) GlassSheetHook.pageBubbles(c, GlassTopBarHook::profileOn);
@@ -548,10 +563,11 @@ public final class GlassTopBarHook {
 
         static PageBar create(View top, int kind) {
             if (!(top.getParent() instanceof ViewGroup frame)) return null;
-            String what = kind == EXPLORE ? "Explore" : "Profile";
-            int rowId = kind == EXPLORE ? exploreRowId : profileRowId;
+            String what = kind == EXPLORE ? "Explore" : kind == SEARCH ? "Search" : "Profile";
+            int rowId = kind == EXPLORE ? exploreRowId : kind == SEARCH ? searchWrapperId : profileRowId;
             View row = rowId != 0 ? top.findViewById(rowId) : null;
-            View[] chain = {top, row};
+            View inner = kind == SEARCH && searchActionBarId != 0 ? top.findViewById(searchActionBarId) : null;
+            View[] chain = {top, row, inner};
             View carrier = null;
             int color = 0;
             StringBuilder seen = new StringBuilder();
@@ -595,6 +611,11 @@ public final class GlassTopBarHook {
                     }
                     seen.append("; pills ").append(pillHost == null ? "clear" : name(pillHost));
                 }
+            } else if (kind == SEARCH) {
+                // Recent searches / results list under the bar (may not be there yet, that's fine).
+                View list = gridId != 0 ? frame.findViewById(gridId) : null;
+                watch = list;
+                clip = list;
             } else {
                 View coordinator = coordinatorId != 0 ? frame.findViewById(coordinatorId) : null;
                 View appBar = appBarId != 0 ? frame.findViewById(appBarId) : null;
@@ -628,7 +649,7 @@ public final class GlassTopBarHook {
 
         private TopGlass glassOn(View host, View branch) {
             TopGlass g = new TopGlass(host, branch, null, color, host.getBackground(), density, GlassConfig.Surface.TOP_BAR);
-            g.gate = kind == EXPLORE ? GlassTopBarHook::exploreOn : GlassTopBarHook::profileOn;
+            g.gate = kind == PROFILE ? GlassTopBarHook::profileOn : GlassTopBarHook::exploreOn;
             g.hideWhenNested = true;
             hosts.add(new WeakReference<>(host));
             originals.add(host.getBackground());
@@ -668,6 +689,7 @@ public final class GlassTopBarHook {
                 TopGlass g = glassOn(carrier, top);
                 // Joined to the glass pill row right under it: no fade between the two.
                 if (pillHost != null) g.fadeFraction = 0f;
+                if (kind == SEARCH) g.noPage = true;
                 if (kind == PROFILE) {
                     // The header rests right under this bar: a bar that fades out at its foot or
                     // blurs what lies below it looks like the header slid up under it.
@@ -746,7 +768,12 @@ public final class GlassTopBarHook {
         void refresh() {
             if (!kindOn()) { restore(); return; }
             View top = topRef.get();
-            if (kind == EXPLORE && top != null) searchPill(top);
+            if (kind == SEARCH && top != null && top.isShown() && !searchShown(top)) {
+                // The same shared bar now carries another page's title: stock look there.
+                restore();
+                return;
+            }
+            if (kind != PROFILE && top != null) searchPill(top);
             if (top != null && top.isAttachedToWindow() && top.isShown()) redraw(false);
         }
 
@@ -794,7 +821,7 @@ public final class GlassTopBarHook {
                     View h = hosts.get(i).get();
                     if (h != null && h.getBackground() != glasses.get(i) && !lostLogged) {
                         lostLogged = true;
-                        ModuleLog.line(TAG + "Instagram set the " + (kind == EXPLORE ? "Explore" : "Profile")
+                        ModuleLog.line(TAG + "Instagram set the " + what()
                                 + " bar background again on " + name(h));
                     }
                 }
@@ -846,7 +873,7 @@ public final class GlassTopBarHook {
             if (all.isEmpty()) return false;
             for (PageBar p : all.values()) {
                 View top = p.topRef.get();
-                if (p.kind != EXPLORE || p.restored || !p.kindOn() || top == null || !top.isAttachedToWindow() || !top.isShown()
+                if (p.kind == PROFILE || p.restored || !p.kindOn() || top == null || !top.isAttachedToWindow() || !top.isShown()
                         || p.glasses.isEmpty() || !inside(top, page)) continue;
                 View host = p.hosts.get(0).get();
                 if (host == null || host.getBackground() != p.glasses.get(0)) continue;
@@ -863,7 +890,8 @@ public final class GlassTopBarHook {
         boolean strip(Canvas c, View page, Rect b, int strip, float solid, View top) {
             if (stripGlass == null || stripHost.get() != page) {
                 stripGlass = new TopGlass(page, top, null, color, null, density, GlassConfig.Surface.TOP_BAR);
-                stripGlass.gate = kind == EXPLORE ? GlassTopBarHook::exploreOn : GlassTopBarHook::profileOn;
+                stripGlass.noPage = kind == SEARCH;
+                stripGlass.gate = kind == PROFILE ? GlassTopBarHook::profileOn : GlassTopBarHook::exploreOn;
                 stripHost = new WeakReference<>(page);
             }
             int more = Math.round((b.height() - strip) * Math.max(0f, 1f - solid));
@@ -898,7 +926,7 @@ public final class GlassTopBarHook {
                 all.values().remove(this);
                 View page = stripHost.get();
                 if (page != null && page.isAttachedToWindow()) page.invalidate();
-                ModuleLog.line(TAG + "off, " + (kind == EXPLORE ? "Explore" : "Profile") + " bar put back");
+                ModuleLog.line(TAG + "off, " + what() + " bar put back");
             } catch (Throwable t) {
                 ModuleLog.line(TAG + "⚠️ restore: " + t);
             }
@@ -962,6 +990,12 @@ public final class GlassTopBarHook {
         boolean hideWhenNested;
         /** Blur only what lies behind the bar itself, nothing above or below it bleeds in. */
         boolean backdropOwnRect;
+        /**
+         * Glass colour only, no page drawn into it: the search page's list starts below its bar
+         * and its rows' tap ripples are projected outside the row, which hwui cannot replay in
+         * another node (RenderThread crash leaving the page).
+         */
+        boolean noPage;
         private static int recording;
 
         TopGlass(View host, View branch, View row, int color, Drawable original, float density,
@@ -1108,7 +1142,7 @@ public final class GlassTopBarHook {
             try {
                 rc.drawColor(opaque);
                 if (backdropOwnRect) rc.clipRect(0, m, bw, m + h);
-                drawBehind(rc, branch.get(), ox, oy, bw, bh);
+                if (!noPage) drawBehind(rc, branch.get(), ox, oy, bw, bh);
             } finally {
                 recording--;
                 blur.endRecording();
