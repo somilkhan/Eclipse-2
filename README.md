@@ -469,7 +469,7 @@ Eclipse 2 is free, and every feature stays free. If it's useful to you, you can 
 
 <br/>
 
-**Built on [InstaEclipse](https://git.eclipsemods.com/eclipse/InstaEclipse)**: thank you to its authors, ReSo7200 and Abdul, for the upstream work Eclipse 2 grows from.
+**Built on [InstaEclipse](https://git.eclipsemods.com/eclipse/InstaEclipse)**: thank you to its authors, [ReSo7200](https://discord.com/users/921662483712864306) (`reso7200` on Discord) and Abdul, for the upstream work Eclipse 2 grows from.
 
 </div>
 
