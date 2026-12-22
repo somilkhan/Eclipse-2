@@ -58,4 +58,20 @@ public class ChatOptionsTest {
         assertTrue(p.mayShowOnline("u", AlertPolicy.ONLINE_PAUSE_MS));
         assertFalse("not several at once", p.mayShowOnline("v", AlertPolicy.ONLINE_PAUSE_MS + 1));
     }
+
+    /** Up to 459 the label takes the list of states, since 460 the formatter and the last active time. */
+    @SuppressWarnings("unused") private static final class OldLabels {
+        String label(android.content.res.Resources r, java.util.List<?> states) { return null; }
+    }
+
+    @SuppressWarnings("unused") private static final class NewLabels {
+        static String label(android.content.res.Resources r, NewLabels self, long last) { return null; }
+        String other(android.content.res.Resources r, java.util.Map<?, ?> states) { return null; }
+    }
+
+    @Test public void findsTheActiveLabelOfBothShapes() {
+        assertNotNull(Presence.labels(OldLabels.class));
+        assertNotNull(Presence.labels(NewLabels.class));
+        assertNull(Presence.labels(ChatOptionsTest.class));
+    }
 }

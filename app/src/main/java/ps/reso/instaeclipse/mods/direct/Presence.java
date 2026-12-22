@@ -12,6 +12,8 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 
+import ps.reso.instaeclipse.compat.XC_MethodHook;
+import ps.reso.instaeclipse.compat.XposedBridge;
 import ps.reso.instaeclipse.utils.core.DexKitCache;
 import ps.reso.instaeclipse.utils.core.DexKitQueryCache;
 import ps.reso.instaeclipse.utils.log.ModuleLog;
@@ -28,8 +30,10 @@ final class Presence {
     static final long GRACE_MS = 390_000;
     private static final long YEAR_2015 = 1_420_070_400_000L, DAY_MS = 86_400_000L;
 
-    /** static boolean (state, now): Instagram's own "is this person active". */
+    /** boolean (state, now): Instagram's own "is this person active"; static up to 459, on the formatter since 460. */
     private static Method activeNow;
+    /** The formatter Instagram made, for {@link #activeNow} when it isn't static. */
+    private static volatile java.lang.ref.WeakReference<Object> owner = new java.lang.ref.WeakReference<>(null);
     private static volatile Field time;
 
     private Presence() {}
@@ -44,11 +48,16 @@ final class Presence {
                 for (MethodData data : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(
                         MethodMatcher.create().paramTypes(state, "long").returnType("boolean")))) {
                     Method m = data.getMethodInstance(cl);
-                    if (Modifier.isStatic(m.getModifiers()) && labels(m.getDeclaringClass()) != null) found = m;
+                    if (labels(m.getDeclaringClass()) != null) found = m;
                 }
                 if (found != null) { DexKitCache.saveMethod(CACHE, found); break; }
             }
-            if (found != null) found.setAccessible(true);
+            if (found != null) {
+                found.setAccessible(true);
+                if (!Modifier.isStatic(found.getModifiers())) XposedBridge.hookAllConstructors(found.getDeclaringClass(), new XC_MethodHook() {
+                    @Override protected void afterHookedMethod(MethodHookParam p) { owner = new java.lang.ref.WeakReference<>(p.thisObject); }
+                });
+            }
             activeNow = found;
         } catch (Throwable t) {
             ModuleLog.line("(InstaEclipse | Presence): " + t);
@@ -56,14 +65,24 @@ final class Presence {
         return activeNow;
     }
 
-    /** The label of one person ("Active 5m ago"): String (Resources, List of states). */
+    /**
+     * The label of one person ("Active 5m ago"): String (Resources, List of states) up to 459,
+     * static String (Resources, formatter, last active ms) since 460.
+     */
     static Method labels(Class<?> formatter) {
         for (Method m : formatter.getDeclaredMethods()) {
             Class<?>[] p = m.getParameterTypes();
-            if (m.getReturnType() == String.class && p.length == 2 && p[0] == android.content.res.Resources.class
-                    && p[1] == java.util.List.class) return m;
+            if (m.getReturnType() != String.class || p.length < 2 || p[0] != android.content.res.Resources.class) continue;
+            if (p.length == 2 && p[1] == java.util.List.class) return m;
+            if (p.length == 3 && p[1] == formatter && p[2] == long.class && Modifier.isStatic(m.getModifiers())) return m;
         }
         return null;
+    }
+
+    private static boolean active(Object state, long at) throws Exception {
+        Object self = Modifier.isStatic(activeNow.getModifiers()) ? null : owner.get();
+        if (self == null && !Modifier.isStatic(activeNow.getModifiers())) throw new IllegalStateException("no formatter yet");
+        return Boolean.TRUE.equals(activeNow.invoke(self, state, at));
     }
 
     static boolean isState(Object o) {
@@ -72,7 +91,7 @@ final class Presence {
 
     /** Online at this moment, without Instagram's extra minutes. */
     static boolean online(Object state) throws Exception {
-        return Boolean.TRUE.equals(activeNow.invoke(null, state, FAR));
+        return active(state, FAR);
     }
 
     /** When the person was last active, in epoch milliseconds; 0 when it isn't known. */
@@ -85,8 +104,7 @@ final class Presence {
             f.setAccessible(true);
             long value = plausible(f.getLong(state));
             if (value == 0) continue;
-            if (Boolean.TRUE.equals(activeNow.invoke(null, state, value))
-                    && !Boolean.TRUE.equals(activeNow.invoke(null, state, value + DAY_MS))) {
+            if (active(state, value) && !active(state, value + DAY_MS)) {
                 time = f;
                 return value;
             }

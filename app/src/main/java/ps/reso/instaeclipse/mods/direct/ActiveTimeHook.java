@@ -48,10 +48,16 @@ public final class ActiveTimeHook {
             @Override protected void afterHookedMethod(MethodHookParam p) throws Throwable {
                 JitGuard.tick(p.method);
                 boolean exact = FeatureCatalog.on("exact_active_time"), accurate = FeatureCatalog.on("accurate_active_status");
-                if (!exact && !accurate || !(p.getResult() instanceof String) || !(p.args[1] instanceof List<?> l) || l.isEmpty()) return;
-                Object state = l.get(0);
-                if (!Presence.isState(state) || Presence.online(state)) return;
-                long now = System.currentTimeMillis(), last = Presence.lastActive(state);
+                if (!exact && !accurate || !(p.getResult() instanceof String)) return;
+                long now = System.currentTimeMillis(), last;
+                if (p.args.length == 3 && p.args[2] instanceof Long at) {
+                    last = at; // 460+: Instagram asks for the label only of someone who isn't online
+                } else {
+                    if (!(p.args[1] instanceof List<?> l) || l.isEmpty()) return;
+                    Object state = l.get(0);
+                    if (!Presence.isState(state) || Presence.online(state)) return;
+                    last = Presence.lastActive(state);
+                }
                 if (last == 0) return;
                 String text = text(now, last, exact, accurate);
                 if (text != null) p.setResult(text);
