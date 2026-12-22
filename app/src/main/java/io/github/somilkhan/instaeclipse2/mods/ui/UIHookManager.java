@@ -159,6 +159,8 @@ public class UIHookManager {
         io.github.somilkhan.instaeclipse2.mods.ui.GlassTopBarHook.watchActivity(activity);
         // Glass chats: DM header with round glass buttons, glass message bar.
         io.github.somilkhan.instaeclipse2.mods.ui.GlassChatHook.watchActivity(activity);
+        // Living chat background: slow colours behind DMs that react when you send.
+        io.github.somilkhan.instaeclipse2.mods.extras.ChatBackdropHook.watchActivity(activity);
         // Glass Reels buttons: round glass drops behind the Reels side buttons.
         io.github.somilkhan.instaeclipse2.mods.ui.GlassReelsButtonsHook.watchActivity(activity);
         // Glass story reply bar: the reply pill and buttons under a story.

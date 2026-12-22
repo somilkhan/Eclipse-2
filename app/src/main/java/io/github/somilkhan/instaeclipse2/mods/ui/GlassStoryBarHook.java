@@ -29,7 +29,8 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 /**
  * Glass story reply bar (switch {@code glassStoryBar}): under a story, the outlined "Send
  * message" pill becomes a frosted glass capsule and the like / comment / share buttons sit on
- * glass, like Instagram on iOS.
+ * glass, like Instagram on iOS. On your own story the Activity / Share / Highlight / Mention /
+ * More buttons ({@code self_reel_item_toolbar_container}) each sit on a round glass drop.
  *
  * <p>The bar on IG 460 is {@code reel_item_toolbar_footer_container} &gt;
  * {@code viewer_reel_item_toolbar_container} with {@code message_composer_container} (the pill)
@@ -41,7 +42,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * the shadows aren't cut at the pill's edge. Everything is put back when the switch goes off.
  */
 public final class GlassStoryBarHook {
-    private static final String TAG = "(InstaEclipse | GlassStoryBar) ";
+    private static final String TAG = "(Eclipse 2 | GlassStoryBar) ";
     private static final int MAX_BUTTONS = 8;
 
     private static final Set<View> watchedRoots = Collections.newSetFromMap(new WeakHashMap<>());
@@ -51,7 +52,7 @@ public final class GlassStoryBarHook {
     /** Rows set to clipChildren=false, with their old value. */
     private static final Map<ViewGroup, Boolean> unclipped = new WeakHashMap<>();
 
-    private static int rootId, pagerId, composerId, buttonsId;
+    private static int rootId, pagerId, composerId, buttonsId, selfBarId;
     private static boolean idsResolved, loggedWatch, loggedMissing, loggedAttach;
 
     private GlassStoryBarHook() {}
@@ -75,6 +76,9 @@ public final class GlassStoryBarHook {
             if (watchedRoots.add(decor)) {
                 Watcher w = new Watcher(decor);
                 decor.getViewTreeObserver().addOnGlobalLayoutListener(w::onLayout);
+                // Instagram swaps the bar backgrounds without a layout pass (e.g. coming back
+                // from your story's Activity sheet); put the glass back before that frame draws.
+                decor.getViewTreeObserver().addOnPreDrawListener(w::onPreDraw);
                 GlassLive.register(decor, w::onChange);
                 if (!loggedWatch) {
                     loggedWatch = true;
@@ -101,6 +105,7 @@ public final class GlassStoryBarHook {
         pagerId = res.getIdentifier("view_pager", "id", pkg);
         composerId = res.getIdentifier("message_composer_container", "id", pkg);
         buttonsId = res.getIdentifier("toolbar_buttons_container", "id", pkg);
+        selfBarId = res.getIdentifier("self_reel_item_toolbar_container", "id", pkg);
         idsResolved = true;
     }
 
@@ -119,11 +124,34 @@ public final class GlassStoryBarHook {
             View root = root();
             if (root == null || !root.isShown()) return;
             scan(root);
-            // Buttons that appeared, vanished or moved inside the row don't re-record the
-            // row's background on their own.
+            redrawMoved();
+        }
+
+        /**
+         * Buttons that appeared, vanished, moved or faded in inside the row don't re-record the
+         * row's background on their own (e.g. your own story's icons fading back in after the
+         * Activity sheet closes).
+         */
+        private void redrawMoved() {
             for (View v : originals.keySet()) {
-                if (v != null && v.isShown() && v.getBackground() instanceof ButtonsGlass g && g.moved()) v.invalidate();
+                if (v == null || !v.isShown()) continue;
+                Drawable bg = v.getBackground();
+                if ((bg instanceof ButtonsGlass g && g.moved()) || (bg instanceof IconsGlass ig && ig.moved())) v.invalidate();
             }
+        }
+
+        boolean onPreDraw() {
+            if (!on()) return true;
+            try {
+                // Closing your story's Activity sheet builds a new viewer: find it on the
+                // first frames it draws, not up to half a second later.
+                View r = root(40);
+                if (r != null && r.isShown()) {
+                    scan(r);
+                    redrawMoved();
+                }
+            } catch (Throwable ignored) {}
+            return true;
         }
 
         void onChange() {
@@ -133,11 +161,13 @@ public final class GlassStoryBarHook {
             for (View v : originals.keySet()) if (v != null) v.invalidate();
         }
 
-        private View root() {
+        private View root() { return root(500); }
+
+        private View root(long minGap) {
             View r = rootRef.get();
             if (r != null && r.isAttachedToWindow()) return r;
             long now = SystemClock.uptimeMillis();
-            if (now - lastSearch < 500) return null;
+            if (now - lastSearch < minGap) return null;
             lastSearch = now;
             View decor = decorRef.get();
             r = decor == null ? null : decor.findViewById(rootId);
@@ -168,6 +198,38 @@ public final class GlassStoryBarHook {
         if (buttons instanceof ViewGroup && buttons.getVisibility() == View.VISIBLE && buttons.getWidth() > 0) {
             attach(buttons, false);
         }
+        // Your own story: Activity / Share / Highlight / Mention / More, each on a glass drop.
+        View self = selfBarId == 0 ? null : page.findViewById(selfBarId);
+        if (self instanceof ViewGroup && self.getVisibility() == View.VISIBLE && self.getWidth() > 0) {
+            attachIcons(self);
+        }
+    }
+
+    private static void attachIcons(View v) {
+        Drawable bg = v.getBackground();
+        if (bg instanceof IconsGlass) return;
+        boolean known = originals.containsKey(v);
+        Drawable original = known ? originals.get(v) : bg;
+        if (bg != null && bg != original) original = bg;
+        originals.put(v, original);
+        if (v.getParent() instanceof ViewGroup row && !unclipped.containsKey(row)) {
+            unclipped.put(row, row.getClipChildren());
+            row.setClipChildren(false);
+        }
+        v.setBackground(new IconsGlass(v, original));
+        if (!known) ModuleLog.line(TAG + "glass on your own story bar (" + v.getWidth() + "x" + v.getHeight() + ")");
+    }
+
+    /** True when your own story's bar is showing next to this row (it replaces the like button). */
+    private static boolean selfBarShown(View buttons) {
+        if (selfBarId == 0) return false;
+        // The two bars are siblings a few levels down the same toolbar.
+        android.view.ViewParent p = buttons.getParent();
+        for (int up = 0; up < 4 && p instanceof ViewGroup g; up++, p = g.getParent()) {
+            View self = g.findViewById(selfBarId);
+            if (self != null) return self.isShown() && self.getWidth() > 0;
+        }
+        return false;
     }
 
     private static void attach(View v, boolean pill) {
@@ -200,7 +262,7 @@ public final class GlassStoryBarHook {
             View v = e.getKey();
             if (v == null) continue;
             Drawable bg = v.getBackground();
-            if (bg instanceof PillGlass || bg instanceof ButtonsGlass) v.setBackground(e.getValue());
+            if (bg instanceof PillGlass || bg instanceof ButtonsGlass || bg instanceof IconsGlass) v.setBackground(e.getValue());
         }
         originals.clear();
         for (Map.Entry<View, ColorStateList> e : new ArrayList<>(originalTints.entrySet())) {
@@ -265,7 +327,10 @@ public final class GlassStoryBarHook {
             View v = host.get();
             if (v == null || !on()) return;
             try {
-                drawnSig = locate(v);
+                // On your own story the like button under More is hidden behind the own bar,
+                // which gets its own drops.
+                drawnSig = sig(v);
+                if (selfBarShown(v)) return;
                 if (count == 0) return;
                 float d = Math.min(v.getHeight(), 52f * density);
                 if (d < 24f * density) return;
@@ -317,7 +382,93 @@ public final class GlassStoryBarHook {
             return sig;
         }
 
+        /** Where the buttons are, and whether your own story's bar hides them. */
+        private float sig(View v) { return locate(v) + (selfBarShown(v) ? 0.5f : 0f); }
+
         /** True when the buttons changed since the glass was last drawn. */
+        boolean moved() {
+            View v = host.get();
+            return v != null && sig(v) != drawnSig;
+        }
+
+        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
+    }
+
+    /**
+     * Your own story's bar: a round glass drop behind every button's icon (the label stays
+     * under it, on the page). Icons are found anywhere in the bar, since IG nests some buttons
+     * one level deeper ({@code self_toolbar_button_container}).
+     */
+    private static final class IconsGlass extends DrawableWrapper {
+        private final WeakReference<View> host;
+        private final float density;
+        private final float[] cx = new float[MAX_BUTTONS], cy = new float[MAX_BUTTONS], ca = new float[MAX_BUTTONS];
+        private final RectF rect = new RectF();
+        private int count;
+        private float size;
+        private float drawnSig = Float.NaN;
+
+        IconsGlass(View host, Drawable original) {
+            super(original);
+            this.host = new WeakReference<>(host);
+            this.density = host.getResources().getDisplayMetrics().density;
+        }
+
+        @Override
+        public void draw(Canvas c) {
+            if (getDrawable() != null) super.draw(c);
+            View v = host.get();
+            if (v == null || !on()) return;
+            try {
+                drawnSig = locate(v);
+                if (count == 0) return;
+                float d = Math.min(size, 52f * density);
+                if (d < 24f * density) return;
+                GlassConfig.Params p = params();
+                rect.set(0f, 0f, d, d);
+                for (int i = 0; i < count; i++) {
+                    // Fade with the icon (it fades back in after the Activity sheet closes).
+                    int save = ca[i] < 0.99f
+                            ? c.saveLayerAlpha(cx[i] - d, cy[i] - d, cx[i] + d, cy[i] + d, Math.round(ca[i] * 255f))
+                            : c.save();
+                    c.translate(cx[i] - d / 2f, cy[i] - d / 2f);
+                    GlassLook.chatDrop(c, rect, d / 2f, density, true, GlassLook.VIDEO_MATERIAL, p);
+                    c.restoreToCount(save);
+                }
+            } catch (Throwable ignored) {}
+        }
+
+        private float locate(View v) {
+            count = 0;
+            size = Float.MAX_VALUE;
+            if (v instanceof ViewGroup g) collect(g, 0f, 0f, 1f);
+            if (count == 0) size = 0f;
+            float sig = count * 7919f + v.getWidth() * 3f + v.getHeight();
+            for (int i = 0; i < count; i++) sig = sig * 1.0001f + cx[i] * 31f + cy[i] + Math.round(ca[i] * 20f) * 0.01f;
+            return sig;
+        }
+
+        /** Shown icons (ImageViews of 24dp or more) below g, in the bar's coordinates. */
+        private void collect(ViewGroup g, float ox, float oy, float alpha) {
+            for (int i = 0; i < g.getChildCount() && count < MAX_BUTTONS; i++) {
+                View ch = g.getChildAt(i);
+                if (ch instanceof ViewStub || ch.getVisibility() != View.VISIBLE
+                        || ch.getWidth() <= 0 || ch.getHeight() <= 0 || ch.getAlpha() <= 0f) continue;
+                float x = ox + ch.getLeft() + ch.getTranslationX();
+                float y = oy + ch.getTop() + ch.getTranslationY();
+                float a = alpha * Math.min(1f, ch.getAlpha());
+                if (ch instanceof ViewGroup cg) {
+                    collect(cg, x, y, a);
+                } else if (ch instanceof android.widget.ImageView && ch.getHeight() >= 24f * density) {
+                    cx[count] = x + ch.getWidth() / 2f;
+                    cy[count] = y + ch.getHeight() / 2f;
+                    ca[count] = a;
+                    size = Math.min(size, Math.min(ch.getWidth(), ch.getHeight()));
+                    count++;
+                }
+            }
+        }
+
         boolean moved() {
             View v = host.get();
             return v != null && locate(v) != drawnSig;

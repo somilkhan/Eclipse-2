@@ -92,6 +92,10 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
     private final ActivityResultLauncher<String[]> sourcePicker = registerForActivityResult(
             new ActivityResultContracts.OpenDocument(), uri -> {
                 if (uri == null) return;
+                if (!io.github.somilkhan.instaeclipse2.utils.core.FilePick.accepts(this, uri, io.github.somilkhan.instaeclipse2.utils.core.FilePick.APP_EXTS)) {
+                    io.github.somilkhan.instaeclipse2.utils.core.FilePick.wrongFile(this, ".apk / .apkm / .apks / .xapk");
+                    return;
+                }
                 sourceUri = uri;
                 sourceName = nameOf(uri);
                 fromPhone = false;
@@ -108,6 +112,10 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
 
     private final ActivityResultLauncher<String[]> keyPicker = registerForActivityResult(
             new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri != null && !io.github.somilkhan.instaeclipse2.utils.core.FilePick.accepts(this, uri, io.github.somilkhan.instaeclipse2.utils.core.FilePick.KEY_EXTS)) {
+                    io.github.somilkhan.instaeclipse2.utils.core.FilePick.wrongFile(this, ".p12");
+                    return;
+                }
                 if (uri != null) askPassword(R.string.key_restore, R.string.key_password_old, 1, pw -> readKey(uri, pw));
             });
 
@@ -261,7 +269,7 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
         keys.addView(keyRow);
         restoreRow = new Row(this).title(R.string.key_restore).support(R.string.key_restore_sub);
         restoreButton = restoreRow.button(getString(R.string.ui_choose), false,
-                () -> launch(keyPicker, new String[]{"*/*"}));
+                () -> launch(keyPicker, io.github.somilkhan.instaeclipse2.utils.core.FilePick.KEY_MIMES));
         keys.addView(restoreRow);
 
         if (state == null) fromPhone = getIntent().getBooleanExtra(EXTRA_USE_INSTALLED, false);
@@ -357,7 +365,7 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
     }
 
     private void pickFile() {
-        launch(sourcePicker, new String[]{"*/*"});
+        launch(sourcePicker, io.github.somilkhan.instaeclipse2.utils.core.FilePick.APP_MIMES);
     }
 
     private <T> void launch(ActivityResultLauncher<T> launcher, T input) {

@@ -90,13 +90,13 @@ public final class FontCatalog {
                     return c;
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | Font) catalog fetch: " + t);
+                ModuleLog.line("(Eclipse 2 | Font) catalog fetch: " + t);
             }
         }
         try {
             if (f.isFile()) return parse(new String(java.nio.file.Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Font) catalog cache: " + t);
+            ModuleLog.line("(Eclipse 2 | Font) catalog cache: " + t);
         }
         return null;
     }

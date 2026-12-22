@@ -42,6 +42,11 @@ public class ProfilePhotoPickerActivity extends Activity {
             return;
         }
         android.content.Context app = getApplicationContext();
+        if (!io.github.somilkhan.instaeclipse2.utils.core.FilePick.acceptsImage(this, uri)) {
+            io.github.somilkhan.instaeclipse2.utils.core.FilePick.wrongFile(app, ".jpg / .png / .webp");
+            finish();
+            return;
+        }
         new Thread(() -> {
             String b64 = SpoofAvatar.encode(app.getContentResolver(), uri);
             runOnUiThread(() -> {

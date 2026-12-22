@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="sb_title">Reels-förloppsfält</string>
-    <string name="sb_hint">Öppna en design för att se den röra sig. Dra i förhandsvisningen för att prova.</string>
+    <string name="sb_title">Figurer</string>
+    <string name="sb_hint">Öppna en design för att se den röra sig. Dra i förhandsvisningen för att prova. Dubbeltryck för att se dess gilla.</string>
     <string name="sb_selected">Vald</string>
     <string name="sb_style_default">Instagrams standard</string>
     <string name="sb_style_duck">Anka</string>
@@ -46,4 +46,21 @@
     <string name="sb_tint">Matcha reelens färger</string>
     <string name="sb_tint_desc">Den spelade delen får reelens huvudfärg.</string>
     <string name="sb_needs_13">Kräver Android 13+</string>
+    <string name="sb_places">Per plats</string>
+    <string name="sb_place_reels">Reels</string>
+    <string name="sb_place_feed">Flödesvideor</string>
+    <string name="sb_place_refresh">Dra för att uppdatera</string>
+    <string name="sb_place_like">Dubbeltryck för att gilla</string>
+    <string name="sb_place_story">Förloppsindikator för stories</string>
+    <string name="sb_place_chat">Chattbakgrund</string>
+    <string name="sb_place_ring">Berättelseringar</string>
+    <string name="sb_place_voice">Röstinspelning</string>
+    <string name="sb_place_same">Samma som Figurer</string>
+    <string name="sb_place_feed_off">Visas när förloppsfältet för flödesvideor är på</string>
+    <string name="sb_style_picture">Din bild</string>
+    <string name="sb_desc_picture">Välj en bild eller GIF från galleriet. Den åker längs fältet, dyker upp när du gillar och sitter längst fram på berättelsefältet.</string>
+    <string name="sb_pic_pick">Välj bild</string>
+    <string name="sb_pic_change">Byt bild</string>
+    <string name="sb_pic_too_big">Den GIF:en är för stor. Välj en under 3 MB.</string>
+    <string name="sb_pic_failed">Det gick inte att öppna bilden. Prova en annan.</string>
 </resources>

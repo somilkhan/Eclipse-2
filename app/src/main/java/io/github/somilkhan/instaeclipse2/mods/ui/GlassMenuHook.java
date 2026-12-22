@@ -52,7 +52,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * overlays and anything holding a video are skipped too.
  */
 public final class GlassMenuHook {
-    private static final String TAG = "(InstaEclipse | GlassMenu) ";
+    private static final String TAG = "(Eclipse 2 | GlassMenu) ";
     private static volatile boolean installed;
     /** Popups we styled, with their glass, so the after-show step can add the window blur. */
     private static final Map<PopupWindow, MenuGlass> styled = new WeakHashMap<>();

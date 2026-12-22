@@ -60,6 +60,9 @@ import io.github.somilkhan.instaeclipse2.utils.core.CommonUtils;
 public final class AnalyzerActivity extends SubScreenActivity {
 
     public static final String EXTRA_ACCOUNT = "account";
+    /** From Instagram's profile menu: open this person's page once the Analyzer is loaded (and unlocked). */
+    public static final String EXTRA_PERSON = "person", EXTRA_PERSON_NAME = "person_name";
+    private String person, personName;
     static final ExecutorService IO = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
 
@@ -92,6 +95,14 @@ public final class AnalyzerActivity extends SubScreenActivity {
         });
         String from = getIntent().getStringExtra(EXTRA_ACCOUNT);
         if (from != null && from.matches("\\d{1,32}")) account = from;
+        String who = getIntent().getStringExtra(EXTRA_PERSON);
+        String whoName = getIntent().getStringExtra(EXTRA_PERSON_NAME);
+        if (whoName != null && !whoName.matches("[A-Za-z0-9._]{1,64}")) whoName = null;
+        // The id can be missing when Instagram's profile model hid it: the name is enough to find them.
+        if (state == null && (who != null && who.matches("\\d{1,32}") || who == null && whoName != null)) {
+            person = who != null ? who : "";
+            personName = whoName;
+        }
         if (state != null) {
             account = state.getString(EXTRA_ACCOUNT, account);
             days = state.getInt("days", 7);
@@ -165,6 +176,8 @@ public final class AnalyzerActivity extends SubScreenActivity {
                 s.quickToday = store.quickChecks(a, startOfToday());
             }
             String chosen = a;
+            // A person opened from Instagram before the Analyzer has any lists: their page still opens, just empty.
+            String forPerson = chosen != null ? chosen : account != null ? account : "0";
             main.post(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 account = chosen;
@@ -173,6 +186,12 @@ public final class AnalyzerActivity extends SubScreenActivity {
                 Uri csv = pendingCsv;
                 pendingCsv = null;
                 writeCsv(csv);
+                if (person != null) {
+                    startActivity(new Intent(this, AnalyzerListActivity.class).putExtra(EXTRA_ACCOUNT, forPerson)
+                            .putExtra(AnalyzerListActivity.EXTRA_KIND, AnalyzerListActivity.PERSON)
+                            .putExtra(EXTRA_PERSON, person.isEmpty() ? null : person).putExtra(EXTRA_PERSON_NAME, personName));
+                }
+                person = null;
             });
         });
     }

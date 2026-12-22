@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="sb_title">Pasek postępu Reels</string>
-    <string name="sb_hint">Otwórz styl, aby zobaczyć go w ruchu. Przeciągnij podgląd, aby go wypróbować.</string>
+    <string name="sb_title">Postacie</string>
+    <string name="sb_hint">Otwórz styl, aby zobaczyć go w ruchu. Przeciągnij podgląd, aby go wypróbować. Dotknij dwukrotnie, aby zobaczyć polubienie.</string>
     <string name="sb_selected">Wybrano</string>
     <string name="sb_style_default">Domyślny Instagrama</string>
     <string name="sb_style_duck">Kaczka</string>
@@ -46,4 +46,21 @@
     <string name="sb_tint">Dopasuj do kolorów rolki</string>
     <string name="sb_tint_desc">Odtworzona część przyjmuje główny kolor rolki.</string>
     <string name="sb_needs_13">Wymaga Androida 13+</string>
+    <string name="sb_places">Dla każdego miejsca</string>
+    <string name="sb_place_reels">Reels</string>
+    <string name="sb_place_feed">Filmy w feedzie</string>
+    <string name="sb_place_refresh">Przeciągnij, aby odświeżyć</string>
+    <string name="sb_place_like">Podwójne dotknięcie, aby polubić</string>
+    <string name="sb_place_story">Pasek postępu relacji</string>
+    <string name="sb_place_chat">Tło czatu</string>
+    <string name="sb_place_ring">Pierścienie relacji</string>
+    <string name="sb_place_voice">Nagrywanie głosu</string>
+    <string name="sb_place_same">Tak jak Postacie</string>
+    <string name="sb_place_feed_off">Widoczne, gdy pasek postępu filmów w feedzie jest włączony</string>
+    <string name="sb_style_picture">Twój obrazek</string>
+    <string name="sb_desc_picture">Wybierz obrazek lub GIF z galerii. Jedzie po pasku, wyskakuje przy polubieniu i siedzi na końcu paska relacji.</string>
+    <string name="sb_pic_pick">Wybierz obrazek</string>
+    <string name="sb_pic_change">Zmień obrazek</string>
+    <string name="sb_pic_too_big">Ten GIF jest za duży. Wybierz mniejszy niż 3 MB.</string>
+    <string name="sb_pic_failed">Nie udało się otworzyć obrazka. Spróbuj innego.</string>
 </resources>

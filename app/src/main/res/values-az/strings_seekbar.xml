@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="sb_title">Reels irəliləmə zolağı</string>
-    <string name="sb_hint">Hərəkətini görmək üçün dizaynı açın. Sınamaq üçün önizləməni sürüşdürün.</string>
+    <string name="sb_title">Personajlar</string>
+    <string name="sb_hint">Hərəkətini görmək üçün dizaynı açın. Sınamaq üçün önizləməni sürüşdürün. Bəyənməsini görmək üçün iki dəfə toxun.</string>
     <string name="sb_selected">Seçildi</string>
     <string name="sb_style_default">Instagram standartı</string>
     <string name="sb_style_duck">Ördək</string>
@@ -46,4 +46,21 @@
     <string name="sb_tint">Videonun rənglərinə uyğunlaşdır</string>
     <string name="sb_tint_desc">Oynadılmış hissə videonun əsas rəngini alır.</string>
     <string name="sb_needs_13">Android 13+ tələb olunur</string>
+    <string name="sb_places">Hər yer üçün</string>
+    <string name="sb_place_reels">Reels</string>
+    <string name="sb_place_feed">Lent videoları</string>
+    <string name="sb_place_refresh">Yeniləmək üçün çək</string>
+    <string name="sb_place_like">İki dəfə toxunaraq bəyən</string>
+    <string name="sb_place_story">Hekayə irəliləmə zolağı</string>
+    <string name="sb_place_chat">Söhbət fonu</string>
+    <string name="sb_place_ring">Hekayə halqaları</string>
+    <string name="sb_place_voice">Səs yazısı</string>
+    <string name="sb_place_same">Personajlarla eyni</string>
+    <string name="sb_place_feed_off">Lent videosu irəliləmə zolağı açıq olanda görünür</string>
+    <string name="sb_style_picture">Sənin şəklin</string>
+    <string name="sb_desc_picture">Qalereyadan şəkil və ya GIF seç. O, zolaqda gedir, bəyənəndə görünür və hekayə zolağının ucunda durur.</string>
+    <string name="sb_pic_pick">Şəkil seç</string>
+    <string name="sb_pic_change">Şəkli dəyiş</string>
+    <string name="sb_pic_too_big">Bu GIF çox böyükdür. 3 MB-dan kiçik birini seç.</string>
+    <string name="sb_pic_failed">Bu şəkli açmaq olmadı. Başqasını yoxla.</string>
 </resources>

@@ -176,6 +176,10 @@ public class FeaturesFragment extends Fragment {
         super.onCreate(savedInstanceState);
         restoreFileLauncher = registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
             if (uri == null) return;
+            if (!io.github.somilkhan.instaeclipse2.utils.core.FilePick.accepts(requireContext(), uri, io.github.somilkhan.instaeclipse2.utils.core.FilePick.JSON_EXTS)) {
+                io.github.somilkhan.instaeclipse2.utils.core.FilePick.wrongFile(requireContext(), ".json");
+                return;
+            }
             // Bounded read (BrokerPayload.readConfig caps the size) instead of slurping an arbitrary
             // picked file into memory; only known, correctly typed settings are applied.
             try (InputStream is = requireContext().getContentResolver().openInputStream(uri)) {
@@ -3610,6 +3614,10 @@ public class FeaturesFragment extends Fragment {
     private void onProfilePhotoPicked(Uri uri) {
         if (uri == null || !isAdded()) return;
         Context app = requireContext().getApplicationContext();
+        if (!io.github.somilkhan.instaeclipse2.utils.core.FilePick.acceptsImage(app, uri)) {
+            io.github.somilkhan.instaeclipse2.utils.core.FilePick.wrongFile(app, ".jpg / .png / .webp");
+            return;
+        }
         new Thread(() -> {
             String b64 = io.github.somilkhan.instaeclipse2.utils.profile.SpoofAvatar.encode(app.getContentResolver(), uri);
             new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
@@ -3959,7 +3967,7 @@ public class FeaturesFragment extends Fragment {
     }
 
     private void restoreSettings() {
-        restoreFileLauncher.launch(new String[]{"application/json"});
+        restoreFileLauncher.launch(io.github.somilkhan.instaeclipse2.utils.core.FilePick.JSON_MIMES);
     }
 
     /** Same as the Home tab: Instagram quits itself and the app opens it again. It restarts the one picked on Home. */

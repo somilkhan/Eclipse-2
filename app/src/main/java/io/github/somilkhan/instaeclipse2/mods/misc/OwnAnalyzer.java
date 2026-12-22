@@ -439,6 +439,24 @@ public final class OwnAnalyzer {
                 io.github.somilkhan.instaeclipse2.utils.ipc.BrokerPayload.ANALYZER, extras);
     }
 
+    /** "Open in Analyzer" on someone's profile: the Analyzer app on that person's page. */
+    public static void openPersonInAnalyzer(Context ctx, String personId, String username) {
+        boolean hasId = personId != null && personId.matches("\\d{1,32}");
+        boolean hasName = username != null && username.matches("[A-Za-z0-9._]{1,64}");
+        if (ctx == null || !hasId && !hasName) {
+            ModuleLog.line("(Eclipse 2 | Analyzer) open in Analyzer: no id or name (id=" + (personId != null) + ")");
+            return;
+        }
+        Bundle extras = new Bundle();
+        String self = ProfileSpoofHook.selfId();
+        if (self != null && self.matches("\\d{1,32}")) extras.putString("account", self);
+        if (hasId) extras.putString("person", personId);
+        if (hasName) extras.putString("person_name", username);
+        boolean asked = io.github.somilkhan.instaeclipse2.utils.core.ModuleActivityLauncher.launch(ctx,
+                io.github.somilkhan.instaeclipse2.utils.ipc.BrokerPayload.ANALYZER, extras);
+        ModuleLog.line("(Eclipse 2 | Analyzer) open in Analyzer: asked=" + asked + " id=" + hasId + " name=" + hasName);
+    }
+
     private static int avatarFrameId;
 
     /**

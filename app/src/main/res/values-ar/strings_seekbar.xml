@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="sb_title">شريط تقدم الريلز</string>
-    <string name="sb_hint">افتح تصميمًا لتراه يتحرك. اسحب المعاينة لتجربته.</string>
+    <string name="sb_title">الشخصيات</string>
+    <string name="sb_hint">افتح تصميمًا لتراه يتحرك. اسحب المعاينة لتجربته. انقر مرتين لرؤية حركة الإعجاب.</string>
     <string name="sb_selected">محدد</string>
     <string name="sb_style_default">الافتراضي في إنستغرام</string>
     <string name="sb_style_duck">بطة</string>
@@ -46,4 +46,21 @@
     <string name="sb_tint">مطابقة ألوان المقطع</string>
     <string name="sb_tint_desc">يأخذ الجزء الذي تم تشغيله اللون الرئيسي للمقطع.</string>
     <string name="sb_needs_13">يتطلب Android 13 أو أحدث</string>
+    <string name="sb_places">لكل مكان</string>
+    <string name="sb_place_reels">الريلز</string>
+    <string name="sb_place_feed">فيديوهات الصفحة الرئيسية</string>
+    <string name="sb_place_refresh">السحب للتحديث</string>
+    <string name="sb_place_like">النقر المزدوج للإعجاب</string>
+    <string name="sb_place_story">شريط تقدم القصة</string>
+    <string name="sb_place_chat">خلفية الدردشة</string>
+    <string name="sb_place_ring">حلقات القصص</string>
+    <string name="sb_place_voice">تسجيل الصوت</string>
+    <string name="sb_place_same">مثل الشخصيات</string>
+    <string name="sb_place_feed_off">يظهر عند تفعيل شريط تقدم فيديوهات الصفحة الرئيسية</string>
+    <string name="sb_style_picture">صورتك</string>
+    <string name="sb_desc_picture">اختر صورة أو GIF من معرض الصور. تتحرك على الشريط وتظهر عند الإعجاب وتجلس في طرف شريط القصة.</string>
+    <string name="sb_pic_pick">اختيار صورة</string>
+    <string name="sb_pic_change">تغيير الصورة</string>
+    <string name="sb_pic_too_big">ملف GIF كبير جدًا. اختر ملفًا أصغر من 3 ميغابايت.</string>
+    <string name="sb_pic_failed">تعذر فتح هذه الصورة. جرّب صورة أخرى.</string>
 </resources>

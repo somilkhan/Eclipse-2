@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="sb_title">Reels-Fortschrittsleiste</string>
-    <string name="sb_hint">Öffne ein Design, um es in Bewegung zu sehen. Zieh an der Vorschau, um es auszuprobieren.</string>
+    <string name="sb_title">Figuren</string>
+    <string name="sb_hint">Öffne ein Design, um es in Bewegung zu sehen. Zieh an der Vorschau, um es auszuprobieren. Doppeltippe, um sein Like zu sehen.</string>
     <string name="sb_selected">Ausgewählt</string>
     <string name="sb_style_default">Instagram-Standard</string>
     <string name="sb_style_duck">Ente</string>
@@ -46,4 +46,21 @@
     <string name="sb_tint">An Reel-Farben anpassen</string>
     <string name="sb_tint_desc">Der abgespielte Teil nimmt die Hauptfarbe des Reels an.</string>
     <string name="sb_needs_13">Erfordert Android 13+</string>
+    <string name="sb_places">Pro Ort</string>
+    <string name="sb_place_reels">Reels</string>
+    <string name="sb_place_feed">Feed-Videos</string>
+    <string name="sb_place_refresh">Zum Aktualisieren ziehen</string>
+    <string name="sb_place_like">Doppeltippen zum Liken</string>
+    <string name="sb_place_story">Story-Fortschrittsbalken</string>
+    <string name="sb_place_chat">Chat-Hintergrund</string>
+    <string name="sb_place_ring">Story-Ringe</string>
+    <string name="sb_place_voice">Sprachaufnahme</string>
+    <string name="sb_place_same">Wie bei Figuren</string>
+    <string name="sb_place_feed_off">Erscheint, wenn die Fortschrittsleiste für Feed-Videos an ist</string>
+    <string name="sb_style_picture">Dein Bild</string>
+    <string name="sb_desc_picture">Wähle ein Bild oder GIF aus deiner Galerie. Es fährt auf der Leiste mit, springt beim Liken hervor und sitzt an der Spitze der Story-Leiste.</string>
+    <string name="sb_pic_pick">Bild wählen</string>
+    <string name="sb_pic_change">Bild ändern</string>
+    <string name="sb_pic_too_big">Dieses GIF ist zu groß. Wähle eins unter 3 MB.</string>
+    <string name="sb_pic_failed">Dieses Bild ließ sich nicht öffnen. Versuch ein anderes.</string>
 </resources>

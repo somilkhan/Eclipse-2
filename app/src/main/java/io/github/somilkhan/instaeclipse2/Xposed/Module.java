@@ -903,6 +903,34 @@ public class Module {
                         ModuleLog.line("(Eclipse 2 | ReelSeekBar): ❌ Failed to hook: " + t);
                     }
 
+                    // Characters design on pull to refresh
+                    try {
+                        if (!skip("RefreshCharacterHook")) new io.github.somilkhan.instaeclipse2.mods.extras.RefreshCharacterHook().install(hostClassLoader);
+                    } catch (Throwable t) {
+                        ModuleLog.line("(Eclipse 2 | RefreshCharacter): ❌ Failed to hook: " + t);
+                    }
+
+                    // Characters design on the story progress bar
+                    try {
+                        if (!skip("StoryBarHook")) new io.github.somilkhan.instaeclipse2.mods.extras.StoryBarHook().install(hostClassLoader);
+                    } catch (Throwable t) {
+                        ModuleLog.line("(Eclipse 2 | StoryBar): ❌ Failed to hook: " + t);
+                    }
+
+                    // Characters design on unseen story rings
+                    try {
+                        if (!skip("StoryRingHook")) new io.github.somilkhan.instaeclipse2.mods.extras.StoryRingHook().install(hostClassLoader);
+                    } catch (Throwable t) {
+                        ModuleLog.line("(Eclipse 2 | StoryRing): ❌ Failed to hook: " + t);
+                    }
+
+                    // Characters design on the voice recording wave
+                    try {
+                        if (!skip("VoiceWaveHook")) new io.github.somilkhan.instaeclipse2.mods.extras.VoiceWaveHook().install(hostClassLoader);
+                    } catch (Throwable t) {
+                        ModuleLog.line("(Eclipse 2 | VoiceWave): ❌ Failed to hook: " + t);
+                    }
+
                     // Rounded corners on reels
                     try {
                         if (!skip("RoundedReelsHook")) new io.github.somilkhan.instaeclipse2.mods.extras.RoundedReelsHook().install(dexKitBridge, hostClassLoader);

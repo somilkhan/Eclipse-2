@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="sb_title">Barre de progression des Reels</string>
-    <string name="sb_hint">Ouvrez un style pour le voir bouger. Faites glisser l\'aperçu pour l\'essayer.</string>
+    <string name="sb_title">Personnages</string>
+    <string name="sb_hint">Ouvrez un style pour le voir bouger. Faites glisser l\'aperçu pour l\'essayer. Appuyez deux fois pour voir son j\'aime.</string>
     <string name="sb_selected">Sélectionné</string>
     <string name="sb_style_default">Par défaut d\'Instagram</string>
     <string name="sb_style_duck">Canard</string>
@@ -46,4 +46,21 @@
     <string name="sb_tint">Reprendre les couleurs du reel</string>
     <string name="sb_tint_desc">La partie lue prend la couleur principale du reel.</string>
     <string name="sb_needs_13">Nécessite Android 13+</string>
+    <string name="sb_places">Par endroit</string>
+    <string name="sb_place_reels">Reels</string>
+    <string name="sb_place_feed">Vidéos du fil</string>
+    <string name="sb_place_refresh">Tirer pour actualiser</string>
+    <string name="sb_place_like">Double appui pour aimer</string>
+    <string name="sb_place_story">Barre de progression des stories</string>
+    <string name="sb_place_chat">Fond des discussions</string>
+    <string name="sb_place_ring">Anneaux des stories</string>
+    <string name="sb_place_voice">Enregistrement vocal</string>
+    <string name="sb_place_same">Comme Personnages</string>
+    <string name="sb_place_feed_off">S\'affiche quand la barre de progression des vidéos du fil est activée</string>
+    <string name="sb_style_picture">Ton image</string>
+    <string name="sb_desc_picture">Choisis une image ou un GIF dans ta galerie. Elle parcourt la barre, apparaît quand tu aimes et se place au bout de la barre des stories.</string>
+    <string name="sb_pic_pick">Choisir une image</string>
+    <string name="sb_pic_change">Changer d\'image</string>
+    <string name="sb_pic_too_big">Ce GIF est trop lourd. Choisis-en un de moins de 3 Mo.</string>
+    <string name="sb_pic_failed">Impossible d\'ouvrir cette image. Essaie une autre.</string>
 </resources>

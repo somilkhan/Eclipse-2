@@ -31,6 +31,7 @@ import io.github.somilkhan.instaeclipse2.utils.ghost.UnsentMedia;
 import io.github.somilkhan.instaeclipse2.utils.ghost.UnsentNotifier;
 import io.github.somilkhan.instaeclipse2.utils.ghost.CurrentConversation;
 import io.github.somilkhan.instaeclipse2.utils.ghost.UnsentRetentionState;
+import io.github.somilkhan.instaeclipse2.utils.ghost.UnsentEvents;
 import io.github.somilkhan.instaeclipse2.mods.ui.UIHookManager;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
@@ -143,8 +144,104 @@ public class KeepUnsentMessagesHook {
         ModuleLog.line("(Eclipse 2 | KeepUnsent) sender binding=" + (ownership != null)
                 + "; optional in-chat binding=" + retentionReady);
         resolveEntryClass(bridge, classLoader);
+        hookServerEvents(bridge, classLoader);
         hookRemovePrimitive(bridge, classLoader);
         hookCurrentThread(bridge, classLoader);
+    }
+
+    // ── What the server says was unsent ─────────────────────────────────────────
+    private static final String DELTA_ANCHOR = "Failed to parse value as DirectMessage. op=";
+    private static final String PUSH_ANCHOR = "direct_v2_delete_item";
+
+    /** The message delta processor (add / replace / remove of /direct_v2/threads/T/items/I) and the delete push. */
+    private static void hookServerEvents(DexKitBridge bridge, ClassLoader loader) {
+        List<Method> deltas = methodsUsing(bridge, loader, "KeepUnsent_delta", DELTA_ANCHOR, null);
+        for (Method m : deltas) XposedBridge.hookMethod(m, new XC_MethodHook() {
+            @Override protected void beforeHookedMethod(MethodHookParam param) {
+                if (!FeatureFlags.keepUnsentMessages) return;
+                String[] removed = removedByDelta(param.args);
+                if (removed != null) UnsentEvents.confirm(removed[0], removed[1], "delta");
+            }
+        });
+        UnsentEvents.deltasBound = !deltas.isEmpty();
+        List<Method> pushes = methodsUsing(bridge, loader, "KeepUnsent_push", PUSH_ANCHOR,
+                "com.instagram.common.notifications.push.intf.PushChannelType");
+        for (Method m : pushes) XposedBridge.hookMethod(m, new XC_MethodHook() {
+            @Override protected void beforeHookedMethod(MethodHookParam param) {
+                if (!FeatureFlags.keepUnsentMessages || param.args.length == 0 || param.args[0] == null) return;
+                List<String> texts = strings(param.args[0]);
+                if (!texts.contains(PUSH_ANCHOR)) return;
+                for (String link : texts) {
+                    String[] removed = UnsentEvents.pushedRemoval(PUSH_ANCHOR, link);
+                    if (removed != null) { UnsentEvents.confirm(removed[0], removed[1], "push"); return; }
+                }
+            }
+        });
+        ModuleLog.line("(Eclipse 2 | KeepUnsent) server unsend events: deltas=" + deltas.size() + " push=" + pushes.size());
+    }
+
+    /** [thread, item] when a delta removes a chat message: its op object holds "remove" and the item's path. */
+    static String[] removedByDelta(Object[] args) {
+        if (args == null) return null;
+        for (Object arg : args) {
+            if (arg == null || arg instanceof java.util.Map || arg instanceof List || arg instanceof String) continue;
+            List<String> texts = strings(arg);
+            if (!texts.contains("remove")) continue;
+            for (String path : texts) {
+                String[] removed = UnsentEvents.removedItem("remove", path);
+                if (removed != null) return removed;
+            }
+        }
+        return null;
+    }
+
+    private static List<String> strings(Object obj) {
+        List<String> out = new java.util.ArrayList<>();
+        for (Class<?> c = obj.getClass(); c != null && c != Object.class; c = c.getSuperclass())
+            for (Field f : c.getDeclaredFields()) {
+                if (f.getType() != String.class || Modifier.isStatic(f.getModifiers())) continue;
+                try {
+                    f.setAccessible(true);
+                    Object v = f.get(obj);
+                    if (v != null) out.add((String) v);
+                } catch (Throwable ignored) { }
+            }
+        return out;
+    }
+
+    private static List<Method> methodsUsing(DexKitBridge bridge, ClassLoader loader, String key, String anchor, String paramType) {
+        List<Method> found = DexKitCache.isCacheValid() ? DexKitCache.loadMethods(key, loader) : null;
+        if (found != null && !found.isEmpty()) return found;
+        found = new java.util.ArrayList<>();
+        try {
+            List<MethodData> users = StringTables.withoutTables(DexKitQueryCache.findMethod(bridge, FindMethod.create()
+                    .matcher(MethodMatcher.create().usingStrings(anchor))));
+            if (users.isEmpty()) users = StringTables.findUsers(bridge, anchor);
+            for (MethodData md : users) {
+                try {
+                    Method m = md.getMethodInstance(loader);
+                    if (Modifier.isAbstract(m.getModifiers())) continue;
+                    if (paramType != null) {
+                        boolean has = false;
+                        for (Class<?> p : m.getParameterTypes()) if (p.getName().equals(paramType)) has = true;
+                        if (!has || m.getParameterTypes().length == 0 || m.getParameterTypes()[0].isPrimitive()) continue;
+                    }
+                    found.add(m);
+                } catch (Throwable ignored) { }
+            }
+            if (!found.isEmpty()) DexKitCache.saveMethods(key, found);
+        } catch (Throwable t) {
+            ModuleLog.line("(Eclipse 2 | KeepUnsent) " + key + " lookup failed");
+        }
+        return found;
+    }
+
+    /** A removal Instagram made by itself (refresh, takedown, expiry) is not an unsend once the server's events can be seen. */
+    private static boolean serverSaidUnsent(Object[] args, String identity) {
+        if (!UnsentEvents.deltasBound) return true;
+        if (UnsentEvents.isConfirmed(identity)) return true;
+        for (Object a : args) if (a instanceof String && UnsentEvents.isConfirmed((String) a)) return true;
+        return false;
     }
 
     /** Track the open thread: the (DirectThreadKey, boolean)->void "igThreadIgid" method fires
@@ -314,14 +411,20 @@ public class KeepUnsentMessagesHook {
         if (disappearing == null) return keep;
         List<Object> candidates = new java.util.ArrayList<>();
         List<UnsentMessageResolver.Selection> selections = new java.util.ArrayList<>();
+        int unconfirmed = 0;
         for (Object message : missing) {
             UnsentMessageResolver.Selection gone = ownership.describe(entry, message);
             if (gone == null || gone.own || disappearing.test(message) || BulkUnsend.isOwnUnsend(gone.identity())
                     || isNotice(ChatExportHook.toJson(message))) continue;
+            boolean told = UnsentEvents.isConfirmed(gone.identity());
+            // With the server's events in view, a message that only left the cache is a trim, not an unsend.
+            if (UnsentEvents.deltasBound && !told) { unconfirmed++; continue; }
             candidates.add(message);
             selections.add(gone);
         }
-        if (isReloadNotUnsend(candidates.size())) {
+        if (unconfirmed > 0)
+            ModuleLog.line("(Eclipse 2 | KeepUnsent) " + unconfirmed + " missing message(s) without an unsend from the server, not kept");
+        if (!UnsentEvents.deltasBound && isReloadNotUnsend(candidates.size())) {
             ModuleLog.line("(Eclipse 2 | KeepUnsent) ignored " + candidates.size() + " missing message(s): a reload, not unsends");
             return keep;
         }
@@ -417,6 +520,10 @@ public class KeepUnsentMessagesHook {
                         String thread = CurrentConversation.threadIdOfKey(param.args[0]);
                         logMessage(selected.message, thread, selected.identity(), selected.accountId + ":" + thread + ":" + selected.identity(), true);
                     }
+                    return;
+                }
+                if (!serverSaidUnsent(param.args, selected == null ? null : selected.identity())) {
+                    ModuleLog.line("(Eclipse 2 | KeepUnsent) removal without an unsend from the server, not logged");
                     return;
                 }
                 if (selected != null) {
@@ -537,7 +644,14 @@ public class KeepUnsentMessagesHook {
                         synchronized (args[0]) {
                             Set<String> missing = Collections.emptySet();
                             if (before != null) {
-                                List<Object> left = missingFrom(before, (List<Object>) args[1], ownership::identityOf);
+                                List<Object> dropped = missingFrom(before, (List<Object>) args[1], ownership::identityOf);
+                                // Only what the server's page covers: the rest was trimmed from the cache, not unsent.
+                                List<Object> left = ReplacedChats.withinPage(dropped, (List<?>) args[2],
+                                        ownership::identityOf, ownership.order(), System.currentTimeMillis());
+                                if (!dropped.isEmpty() || gone != null && !gone.isEmpty())
+                                    ModuleLog.line("(Eclipse 2 | KeepUnsent) refresh: " + dropped.size() + " left the cached chat, "
+                                            + left.size() + " inside the server's page of " + ((List<?>) args[2]).size()
+                                            + ", " + (gone == null ? 0 : gone.size()) + " missing from a replaced chat");
                                 if (gone != null) left.addAll(gone);
                                 missing = keepMissing(args[0], left);
                             }

@@ -23,7 +23,8 @@ public class JsonImportActivity extends Activity {
         // chooser on top would make the user pick twice.
         if (savedInstanceState != null) return;
         Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-        intent.setType("application/json");
+        intent.setType("*/*");
+        intent.putExtra(Intent.EXTRA_MIME_TYPES, io.github.somilkhan.instaeclipse2.utils.core.FilePick.JSON_MIMES);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         startActivityForResult(Intent.createChooser(intent, getString(R.string.json_select_config)), PICK_JSON_FILE);
     }
@@ -35,6 +36,11 @@ public class JsonImportActivity extends Activity {
                 Uri uri = data.getData();
                 if (uri == null) {
                     io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(this, getString(R.string.json_cancelled), Toast.LENGTH_SHORT).show();
+                    finish();
+                    return;
+                }
+                if (!io.github.somilkhan.instaeclipse2.utils.core.FilePick.accepts(this, uri, io.github.somilkhan.instaeclipse2.utils.core.FilePick.JSON_EXTS)) {
+                    io.github.somilkhan.instaeclipse2.utils.core.FilePick.wrongFile(this, ".json");
                     finish();
                     return;
                 }

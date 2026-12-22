@@ -12,7 +12,21 @@ public class FeatureFlags {
     public static volatile boolean downloaderAllowFallback = false;
 
     // Legacy story tray (#283)
-    public static volatile int reelSeekBarStyle = 0;       // animated Reels seek bar design, 0 = Instagram's own
+    public static volatile int reelSeekBarStyle = 0;       // the Characters design for every seek bar, 0 = plain bars
+    public static volatile int characterPicture = 0;       // when the "Your picture" character last changed, 0 = none
+    public static volatile int seekBarReels = -1;          // Reels' own design, -1 = same as Characters
+    public static volatile int seekBarFeed = -1;           // feed videos' own design, -1 = same as Characters
+    public static volatile int seekBarRefresh = -1;        // pull to refresh's own design, -1 = same as Characters
+    public static volatile int seekBarLike = -1;           // double-tap like's own design, -1 = same as Characters
+    public static volatile int seekBarStory = -1;          // story progress bar's own design, -1 = same as Characters
+    public static volatile int seekBarChat = -1;           // living chat background's own design, -1 = same as Characters
+    public static volatile int seekBarRing = -1;
+    public static volatile int seekBarVoice = -1;          // voice recording wave's own design, -1 = same as Characters           // moving story rings' own design, -1 = same as Characters
+
+    /** The design a place draws: its own choice, or the Characters one. */
+    public static int seekBarDesign(int place) {
+        return place >= 0 ? place : reelSeekBarStyle;
+    }
     public static volatile int feedCornerRadius = 0;       // rounded feed post corners in dp, 0 = square
     public static volatile int storyTrayScale = 100;       // story tray size in percent, 100 = Instagram's
     public static volatile String storyRingColor = "";     // unseen story ring: "#RRGGBB" or "#RRGGBB,#RRGGBB"
