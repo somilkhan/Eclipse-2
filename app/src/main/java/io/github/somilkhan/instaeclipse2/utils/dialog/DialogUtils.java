@@ -451,7 +451,7 @@ public class DialogUtils {
     }
 
     /**
-     * This is a patched Instagram with an older InstaEclipse inside than the app (the app says so
+     * This is a patched Instagram with an older Eclipse 2 inside than the app (the app says so
      * on the settings push). Only a notice: Instagram keeps working as it is. Null otherwise.
      */
     private static View repatchBar(Context context) {
@@ -490,7 +490,7 @@ public class DialogUtils {
         return bar;
     }
 
-    /** Opens the InstaEclipse app at "patch again" for this Instagram (the app takes the caller's package). */
+    /** Opens the Eclipse 2 app at "patch again" for this Instagram (the app takes the caller's package). */
     private static void openRepatch(Context context) {
         Activity activity = UIHookManager.getCurrentActivity();
         Intent intent = new Intent().setComponent(new ComponentName(
@@ -951,6 +951,9 @@ public class DialogUtils {
     static String catalogScreen(String section) {
         switch (section) {
             case io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_MESSAGES: return "showMessagesOptions";
+            case io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_UNSENT: return "showUnsentOptions";
+            case io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_INSTANTS: return "showInstantsOptions";
+            case io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_HISTORY: return "showHistoryOptions";
             case io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PROFILES: return "showProfilesOptions";
             case io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_DOWNLOADS: return "showDownloaderOptions";
             case io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_FEED: return "showFeedOptions";
@@ -1252,8 +1255,11 @@ public class DialogUtils {
                         "isGhostViewOnce", "unlimitedViewOnceReplays", "permanentViewMode",
                         "spoofLastSeen", "airplaneMode")));
         privacy.addView(withNew(context, menuRow(context, R.drawable.m3_chat, R.string.menu_messages, "messages", () -> showMessagesOptions(context),
-                sectionCount(context, "messages", "keepEphemeralMessages", "keepUnsentMessages", "keepUnsentInChat", "showDeletedMessagesButton", "keepEditHistory", "jumpToFirstMessage", "translateMessages", "bulkUnsend", "chatExport", "hideNotesTray", "hideDmBlend", "hideShareCreateGroup", "confirmCalls", "hideDmSuggestions", "hideInstants", "hideUnsentLabel", "voiceMessagesList")),
+                sectionCount(context, "messages", catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_MESSAGES), "keepEphemeralMessages", "keepEditHistory", "jumpToFirstMessage", "translateMessages", "bulkUnsend", "chatExport", "hideNotesTray", "hideDmBlend", "hideShareCreateGroup", "confirmCalls", "hideDmSuggestions", "voiceMessagesList")),
                 sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_MESSAGES)));
+        privacy.addView(withNew(context, menuRow(context, R.drawable.m3_undo, R.string.ig_dialog_unsent_title, "unsent", () -> showUnsentOptions(context),
+                sectionCount(context, "unsent", catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_UNSENT), "keepUnsentMessages", "keepUnsentInChat", "hideUnsentLabel", "showDeletedMessagesButton")),
+                sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_UNSENT)));
         privacy.addView(menuRow(context, R.drawable.m3_user, R.string.ig_hide_chats_title, "hidechats", () -> showHideChatsOptions(context),
                 sectionCount(context, "hidechats", "hideSpecificChats", "showHideChatButton")));
         privacy.addView(menuRow(context, R.drawable.m3_lock, R.string.ig_dialog_misc_lock_section, "lock", () -> showLockOptions(context),
@@ -1270,10 +1276,16 @@ public class DialogUtils {
 
         LinearLayout media = card(context);
         media.addView(withNew(context, menuRow(context, R.drawable.m3_down, R.string.ig_dialog_menu_downloader, "downloader", () -> showDownloaderOptions(context),
-                sectionCount(context, "downloader", catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_DOWNLOADS), "downloaderCompatibility", "downloaderAllowFallback", "enablePostDownload", "enableStoryDownload", "enableReelDownload", "enableProfileDownload", "enableVoiceDownload", "enableDmMediaDownload", "offerAudioDownload", "saveInstants", "cacheStories", "downloaderUsernameFolder", "downloaderAddTimestamp", "enableStickerDownload", "keepInstantHistory")),
+                sectionCount(context, "downloader", catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_DOWNLOADS), "downloaderCompatibility", "downloaderAllowFallback", "enablePostDownload", "enableStoryDownload", "enableReelDownload", "enableProfileDownload", "enableVoiceDownload", "enableDmMediaDownload", "offerAudioDownload", "cacheStories", "downloaderUsernameFolder", "downloaderAddTimestamp", "enableStickerDownload")),
                 sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_DOWNLOADS)));
+        media.addView(withNew(context, menuRow(context, R.drawable.m3_bolt, R.string.menu_instants, "instants", () -> showInstantsOptions(context),
+                sectionCount(context, "instants", catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_INSTANTS), "saveInstants", "keepInstantHistory", "uploadInstants", "hideInstants")),
+                sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_INSTANTS)));
+        media.addView(withNew(context, menuRow(context, R.drawable.m3_history, R.string.menu_history, "history", () -> showHistoryOptions(context),
+                sectionCount(context, "history", catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_HISTORY))),
+                sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_HISTORY)));
         media.addView(menuRow(context, R.drawable.m3_share, R.string.menu_post_menu, "postmenu", () -> showPostMenuOptions(context),
-                sectionCount(context, "postmenu", "copyMediaLink", "offerCopyImage", "offerMediaInfo", "offerPlaybackSpeed", "maxUploadQuality", "uploadInstants")));
+                sectionCount(context, "postmenu", "copyMediaLink", "offerCopyImage", "offerMediaInfo", "offerPlaybackSpeed", "maxUploadQuality")));
         media.addView(menuRow(context, R.drawable.m3_sliders, R.string.menu_quality, "quality", () -> showQualityOptions(context),
                 sectionCount(context, "quality", "highResolutionImages", "maxUploadQuality")));
         list.addView(sectionHeader(context, I18n.t(context, R.string.feat_group_media)));
@@ -2111,8 +2123,8 @@ public class DialogUtils {
     /** Styled per-thread Unsent Messages viewer, opened from the in-thread bin button. */
     public static void showThreadUnsent(Context context, String threadId, String chatName) {
         refreshColors();
-        io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(
-                () -> showThreadUnsentImpl(context, threadId, chatName));
+        openLocked(context, "unsent_lock", () -> io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(
+                () -> showThreadUnsentImpl(context, threadId, chatName)));
     }
 
     private static void showThreadUnsentImpl(Context context, String threadId, String chatName) {
@@ -2167,8 +2179,8 @@ public class DialogUtils {
                 LinearLayout meta = new LinearLayout(context);
                 meta.setGravity(Gravity.CENTER_VERTICAL);
                 TextView sender = new TextView(context);
-                sender.setText(e.sender);
-                if (e.sender.isEmpty()) sender.setVisibility(View.GONE);
+                sender.setText(e.own ? I18n.t(context, R.string.unsent_you) : e.sender);
+                if (e.sender.isEmpty() && !e.own) sender.setVisibility(View.GONE);
                 sender.setTextColor(accent());
                 sender.setTextSize(FOOTNOTE_SP);
                 sender.setTypeface(Typeface.DEFAULT_BOLD);
@@ -2179,7 +2191,7 @@ public class DialogUtils {
                 when.setText(fmt.format(new java.util.Date(e.time)));
                 when.setTextColor(C_TEXT2);
                 when.setTextSize(CAPTION_SP);
-                when.setPadding(e.sender.isEmpty() ? 0 : dp(context, 8), 0, 0, 0);
+                when.setPadding(e.sender.isEmpty() && !e.own ? 0 : dp(context, 8), 0, 0, 0);
                 meta.addView(when);
 
                 TextView body = new TextView(context);
@@ -2190,6 +2202,7 @@ public class DialogUtils {
                 body.setTextIsSelectable(true);
                 row.addView(meta);
                 row.addView(body);
+                addUnsentMedia(context, row, e);
 
                 row.addView(createActionRow(context, R.drawable.ic_delete,
                         I18n.t(context, R.string.ie_unsent_remove_copy), A_DANGER, v -> {
@@ -2222,6 +2235,39 @@ public class DialogUtils {
 
         showSectionDialog(context, who != null && !who.isEmpty() ? who : I18n.t(context, R.string.ig_dialog_unsent_title), layout, () -> {});
     }
+
+    /** The saved photo, video, voice message or GIF of an entry: a small picture and a row that opens it. */
+    private static void addUnsentMedia(Context context, LinearLayout row, io.github.somilkhan.instaeclipse2.utils.ghost.UnsentLog.Entry e) {
+        java.io.File file = io.github.somilkhan.instaeclipse2.utils.ghost.UnsentMedia.file(e.media);
+        if (file == null) return;
+        boolean plays = file.getName().endsWith(".mp4") || file.getName().endsWith(".m4a") || file.getName().endsWith(".aac");
+        Runnable open = () -> openCachedStory(context, new io.github.somilkhan.instaeclipse2.utils.media.StoryCache.Entry(
+                "unsent_" + e.time, e.sender, "", plays, file.getPath(), e.time, 0));
+        if (!plays) try {
+            android.graphics.BitmapFactory.Options small = new android.graphics.BitmapFactory.Options();
+            small.inJustDecodeBounds = true;
+            android.graphics.BitmapFactory.decodeFile(file.getPath(), small);
+            small.inSampleSize = Math.max(1, Math.max(small.outWidth, small.outHeight) / UNSENT_THUMB_PX);
+            small.inJustDecodeBounds = false;
+            android.graphics.Bitmap picture = android.graphics.BitmapFactory.decodeFile(file.getPath(), small);
+            if (picture != null) {
+                ImageView thumb = new ImageView(context);
+                thumb.setImageBitmap(picture);
+                thumb.setAdjustViewBounds(true);
+                thumb.setMaxHeight(dp(context, 180));
+                thumb.setScaleType(ImageView.ScaleType.FIT_START);
+                thumb.setPadding(0, dp(context, 8), 0, 0);
+                thumb.setOnClickListener(v -> open.run());
+                row.addView(thumb);
+            }
+        } catch (Throwable ignored) {}
+        View action = createActionRow(context, plays ? R.drawable.ic_movie : R.drawable.ic_ui_gallery,
+                I18n.t(context, R.string.unsent_open_media), A_PRIMARY, v -> open.run());
+        action.setPadding(0, 0, 0, 0);
+        row.addView(action);
+    }
+
+    private static final int UNSENT_THUMB_PX = 720;
 
     /** Write the thread's unsent messages as JSON into Download/Eclipse 2/<chat>/ ; returns a
      *  display path, or null on failure. Uses MediaStore on API 29+, direct file otherwise. */
@@ -2350,6 +2396,7 @@ public class DialogUtils {
     }
     private static void showUnsentMessages(Context context) {
         LinearLayout layout = createSwitchLayout(context);
+        io.github.somilkhan.instaeclipse2.utils.ghost.UnsentLog.cleanUp();
 
         java.util.List<io.github.somilkhan.instaeclipse2.utils.ghost.UnsentLog.Entry> entries =
                 io.github.somilkhan.instaeclipse2.utils.ghost.UnsentLog.getAll();
@@ -2812,19 +2859,8 @@ public class DialogUtils {
         LinearLayout layout = createSwitchLayout(context);
         layout.addView(cardOf(context,
                 flagSwitch(context, R.drawable.ic_timer, A_PRIVACY, R.string.ig_dialog_ghost_keep_disappearing, "keepEphemeralMessages"),
-                flagSwitch(context, R.drawable.ic_chat, A_PRIVACY, R.string.ig_dialog_ghost_keep_unsent, "keepUnsentMessages", () -> {
-                    io.github.somilkhan.instaeclipse2.mods.ghost.KeepUnsentMessagesHook.onSettingsChanged();
-                    io.github.somilkhan.instaeclipse2.mods.ghost.ConversationMenuHook.refreshAll();
-                }),
-                flagSwitch(context, R.drawable.ic_chat, A_PRIVACY, R.string.ie_keep_unsent_in_chat, "keepUnsentInChat",
-                        io.github.somilkhan.instaeclipse2.mods.ghost.KeepUnsentMessagesHook::onSettingsChanged),
-                flagSwitch(context, R.drawable.ic_eye_off, A_PRIVACY, R.string.ie_hide_unsent_label, "hideUnsentLabel",
-                        io.github.somilkhan.instaeclipse2.mods.ghost.KeepUnsentMessagesHook::onSettingsChanged),
-                flagSwitch(context, R.drawable.ic_delete, A_PRIVACY, R.string.ie_show_deleted_button, "showDeletedMessagesButton",
-                        io.github.somilkhan.instaeclipse2.mods.ghost.ConversationMenuHook::refreshAll),
                 createActionRow(context, R.drawable.ic_chat, I18n.t(context, R.string.ie_chat_actions), A_PRIVACY,
                         v -> io.github.somilkhan.instaeclipse2.mods.ghost.ConversationMenuHook.show(activityOf(context))),
-                createActionRow(context, R.drawable.ic_chat, I18n.t(context, R.string.ig_dialog_unsent_title), A_PRIVACY, v -> showUnsentMessages(context)),
                 flagSwitch(context, R.drawable.ic_chat, A_PRIVACY, R.string.ig_dialog_ghost_edit_history, "keepEditHistory"),
                 flagSwitch(context, R.drawable.ic_jump_first, A_PRIVACY, R.string.ig_dialog_ghost_jump_first, "jumpToFirstMessage"),
                 flagSwitch(context, R.drawable.ic_chat, A_PRIVACY, R.string.ig_dialog_translate_messages, "translateMessages"),
@@ -2837,11 +2873,110 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_ui_phone_check, A_PRIVACY, R.string.ig_call_confirm, "confirmCalls"),
                 actionIfSupported(context, createActionRow(context, R.drawable.ic_block, I18n.t(context, R.string.ig_call_block_title), A_PRIVACY,
                         v -> showCallBlockerOptions(context)), "callBlockMode"),
-                flagSwitch(context, R.drawable.ic_block, A_PRIVACY, R.string.ig_hide_dm_suggestions, "hideDmSuggestions"),
-                flagSwitch(context, R.drawable.ic_ui_bolt_off, A_PRIVACY, R.string.ig_hide_instants, "hideInstants")));
-        layout.addView(createInfoSection(context, "", I18n.t(context, R.string.ie_keep_unsent_in_chat_hint)));
+                flagSwitch(context, R.drawable.ic_block, A_PRIVACY, R.string.ig_hide_dm_suggestions, "hideDmSuggestions")));
+        addCatalogCard(context, layout, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_MESSAGES, A_PRIVACY);
         registerSectionToggleRows("messages", layout);
         showSectionDialog(context, I18n.t(context, R.string.menu_messages), layout, () -> {});
+    }
+
+    /** Messages other people took back: the archive, what is kept, storage and lock. */
+    private static void showUnsentOptions(Context context) {
+        openLocked(context, "unsent_lock", () -> showUnsentOptionsImpl(context));
+    }
+
+    private static void showUnsentOptionsImpl(Context context) {
+        LinearLayout layout = createSwitchLayout(context);
+        layout.addView(cardOf(context,
+                createActionRow(context, R.drawable.ic_chat, I18n.t(context, R.string.ig_dialog_unsent_title), A_PRIVACY, v -> showUnsentMessages(context))));
+        layout.addView(cardOf(context,
+                flagSwitch(context, R.drawable.ic_chat, A_PRIVACY, R.string.ig_dialog_ghost_keep_unsent, "keepUnsentMessages", () -> {
+                    io.github.somilkhan.instaeclipse2.mods.ghost.KeepUnsentMessagesHook.onSettingsChanged();
+                    io.github.somilkhan.instaeclipse2.mods.ghost.ConversationMenuHook.refreshAll();
+                }),
+                flagSwitch(context, R.drawable.ic_chat, A_PRIVACY, R.string.ie_keep_unsent_in_chat, "keepUnsentInChat",
+                        io.github.somilkhan.instaeclipse2.mods.ghost.KeepUnsentMessagesHook::onSettingsChanged),
+                flagSwitch(context, R.drawable.ic_eye_off, A_PRIVACY, R.string.ie_hide_unsent_label, "hideUnsentLabel",
+                        io.github.somilkhan.instaeclipse2.mods.ghost.KeepUnsentMessagesHook::onSettingsChanged),
+                flagSwitch(context, R.drawable.ic_delete, A_PRIVACY, R.string.ie_show_deleted_button, "showDeletedMessagesButton",
+                        io.github.somilkhan.instaeclipse2.mods.ghost.ConversationMenuHook::refreshAll)));
+        addCatalogCard(context, layout, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_UNSENT, A_PRIVACY);
+        layout.addView(cardOf(context, passcodeRow(context)));
+        layout.addView(createInfoSection(context, "", I18n.t(context, R.string.ie_keep_unsent_in_chat_hint) + "\n\n"
+                + I18n.t(context, R.string.unsent_storage, io.github.somilkhan.instaeclipse2.utils.ghost.UnsentLog.size(),
+                android.text.format.Formatter.formatShortFileSize(context, io.github.somilkhan.instaeclipse2.utils.ghost.UnsentMedia.size()))));
+        registerSectionToggleRows("unsent", layout);
+        showSectionDialog(context, I18n.t(context, R.string.ig_dialog_unsent_title), layout, () -> {});
+    }
+
+    /** Instants (quicksnap): save, history, gallery upload and the viewer extras. */
+    private static void showInstantsOptions(Context context) {
+        LinearLayout layout = createSwitchLayout(context);
+        layout.addView(cardOf(context,
+                // Save Instants (#184) - long-press a received Instant to save its media.
+                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_misc_save_instants, "saveInstants"),
+                // Instants history - keep viewed Instants on this phone; "View past Instants" opens them.
+                flagSwitch(context, R.drawable.ic_timer, A_MEDIA, R.string.ig_instant_history_title, "keepInstantHistory"),
+                createActionRow(context, R.drawable.ic_eye, I18n.t(context, R.string.ig_instant_history_view), A_MEDIA, v -> showInstantHistory(context)),
+                flagSwitch(context, R.drawable.ic_upload, A_MEDIA, R.string.ig_dialog_misc_upload_instants, "uploadInstants"),
+                flagSwitch(context, R.drawable.ic_ui_bolt_off, A_MEDIA, R.string.ig_hide_instants, "hideInstants")));
+        addCatalogCard(context, layout, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_INSTANTS, A_MEDIA);
+        registerSectionToggleRows("instants", layout);
+        showSectionDialog(context, I18n.t(context, R.string.menu_instants), layout, () -> {});
+    }
+
+    /** History: posts, Reels, stories and profiles you have seen, kept on this phone. */
+    private static void showHistoryOptions(Context context) {
+        if (HistoryScreen.locked(activityOf(context), () -> showHistoryOptions(context))) return;
+        LinearLayout layout = createSwitchLayout(context);
+        LinearLayout openCard = cardOf(context, createActionRow(context, R.drawable.m3_history,
+                I18n.t(context, R.string.hist_open), A_MEDIA, v -> HistoryScreen.open(context)));
+        layout.addView(openCard);
+        if (openCard.getLayoutParams() instanceof LinearLayout.LayoutParams lp) lp.bottomMargin = dp(context, 12);
+        addCatalogCard(context, layout, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_HISTORY, A_MEDIA);
+        registerSectionToggleRows("history", layout);
+        showSectionDialog(context, I18n.t(context, R.string.menu_history), layout,
+                io.github.somilkhan.instaeclipse2.mods.media.HistoryCapture::start);
+    }
+
+    /** The menu's colours for a page in its own class: sheet, card, field, text, second text, accent, on accent. */
+    static int[] sheetColors() {
+        refreshColors();
+        return new int[]{C_SHEET, C_CARD, C_HIGH, C_TEXT, C_TEXT2, accent(), onAccent()};
+    }
+
+    /** A sheet like the menu's own pages, for a page in its own class; {@code body} fills it under the title. */
+    static AlertDialog sheet(Context context, String title, View action, View body) {
+        LinearLayout page = new LinearLayout(context);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setBackground(sheetTopBackground(context));
+        page.setFitsSystemWindows(true);
+        page.addView(grabHandle(context));
+        LinearLayout top = new LinearLayout(context);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        top.setPadding(dp(context, 8), dp(context, 10), dp(context, 8), dp(context, 8));
+        View back = iconButton(context, R.drawable.m3_back, R.string.back);
+        top.addView(back);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        lp.setMarginStart(dp(context, 4));
+        lp.setMarginEnd(dp(context, 4));
+        top.addView(pageTitle(context, title), lp);
+        if (action != null) top.addView(action);
+        page.addView(top);
+        page.addView(body, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        AlertDialog d = createFullScreenDialog(context, page);
+        back.setOnClickListener(v -> d.cancel());
+        return d;
+    }
+
+    static View sheetButton(Context context, int icon, int label, Runnable onClick) {
+        View b = iconButton(context, icon, label);
+        b.setOnClickListener(v -> onClick.run());
+        return b;
+    }
+
+    /** Closes the menu with every page behind the current one. */
+    static void closeMenu() {
+        if (currentDialog != null) { try { currentDialog.cancel(); } catch (Throwable ignored) { } }
     }
 
 
@@ -4299,6 +4434,62 @@ public class DialogUtils {
         } catch (Throwable ignored) {}
     }
 
+    /** Lists opened with the passcode stay open for this long, so going back and forth doesn't ask again. */
+    private static final long UNLOCKED_MS = 60_000;
+    private static final java.util.Map<String, Long> unlockedAt = new java.util.HashMap<>();
+
+    /** Runs {@code open}, after the passcode when the lock {@code key} is on and a passcode is set. */
+    static void openLocked(Context context, String key, Runnable open) {
+        String pass = FeatureFlags.lockDirectPasscode;
+        Long last = unlockedAt.get(key);
+        if (!io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.on(key) || pass == null || pass.isEmpty()
+                || last != null && android.os.SystemClock.elapsedRealtime() - last < UNLOCKED_MS) {
+            open.run();
+            return;
+        }
+        Activity a = null;
+        for (Context c = context; c instanceof android.content.ContextWrapper; c = ((android.content.ContextWrapper) c).getBaseContext())
+            if (c instanceof Activity) { a = (Activity) c; break; }
+        if (a == null) return;
+        io.github.somilkhan.instaeclipse2.mods.ui.LockedCollectionsHook.askPasscode(a, I18n.t(context, R.string.ig_dialog_unsent_title), () -> {
+            unlockedAt.put(key, android.os.SystemClock.elapsedRealtime());
+            open.run();
+        }, null);
+    }
+
+    /** A lock without a passcode protects nothing: says so and lets one be set right away. */
+    private static View passcodeRow(Context context) {
+        return createActionRow(context, R.drawable.m3_lock, I18n.t(context, R.string.unsent_lock_passcode), A_PRIVACY,
+                v -> promptChangeDmPasscode(context));
+    }
+
+    /** The sounds of the phone for one chat; a tap plays the sound and keeps it. */
+    public static void showChatSound(Activity a, String threadId) {
+        io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> {
+            java.util.List<CharSequence> names = new java.util.ArrayList<>();
+            java.util.List<android.net.Uri> sounds = new java.util.ArrayList<>();
+            names.add(I18n.t(a, R.string.chat_sound_default));
+            sounds.add(null);
+            try {
+                android.media.RingtoneManager all = new android.media.RingtoneManager(a.getApplicationContext());
+                all.setType(android.media.RingtoneManager.TYPE_NOTIFICATION);
+                android.database.Cursor c = all.getCursor();
+                while (c.moveToNext()) {
+                    names.add(c.getString(android.media.RingtoneManager.TITLE_COLUMN_INDEX));
+                    sounds.add(all.getRingtoneUri(c.getPosition()));
+                }
+            } catch (Throwable t) { ModuleLog.line("(Eclipse 2 | ChatSounds): list: " + t.getClass().getSimpleName()); }
+            android.net.Uri now = io.github.somilkhan.instaeclipse2.utils.ghost.ChatSounds.get(a, threadId);
+            new IeDialog(a).title(I18n.t(a, R.string.chat_sound))
+                    .choices(names.toArray(new CharSequence[0]), Math.max(0, now == null ? 0 : sounds.indexOf(now)), which -> {
+                        android.net.Uri picked = sounds.get(which);
+                        io.github.somilkhan.instaeclipse2.utils.ghost.ChatSounds.set(a, threadId, picked);
+                        if (picked != null) io.github.somilkhan.instaeclipse2.utils.ghost.ChatSounds.preview(a, picked);
+                        io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(a, I18n.t(a, R.string.chat_sound_set, names.get(which)), Toast.LENGTH_SHORT).show();
+                    }).show();
+        });
+    }
+
     private static void setRowEnabled(View row, boolean on) {
         row.setEnabled(on);
         row.setAlpha(on ? 1f : ALPHA_DISABLED);
@@ -4959,11 +5150,6 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_downloader_voice, "enableVoiceDownload"),
                 flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_downloader_dm_media, "enableDmMediaDownload"),
                 flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_downloader_offer_audio, "offerAudioDownload"),
-                // Save Instants (#184) - long-press a received Instant to save its media.
-                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_misc_save_instants, "saveInstants"),
-                // Instants history - keep viewed Instants on this phone; "View past Instants" opens them.
-                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_instant_history_title, "keepInstantHistory"),
-                createActionRow(context, R.drawable.ic_eye, I18n.t(context, R.string.ig_instant_history_view), A_MEDIA, v -> showInstantHistory(context)),
                 // Cache Stories (24h) - keep viewed stories locally so they survive expiry/deletion.
                 flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_misc_cache_stories, "cacheStories"),
                 flagSwitch(context, R.drawable.ic_ui_sticker_face, A_MEDIA, R.string.ig_feat_sticker_download, "enableStickerDownload"),
@@ -5011,7 +5197,6 @@ public class DialogUtils {
         layout.addView(createDivider(context));
         layout.addView(cardOf(context,
                 flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_max_upload_quality, "maxUploadQuality"),
-                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_misc_upload_instants, "uploadInstants"),
                 createActionRow(context, R.drawable.ic_ui_phone_spoof, spoofDeviceLabel(context), A_MEDIA,
                         v -> showSpoofDeviceDialog(context, (TextView) findFirstText(v)))));
         registerSectionToggleRows("postmenu", layout);
@@ -5564,7 +5749,7 @@ public class DialogUtils {
      *  one, so it does not match here and the section stack stays intact. */
     private static final java.util.List<Runnable> AFTER_MENU = new java.util.ArrayList<>();
 
-    /** True while any page of the InstaEclipse menu is showing. */
+    /** True while any page of the Eclipse 2 menu is showing. */
     public static boolean isMenuOpen() {
         AlertDialog d = currentDialog;
         return d != null && d.isShowing();

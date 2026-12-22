@@ -796,6 +796,28 @@ public class Module {
                         ModuleLog.line("(Eclipse 2 | DownloadButtons): ❌ Failed to hook: " + t);
                     }
 
+                    // Chats: message box and call buttons, active time, alerts, notes from posts
+                    try {
+                        if (!skip("ComposerButtonsHook")) new io.github.somilkhan.instaeclipse2.mods.direct.ComposerButtonsHook().install(dexKitBridge, lpparam.classLoader);
+                    } catch (Throwable t) {
+                        ModuleLog.line("(Eclipse 2 | Chats): ❌ Failed to hook: " + t);
+                    }
+                    try {
+                        if (!skip("ActiveTimeHook")) new io.github.somilkhan.instaeclipse2.mods.direct.ActiveTimeHook().install(dexKitBridge, lpparam.classLoader);
+                    } catch (Throwable t) {
+                        ModuleLog.line("(Eclipse 2 | Chats): ❌ Failed to hook: " + t);
+                    }
+                    try {
+                        if (!skip("ActivityAlertsHook")) new io.github.somilkhan.instaeclipse2.mods.direct.ActivityAlertsHook().install(dexKitBridge, lpparam.classLoader);
+                    } catch (Throwable t) {
+                        ModuleLog.line("(Eclipse 2 | Chats): ❌ Failed to hook: " + t);
+                    }
+                    try {
+                        if (!skip("NoteReshareHook")) new io.github.somilkhan.instaeclipse2.mods.direct.NoteReshareHook().install(dexKitBridge, lpparam.classLoader);
+                    } catch (Throwable t) {
+                        ModuleLog.line("(Eclipse 2 | Chats): ❌ Failed to hook: " + t);
+                    }
+
                     try {
                         if (!skip("LockDirectMessagesHook")) new io.github.somilkhan.instaeclipse2.mods.ui.LockDirectMessagesHook().install(lpparam.classLoader); // Lock DMs (#182)
                     } catch (Throwable ignored) {
@@ -878,7 +900,7 @@ public class Module {
                     try {
                         if (!skip("ReelSeekBarHook")) new io.github.somilkhan.instaeclipse2.mods.extras.ReelSeekBarHook().install(hostClassLoader);
                     } catch (Throwable t) {
-                        ModuleLog.line("(InstaEclipse | ReelSeekBar): ❌ Failed to hook: " + t);
+                        ModuleLog.line("(Eclipse 2 | ReelSeekBar): ❌ Failed to hook: " + t);
                     }
 
                     // Rounded corners on reels
@@ -1134,6 +1156,11 @@ public class Module {
                     } catch (Throwable ignored) {
                         ModuleLog.line("(Eclipse 2 | OwnAnalyzer) ❌ Failed to start");
                     }
+                    try {
+                        if (!skip("HistoryCapture")) io.github.somilkhan.instaeclipse2.mods.media.HistoryCapture.install(dexKitBridge, hostClassLoader);
+                    } catch (Throwable t) {
+                        ModuleLog.line("(Eclipse 2 | History) ❌ Failed to start: " + t);
+                    }
 
                     // Hide "Create group" on the DM share sheet (#240)
                     try {
@@ -1310,6 +1337,18 @@ public class Module {
                         if (!skip("InstantUploadHook")) new io.github.somilkhan.instaeclipse2.mods.media.InstantUploadHook().install(lpparam.classLoader);
                     } catch (Throwable ignored) {
                         ModuleLog.line("(Eclipse 2 | InstantUpload): ❌ Failed to hook");
+                    }
+
+                    // Instants viewer (swipe, zoom, save button, screenshots) and preview before sending
+                    try {
+                        if (!skip("InstantViewerHook")) new io.github.somilkhan.instaeclipse2.mods.media.InstantViewerHook().install(lpparam.classLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(Eclipse 2 | InstantViewer): ❌ Failed to hook");
+                    }
+                    try {
+                        if (!skip("InstantPreviewHook")) new io.github.somilkhan.instaeclipse2.mods.media.InstantPreviewHook().install(lpparam.classLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(Eclipse 2 | InstantPreview): ❌ Failed to hook");
                     }
 
                     // Keep Ephemeral Messages

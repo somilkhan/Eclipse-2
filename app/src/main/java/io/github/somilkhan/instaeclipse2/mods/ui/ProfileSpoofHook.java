@@ -537,6 +537,9 @@ public final class ProfileSpoofHook {
     }
 
     /** The User's id: its final String field holding digits (A06 on 452). */
+    /** The user id of an Instagram User, or null. */
+    public static String idOf(Object user) { return user == null ? null : userId(user); }
+
     private static String userId(Object user) {
         Field f = idField;
         if (f == null) {
@@ -570,6 +573,7 @@ public final class ProfileSpoofHook {
                 @Override protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                     // Always kept (cheap, only on resume), so turning the feature on applies at once.
                     try { io.github.somilkhan.instaeclipse2.mods.misc.OwnAnalyzer.resumed(param.thisObject); } catch (Throwable ignored) {}
+                    io.github.somilkhan.instaeclipse2.mods.media.HistoryCapture.resumed(param.thisObject);
                     try {
                         Object b = args.invoke(param.thisObject);
                         if (!(b instanceof android.os.Bundle bundle) || !(bundle.get(TOKEN) instanceof String t)) return;

@@ -958,6 +958,9 @@ public class FeaturesFragment extends Fragment {
             case "ads": return getString(R.string.menu_desc_ads);
             case "location": return getString(R.string.menu_desc_location);
             case "messages": return getString(R.string.menu_desc_messages);
+            case "unsent": return getString(R.string.menu_desc_unsent);
+            case "instants": return getString(R.string.menu_desc_instants);
+            case "history": return getString(R.string.menu_desc_history);
             case "feed": return getString(R.string.menu_desc_feed);
             case "navigation": return getString(R.string.menu_desc_navigation);
             case "reels": return getString(R.string.menu_desc_reels);
@@ -1107,7 +1110,7 @@ public class FeaturesFragment extends Fragment {
     }
 
     /**
-     * Instagram didn't answer: says whether it ever ran InstaEclipse (it leaves a report with the
+     * Instagram didn't answer: says whether it ever ran Eclipse 2 (it leaves a report with the
      * app when it starts), offers that last report, and a restart that tries again by itself.
      */
     private void showNoReply(String target) {
@@ -1357,6 +1360,7 @@ public class FeaturesFragment extends Fragment {
 
         c.add(new Category("ghost", GROUP_PRIVACY, R.drawable.ic_eye, getString(R.string.ig_dialog_menu_ghost_settings), this::buildGhostDefs, this::loadGhostMenu));
         c.add(new Category("messages", GROUP_PRIVACY, R.drawable.ic_chat, getString(R.string.menu_messages), this::buildMessagesDefs, this::loadMessagesMenu));
+        c.add(new Category("unsent", GROUP_PRIVACY, R.drawable.ic_ui_delete, getString(R.string.ig_dialog_unsent_title), this::buildUnsentDefs, this::loadUnsentMenu));
         c.add(new Category("hidechats", GROUP_PRIVACY, R.drawable.ic_eye_off, getString(R.string.ig_hide_chats_title), this::buildHideChatsDefs, this::loadHideChatsMenu));
         c.add(new Category("lock", GROUP_PRIVACY, R.drawable.ic_shield, getString(R.string.ig_dialog_misc_lock_section), this::buildLockDefs, this::loadLockMenu));
         c.add(new Category("ads", GROUP_PRIVACY, R.drawable.ic_block, getString(R.string.menu_ads_tracking), this::buildAdsDefs, this::loadAdsMenu));
@@ -1364,6 +1368,8 @@ public class FeaturesFragment extends Fragment {
         c.add(new Category("distract", GROUP_PRIVACY, R.drawable.ic_notification, getString(R.string.ig_dialog_menu_distraction_free), this::buildDistractionDefs, this::loadDistractionMenu));
 
         c.add(new Category("downloader", GROUP_MEDIA, R.drawable.ic_download, getString(R.string.ig_dialog_menu_downloader), this::buildDownloaderDefs, this::loadDownloaderMenu));
+        c.add(new Category("instants", GROUP_MEDIA, R.drawable.ic_sparkle, getString(R.string.menu_instants), this::buildInstantsDefs, this::loadInstantsMenu));
+        c.add(new Category("history", GROUP_MEDIA, R.drawable.ic_timer, getString(R.string.menu_history), this::buildHistoryDefs, this::loadHistoryMenu));
         c.add(new Category("postmenu", GROUP_MEDIA, R.drawable.ic_save, getString(R.string.menu_post_menu), this::buildPostMenuDefs, this::loadPostMenuMenu));
         c.add(new Category("quality", GROUP_MEDIA, R.drawable.ic_ui_gauge, getString(R.string.menu_quality), this::buildQualityDefs, this::loadQualityMenu));
         c.add(new Category("interactions", GROUP_SOCIAL, R.drawable.ic_heart, getString(R.string.menu_likes_comments), this::buildInteractionsDefs, this::loadInteractionsMenu));
@@ -1396,6 +1402,9 @@ public class FeaturesFragment extends Fragment {
             case "dev": loadDevMenu(); break;
             case "ghost": loadGhostMenu(); break;
             case "messages": loadMessagesMenu(); break;
+            case "unsent": loadUnsentMenu(); break;
+            case "instants": loadInstantsMenu(); break;
+            case "history": loadHistoryMenu(); break;
             case "qt": loadQuickTogglesMenu(); break;
             case "ads": loadAdsMenu(); break;
             case "feed": loadFeedMenu(); break;
@@ -1538,6 +1547,9 @@ public class FeaturesFragment extends Fragment {
             case "stories": return R.drawable.m3_story;
             case "ghost": return R.drawable.m3_eye;
             case "messages": return R.drawable.m3_chat;
+            case "unsent": return R.drawable.m3_undo;
+            case "instants": return R.drawable.m3_bolt;
+            case "history": return R.drawable.m3_history;
             case "hidechats": return R.drawable.m3_user;
             case "lock": return R.drawable.m3_lock;
             case "ads": return R.drawable.m3_block;
@@ -1923,14 +1935,6 @@ public class FeaturesFragment extends Fragment {
                 withInfo(createSwitch(R.drawable.ic_timer, getString(R.string.ig_dialog_ghost_keep_disappearing), "keepEphemeralMessages"), R.string.ie_info_keep_disappearing)
         ));
 
-        defs.add(getString(R.string.ie_msg_group_unsend));
-        defs.add(Arrays.asList(
-                withInfo(createSwitch(R.drawable.ic_chat, getString(R.string.ig_dialog_ghost_keep_unsent), "keepUnsentMessages"), R.string.ie_info_keep_unsent),
-                withInfo(createSwitch(R.drawable.ic_chat, getString(R.string.ie_keep_unsent_in_chat), "keepUnsentInChat"), R.string.ie_keep_unsent_in_chat_hint),
-                createSwitch(R.drawable.ic_eye_off, getString(R.string.ie_hide_unsent_label), "hideUnsentLabel"),
-                createSwitch(R.drawable.ic_delete, getString(R.string.ie_show_deleted_button), "showDeletedMessagesButton")
-        ));
-
         defs.add(getString(R.string.ie_msg_group_edits));
         defs.add(Arrays.asList(
                 withInfo(createSwitch(R.drawable.ic_chat, getString(R.string.ig_dialog_ghost_edit_history), "keepEditHistory"), R.string.ie_info_edit_history)
@@ -1956,7 +1960,53 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_ui_chat, getString(R.string.ig_dialog_hide_dm_blend), "hideDmBlend"),
                 createSwitch(R.drawable.ic_block, getString(R.string.ig_dialog_misc_hide_share_create_group), "hideShareCreateGroup")
         ));
+        addCatalog(defs, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_MESSAGES);
 
+        return defs;
+    }
+
+    private void loadUnsentMenu() {
+        showMenu("unsent", getString(R.string.ig_dialog_unsent_title), buildUnsentDefs());
+    }
+
+    private List<Object> buildUnsentDefs() {
+        List<Object> defs = new ArrayList<>();
+        defs.add(getString(R.string.ie_msg_group_unsend));
+        defs.add(Arrays.asList(
+                withInfo(createSwitch(R.drawable.ic_chat, getString(R.string.ig_dialog_ghost_keep_unsent), "keepUnsentMessages"), R.string.ie_info_keep_unsent),
+                withInfo(createSwitch(R.drawable.ic_chat, getString(R.string.ie_keep_unsent_in_chat), "keepUnsentInChat"), R.string.ie_keep_unsent_in_chat_hint),
+                createSwitch(R.drawable.ic_eye_off, getString(R.string.ie_hide_unsent_label), "hideUnsentLabel"),
+                createSwitch(R.drawable.ic_delete, getString(R.string.ie_show_deleted_button), "showDeletedMessagesButton")
+        ));
+
+        addCatalog(defs, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_UNSENT);
+        return defs;
+    }
+
+    private void loadInstantsMenu() {
+        showMenu("instants", getString(R.string.menu_instants), buildInstantsDefs());
+    }
+
+    private List<Object> buildInstantsDefs() {
+        List<Object> defs = new ArrayList<>();
+        defs.add(getString(R.string.feat_features));
+        defs.add(Arrays.asList(
+                createSwitch(R.drawable.ic_download, getString(R.string.ig_dialog_misc_save_instants), "saveInstants"),
+                createSwitch(R.drawable.ic_timer, getString(R.string.ig_instant_history_title), "keepInstantHistory"),
+                createSwitch(R.drawable.ic_upload, getString(R.string.ig_dialog_misc_upload_instants), "uploadInstants"),
+                withInfo(createSwitch(R.drawable.ic_ui_bolt_off, getString(R.string.ig_hide_instants), "hideInstants"), R.string.ie_info_hide_instants)
+        ));
+        addCatalog(defs, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_INSTANTS);
+        return defs;
+    }
+
+    private void loadHistoryMenu() {
+        showMenu("history", getString(R.string.menu_history), buildHistoryDefs());
+    }
+
+    private List<Object> buildHistoryDefs() {
+        List<Object> defs = new ArrayList<>();
+        addCatalog(defs, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_HISTORY);
         return defs;
     }
 
@@ -2124,8 +2174,7 @@ public class FeaturesFragment extends Fragment {
         defs.add(Arrays.asList(
                 createSwitch(R.drawable.ic_ui_cancel, getString(R.string.ig_dialog_misc_remove_meta_ai), "removeMetaAI"),
                 createExtrasSwitch("hideOnboardingPrompts"),
-                createSwitch(R.drawable.ic_ui_block, getString(R.string.ig_dialog_clean_feed_hide_plus), "hidePlusUpsells"),
-                withInfo(createSwitch(R.drawable.ic_ui_bolt_off, getString(R.string.ig_hide_instants), "hideInstants"), R.string.ie_info_hide_instants)
+                createSwitch(R.drawable.ic_ui_block, getString(R.string.ig_dialog_clean_feed_hide_plus), "hidePlusUpsells")
         ));
         return defs;
     }
@@ -2616,7 +2665,7 @@ public class FeaturesFragment extends Fragment {
                 .setNegativeButton(ownKey ? android.R.string.ok : android.R.string.cancel, null);
         if (ownKey) {
             // Nothing to approve: this phone's own key made it. It can still be patched again,
-            // to get the InstaEclipse of this app into it.
+            // to get the Eclipse 2 of this app into it.
             b.setPositiveButton(R.string.clone_patch_again, (d, w) -> startActivity(
                     new Intent(ctx, io.github.somilkhan.instaeclipse2.utils.patcher.PatcherActivity.class)
                             .putExtra(io.github.somilkhan.instaeclipse2.utils.patcher.PatcherActivity.EXTRA_USE_INSTALLED, true)
@@ -3714,9 +3763,7 @@ public class FeaturesFragment extends Fragment {
                         "downloaderAddTimestamp", R.string.dl_date, 0,
                         "keep_post_date", R.string.dl_post_date, R.string.dl_post_date_sub,
                         "download_collections", R.string.dl_collections, R.string.dl_collections_sub},
-                {R.string.dl_keep, "saveInstants", R.string.dl_instants, R.string.dl_instants_sub,
-                        "keepInstantHistory", R.string.dl_instants_history, R.string.dl_instants_history_sub,
-                        "cacheStories", R.string.dl_stories_kept, R.string.dl_stories_kept_sub}};
+                {R.string.dl_keep, "cacheStories", R.string.dl_stories_kept, R.string.dl_stories_kept_sub}};
         for (Object[] section : sections) {
             List<FeatureItem> group = new ArrayList<>();
             for (int i = 1; i < section.length; i += 3) {
@@ -3771,8 +3818,6 @@ public class FeaturesFragment extends Fragment {
                 withInfo(createSwitch(R.drawable.ic_download, getString(R.string.ig_dialog_downloader_stickers), "enableStickerDownload"), R.string.ie_info_sticker_download),
                 createSwitch(R.drawable.ic_download, getString(R.string.ig_dialog_downloader_dm_media), "enableDmMediaDownload"),
                 createSwitch(R.drawable.ic_download, getString(R.string.ig_dialog_downloader_offer_audio), "offerAudioDownload"),
-                createSwitch(R.drawable.ic_download, getString(R.string.ig_dialog_misc_save_instants), "saveInstants"),
-                createSwitch(R.drawable.ic_download, getString(R.string.ig_instant_history_title), "keepInstantHistory"),
                 createSwitch(R.drawable.ic_download, getString(R.string.ig_dialog_misc_cache_stories), "cacheStories")
         ));
 
@@ -3834,10 +3879,6 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_ui_content_copy, getString(R.string.ig_dialog_downloader_copy_link), "copyMediaLink"),
                 createSwitch(R.drawable.ic_content_copy, getString(R.string.ig_dialog_downloader_offer_copy_image), "offerCopyImage"),
                 createSwitch(R.drawable.ic_ui_info, getString(R.string.ig_dialog_downloader_offer_media_info), "offerMediaInfo")
-        ));
-        defs.add(getString(R.string.feat_options));
-        defs.add(Arrays.asList(
-                createSwitch(R.drawable.ic_upload, getString(R.string.ig_dialog_misc_upload_instants), "uploadInstants")
         ));
 
         return defs;

@@ -100,6 +100,7 @@ public final class NotificationControlHook {
                 String.class, int.class, new CancelHook(true));
 
         FeatureStatusTracker.setHooked("groupNotifications");
+        FeatureStatusTracker.setHooked("ConversationSounds");
         ModuleLog.line("(Eclipse 2 | NotificationControl): ✅ hooked");
     }
 
@@ -117,6 +118,8 @@ public final class NotificationControlHook {
             io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(p.method);
             if (Boolean.TRUE.equals(inside.get())) return; // our own post: let the framework run it
             try {
+                int slot = tagged ? 2 : 1;
+                p.args[slot] = io.github.somilkhan.instaeclipse2.utils.ghost.ChatSounds.route((Notification) p.args[slot]);
                 if (idle() || !(p.thisObject instanceof NotificationManager)) return;
                 NotificationManager manager = (NotificationManager) p.thisObject;
                 String tag = tagged ? (String) p.args[0] : null;
