@@ -109,9 +109,9 @@ public final class WallpaperBrowser {
         sheet.title(t(R.string.wp_title));
         sheet.view(scopeRow);
         sheet.view(modeRow);
+        sheet.view(options);
         sheet.view(tabRow);
         sheet.view(grid);
-        sheet.view(options);
         sheet.view(globalSwitches());
         sheet.secondary(t(R.string.wp_remove), () -> {
             choose(null);
@@ -617,7 +617,11 @@ public final class WallpaperBrowser {
                 int i = MovingScenes.indexOf(s.key);
                 return i < 0 ? s.key : movingName(act, i);
             }
-            case WallpaperSpec.LIBRARY: return I18n.t(act, R.string.wp_tab_library);
+            case WallpaperSpec.LIBRARY: {
+                // "dark-03-night-forest" -> "Night forest"
+                String n = s.key.replaceFirst("^[a-z]+-\\d+-", "").replace('-', ' ');
+                return n.isEmpty() ? I18n.t(act, R.string.wp_tab_library) : Character.toUpperCase(n.charAt(0)) + n.substring(1);
+            }
             case WallpaperSpec.OWN: return I18n.t(act, R.string.wp_tab_own);
             case WallpaperSpec.CHARACTER: return I18n.t(act, R.string.wp_characters);
             default: return fallback != null ? fallback : I18n.t(act, R.string.wp_instagram);
@@ -649,11 +653,11 @@ public final class WallpaperBrowser {
         return IgColorRemapEngine.withBypass(() -> {
             TextView c = new TextView(sheet.ctx);
             c.setText(label);
-            c.setTextSize(14);
+            c.setTextSize(13);
             c.setGravity(Gravity.CENTER);
             c.setMaxLines(2);
             c.setMinHeight(sheet.dp(40));
-            c.setPadding(sheet.dp(12), sheet.dp(8), sheet.dp(12), sheet.dp(8));
+            c.setPadding(sheet.dp(6), sheet.dp(8), sheet.dp(6), sheet.dp(8));
             c.setTypeface(active ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
             c.setTextColor(active ? sheet.onAccent : sheet.text);
             GradientDrawable bg = sheet.round(active ? sheet.accent : sheet.field, 24);
@@ -766,8 +770,8 @@ public final class WallpaperBrowser {
             android.widget.Switch sw = new android.widget.Switch(sheet.ctx);
             sw.setChecked(on);
             int[][] states = {{android.R.attr.state_checked}, {}};
-            sw.setThumbTintList(new ColorStateList(states, new int[]{sheet.onAccent, sheet.sub}));
-            sw.setTrackTintList(new ColorStateList(states, new int[]{sheet.accent, sheet.field}));
+            sw.setThumbTintList(new ColorStateList(states, new int[]{sheet.accent, sheet.sub}));
+            sw.setTrackTintList(new ColorStateList(states, new int[]{(sheet.accent & 0x00FFFFFF) | 0x80000000, sheet.border}));
             sw.setContentDescription(title);
             sw.setOnCheckedChangeListener((x, c) -> change.accept(c));
             r.addView(sw);
