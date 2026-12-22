@@ -275,6 +275,11 @@ public class SettingsManager {
         editor.putString("customEmojiPath", FeatureFlags.customEmojiPath);
         editor.putString("customFontCatalogId", FeatureFlags.customFontCatalogId);
         editor.putString("customEmojiCatalogId", FeatureFlags.customEmojiCatalogId);
+        editor.putString("chatWallpaper", FeatureFlags.chatWallpaper);
+        editor.putString("chatWallpaperLight", FeatureFlags.chatWallpaperLight);
+        editor.putBoolean("chatWallpaperSplit", FeatureFlags.chatWallpaperSplit);
+        editor.putString("chatWallpaperChats", FeatureFlags.chatWallpaperChats);
+        editor.putBoolean("chatWallpaperTilt", FeatureFlags.chatWallpaperTilt);
         editor.putString("downloaderCustomPath", FeatureFlags.downloaderCustomPath);
         editor.putString("downloaderCustomUri",  FeatureFlags.downloaderCustomUri);
 
@@ -770,6 +775,11 @@ public class SettingsManager {
         FeatureFlags.customEmojiPath          = prefs.getString("customEmojiPath", "");
         FeatureFlags.customFontCatalogId      = prefs.getString("customFontCatalogId", "");
         FeatureFlags.customEmojiCatalogId     = prefs.getString("customEmojiCatalogId", "");
+        FeatureFlags.chatWallpaper            = prefs.getString("chatWallpaper", "");
+        FeatureFlags.chatWallpaperLight       = prefs.getString("chatWallpaperLight", "");
+        FeatureFlags.chatWallpaperSplit       = prefs.getBoolean("chatWallpaperSplit", false);
+        FeatureFlags.chatWallpaperChats       = prefs.getString("chatWallpaperChats", "");
+        FeatureFlags.chatWallpaperTilt        = prefs.getBoolean("chatWallpaperTilt", true);
         FeatureFlags.downloaderCustomPath     = prefs.getString("downloaderCustomPath", "");
         FeatureFlags.downloaderCustomUri      = prefs.getString("downloaderCustomUri",  "");
 

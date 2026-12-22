@@ -327,6 +327,12 @@ public class FeatureFlags {
     public static volatile boolean customEmojiEnabled = false;  // replace IG's emoji font (needs an EmojiCompat-format .ttf)
     public static volatile String  customEmojiPath = "";        // path to the user-picked EmojiCompat emoji font
     public static volatile String  customFontCatalogId = "";    // id of the downloaded free font in use ("" = own file)
+    // Chat wallpapers (WallpaperSpec JSON, "" = Instagram's own background)
+    public static volatile String  chatWallpaper = "";          // all chats (dark mode, and light mode unless split)
+    public static volatile String  chatWallpaperLight = "";     // light mode, when chatWallpaperSplit is on
+    public static volatile boolean chatWallpaperSplit = false;  // separate wallpaper for light mode
+    public static volatile String  chatWallpaperChats = "";     // per-chat: {"threadId":{"d":spec,"l":spec}}
+    public static volatile boolean chatWallpaperTilt = true;    // moving wallpapers follow the phone's tilt
     public static volatile String  customEmojiCatalogId = "";   // id of the downloaded free emoji set in use ("" = own file)
     public static volatile String  downloaderCustomPath = "";   // human-readable display path
     public static volatile String  downloaderCustomUri  = "";   // SAF tree URI string for actual writes
