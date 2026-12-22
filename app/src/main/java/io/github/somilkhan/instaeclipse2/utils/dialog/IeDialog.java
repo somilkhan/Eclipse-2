@@ -54,15 +54,30 @@ public class IeDialog {
             a = w.getBaseContext();
         ctx = a instanceof Activity ? a : c;
         d = ctx.getResources().getDisplayMetrics().density;
-        dark = (ctx.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        bg = own(R.attr.ieSurfaceHigh, dark ? 0xFF1C2126 : 0xFFFFF8F8);
-        field = own(R.attr.ieSurfaceHighest, dark ? 0xFF2A3036 : 0xFFF6E4E6);
-        text = dark ? 0xFFF5F5F5 : 0xFF111111;
-        sub = dark ? 0xFFB4BAC0 : 0xFF524345;
-        line = dark ? 0x22FFFFFF : 0x14000000;
-        accent = own(R.attr.iePrimary, io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.accentOr(dark ? 0xFFFFB1C2 : 0xFF9A3D58));
+        boolean night = (ctx.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        if (io.github.somilkhan.instaeclipse2.BuildConfig.APPLICATION_ID.equals(ctx.getPackageName())) {
+            dark = night;
+            bg = own(R.attr.ieSurfaceHigh, dark ? 0xFF1C2126 : 0xFFFFF8F8);
+            field = own(R.attr.ieSurfaceHighest, dark ? 0xFF2A3036 : 0xFFF6E4E6);
+            text = dark ? 0xFFF5F5F5 : 0xFF111111;
+            sub = dark ? 0xFFB4BAC0 : 0xFF524345;
+            line = dark ? 0x22FFFFFF : 0x14000000;
+            accent = own(R.attr.iePrimary, dark ? 0xFFFFB1C2 : 0xFF9A3D58);
+            border = dark ? 0x33FFFFFF : 0x1F000000;
+        } else {
+            // Inside Instagram: the custom theme's palette when one is on (ModuleUiColors).
+            io.github.somilkhan.instaeclipse2.mods.ui.theme.ModuleUiColors ui =
+                    io.github.somilkhan.instaeclipse2.mods.ui.theme.ModuleUiColors.of(night);
+            dark = ui.dark;
+            bg = ui.bg;
+            field = ui.field;
+            text = ui.text;
+            sub = ui.sub;
+            line = (ui.text & 0x00FFFFFF) | (ui.dark ? 0x22000000 : 0x14000000);
+            accent = ui.accent;
+            border = ui.line;
+        }
         onAccent = io.github.somilkhan.instaeclipse2.utils.ui.Contrast.on(accent);
-        border = dark ? 0x33FFFFFF : 0x1F000000;
 
         dialog = new Dialog(ctx);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);

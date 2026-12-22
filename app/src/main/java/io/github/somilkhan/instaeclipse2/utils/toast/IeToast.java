@@ -150,6 +150,16 @@ public final class IeToast {
         int fg = dark ? 0xFFF5F5F5 : 0xFF111111;
         int stroke = dark ? 0x26FFFFFF : 0x1A000000;
         int accent = io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.accentOr(dark ? 0xFFB72A55 : 0xFF9A3D58);
+        if (!"io.github.somilkhan.instaeclipse2".equals(app.getPackageName())
+                && io.github.somilkhan.instaeclipse2.mods.ui.theme.ModuleUiColors.fullPalette() != null) {
+            // Inside Instagram with a custom theme on: the theme's colours (ModuleUiColors).
+            io.github.somilkhan.instaeclipse2.mods.ui.theme.ModuleUiColors ui =
+                    io.github.somilkhan.instaeclipse2.mods.ui.theme.ModuleUiColors.of(dark);
+            bg = (0xF2000000 | (ui.bg & 0x00FFFFFF));
+            fg = ui.text;
+            stroke = ui.line;
+            accent = ui.accent;
+        }
 
         LinearLayout card = card(app, d, bg, fg, stroke, accent);
 
@@ -292,6 +302,16 @@ public final class IeToast {
         int fg = dark ? 0xFFF5F5F5 : 0xFF111111;
         int stroke = dark ? 0x26FFFFFF : 0x1A000000;
         int accent = io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.accentOr(dark ? 0xFFB72A55 : 0xFF9A3D58);
+        if (!"io.github.somilkhan.instaeclipse2".equals(app.getPackageName())
+                && io.github.somilkhan.instaeclipse2.mods.ui.theme.ModuleUiColors.fullPalette() != null) {
+            // Inside Instagram with a custom theme on: the theme's colours (ModuleUiColors).
+            io.github.somilkhan.instaeclipse2.mods.ui.theme.ModuleUiColors ui =
+                    io.github.somilkhan.instaeclipse2.mods.ui.theme.ModuleUiColors.of(dark);
+            bg = (0xF2000000 | (ui.bg & 0x00FFFFFF));
+            fg = ui.text;
+            stroke = ui.line;
+            accent = ui.accent;
+        }
 
         android.view.ViewGroup decor = (android.view.ViewGroup) screen.getWindow().getDecorView();
         String tag = action != null ? ACTION_TAG : TAG;
