@@ -2,6 +2,7 @@
   "kind": "people",
   "updated": 2026121704,
   "contributors": [
+    {"name": "ReSo7200", "discord": "921662483712864306"},
     {"name": "somilkhan", "github": "somilkhan", "photo": "somilkhan.jpg"},
     {"name": "SysAdminDoc", "github": "SysAdminDoc", "photo": "SysAdminDoc.jpg"},
     {"name": "swakwork", "github": "swakwork", "photo": "swakwork.jpg"},
@@ -42,7 +43,6 @@
     {"name": "Bluepapilte", "telegram": "instasmashrepo"},
     {"name": "BdrcnAYYDIN", "telegram": "BdrcnAYYDIN"},
     {"name": "Amàzing World"},
-    {"name": "ReSo7200", "discord": "921662483712864306"},
     {"name": "Abdul"}
   ],
   "supporters": {"picker": [], "gold": [], "supporter": []}
