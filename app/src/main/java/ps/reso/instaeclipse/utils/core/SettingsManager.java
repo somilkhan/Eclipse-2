@@ -520,7 +520,7 @@ public class SettingsManager {
         FeatureFlags.ringSpeed = prefs.getInt("ringSpeed", 100);
         int[] speeds = new int[ps.reso.instaeclipse.ui.seekbar.SeekBarArt.COUNT + 1];
         for (int i = 0; i < speeds.length; i++) speeds[i] = prefs.getInt("ringSpeed_" + i, -1);
-        FeatureFlags.ringSpeeds = speeds;
+        ps.reso.instaeclipse.ui.seekbar.RingArt.SPEEDS = speeds;
         FeatureFlags.storyRingColor = prefs.getString("storyRingColor", "");
         FeatureFlags.backLeavesHome = prefs.getBoolean("backLeavesHome", false);
         FeatureFlags.hideDmSuggestions = prefs.getBoolean("hideDmSuggestions", false);

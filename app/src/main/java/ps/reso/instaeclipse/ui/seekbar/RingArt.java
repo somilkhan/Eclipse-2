@@ -83,6 +83,9 @@ public final class RingArt {
      */
     public static volatile java.util.function.IntUnaryOperator SPEED = s -> 100;
 
+    /** Instagram's copy: per design speeds while Sync is off ("ringSpeed_<design>", -1 = the shared one). */
+    public static volatile int[] SPEEDS = new int[0];
+
     /** This design's ring speed, 0..3 (0 = still). */
     public static float speed(int style) {
         int v = SPEED.applyAsInt(style);
