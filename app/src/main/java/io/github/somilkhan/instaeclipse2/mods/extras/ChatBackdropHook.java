@@ -26,6 +26,10 @@ import java.util.Set;
 import java.util.WeakHashMap;
 
 import io.github.somilkhan.instaeclipse2.ui.seekbar.StoryBarArt;
+import io.github.somilkhan.instaeclipse2.ui.wallpaper.ChatWallpapers;
+import io.github.somilkhan.instaeclipse2.ui.wallpaper.WallpaperSpec;
+import io.github.somilkhan.instaeclipse2.ui.wallpaper.WallpaperView;
+import io.github.somilkhan.instaeclipse2.utils.ghost.CurrentConversation;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
@@ -73,6 +77,8 @@ public final class ChatBackdropHook {
 
     private static void find(View root) {
         try {
+            View c = root.findViewById(containerId);
+            if (c instanceof ViewGroup frame && c.isShown() && wallpaper(frame)) return;
             int style = style();
             Backdrop known = current.get();
             if (known != null && known.isAttachedToWindow() && known.getRootView() == root.getRootView()) {
@@ -80,17 +86,13 @@ public final class ChatBackdropHook {
                 return;
             }
             if (style <= 0) return;
-            View c = root.findViewById(containerId);
             if (!(c instanceof ViewGroup frame) || !c.isShown()) return;
             Backdrop b = null;
             for (int i = 0; i < frame.getChildCount(); i++)
                 if (frame.getChildAt(i) instanceof Backdrop old) b = old;
             if (b == null) {
-                int at = 0;
-                View bg = backgroundId == 0 ? null : frame.findViewById(backgroundId);
-                if (bg != null && bg.getParent() == frame) at = frame.indexOfChild(bg) + 1;
                 b = new Backdrop(frame.getContext());
-                frame.addView(b, at, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+                frame.addView(b, slot(frame), new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
                 ModuleLog.line(TAG + "living background in chat, design " + style);
             }
             b.restyle(style);
@@ -100,6 +102,94 @@ public final class ChatBackdropHook {
         } catch (Throwable t) {
             ModuleLog.line(TAG + "⚠️ find: " + t);
         }
+    }
+
+    private static int headerId = -1;
+
+    // CurrentConversation.resolve resets its binding when there is no chat header, so ask only when one is up.
+    @SuppressLint("DiscouragedApi")
+    private static boolean headerShown(View root) {
+        if (headerId == -1) headerId = root.getResources().getIdentifier("direct_thread_header", "id", root.getContext().getPackageName());
+        View h = headerId == 0 ? null : root.findViewById(headerId);
+        return h != null && h.isShown();
+    }
+
+    /** Re-checks open chats after a wallpaper choice changed. */
+    public static void refresh() {
+        try {
+            for (View root : watched.toArray(new View[0]))
+                if (root != null && root.isAttachedToWindow()) find(root);
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "⚠️ refresh: " + t);
+        }
+    }
+
+    /** Right above Instagram's own chat background. */
+    private static int slot(ViewGroup frame) {
+        View bg = backgroundId == 0 ? null : frame.findViewById(backgroundId);
+        return bg != null && bg.getParent() == frame ? frame.indexOfChild(bg) + 1 : 0;
+    }
+
+    // Thread id per chat container, found once the chat header is up.
+    private static final java.util.Map<View, String> threadOf = new WeakHashMap<>();
+
+    /**
+     * A chosen wallpaper (this chat's own or the one for all chats) replaces the living background.
+     * Returns true when one is shown; false leaves the Characters background logic to run.
+     */
+    private static boolean wallpaper(ViewGroup frame) {
+        Context ctx = frame.getContext();
+        boolean dark = (ctx.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        String thread = threadOf.get(frame);
+        if (thread == null && ChatWallpapers.hasPerChat()) {
+            Activity a = CurrentConversation.foreground();
+            if (a != null && a.getWindow() != null && a.getWindow().getDecorView() == frame.getRootView()
+                    && headerShown(frame.getRootView())) {
+                CurrentConversation.Snapshot snap = CurrentConversation.resolve(a);
+                if (snap != null && snap.threadId != null && !snap.threadId.isEmpty()) {
+                    thread = snap.threadId;
+                    threadOf.put(frame, thread);
+                }
+            }
+        }
+        String json = ChatWallpapers.json(thread, dark);
+        WallpaperView wv = null;
+        for (int i = 0; i < frame.getChildCount(); i++)
+            if (frame.getChildAt(i) instanceof WallpaperView old) wv = old;
+        if (json.isEmpty()) {
+            if (wv != null) {
+                wv.release();
+                frame.removeView(wv);
+            }
+            return false;
+        }
+        for (int i = 0; i < frame.getChildCount(); i++)
+            if (frame.getChildAt(i) instanceof Backdrop b && b.getVisibility() != View.GONE) b.setVisibility(View.GONE);
+        if (wv == null) {
+            wv = new WallpaperView(ctx);
+            wv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            frame.addView(wv, slot(frame), new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        }
+        String key = json + "|" + dark + "|" + FeatureFlags.chatWallpaperTilt;
+        if (!key.equals(wv.getTag())) {
+            wv.setTag(key);
+            wv.setDarkMode(dark);
+            wv.setTiltEnabled(FeatureFlags.chatWallpaperTilt);
+            WallpaperSpec spec = WallpaperSpec.fromJson(json);
+            wv.setSpec(spec, false);
+            ModuleLog.line(TAG + "wallpaper in chat: kind " + spec.kind + " " + spec.key);
+        }
+        return true;
+    }
+
+    /** The open chat's thread id, for "this chat only" in the Wallpapers page; null outside a chat. */
+    public static String openThreadId() {
+        Activity a = CurrentConversation.foreground();
+        if (a != null && headerShown(a.getWindow().getDecorView())) {
+            CurrentConversation.Snapshot snap = CurrentConversation.resolve(a);
+            if (snap != null && snap.threadId != null && !snap.threadId.isEmpty()) return snap.threadId;
+        }
+        return null;
     }
 
     /** Instagram empties the message box in one go when a message is sent. */

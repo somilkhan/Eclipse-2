@@ -34,7 +34,7 @@ final class ThreadHeaderMenu {
     /** The menu's rows in order: what you do with the messages, then how this chat behaves. */
     private static final String[][] GROUPS = {
             {"mark_read", "unsent", "jump", "voice", "export"},
-            {"read", "blockcalls", "pin", "alerts", "sound", "hide"}};
+            {"read", "blockcalls", "pin", "alerts", "sound", "hide", "wallpaper"}};
     private static WeakReference<IeDialog> openMenu = new WeakReference<>(null);
 
     /** menu button -> key -> entry; weak so a closed thread's views can go */
@@ -187,6 +187,9 @@ final class ThreadHeaderMenu {
         if (own != null) m.putAll(own);
         m.keySet().removeIf(k -> !enabled(k));
         ConversationMenuHook.fill(a, m);
+        // This chat's own wallpaper (the page offers "This chat" when opened from here).
+        m.put("wallpaper", new Entry(() -> I18n.t(a, R.string.wp_title),
+                () -> io.github.somilkhan.instaeclipse2.utils.dialog.WallpaperBrowser.show(a, null)));
         if (m.isEmpty()) {
             IeToast.makeText(a, I18n.t(a, R.string.ie_chat_features_disabled), Toast.LENGTH_LONG).show();
             return;
@@ -247,6 +250,7 @@ final class ThreadHeaderMenu {
             case "hide" -> R.drawable.ic_ui_eye_off;
             case "pin" -> R.drawable.ic_ui_pin;
             case "alerts", "sound" -> R.drawable.ic_ui_notification;
+            case "wallpaper" -> R.drawable.ic_ui_gallery;
             default -> R.drawable.ic_ui_chat;
         };
     }

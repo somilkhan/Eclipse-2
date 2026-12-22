@@ -97,4 +97,21 @@
     <string name="anim_place_reels">Reels-Suchleiste</string>
     <string name="anim_place_feed">Feed-Video-Leiste</string>
     <string name="anim_place_chat">Lebendiger Chat-Hintergrund</string>
+    <string name="sb_pack_music">Musik-Paket</string>
+    <string name="sb_style_eminem">Eminem</string>
+    <string name="sb_style_nf">NF</string>
+    <string name="sb_style_logic">Logic</string>
+    <string name="sb_style_cordae">Cordae</string>
+    <string name="sb_style_snoop">Snoop Dogg</string>
+    <string name="sb_style_cairokee">Cairokee</string>
+    <string name="sb_style_josha">Josh A</string>
+    <string name="sb_style_revive">Lil Revive</string>
+    <string name="sb_desc_eminem">Ein Fan-Art-Eminem mit gebleichtem Buzz Cut rappt auf einer Notizbuchseite ins Mikro. Gefällt es dir, lässt er das Mikro fallen: eine Druckwelle und fliegende Seiten.</string>
+    <string name="sb_desc_nf">Ein Fan-Art-NF ganz in Schwarz läuft über Klaviertasten. Gefällt es dir, steigt eine Tastatur unter einer Regenwolke auf.</string>
+    <string name="sb_desc_logic">Ein Fan-Art-Logic mit Cap und Brille zieht über einen Sternenhimmel. Gefällt es dir, zeigt er nach oben und eine Rakete fliegt an den Planeten vorbei.</string>
+    <string name="sb_desc_cordae">Ein Fan-Art-Cordae mit Twists und warmem Lächeln läuft auf Sonnenschein. Gefällt es dir, geht die Sonne auf und ein Papierflieger dreht eine Runde um ihn.</string>
+    <string name="sb_desc_snoop">Ein Fan-Art-Snoop-Dogg mit langen Zöpfen und runder Sonnenbrille lehnt sich im Sonnenuntergang zurück. Gefällt es dir, hüpft ein Lowrider an den Palmen vorbei.</string>
+    <string name="sb_desc_cairokee">Der Cairokee-Sänger als Fan-Art spielt Gitarre über dem Nil. Gefällt es dir, kommt die Band dazu, vor Kairo in der Abenddämmerung.</string>
+    <string name="sb_desc_josha">Ein Fan-Art-Josh-A mit schwarzer Kapuze hält eine schwarze Rose. Gefällt es dir, geht der Vollmond auf und dunkle Blütenblätter fallen.</string>
+    <string name="sb_desc_revive">Ein Fan-Art-Lil-Revive in Schwarz und Feuerrot läuft eine Herzschlaglinie entlang. Gefällt es dir, öffnen sich Phönixflügel hinter ihm.</string>
 </resources>

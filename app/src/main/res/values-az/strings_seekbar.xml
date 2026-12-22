@@ -97,4 +97,21 @@
     <string name="anim_place_reels">Reels irəliləmə zolağı</string>
     <string name="anim_place_feed">Lent videosu zolağı</string>
     <string name="anim_place_chat">Canlı söhbət fonu</string>
+    <string name="sb_pack_music">Musiqi paketi</string>
+    <string name="sb_style_eminem">Eminem</string>
+    <string name="sb_style_nf">NF</string>
+    <string name="sb_style_logic">Logic</string>
+    <string name="sb_style_cordae">Cordae</string>
+    <string name="sb_style_snoop">Snoop Dogg</string>
+    <string name="sb_style_cairokee">Cairokee</string>
+    <string name="sb_style_josha">Josh A</string>
+    <string name="sb_style_revive">Lil Revive</string>
+    <string name="sb_desc_eminem">Ağardılmış qısa saçlı fan-art Eminem dəftər səhifəsində mikrofona rep oxuyur. Bəyən və o mikrofonu yerə atır: zərbə dalğası və uçan səhifələr.</string>
+    <string name="sb_desc_nf">Başdan-ayağa qara geyinmiş fan-art NF piano dillərində gəzir. Bəyən və yağış buludunun altında klaviatura qalxır.</string>
+    <string name="sb_desc_logic">Papaqlı və eynəkli fan-art Logic ulduzlu səmada gəzir. Bəyən və o yuxarı göstərir, raket planetlərin yanından uçur.</string>
+    <string name="sb_desc_cordae">Hörükləri və isti təbəssümü ilə fan-art Cordae günəş işığında gəzir. Bəyən və günəş doğur, kağız təyyarə ətrafında dövrə vurur.</string>
+    <string name="sb_desc_snoop">Uzun hörüklər və dairəvi qara eynəkli fan-art Snoop Dogg gün batımında arxaya söykənir. Bəyən və lowrider palma ağaclarının yanından hoppanaraq keçir.</string>
+    <string name="sb_desc_cairokee">Fan-art Cairokee müğənnisi Nil üzərində gitara çalır. Bəyən və qrup axşam Qahirə önündə ona qoşulur.</string>
+    <string name="sb_desc_josha">Qara kapüşonlu fan-art Josh A qara qızılgül tutur. Bəyən və bədirlənmiş ay doğur, tünd ləçəklər düşür.</string>
+    <string name="sb_desc_revive">Qara və od qırmızısı geyinmiş fan-art Lil Revive ürək döyüntüsü xətti üzərində gəzir. Bəyən və arxasında feniks qanadları açılır.</string>
 </resources>

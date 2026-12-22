@@ -97,4 +97,21 @@
     <string name="anim_place_reels">Thanh tua Reels</string>
     <string name="anim_place_feed">Thanh video trên bảng tin</string>
     <string name="anim_place_chat">Nền trò chuyện sống động</string>
+    <string name="sb_pack_music">Gói âm nhạc</string>
+    <string name="sb_style_eminem">Eminem</string>
+    <string name="sb_style_nf">NF</string>
+    <string name="sb_style_logic">Logic</string>
+    <string name="sb_style_cordae">Cordae</string>
+    <string name="sb_style_snoop">Snoop Dogg</string>
+    <string name="sb_style_cairokee">Cairokee</string>
+    <string name="sb_style_josha">Josh A</string>
+    <string name="sb_style_revive">Lil Revive</string>
+    <string name="sb_desc_eminem">Eminem phong cách fan art với tóc húi cua tẩy sáng rap vào micro trên một trang vở. Thích để anh ấy thả micro: một làn sóng xung kích và những trang giấy bay.</string>
+    <string name="sb_desc_nf">NF phong cách fan art toàn đồ đen bước trên phím đàn piano. Thích để một bàn phím hiện lên dưới đám mây mưa.</string>
+    <string name="sb_desc_logic">Logic phong cách fan art đội mũ, đeo kính đi trên bầu trời sao. Thích để anh ấy chỉ lên trời khi một tên lửa bay qua các hành tinh.</string>
+    <string name="sb_desc_cordae">Cordae phong cách fan art với tóc xoắn và nụ cười ấm áp bước trên ánh nắng. Thích để mặt trời mọc trong khi máy bay giấy lượn vòng quanh anh ấy.</string>
+    <string name="sb_desc_snoop">Snoop Dogg phong cách fan art với bím tóc dài và kính tròn ngả lưng thư giãn lúc hoàng hôn. Thích để một chiếc lowrider nảy qua hàng cọ.</string>
+    <string name="sb_desc_cairokee">Ca sĩ của Cairokee phong cách fan art chơi guitar trên sông Nile. Thích để cả ban nhạc cùng anh ấy trước Cairo lúc chạng vạng.</string>
+    <string name="sb_desc_josha">Josh A phong cách fan art đội mũ trùm đen cầm một bông hồng đen. Thích để trăng tròn mọc lên khi những cánh hoa sẫm rơi xuống.</string>
+    <string name="sb_desc_revive">Lil Revive phong cách fan art mặc đen và đỏ lửa bước trên đường nhịp tim. Thích để đôi cánh phượng hoàng mở ra sau lưng anh ấy.</string>
 </resources>

@@ -399,15 +399,25 @@ final class ExtraShaders {
         """;
 
     /** Design ids, after "Your picture" ({@link CustomCharacter#STYLE}). */
-    static final int JORDAN_ID = 21, NINJA_ID = 28, SEA_ID = 29;
+    static final int JORDAN_ID = 21, NINJA_ID = 28, SEA_ID = 29, MUSIC_ID = 30;
     private static final String[] FLAGS = {JORDAN, PALESTINE, FRANCE, UK, ENGLAND, RUSSIA, INDIA};
 
     static boolean isFlag(int style) {
         return style >= JORDAN_ID && style < NINJA_ID;
     }
 
-    /** The bar program for designs 21 to 29. */
+    static boolean isMusic(int style) {
+        return style >= MUSIC_ID && style < MUSIC_ID + 8;
+    }
+
+    /** Designs whose like plays a little scene instead of jumping: the countries and the music pack. */
+    static boolean hasScene(int style) {
+        return isFlag(style) || isMusic(style);
+    }
+
+    /** The bar program for designs 21 to 37. */
     static String source(int style) {
+        if (isMusic(style)) return MusicShaders.source(style - MUSIC_ID);
         if (isFlag(style)) return CountryShaders.source(style - JORDAN_ID, FLAGS[style - JORDAN_ID]);
         return SeekBarShaders.LIB + (style == NINJA_ID ? NINJA : SEA).replace("//@studio", SeekBarShaders.STUDIO);
     }

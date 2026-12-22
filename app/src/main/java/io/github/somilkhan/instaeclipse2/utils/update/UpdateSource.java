@@ -55,6 +55,15 @@ public final class UpdateSource {
         return inFolder(u) && path.startsWith(URI.create(base).getRawPath() + "/fonts/");
     }
 
+    /** The chat wallpapers folder of the hosted source ("" when there is none). */
+    static String wallpapersBase() { return hosted() ? base + "/wallpapers/" : ""; }
+
+    /** True when {@code u} (already known to be plain https) is inside the wallpapers folder. */
+    static boolean inWallpapers(URI u) {
+        String path = u.getRawPath();
+        return inFolder(u) && path.startsWith(URI.create(base).getRawPath() + "/wallpapers/");
+    }
+
     /** ".." in any spelling. Encoded separators and percent signs have no use here either. */
     private static boolean climbs(String rawPath) {
         String p = rawPath.toLowerCase(Locale.ROOT);

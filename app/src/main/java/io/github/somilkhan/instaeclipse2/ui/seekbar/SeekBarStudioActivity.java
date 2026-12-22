@@ -219,8 +219,16 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
         int columns = getResources().getConfiguration().screenWidthDp >= 600 ? 3 : 2;
         int gap = Ui.dp(this, 12);
         LinearLayout row = null;
+        int col = 0;
         for (int k = 0; k < options.size(); k++) {
-            if (k % columns == 0) {
+            if (options.get(k) == MusicArt.FIRST) {                         // the music pack gets its own heading
+                padRow(row, col, columns, gap);
+                LinearLayout.LayoutParams hlp = Ui.matchWrap();
+                hlp.topMargin = Ui.dp(this, 20);
+                placeBox.addView(Ui.label(this, getString(R.string.sb_pack_music)), hlp);
+                col = 0;
+            }
+            if (col % columns == 0) {
                 row = new LinearLayout(this);
                 row.setOrientation(LinearLayout.HORIZONTAL);
                 LinearLayout.LayoutParams rlp = Ui.matchWrap();
@@ -228,14 +236,11 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
                 placeBox.addView(row, rlp);
             }
             LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            if (k % columns > 0) clp.setMarginStart(gap);
+            if (col % columns > 0) clp.setMarginStart(gap);
             row.addView(card(options.get(k), night, igLike), clp);
+            col++;
         }
-        if (row != null) for (int k = options.size() % columns; k > 0 && k < columns; k++) {   // keep the last cards the same width
-            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, 1, 1f);
-            clp.setMarginStart(gap);
-            row.addView(new View(this), clp);
-        }
+        padRow(row, col, columns, gap);
 
         about = Ui.text(this, R.style.TextAppearance_IE_M3_Support, "");
         about.setTextColor(Appearance.color(this, com.google.android.material.R.attr.colorOnSurfaceVariant));
@@ -245,6 +250,15 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
         pictureRow = new Row(this).title(R.string.sb_pic_change).opens(this::pickPicture);
         pic.addView(pictureRow);
         mark();
+    }
+
+    /** Keeps the last cards of a row the same width as the others. */
+    private void padRow(LinearLayout row, int count, int columns, int gap) {
+        if (row != null) for (int k = count % columns; k > 0 && k < columns; k++) {
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, 1, 1f);
+            clp.setMarginStart(gap);
+            row.addView(new View(this), clp);
+        }
     }
 
     /** One large card: the live preview of this option in this place, ringed when chosen, the name under it. */

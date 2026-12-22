@@ -4886,6 +4886,18 @@ public class DialogUtils {
         layout.addView(cardOf(context, animationsRow(context, A_THEME),
                 needsSdk(context, extraSwitch(context, A_THEME, "reelSeekBarTint"), 33, R.string.sb_needs_13)));
 
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.wp_title)));
+        View wallRow = createActionRow(context, R.drawable.ic_ui_gallery, wallpaperLabel(context), A_THEME, null);
+        wallRow.setOnClickListener(v -> {
+            Activity a = activityOf(context);
+            if (a == null) return;
+            io.github.somilkhan.instaeclipse2.utils.dialog.WallpaperBrowser.show(a, () -> {
+                TextView t = (TextView) findFirstText(wallRow);
+                if (t != null) t.setText(wallpaperLabel(context));
+            });
+        });
+        layout.addView(cardOf(context, wallRow));
+
         layout.addView(sectionHeader(context, I18n.t(context, R.string.sb_place_like)));
         View likeAnim = createActionRow(context, R.drawable.ic_heart, likeAnimLabel(context), A_THEME, null);
         likeAnim.setOnClickListener(v -> LikeAnimationPicker.show(context, () -> {
@@ -4919,6 +4931,11 @@ public class DialogUtils {
 
         registerSectionToggleRows("cosmetics", layout);
         showSectionDialog(context, I18n.t(context, R.string.cos_title), layout, () -> {});
+    }
+
+    private static String wallpaperLabel(Context context) {
+        Activity a = activityOf(context);
+        return I18n.t(context, R.string.wp_row) + (a == null ? "" : "  \u00b7  " + WallpaperBrowser.label(a));
     }
 
     /** Opens Custom animations (the Characters) in the app, with the synced character's name. */

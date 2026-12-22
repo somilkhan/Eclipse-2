@@ -20,14 +20,16 @@ public final class CountryArt {
 
     private CountryArt() {}
 
+    /** A country, or an artist of the music pack (drawn by {@link MusicArt}, the same places). */
     public static boolean is(int style) {
-        return style >= FIRST && style <= LAST;
+        return style >= FIRST && style <= LAST || MusicArt.is(style);
     }
 
     // ---- rings: the tube in the country's colours with its own pattern on top ------------------
 
     /** Three colours for the ring tube. */
     static int[] ringColours(int style) {
+        if (MusicArt.is(style)) return MusicArt.ringColours(style);
         switch (style - FIRST) {
             case JORDAN: return new int[]{0xFFF7F5F0, 0xFFFFFFFF, 0xFFEDE8E0};   // a white shemagh
             case PALESTINE: return new int[]{0xFFF7F5F0, 0xFFFFFFFF, 0xFFE8E6E0}; // a white keffiyeh
@@ -45,6 +47,10 @@ public final class CountryArt {
 
     /** The pattern on a country's ring, turning with {@code deg}. Leaves the paint stroking without a shader. */
     static void ringMotif(Canvas c, int style, float cx, float cy, float r, float w, float deg, Paint p) {
+        if (MusicArt.is(style)) {
+            MusicArt.ringMotif(c, style, cx, cy, r, w, deg, p);
+            return;
+        }
         int k = style - FIRST;
         if (k == FRANCE) return;                                     // the tricolour is pattern enough
         float circ = (float) (Math.PI * 2 * r);
@@ -112,8 +118,8 @@ public final class CountryArt {
 
     // ---- the little icon that rides the story bar and the voice wave -----------------------------
 
-    private static final Paint ip = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private static final Path path = new Path();
+    static final Paint ip = new Paint(Paint.ANTI_ALIAS_FLAG);
+    static final Path path = new Path();
     private static final RectF rf = new RectF();
 
     /** Draws the country's icon {@code s} px tall centred on (cx, cy), {@code t} seconds for its motion. */
@@ -125,7 +131,8 @@ public final class CountryArt {
         ip.setShader(null);
         ip.setColor(0x40000000);                                     // a soft drop shadow under every icon
         c.drawOval(-4.2f, 4.0f, 4.2f, 5.2f, ip);
-        switch (style - FIRST) {
+        if (MusicArt.is(style)) MusicArt.icon(c, style, t);
+        else switch (style - FIRST) {
             case JORDAN: mansaf(c, t); break;
             case PALESTINE: melon(c, t); break;
             case FRANCE: eiffel(c); break;
@@ -137,7 +144,7 @@ public final class CountryArt {
         c.restoreToCount(n);
     }
 
-    private static void fill(Canvas c, int colour) {
+    static void fill(Canvas c, int colour) {
         ip.setStyle(Paint.Style.FILL);
         ip.setColor(colour);
     }
@@ -293,6 +300,7 @@ public final class CountryArt {
 
     /** Top and bottom colours for the chat skyline, mid tones that read on dark and light chats. */
     public static int[] skyColours(int style) {
+        if (MusicArt.is(style)) return MusicArt.skyColours(style);
         switch (style - FIRST) {
             case JORDAN: return new int[]{0xFFD08A72, 0xFFA8503E};      // rose sandstone
             case PALESTINE: return new int[]{0xFFE2B23C, 0xFF2F6FD0};   // a gold dome over blue tiles
@@ -311,6 +319,7 @@ public final class CountryArt {
      * y = 0 (it goes up into negative y), centred on x = 0.
      */
     public static Path landmark(int style, float w, float h) {
+        if (MusicArt.is(style)) return MusicArt.landmark(style, w, h);
         Path out = new Path();
         float u = Math.min(w / 40f, h / 30f);                         // a 40 x 30 box
         switch (style - FIRST) {
@@ -397,26 +406,26 @@ public final class CountryArt {
 
     private static final Path tmp = new Path();
 
-    private static void rect(Path out, float u, float l, float b, float r, float t) {
+    static void rect(Path out, float u, float l, float b, float r, float t) {
         tmp.reset();
         tmp.addRect(l * u, -t * u, r * u, -b * u, Path.Direction.CW);
         out.op(tmp, Path.Op.UNION);
     }
 
-    private static void circle(Path out, float u, float x, float y, float r) {
+    static void circle(Path out, float u, float x, float y, float r) {
         tmp.reset();
         tmp.addCircle(x * u, -y * u, r * u, Path.Direction.CW);
         out.op(tmp, Path.Op.UNION);
     }
 
-    private static void oval(Path out, float u, float x, float y, float rx, float ry) {
+    static void oval(Path out, float u, float x, float y, float rx, float ry) {
         tmp.reset();
         tmp.addOval(new RectF((x - rx) * u, -(y + ry) * u, (x + rx) * u, -(y - ry) * u), Path.Direction.CW);
         out.op(tmp, Path.Op.UNION);
     }
 
     /** A triangle with its base centred on (x, y), half width hw, height h. */
-    private static void tri(Path out, float u, float x, float y, float hw, float h) {
+    static void tri(Path out, float u, float x, float y, float hw, float h) {
         tmp.reset();
         tmp.moveTo((x - hw) * u, -y * u);
         tmp.lineTo(x * u, -(y + h) * u);
@@ -426,7 +435,7 @@ public final class CountryArt {
     }
 
     /** The top half of an ellipse sitting on (x, y). */
-    private static void half(Path out, float u, float x, float y, float rx, float ry) {
+    static void half(Path out, float u, float x, float y, float rx, float ry) {
         tmp.reset();
         tmp.addArc(new RectF((x - rx) * u, -(y + ry) * u, (x + rx) * u, -(y - ry) * u), 180f, 180f);
         tmp.close();
