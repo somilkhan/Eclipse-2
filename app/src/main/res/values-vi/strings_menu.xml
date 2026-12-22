@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="menu_chip_instagram">Instagram %1$s</string>
+    <string name="feat_group_browsing">Duyệt</string>
+    <string name="feat_group_messages">Tin nhắn</string>
+    <string name="menu_lock_hidden">Khóa và đoạn chat ẩn</string>
+    <string name="menu_hidden_chats">Đoạn chat ẩn</string>
+    <string name="menu_explore_search">Khám phá và tìm kiếm</string>
+    <string name="ig_dialog_unsent_clear_all">Xóa mọi tin nhắn đã thu hồi</string>
+    <string name="ig_dialog_unsent_clear_all_confirm">Xóa tin nhắn đã thu hồi được lưu của mọi đoạn chat? Không thể hoàn tác.</string>
+    <string name="ig_menu_open_full_settings">Mở toàn bộ cài đặt</string>
 </resources>
