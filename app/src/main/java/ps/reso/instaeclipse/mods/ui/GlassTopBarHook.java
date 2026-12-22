@@ -207,6 +207,36 @@ public final class GlassTopBarHook {
             GlassLive.register(carrier, this::invalidateNow);
         }
 
+        private WeakReference<View> pillRef = new WeakReference<>(null);
+        private Drawable pillOriginal;
+
+        /** The search field itself as a glass capsule (iOS look), over whatever the bar blurs. */
+        private void searchPill(View top) {
+            View host = null;
+            for (int id : new int[]{searchEditId, searchHintsId}) {
+                View v = id != 0 ? top.findViewById(id) : null;
+                if (v == null || v.getWidth() == 0) continue;
+                Drawable bg = v.getBackground();
+                if (bg instanceof SearchPill) return;
+                if (host == null || bg != null) host = v;
+                if (bg != null) break;
+            }
+            if (host == null) return;
+            Drawable bg = host.getBackground();
+            pillOriginal = bg;
+            pillRef = new WeakReference<>(host);
+            boolean dark = Color.luminance(color) < 0.5f;
+            host.setBackground(new SearchPill(density, dark));
+            if (host.getBackgroundTintList() != null) host.setBackgroundTintList(null);
+            if (host.getParent() instanceof ViewGroup row) row.setClipChildren(false);
+        }
+
+        private void restorePill() {
+            View h = pillRef.get();
+            if (h != null && h.getBackground() instanceof SearchPill) h.setBackground(pillOriginal);
+            pillRef = new WeakReference<>(null);
+        }
+
         void invalidateNow() {
             View carrier = carrierRef.get();
             if (carrier == null) return;
@@ -441,7 +471,7 @@ public final class GlassTopBarHook {
      */
     private static final class PageBar {
         static final int EXPLORE = 0, PROFILE = 1;
-        private static int exploreBarId, exploreRowId, gridId, pillId, profileBarId, profileRowId, coordinatorId, appBarId, profileHeaderId;
+        private static int exploreBarId, exploreRowId, gridId, pillId, profileBarId, profileRowId, coordinatorId, appBarId, profileHeaderId, searchHintsId, searchEditId;
         private static final Map<View, PageBar> all = new java.util.WeakHashMap<>();
         private static final java.util.Set<View> skipped =
                 java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
@@ -479,6 +509,8 @@ public final class GlassTopBarHook {
             profileHeaderId = r.getIdentifier("profile_header_container", "id", pkg);
             coordinatorId = r.getIdentifier("coordinator_root_layout", "id", pkg);
             appBarId = r.getIdentifier("tab_appbar", "id", pkg);
+            searchHintsId = r.getIdentifier("action_bar_search_hints_text_layout", "id", pkg);
+            searchEditId = r.getIdentifier("action_bar_search_edit_text", "id", pkg);
         }
 
         private PageBar(int kind, View top, View watch, View clip, int color, float density) {
@@ -744,6 +776,7 @@ public final class GlassTopBarHook {
         void refresh() {
             if (!kindOn()) { restore(); return; }
             View top = topRef.get();
+            if (kind == EXPLORE && top != null) searchPill(top);
             if (top != null && top.isAttachedToWindow() && top.isShown()) redraw(false);
         }
 
@@ -845,6 +878,7 @@ public final class GlassTopBarHook {
             if (restored) return;
             restored = true;
             View top = topRef.get();
+            restorePill();
             try {
                 if (top != null) listen(top, false);
             } catch (Throwable ignored) {}
@@ -869,6 +903,30 @@ public final class GlassTopBarHook {
                 ModuleLog.line(TAG + "⚠️ restore: " + t);
             }
         }
+    }
+
+    /** Explore's search field as a frosted glass capsule. */
+    private static final class SearchPill extends Drawable {
+        private final float density;
+        private final boolean dark;
+        private final RectF rect = new RectF();
+
+        SearchPill(float density, boolean dark) { this.density = density; this.dark = dark; }
+
+        @Override
+        public void draw(Canvas c) {
+            Rect b = getBounds();
+            if (!exploreOn() || b.isEmpty()) return;
+            try {
+                rect.set(b);
+                GlassLook.chatDrop(c, rect, rect.height() / 2f, density, dark,
+                        dark ? 0xFF2C2C2E : 0xFFFFFFFF, GlassConfig.resolve(GlassConfig.Surface.TOP_BAR));
+            } catch (Throwable ignored) {}
+        }
+
+        @Override public void setAlpha(int alpha) {}
+        @Override public void setColorFilter(ColorFilter cf) {}
+        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 
     /**
