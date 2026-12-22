@@ -716,4 +716,17 @@
     <string name="home_newer_body">InstaEclipse проверен на этой более новой версии. Обновите Instagram для лучшей работы.</string>
     <string name="home_newer_dismiss">Скрыть</string>
     <string name="home_compat_newer_supported">Instagram %1$s теперь тоже поддерживается. Обновите для лучшей работы.</string>
+    <string name="home_ig_row">Instagram</string>
+    <string name="home_ig_state">%1$s · %2$s</string>
+    <string name="home_ig_state_supported">Поддерживается</string>
+    <string name="home_ig_state_offline">Проверен офлайн</string>
+    <string name="home_ig_state_newer">Новее поддерживаемой</string>
+    <string name="home_ig_state_older">Старее поддерживаемой</string>
+    <string name="home_ig_state_unchecked">Ещё не проверен</string>
+    <string name="home_ig_state_unknown">Неизвестная версия</string>
+    <string name="home_ig_newest">Новейшая поддерживаемая: %1$s</string>
+    <string name="home_ig_not_installed">Не установлен</string>
+    <string name="home_out_title">Вышел Instagram %1$s</string>
+    <string name="home_out_body">Поддержка ещё проверяется. Пока оставайтесь на %1$s.</string>
+    <string name="home_out_body_on">У вас %1$s. Поддержка ещё проверяется, поэтому некоторые функции могут пока не работать. Новейшая поддерживаемая версия: %2$s.</string>
 </resources>

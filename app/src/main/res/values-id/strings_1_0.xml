@@ -710,4 +710,17 @@
     <string name="home_newer_body">InstaEclipse sudah diperiksa di versi yang lebih baru ini. Perbarui Instagram untuk hasil terbaik.</string>
     <string name="home_newer_dismiss">Tutup</string>
     <string name="home_compat_newer_supported">Instagram %1$s kini juga didukung. Perbarui untuk hasil terbaik.</string>
+    <string name="home_ig_row">Instagram</string>
+    <string name="home_ig_state">%1$s · %2$s</string>
+    <string name="home_ig_state_supported">Didukung</string>
+    <string name="home_ig_state_offline">Diperiksa offline</string>
+    <string name="home_ig_state_newer">Lebih baru dari yang didukung</string>
+    <string name="home_ig_state_older">Lebih lama dari yang didukung</string>
+    <string name="home_ig_state_unchecked">Belum diperiksa</string>
+    <string name="home_ig_state_unknown">Versi tidak dikenal</string>
+    <string name="home_ig_newest">Terbaru yang didukung: %1$s</string>
+    <string name="home_ig_not_installed">Tidak terpasang</string>
+    <string name="home_out_title">Instagram %1$s sudah rilis</string>
+    <string name="home_out_body">Dukungannya masih diperiksa. Tetap di %1$s untuk sekarang.</string>
+    <string name="home_out_body_on">Kamu memakai %1$s. Dukungannya masih diperiksa, jadi beberapa fitur mungkin belum berfungsi. Versi terbaru yang didukung adalah %2$s.</string>
 </resources>

@@ -165,10 +165,11 @@ public class HomeFragment extends Fragment {
     private LinearLayout broken;
     private TextView brokenTitle;
     /** A newer checked Instagram than the installed one, and the card that offers it. */
-    private LinearLayout newer;
-    private TextView newerTitle;
-    private MaterialButton newerGet;
-    private String newerVersion;
+    private Notice newer;
+    /** A released Instagram nothing supports yet, and the card that says so. */
+    private Notice out;
+    /** The installed Instagram, how it stands, and the newest supported build. */
+    private Row igRow;
     /** Patched copies with an older InstaEclipse inside, and the notice about them. */
     private LinearLayout stale;
     private TextView staleTitle;
@@ -194,7 +195,8 @@ public class HomeFragment extends Fragment {
         TabPage page = new TabPage(ctx, getString(R.string.app_name));
         screen = page.screen;
         buildStatus(ctx);
-        buildNewer(ctx);
+        newer = buildNotice(ctx, PREF_NEWER_DISMISSED);
+        out = buildNotice(ctx, PREF_OUT_DISMISSED);
         buildBroken(ctx);
         buildStale(ctx);
         buildUpdates(ctx);
@@ -208,6 +210,8 @@ public class HomeFragment extends Fragment {
         PeopleStrip.add(screen, getString(R.string.contributors), Credits.everyone(people));
         PeopleStrip.add(screen, getString(R.string.about_thanks), Credits.thanks(people));
         PeopleList.refresh(ctx);
+        ps.reso.instaeclipse.utils.core.IgSupportList.loadCached(ctx);
+        releasedOverride();
         showStatus();
         return page.root;
     }
@@ -279,65 +283,130 @@ public class HomeFragment extends Fragment {
         screen.addView(status, Ui.matchWrap());
     }
 
-    /** Small card under the status: a newer Instagram is supported, with a way to get it. */
-    private void buildNewer(Context ctx) {
-        newer = new LinearLayout(ctx);
-        newer.setOrientation(LinearLayout.VERTICAL);
-        newer.setPaddingRelative(Ui.dp(ctx, 20), Ui.dp(ctx, 8), Ui.dp(ctx, 8), Ui.dp(ctx, 16));
-        RowGroup.shape(newer, Appearance.color(ctx, com.google.android.material.R.attr.colorSurfaceContainerHigh),
+    /** A small card under the status: a title, a line of text, a button and a way to dismiss it. */
+    private static final class Notice {
+        LinearLayout card;
+        TextView title, body;
+        MaterialButton get;
+        /** The Instagram version it is about; dismissing remembers this one. */
+        String version;
+        /** What the button opens. */
+        String target;
+    }
+
+    private Notice buildNotice(Context ctx, String dismissKey) {
+        Notice n = new Notice();
+        n.card = new LinearLayout(ctx);
+        n.card.setOrientation(LinearLayout.VERTICAL);
+        n.card.setPaddingRelative(Ui.dp(ctx, 20), Ui.dp(ctx, 8), Ui.dp(ctx, 8), Ui.dp(ctx, 16));
+        RowGroup.shape(n.card, Appearance.color(ctx, com.google.android.material.R.attr.colorSurfaceContainerHigh),
                 0, true, true);
         LinearLayout top = new LinearLayout(ctx);
         top.setGravity(Gravity.CENTER_VERTICAL);
-        newerTitle = Ui.text(ctx, R.style.TextAppearance_IE_M3_Row, "");
-        ViewCompat.setAccessibilityHeading(newerTitle, true);
-        top.addView(newerTitle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        n.title = Ui.text(ctx, R.style.TextAppearance_IE_M3_Row, "");
+        ViewCompat.setAccessibilityHeading(n.title, true);
+        top.addView(n.title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         ImageButton close = ScreenHeader.iconButton(ctx, R.drawable.m3_close, R.string.home_newer_dismiss, () -> {
-            if (newerVersion != null) notices(ctx).edit().putString(PREF_NEWER_DISMISSED, newerVersion).apply();
-            showNewer();
+            if (n.version != null) notices(ctx).edit().putString(dismissKey, n.version).apply();
+            showNotices();
         });
         close.setImageTintList(android.content.res.ColorStateList.valueOf(
                 Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurfaceVariant)));
         top.addView(close, new LinearLayout.LayoutParams(Ui.dp(ctx, 48), Ui.dp(ctx, 48)));
-        newer.addView(top, Ui.matchWrap());
-        TextView body = Ui.text(ctx, R.style.TextAppearance_IE_M3_Support, getString(R.string.home_newer_body));
-        body.setTextColor(Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurfaceVariant));
+        n.card.addView(top, Ui.matchWrap());
+        n.body = Ui.text(ctx, R.style.TextAppearance_IE_M3_Support, "");
+        n.body.setTextColor(Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurfaceVariant));
         LinearLayout.LayoutParams blp = Ui.matchWrap();
         blp.setMarginEnd(Ui.dp(ctx, 12));
-        newer.addView(body, blp);
-        newerGet = Ui.button(ctx, "", true, () -> {
-            if (newerVersion != null) Ui.openUrl(ctx, ExportBrand.apkMirrorUrl(newerVersion));
+        n.card.addView(n.body, blp);
+        n.get = Ui.button(ctx, "", true, () -> {
+            if (n.target != null) Ui.openUrl(ctx, ExportBrand.apkMirrorUrl(n.target));
         });
         LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         glp.topMargin = Ui.dp(ctx, 12);
         glp.setMarginEnd(Ui.dp(ctx, 12));
         glp.gravity = Gravity.END;
-        newer.addView(newerGet, glp);
+        n.card.addView(n.get, glp);
         LinearLayout.LayoutParams lp = Ui.matchWrap();
         lp.topMargin = Ui.dp(ctx, 16);
-        newer.setVisibility(View.GONE);
-        screen.addView(newer, lp);
+        n.card.setVisibility(View.GONE);
+        screen.addView(n.card, lp);
+        return n;
     }
 
     private static final String PREF_NEWER_DISMISSED = "newerSupportedDismissed";
+    private static final String PREF_OUT_DISMISSED = "newerReleasedDismissed";
 
     /** Home's own notes (what was dismissed). Kept out of the settings that go to Instagram. */
     private static SharedPreferences notices(Context ctx) {
         return ctx.getSharedPreferences("home_notices", Context.MODE_PRIVATE);
     }
 
-    /** Shows the card when a newer checked build exists and that build wasn't dismissed. */
-    private void showNewer() {
+    /**
+     * The two cards and the Instagram row. "Now supported" when a newer checked build exists;
+     * otherwise "X is out" when a released build is newer than anything supported and this phone
+     * is on the newest supported build or past it. A dismissed card stays away until the version
+     * it names changes.
+     */
+    private void showNotices() {
         Context ctx = getContext();
         if (ctx == null) return;
-        String v = checked && instagram != null ? IgCompat.newerSupported(version) : null;
-        newerVersion = v;
-        boolean show = v != null && !v.equals(notices(ctx).getString(PREF_NEWER_DISMISSED, null));
-        newer.setVisibility(show ? View.VISIBLE : View.GONE);
+        boolean has = checked && instagram != null;
+        SharedPreferences seen = notices(ctx);
+        String v = has ? IgCompat.newerSupported(version) : null;
+        newer.version = newer.target = v;
+        boolean show = v != null && !v.equals(seen.getString(PREF_NEWER_DISMISSED, null));
+        newer.card.setVisibility(show ? View.VISIBLE : View.GONE);
         if (show) {
-            newerTitle.setText(getString(R.string.home_newer_title, v));
-            newerGet.setText(getString(R.string.home_compat_get_tested, v));
+            newer.title.setText(getString(R.string.home_newer_title, v));
+            newer.body.setText(R.string.home_newer_body);
+            newer.get.setText(getString(R.string.home_compat_get_tested, v));
         }
+        String x = has && v == null ? IgCompat.releasedUnsupported(version) : null;
+        String stay = x == null ? null : IgCompat.newestSupported(IgCompat.isAlpha(version));
+        out.version = x;
+        out.target = stay;
+        boolean showOut = x != null && stay != null && !x.equals(seen.getString(PREF_OUT_DISMISSED, null));
+        out.card.setVisibility(showOut ? View.VISIBLE : View.GONE);
+        if (showOut) {
+            boolean onIt = IgCompat.compare(version, stay) > 0;
+            out.title.setText(getString(R.string.home_out_title, x));
+            out.body.setText(onIt ? getString(R.string.home_out_body_on, version, stay)
+                    : getString(R.string.home_out_body, stay));
+            out.get.setText(getString(R.string.home_compat_get_tested, stay));
+            // Someone already on it may go back; someone on the supported build needs no button.
+            out.get.setVisibility(onIt ? View.VISIBLE : View.GONE);
+        }
+        showInstagramRow();
+    }
+
+    /** "460.0.0.30.74 · Supported" and the newest supported build under it. */
+    private void showInstagramRow() {
+        if (igRow == null) return;
+        String newest = IgCompat.newestSupported(checked && version != null && IgCompat.isAlpha(version));
+        String latest = newest == null ? null : getString(R.string.home_ig_newest, newest);
+        if (!checked) {
+            igRow.support(getString(R.string.home_checking));
+            return;
+        }
+        if (instagram == null) {
+            igRow.support(latest == null ? getString(R.string.home_ig_not_installed)
+                    : getString(R.string.home_ig_not_installed) + "\n" + latest);
+            return;
+        }
+        int state;
+        switch (IgCompat.classify(version)) {
+            case TESTED: state = R.string.home_ig_state_supported; break;
+            case CHECKED_OFFLINE: state = R.string.home_ig_state_offline; break;
+            case NEWER: case NEWER_ALPHA: state = R.string.home_ig_state_newer; break;
+            case OLDER: state = R.string.home_ig_state_older; break;
+            case UNTESTED_BUILD: state = R.string.home_ig_state_unchecked; break;
+            default: state = R.string.home_ig_state_unknown;
+        }
+        String line = getString(R.string.home_ig_state, version, getString(state));
+        // Someone on the newest build needs no second line saying the same number again.
+        igRow.support(latest == null || version.equals(newest) ? line : line + "\n" + latest);
     }
 
     /**
@@ -354,6 +423,19 @@ public class HomeFragment extends Fragment {
         } catch (Throwable t) {
             return null;
         }
+    }
+
+    /**
+     * Test builds only: "adb shell setprop debug.ie.igreleased 461.0.0.10.70" makes Home act as if
+     * the hosted list named that as the newest released Instagram, to see the "is out" card.
+     */
+    private static void releasedOverride() {
+        if (!BuildConfig.VERBOSE_LOG) return;
+        try {
+            String v = (String) Class.forName("android.os.SystemProperties")
+                    .getMethod("get", String.class).invoke(null, "debug.ie.igreleased");
+            if (v != null && !v.trim().isEmpty()) IgCompat.setReleasedForTest(v.trim());
+        } catch (Throwable ignored) { }
     }
 
     private void buildBroken(Context ctx) {
@@ -426,6 +508,9 @@ public class HomeFragment extends Fragment {
     /** Where updates are, and how the menu inside Instagram opens. */
     private void buildUpdates(Context ctx) {
         RowGroup group = Ui.section(screen, null);
+        igRow = new Row(ctx).icon(R.drawable.ic_ui_instagram).title(R.string.home_ig_row)
+                .opens(this::showCompat);
+        group.addView(igRow);
         if (UpdateSource.available()) {
             updates = new Row(ctx).icon(R.drawable.m3_down).title(R.string.update_title)
                     .opens(() -> startActivity(new Intent(ctx, UpdateManagerActivity.class)));
@@ -564,6 +649,11 @@ public class HomeFragment extends Fragment {
                 }
                 showStatus();
                 if (isResumed()) askInstagram();
+                ps.reso.instaeclipse.utils.core.IgSupportList.refresh(app, () -> view.post(() -> {
+                    if (!isAdded() || getView() != view) return;
+                    releasedOverride();
+                    showNotices();
+                }));
             });
         }, "ie-home-status").start();
     }
@@ -647,7 +737,7 @@ public class HomeFragment extends Fragment {
                 statusText.setText(getString(R.string.home_instagram_version, shown) + "\n" + featuresOn());
             }
         }
-        showNewer();
+        showNotices();
         broken.setVisibility(failed > 0 ? View.VISIBLE : View.GONE);
         if (failed > 0) {
             String first = health.failed.get(0);
@@ -738,6 +828,15 @@ public class HomeFragment extends Fragment {
                         readPhone();
                     })
                     .setNegativeButton(android.R.string.cancel, null).show();
+            return;
+        }
+        showCompat();
+    }
+
+    /** How the installed Instagram stands against the checked builds, and which one to get. */
+    private void showCompat() {
+        if (instagram == null || version == null) {
+            startActivity(new Intent(requireContext(), GetInstagramActivity.class));
             return;
         }
         IgCompat.Status st = IgCompat.classify(version);

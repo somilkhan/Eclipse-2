@@ -937,4 +937,17 @@ Stay on this screen until it finishes.</string>
     <string name="sb_ring_still_short">Still</string>
     <string name="sb_ring_still">Still rings</string>
     <string name="sb_ring_still_desc">The rings stop moving. Battery saver always stops them.</string>
+    <string name="home_ig_row">Instagram</string>
+    <string name="home_ig_state">%1$s · %2$s</string>
+    <string name="home_ig_state_supported">Supported</string>
+    <string name="home_ig_state_offline">Checked offline</string>
+    <string name="home_ig_state_newer">Newer than supported</string>
+    <string name="home_ig_state_older">Older than supported</string>
+    <string name="home_ig_state_unchecked">Not checked yet</string>
+    <string name="home_ig_state_unknown">Unknown version</string>
+    <string name="home_ig_newest">Newest supported: %1$s</string>
+    <string name="home_ig_not_installed">Not installed</string>
+    <string name="home_out_title">Instagram %1$s is out</string>
+    <string name="home_out_body">Support for it is still being checked. Stay on %1$s for now.</string>
+    <string name="home_out_body_on">You\'re on %1$s. Support for it is still being checked, so some features may not work yet. The newest supported version is %2$s.</string>
 </resources>

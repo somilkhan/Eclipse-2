@@ -708,4 +708,17 @@
     <string name="home_newer_body">InstaEclipse bu yeni sürümde kontrol edildi. En iyi sonuç için Instagram\'ı güncelleyin.</string>
     <string name="home_newer_dismiss">Kapat</string>
     <string name="home_compat_newer_supported">Instagram %1$s de artık destekleniyor. En iyi sonuç için güncelleyin.</string>
+    <string name="home_ig_row">Instagram</string>
+    <string name="home_ig_state">%1$s · %2$s</string>
+    <string name="home_ig_state_supported">Destekleniyor</string>
+    <string name="home_ig_state_offline">Çevrimdışı kontrol edildi</string>
+    <string name="home_ig_state_newer">Desteklenenden yeni</string>
+    <string name="home_ig_state_older">Desteklenenden eski</string>
+    <string name="home_ig_state_unchecked">Henüz kontrol edilmedi</string>
+    <string name="home_ig_state_unknown">Bilinmeyen sürüm</string>
+    <string name="home_ig_newest">En yeni desteklenen: %1$s</string>
+    <string name="home_ig_not_installed">Yüklü değil</string>
+    <string name="home_out_title">Instagram %1$s çıktı</string>
+    <string name="home_out_body">Desteği hâlâ kontrol ediliyor. Şimdilik %1$s sürümünde kalın.</string>
+    <string name="home_out_body_on">%1$s sürümündesiniz. Desteği hâlâ kontrol ediliyor, bu yüzden bazı özellikler henüz çalışmayabilir. En yeni desteklenen sürüm %2$s.</string>
 </resources>

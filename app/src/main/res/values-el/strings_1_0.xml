@@ -710,4 +710,17 @@
     <string name="home_newer_body">Το InstaEclipse ελέγχθηκε σε αυτή τη νεότερη έκδοση. Ενημέρωσε το Instagram για τα καλύτερα αποτελέσματα.</string>
     <string name="home_newer_dismiss">Απόκρυψη</string>
     <string name="home_compat_newer_supported">Το Instagram %1$s υποστηρίζεται πλέον κι αυτό. Ενημέρωσε για τα καλύτερα αποτελέσματα.</string>
+    <string name="home_ig_row">Instagram</string>
+    <string name="home_ig_state">%1$s · %2$s</string>
+    <string name="home_ig_state_supported">Υποστηρίζεται</string>
+    <string name="home_ig_state_offline">Ελέγχθηκε εκτός σύνδεσης</string>
+    <string name="home_ig_state_newer">Νεότερο από τα υποστηριζόμενα</string>
+    <string name="home_ig_state_older">Παλαιότερο από τα υποστηριζόμενα</string>
+    <string name="home_ig_state_unchecked">Δεν έχει ελεγχθεί ακόμα</string>
+    <string name="home_ig_state_unknown">Άγνωστη έκδοση</string>
+    <string name="home_ig_newest">Νεότερη υποστηριζόμενη: %1$s</string>
+    <string name="home_ig_not_installed">Δεν είναι εγκατεστημένο</string>
+    <string name="home_out_title">Κυκλοφόρησε το Instagram %1$s</string>
+    <string name="home_out_body">Η υποστήριξή του ελέγχεται ακόμα. Μείνε στην %1$s προς το παρόν.</string>
+    <string name="home_out_body_on">Έχεις την %1$s. Η υποστήριξή της ελέγχεται ακόμα, οπότε κάποιες λειτουργίες μπορεί να μη δουλεύουν ακόμα. Η νεότερη υποστηριζόμενη έκδοση είναι η %2$s.</string>
 </resources>

@@ -713,4 +713,17 @@
     <string name="home_newer_body">InstaEclipse se ha comprobado en esta versión más reciente. Actualiza Instagram para obtener los mejores resultados.</string>
     <string name="home_newer_dismiss">Descartar</string>
     <string name="home_compat_newer_supported">Instagram %1$s también es compatible ahora. Actualiza para obtener los mejores resultados.</string>
+    <string name="home_ig_row">Instagram</string>
+    <string name="home_ig_state">%1$s · %2$s</string>
+    <string name="home_ig_state_supported">Compatible</string>
+    <string name="home_ig_state_offline">Comprobado sin conexión</string>
+    <string name="home_ig_state_newer">Más reciente que la compatible</string>
+    <string name="home_ig_state_older">Más antiguo que la compatible</string>
+    <string name="home_ig_state_unchecked">Aún no comprobado</string>
+    <string name="home_ig_state_unknown">Versión desconocida</string>
+    <string name="home_ig_newest">Más reciente compatible: %1$s</string>
+    <string name="home_ig_not_installed">No instalado</string>
+    <string name="home_out_title">Ya salió Instagram %1$s</string>
+    <string name="home_out_body">Todavía se está comprobando. Quédate en %1$s por ahora.</string>
+    <string name="home_out_body_on">Tienes %1$s. Todavía se está comprobando, así que algunas funciones pueden no funcionar aún. La versión compatible más reciente es %2$s.</string>
 </resources>

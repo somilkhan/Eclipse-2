@@ -931,4 +931,17 @@
     <string name="home_newer_body">InstaEclipse har kontrollerats med den här nyare versionen. Uppdatera Instagram för bäst resultat.</string>
     <string name="home_newer_dismiss">Stäng</string>
     <string name="home_compat_newer_supported">Instagram %1$s stöds nu också. Uppdatera för bäst resultat.</string>
+    <string name="home_ig_row">Instagram</string>
+    <string name="home_ig_state">%1$s · %2$s</string>
+    <string name="home_ig_state_supported">Stöds</string>
+    <string name="home_ig_state_offline">Kontrollerad offline</string>
+    <string name="home_ig_state_newer">Nyare än den som stöds</string>
+    <string name="home_ig_state_older">Äldre än den som stöds</string>
+    <string name="home_ig_state_unchecked">Inte kontrollerad än</string>
+    <string name="home_ig_state_unknown">Okänd version</string>
+    <string name="home_ig_newest">Nyaste som stöds: %1$s</string>
+    <string name="home_ig_not_installed">Inte installerad</string>
+    <string name="home_out_title">Instagram %1$s har kommit</string>
+    <string name="home_out_body">Stödet kontrolleras fortfarande. Stanna på %1$s så länge.</string>
+    <string name="home_out_body_on">Du har %1$s. Stödet kontrolleras fortfarande, så vissa funktioner kanske inte fungerar än. Nyaste versionen som stöds är %2$s.</string>
 </resources>
