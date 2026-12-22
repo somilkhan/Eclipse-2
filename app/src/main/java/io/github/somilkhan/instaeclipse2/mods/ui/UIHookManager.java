@@ -54,6 +54,12 @@ public class UIHookManager {
      *  their own activities), so dialogs open on the screen the user is looking at. */
     public static void noteResumed(Activity a) {
         lastResumedActivity = new java.lang.ref.WeakReference<>(a);
+        // Glass sheets and pop-up menus in every Instagram activity, not only the main and modal
+        // ones setupHooks() runs for (both calls are cheap and repeat-safe).
+        try {
+            io.github.somilkhan.instaeclipse2.mods.ui.GlassSheetHook.watchActivity(a);
+            io.github.somilkhan.instaeclipse2.mods.ui.GlassMenuHook.watchActivity(a);
+        } catch (Throwable ignored) {}
     }
 
     public static Activity getLastResumedActivity() {
@@ -154,6 +160,10 @@ public class UIHookManager {
         io.github.somilkhan.instaeclipse2.mods.ui.GlassChatHook.watchActivity(activity);
         // Glass Reels buttons: round glass drops behind the Reels side buttons.
         io.github.somilkhan.instaeclipse2.mods.ui.GlassReelsButtonsHook.watchActivity(activity);
+        // Glass story reply bar: the reply pill and buttons under a story.
+        io.github.somilkhan.instaeclipse2.mods.ui.GlassStoryBarHook.watchActivity(activity);
+        // Glass pop-up menus: small menus that open next to a button.
+        io.github.somilkhan.instaeclipse2.mods.ui.GlassMenuHook.watchActivity(activity);
 
         // Edge to edge: pages run behind the status bar and the navigation bar.
         io.github.somilkhan.instaeclipse2.mods.ui.EdgeToEdgeHook.watchActivity(activity);
