@@ -74,4 +74,8 @@
     <string name="wp_moving_deep_space">Głęboki kosmos</string>
     <string name="wp_moving_ocean_cliffs">Klify nad oceanem</string>
     <string name="wp_moving_misty_forest">Mglisty las</string>
+    <string name="wp_character_scene">Scena postaci</string>
+    <string name="wp_character_none">Brak aktywnej postaci</string>
+    <string name="wp_character_note">Scena postaci to żywe tło Twojej postaci. Wybrana tapeta zastępuje ją, dopóki znów nie wybierzesz Sceny postaci.</string>
+    <string name="wp_character_off_note">Żadna postać nie jest włączona, więc Scena postaci pokazuje tło Instagrama. Wybierz postać w Kosmetyka &gt; Postacie.</string>
 </resources>

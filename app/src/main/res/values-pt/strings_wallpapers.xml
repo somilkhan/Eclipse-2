@@ -74,4 +74,8 @@
     <string name="wp_moving_deep_space">Espaço profundo</string>
     <string name="wp_moving_ocean_cliffs">Falésias no oceano</string>
     <string name="wp_moving_misty_forest">Floresta com neblina</string>
+    <string name="wp_character_scene">Cena do personagem</string>
+    <string name="wp_character_none">Nenhum personagem ativo</string>
+    <string name="wp_character_note">A cena do personagem é o fundo animado do seu personagem. Um papel de parede que você escolher a substitui até você escolher Cena do personagem de novo.</string>
+    <string name="wp_character_off_note">Nenhum personagem está ativo, então Cena do personagem mostra o fundo do Instagram. Escolha um em Cosméticos &gt; Personagens.</string>
 </resources>

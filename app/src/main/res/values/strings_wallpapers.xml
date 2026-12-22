@@ -74,4 +74,8 @@
     <string name="wp_moving_deep_space">Deep space</string>
     <string name="wp_moving_ocean_cliffs">Ocean cliffs</string>
     <string name="wp_moving_misty_forest">Misty forest</string>
+    <string name="wp_character_scene">Character scene</string>
+    <string name="wp_character_none">No character on</string>
+    <string name="wp_character_note">Character scene is your character\'s living background. A wallpaper you pick replaces it until you pick Character scene again.</string>
+    <string name="wp_character_off_note">No character is on, so Character scene shows Instagram\'s background. Pick one in Cosmetics &gt; Characters.</string>
 </resources>

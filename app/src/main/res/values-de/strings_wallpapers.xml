@@ -74,4 +74,8 @@
     <string name="wp_moving_deep_space">Tiefes All</string>
     <string name="wp_moving_ocean_cliffs">Meeresklippen</string>
     <string name="wp_moving_misty_forest">Nebliger Wald</string>
+    <string name="wp_character_scene">Figurenszene</string>
+    <string name="wp_character_none">Keine Figur aktiv</string>
+    <string name="wp_character_note">Die Figurenszene ist der lebendige Hintergrund deiner Figur. Ein gewähltes Hintergrundbild ersetzt sie, bis du wieder Figurenszene wählst.</string>
+    <string name="wp_character_off_note">Keine Figur ist aktiv, daher zeigt die Figurenszene den Hintergrund von Instagram. Wähle eine unter Kosmetik &gt; Figuren.</string>
 </resources>

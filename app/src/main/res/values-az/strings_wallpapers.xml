@@ -74,4 +74,8 @@
     <string name="wp_moving_deep_space">Dərin kosmos</string>
     <string name="wp_moving_ocean_cliffs">Okean qayalıqları</string>
     <string name="wp_moving_misty_forest">Dumanlı meşə</string>
+    <string name="wp_character_scene">Personaj səhnəsi</string>
+    <string name="wp_character_none">Personaj aktiv deyil</string>
+    <string name="wp_character_note">Personaj səhnəsi personajınızın canlı fonudur. Seçdiyiniz divar kağızı, yenidən Personaj səhnəsini seçənə qədər onu əvəz edir.</string>
+    <string name="wp_character_off_note">Heç bir personaj aktiv deyil, ona görə Personaj səhnəsi Instagram-ın fonunu göstərir. Kosmetika &gt; Personajlar bölməsindən birini seçin.</string>
 </resources>

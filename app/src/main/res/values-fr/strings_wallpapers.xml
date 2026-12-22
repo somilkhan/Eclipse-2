@@ -74,4 +74,8 @@
     <string name="wp_moving_deep_space">Espace lointain</string>
     <string name="wp_moving_ocean_cliffs">Falaises océaniques</string>
     <string name="wp_moving_misty_forest">Forêt brumeuse</string>
+    <string name="wp_character_scene">Scène du personnage</string>
+    <string name="wp_character_none">Aucun personnage actif</string>
+    <string name="wp_character_note">La scène du personnage est le fond animé de votre personnage. Un fond d\'écran choisi la remplace jusqu\'à ce que vous choisissiez à nouveau Scène du personnage.</string>
+    <string name="wp_character_off_note">Aucun personnage n\'est actif, donc Scène du personnage affiche le fond d\'Instagram. Choisissez-en un dans Cosmétiques &gt; Personnages.</string>
 </resources>

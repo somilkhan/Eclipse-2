@@ -47,6 +47,7 @@ public final class ChatBackdropHook {
     private static final Set<View> watched = Collections.newSetFromMap(new WeakHashMap<>());
     private static final Set<View> watchedEdits = Collections.newSetFromMap(new WeakHashMap<>());
     private static WeakReference<Backdrop> current = new WeakReference<>(null);
+    private static WeakReference<WallpaperView> currentWall = new WeakReference<>(null);
 
     private ChatBackdropHook() {}
 
@@ -78,7 +79,10 @@ public final class ChatBackdropHook {
     private static void find(View root) {
         try {
             View c = root.findViewById(containerId);
-            if (c instanceof ViewGroup frame && c.isShown() && wallpaper(frame)) return;
+            if (c instanceof ViewGroup frame && c.isShown() && wallpaper(frame)) {
+                watchEdit(frame);
+                return;
+            }
             int style = style();
             Backdrop known = current.get();
             if (known != null && known.isAttachedToWindow() && known.getRootView() == root.getRootView()) {
@@ -97,11 +101,15 @@ public final class ChatBackdropHook {
             }
             b.restyle(style);
             current = new WeakReference<>(b);
-            View edit = editId == 0 ? null : frame.findViewById(editId);
-            if (edit instanceof TextView tv && watchedEdits.add(tv)) tv.addTextChangedListener(new SendWatcher());
+            watchEdit(frame);
         } catch (Throwable t) {
             ModuleLog.line(TAG + "⚠️ find: " + t);
         }
+    }
+
+    private static void watchEdit(ViewGroup frame) {
+        View edit = editId == 0 ? null : frame.findViewById(editId);
+        if (edit instanceof TextView tv && watchedEdits.add(tv)) tv.addTextChangedListener(new SendWatcher());
     }
 
     private static int headerId = -1;
@@ -134,8 +142,9 @@ public final class ChatBackdropHook {
     private static final java.util.Map<View, String> threadOf = new WeakHashMap<>();
 
     /**
-     * A chosen wallpaper (this chat's own or the one for all chats) replaces the living background.
-     * Returns true when one is shown; false leaves the Characters background logic to run.
+     * A picked wallpaper (this chat's own or the one for all chats) replaces the living background,
+     * also a picked "Instagram's own". Nothing picked (empty pref) returns false, so the Characters
+     * background shows as Sync with character says. Returns true when the pick decides the chat.
      */
     private static boolean wallpaper(ViewGroup frame) {
         Context ctx = frame.getContext();
@@ -156,26 +165,32 @@ public final class ChatBackdropHook {
         WallpaperView wv = null;
         for (int i = 0; i < frame.getChildCount(); i++)
             if (frame.getChildAt(i) instanceof WallpaperView old) wv = old;
-        if (json.isEmpty()) {
+        WallpaperSpec spec = WallpaperSpec.fromJson(json);
+        // Instagram's own, or the Character scene with no character on: nothing of ours behind the chat.
+        boolean nothing = spec.isNone() || spec.kind == WallpaperSpec.CHARACTER && WallpaperView.characterStyle(spec.key) <= 0;
+        if (json.isEmpty() || nothing) {
             if (wv != null) {
                 wv.release();
                 frame.removeView(wv);
             }
-            return false;
+            if (json.isEmpty()) return false;
         }
         for (int i = 0; i < frame.getChildCount(); i++)
             if (frame.getChildAt(i) instanceof Backdrop b && b.getVisibility() != View.GONE) b.setVisibility(View.GONE);
+        if (nothing) return true;
         if (wv == null) {
             wv = new WallpaperView(ctx);
             wv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
             frame.addView(wv, slot(frame), new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         }
-        String key = json + "|" + dark + "|" + FeatureFlags.chatWallpaperTilt;
+        currentWall = new WeakReference<>(wv);
+        // A Character scene follows the character, so a new character redraws it.
+        String key = json + "|" + dark + "|" + FeatureFlags.chatWallpaperTilt
+                + (spec.kind == WallpaperSpec.CHARACTER ? "|" + WallpaperView.characterStyle(spec.key) : "");
         if (!key.equals(wv.getTag())) {
             wv.setTag(key);
             wv.setDarkMode(dark);
             wv.setTiltEnabled(FeatureFlags.chatWallpaperTilt);
-            WallpaperSpec spec = WallpaperSpec.fromJson(json);
             wv.setSpec(spec, false);
             ModuleLog.line(TAG + "wallpaper in chat: kind " + spec.kind + " " + spec.key);
         }
@@ -201,7 +216,9 @@ public final class ChatBackdropHook {
         public void onTextChanged(CharSequence s, int start, int before, int count) {
             if (start != 0 || count != 0 || before == 0 || s.length() != 0) return;
             Backdrop b = current.get();
-            if (b != null && b.isAttachedToWindow()) b.pulse();
+            if (b != null && b.isAttachedToWindow() && b.getVisibility() == View.VISIBLE) b.pulse();
+            WallpaperView w = currentWall.get();
+            if (w != null && w.isAttachedToWindow()) w.pulse();
         }
     }
 

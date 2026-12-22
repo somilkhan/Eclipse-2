@@ -74,4 +74,8 @@
     <string name="wp_moving_deep_space">חלל עמוק</string>
     <string name="wp_moving_ocean_cliffs">צוקים מול האוקיינוס</string>
     <string name="wp_moving_misty_forest">יער ערפילי</string>
+    <string name="wp_character_scene">סצנת דמות</string>
+    <string name="wp_character_none">אין דמות פעילה</string>
+    <string name="wp_character_note">סצנת הדמות היא הרקע החי של הדמות שלך. טפט שתבחר יחליף אותה עד שתבחר שוב סצנת דמות.</string>
+    <string name="wp_character_off_note">אין דמות פעילה, לכן סצנת דמות מציגה את הרקע של Instagram. בחר דמות בקוסמטיקה &gt; דמויות.</string>
 </resources>

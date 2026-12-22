@@ -48,7 +48,9 @@ import ps.reso.instaeclipse.utils.log.ModuleLog;
 import ps.reso.instaeclipse.utils.toast.IeToast;
 
 /**
- * Cosmetics > Chat wallpaper: Live (shaders and the Characters background), Moving (tilt scenes),
+ * Cosmetics > Chat wallpaper. On top, two fixed choices: the Character scene (the Characters
+ * living background, what a chat shows while nothing is picked) and Instagram's own. Under them
+ * the tabs Live (shaders), Moving (tilt scenes),
  * Library (hosted images, downloaded when chosen) and Your own (photo, GIF or video from the
  * gallery). Every card plays its wallpaper live while it is on screen. The choice applies to all
  * chats or only the open one, per light / dark mode, with dim, blur, motion and readability options.
@@ -67,7 +69,7 @@ public final class WallpaperBrowser {
     private WallpaperSpec spec;
     private int tab = lastTab;
 
-    private final LinearLayout scopeRow, modeRow, tabRow, grid, options;
+    private final LinearLayout scopeRow, modeRow, choiceRow, tabRow, grid, options;
     private final List<WallpaperView> cards = new ArrayList<>();
     private final List<View> cardFrames = new ArrayList<>();
     private final List<String> cardKeys = new ArrayList<>();
@@ -84,6 +86,8 @@ public final class WallpaperBrowser {
         spec = currentSpec();
         scopeRow = row();
         modeRow = row();
+        choiceRow = new LinearLayout(sheet.ctx);
+        choiceRow.setOrientation(LinearLayout.VERTICAL);
         tabRow = row();
         grid = new LinearLayout(sheet.ctx);
         grid.setOrientation(LinearLayout.VERTICAL);
@@ -102,13 +106,20 @@ public final class WallpaperBrowser {
     /** Short label of the all-chats choice for the Cosmetics row. */
     public static String label(Activity act) {
         boolean dark = (act.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        if (ChatWallpapers.isDefault(null, dark) && characterOn()) return I18n.t(act, R.string.wp_character_scene);
         return name(act, ChatWallpapers.get(null, dark), null);
+    }
+
+    /** A character draws the living chat background (Sync with character, or the chat place's own). */
+    private static boolean characterOn() {
+        return WallpaperView.characterStyle("") > 0;
     }
 
     private void open() {
         sheet.title(t(R.string.wp_title));
         sheet.view(scopeRow);
         sheet.view(modeRow);
+        sheet.view(choiceRow);
         sheet.view(options);
         sheet.view(tabRow);
         sheet.view(grid);
@@ -202,11 +213,10 @@ public final class WallpaperBrowser {
         cardFrames.clear();
         cardKeys.clear();
         grid.removeAllViews();
+        buildChoices();
         switch (tab) {
             case TAB_LIVE: {
                 List<View> list = new ArrayList<>();
-                list.add(card(new WallpaperSpec(WallpaperSpec.NONE, ""), t(R.string.wp_instagram)));
-                list.add(card(new WallpaperSpec(WallpaperSpec.CHARACTER, ""), t(R.string.wp_characters)));
                 for (int i = 0; i < WallShaders.count(); i++)
                     list.add(card(new WallpaperSpec(WallpaperSpec.LIVE, WallShaders.KEYS[i]), liveName(act, i)));
                 addPairs(list);
@@ -230,16 +240,30 @@ public final class WallpaperBrowser {
         grid.post(this::updateLive);
     }
 
+    /** Character scene and Instagram's own, above the tabs so they are there on every tab. */
+    private void buildChoices() {
+        choiceRow.removeAllViews();
+        List<View> list = new ArrayList<>();
+        list.add(card(new WallpaperSpec(WallpaperSpec.CHARACTER, ""), t(R.string.wp_character_scene)));
+        list.add(card(new WallpaperSpec(WallpaperSpec.NONE, ""), t(R.string.wp_instagram)));
+        addPairs(choiceRow, list, 132);
+        choiceRow.addView(note(t(characterOn() ? R.string.wp_character_note : R.string.wp_character_off_note)));
+    }
+
     private void addPairs(List<View> list) {
+        addPairs(grid, list, 196);
+    }
+
+    private void addPairs(LinearLayout into, List<View> list, int heightDp) {
         for (int i = 0; i < list.size(); i += 2) {
             LinearLayout r = new LinearLayout(sheet.ctx);
             r.setOrientation(LinearLayout.HORIZONTAL);
             r.addView(list.get(i), cell(true));
             if (i + 1 < list.size()) r.addView(list.get(i + 1), cell(false));
             else r.addView(new View(sheet.ctx), cell(false));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, sheet.dp(196));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, sheet.dp(heightDp));
             lp.topMargin = sheet.dp(10);
-            grid.addView(r, lp);
+            into.addView(r, lp);
         }
     }
 
@@ -254,6 +278,13 @@ public final class WallpaperBrowser {
         FrameLayout f = frame();
         if (s.kind == WallpaperSpec.NONE) {
             f.setBackground(sheet.round(sheet.field, 20));
+        } else if (s.kind == WallpaperSpec.CHARACTER && WallpaperView.characterStyle(s.key) <= 0) {
+            // No character on: the choice shows nothing, say so on the card.
+            f.setBackground(sheet.round(sheet.field, 20));
+            TextView off = note(t(R.string.wp_character_none));
+            off.setGravity(Gravity.CENTER);
+            off.setPadding(sheet.dp(12), sheet.dp(8), sheet.dp(12), sheet.dp(36));
+            f.addView(off, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         } else {
             WallpaperView v = new WallpaperView(sheet.ctx);
             v.setDarkMode(dark);
@@ -273,7 +304,18 @@ public final class WallpaperBrowser {
         f.setContentDescription(((TextView) f.getChildAt(f.getChildCount() - 1)).getText());
         cardFrames.add(f);
         cardKeys.add(key);
-        mark(f, key.equals(spec.kind + ":" + spec.key));
+        mark(f, key.equals(selKey()));
+    }
+
+    /**
+     * Key of the card that is ringed. Nothing picked shows the Character scene when a character
+     * is on (else Instagram's own); any Character scene pick rings the one card.
+     */
+    private String selKey() {
+        if (spec.kind == WallpaperSpec.CHARACTER
+                || spec.isNone() && ChatWallpapers.isDefault(thread, dark) && characterOn())
+            return WallpaperSpec.CHARACTER + ":";
+        return spec.kind + ":" + spec.key;
     }
 
     private void mark(View f, boolean selected) {
@@ -286,7 +328,7 @@ public final class WallpaperBrowser {
     }
 
     private void remark() {
-        String now = spec.kind + ":" + spec.key;
+        String now = selKey();
         for (int i = 0; i < cardFrames.size(); i++) mark(cardFrames.get(i), cardKeys.get(i).equals(now));
     }
 
@@ -578,7 +620,10 @@ public final class WallpaperBrowser {
 
     // ── saving ────────────────────────────────────────────────────────
 
-    /** Picks a wallpaper (null / NONE = Instagram's own; on a chat, null = follow all chats). */
+    /**
+     * Picks a wallpaper. NONE = Instagram's own, saved as a pick so the Character scene stays off;
+     * null on a chat = follow all chats, null on all chats = Instagram's own.
+     */
     private void choose(WallpaperSpec s) {
         WallpaperSpec next;
         if (s == null || s.isNone()) {
@@ -601,7 +646,7 @@ public final class WallpaperBrowser {
     }
 
     private void save() {
-        ChatWallpapers.set(thread, dark, spec.isNone() && thread == null ? null : spec);
+        ChatWallpapers.set(thread, dark, spec);
         ChatBackdropHook.refresh();
         new Thread(() -> {
             try { ChatWallpapers.prune(act); } catch (Throwable ignored) {}
@@ -626,7 +671,7 @@ public final class WallpaperBrowser {
                 return n.isEmpty() ? I18n.t(act, R.string.wp_tab_library) : Character.toUpperCase(n.charAt(0)) + n.substring(1);
             }
             case WallpaperSpec.OWN: return I18n.t(act, R.string.wp_tab_own);
-            case WallpaperSpec.CHARACTER: return I18n.t(act, R.string.wp_characters);
+            case WallpaperSpec.CHARACTER: return I18n.t(act, R.string.wp_character_scene);
             default: return fallback != null ? fallback : I18n.t(act, R.string.wp_instagram);
         }
     }
