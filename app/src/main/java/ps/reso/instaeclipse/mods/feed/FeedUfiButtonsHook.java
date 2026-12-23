@@ -30,6 +30,7 @@ import ps.reso.instaeclipse.compat.XposedBridge;
 import ps.reso.instaeclipse.utils.core.DexKitCache;
 import ps.reso.instaeclipse.utils.core.DexKitQueryCache;
 import ps.reso.instaeclipse.utils.feature.FeatureCatalog;
+import ps.reso.instaeclipse.utils.feature.FeatureFlags;
 import ps.reso.instaeclipse.utils.feature.FeatureStatusTracker;
 import ps.reso.instaeclipse.utils.log.ModuleLog;
 
@@ -89,10 +90,18 @@ public final class FeedUfiButtonsHook {
         } catch (Throwable t) {
             ModuleLog.line(TAG + "⚠️ bar render: " + t);
         }
+        // Like button, likes line, captions, activity bubbles (uses the bar render's types when found).
+        try {
+            new FeedPostPartsHook().install(bridge, cl, context, renderMethod);
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "⚠️ post parts: " + t);
+        }
         if (renderMethod == null) {
             ModuleLog.line(TAG + "❌ action bar component not found");
             FeatureStatusTracker.setMissing("FeedUfiSave", "the post action bar was not found in this Instagram version");
+            FeatureStatusTracker.setMissing("HideFeedSaveButton", "the post action bar was not found in this Instagram version");
             FeatureStatusTracker.setMissing("FeedUfiRepost", "the post action bar was not found in this Instagram version");
+            FeatureStatusTracker.setMissing("HideFeedRepostButton", "the post action bar was not found in this Instagram version");
             return;
         }
         ModuleLog.line(TAG + "bar render " + renderMethod.getDeclaringClass().getName() + "." + renderMethod.getName());
@@ -185,6 +194,7 @@ public final class FeedUfiButtonsHook {
             if (installSaveHelper(bridge, cl, context, renderMethod)) return;
             ModuleLog.line(TAG + "⚠️ save flag and save helper not found");
             FeatureStatusTracker.setMissing("FeedUfiSave", "the save button switch was not found in this Instagram version");
+            FeatureStatusTracker.setMissing("HideFeedSaveButton", "the save button switch was not found in this Instagram version");
             return;
         }
         saveFlag.setAccessible(true);
@@ -193,7 +203,7 @@ public final class FeedUfiButtonsHook {
             XposedBridge.hookMethod(renderMethod, new XC_MethodHook() {
                 @Override
                 protected void beforeHookedMethod(MethodHookParam param) { ps.reso.instaeclipse.utils.core.JitGuard.tick(param.method);
-                    boolean home = FeatureCatalog.on(SAVE_HOME), other = FeatureCatalog.on(SAVE_OTHER);
+                    boolean home = saveHome(), other = saveOther();
                     if (!home && !other && SAVE_ORIGINAL.isEmpty()) return;
                     try {
                         applySave(param.thisObject, home, other);
@@ -202,10 +212,12 @@ public final class FeedUfiButtonsHook {
                 }
             });
             FeatureStatusTracker.setHooked("FeedUfiSave");
+            FeatureStatusTracker.setHooked("HideFeedSaveButton");
             ModuleLog.line(TAG + "✅ save: " + modelClass.getName() + "." + saveFlag.getName());
         } catch (Throwable t) {
             ModuleLog.line(TAG + "❌ save hook: " + t);
             FeatureStatusTracker.setMissing("FeedUfiSave", "the save button could not be hooked");
+            FeatureStatusTracker.setMissing("HideFeedSaveButton", "the save button could not be hooked");
         }
     }
 
@@ -238,7 +250,7 @@ public final class FeedUfiButtonsHook {
                 }
                 if ("invoke".equals(m.getName()) && r != null && modelClass.isInstance(r)) {
                     try {
-                        applySaveTo(r, moduleName(bar), FeatureCatalog.on(SAVE_HOME), FeatureCatalog.on(SAVE_OTHER));
+                        applySaveTo(r, moduleName(bar), saveHome(), saveOther());
                     } catch (Throwable ignored) {
                     }
                 }
@@ -289,7 +301,7 @@ public final class FeedUfiButtonsHook {
                     XposedBridge.hookMethod(m, new XC_MethodHook() {
                         @Override
                         protected void beforeHookedMethod(MethodHookParam param) { ps.reso.instaeclipse.utils.core.JitGuard.tick(param.method);
-                            boolean home = FeatureCatalog.on(SAVE_HOME), other = FeatureCatalog.on(SAVE_OTHER);
+                            boolean home = saveHome(), other = saveOther();
                             if (!home && !other) return;
                             try {
                                 String module = moduleName(param.thisObject);
@@ -312,6 +324,7 @@ public final class FeedUfiButtonsHook {
         }
         if (hooked > 0) {
             FeatureStatusTracker.setHooked("FeedUfiSave");
+            FeatureStatusTracker.setHooked("HideFeedSaveButton");
             return true;
         }
         return false;
@@ -331,6 +344,7 @@ public final class FeedUfiButtonsHook {
         if (iconId == 0) {
             ModuleLog.line(TAG + "❌ reposts_ufi_icon id not found");
             FeatureStatusTracker.setMissing("FeedUfiRepost", "the repost button was not found in this Instagram version");
+            FeatureStatusTracker.setMissing("HideFeedRepostButton", "the repost button was not found in this Instagram version");
             return;
         }
         Class<?> ctxType = barRender.getParameterTypes()[0];
@@ -347,7 +361,7 @@ public final class FeedUfiButtonsHook {
                     XposedBridge.hookMethod(m, new XC_MethodHook() {
                         @Override
                         protected void beforeHookedMethod(MethodHookParam param) { ps.reso.instaeclipse.utils.core.JitGuard.tick(param.method);
-                            boolean home = FeatureCatalog.on(REPOST_HOME), other = FeatureCatalog.on(REPOST_OTHER);
+                            boolean home = repostHome(), other = repostOther();
                             if (!home && !other) return;
                             try {
                                 String module = moduleName(param.thisObject);
@@ -370,14 +384,33 @@ public final class FeedUfiButtonsHook {
         }
         if (hooked > 0) {
             FeatureStatusTracker.setHooked("FeedUfiRepost");
+            FeatureStatusTracker.setHooked("HideFeedRepostButton");
             ModuleLog.line(TAG + "✅ repost: " + hooked + " component(s)");
         } else {
             ModuleLog.line(TAG + "❌ repost component not found");
             FeatureStatusTracker.setMissing("FeedUfiRepost", "the repost button was not found in this Instagram version");
+            FeatureStatusTracker.setMissing("HideFeedRepostButton", "the repost button was not found in this Instagram version");
         }
     }
 
     // ---- helpers ------------------------------------------------------------
+
+    /* The older single "Hide save / repost button" settings act like both the Home and the other option. */
+    private static boolean saveHome() {
+        return FeatureFlags.hideFeedSaveButton || FeatureCatalog.on(SAVE_HOME);
+    }
+
+    private static boolean saveOther() {
+        return FeatureFlags.hideFeedSaveButton || FeatureCatalog.on(SAVE_OTHER);
+    }
+
+    private static boolean repostHome() {
+        return FeatureFlags.hideFeedRepostButton || FeatureCatalog.on(REPOST_HOME);
+    }
+
+    private static boolean repostOther() {
+        return FeatureFlags.hideFeedRepostButton || FeatureCatalog.on(REPOST_OTHER);
+    }
 
     private static boolean isHome(String module) {
         return module != null && HOME_MODULES.contains(module);
