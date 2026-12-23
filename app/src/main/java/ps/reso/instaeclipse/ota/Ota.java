@@ -190,5 +190,5 @@ public final class Ota {
         }
     }
 
-    static void log(String s) { Log.i(TAG, "(InstaEclipse | OTA) " + s); }
+    public static void log(String s) { Log.i(TAG, "(InstaEclipse | OTA) " + s); }
 }

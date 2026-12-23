@@ -5,6 +5,7 @@ Fixes and new features reach Instagram at its next start, without reinstalling I
 ## How it works
 - An update is this module's own APK built with `-Pie.ota=N`, minus the patcher. Hooks, menu, texts and pictures all come along.
 - `ModernEntry` (always the installed app's code) asks `ota/Ota.pick` for an update, checks it and starts `Boot.startUpdate` from it. Otherwise it starts its own `Boot`.
+  If `startUpdate` throws, `HostBridge` takes every hook the update made back out and refuses new ones, and the installed `Boot` starts instead. Only when a hook won't come off does that start stay with the update alone, so hooks are never doubled.
 - Frameworks rename the libxposed classes inside the process, so an update can't link to them. `HostBridge` and `RemoteFramework` carry the calls across as plain Java types. Changing what crosses there means raising `Ota.LOADER` and the update's `minLoader`.
 - 20 s after a start the list is fetched from `OTA_URL/updates.json`, at most every 6 hours. A check that failed is repeated after 10 minutes at the earliest. On a metered network only the list is read; the file (about 16 MB) waits for Wi-Fi.
 - When an update's last start ended in a crash, the list is fetched at once instead, at most every 10 minutes. So a stopped or replaced update is gone by the start after that.

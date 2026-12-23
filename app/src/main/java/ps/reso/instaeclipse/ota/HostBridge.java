@@ -3,6 +3,8 @@ package ps.reso.instaeclipse.ota;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Executable;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
@@ -17,7 +19,31 @@ import io.github.libxposed.api.XposedInterface;
 public final class HostBridge implements BiFunction<String, Object[], Object> {
     private final XposedInterface api;
 
+    /** Unhooks of everything the update hooked while it was starting, so a failed start can be taken back. */
+    private List<Runnable> started = new ArrayList<>();
+    private volatile boolean closed;
+
     public HostBridge(XposedInterface api) { this.api = api; }
+
+    /** The update started fine: stop keeping its unhooks. */
+    public synchronized void settle() { started = null; }
+
+    /**
+     * The update's start failed: takes every hook it made back out and refuses new ones, so the
+     * installed code can run alone. False when a hook couldn't come off (then both would double up).
+     */
+    public synchronized boolean rollBack() {
+        closed = true;
+        if (started == null) return false;
+        boolean ok = true;
+        for (Runnable r : started) {
+            try { r.run(); } catch (Throwable t) { ok = false; }
+        }
+        started = null;
+        return ok;
+    }
+
+    private synchronized void track(Runnable unhook) { if (started != null) started.add(unhook); }
 
     @Override public Object apply(String op, Object[] a) {
         try {
@@ -31,6 +57,7 @@ public final class HostBridge implements BiFunction<String, Object[], Object> {
     private Object run(String op, Object[] a) throws Throwable {
         switch (op) {
             case "hook": { // executable, priority, exception mode or null, id or null, interceptor -> Runnable that unhooks
+                if (closed) throw new IllegalStateException("update rolled back");
                 Function<Object[], Object> interceptor = (Function<Object[], Object>) a[4];
                 XposedInterface.HookBuilder b = api.hook((Executable) a[0]).setPriority((Integer) a[1]);
                 if (a[2] != null) b.setExceptionMode(XposedInterface.ExceptionMode.valueOf((String) a[2]));
@@ -45,7 +72,9 @@ public final class HostBridge implements BiFunction<String, Object[], Object> {
                     };
                     return interceptor.apply(new Object[] { chain.getExecutable(), chain.getThisObject(), chain.getArgs(), proceed });
                 });
-                return (Runnable) h::unhook;
+                Runnable unhook = h::unhook;
+                track(unhook);
+                return unhook;
             }
             case "invoke": { // member, "invoke" | "special" | "new", this, args; always the original, without hooks
                 Object[] args = (Object[]) a[3];
