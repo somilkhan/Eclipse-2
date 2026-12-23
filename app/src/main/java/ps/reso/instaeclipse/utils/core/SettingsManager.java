@@ -402,32 +402,6 @@ public class SettingsManager {
         return true;
     }
 
-    /** Settings removed in 1.0.0: they did nothing, so old installs shouldn't keep them. */
-    static final String[] DEAD_PREFS = {"externalDownloader", "externalDownloaderPackage"};
-
-    /**
-     * Clears the {@link #DEAD_PREFS} from a prefs file once: the setting itself and its sync stamps
-     * ({@code __igts_}, {@code __ts_}, {@code __applied_}, also under a per-copy {@code pkg|} prefix as
-     * in the companion's instagram_copies file). Run on Instagram's prefs, the companion's cache and
-     * its copies store, so nothing lingers or travels back in a sync or backup.
-     */
-    public static boolean dropDeadPrefs(SharedPreferences p) {
-        if (p == null || p.getBoolean("deadPrefsDroppedV2", false)) return false;
-        SharedPreferences.Editor e = p.edit();
-        for (String k : p.getAll().keySet()) if (isDeadPref(k)) e.remove(k);
-        e.putBoolean("deadPrefsDroppedV2", true).apply();
-        return true;
-    }
-
-    static boolean isDeadPref(String key) {
-        String k = key.substring(key.lastIndexOf('|') + 1);
-        for (String prefix : new String[]{"__igts_", "__ts_", "__applied_"}) {
-            if (k.startsWith(prefix)) { k = k.substring(prefix.length()); break; }
-        }
-        for (String dead : DEAD_PREFS) if (dead.equals(k)) return true;
-        return false;
-    }
-
     /** The design prefs a removed Characters design can be saved in: the synced one, then each place's own. */
     static final String[] DESIGN_PREFS = {"reelSeekBarStyle", "seekBarReels", "seekBarFeed", "seekBarRefresh", "seekBarLike",
             "seekBarStory", "seekBarChat", "seekBarRing", "seekBarVoice", "seekBarTyping"};
@@ -742,7 +716,6 @@ public class SettingsManager {
         FeatureFlags.themeAccentOnly = prefs.getBoolean("themeAccentOnly", false);
         FeatureFlags.themeAccentColor = prefs.getInt("themeAccentColor", 0xFF3897F0);
         migrateInstantsHistory(prefs);
-        dropDeadPrefs(prefs);
         dropGoneDesigns(prefs);
         FeatureFlags.keepInstantHistory = prefs.getBoolean("keepInstantHistory", false);
         FeatureFlags.pinnedStoryUsers = prefs.getString("pinnedStoryUsers", "");
