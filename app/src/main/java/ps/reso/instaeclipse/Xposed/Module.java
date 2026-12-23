@@ -977,6 +977,17 @@ public class Module {
                     } catch (Throwable t) {
                         ModuleLog.line("(InstaEclipse | ReelsCleanup): ❌ Failed to hook: " + t);
                     }
+                    // Reels: hide the author's Follow, resume a reel where you left it
+                    try {
+                        if (!skip("ReelsFollowButtonHook")) new ps.reso.instaeclipse.mods.ui.ReelsFollowButtonHook().install(hostClassLoader);
+                    } catch (Throwable t) {
+                        ModuleLog.line("(InstaEclipse | ReelsFollow): ❌ Failed to hook: " + t);
+                    }
+                    try {
+                        if (!skip("ResumeReelsHook")) new ps.reso.instaeclipse.mods.media.ResumeReelsHook().install(dexKitBridge, hostClassLoader);
+                    } catch (Throwable t) {
+                        ModuleLog.line("(InstaEclipse | ResumeReels): ❌ Failed to hook: " + t);
+                    }
 
                     // Extras: lift the 5-account limit
                     try {
@@ -1460,9 +1471,20 @@ public class Module {
 
                     // Profile header: highlights row and app banners off
                     try {
-                        if (!skip("ProfileDeclutterHook")) new ps.reso.instaeclipse.mods.ui.ProfileDeclutterHook().install(hostClassLoader);
+                        if (!skip("ProfileDeclutterHook")) new ps.reso.instaeclipse.mods.ui.ProfileDeclutterHook().install(dexKitBridge, hostClassLoader, context);
                     } catch (Throwable t) {
                         ModuleLog.line("(InstaEclipse | ProfileDeclutter): ❌ Failed to hook: " + t);
+                    }
+                    // Profile: bio links off, long-press the username to copy it
+                    try {
+                        if (!skip("ProfileBioLinksHook")) new ps.reso.instaeclipse.mods.profile.ProfileBioLinksHook().install(dexKitBridge, hostClassLoader, context);
+                    } catch (Throwable t) {
+                        ModuleLog.line("(InstaEclipse | ProfileBioLinks): ❌ Failed to hook: " + t);
+                    }
+                    try {
+                        if (!skip("CopyProfileUsernameHook")) new ps.reso.instaeclipse.mods.profile.CopyProfileUsernameHook().install(dexKitBridge, hostClassLoader, context);
+                    } catch (Throwable t) {
+                        ModuleLog.line("(InstaEclipse | CopyUsername): ❌ Failed to hook: " + t);
                     }
 
                     // Feed post header declutter
