@@ -1772,6 +1772,9 @@ public final class GlassChatHook {
                 View s = frame.getChildAt(i);
                 if (s == header || s == content) continue;
                 if (!(s.getLayoutParams() instanceof ViewGroup.MarginLayoutParams lp)) continue;
+                // Bottom parts (composer, bars) never move with the header, whatever the parent
+                // layout type is (a Coordinator page has no FrameLayout gravity to check).
+                if (s.getHeight() > 0 && frame.getHeight() > 0 && s.getTop() >= frame.getHeight() / 2) continue;
                 if (lp instanceof FrameLayout.LayoutParams flp) {
                     int vg = flp.gravity & Gravity.VERTICAL_GRAVITY_MASK;
                     if (vg == Gravity.BOTTOM || vg == Gravity.CENTER_VERTICAL) continue;
