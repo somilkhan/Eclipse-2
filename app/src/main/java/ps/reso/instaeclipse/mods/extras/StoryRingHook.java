@@ -117,6 +117,424 @@ public final class StoryRingHook {
         } catch (Throwable t) {
             ModuleLog.line(TAG + "❌ " + t);
         }
+        installCompose(cl);
+    }
+
+    // ---- Compose rings (the DM chats list and other Compose screens) ----
+
+    private static final String NODE = "com.instagram.compose.ui.gradientspinner.GradientSpinnerNode";
+    private static Field nodeSpec, specName, nodeStrokeDp;
+    private static Field[] specLists;
+    private static Method drawContent;
+    /** The scope's no-argument packed-long getters: size and centre; the larger one is the size. */
+    private static Method[] sizeMethods;
+    private static final Map<Object, RingArt> NODE_ARTS = Collections.synchronizedMap(new WeakHashMap<>());
+    /** Scope class -> field path to the android Canvas it draws on (found once, Compose names are obfuscated). */
+    private static final Map<Class<?>, Field[]> CANVAS_PATHS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static volatile boolean loggedCompose, loggedComposeFailure;
+
+    /**
+     * Compose screens (the chats list in DMs, among others) draw their rings with
+     * GradientSpinnerNode instead of the GradientSpinner view. Its draw method gets the same
+     * design: the ring fills the node, Instagram's stroke, the avatar drawn by drawContent.
+     */
+    private static void installCompose(ClassLoader cl) {
+        try {
+            Class<?> node = cl.loadClass(NODE);
+            Method draw = null;
+            int draws = 0;
+            for (Method m : node.getDeclaredMethods()) {
+                if (Modifier.isStatic(m.getModifiers()) || m.isSynthetic()) continue;
+                if (m.getReturnType() != void.class || m.getParameterTypes().length != 1) continue;
+                draw = m;
+                draws++;
+            }
+            for (Field f : node.getDeclaredFields()) {
+                if (Modifier.isStatic(f.getModifiers())) continue;
+                if (f.getType() == float.class) nodeStrokeDp = f;
+                else if (!f.getType().isPrimitive() && nodeSpec == null) {
+                    for (Field g : f.getType().getDeclaredFields()) {
+                        if (!Modifier.isStatic(g.getModifiers()) && g.getType() == String.class) {
+                            nodeSpec = f;
+                            specName = g;
+                        }
+                    }
+                }
+            }
+            if (draws != 1 || nodeSpec == null || nodeStrokeDp == null) {
+                ModuleLog.line(TAG + "❌ compose ring: draw=" + draws + " spec=" + nodeSpec + " stroke=" + nodeStrokeDp);
+                return;
+            }
+            ArrayList<Field> lists = new ArrayList<>();
+            for (Field g : nodeSpec.getType().getDeclaredFields()) {
+                if (Modifier.isStatic(g.getModifiers()) || g.getType().isPrimitive() || g.getType() == String.class) continue;
+                g.setAccessible(true);
+                lists.add(g);
+            }
+            specLists = lists.toArray(new Field[0]);
+            if (!scopeReady(draw.getParameterTypes()[0])) return;
+            nodeSpec.setAccessible(true);
+            specName.setAccessible(true);
+            nodeStrokeDp.setAccessible(true);
+            XposedBridge.hookMethod(draw, new XC_MethodHook() {
+                @Override
+                protected void beforeHookedMethod(MethodHookParam param) {
+                    int style = FeatureFlags.seekBarDesign(FeatureFlags.seekBarRing);
+                    if (style <= 0 || param.args[0] == null) return;
+                    JitGuard.tick(param.method);
+                    try {
+                        if (drawNode(param.thisObject, param.args[0], style)) param.setResult(null);
+                    } catch (Throwable t) {
+                        if (!loggedComposeFailure) {
+                            loggedComposeFailure = true;
+                            ModuleLog.line(TAG + "compose ring failed, using Instagram's ring: " + t);
+                        }
+                    }
+                }
+            });
+            ModuleLog.line(TAG + "✅ " + NODE + "." + draw.getName());
+        } catch (ClassNotFoundException e) {
+            ModuleLog.line(TAG + "compose ring node not in this Instagram");
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "❌ compose ring: " + t);
+        }
+    }
+
+    // ---- Border rings (the chats list in DMs: Modifier.border with the story gradient) ----
+
+    /** Border draw cache node -> its border node, filled as border nodes are made. */
+    private static final Map<Object, Object> BORDERS = Collections.synchronizedMap(new WeakHashMap<>());
+    private static Field borderWidthDp, borderCache;
+    private static Field[] borderRefs;
+    /** Brush class -> its colour-list field (or none): brushes are few, so this stays tiny. */
+    private static final Map<Class<?>, Field> BRUSH_COLORS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static volatile boolean loggedBorder;
+
+    /**
+     * The DM chats list draws its story rings as a Compose border (a 2 dp gradient border round an
+     * empty box behind the photo), not with GradientSpinner. The border element is found by its
+     * toString text; its node keeps the width, the brush and a draw-cache node whose draw is hooked.
+     * Only round borders with a story gradient (two or more colours, not Close Friends green) change.
+     */
+    public static void installBorder(org.luckypray.dexkit.DexKitBridge bridge, ClassLoader cl) {
+        if (bridge == null) return;
+        try {
+            Class<?> element = null;
+            for (org.luckypray.dexkit.result.MethodData md : ps.reso.instaeclipse.utils.core.DexKitQueryCache.findMethod(bridge,
+                    org.luckypray.dexkit.query.FindMethod.create().matcher(org.luckypray.dexkit.query.matchers.MethodMatcher.create()
+                            .usingStrings("BorderModifierNodeElement(width=")))) {
+                Class<?> k = md.getMethodInstance(cl).getDeclaringClass();
+                if (element != null && element != k) { element = null; break; }
+                element = k;
+            }
+            if (element == null) {
+                ModuleLog.line(TAG + "border rings: element not found");
+                return;
+            }
+            // The node: what the element's no-argument create method returns, holding a float width.
+            Class<?> node = null;
+            for (Method m : element.getDeclaredMethods()) {
+                Class<?> t = m.getReturnType();
+                if (m.getParameterTypes().length != 0 || Modifier.isStatic(m.getModifiers()) || t.isPrimitive()
+                        || t == String.class || t == Object.class || t == element) continue;
+                for (Field f : t.getDeclaredFields()) {
+                    if (!Modifier.isStatic(f.getModifiers()) && f.getType() == float.class) { node = t; break; }
+                }
+            }
+            if (node == null) {
+                ModuleLog.line(TAG + "border rings: node not found on " + element.getName());
+                return;
+            }
+            Class<?> spinner = cl.loadClass(NODE);
+            Class<?> scope = null;
+            for (Method m : spinner.getDeclaredMethods()) {
+                if (!Modifier.isStatic(m.getModifiers()) && !m.isSynthetic() && m.getReturnType() == void.class
+                        && m.getParameterTypes().length == 1) scope = m.getParameterTypes()[0];
+            }
+            if (scope == null || !scopeReady(scope)) return;
+            Method draw = null;
+            ArrayList<Field> refs = new ArrayList<>();
+            for (Field f : node.getDeclaredFields()) {
+                if (Modifier.isStatic(f.getModifiers())) continue;
+                Class<?> t = f.getType();
+                if (t == float.class) borderWidthDp = f;
+                else if (!t.isPrimitive()) {
+                    Method d = null;
+                    try {
+                        for (Method m : t.getDeclaredMethods()) {
+                            if (!Modifier.isStatic(m.getModifiers()) && m.getReturnType() == void.class
+                                    && m.getParameterTypes().length == 1 && m.getParameterTypes()[0] == scope) d = m;
+                        }
+                    } catch (Throwable ignored) { }
+                    if (d != null && Modifier.isFinal(f.getModifiers())) { draw = d; borderCache = f; }
+                    else refs.add(f);
+                }
+            }
+            if (draw == null || borderWidthDp == null) {
+                ModuleLog.line(TAG + "border rings: draw " + draw + " width " + borderWidthDp + " on " + node.getName());
+                return;
+            }
+            for (Field f : refs) f.setAccessible(true);
+            borderRefs = refs.toArray(new Field[0]);
+            borderWidthDp.setAccessible(true);
+            borderCache.setAccessible(true);
+            XposedBridge.hookAllConstructors(node, new XC_MethodHook() {
+                @Override
+                protected void afterHookedMethod(MethodHookParam param) {
+                    try {
+                        Object cache = borderCache.get(param.thisObject);
+                        if (cache != null) BORDERS.put(cache, param.thisObject);
+                    } catch (Throwable ignored) { }
+                }
+            });
+            XposedBridge.hookMethod(draw, new XC_MethodHook() {
+                @Override
+                protected void beforeHookedMethod(MethodHookParam param) {
+                    int style = FeatureFlags.seekBarDesign(FeatureFlags.seekBarRing);
+                    if (style <= 0 || param.args[0] == null) return;
+                    Object border = BORDERS.get(param.thisObject);
+                    if (border == null) return;
+                    JitGuard.tick(param.method);
+                    try {
+                        if (drawBorder(border, param.args[0], style)) param.setResult(null);
+                    } catch (Throwable t) {
+                        if (!loggedComposeFailure) {
+                            loggedComposeFailure = true;
+                            ModuleLog.line(TAG + "border ring failed, using Instagram's ring: " + t);
+                        }
+                    }
+                }
+            });
+            ModuleLog.line(TAG + "✅ border rings " + node.getName() + " draw " + draw.getDeclaringClass().getName() + "." + draw.getName());
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "❌ border rings: " + t);
+        }
+    }
+
+    /** Our ring instead of one round story-gradient border; false leaves every other border alone. */
+    private static boolean drawBorder(Object border, Object scope, int style) throws Exception {
+        float dp = borderWidthDp.getFloat(border);
+        if (dp <= 0f || dp > 4f) return false;
+        int[] cols = null;
+        for (Field f : borderRefs) {
+            Object brush = f.get(border);
+            if (brush == null) continue;
+            cols = brushColors(brush);
+            if (cols != null) break;
+        }
+        if (cols == null || cols.length < 2 || StoryTrayHook.isCloseFriends(cols)) return false;
+        long box = nodeSize(scope);
+        float width = Float.intBitsToFloat((int) (box >> 32)), height = Float.intBitsToFloat((int) box);
+        float density = android.content.res.Resources.getSystem().getDisplayMetrics().density;
+        float w = dp * density;
+        // Round and avatar sized only: a story ring, not a gradient button or card.
+        if (Math.abs(width - height) > 1.5f || width <= 2f * w || width > 160f * density) return false;
+        Canvas c = canvasOf(scope);
+        if (c == null) return skip("no canvas on " + scope.getClass().getName());
+        // The photo is a sibling drawn after this box, so the ring goes first.
+        drawRing(border, c, scope, style, width, height, w, false);
+        if (!loggedBorder) {
+            loggedBorder = true;
+            ModuleLog.line(TAG + "first border ring: design " + style + ", size " + width + ", stroke " + w + ", colours " + cols.length);
+        }
+        return true;
+    }
+
+    /** The ARGB colours of a gradient brush (its list of colours), or null for other brushes. */
+    @Nullable
+    private static int[] brushColors(Object brush) throws IllegalAccessException {
+        Class<?> k = brush.getClass();
+        Field f = BRUSH_COLORS.get(k);
+        if (f == null) {
+            f = NONE;
+            for (Class<?> c = k; c != null && c != Object.class; c = c.getSuperclass()) {
+                for (Field g : c.getDeclaredFields()) {
+                    if (!Modifier.isStatic(g.getModifiers()) && java.util.List.class.isAssignableFrom(g.getType())) {
+                        g.setAccessible(true);
+                        Object v = g.get(brush);
+                        if (v instanceof java.util.List<?> l && !l.isEmpty() && StoryTrayHook.toArgbColors(l) != null) {
+                            f = g;
+                            break;
+                        }
+                    }
+                }
+                if (f != NONE) break;
+            }
+            BRUSH_COLORS.put(k, f);
+        }
+        if (f == NONE) return null;
+        Object v = f.get(brush);
+        return v instanceof java.util.List<?> l && !l.isEmpty() ? StoryTrayHook.toArgbColors(l) : null;
+    }
+
+    private static final Field NONE;
+    static {
+        Field none = null;
+        try {
+            none = StoryRingHook.class.getDeclaredField("loggedBorder");
+        } catch (NoSuchFieldException ignored) { }
+        NONE = none;
+    }
+
+    /** Finds drawContent and the size getters on Compose's content draw scope; false when they aren't there. */
+    private static synchronized boolean scopeReady(Class<?> scope) {
+        if (drawContent != null && drawContent.getDeclaringClass() == scope) return true;
+        Method content = null;
+        int contents = 0;
+        for (Method m : scope.getDeclaredMethods()) {
+            if (m.getParameterTypes().length == 0 && m.getReturnType() == void.class) {
+                content = m;
+                contents++;
+            }
+        }
+        ArrayList<Method> sizes = new ArrayList<>();
+        for (Method m : scope.getMethods()) {
+            if (m.getParameterTypes().length == 0 && m.getReturnType() == long.class) sizes.add(m);
+        }
+        if (contents != 1 || sizes.isEmpty()) {
+            ModuleLog.line(TAG + "❌ compose ring: drawContent " + contents + ", size getters " + sizes.size()
+                    + " on " + scope.getName());
+            return false;
+        }
+        content.setAccessible(true);
+        sizeMethods = sizes.toArray(new Method[0]);
+        drawContent = content;
+        return true;
+    }
+
+    /** The node's width and height from the scope's packed-long getters (size and centre; the larger is the size). */
+    private static long nodeSize(Object scope) throws Exception {
+        float width = 0f, height = 0f;
+        for (Method m : sizeMethods) {
+            long packed = (Long) m.invoke(scope);
+            float x = Float.intBitsToFloat((int) (packed >> 32)), y = Float.intBitsToFloat((int) packed);
+            if (Float.isFinite(x) && Float.isFinite(y) && x > width && y > 0f) { width = x; height = y; }
+        }
+        return ((long) Float.floatToRawIntBits(width) << 32) | (Float.floatToRawIntBits(height) & 0xffffffffL);
+    }
+
+    /**
+     * Draws the design in a ring that fills a {@code width x height} box with Instagram's stroke,
+     * then the content. With {@code contentFirst} the content goes first, so a character can lean
+     * over the photo when the photo is that content.
+     */
+    private static void drawRing(Object key, Canvas c, Object scope, int style, float width, float height, float w,
+                                 boolean contentFirst) throws Exception {
+        float size = Math.min(width, height);
+        float cx = width / 2f, cy = height / 2f;
+        RectF ring = new RectF(cx - size / 2f + w / 2f, cy - size / 2f + w / 2f, cx + size / 2f - w / 2f, cy + size / 2f - w / 2f);
+        RingArt art = NODE_ARTS.get(key);
+        if (art == null || art.style() != style) {
+            art = new RingArt(style, System.identityHashCode(key));
+            NODE_ARTS.put(key, art);
+        }
+        if (art.scene()) {
+            if (contentFirst) drawContent.invoke(scope);
+            float r = ring.width() / 2f;
+            boolean dark = (android.content.res.Resources.getSystem().getConfiguration().uiMode
+                    & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+            if (!art.drawScene(c, cx, cy, r, w, r + w / 2f - w * 2.25f, 0L, dark)) art.draw(c, ring, w, 0L, false);
+            if (!contentFirst) drawContent.invoke(scope);
+        } else {
+            art.draw(c, ring, w, 0L, false);
+            drawContent.invoke(scope);
+        }
+    }
+
+    /** Draws our ring for one Compose ring; false leaves it to Instagram (seen, error, Close Friends, unknown). */
+    private static boolean drawNode(Object node, Object scope, int style) throws Exception {
+        Object spec = nodeSpec.get(node);
+        if (spec == null) return skip("no spec");
+        Object name = specName.get(spec);
+        if ("inactive".equals(name) || "error".equals(name)) return skip("spec " + name);
+        for (Field f : specLists) {
+            if (f.get(spec) instanceof java.util.List<?> list && !list.isEmpty()) {
+                int[] cols = StoryTrayHook.toArgbColors(list);
+                if (cols == null) continue;
+                if (cols.length < 2 || StoryTrayHook.isCloseFriends(cols)) return skip("colours " + cols.length);   // one colour = seen grey
+            }
+        }
+        Canvas c = canvasOf(scope);
+        if (c == null) return skip("no canvas on " + scope.getClass().getName());
+        // The canvas is at the node's top-left; the scope knows the node's size.
+        long box = nodeSize(scope);
+        float width = Float.intBitsToFloat((int) (box >> 32)), height = Float.intBitsToFloat((int) box);
+        float density = android.content.res.Resources.getSystem().getDisplayMetrics().density;
+        float w = nodeStrokeDp.getFloat(node) * density;
+        float size = Math.min(width, height);
+        if (w <= 0f || size <= 2f * w) return skip("size " + width + "x" + height + " stroke " + w);
+        // The avatar is this node's content: the character goes over it.
+        drawRing(node, c, scope, style, width, height, w, true);
+        if (!loggedCompose) {
+            loggedCompose = true;
+            ModuleLog.line(TAG + "first compose ring: design " + style + ", spec " + name + ", size " + size + ", stroke " + w);
+        }
+        return true;
+    }
+
+    private static final Set<String> SKIPS = Collections.synchronizedSet(new java.util.HashSet<>());
+
+    /** Logs once why a Compose ring is left to Instagram, so a device check shows the reason. */
+    private static boolean skip(String why) {
+        if (SKIPS.size() < 12 && SKIPS.add(why)) ModuleLog.line(TAG + "compose ring left to Instagram: " + why);
+        return false;
+    }
+
+    /** The android Canvas behind a Compose draw scope: a short field walk, remembered per scope class. */
+    @Nullable
+    private static Canvas canvasOf(Object scope) throws IllegalAccessException {
+        Field[] path = CANVAS_PATHS.get(scope.getClass());
+        if (path == null) {
+            path = findCanvasPath(scope);
+            if (path == null) return null;
+            CANVAS_PATHS.put(scope.getClass(), path);
+            StringBuilder b = new StringBuilder();
+            for (Field f : path) b.append(' ').append(f.getDeclaringClass().getName()).append('.').append(f.getName());
+            ModuleLog.line(TAG + "compose canvas path" + b);
+        }
+        Object o = scope;
+        for (Field f : path) {
+            if (o == null) return null;
+            o = f.get(o);
+        }
+        return o instanceof Canvas canvas ? canvas : null;
+    }
+
+    /** Breadth-first through instance fields, up to four steps, to the first android Canvas. */
+    @Nullable
+    private static Field[] findCanvasPath(Object scope) {
+        java.util.ArrayDeque<Object[]> queue = new java.util.ArrayDeque<>();
+        java.util.Set<Object> seen = Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        queue.add(new Object[]{scope, new Field[0]});
+        seen.add(scope);
+        while (!queue.isEmpty()) {
+            Object[] item = queue.poll();
+            Object o = item[0];
+            Field[] path = (Field[]) item[1];
+            if (path.length >= 4) continue;
+            for (Class<?> k = o.getClass(); k != null && k != Object.class; k = k.getSuperclass()) {
+                if (k.getName().startsWith("android.") || k.getName().startsWith("java.")) break;
+                for (Field f : k.getDeclaredFields()) {
+                    if (Modifier.isStatic(f.getModifiers())) continue;
+                    Class<?> t = f.getType();
+                    if (t.isPrimitive() || t.isArray() || t == String.class) continue;
+                    Object v;
+                    try {
+                        f.setAccessible(true);
+                        v = f.get(o);
+                    } catch (Throwable e) {
+                        continue;
+                    }
+                    if (v == null || !seen.add(v)) continue;
+                    Field[] next = java.util.Arrays.copyOf(path, path.length + 1);
+                    next[path.length] = f;
+                    if (v instanceof Canvas) return next;
+                    if (v instanceof View || v instanceof Context) continue;
+                    queue.add(new Object[]{v, next});
+                }
+            }
+        }
+        return null;
     }
 
     private static boolean draw(View v, Canvas c, int style) throws Exception {

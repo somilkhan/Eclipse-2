@@ -1568,6 +1568,13 @@ public class Module {
                         ModuleLog.line("(InstaEclipse | StoryTray): ❌ Failed to hook");
                     }
 
+                    // Characters design on the DM chats list's story rings (Compose borders)
+                    try {
+                        if (!skip("StoryRingHook")) ps.reso.instaeclipse.mods.extras.StoryRingHook.installBorder(dexKitBridge, hostClassLoader);
+                    } catch (Throwable t) {
+                        ModuleLog.line("(InstaEclipse | StoryRing): ❌ Failed to hook border rings: " + t);
+                    }
+
                     // Story Download
                     try {
                         if (!skip("StoryDownloadHook")) new StoryDownloadHook().install(dexKitBridge, lpparam.classLoader);

@@ -320,7 +320,7 @@ public final class StoryTrayHook {
     }
 
     /** ARGB per element, or null when an element is not a boxed/wrapped packed color understood here. */
-    private static int[] toArgbColors(List<?> colors) {
+    public static int[] toArgbColors(List<?> colors) {
         int[] out = new int[colors.size()];
         for (int i = 0; i < colors.size(); i++) {
             Integer argb = toArgbColor(colors.get(i));
