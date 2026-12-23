@@ -107,6 +107,7 @@ public final class PatcherActivity extends SubScreenActivity {
     // Options
     private Row whatRow, cleanRow, originalRow, keepRow, whereRow, clearRow, keyRow, restoreRow;
     private MaterialButton clearButton, keyButton, restoreButton;
+    private TextView beforeNote;
     // Patch
     private TextView steps;
     private Row patchProblemRow;
@@ -134,6 +135,8 @@ public final class PatcherActivity extends SubScreenActivity {
     /** The Instagram on this phone; null until it was read. */
     @Nullable private InstalledInstagram phone;
     private boolean phoneUsable;
+    /** An Instagram patched with this phone's key (or the shared one) is installed already. */
+    private boolean patchedBefore;
     @Nullable private String keySha;
     private boolean keyBroken;
     @Nullable private char[] keyPassword;
@@ -441,7 +444,7 @@ public final class PatcherActivity extends SubScreenActivity {
         RowGroup what = Ui.section(page, getString(R.string.patch_what));
         whatRow = new Row(this).title(R.string.patch_source_none);
         what.addView(whatRow);
-        Ui.note(what, getString(R.string.patch_before_body));
+        beforeNote = Ui.note(what, getString(R.string.patch_before_body));
         what.addView(new Row(this).title(R.string.links_title)
                 .opens(() -> startActivity(new Intent(this, DefaultLinksActivity.class))));
 
@@ -862,6 +865,12 @@ public final class PatcherActivity extends SubScreenActivity {
             String pkg = patched != null ? patched : requested != null ? requested : AppLinks.instagram(app);
             InstalledInstagram ig = InstalledInstagram.read(app, pkg == null ? InstagramSignature.PACKAGE : pkg);
             boolean usable = InstalledInstagram.usable(app, ig);
+            boolean before = ig.patched();
+            for (String other : ps.reso.instaeclipse.utils.core.CommonUtils.SUPPORTED_PACKAGES) {
+                if (before) break;
+                if (!other.equals(ig.pkg)) before = InstalledInstagram.read(app, other).patched();
+            }
+            boolean again = before;
             String sha = null;
             boolean broken = false;
             try {
@@ -876,6 +885,7 @@ public final class PatcherActivity extends SubScreenActivity {
                 if (isFinishing() || isDestroyed()) return;
                 phone = ig;
                 phoneUsable = usable;
+                patchedBefore = again;
                 keySha = mine;
                 keyBroken = bad;
                 if (flow.fromPhone && !usable && flow.worker == null) flow.fromPhone = false;
@@ -1254,6 +1264,9 @@ public final class PatcherActivity extends SubScreenActivity {
         whatRow.title(version != null ? getString(R.string.patch_version, version)
                         : flow.sourceName != null ? flow.sourceName : getString(R.string.patch_what_file))
                 .support(getString(R.string.patch_what_sub, BuildConfig.VERSION_NAME));
+        // "The first time, it is removed" is only for a first patch, not for patching our own again.
+        boolean first = flow.fromPhone ? phone == null || !phone.patched() : !patchedBefore;
+        beforeNote.setVisibility(first ? View.VISIBLE : View.GONE);
         boolean keep = keepCopy();
         keepRow.setChecked(keep);
         whereRow.setVisibility(keep ? View.VISIBLE : View.GONE);
