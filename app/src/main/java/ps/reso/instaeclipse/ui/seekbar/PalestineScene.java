@@ -46,16 +46,18 @@ final class PalestineScene {
                 d = min(d, dome);
                 d = min(d, max(r - 0.55, abs(p.y - 36.5) - 3.0));               // finial rod
                 d = min(d, length(p - float3(0.0, 36.2, 0.0)) - 1.05);
-                float2 c = p.xy - float2(0.0, 40.6);
-                float cr = max(length(c) - 1.8, 1.45 - length(c - float2(0.0, 0.75)));
-                return min(d, max(cr, abs(p.z) - 0.4));
+                // the crescent, crossed so it looks the same after each quarter turn
+                float2 c = p.xy - float2(0.0, 40.6), c2 = p.zy - float2(0.0, 40.6);
+                float cr = max(max(length(c) - 1.8, 1.45 - length(c - float2(0.0, 0.75))), abs(p.z) - 0.4);
+                cr = min(cr, max(max(length(c2) - 1.8, 1.45 - length(c2 - float2(0.0, 0.75))), abs(p.x) - 0.4));
+                return min(d, cr);
             }
             // Albedo (rgb) and gloss (a). pm = metres per pixel, used to soften patterns too fine to draw.
-            float4 palMat(float3 p, float pm, float sweep) {
+            float4 palMat(float3 p, float pm, float4 sweep) {
                 float r = length(p.xz), e = pm * 0.7;
                 if (p.y > 20.1 && r < 11.0 || p.y > 33.0) {
                     float3 g = float3(0.95, 0.68, 0.24);
-                    float sw = (p.x * 0.8 + p.z * 0.3 + (p.y - 27.0) * 0.6 - sweep) / 3.5;
+                    float sw = (dot(p - float3(0.0, 27.0, 0.0), sweep.xyz) - sweep.w) / 3.5;
                     g = mix(g, float3(1.0, 0.93, 0.66), 0.8 * exp(-sw * sw));
                     return float4(g, 1.0);
                 }
@@ -70,7 +72,7 @@ final class PalestineScene {
                     float w = smoothstep(e, -e, u - 0.95) * smoothstep(e, -e, max(13.6 - p.y, p.y - 16.6 - sqrt(max(0.9 - u * u, 0.0)) * 0.9));
                     c = mix(c, float3(0.03, 0.06, 0.16), w);
                     float band = smoothstep(e, -e, abs(p.y - 18.6) - 0.9);
-                    float gl = mix(step(0.55, vnoise(float2(a * 40.0, p.y * 3.0))), 0.35, palSat(pm - 0.5));
+                    float gl = mix(step(0.55, vnoise(float2(fract(a * 16.0 / TAU) * 6.0, p.y * 3.0))), 0.35, palSat(pm - 0.5));
                     c = mix(c, mix(float3(0.06, 0.14, 0.42), float3(0.93, 0.94, 0.96), gl), band);
                     c = mix(c, float3(0.35, 0.68, 0.8), smoothstep(e, -e, abs(p.y - 12.6) - 0.35));
                     return float4(c, 0.55);
@@ -95,7 +97,7 @@ final class PalestineScene {
                 float band = smoothstep(e, -e, abs(p.y - 10.25) - 0.6);
                 float gl = mix(step(0.55, vnoise(float2(f.y * 2.0, p.y * 3.0))), 0.35, palSat(pm - 0.5));
                 c = mix(c, mix(float3(0.06, 0.14, 0.42), float3(0.93, 0.94, 0.96), gl), band);
-                c = mix(c, float3(0.86, 0.9, 0.92), smoothstep(e, -e, 9.55 - abs(f.y)) * 0.0 + smoothstep(-e, e, abs(f.y) - 9.45));
+                c = mix(c, float3(0.86, 0.9, 0.92), smoothstep(-e, e, abs(f.y) - 9.45));       // the corners
                 return float4(c, 0.55);
             }
             // Camera: pitch looks down a little, yaw turns the building.
@@ -137,7 +139,7 @@ final class PalestineScene {
                 for (int i = 0; i < 5; i++) { float d = palMap(p + n * 0.2 + kl * st); sh = min(sh, 4.0 * d / st); st += clamp(d, 1.0, 6.0); }
                 sh = smoothstep(0.0, 1.0, palSat(sh));
                 float ao = palSat(0.45 + 0.55 * palMap(p + n * 2.5) / 2.5);
-                float4 mt4 = palMat(p, pm, -24.0 + 48.0 * fract(uT / 6.0));
+                float4 mt4 = palMat(p, pm, float4(palW(float3(0.8, 0.6, 0.3), cy, sy, cp, sp), -24.0 + 48.0 * fract(uT / 6.0)));
                 float3 alb = mt4.rgb * mt4.rgb;
                 float nl = dot(w, key), dif = palSat(nl) * sh;
                 float gold = step(0.9, mt4.a);
@@ -186,7 +188,6 @@ final class PalestineScene {
                 float lam = 0.62 + 0.38 * (dot(rd, normalize(float2(-0.55, -0.83))) * s * 0.85 + sqrt(1.0 - s * s) * 0.5);
                 float3 t = float3(0.12, 0.3, 0.66);
                 float2 q = float2(g.x, -v);
-                float arch = max(abs(q.x) * 1.15 + abs(q.y + 0.06) * 0.0 - 0.27 * cl, max(length(q - float2(0.0, -0.05)) - 0.3, 0.0));
                 float lz = abs(q.x) / (0.32 * cl) + abs(q.y) / 0.3 - 1.0;
                 t = mix(t, float3(0.94, 0.95, 0.96), fill(lz * 0.25));
                 t = mix(t, float3(0.25, 0.66, 0.78), fill(lz * 0.25 + 0.06));
@@ -261,11 +262,11 @@ final class PalestineScene {
                 return min(d, max(cr, abs(p.z) - 0.25));
             }
             // Albedo (rgb) and gloss (a). pm = metres per pixel, used to soften patterns too fine to draw.
-            float4 palMat(float3 p, float pm, float sweep) {
+            float4 palMat(float3 p, float pm, float4 sweep) {
                 float r = length(p.xz), e = pm * 0.7;
                 if (p.y > 20.1 && r < 11.0 || p.y > 33.0) {
                     float3 g = float3(0.95, 0.68, 0.24);
-                    float sw = (p.x * 0.8 + p.z * 0.3 + (p.y - 27.0) * 0.6 - sweep) / 3.5;
+                    float sw = (dot(p - float3(0.0, 27.0, 0.0), sweep.xyz) - sweep.w) / 3.5;
                     g = mix(g, float3(1.0, 0.93, 0.66), 0.8 * exp(-sw * sw));
                     return float4(g, 1.0);
                 }
@@ -280,7 +281,7 @@ final class PalestineScene {
                     float w = smoothstep(e, -e, u - 0.95) * smoothstep(e, -e, max(13.6 - p.y, p.y - 16.6 - sqrt(max(0.9 - u * u, 0.0)) * 0.9));
                     c = mix(c, float3(0.03, 0.06, 0.16), w);
                     float band = smoothstep(e, -e, abs(p.y - 18.6) - 0.9);
-                    float gl = mix(step(0.55, vnoise(float2(a * 40.0, p.y * 3.0))), 0.35, palSat(pm - 0.5));
+                    float gl = mix(step(0.55, vnoise(float2(fract(a * 16.0 / TAU) * 6.0, p.y * 3.0))), 0.35, palSat(pm - 0.5));
                     c = mix(c, mix(float3(0.06, 0.14, 0.42), float3(0.93, 0.94, 0.96), gl), band);
                     c = mix(c, float3(0.35, 0.68, 0.8), smoothstep(e, -e, abs(p.y - 12.6) - 0.35));
                     return float4(c, 0.55);
@@ -305,7 +306,7 @@ final class PalestineScene {
                 float band = smoothstep(e, -e, abs(p.y - 10.25) - 0.6);
                 float gl = mix(step(0.55, vnoise(float2(f.y * 2.0, p.y * 3.0))), 0.35, palSat(pm - 0.5));
                 c = mix(c, mix(float3(0.06, 0.14, 0.42), float3(0.93, 0.94, 0.96), gl), band);
-                c = mix(c, float3(0.86, 0.9, 0.92), smoothstep(e, -e, 9.55 - abs(f.y)) * 0.0 + smoothstep(-e, e, abs(f.y) - 9.45));
+                c = mix(c, float3(0.86, 0.9, 0.92), smoothstep(-e, e, abs(f.y) - 9.45));       // the corners
                 return float4(c, 0.55);
             }
             // Camera: pitch looks down a little, yaw turns the building.
@@ -396,7 +397,7 @@ final class PalestineScene {
                         float3 key = normalize(mix(float3(-0.55, 0.6, 0.6), float3(0.25, -0.15, 1.0), D));
                         float3 kc = mix(float3(1.95, 1.8, 1.55), float3(1.6, 1.1, 0.7), D);
                         float ao = palSat(0.45 + 0.55 * palMap(p + n * 2.5) / 2.5);
-                        float4 mt4 = palMat(p, pm, -30.0 + 60.0 * smoothstep(0.0, 1.0, fract(t / 60.0)) * 1.6);
+                        float4 mt4 = palMat(p, pm, float4(palW(float3(0.8, 0.6, 0.3), cy, sy, cp, sp), -30.0 + 96.0 * smoothstep(0.0, 1.0, fract(t / 60.0))));
                         float gold = step(0.9, mt4.a);
                         float3 alb = mt4.rgb * mt4.rgb;
                         float dif = palSat(dot(w, key));
