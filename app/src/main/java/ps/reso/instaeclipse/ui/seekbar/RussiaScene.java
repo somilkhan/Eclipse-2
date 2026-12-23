@@ -137,23 +137,23 @@ final class RussiaScene {
                 float hk = 1.0;
                 for (int i = 0; i < 3; i++) {
                     float fi = float(i);
-                    float k = 1.0 - 0.2 * fi;
-                    float a = a0 - (fi * 1.95 - fi * fi * 0.15) / ringLen();
+                    float k = fi == 0.0 ? 1.0 : (fi == 1.0 ? 0.72 : 0.52);
+                    float a = a0 - ((fi == 0.0 ? 0.0 : (fi == 1.0 ? 2.85 : 4.9)) - 2.2) / ringLen();
                     float2 q = at(p, a);
                     q = float2(q.x, 0.4 - q.y);
-                    q = rot(q, 0.14 * sin(uT * TAU / 1.5 - fi * 0.35));
+                    q = rot(q, 0.1 * sin(uT * TAU / 1.5 - fi * 0.35));
                     // soft contact shadow on the band
-                    c = over(c, float3(0.0), 0.35 * exp(-pow(q.x / (0.95 * k), 2.0) - pow((q.y - 0.15) / 0.3, 2.0)) * band(p));
-                    if (hit < 0.0 && abs(q.x) < 0.92 * k && q.y > -0.25 && q.y < 2.7 * k) { hit = fi; hq = q; hk = k; }
+                    c = over(c, float3(0.0), 0.35 * exp(-pow(q.x / (1.7 * k), 2.0) - pow((q.y - 0.15) / 0.35, 2.0)) * band(p));
+                    if (hit < 0.0 && abs(q.x) < 1.8 * k && q.y > -0.3 && q.y < 5.6 * k) { hit = fi; hq = q; hk = k; }
                 }
                 if (hit >= 0.0) {
-                    float a = a0 - (hit * 1.95 - hit * hit * 0.15) / ringLen();
+                    float a = a0 - ((hit == 0.0 ? 0.0 : (hit == 1.0 ? 2.85 : 4.9)) - 2.2) / ringLen();
                     float gg = a * TAU;
                     float2 tt = float2(cos(gg), sin(gg)), nn = float2(sin(gg), -cos(gg));
                     float3 L = normalize(float3(dot(L2, tt), dot(L2, -nn), 0.75));
                     float3 base = hit == 0.0 ? float3(0.8, 0.1, 0.1) : (hit == 1.0 ? float3(0.14, 0.5, 0.3) : float3(0.18, 0.36, 0.78));
                     float3 sc = hit == 0.0 ? float3(0.95, 0.72, 0.18) : float3(0.82, 0.1, 0.12);
-                    float4 d = ruDoll(hq, 5.5 / hk, L, base, sc);
+                    float4 d = ruDoll(hq, 2.56 / hk, L, base, sc);
                     c = d + c * (1.0 - d.a);
                 }
                 return c;

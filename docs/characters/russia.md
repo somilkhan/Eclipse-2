@@ -44,7 +44,7 @@ The band is a turned and lacquered wooden hoop: black lacquer lit like a rounded
 light top-left, a long specular streak), gold rims at both edges, and Khokhloma painting on
 it: a gold wavy stem with travka curls and red berry clusters. Three nesting dolls (big,
 middle, small) travel one lap in 24 s, each rocking gently (period 1.5 s), standing on the
-band with their heads towards the photo. They are raymarched 3D SDFs (body + head, flat
+band with their heads towards the photo; the big doll is about 5.5 strokes tall and leans over the photo edge inside its own sector. They are raymarched 3D SDFs (body + head, flat
 base), lacquered red / green / blue with a cream face, rosy cheeks, gold trim, apron with a
 red flower, specular highlight, AO and a thin dark outline.
 
