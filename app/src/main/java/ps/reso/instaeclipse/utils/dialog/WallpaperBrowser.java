@@ -205,6 +205,8 @@ public final class WallpaperBrowser {
             });
             // Five tabs: each gets room by its word length, so a long one (Characters) doesn't break mid-word.
             ((LinearLayout.LayoutParams) c.getLayoutParams()).weight = 6 + label.length();
+            c.setMaxLines(1);   // one line: the text shrinks a little instead of breaking a word
+            c.setPadding(sheet.dp(3), c.getPaddingTop(), sheet.dp(3), c.getPaddingBottom());
             tabRow.addView(c);
         }
     }
