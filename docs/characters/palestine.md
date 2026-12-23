@@ -43,26 +43,32 @@ is made of the building's own blue tiles.
 3. A pale stone platform under it.
 
 ## Ring (full)
-The band is a run of glazed Ottoman tiles. Each cell is a cobalt tile with a white pointed-arch panel and a
-turquoise centre, between thin marble rims. It is lit like a rounded moulding (bevel, top light, specular)
-and a slow glint runs round it once every 24 s. The Dome of the Rock stands upright at 6 o'clock with its
-platform on the band and rises into the gap over the photo's lower edge. It is raymarched (one map, 28 steps)
-and lit from the top left with wrap light, AO and a gold specular. It turns slowly, one eighth of a turn every
-24 s, so the octagon looks the same at the loop seam. A light sweeps across the gold. Two small olive sprigs
-stand on the band on each side of it.
+The band is a run of glazed Ottoman tiles. Each cell is a cobalt tile with a white lozenge panel and a
+turquoise heart, between marble rims. It is lit like a rounded moulding (bevel, top light, specular), and a
+glint runs round it once every 24 s. The Dome of the Rock always stands upright at 6 o'clock, about 5.5
+strokes tall, with its platform on the band (out to rv +1.0) and the dome rising over the photo's lower edge
+inside its own sector. It is raymarched (one map, 28 steps, 4-tap normal, 5-step soft shadow, 1 AO tap) and
+lit from the top left. The gold is metallic, with a dark lower reflection and a bright sky reflection. A thin
+dark outline comes from the march's closest miss. The building turns a quarter turn every 24 s, because the
+plan, the 4 porches and the 16 drum windows repeat every quarter turn. The crescent is drawn crossed so the
+loop is seamless. A light sweeps the gold every 6 s. Olive sprigs lie on the band on each side and sway
+over 4 s.
 
 ## Small ring
-A two-colour cobalt and white tile band. The hero is the same building as a bold sticker: a stone platform, a
-blue octagon with a marble base, a drum, a gold dome and a finial, with a thick dark outline. It has a
-top-left key-light gradient and one specular spot on the dome, and stands at 6 o'clock. Fine tiles and windows
-are left out.
+A two-colour cobalt and white tile band. The hero is the same building as a bold sticker about 5 strokes tall
+at 6 o'clock: a stone platform, a blue octagon with a row of dark window slots on a marble base, the side
+faces turned away and shaded, a drum with its white band, a slightly pointed gold dome, and the finial, all
+with a thick dark outline. It has a top-left key gradient, a shadow crescent on the dome, and one specular
+glint that slides over 6 s.
 
 ## Chat scene
-Jerusalem's old city skyline. In light mode it is late afternoon (warm sky, sunlit stone). In dark mode it
-is dusk (deep blue sky, a thin crescent moon, warm window lights). The Dome of the Rock is raymarched in its
-own box low on the screen, with the sun or floodlight on its gold. Behind it are limestone houses with small
-white roof domes, the crenellated city wall and the Mount of Olives ridge in haze. Old olive trees in the
-foreground sway slowly (20-40 s periods). The middle of the screen stays plain sky for the messages. The one
+The classic view west from the Mount of Olives. The olive trees in front sway on a 20 s period. Behind
+them is the crenellated eastern city wall with the sealed double arch of the Golden Gate. Behind the wall,
+on its pale platform, stands the raymarched Dome of the Rock (one map, 40 steps), about 0.5 of the screen
+wide, low on the screen. Beyond it are the old city's stone houses with small white roof domes and two
+slender towers, then the western hills in haze. Light mode is a clear morning, front-lit, with soft clouds
+drifting in a 120 s loop. Dark mode is dusk: a rose glow behind the city, a thin crescent moon, the dome
+floodlit warm from below and lit windows. The middle of the screen is plain sky for the messages. The one
 slow event is a light sweeping across the dome once every 60 s.
 
 ## What NOT to do
