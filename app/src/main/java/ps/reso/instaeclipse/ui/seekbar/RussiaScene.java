@@ -223,18 +223,33 @@ final class RussiaScene {
             }
             """;
 
-    // Russia: black and gold khokhloma band, one big red matryoshka rocking round it.
+    // Russia: black and gold lacquer band, one red matryoshka sticker, lit from the top left,
+    // rocking round it.
     static final String SMALL = """
+            // A part lit like a ball: n2 is the point relative to the part's centre over its radius.
+            float3 ruLit(float3 col, float2 n2) {
+                float l = dot(clamp(n2, -1.0, 1.0), float2(-0.55, 0.65));
+                return col * (0.78 + 0.42 * l - 0.18 * dot(n2, n2));
+            }
             float4 ring(float2 p) {
-                float4 c = sBand(p, float3(0.08, 0.06, 0.05), float3(0.92, 0.7, 0.24), fit(3.0));
+                float4 c = sBand(p, float3(0.08, 0.06, 0.05), float3(0.88, 0.62, 0.2), fit(3.0));
                 float k = 2.4;
                 float2 q = sAt(p, uT / 24.0, k) - float2(0.0, 0.22);
                 float r = 0.2 * sin(uT * TAU / 2.0), cr = cos(r), sr = sin(r);
                 q = float2(cr * q.x + sr * q.y, -sr * q.x + cr * q.y);
-                float d = smin(sdEllipse(q - float2(0.0, 0.38), float2(0.42, 0.4)), sdCircle(q - float2(0.0, 0.88), 0.28), 0.1);
-                c = sPart(c, d, k, float3(0.84, 0.12, 0.1));
-                c = sCol(c, sdEllipse(q - float2(0.0, 0.32), float2(0.24, 0.24)), k, float3(0.98, 0.84, 0.5));
-                c = sCol(c, sdCircle(q - float2(0.0, 0.88), 0.17), k, float3(0.98, 0.88, 0.76));
+                float bd = sdEllipse(q - float2(0.0, 0.38), float2(0.42, 0.4));
+                float hd = sdCircle(q - float2(0.0, 0.88), 0.28);
+                float d = smin(bd, hd, 0.1);
+                c = sInk(c, d, k);
+                float2 nb = (q - float2(0.0, 0.38)) / float2(0.42, 0.4);
+                float2 nh = (q - float2(0.0, 0.88)) / 0.28;
+                c = sCol(c, d, k, ruLit(float3(0.86, 0.12, 0.1), nb));
+                c = sCol(c, hd, k, ruLit(float3(0.98, 0.74, 0.2), nh));
+                c = sCol(c, sdEllipse(q - float2(0.0, 0.33), float2(0.24, 0.24)), k, ruLit(float3(0.98, 0.92, 0.8), nb));
+                c = sCol(c, sdCircle(q - float2(0.0, 0.33), 0.09), k, float3(0.85, 0.12, 0.1));
+                c = sCol(c, sdCircle(q - float2(0.0, 0.86), 0.17), k, ruLit(float3(0.99, 0.88, 0.77), nh * 0.6));
+                // one gloss highlight on the lacquer
+                c = over(c, float3(1.0), 0.85 * smoothstep(0.1, 0.02, length((q - float2(-0.2, 0.5)) / float2(1.0, 1.6))));
                 return c;
             }
             """;
