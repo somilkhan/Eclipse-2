@@ -656,4 +656,9 @@
     <string name="sb_ring_still_short">静止</string>
     <string name="sb_ring_still">静止光圈</string>
     <string name="sb_ring_still_desc">光圈不再移动。省电模式始终会让它们停下。</string>
+    <string name="sb_look">外观</string>
+    <string name="sb_look_desc">3D 会像真实物体一样为角色的颜色打光。朴素则在这里保留 Instagram 自己的样子。</string>
+    <string name="sb_look_3d">3D</string>
+    <string name="sb_look_flat">平面</string>
+    <string name="sb_look_plain">朴素（Instagram 原样）</string>
 </resources>

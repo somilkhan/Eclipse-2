@@ -631,4 +631,9 @@
     <string name="sb_ring_still_short">Parado</string>
     <string name="sb_ring_still">Anéis parados</string>
     <string name="sb_ring_still_desc">Os anéis param de se mexer. A economia de bateria sempre os para.</string>
+    <string name="sb_look">Aparência</string>
+    <string name="sb_look_desc">O 3D ilumina as cores da personagem como um objeto real. Simples mantém aqui a aparência do Instagram.</string>
+    <string name="sb_look_3d">3D</string>
+    <string name="sb_look_flat">Plano</string>
+    <string name="sb_look_plain">Simples (do Instagram)</string>
 </resources>

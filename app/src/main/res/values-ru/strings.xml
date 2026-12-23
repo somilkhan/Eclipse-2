@@ -633,4 +633,9 @@
     <string name="sb_ring_still_short">Стоит</string>
     <string name="sb_ring_still">Неподвижные кольца</string>
     <string name="sb_ring_still_desc">Кольца перестают двигаться. Режим энергосбережения всегда их останавливает.</string>
+    <string name="sb_look">Вид</string>
+    <string name="sb_look_desc">3D освещает цвета персонажа как настоящий предмет. Обычный оставляет здесь вид Instagram.</string>
+    <string name="sb_look_3d">3D</string>
+    <string name="sb_look_flat">Плоский</string>
+    <string name="sb_look_plain">Обычный (как в Instagram)</string>
 </resources>

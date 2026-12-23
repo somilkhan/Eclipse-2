@@ -634,4 +634,9 @@
     <string name="sb_ring_still_short">Sabit</string>
     <string name="sb_ring_still">Sabit halqalar</string>
     <string name="sb_ring_still_desc">Halqalar hərəkət etmir. Enerji qənaəti onları həmişə dayandırır.</string>
+    <string name="sb_look">Görünüş</string>
+    <string name="sb_look_desc">3D personajın rənglərini real əşya kimi işıqlandırır. Sadə burada Instagram-ın öz görünüşünü saxlayır.</string>
+    <string name="sb_look_3d">3D</string>
+    <string name="sb_look_flat">Düz</string>
+    <string name="sb_look_plain">Sadə (Instagram-ın)</string>
 </resources>

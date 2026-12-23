@@ -567,4 +567,9 @@ Resta su questa schermata fino al termine.</string>
     <string name="sb_ring_still_short">Fermo</string>
     <string name="sb_ring_still">Anelli fermi</string>
     <string name="sb_ring_still_desc">Gli anelli smettono di muoversi. Il risparmio energetico li ferma sempre.</string>
+    <string name="sb_look">Aspetto</string>
+    <string name="sb_look_desc">Il 3D illumina i colori del personaggio come un oggetto vero. Semplice mantiene qui l\'aspetto di Instagram.</string>
+    <string name="sb_look_3d">3D</string>
+    <string name="sb_look_flat">Piatto</string>
+    <string name="sb_look_plain">Semplice (di Instagram)</string>
 </resources>

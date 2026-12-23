@@ -671,4 +671,9 @@
     <string name="sb_ring_still_short">Sabit</string>
     <string name="sb_ring_still">Sabit halkalar</string>
     <string name="sb_ring_still_desc">Halkalar hareket etmez. Pil tasarrufu onları her zaman durdurur.</string>
+    <string name="sb_look">Görünüm</string>
+    <string name="sb_look_desc">3D, karakterin renklerini gerçek bir nesne gibi aydınlatır. Sade burada Instagram\'ın kendi görünümünü korur.</string>
+    <string name="sb_look_3d">3D</string>
+    <string name="sb_look_flat">Düz</string>
+    <string name="sb_look_plain">Sade (Instagram\'ın)</string>
 </resources>

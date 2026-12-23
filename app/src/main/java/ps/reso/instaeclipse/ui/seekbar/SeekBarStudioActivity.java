@@ -237,6 +237,13 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
                     }));
             if (igLike) Ui.note(g, getString(R.string.cos_like_in_instagram));
         }
+        if (place == PlacePreviewView.STORY || place == PlacePreviewView.TYPING) {
+            String key = lookKey();
+            RowGroup g = Ui.section(placeBox, null);
+            ((LinearLayout.LayoutParams) g.getLayoutParams()).topMargin = Ui.dp(this, 12);
+            g.addView(new Row(this).title(R.string.sb_look).support(R.string.sb_look_desc)
+                    .end(getString(LOOKS[lookOf(prefs, key)])).opens(this::chooseLook));
+        }
         if (place == PlacePreviewView.FEED && !prefs.getBoolean("feedVideoSeekBar", false)) {
             RowGroup g = Ui.section(placeBox, null);
             ((LinearLayout.LayoutParams) g.getLayoutParams()).topMargin = Ui.dp(this, 12);
@@ -303,6 +310,30 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
         mark();
         warm();
         placeBox.post(this::wake);
+    }
+
+    /** The story bar's and typing dots' look: 3D, flat or Instagram's own (StoryBarArt.LOOK_*). */
+    private static final int[] LOOKS = {R.string.sb_look_3d, R.string.sb_look_flat, R.string.sb_look_plain};
+
+    private String lookKey() {
+        return place == PlacePreviewView.STORY ? "storyBarLook" : "typingLook";
+    }
+
+    static int lookOf(SharedPreferences prefs, String key) {
+        int v = prefs.getInt(key, StoryBarArt.LOOK_3D);
+        return v >= 0 && v < LOOKS.length ? v : StoryBarArt.LOOK_3D;
+    }
+
+    private void chooseLook() {
+        String key = lookKey();
+        String[] labels = new String[LOOKS.length];
+        for (int i = 0; i < LOOKS.length; i++) labels[i] = getString(LOOKS[i]);
+        GlassDialogs.builder(this).setTitle(R.string.sb_look)
+                .setSingleChoiceItems(labels, lookOf(CompanionPrefs.get(this), key), (d, w) -> {
+                    savePlace(key, w);
+                    d.dismiss();
+                    fillPlace();
+                }).show();
     }
 
     /** The grid's packs in order, each under its heading (0 = none): every design id appears once. */

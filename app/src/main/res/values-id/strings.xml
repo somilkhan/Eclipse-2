@@ -656,4 +656,9 @@ Tetap di layar ini sampai selesai.</string>
     <string name="sb_ring_still_short">Diam</string>
     <string name="sb_ring_still">Cincin diam</string>
     <string name="sb_ring_still_desc">Cincin berhenti bergerak. Penghemat baterai selalu menghentikannya.</string>
+    <string name="sb_look">Tampilan</string>
+    <string name="sb_look_desc">3D menyinari warna karakter seperti benda nyata. Polos mempertahankan tampilan bawaan Instagram di sini.</string>
+    <string name="sb_look_3d">3D</string>
+    <string name="sb_look_flat">Datar</string>
+    <string name="sb_look_plain">Polos (bawaan Instagram)</string>
 </resources>

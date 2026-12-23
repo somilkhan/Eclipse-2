@@ -635,4 +635,9 @@ Bleibe auf diesem Bildschirm, bis es fertig ist.</string>
     <string name="sb_ring_still_short">Still</string>
     <string name="sb_ring_still">Ringe still</string>
     <string name="sb_ring_still_desc">Die Ringe bewegen sich nicht mehr. Der Energiesparmodus hält sie immer an.</string>
+    <string name="sb_look">Aussehen</string>
+    <string name="sb_look_desc">3D beleuchtet die Farben der Figur wie einen echten Gegenstand. Schlicht behält hier Instagrams eigenes Aussehen.</string>
+    <string name="sb_look_3d">3D</string>
+    <string name="sb_look_flat">Flach</string>
+    <string name="sb_look_plain">Schlicht (Instagram)</string>
 </resources>

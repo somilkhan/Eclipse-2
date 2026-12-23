@@ -92,7 +92,7 @@ public final class TypingDotsHook {
                 protected void beforeHookedMethod(MethodHookParam p) {
                     if (broken) return;
                     int style = FeatureFlags.seekBarDesign(FeatureFlags.seekBarTyping);
-                    if (style <= 0 || !lively(null)) return;
+                    if (style <= 0 || FeatureFlags.typingLook == ps.reso.instaeclipse.ui.seekbar.StoryBarArt.LOOK_PLAIN || !lively(null)) return;
                     JitGuard.tick(p.method);
                     Object modifier = ((int) p.args[3] & 1) != 0 || p.args[1] == null ? companion : p.args[1];
                     if (modifier == null) return;
@@ -209,6 +209,7 @@ public final class TypingDotsHook {
             int style = FeatureFlags.seekBarDesign(FeatureFlags.seekBarTyping);
             if (style <= 0) return;
             if (art == null || art.style() != style) art = new TypingArt(style);
+            art.look(FeatureFlags.typingLook);
             boolean live = lively(getContext());
             float w = getWidth(), h = getHeight();
             long now = live ? SystemClock.uptimeMillis() : 0L;

@@ -27,6 +27,8 @@ public class FeatureFlags {
     public static volatile int seekBarTyping = -1;         // DM typing dots' own design, -1 = same as Characters
     public static volatile int ringSpeed = 100;             // story ring speed in percent, 0 = still (Sync on, or a design without its own)
     public static volatile boolean syncCharacters = true;  // every place uses the one Characters design
+    public static volatile int storyBarLook = 0;           // story progress bar with a design: 0 lit 3D, 1 flat colours, 2 Instagram's own
+    public static volatile int typingLook = 0;             // DM typing dots with a design: 0 lit 3D, 1 flat pearls, 2 Instagram's own
 
     /** The design a place draws: the synced one, or (Sync off) its own choice. */
     public static int seekBarDesign(int place) {

@@ -633,4 +633,9 @@ Stanna på den här skärmen tills det är klart.</string>
     <string name="sb_ring_still_short">Stilla</string>
     <string name="sb_ring_still">Stilla ringar</string>
     <string name="sb_ring_still_desc">Ringarna slutar röra sig. Batterisparläget stoppar dem alltid.</string>
+    <string name="sb_look">Utseende</string>
+    <string name="sb_look_desc">3D belyser figurens färger som ett riktigt föremål. Enkel behåller Instagrams eget utseende här.</string>
+    <string name="sb_look_3d">3D</string>
+    <string name="sb_look_flat">Platt</string>
+    <string name="sb_look_plain">Enkel (Instagrams)</string>
 </resources>

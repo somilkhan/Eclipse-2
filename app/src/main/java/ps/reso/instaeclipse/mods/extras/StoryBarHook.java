@@ -48,7 +48,7 @@ public final class StoryBarHook {
                 @Override
                 protected void beforeHookedMethod(MethodHookParam param) {
                     int style = FeatureFlags.seekBarDesign(FeatureFlags.seekBarStory);
-                    if (style <= 0 || !(param.args[0] instanceof Canvas)) return;
+                    if (style <= 0 || FeatureFlags.storyBarLook == StoryBarArt.LOOK_PLAIN || !(param.args[0] instanceof Canvas)) return;
                     JitGuard.tick(param.method);
                     View v = (View) param.thisObject;
                     Canvas real = (Canvas) param.args[0];
@@ -111,6 +111,7 @@ public final class StoryBarHook {
         for (Op o : ops) if (o.bitmap == null && o.paint.getAlpha() < 250) o.replay(c);
         StoryBarArt art = ARTS.get(v);
         if (art == null || art.style() != style) ARTS.put(v, art = new StoryBarArt(style));
+        art.look(FeatureFlags.storyBarLook);
         float dp = v.getResources().getDisplayMetrics().density;
         makeRoom(v, dp);
         float t = ValueAnimator.areAnimatorsEnabled() ? SystemClock.uptimeMillis() / 1000f : 0f;

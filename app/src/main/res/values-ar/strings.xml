@@ -630,4 +630,9 @@
     <string name="sb_ring_still_short">ثابتة</string>
     <string name="sb_ring_still">حلقات ثابتة</string>
     <string name="sb_ring_still_desc">تتوقف الحلقات عن الحركة. موفر البطارية يوقفها دائمًا.</string>
+    <string name="sb_look">المظهر</string>
+    <string name="sb_look_desc">ثلاثي الأبعاد يضيء ألوان الشخصية كأنها جسم حقيقي. العادي يُبقي مظهر إنستغرام هنا.</string>
+    <string name="sb_look_3d">ثلاثي الأبعاد</string>
+    <string name="sb_look_flat">مسطّح</string>
+    <string name="sb_look_plain">عادي (من إنستغرام)</string>
 </resources>

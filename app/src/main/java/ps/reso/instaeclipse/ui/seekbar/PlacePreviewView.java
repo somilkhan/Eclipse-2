@@ -41,6 +41,9 @@ public final class PlacePreviewView extends View {
     private float burstX = Float.NaN, burstY;
     private long nextLike, lastTap;
     private final List<RectF> filled = new ArrayList<>();
+    private final RectF[] played = {new RectF(), new RectF(), new RectF()};
+    /** The story bar's or typing dots' look (StoryBarArt.LOOK_*); Instagram's own draws like no design. */
+    private int look;
     private float[] wave;
     private long waveAt;
     private int waveSeed = 7;
@@ -54,12 +57,17 @@ public final class PlacePreviewView extends View {
         this.dark = dark;
         dp = ctx.getResources().getDisplayMetrics().density;
         if (place == FEED || place == REFRESH) bar = new SeekBarArt(style);
+        android.content.SharedPreferences prefs = ps.reso.instaeclipse.utils.core.CompanionPrefs.get(ctx);
+        if (place == STORY) look = SeekBarStudioActivity.lookOf(prefs, "storyBarLook");
+        if (place == TYPING) look = SeekBarStudioActivity.lookOf(prefs, "typingLook");
         if (place == STORY && style > 0) story = new StoryBarArt(style);
+        if (story != null) story.look(look);
         if (place == RING && style > 0) {
             rings = new RingArt[4];
             for (int i = 0; i < rings.length; i++) rings[i] = new RingArt(style, 9173 * (i + 1));
         }
         if (place == TYPING && style > 0) typing = new TypingArt(style);
+        if (typing != null) typing.look(look);
         nextLike = born + 500;
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     }
@@ -379,11 +387,14 @@ public final class PlacePreviewView extends View {
             rect.set(l, top, l + seg, top + th);
             c.drawRoundRect(rect, th / 2f, th / 2f, fill);
             float k = Math.max(0f, Math.min(1f, p - i));
-            if (k > 0f) filled.add(new RectF(l, top, l + seg * k, top + th));
+            if (k > 0f) {
+                played[i].set(l, top, l + seg * k, top + th);
+                filled.add(played[i]);
+            }
             if (k > 0f && k < 1f) headX = l + seg * k;
         }
         float t = android.animation.ValueAnimator.areAnimatorsEnabled() ? now / 1000f : 0f;
-        if (style == 0) for (RectF f : filled) {
+        if (style == 0 || look == StoryBarArt.LOOK_PLAIN) for (RectF f : filled) {
             fill.setColor(0xFFFFFFFF);
             c.drawRoundRect(f, th / 2f, th / 2f, fill);
         }
@@ -454,7 +465,7 @@ public final class PlacePreviewView extends View {
         c.drawRoundRect(rect, bh / 2f, bh / 2f, fill);
         int n = c.save();
         c.translate(rect.left + 10f * dp, bt + 3f * dp);
-        if (style == 0) {                                   // Instagram's grey dots, brightening one after another
+        if (style == 0 || look == StoryBarArt.LOOK_PLAIN) {  // Instagram's grey dots, brightening one after another
             for (int i = 0; i < 3; i++) {
                 float k = ((now + 1200L - i * 200L) % 1200L) / 1200f;
                 fill.setColor(ink(k < 0.5f ? (int) (0x55 + 0x70 * Math.sin(k * 2f * Math.PI)) : 0x55));

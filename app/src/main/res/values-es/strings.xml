@@ -636,4 +636,9 @@
     <string name="sb_ring_still_short">Quieto</string>
     <string name="sb_ring_still">Anillos quietos</string>
     <string name="sb_ring_still_desc">Los anillos dejan de moverse. El ahorro de batería siempre los detiene.</string>
+    <string name="sb_look">Aspecto</string>
+    <string name="sb_look_desc">3D ilumina los colores del personaje como un objeto real. Sencillo mantiene aquí el aspecto propio de Instagram.</string>
+    <string name="sb_look_3d">3D</string>
+    <string name="sb_look_flat">Plano</string>
+    <string name="sb_look_plain">Sencillo (de Instagram)</string>
 </resources>

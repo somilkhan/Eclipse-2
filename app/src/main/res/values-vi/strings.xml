@@ -408,4 +408,9 @@
     <string name="sb_ring_still_short">Đứng yên</string>
     <string name="sb_ring_still">Vòng đứng yên</string>
     <string name="sb_ring_still_desc">Các vòng ngừng chuyển động. Trình tiết kiệm pin luôn dừng chúng.</string>
+    <string name="sb_look">Giao diện</string>
+    <string name="sb_look_desc">3D chiếu sáng màu của nhân vật như một vật thật. Đơn giản giữ giao diện gốc của Instagram ở đây.</string>
+    <string name="sb_look_3d">3D</string>
+    <string name="sb_look_flat">Phẳng</string>
+    <string name="sb_look_plain">Đơn giản (của Instagram)</string>
 </resources>

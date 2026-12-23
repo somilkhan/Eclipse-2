@@ -937,6 +937,11 @@ Stay on this screen until it finishes.</string>
     <string name="sb_ring_still_short">Still</string>
     <string name="sb_ring_still">Still rings</string>
     <string name="sb_ring_still_desc">The rings stop moving. Battery saver always stops them.</string>
+    <string name="sb_look">Look</string>
+    <string name="sb_look_desc">3D lights the character\'s colours like a real object. Plain keeps Instagram\'s own look here.</string>
+    <string name="sb_look_3d">3D</string>
+    <string name="sb_look_flat">Flat</string>
+    <string name="sb_look_plain">Plain (Instagram\'s)</string>
     <string name="home_ig_row">Instagram</string>
     <string name="home_ig_state">%1$s · %2$s</string>
     <string name="home_ig_state_supported">Supported</string>
