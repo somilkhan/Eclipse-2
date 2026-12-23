@@ -3313,15 +3313,8 @@ public class DialogUtils {
                     .show();
         });
 
-        // Layout building
-        layout.addView(extremeModeSwitch);
-        layout.addView(focusRow[0]);
-        layout.addView(createActionRow(context, R.drawable.ic_timer, LimitDialogs.scheduleLabel(context, FeatureFlags.focusSchedule), A_MEDIA,
-                v -> LimitDialogs.schedule(context, FeatureFlags.focusSchedule, saved -> {
-                    FeatureFlags.focusSchedule = saved;
-                    SettingsManager.saveAllFlags();
-                    if (findFirstText(v) instanceof TextView t) t.setText(LimitDialogs.scheduleLabel(context, saved));
-                })));
+        // Layout building, as in the app: what people come here for first, then the parts that
+        // hold them to it (and can't be undone) under "Danger zone".
         layout.addView(createDivider(context));
         layout.addView(createEnableAllSwitch(context, enableAllSwitch));
         layout.addView(createDivider(context));
@@ -3331,6 +3324,18 @@ public class DialogUtils {
             groupCard.addView(s);
         }
         layout.addView(groupCard);
+
+        // feat_danger_zone reads "Danger zone:" (written for the app), so drop the colon for a header.
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.feat_danger_zone).replaceAll("[:：]\\s*$", "")));
+        layout.addView(cardOf(context,
+                createActionRow(context, R.drawable.ic_timer, LimitDialogs.scheduleLabel(context, FeatureFlags.focusSchedule), A_MEDIA,
+                        v -> LimitDialogs.schedule(context, FeatureFlags.focusSchedule, saved -> {
+                            FeatureFlags.focusSchedule = saved;
+                            SettingsManager.saveAllFlags();
+                            if (findFirstText(v) instanceof TextView t) t.setText(LimitDialogs.scheduleLabel(context, saved));
+                        })),
+                focusRow[0],
+                extremeModeSwitch));
 
         registerSectionToggleRows("distract", layout);
         showSectionDialog(context, I18n.t(context, R.string.ig_dialog_section_distraction_free), layout, () -> {
