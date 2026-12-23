@@ -102,7 +102,10 @@ public final class ProfileMenuHook {
     private static final String USER_DETAIL = "com.instagram.profile.fragment.UserDetailFragment";
     private static final String USER_DETAIL_MODEL = "com.instagram.profile.fragment.UserDetailViewModel";
     private static final String IG_LINEAR_LAYOUT = "com.instagram.common.ui.base.IgLinearLayout";
-    private static final String RIGHT_ROW_FIELD = "A07";
+    /** Row our button goes in. Field letters swap sides between builds (A07 = left on 459, right on 460). */
+    private static final String ROW_ID_NAME = "left_action_bar_buttons";
+    private static volatile int rowId;
+    private static volatile boolean rowPathLogged;
 
     private static final class BarState {
         volatile java.lang.ref.WeakReference<ViewGroup> rowRef;
@@ -401,15 +404,18 @@ public final class ProfileMenuHook {
         return false;
     }
 
+    @SuppressLint("DiscouragedApi")
     private static ViewGroup rightRowOf(View bar) {
         try {
-            for (Class<?> c = bar.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
-                try {
-                    Field f = c.getDeclaredField(RIGHT_ROW_FIELD);
-                    f.setAccessible(true);
-                    Object v = f.get(bar);
-                    if (v instanceof ViewGroup g) return g;
-                } catch (NoSuchFieldException ignored) { }
+            int id = rowId;
+            if (id == 0) {
+                // getPackageName() is fine in the clone: CloneResources asks again under the original name.
+                id = bar.getResources().getIdentifier(ROW_ID_NAME, "id", bar.getContext().getPackageName());
+                if (id != 0) rowId = id;
+            }
+            if (id != 0 && bar.findViewById(id) instanceof ViewGroup g) {
+                logRowPath("id " + ROW_ID_NAME);
+                return g;
             }
         } catch (Throwable ignored) { }
         ViewGroup fallback = null;
@@ -421,7 +427,7 @@ public final class ProfileMenuHook {
                     Object v = f.get(bar);
                     if (v instanceof ViewGroup g) {
                         if (containsClickableImage(g)) {
-                            ModuleLog.line(TAG + "right row fallback field=" + f.getName());
+                            logRowPath("fallback field=" + f.getName());
                             return g;
                         }
                         if (fallback == null) fallback = g;
@@ -430,6 +436,12 @@ public final class ProfileMenuHook {
             }
         }
         return fallback;
+    }
+
+    private static void logRowPath(String how) {
+        if (rowPathLogged) return;
+        rowPathLogged = true;
+        ModuleLog.line(TAG + "action bar row found by " + how);
     }
 
     private static boolean containsClickableImage(View v) {
