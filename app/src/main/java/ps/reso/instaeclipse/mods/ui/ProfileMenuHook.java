@@ -278,10 +278,56 @@ public final class ProfileMenuHook {
                     } catch (Throwable ignored) { }
                 }
                 ModuleLog.line(sb.toString());
+                logCovers(bar);
             } catch (Throwable e) {
                 ModuleLog.line(TAG + "bar after bind: " + e);
             }
         }, 600);
+    }
+
+    /** Lists visible views drawn after the bar that overlap it (what could hide the title and buttons). */
+    private static void logCovers(View bar) {
+        try {
+            View root = bar.getRootView();
+            int[] bl = new int[2];
+            bar.getLocationOnScreen(bl);
+            android.graphics.Rect br = new android.graphics.Rect(bl[0], bl[1], bl[0] + bar.getWidth(), bl[1] + bar.getHeight());
+            StringBuilder sb = new StringBuilder(TAG + "bar covers: layer=" + bar.getLayerType()
+                    + " bg=" + (bar.getBackground() != null ? bar.getBackground().getClass().getSimpleName() : "none")
+                    + " rect=" + br.toShortString() + " ->");
+            boolean[] seen = {false};
+            int[] count = {0};
+            collectCovers(root, bar, br, seen, count, sb, 0);
+            ModuleLog.line(sb.toString());
+        } catch (Throwable e) {
+            ModuleLog.line(TAG + "bar covers: " + e);
+        }
+    }
+
+    private static void collectCovers(View v, View bar, android.graphics.Rect br, boolean[] seen, int[] count,
+                                      StringBuilder sb, int depth) {
+        if (v == bar) { seen[0] = true; return; }
+        if (v.getVisibility() != View.VISIBLE || depth > 40) return;
+        if (seen[0] && !(v instanceof ViewGroup) || seen[0] && ((ViewGroup) v).getChildCount() == 0) {
+            if (v.getAlpha() > 0f && count[0] < 8 && v.getWidth() > 0) {
+                int[] l = new int[2];
+                v.getLocationOnScreen(l);
+                android.graphics.Rect r = new android.graphics.Rect(l[0], l[1], l[0] + v.getWidth(), l[1] + v.getHeight());
+                if (android.graphics.Rect.intersects(r, br)) {
+                    count[0]++;
+                    String id;
+                    try { id = v.getId() != View.NO_ID ? v.getResources().getResourceEntryName(v.getId()) : "-"; }
+                    catch (Throwable t) { id = "?"; }
+                    sb.append(" [").append(v.getClass().getSimpleName()).append(' ').append(id).append(' ')
+                            .append(r.toShortString()).append(" a=").append(v.getAlpha())
+                            .append(" bg=").append(v.getBackground() != null).append(']');
+                }
+            }
+            return;
+        }
+        if (v instanceof ViewGroup g) {
+            for (int i = 0; i < g.getChildCount(); i++) collectCovers(g.getChildAt(i), bar, br, seen, count, sb, depth + 1);
+        }
     }
 
     private static void bound(View bar, Object session) {
