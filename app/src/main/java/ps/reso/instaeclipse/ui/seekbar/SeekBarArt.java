@@ -107,6 +107,22 @@ public final class SeekBarArt {
         return gone(style) || style > COUNT || style < -1 ? fallback : style;
     }
 
+    /**
+     * Compiles the designs' programs on a background thread, in this order, so a screen of live
+     * cards opens and scrolls without stalls; {@code eachDone} runs (on that thread) after each one.
+     */
+    public static void warm(int[] styles, Runnable eachDone) {
+        if (android.os.Build.VERSION.SDK_INT >= 33) warm33(styles, eachDone);
+    }
+
+    @androidx.annotation.RequiresApi(33)
+    private static void warm33(int[] styles, Runnable eachDone) {
+        int n = 0;
+        int[] gpu = new int[styles.length];
+        for (int st : styles) if (st > 0 && st <= COUNT && st != CustomCharacter.STYLE && !gone(st)) gpu[n++] = st;
+        SeekBarGpu.warm(java.util.Arrays.copyOf(gpu, n), eachDone);
+    }
+
     /** The colour for the played part (red, green, blue, 0..1), or null for the design's own. */
     public void tint(float[] rgb) {
         tint = rgb;
@@ -120,7 +136,11 @@ public final class SeekBarArt {
         }
         if (android.os.Build.VERSION.SDK_INT >= 33 && !gpuFailed) {
             try {
-                if (gpu == null) gpu = new SeekBarGpu(style);
+                if (gpu == null) {
+                    // still compiling in the background: leave this frame empty instead of freezing the screen
+                    if (SeekBarGpu.warming(style)) return true;
+                    gpu = new SeekBarGpu(style);
+                }
                 gpu.tint(tint);
                 gpu.draw(c, left, right, cy, prog, touching, dp, nowMs);
                 return true;

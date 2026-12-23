@@ -78,6 +78,39 @@ public final class PlacePreviewView extends View {
         return stage;
     }
 
+    /**
+     * Gets the programs a grid of {@code place} cards needs ready on a background thread, in grid
+     * order, so building or scrolling the grid never waits for a compile on the main thread.
+     */
+    public static void warm(int place, int[] styles) {
+        if (android.os.Build.VERSION.SDK_INT >= 33) warm33(place, styles);
+    }
+
+    @androidx.annotation.RequiresApi(33)
+    private static void warm33(int place, int[] styles) {
+        switch (place) {
+            case REELS: case FEED: case REFRESH: case TYPING:
+                SeekBarArt.warm(styles, null);
+                break;
+            case RING:
+                SeekBarGpu.background(() -> {
+                    for (int st : styles) {
+                        if (st > 0 && SceneGpu.hasRing(st)) SceneGpu.ring(st);
+                    }
+                });
+                break;
+            case LIKE:
+                SeekBarGpu.background(() -> {
+                    for (int st : styles) {
+                        if (LikeGpu.has(st)) LikeGpu.of(st);
+                    }
+                });
+                break;
+            default:
+                break;
+        }
+    }
+
     /** How tall the preview card is for a place, in dp. */
     public static int heightDp(int place) {
         switch (place) {
@@ -132,12 +165,55 @@ public final class PlacePreviewView extends View {
         return power == null || !power.isPowerSaveMode();
     }
 
-    /** The next frame at 60 fps at most: a 120 Hz screen would double the GPU work for no visible gain. */
+    /** Previews waiting for the shared tick: they drew a frame and want the next one. */
+    private static final java.util.Set<View> TICK = new java.util.LinkedHashSet<>();
+    private static boolean ticking;
+    private static long lastTick, scrolledAt;
+
+    /**
+     * The next frame, from one shared tick so every card on screen draws in the same frame:
+     * 60 fps for a few previews, 24 fps for a grid of them (each card runs a full shader, and a
+     * screen of them at 30 fps or more is more than the GPU of a mid phone can draw). While the
+     * page scrolls, the previews hold still so the scroll only moves finished pictures.
+     */
     public static void next(View v) {
-        android.view.Display d = v.getDisplay();
-        if (d != null && d.getRefreshRate() > 70f) v.postInvalidateDelayed(14);
-        else v.postInvalidateOnAnimation();
+        TICK.add(v);
+        if (!ticking) {
+            ticking = true;
+            android.view.Choreographer.getInstance().postFrameCallback(TICKER);
+        }
     }
+
+    /** Whether a preview (or the stage holding it) is waiting for the shared tick. */
+    public static boolean waiting(View v) {
+        if (TICK.contains(v)) return true;
+        if (v instanceof android.view.ViewGroup g) {
+            for (int i = 0; i < g.getChildCount(); i++) if (TICK.contains(g.getChildAt(i))) return true;
+        }
+        return false;
+    }
+
+    /** The page holding previews scrolled: they pause until it has rested a moment. */
+    public static void scrolled() {
+        scrolledAt = SystemClock.uptimeMillis();
+    }
+
+    private static final android.view.Choreographer.FrameCallback TICKER = new android.view.Choreographer.FrameCallback() {
+        @Override
+        public void doFrame(long frameNanos) {
+            long ms = frameNanos / 1_000_000L, now = SystemClock.uptimeMillis();
+            long gap = TICK.size() > 4 ? 40L : 14L;
+            if (ms - lastTick < gap || now - scrolledAt < 160L) {
+                android.view.Choreographer.getInstance().postFrameCallback(this);
+                return;
+            }
+            lastTick = ms;
+            ticking = false;
+            View[] due = TICK.toArray(new View[0]);
+            TICK.clear();
+            for (View v : due) v.invalidate();
+        }
+    };
 
     /** Instagram's own thin bar with its round thumb (the look with no design). */
     private void stockBar(Canvas c, float l, float r, float cy, float prog, boolean grabbed) {

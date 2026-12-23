@@ -137,14 +137,31 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
         out.putInt(STATE_PLACE, place);
     }
 
+    private final android.graphics.Rect seen = new android.graphics.Rect();
+
+    /**
+     * The page scrolled: the previews pause until it rests (no card redraws its scene while the
+     * finger moves the page), and cards that come back on screen start again.
+     */
     private void wake() {
+        PlacePreviewView.scrolled();
         for (View v : previews) {
+            // No hardware layers here: drawing the designs into layers doubles the GPU programs
+            // and the S20 then compiles them again and again while scrolling.
+            if (!v.isAttachedToWindow() || !v.getGlobalVisibleRect(seen) || PlacePreviewView.waiting(v)) continue;
             if (v instanceof ViewGroup g) {
                 for (int i = 0; i < g.getChildCount(); i++) g.getChildAt(i).invalidate();
             } else {
                 v.invalidate();
             }
         }
+    }
+
+    /** Compiles the shown designs in the background, top of the grid first, so the cards open without a freeze. */
+    private void warm() {
+        int[] styles = new int[options.size()];
+        for (int k = 0; k < styles.length; k++) styles[k] = options.get(k) < 0 ? designOf(place) : options.get(k);
+        PlacePreviewView.warm(place, styles);
     }
 
     /** One chip per place; the checked one is the place the grid shows. */
@@ -284,6 +301,8 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
         pic.addView(pictureRow);
         pic.addView(new Row(this).title(R.string.sb_pic_position).opens(this::positionPicture));
         mark();
+        warm();
+        placeBox.post(this::wake);
     }
 
     /** The grid's packs in order, each under its heading (0 = none): every design id appears once. */
