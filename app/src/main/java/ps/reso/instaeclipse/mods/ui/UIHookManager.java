@@ -161,6 +161,8 @@ public class UIHookManager {
         ps.reso.instaeclipse.mods.ui.GlassTopBarHook.watchActivity(activity);
         // Glass chats: DM header with round glass buttons, glass message bar.
         ps.reso.instaeclipse.mods.ui.GlassChatHook.watchActivity(activity);
+        // Glass messages: bubbles, replies and reactions over a blurred chat background.
+        ps.reso.instaeclipse.mods.ui.GlassBubbleHook.watchActivity(activity);
         // Living chat background: slow colours behind DMs that react when you send.
         ps.reso.instaeclipse.mods.extras.ChatBackdropHook.watchActivity(activity);
         // Glass Reels buttons: round glass drops behind the Reels side buttons.

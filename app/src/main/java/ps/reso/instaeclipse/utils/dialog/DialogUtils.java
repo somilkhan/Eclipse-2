@@ -1288,7 +1288,7 @@ public class DialogUtils {
         appearance.addView(menuRow(context, R.drawable.m3_sparkle, R.string.cos_title, "cosmetics", () -> showCosmeticsOptions(context),
                 sectionCount(context, "cosmetics", "likeFollowsCharacters", "customLikeAnimation", "reelSeekBarTint", "customFontEnabled", "customEmojiEnabled")));
         appearance.addView(menuRow(context, R.drawable.m3_sliders, R.string.ig_glass_liquid, "glass", () -> showGlassOptions(context),
-                sectionCount(context, "glass", "glassTabBar", "floatingTabBar", "glassReelsBehind", "glassSheets", "glassTopBar", "glassChats", "glassReelsButtons", "glassExploreBar", "glassProfileBar", "glassStoryBar", "glassCalls", "glassMenus")));
+                sectionCount(context, "glass", "glassTabBar", "floatingTabBar", "glassReelsBehind", "glassSheets", "glassTopBar", "glassChats", "glassChatBubbles", "glassReelsButtons", "glassExploreBar", "glassProfileBar", "glassStoryBar", "glassCalls", "glassMenus")));
         list.addView(sectionHeader(context, I18n.t(context, R.string.feat_group_appearance)));
         list.addView(appearance);
 
@@ -4797,8 +4797,16 @@ public class DialogUtils {
                 glassSurface(context, R.string.ig_glass_profile_bar, "glassProfileBar")));
 
         layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_glass_section_stories)));
+        ToggleRow glassChats = glassSurface(context, R.string.ig_glass_chats, "glassChats");
+        ToggleRow glassBubbles = needsSdk(context, withSummary(context,
+                flagSwitch(context, R.drawable.ic_tune, A_THEME, R.string.ig_glass_chat_bubbles, "glassChatBubbles"),
+                R.string.ig_glass_chat_bubbles_sub), 31, R.string.ig_glass_requires_android_12);
+        View glassLook = createActionRow(context, R.drawable.ic_ui_droplet, glassChatLookLabel(context), A_THEME,
+                v -> showGlassChatLookDialog(context, (TextView) findFirstText(v)));
         layout.addView(cardOf(context,
-                glassSurface(context, R.string.ig_glass_chats, "glassChats"),
+                glassChats,
+                glassBubbles,
+                glassLook,
                 glassSurface(context, R.string.ig_glass_story_bar, "glassStoryBar"),
                 flagSwitch(context, R.drawable.ic_tune, A_THEME, R.string.ig_glass_calls, "glassCalls")));
 
@@ -4813,6 +4821,40 @@ public class DialogUtils {
 
         registerSectionToggleRows("glass", layout);
         showSectionDialog(context, I18n.t(context, R.string.ig_glass_liquid), layout, () -> {});
+    }
+
+    private static String glassChatLookLabel(Context context) {
+        return I18n.t(context, R.string.ig_glass_chat_look) + "  \u00b7  "
+                + ("custom".equals(FeatureFlags.glassChatTint)
+                ? I18n.t(context, R.string.ig_glass_chat_tint_custom)
+                : I18n.t(context, R.string.ig_glass_chat_tint_theme))
+                + ", " + FeatureFlags.glassChatBlur;
+    }
+
+    /** Glass messages look: blur strength and tint, with a live preview. Saved and applied on OK. */
+    private static void showGlassChatLookDialog(Context context, TextView label) {
+        try {
+            IeDialog dlg = new IeDialog(context).title(I18n.t(context, R.string.ig_glass_chat_look));
+            ps.reso.instaeclipse.mods.ui.GlassChatPanel.State st = new ps.reso.instaeclipse.mods.ui.GlassChatPanel.State(
+                    FeatureFlags.glassChatBlur, "custom".equals(FeatureFlags.glassChatTint), FeatureFlags.glassChatTintColor);
+            dlg.view(ps.reso.instaeclipse.mods.ui.GlassChatPanel.build(context, st,
+                    new ps.reso.instaeclipse.mods.ui.GlassChatPanel.Palette(dlg.text, dlg.sub, dlg.field, dlg.accent,
+                            ps.reso.instaeclipse.mods.ui.theme.IgThemeEngine.isNightNow()), v -> {}));
+            dlg.secondary(context.getString(android.R.string.cancel), null);
+            dlg.primary(context.getString(android.R.string.ok), () -> {
+                FeatureFlags.glassChatBlur = st.blur;
+                FeatureFlags.glassChatTint = st.custom ? "custom" : "theme";
+                FeatureFlags.glassChatTintColor = st.color;
+                SettingsManager.saveAllFlags();
+                ps.reso.instaeclipse.mods.ui.GlassLive.notifyChanged();
+                if (label != null) label.setText(glassChatLookLabel(context));
+            });
+            dlg.show();
+        } catch (Throwable t) {
+            ModuleLog.line("InstaEclipse: glass messages look failed to open", t);
+            ps.reso.instaeclipse.utils.toast.IeToast.makeText(context,
+                    I18n.t(context, R.string.ig_dialog_unable_open_ui), Toast.LENGTH_LONG).show();
+        }
     }
 
     /** A glass surface switch: blur needs Android 12+, older phones see why it is greyed out. */

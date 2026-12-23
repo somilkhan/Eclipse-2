@@ -3134,6 +3134,42 @@ public class FeaturesFragment extends Fragment {
         return item;
     }
 
+    private String glassChatLookText() {
+        boolean custom = "custom".equals(localCache.getString("glassChatTint", "theme"));
+        return getString(custom ? R.string.ig_glass_chat_tint_custom : R.string.ig_glass_chat_tint_theme)
+                + ", " + getString(R.string.ig_glass_chat_blur) + " " + localCache.getInt("glassChatBlur", 60);
+    }
+
+    /** Glass messages look: preview, blur strength and tint; saved and sent to Instagram on OK. */
+    private void chooseGlassChatLook() {
+        Context ctx = requireContext();
+        ps.reso.instaeclipse.mods.ui.GlassChatPanel.State st = new ps.reso.instaeclipse.mods.ui.GlassChatPanel.State(
+                localCache.getInt("glassChatBlur", 60),
+                "custom".equals(localCache.getString("glassChatTint", "theme")),
+                localCache.getInt("glassChatTintColor", 0xFF7B4DFF));
+        int text = com.google.android.material.color.MaterialColors.getColor(ctx, com.google.android.material.R.attr.colorOnSurface, Color.WHITE);
+        int sub = com.google.android.material.color.MaterialColors.getColor(ctx, com.google.android.material.R.attr.colorOnSurfaceVariant, Color.GRAY);
+        int field = com.google.android.material.color.MaterialColors.getColor(ctx, com.google.android.material.R.attr.colorSurfaceContainerHighest, Color.DKGRAY);
+        int accent = com.google.android.material.color.MaterialColors.getColor(ctx, androidx.appcompat.R.attr.colorPrimary, 0xFF9A3D58);
+        boolean dark = (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        View panel = ps.reso.instaeclipse.mods.ui.GlassChatPanel.build(ctx, st,
+                new ps.reso.instaeclipse.mods.ui.GlassChatPanel.Palette(text, sub, field, accent, dark), v -> {});
+        android.widget.ScrollView scroll = new android.widget.ScrollView(ctx);
+        int pad = Math.round(20 * getResources().getDisplayMetrics().density);
+        panel.setPadding(pad, pad / 2, pad, 0);
+        scroll.addView(panel);
+        GlassDialogs.builder(ctx).setTitle(R.string.ig_glass_chat_look)
+                .setView(scroll)
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    putIntPref("glassChatBlur", st.blur);
+                    putStringPref("glassChatTint", st.custom ? "custom" : "theme");
+                    putIntPref("glassChatTintColor", st.color);
+                    loadGlassMenu();
+                })
+                .setNegativeButton(android.R.string.cancel, null).show();
+    }
+
     private List<Object> buildGlassDefs() {
         List<Object> defs = new ArrayList<>();
 
@@ -3156,8 +3192,14 @@ public class FeaturesFragment extends Fragment {
                 glassSurfaceSwitch(R.string.ig_glass_profile_bar, "glassProfileBar")));
 
         defs.add(getString(R.string.ig_glass_section_stories));
+        FeatureItem bubbles = glassSurfaceSwitch(R.string.ig_glass_chat_bubbles, "glassChatBubbles");
+        if (Build.VERSION.SDK_INT >= 31) bubbles.subtitle = getString(R.string.ig_glass_chat_bubbles_sub);
+        FeatureItem bubblesLook = createNav(getString(R.string.ig_glass_chat_look), this::chooseGlassChatLook);
+        bubblesLook.subtitle = glassChatLookText();
         defs.add(Arrays.asList(
                 glassSurfaceSwitch(R.string.ig_glass_chats, "glassChats"),
+                bubbles,
+                bubblesLook,
                 glassSurfaceSwitch(R.string.ig_glass_story_bar, "glassStoryBar"),
                 createSwitch(R.drawable.ic_tune, getString(R.string.ig_glass_calls), "glassCalls")));
 

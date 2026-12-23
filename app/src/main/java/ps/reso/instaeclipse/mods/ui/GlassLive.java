@@ -36,6 +36,10 @@ public final class GlassLive {
                 || "glassSheets".equals(key)
                 || "glassTopBar".equals(key)
                 || "glassChats".equals(key)
+                || "glassChatBubbles".equals(key)
+                || "glassChatBlur".equals(key)
+                || "glassChatTint".equals(key)
+                || "glassChatTintColor".equals(key)
                 || "glassReelsButtons".equals(key)
                 || "glassExploreBar".equals(key)
                 || "glassProfileBar".equals(key)
@@ -70,7 +74,8 @@ public final class GlassLive {
                         if (FeatureFlags.glassStoryBar) GlassStoryBarHook.watchActivity(a);
                         GlassCallHook.watchActivity(a);
                         if (FeatureFlags.glassMenus) GlassMenuHook.watchActivity(a);
-                        if (FeatureFlags.glassChats) GlassChatHook.watchActivity(a);
+                        if (FeatureFlags.glassChats || FeatureFlags.glassChatBubbles) GlassChatHook.watchActivity(a);
+                        GlassBubbleHook.watchActivity(a);
                         if (FeatureFlags.glassTabBar) GlassTabBarHook.watchActivity(a);
                         if (FeatureFlags.glassReelsButtons) GlassReelsButtonsHook.watchActivity(a);
                     } catch (Throwable ignored) {}

@@ -683,7 +683,7 @@ public final class GlassChatHook {
         }
     }
 
-    static boolean on() { return FeatureFlags.glassChats && Build.VERSION.SDK_INT >= 31; }
+    static boolean on() { return (FeatureFlags.glassChats || FeatureFlags.glassChatBubbles) && Build.VERSION.SDK_INT >= 31; }
 
     /**
      * Instagram's newer chat header (IG 459/460, e.g. a new chat or the AI chat) is one ComposeView:

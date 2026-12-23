@@ -334,6 +334,10 @@ public class SettingsManager {
         editor.putBoolean("glassSheets", FeatureFlags.glassSheets);
         editor.putBoolean("glassTopBar", FeatureFlags.glassTopBar);
         editor.putBoolean("glassChats", FeatureFlags.glassChats);
+        editor.putBoolean("glassChatBubbles", FeatureFlags.glassChatBubbles);
+        editor.putInt("glassChatBlur", FeatureFlags.glassChatBlur);
+        editor.putString("glassChatTint", FeatureFlags.glassChatTint);
+        editor.putInt("glassChatTintColor", FeatureFlags.glassChatTintColor);
         editor.putBoolean("glassReelsButtons", FeatureFlags.glassReelsButtons);
         editor.putBoolean("glassExploreBar", FeatureFlags.glassExploreBar);
         editor.putBoolean("glassProfileBar", FeatureFlags.glassProfileBar);
@@ -721,6 +725,10 @@ public class SettingsManager {
         FeatureFlags.glassSheets = prefs.getBoolean("glassSheets", false);
         FeatureFlags.glassTopBar = prefs.getBoolean("glassTopBar", false);
         FeatureFlags.glassChats = prefs.getBoolean("glassChats", false);
+        FeatureFlags.glassChatBubbles = prefs.getBoolean("glassChatBubbles", false);
+        FeatureFlags.glassChatBlur = Math.max(0, Math.min(100, prefs.getInt("glassChatBlur", 60)));
+        FeatureFlags.glassChatTint = "custom".equals(prefs.getString("glassChatTint", "theme")) ? "custom" : "theme";
+        FeatureFlags.glassChatTintColor = prefs.getInt("glassChatTintColor", 0xFF7B4DFF) | 0xFF000000;
         FeatureFlags.glassReelsButtons = prefs.getBoolean("glassReelsButtons", false);
         FeatureFlags.glassExploreBar = prefs.getBoolean("glassExploreBar", false);
         FeatureFlags.glassProfileBar = prefs.getBoolean("glassProfileBar", false);

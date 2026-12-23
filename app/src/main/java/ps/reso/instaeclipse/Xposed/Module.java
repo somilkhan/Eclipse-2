@@ -1860,6 +1860,7 @@ public class Module {
 
                     SettingsManager.loadAllFlags(ctx);
                     ps.reso.instaeclipse.mods.ui.ProfileMenuHook.refreshAllBars();
+                    if (ps.reso.instaeclipse.mods.ui.GlassLive.isGlassKey(key)) ps.reso.instaeclipse.mods.ui.GlassLive.notifyChanged();
                     FeatureManager.refreshFeatureStatus();
                     IgThemeHook.ensureInstalled();
                     IgThemeEngine.invalidate();
