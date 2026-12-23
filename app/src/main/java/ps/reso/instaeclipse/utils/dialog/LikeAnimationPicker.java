@@ -218,6 +218,7 @@ public final class LikeAnimationPicker {
             image.setScaleType(ImageView.ScaleType.FIT_CENTER);
             image.setPadding(0, 0, 0, 0);
             if (image.getDrawable() != d) image.setImageDrawable(d);
+            else if (d.getCallback() != image) d.setCallback(image);   // Instagram's hidden player took its redraws back
         }
 
         /** Instagram's animation, held still; false when it can't be made. */
@@ -262,8 +263,8 @@ public final class LikeAnimationPicker {
             LikeAnimationHook.Player pl = playerOf(which);
             if (pl == null) return;
             Drawable d = pl.drawable;
-            show(d);
             LikeAnimationHook.play(pl);
+            show(d);
             final int id = ++playId;
             final long started = SystemClock.uptimeMillis();
             final boolean[] seenPlaying = {false};

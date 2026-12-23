@@ -789,8 +789,8 @@ public final class StoryRingHook {
         @Override
         public void doFrame(long frameNanos) {
             long ms = frameNanos / 1_000_000L;
-            if (ms - lastFrame < FRAME_MS - 4) {
-                android.view.Choreographer.getInstance().postFrameCallback(this);
+            if (ms - lastFrame < FRAME_MS - 4) {                 // early: sleep until the next ring frame, not every vsync
+                android.view.Choreographer.getInstance().postFrameCallbackDelayed(this, Math.max(1, FRAME_MS - 8 - (ms - lastFrame)));
                 return;
             }
             lastFrame = ms;
@@ -803,10 +803,12 @@ public final class StoryRingHook {
             boolean moving = rings.length > 0 && moving(rings[0].getContext());
             for (View v : rings) {
                 if (v == null) continue;
-                if (!v.isAttachedToWindow() || v.getWindowVisibility() != View.VISIBLE) {
+                if (!v.isAttachedToWindow()) {
                     synchronized (LIVE) {
                         LIVE.remove(v);
                     }
+                } else if (v.getWindowVisibility() != View.VISIBLE) {
+                    waiting = true;                                // in the background: look again in a moment
                 } else if (moving && speedOn(v) && v.hasWindowFocus() && v.isShown() && v.getGlobalVisibleRect(TMP)) {   // a menu or sheet window over the feed: wait, focus coming back wakes it
                     RingOverlay o = OVERLAYS.get(v);
                     if (o != null && o.active) o.invalidateSelf();

@@ -523,6 +523,7 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
         StringBuilder k = new StringBuilder("p").append(place).append("_s").append(style).append(night ? "_n" : "_d");
         if (place == PlacePreviewView.STORY || place == PlacePreviewView.TYPING) k.append("_l").append(lookOf(prefs, lookKey()));
         if (place == PlacePreviewView.REELS && prefs.getBoolean(TINT, false)) k.append("_t");
+        if (place == RING) k.append("_v").append(speedOf(style));   // ring speed changes the frame the still shows
         if (style == CustomCharacter.STYLE) k.append("_c").append(prefs.getInt(CustomCharacter.PREF, 0)).append('.').append(prefs.getInt(CustomCharacter.CROP_PREF, 0));
         return k.toString();
     }
