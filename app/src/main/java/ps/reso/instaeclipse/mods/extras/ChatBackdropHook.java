@@ -272,6 +272,7 @@ public final class ChatBackdropHook {
         private final RadialGradient[] blobs = new RadialGradient[3];
         private RadialGradient wave;
         private final Runnable tick = this::invalidate;
+        private final ps.reso.instaeclipse.utils.pacing.FrameTrace trace = new ps.reso.instaeclipse.utils.pacing.FrameTrace("chat backdrop");
         private int style = -1;
         private int first;                               // which blob gets which colour, moves on each send
         private float phase = (SystemClock.uptimeMillis() % 100000) / 1000f;
@@ -437,6 +438,7 @@ public final class ChatBackdropHook {
 
             removeCallbacks(tick);
             if (!moving) return;
+            trace.frame();
             if (waveAt >= 0) postInvalidateOnAnimation();
             else postDelayed(tick, scene != null || cosmetic() != null ? 50 : 66);
         }

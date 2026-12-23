@@ -192,6 +192,7 @@ public final class TypingDotsHook {
     static final class DotsView extends View {
         private TypingArt art;
         private final float dp;
+        private final ps.reso.instaeclipse.utils.pacing.FrameTrace trace = new ps.reso.instaeclipse.utils.pacing.FrameTrace("typing dots");
 
         DotsView(Context ctx) {
             super(ctx);
@@ -216,6 +217,7 @@ public final class TypingDotsHook {
             TypingArt a = art;
             // Our colours are the design's own: keep the custom theme's colour remap off them.
             ps.reso.instaeclipse.mods.ui.theme.IgColorRemapEngine.withBypass(() -> a.draw(c, w, h, dp, now));
+            if (live) trace.frame();
             if (live && isShown() && getWindowVisibility() == VISIBLE) postInvalidateDelayed(33);
         }
 

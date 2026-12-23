@@ -793,6 +793,7 @@ public final class StoryRingHook {
     }
 
     private static long lastFrame;
+    private static final ps.reso.instaeclipse.utils.pacing.FrameTrace RING_TRACE = new ps.reso.instaeclipse.utils.pacing.FrameTrace("rings");
 
     /**
      * One frame for every ring that is on screen, from the display's own frame clock (a frame
@@ -834,6 +835,7 @@ public final class StoryRingHook {
                     waiting = true;
                 }
             }
+            if (any) RING_TRACE.frame();
             if (any) android.view.Choreographer.getInstance().postFrameCallback(this);
             else if (waiting) android.view.Choreographer.getInstance().postFrameCallbackDelayed(this, WAIT_MS);
             else ticking = false;
