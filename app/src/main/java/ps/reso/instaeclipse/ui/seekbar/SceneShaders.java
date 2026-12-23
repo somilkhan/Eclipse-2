@@ -111,7 +111,7 @@ public final class SceneShaders {
                 float l = dot(c, float3(0.299, 0.587, 0.114));
                 float3 g = mix(float3(l), c, 0.8);
                 float3 base = uDark > 0.5 ? float3(0.035, 0.035, 0.045) : float3(0.975, 0.97, 0.965);
-                c = mix(g, base, uDark > 0.5 ? 0.42 : 0.58);
+                c = mix(g, base, uDark > 0.5 ? 0.36 : 0.48);
                 c += (hash2(xy) - 0.5) / 255.0;
                 return half4(c, 1.0);
             }
