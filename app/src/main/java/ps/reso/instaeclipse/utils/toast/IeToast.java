@@ -313,7 +313,10 @@ public final class IeToast {
             accent = ui.accent;
         }
 
-        android.view.ViewGroup decor = (android.view.ViewGroup) screen.getWindow().getDecorView();
+        // Over the InstaEclipse menu when it is open on this screen, so the menu doesn't hide it.
+        android.view.Window menu = "ps.reso.instaeclipse".equals(app.getPackageName()) ? null
+                : ps.reso.instaeclipse.utils.dialog.DialogUtils.menuWindowOver(screen);
+        android.view.ViewGroup decor = (android.view.ViewGroup) (menu != null ? menu : screen.getWindow()).getDecorView();
         String tag = action != null ? ACTION_TAG : TAG;
         android.view.View old = decor.findViewWithTag(tag);
         if (old != null) decor.removeView(old);

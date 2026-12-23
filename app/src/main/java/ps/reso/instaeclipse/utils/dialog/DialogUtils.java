@@ -173,6 +173,26 @@ public class DialogUtils {
     private static final float PIN_INPUT_SP      = 20f;   // centred PIN/number entry text
     private static final float SECTION_TITLE_SP  = 22f;   // title of the menu and of each section
 
+    /**
+     * The InstaEclipse menu's window when it is open over this screen, else null. Messages fired
+     * while the menu is open (a picker's result, for example) go on it, or the menu hides them.
+     */
+    public static android.view.Window menuWindowOver(android.app.Activity screen) {
+        AlertDialog d = currentDialog;
+        try {
+            if (d == null || !d.isShowing() || d.getWindow() == null) return null;
+            Context c = d.getContext();
+            while (c instanceof android.content.ContextWrapper && !(c instanceof android.app.Activity)) {
+                Context next = ((android.content.ContextWrapper) c).getBaseContext();
+                if (next == c) break;
+                c = next;
+            }
+            return c == screen ? d.getWindow() : null;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
     public static void showEclipseOptionsDialog(Context context) {
         refreshColors();
         ps.reso.instaeclipse.mods.ui.theme.IgColorRemapEngine.withBypass(
