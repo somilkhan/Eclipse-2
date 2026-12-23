@@ -83,6 +83,9 @@ public final class FeedUfiButtonsHook {
     private Class<?> modelClass;
 
     public void install(DexKitBridge bridge, ClassLoader cl, Context context) {
+        // The 460 feed draws its first posts a moment after the hooks start: the Compose row goes
+        // first (cached, instant after the first start of a new Instagram version).
+        composeRow(bridge, cl);
         MethodData render = findBarRender(bridge);
         Method renderMethod = null;
         try {
@@ -100,17 +103,15 @@ public final class FeedUfiButtonsHook {
             ModuleLog.line(TAG + "❌ action bar component not found");
             FeatureStatusTracker.setMissing("FeedUfiSave", "the post action bar was not found in this Instagram version");
             FeatureStatusTracker.setMissing("FeedUfiRepost", "the post action bar was not found in this Instagram version");
-            composeRow(bridge, cl);
             return;
         }
         ModuleLog.line(TAG + "bar render " + renderMethod.getDeclaringClass().getName() + "." + renderMethod.getName());
 
         installSave(bridge, render, renderMethod, cl, context);
         installRepost(bridge, cl, context, renderMethod);
-        composeRow(bridge, cl);
     }
 
-    /** The Compose action row (like/repost/save on the 460 feed), last because its first lookup is slow. */
+    /** The Compose action row (like/repost/save on the 460 feed). */
     private static void composeRow(DexKitBridge bridge, ClassLoader cl) {
         try {
             FeedPostPartsHook.installComposeRow(bridge, cl);

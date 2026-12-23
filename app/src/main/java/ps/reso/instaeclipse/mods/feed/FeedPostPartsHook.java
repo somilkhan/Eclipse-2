@@ -138,8 +138,8 @@ public final class FeedPostPartsHook {
     private static final String ROW_CALLERS_KEY = "FeedParts_composeRowCallers";
 
     /**
-     * Like, repost and save on the Compose feed. Run last by {@link FeedUfiButtonsHook}: its first
-     * lookup is slow (seconds), and the Litho hooks must be in place before the feed's first posts draw.
+     * Like, repost and save on the Compose feed. Run first by {@link FeedUfiButtonsHook} so it is in
+     * place before the feed's first posts draw; the lookup is cached (slow only on a new Instagram version).
      */
     public static boolean installComposeRow(DexKitBridge bridge, ClassLoader cl) {
         // Compose feed (460): the heart is a static composable (Composer, ?, MediaUfiUiState, ?, ?, int, int,
