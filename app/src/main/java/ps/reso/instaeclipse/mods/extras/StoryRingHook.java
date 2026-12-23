@@ -119,12 +119,40 @@ public final class StoryRingHook {
                 }
             });
             ModuleLog.line(TAG + "✅ " + SPINNER + ".onDraw");
+            redrawEarlyRings(spinner);
             ps.reso.instaeclipse.ui.seekbar.SceneGpu.prewarm(FeatureFlags.seekBarDesign(FeatureFlags.seekBarRing),
                     FeatureFlags.seekBarDesign(FeatureFlags.seekBarChat));
         } catch (Throwable t) {
             ModuleLog.line(TAG + "❌ " + t);
         }
         installCompose(cl);
+    }
+
+    /**
+     * Hooks go in on a background thread while Instagram starts, so the story tray may already be
+     * drawn by then. A still ring never draws again by itself: it kept Instagram's ring after a cold
+     * start until a scroll. Asks the rings on screen now (and a moment later) to draw again.
+     */
+    private static void redrawEarlyRings(Class<?> spinner) {
+        android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+        Runnable sweep = () -> {
+            if (ringStyle() <= 0) return;
+            int n = 0;
+            java.util.ArrayDeque<View> stack = new java.util.ArrayDeque<>();
+            for (View root : ps.reso.instaeclipse.mods.ui.MenuIcons.rootViews()) if (root != null) stack.push(root);
+            while (!stack.isEmpty()) {
+                View v = stack.pop();
+                if (spinner.isInstance(v)) {
+                    v.invalidate();
+                    n++;
+                } else if (v instanceof ViewGroup g) {
+                    for (int i = 0; i < g.getChildCount(); i++) stack.push(g.getChildAt(i));
+                }
+            }
+            if (n > 0) ModuleLog.line(TAG + "drew " + n + " early ring(s) again");
+        };
+        main.post(sweep);
+        main.postDelayed(sweep, 1500);
     }
 
     // ---- Compose rings (the DM chats list and other Compose screens) ----
