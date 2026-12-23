@@ -286,6 +286,7 @@ public class ForceReelQualityHook {
     }
 
     /** Whether the active network is metered, asked at most every few seconds (this runs per video). */
+    @android.annotation.SuppressLint("MissingPermission") // runs inside Instagram, under its own permissions; guarded below
     private static boolean isMetered() {
         long now = android.os.SystemClock.elapsedRealtime();
         if (now - meteredCheckedAt < 5000) return metered;
