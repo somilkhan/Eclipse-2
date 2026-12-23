@@ -817,6 +817,17 @@ public class Module {
                     } catch (Throwable t) {
                         ModuleLog.line("(InstaEclipse | Chats): ❌ Failed to hook: " + t);
                     }
+                    // Swipe up can't turn vanish mode on; hide the Hidden requests row
+                    try {
+                        if (!skip("DisappearingSwipeHook")) new ps.reso.instaeclipse.mods.direct.DisappearingSwipeHook().install(dexKitBridge, lpparam.classLoader, context);
+                    } catch (Throwable t) {
+                        ModuleLog.line("(InstaEclipse | DisappearingSwipe): ❌ Failed to hook: " + t);
+                    }
+                    try {
+                        if (!skip("HideHiddenRequestsHook")) new ps.reso.instaeclipse.mods.direct.HideHiddenRequestsHook().install(dexKitBridge, lpparam.classLoader, context);
+                    } catch (Throwable t) {
+                        ModuleLog.line("(InstaEclipse | HiddenRequests): ❌ Failed to hook: " + t);
+                    }
                     try {
                         if (!skip("ActiveTimeHook")) new ps.reso.instaeclipse.mods.direct.ActiveTimeHook().install(dexKitBridge, lpparam.classLoader);
                     } catch (Throwable t) {
