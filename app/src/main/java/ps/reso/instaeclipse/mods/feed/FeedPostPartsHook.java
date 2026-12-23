@@ -117,8 +117,34 @@ public final class FeedPostPartsHook {
                         .modifiers(Modifier.STATIC).returnType("void")
                         .paramTypes(null, null, ufiState.getName(), null, null, "int", "int", "boolean")));
                 if (found.size() == 1) {
-                    Method m = found.get(0).getMethodInstance(cl);
-                    if (hookNoCall(m, flag, "like button (compose)")) hooked++;
+                    // It builds one button model per action and hands them to the row composable
+                    // (Composer, ?, like, comment, share, ?, save, int, int, boolean) -> void (X.05Fe.A03 on 460),
+                    // whose four other buttons are optional (null = not drawn). The like is passed as null.
+                    Method row = null;
+                    for (MethodData inv : found.get(0).getInvokes()) {
+                        if (!"void".equals(inv.getReturnTypeName()) || inv.getParamCount() != 10) continue;
+                        List<String> pt = inv.getParamTypeNames();
+                        if (!"int".equals(pt.get(7)) || !"int".equals(pt.get(8)) || !"boolean".equals(pt.get(9))) continue;
+                        String b = pt.get(2);
+                        if (b.equals(pt.get(3)) && b.equals(pt.get(4)) && b.equals(pt.get(5)) && b.equals(pt.get(6))) {
+                            row = inv.getMethodInstance(cl);
+                            break;
+                        }
+                    }
+                    if (row != null) {
+                        XposedBridge.hookMethod(row, new XC_MethodHook() {
+                            @Override
+                            protected void beforeHookedMethod(MethodHookParam param) { JitGuard.tick(param.method);
+                                if (!flag.on()) return;
+                                param.args[2] = null;
+                                logOnce("like button (compose) hidden");
+                            }
+                        });
+                        ModuleLog.line(TAG + "like button (compose) row " + row.getDeclaringClass().getName() + "." + row.getName());
+                        hooked++;
+                    } else {
+                        ModuleLog.line(TAG + "⚠️ compose like button: action row not found");
+                    }
                 } else {
                     ModuleLog.line(TAG + "⚠️ compose like button: " + found.size() + " candidates");
                 }
