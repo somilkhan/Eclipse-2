@@ -741,6 +741,17 @@ public class Module {
                     } catch (Throwable ignored) {
                         ModuleLog.line("(InstaEclipse | StoryTrayOrder): ❌ Failed to hook");
                     }
+                    // Stories: tray filter, Follow in the story header
+                    try {
+                        if (!skip("StoryTrayFilterHook")) new ps.reso.instaeclipse.mods.feed.StoryTrayFilterHook().install(dexKitBridge, lpparam.classLoader, context);
+                    } catch (Throwable t) {
+                        ModuleLog.line("(InstaEclipse | StoryTrayFilter): ❌ Failed to hook: " + t);
+                    }
+                    try {
+                        if (!skip("StoryFollowButtonHook")) new ps.reso.instaeclipse.mods.ui.StoryFollowButtonHook().install(dexKitBridge, lpparam.classLoader, context);
+                    } catch (Throwable t) {
+                        ModuleLog.line("(InstaEclipse | StoryFollow): ❌ Failed to hook: " + t);
+                    }
                     try {
                         ps.reso.instaeclipse.utils.ghost.CurrentConversation.install(dexKitBridge, lpparam.classLoader);
                     } catch (Throwable ignored) {
