@@ -241,6 +241,35 @@ public final class StoryRingHook {
         return null;
     }
 
+    /**
+     * The draw-cache field can be typed as an interface; the class that draws is the one the node's
+     * constructor makes, found through the constructor's calls.
+     */
+    private static Method drawFromConstructor(org.luckypray.dexkit.DexKitBridge bridge, ClassLoader cl, Class<?> node,
+                                              Class<?> type, Class<?> scope) {
+        try {
+            org.luckypray.dexkit.result.ClassData cd = bridge.getClassData(node.getName());
+            if (cd == null) return null;
+            for (org.luckypray.dexkit.result.MethodData md : cd.getMethods()) {
+                if (!md.isConstructor()) continue;
+                for (org.luckypray.dexkit.result.MethodData inv : md.getInvokes()) {
+                    if (!inv.isConstructor()) continue;
+                    Class<?> k;
+                    try { k = cl.loadClass(inv.getClassName()); } catch (Throwable e) { continue; }
+                    if (!type.isAssignableFrom(k)) continue;
+                    for (Method m : k.getDeclaredMethods()) {
+                        if (!Modifier.isStatic(m.getModifiers()) && !Modifier.isAbstract(m.getModifiers())
+                                && m.getReturnType() == void.class && m.getParameterTypes().length == 1
+                                && m.getParameterTypes()[0] == scope) return m;
+                    }
+                }
+            }
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "border rings: draw lookup failed: " + t);
+        }
+        return null;
+    }
+
     public static void installBorder(org.luckypray.dexkit.DexKitBridge bridge, ClassLoader cl) {
         if (bridge == null) return;
         try {
@@ -292,6 +321,8 @@ public final class StoryRingHook {
                                     && m.getParameterTypes().length == 1 && m.getParameterTypes()[0] == scope) d = m;
                         }
                     } catch (Throwable ignored) { }
+                    if (d == null && Modifier.isFinal(f.getModifiers()) && (t.isInterface() || Modifier.isAbstract(t.getModifiers())))
+                        d = drawFromConstructor(bridge, cl, node, t, scope);
                     if (d != null && Modifier.isFinal(f.getModifiers())) { draw = d; borderCache = f; }
                     else refs.add(f);
                 }
