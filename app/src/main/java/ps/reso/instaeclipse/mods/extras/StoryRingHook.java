@@ -112,6 +112,8 @@ public final class StoryRingHook {
                 }
             });
             ModuleLog.line(TAG + "✅ " + SPINNER + ".onDraw");
+            ps.reso.instaeclipse.ui.seekbar.SceneGpu.prewarm(FeatureFlags.seekBarDesign(FeatureFlags.seekBarRing),
+                    FeatureFlags.seekBarDesign(FeatureFlags.seekBarChat));
         } catch (Throwable t) {
             ModuleLog.line(TAG + "❌ " + t);
         }

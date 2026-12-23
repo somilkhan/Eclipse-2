@@ -70,11 +70,44 @@ public final class SceneGpu {
         return (RuntimeShader) s;
     }
 
-    /** A new chat program for a style, or null. */
+    private static final android.util.SparseArray<Object> CHATS = new android.util.SparseArray<>();
+
+    /**
+     * The chat program for a style, compiled once and shared (like the rings: a uniform change
+     * makes a new native shader, so each scene keeps its own values), or null.
+     */
     @Nullable
     public static synchronized RuntimeShader chat(int style) {
         if (!hasChat(style)) return null;
-        return make("c" + style, SceneShaders.chat(style));
+        Object s = CHATS.get(style);
+        if (s == null) {
+            s = make("c" + style, SceneShaders.chat(style));
+            if (s == null) return null;
+            CHATS.put(style, s);
+        }
+        return (RuntimeShader) s;
+    }
+
+    /**
+     * Compiles the programs a design needs on a background thread, so the first story tray or
+     * chat doesn't wait for the compiler on the UI thread.
+     */
+    public static void prewarm(int... styles) {
+        if (Build.VERSION.SDK_INT < 33) return;
+        Thread t = new Thread(() -> {
+            for (int st : styles) {
+                if (st <= 0) continue;
+                try {
+                    ring(st);
+                    ringSmall(st);
+                    chat(st);
+                } catch (Throwable ignored) {
+                }
+            }
+        }, "ie-scene-prewarm");
+        t.setPriority(Thread.MIN_PRIORITY);
+        t.setDaemon(true);
+        t.start();
     }
 
     @Nullable
