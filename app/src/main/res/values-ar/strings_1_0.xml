@@ -274,6 +274,7 @@
     <string name="patcher_err_not_apk">هذا ليس ملف APK. اختر ملف APK أو حزمة .apks لـ Instagram.</string>
     <string name="patcher_err_already_patched">هذا الـ APK مرقّع بالفعل. اختر ملف APK أصليًا ونظيفًا لـ Instagram.</string>
     <string name="patcher_err_corrupt">يبدو هذا الملف تالفًا أو مرقّعًا بالفعل. نزّل ملف APK نظيفًا لـ Instagram (حزمة .apks أو APK واحد) وحاول مجددًا.</string>
+    <string name="patcher_err_damaged">جزء من هذا الملف تالف، لذلك لا يمكن فك ضغطه. نزّل Instagram مرة أخرى واختر الملف الجديد.</string>
     <string name="patcher_err_package">هذا الـ APK ليس حزمة Instagram مدعومة، لذا لا يمكن ترقيعه هنا.</string>
     <string name="patcher_err_unreadable">تعذّرت قراءة هذا الـ APK. اختر ملف APK نظيفًا لـ Instagram وحاول مجددًا.</string>
     <string name="patcher_err_no_output">لا يوجد APK مرقّع بعد. شغّل الترقيع أولًا.</string>

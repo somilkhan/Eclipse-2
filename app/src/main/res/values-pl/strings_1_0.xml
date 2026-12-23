@@ -301,6 +301,7 @@
     <string name="patcher_err_not_apk">To nie jest plik APK. Wybierz plik APK Instagrama lub pakiet .apks.</string>
     <string name="patcher_err_already_patched">Ten plik APK jest już załatany. Wybierz czysty, oryginalny plik APK Instagrama.</string>
     <string name="patcher_err_corrupt">Ten plik wygląda na uszkodzony lub już załatany. Pobierz czysty plik APK Instagrama (pakiet .apks lub pojedynczy APK) i spróbuj ponownie.</string>
+    <string name="patcher_err_damaged">Część tego pliku jest uszkodzona, więc nie da się go rozpakować. Pobierz Instagram ponownie i wybierz nowy plik.</string>
     <string name="patcher_err_package">Ten plik APK nie jest obsługiwanym pakietem Instagrama, więc nie można go tu załatać.</string>
     <string name="patcher_err_unreadable">Nie udało się odczytać tego pliku APK. Wybierz czysty plik APK Instagrama i spróbuj ponownie.</string>
     <string name="patcher_err_no_output">Brak załatanego pliku APK. Najpierw uruchom Łataj.</string>

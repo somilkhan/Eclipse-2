@@ -300,6 +300,7 @@
     <string name="patcher_err_not_apk">Itu bukan file APK. Pilih APK Instagram atau bundel .apks.</string>
     <string name="patcher_err_already_patched">APK ini sudah di-patch. Pilih APK Instagram asli yang bersih.</string>
     <string name="patcher_err_corrupt">File ini tampak rusak atau sudah di-patch. Unduh APK Instagram yang bersih (bundel .apks atau satu APK) dan coba lagi.</string>
+    <string name="patcher_err_damaged">Sebagian file ini rusak, jadi tidak bisa diekstrak. Unduh Instagram lagi dan pilih file yang baru.</string>
     <string name="patcher_err_package">APK ini bukan paket Instagram yang didukung, jadi tidak dapat di-patch di sini.</string>
     <string name="patcher_err_unreadable">APK ini tidak dapat dibaca. Pilih APK Instagram yang bersih dan coba lagi.</string>
     <string name="patcher_err_no_output">Belum ada APK yang di-patch. Jalankan Patch dulu.</string>

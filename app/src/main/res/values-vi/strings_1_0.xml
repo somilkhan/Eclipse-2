@@ -299,6 +299,7 @@
     <string name="patcher_err_not_apk">Đó không phải tệp APK. Hãy chọn APK Instagram hoặc gói .apks.</string>
     <string name="patcher_err_already_patched">APK này đã được vá. Hãy chọn APK Instagram gốc, sạch.</string>
     <string name="patcher_err_corrupt">Tệp này có vẻ bị hỏng hoặc đã được vá. Hãy tải APK Instagram sạch (gói .apks hoặc một APK) rồi thử lại.</string>
+    <string name="patcher_err_damaged">Một phần của tệp này bị hỏng nên không thể giải nén. Hãy tải lại Instagram và chọn tệp mới.</string>
     <string name="patcher_err_package">APK này không phải gói Instagram được hỗ trợ nên không thể vá tại đây.</string>
     <string name="patcher_err_unreadable">Không đọc được APK này. Hãy chọn APK Instagram sạch rồi thử lại.</string>
     <string name="patcher_err_no_output">Chưa có APK đã vá. Hãy chạy Vá trước.</string>

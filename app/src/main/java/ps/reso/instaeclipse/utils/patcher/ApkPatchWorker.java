@@ -387,7 +387,9 @@ public final class ApkPatchWorker {
         } catch (Throwable e) {
             ModuleLog.line("[patcher] patch failed", e);
             if (cancelled.get()) postCancelled();
-            else if (PatchInputInspector.isZipCorruption(e)) {
+            else if (PatchInputInspector.isDamagedData(e)) {
+                postFailure(ps.reso.instaeclipse.R.string.patcher_err_damaged);
+            } else if (PatchInputInspector.isZipCorruption(e)) {
                 // Overlapping/corrupt zip input: clean message for the user,
                 // the full stack stays in the log above.
                 postFailure(ps.reso.instaeclipse.R.string.patcher_err_corrupt);
@@ -769,14 +771,32 @@ public final class ApkPatchWorker {
     private void copyUriToFile(Uri uri, File dest) throws IOException {
         InputStream in = context.getContentResolver().openInputStream(uri);
         if (in == null) throw new IOException("openInputStream returned null");
+        long copied = 0;
         try (InputStream src = in; OutputStream out = new java.io.FileOutputStream(dest)) {
             byte[] buffer = new byte[COPY_BUFFER];
             int read;
             while ((read = src.read(buffer)) != -1) {
                 if (cancelled.get()) throw new PatchCancelled();
                 out.write(buffer, 0, read);
+                copied += read;
             }
         }
+        long declared = declaredSize(uri);
+        ModuleLog.line("[patcher] copied bytes=" + copied + " declared=" + declared);
+        if (declared > 0 && declared != copied) {
+            throw new IOException("the copy is incomplete: " + copied + " of " + declared + " bytes");
+        }
+    }
+
+    /** The size the file's app reports, or -1 when it doesn't say. */
+    private long declaredSize(Uri uri) {
+        try (android.database.Cursor c = context.getContentResolver().query(uri,
+                new String[]{android.provider.OpenableColumns.SIZE}, null, null, null)) {
+            if (c != null && c.moveToFirst() && !c.isNull(0)) return c.getLong(0);
+        } catch (RuntimeException ignored) {
+            // Some file apps don't answer; the copy is still checked while unpacking.
+        }
+        return -1;
     }
 
     private int rejectionRes(PatchTargetValidator.Rejection rejection) {

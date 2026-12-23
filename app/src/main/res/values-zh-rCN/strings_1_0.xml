@@ -299,6 +299,7 @@
     <string name="patcher_err_not_apk">这不是 APK 文件。请选择 Instagram APK 或 .apks 包。</string>
     <string name="patcher_err_already_patched">此 APK 已打过补丁。请选择干净的原版 Instagram APK。</string>
     <string name="patcher_err_corrupt">此文件似乎已损坏或已打过补丁，请下载干净的 Instagram APK（.apks 包或单个 APK）后重试。</string>
+    <string name="patcher_err_damaged">此文件的一部分已损坏，无法解压。请重新下载 Instagram 并选择新文件。</string>
     <string name="patcher_err_package">此 APK 不是受支持的 Instagram 包，无法在此修补。</string>
     <string name="patcher_err_unreadable">无法读取此 APK。请选择干净的 Instagram APK 后重试。</string>
     <string name="patcher_err_no_output">还没有已修补的 APK。请先运行“修补”。</string>

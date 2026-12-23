@@ -374,4 +374,19 @@ public class PatchInputInspectorTest {
         List<String> names = PatchInputInspector.entryNames(dest);
         assertEquals(Arrays.asList("AndroidManifest.xml", "classes.dex"), names);
     }
+    @Test
+    public void damagedDataIsRecognised() {
+        IOException wrapped = new IOException("could not read base.apk: invalid stored block lengths",
+                new java.util.zip.ZipException("invalid stored block lengths"));
+        assertTrue(PatchInputInspector.isDamagedData(wrapped));
+        assertTrue(PatchInputInspector.isDamagedData(
+                new RuntimeException(new java.util.zip.DataFormatException("x"))));
+        assertTrue(PatchInputInspector.isDamagedData(
+                new IOException("the copy is incomplete: 10 of 20 bytes")));
+        assertTrue(PatchInputInspector.isDamagedData(
+                new IOException("bundle entry is larger than declared: base.apk")));
+        assertFalse(PatchInputInspector.isDamagedData(new IOException("No space left on device")));
+        assertFalse(PatchInputInspector.isDamagedData(new IOException((String) null)));
+        assertFalse(PatchInputInspector.isDamagedData(null));
+    }
 }

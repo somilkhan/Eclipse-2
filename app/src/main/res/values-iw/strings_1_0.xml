@@ -287,6 +287,7 @@
     <string name="patcher_err_not_apk">זה אינו קובץ APK. בחר APK או חבילת apks. של Instagram.</string>
     <string name="patcher_err_already_patched">APK זה כבר מתוקן. בחר APK מקורי ונקי של Instagram.</string>
     <string name="patcher_err_corrupt">הקובץ נראה פגום או שכבר תוקן. הורד APK נקי של Instagram (חבילת apks. או APK יחיד) ונסה שוב.</string>
+    <string name="patcher_err_damaged">חלק מהקובץ הזה פגום, ולכן אי אפשר לפרוס אותו. הורידו את Instagram שוב ובחרו את הקובץ החדש.</string>
     <string name="patcher_err_package">APK זה אינו חבילת Instagram נתמכת, ולכן לא ניתן לתקן אותו כאן.</string>
     <string name="patcher_err_unreadable">לא ניתן היה לקרוא את ה-APK. בחר APK נקי של Instagram ונסה שוב.</string>
     <string name="patcher_err_no_output">עדיין אין APK מתוקן. הרץ קודם את התיקון.</string>

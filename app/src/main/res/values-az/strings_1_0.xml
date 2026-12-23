@@ -300,6 +300,7 @@
     <string name="patcher_err_not_apk">Bu apk faylı deyil. Instagram apk və ya .apks paketi seçin.</string>
     <string name="patcher_err_already_patched">Bu APK artıq patch edilib. Təmiz, orijinal Instagram APK seçin.</string>
     <string name="patcher_err_corrupt">Bu fayl zədələnmiş görünür və ya artıq patch edilib: təmiz Instagram APK (.apks paketi və ya tək APK) yükləyib yenidən cəhd edin.</string>
+    <string name="patcher_err_damaged">Bu faylın bir hissəsi zədələnib, ona görə açıla bilmir. Instagram-ı yenidən endirin və yeni faylı seçin.</string>
     <string name="patcher_err_package">Bu apk dəstəklənən Instagram paketi deyil, ona görə burada patch edilə bilməz.</string>
     <string name="patcher_err_unreadable">Bu apk oxuna bilmədi. Təmiz Instagram apk seçin və yenidən cəhd edin.</string>
     <string name="patcher_err_no_output">Hələ patch edilmiş apk yoxdur. Əvvəlcə Patch edin.</string>

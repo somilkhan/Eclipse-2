@@ -439,6 +439,7 @@
     <string name="patcher_err_not_apk">Det där är inte en apk-fil. Välj en Instagram-apk eller ett .apks-paket.</string>
     <string name="patcher_err_already_patched">Den här APK:n är redan patchad. Välj en ren, original-Instagram-APK.</string>
     <string name="patcher_err_corrupt">Den här filen verkar skadad eller redan patchad. Ladda ned en ren Instagram-APK (.apks-paket eller en enskild APK) och försök igen.</string>
+    <string name="patcher_err_damaged">En del av den här filen är skadad, så den kan inte packas upp. Ladda ner Instagram igen och välj den nya filen.</string>
     <string name="patcher_err_package">Den här apk-filen är inte ett Instagram-paket som stöds, så den kan inte patchas här.</string>
     <string name="patcher_err_unreadable">Den här apk-filen kunde inte läsas. Välj en ren Instagram-apk och försök igen.</string>
     <string name="patcher_err_no_output">Ingen patchad apk än. Kör Patcha först.</string>

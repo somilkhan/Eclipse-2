@@ -300,6 +300,7 @@
     <string name="patcher_err_not_apk">Ce n\'est pas un fichier APK. Choisissez un APK Instagram ou un bundle .apks.</string>
     <string name="patcher_err_already_patched">Cet APK est déjà patché. Choisissez un APK Instagram d\'origine, propre.</string>
     <string name="patcher_err_corrupt">Ce fichier semble corrompu ou déjà patché. Téléchargez un APK Instagram propre (bundle .apks ou APK unique) et réessayez.</string>
+    <string name="patcher_err_damaged">Une partie de ce fichier est endommagée, il ne peut donc pas être décompressé. Téléchargez à nouveau Instagram et choisissez le nouveau fichier.</string>
     <string name="patcher_err_package">Cet APK n\'est pas un paquet Instagram pris en charge, il ne peut donc pas être patché ici.</string>
     <string name="patcher_err_unreadable">Impossible de lire cet APK. Choisissez un APK Instagram propre et réessayez.</string>
     <string name="patcher_err_no_output">Pas encore d\'APK patché. Lancez d\'abord le patch.</string>

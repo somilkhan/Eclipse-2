@@ -299,6 +299,7 @@
     <string name="patcher_err_not_apk">Bu bir apk dosyası değil. Bir Instagram apk veya .apks paketi seçin.</string>
     <string name="patcher_err_already_patched">Bu APK zaten yamalanmış. Temiz, orijinal bir Instagram APK\'sı seçin.</string>
     <string name="patcher_err_corrupt">Bu dosya bozuk görünüyor veya zaten yamalanmış. Temiz bir Instagram APK\'sı (.apks paketi veya tek APK) indirip tekrar deneyin.</string>
+    <string name="patcher_err_damaged">Bu dosyanın bir kısmı bozuk, bu yüzden açılamıyor. Instagram\'ı yeniden indirip yeni dosyayı seçin.</string>
     <string name="patcher_err_package">Bu apk desteklenen bir Instagram paketi değil, bu yüzden burada yamalanamaz.</string>
     <string name="patcher_err_unreadable">Bu apk okunamadı. Temiz bir Instagram apk\'sı seçip tekrar deneyin.</string>
     <string name="patcher_err_no_output">Henüz yamalı apk yok. Önce Yamala\'yı çalıştırın.</string>

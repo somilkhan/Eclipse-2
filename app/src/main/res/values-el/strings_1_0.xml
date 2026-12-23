@@ -301,6 +301,7 @@
     <string name="patcher_err_not_apk">Αυτό δεν είναι αρχείο apk. Επιλέξτε ένα apk Instagram ή πακέτο .apks.</string>
     <string name="patcher_err_already_patched">Αυτό το APK έχει ήδη patch. Επιλέξτε ένα καθαρό, αυθεντικό APK Instagram.</string>
     <string name="patcher_err_corrupt">Αυτό το αρχείο φαίνεται κατεστραμμένο ή έχει ήδη patch. Κατεβάστε ένα καθαρό APK Instagram (πακέτο .apks ή μεμονωμένο APK) και δοκιμάστε ξανά.</string>
+    <string name="patcher_err_damaged">Ένα μέρος αυτού του αρχείου είναι κατεστραμμένο, οπότε δεν μπορεί να αποσυμπιεστεί. Κατέβασε ξανά το Instagram και διάλεξε το νέο αρχείο.</string>
     <string name="patcher_err_package">Αυτό το apk δεν είναι υποστηριζόμενο πακέτο Instagram, επομένως δεν μπορεί να γίνει patch εδώ.</string>
     <string name="patcher_err_unreadable">Δεν ήταν δυνατή η ανάγνωση αυτού του apk. Επιλέξτε ένα καθαρό apk Instagram και δοκιμάστε ξανά.</string>
     <string name="patcher_err_no_output">Δεν υπάρχει ακόμα apk με patch. Εκτελέστε πρώτα το Patch.</string>

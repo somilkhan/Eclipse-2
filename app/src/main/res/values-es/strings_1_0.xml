@@ -299,6 +299,7 @@
     <string name="patcher_err_not_apk">Ese no es un archivo APK. Elige un APK de Instagram o un paquete .apks.</string>
     <string name="patcher_err_already_patched">Este APK ya está parcheado. Elige un APK original y limpio de Instagram.</string>
     <string name="patcher_err_corrupt">Este archivo parece dañado o ya parcheado. Descarga un APK limpio de Instagram (paquete .apks o un solo APK) e inténtalo de nuevo.</string>
+    <string name="patcher_err_damaged">Una parte de este archivo está dañada y no se puede descomprimir. Descarga Instagram otra vez y elige el archivo nuevo.</string>
     <string name="patcher_err_package">Este APK no es un paquete de Instagram compatible, así que no se puede parchear aquí.</string>
     <string name="patcher_err_unreadable">No se pudo leer este APK. Elige un APK limpio de Instagram e inténtalo de nuevo.</string>
     <string name="patcher_err_no_output">Aún no hay APK parcheado. Ejecuta Parchear primero.</string>

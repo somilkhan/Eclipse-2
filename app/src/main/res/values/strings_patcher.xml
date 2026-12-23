@@ -23,6 +23,7 @@
     <string name="patcher_err_not_apk">That is not an apk file. Pick an Instagram apk or .apks bundle.</string>
     <string name="patcher_err_already_patched">This APK is already patched. Pick a clean, original Instagram APK.</string>
     <string name="patcher_err_corrupt">This file looks corrupted or already patched: download a clean Instagram APK (.apks bundle or a single APK) and try again.</string>
+    <string name="patcher_err_damaged">Part of this file is damaged, so it can\'t be unpacked. Download Instagram again and pick the new file.</string>
     <string name="patcher_err_package">This apk is not a supported Instagram package, so it cannot be patched here.</string>
     <string name="patcher_err_unreadable">This apk could not be read. Pick a clean Instagram apk and try again.</string>
     <string name="patcher_err_no_output">No patched apk yet. Run Patch first.</string>

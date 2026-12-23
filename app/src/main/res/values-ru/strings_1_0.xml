@@ -299,6 +299,7 @@
     <string name="patcher_err_not_apk">Это не файл apk. Выберите apk Instagram или пакет .apks.</string>
     <string name="patcher_err_already_patched">Этот APK уже пропатчен. Выберите чистый оригинальный APK Instagram.</string>
     <string name="patcher_err_corrupt">Этот файл похож на повреждённый или уже пропатченный. Скачайте чистый APK Instagram (пакет .apks или одиночный APK) и повторите попытку.</string>
+    <string name="patcher_err_damaged">Часть этого файла повреждена, поэтому его не удаётся распаковать. Скачайте Instagram ещё раз и выберите новый файл.</string>
     <string name="patcher_err_package">Этот apk не является поддерживаемым пакетом Instagram, поэтому пропатчить его здесь нельзя.</string>
     <string name="patcher_err_unreadable">Не удалось прочитать этот apk. Выберите чистый apk Instagram и повторите попытку.</string>
     <string name="patcher_err_no_output">Пропатченного apk пока нет. Сначала выполните «Патч».</string>
