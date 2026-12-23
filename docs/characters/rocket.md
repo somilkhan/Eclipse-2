@@ -39,6 +39,14 @@ Now (`ScenesB.ROCKET_CHAT`): deep space, drifting stars, a big ringed planet bot
 the top, a tiny rocket flying over every 60 s. Rebuild: planet as a lit sphere with banding and ring shadow,
 moon with terminator shading, rocket cross unchanged.
 
+## Own effects
+- Ring: night strip where the rocket flies its orbit with a flame trail
+- Chat background: deep space with a ringed planet and a crossing moon
+- Like: the rocket lifts off, the heart bursts into flames, stars and a little planet
+- Typing dots: a flame, a star and a planet hop
+- Story bar: a flame rides the tip, stars and planets drift behind
+- Pull to refresh: flames, stars and a planet orbit the rocket
+
 ## Do not
 - No NASA/SpaceX/agency logos or flags, no real launch vehicles (Saturn V, Falcon), no Tintin red-white
   chequered rocket pattern.

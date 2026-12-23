@@ -39,6 +39,14 @@ Now (`ScenesC.CHASE_CHAT`): calm moonlit field at twilight, mist over rolling hi
 the grass trickling over two minutes (turns over at the end), once a loop the reaper floats across.
 Rebuild: hourglass modelled (glass + wood + sand), moon key, ground shadow.
 
+## Own effects
+- Ring: moonlit mist strip, the reaper floats round chasing a golden light
+- Chat background: moonlit field in mist with a soft hourglass
+- Like: the reaper swings, the heart bursts into little ghosts, moons and red glints
+- Typing dots: a ghost, a moon and a glint hop
+- Story bar: a ghost rides the tip, moons and glints drift behind
+- Pull to refresh: ghosts, moons and glints circle the reaper
+
 ## Do not
 - Keep it cute, never scary or gory: no skull face, no bones, no blood.
 - No Death from Discworld/Puss in Boots, no Ryuk/Bleach/game reapers.

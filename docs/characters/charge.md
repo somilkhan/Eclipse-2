@@ -34,5 +34,13 @@ shaded with one highlight and thick outline.
 Now (`ScenesC.CHARGE_CHAT`): dark green circuit board, copper traces along the edges, pulses of current flowing;
 middle quiet. Rebuild: traces raised with copper specular, a few 3D chips at the edges, soft shadows.
 
+## Own effects
+- Ring: a battery ring lighting segment by segment with a bolt
+- Chat background: circuit board with current pulses along copper traces
+- Like: the battery zaps, the heart bursts into bolts and electric sparks
+- Typing dots: a bolt, a spark and a bolt hop
+- Story bar: a bolt rides the tip, sparks drift behind
+- Pull to refresh: bolts and sparks circle the battery
+
 ## Do not
 - No phone OS battery icons, no Pikachu/Flash bolt emblems, no Tesla or energy-drink logos.

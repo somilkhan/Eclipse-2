@@ -67,3 +67,12 @@ loop (120 s) a red bus crosses the bridge. The middle stays plain sky for the me
   top) or the Central Tower (octagonal spire). Don't make it stubby: keep about 8:1.
 - Dials are white/opal with gilt and blue surrounds, not black faces; one dial per face, four faces.
 - No rain-and-fog cliché weather; no bowler hats, tea cups or other stereotypes.
+
+## Own effects
+- Ring: carved limestone band with the Elizabeth Tower hero
+- Chat background: dusk at Westminster across the Thames
+- Like: the flag heart bursts into Union flags, crowns and red hearts
+- Typing dots: a flag, a crown and a heart hop
+- Story bar: the country icon rides the tip, crowns and hearts drift behind
+- Pull to refresh: a flag, crowns and hearts circle the scene
+

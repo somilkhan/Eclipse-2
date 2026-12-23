@@ -5,6 +5,8 @@ story ring, small ring and chat scene draw now and what the 3D rebuild should dr
 Code lives in `app/src/main/java/ps/reso/instaeclipse/ui/seekbar/` (names in `SeekBarArt.NAMES`, packs in
 `SeekBarStudioActivity.PACKS`). Id 20 (Your picture) has no sheet.
 
+Each character's own effect in every place (ring, chat, like, typing dots, story bar, pull to refresh): [EFFECTS.md](EFFECTS.md).
+
 ## Index
 
 | id | name | pack | sheet | status |

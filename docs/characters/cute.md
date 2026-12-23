@@ -38,6 +38,14 @@ Now (`ScenesA.CUTE_CHAT`): pastel sky baby blue to peach, puffy clouds drifting,
 floats up on its string. Rebuild: clouds with soft volumetric shading, a 3D glossy heart balloon rising once
 per 60 s.
 
+## Own effects
+- Ring: a candy bead bracelet of glossy pastel beads
+- Chat background: pastel sky with puffy clouds and a heart balloon
+- Like: the blob squishes and bounces, the heart bursts into hearts, stars and sparkles
+- Typing dots: a heart, a star and a sparkle hop
+- Story bar: a heart rides the tip, stars and sparkles drift behind
+- Pull to refresh: hearts, stars and sparkles circle the bouncing blob
+
 ## Do not
 - No Kirby, Molang, Sanrio, Pusheen, Jigglypuff or any kawaii brand character; no bunny that reads as one of
   them (keep the ears stubby).

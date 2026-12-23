@@ -39,6 +39,14 @@ Now: backdrop + outline of a phoenix over a heartbeat line. Rebuild: embers glow
 heartbeat line along the top, the phoenix rising with wings of fire once per 120 s; middle stays dark and
 quiet.
 
+## Own effects
+- Ring: fire tube with flame feathers, flames and sparks riding round it
+- Chat background: a phoenix over a heartbeat line
+- Like: the phoenix rises, the heart bursts into flame feathers, flames and sparks
+- Typing dots: a feather, a flame and a spark hop
+- Story bar: the phoenix head rides the tip, flames and sparks drift behind
+- Pull to refresh: feathers, flames and sparks circle the phoenix
+
 ## Do not
 - No Fawkes (Harry Potter), no Dark Phoenix/Jean Grey or X-Men emblem, no Moltres/Ho-Oh, no Phoenix
   (band/brand) logos; not a generic eagle tattoo.

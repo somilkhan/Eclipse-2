@@ -39,6 +39,14 @@ Now (`ScenesA.ANIME_CHAT`): school rooftop at dusk, warm sky with lit clouds, wa
 silhouette, power lines sagging across the top, petals drifting. Rebuild: same, with the water tank and
 railing modelled and back-lit (warm rim from the low sun), haze between layers, petals drifting slowly.
 
+## Own effects
+- Ring: manga panel strip with screen tone and speed lines
+- Chat background: school rooftop at dusk with drifting sakura
+- Like: the hero strikes a pose, the heart bursts into sakura petals, sparkles and stars
+- Typing dots: a sakura petal, a sparkle and a star hop
+- Story bar: a petal rides the tip, sparkles and stars drift behind
+- Pull to refresh: petals, sparkles and a star swirl round the hero
+
 ## Do not
 - No characters, uniforms, hairstyles or poses from any anime/manga franchise; no recognisable school,
   no Japanese text or logos.

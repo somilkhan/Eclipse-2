@@ -62,3 +62,12 @@ front keeps its contrast. Quiet middle. Slow events: the minute hand turns, the 
 - Don't mix Life Guards (red/white) and Blues and Royals (blue/red) on one rider.
 - No real person or face likeness, no crown/royal cypher (official insignia), no regimental badges.
 - No caricature (guard pulling faces, tourists poking him).
+
+## Own effects
+- Ring: band and guardsman hero
+- Chat background: London sky over Horse Guards
+- Like: the flag heart bursts into St George flags, red roses and crowns
+- Typing dots: a flag, a rose and a crown hop
+- Story bar: the country icon rides the tip, roses and crowns drift behind
+- Pull to refresh: a flag, roses and crowns circle the scene
+

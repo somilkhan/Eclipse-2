@@ -56,3 +56,12 @@ floor. The edge of the sunlight slides across cliff and facade over 120 s, dust 
 - No people/statues detail (the real eroded figures are not needed), no logos of tour companies.
 - Not grey or yellow stone: it is rose-red sandstone. Camels/shemagh only as gentle secondary motifs,
   no caricatures.
+
+## Own effects
+- Ring: sandstone band with the Treasury of Petra as hero
+- Chat background: the Siq canyon opening on the lit Treasury
+- Like: the scene plays, the flag heart bursts into flags, white seven-point stars and red hearts
+- Typing dots: a flag, a star and a heart hop
+- Story bar: the country icon rides the tip, stars and hearts drift behind
+- Pull to refresh: a flag, stars and hearts circle the scene
+

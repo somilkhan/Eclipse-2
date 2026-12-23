@@ -37,5 +37,13 @@ Now (`ScenesB.HEART_CHAT`): deep wine-red room of soft pulses, a heart at the bo
 opening from it, a faint ECG trace along the top. Rebuild: the heart modelled at the bottom, rings as soft
 light ripples on a floor, trace unchanged.
 
+## Own effects
+- Ring: ECG paper strip with the trace drawn round, R peaks pulsing
+- Chat background: wine-red room of soft pulses with a beating heart
+- Like: the heart beats big, then hearts and a pulse line burst out
+- Typing dots: a heart, a pulse line and a heart hop on the beat
+- Story bar: a heart rides the tip, pulse lines and hearts drift behind
+- Pull to refresh: hearts and pulse lines circle the beating heart
+
 ## Do not
 - No anatomical heart gore, no medical-device brand screens (Philips, GE), no Red Cross symbol.

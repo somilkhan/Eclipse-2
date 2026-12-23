@@ -39,6 +39,14 @@ Now (`ScenesA.GAMING_CHAT`): pixel-art night level, blinking pixel stars, pixel 
 blocky hills, pixel clouds. Rebuild: voxel-like extruded blocks lit from the moon, soft shadow, depth haze;
 the hero hops across once per 60 s.
 
+## Own effects
+- Ring: a dark LCD strip where a pixel snake steps round
+- Chat background: pixel night level with blinking stars
+- Like: the pixel hero jumps, the heart bursts into pixel hearts, coins and stars
+- Typing dots: a pixel heart, a coin and a star hop
+- Story bar: a pixel heart rides the tip, coins and stars drift behind
+- Pull to refresh: pixel hearts, coins and stars circle the hero
+
 ## Do not
 - No Pac-Man: no yellow pie-wedge hero, no four coloured ghosts with skirts and side-glancing eyes, no maze.
 - No Snake/Nokia look, no Space Invaders aliens, no Mario blocks/pipes/coins, no console logos or controllers.

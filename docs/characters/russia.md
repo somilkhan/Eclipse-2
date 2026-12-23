@@ -67,3 +67,12 @@ haze over the distance. Slow snow falls in two depths; nothing else moves.
 - Don't make the cathedral domes all gold or all one pattern; don't use a mosque-style dome
   (onion domes are pointed, wider than their drum, on a neck).
 - No bears, vodka or ushanka stereotypes.
+
+## Own effects
+- Ring: lacquered wooden hoop with St Basil's hero
+- Chat background: winter evening on Red Square with snow
+- Like: the flag heart bursts into flags, snowflakes and gold stars
+- Typing dots: a flag, a snowflake and a star hop
+- Story bar: the country icon rides the tip, snowflakes and stars drift behind
+- Pull to refresh: a flag, snowflakes and stars circle the scene
+

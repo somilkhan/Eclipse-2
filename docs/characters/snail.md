@@ -39,5 +39,13 @@ Now (`ScenesA.SNAIL_CHAT`): big leaves after rain in soft green mist, dew drops 
 a leaf tip every 20 s, a small snail crosses the bottom leaf. Rebuild: same; leaves lit with soft key and
 translucency, dew drops as tiny refracting spheres, snail modelled on the bottom leaf.
 
+## Own effects
+- Ring: a veined leaf band; the snail crawls round leaving a shiny trail
+- Chat background: rain-wet leaves in green mist, dew drops glint and fall
+- Like: the snail stretches out, the heart bursts into a spiral shell, leaves and dew drops
+- Typing dots: a shell, a leaf and a dew drop hop
+- Story bar: a shell rides the tip, leaves and dew drops drift behind
+- Pull to refresh: shells, leaves and dew drops circle the crawling snail
+
 ## Do not
 - No Turbo or other film snails, no racing numbers or helmets, no faces copied from mascots.

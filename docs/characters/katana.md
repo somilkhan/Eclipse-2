@@ -41,6 +41,14 @@ gradient with one specular line, thick outline.
 Now (`ScenesC.KATANA_CHAT`): moonlit bamboo grove, stalks sway at the sides, leaves drift, once a minute a
 silver slash flashes across the sky. Rebuild: bamboo as lit cylinders with nodes and moon rim, mist depth.
 
+## Own effects
+- Ring: the ring is the sword: steel blade, temper line, guard
+- Chat background: moonlit bamboo grove with drifting leaves
+- Like: the blade flashes, the heart bursts into cherry petals and steel glints
+- Typing dots: a petal, a glint and a red petal hop
+- Story bar: a petal rides the tip, glints and petals drift behind
+- Pull to refresh: petals and glints swirl round the blade
+
 ## Do not
 - No blood, no famous named swords, no anime swords (Zangetsu, etc.), no samurai figure, no clan crests
   (mon) on the tsuba.

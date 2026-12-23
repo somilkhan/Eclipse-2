@@ -38,6 +38,14 @@ Now: the mood's soft two-colour backdrop + one filled outline (`MusicArt.landmar
 stack of notebooks). Rebuild: a small stage at the bottom: modelled mic stand under a soft spotlight cone,
 notebooks with lit page edges, dust in the light; quiet middle; once per 120 s a page drifts across.
 
+## Own effects
+- Ring: mood tube with music notes and stars riding round it
+- Chat background: notebook-paper backdrop with a mic on a stand
+- Like: the fox drops the mic, the heart bursts into notes and stars
+- Typing dots: a note, a star and a note hop
+- Story bar: the fox head rides the tip, notes and stars drift behind
+- Pull to refresh: notes and stars circle the fox
+
 ## Do not
 - No real rapper's likeness or signature items (no 8 Mile/Eminem hoodie-and-beanie pose, no album covers),
   no label logos, no Fox (network) or Star Fox/Tails/Nick Wilde designs.

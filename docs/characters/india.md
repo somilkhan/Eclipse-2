@@ -68,3 +68,12 @@ middle. At the bottom, lotus pads and pink lotus flowers sway very slowly on the
 - Lotus is not a water lily (Nymphaea): petals rise above the water, pads are round with no slit
   to the centre for the raised leaves.
 - Do not show the flag of India or any other flag; no logos.
+
+## Own effects
+- Ring: white marble inlaid band with the Taj Mahal hero
+- Chat background: dawn at the Taj Mahal
+- Like: the flag heart bursts into flags, marigolds and diya flames
+- Typing dots: a flag, a marigold and a flame hop
+- Story bar: the country icon rides the tip, marigolds and flames drift behind
+- Pull to refresh: a flag, marigolds and flames circle the scene
+

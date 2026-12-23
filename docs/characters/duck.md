@@ -40,6 +40,14 @@ Now (`ScenesA.DUCK_CHAT`): pond from above, drifting lily pads (one with a lotus
 leads two ducklings across now and then. Rebuild: same calm pond, lily pads at the edges with depth and soft
 shadows on the water, one 3D mother duck + ducklings crossing once per 60 s along the bottom.
 
+## Own effects
+- Ring: pond-water band with glints; three ducklings paddle round in a line, each pushing a V wake
+- Chat background: pond from above: lily pads and a lotus drift, a mother duck leads ducklings across
+- Like: the duck hops and flaps, its heart bursts into a yellow feather, a duckling and a quack bubble
+- Typing dots: three hopping things: a feather, a duckling, a quack bubble
+- Story bar: a feather rides the tip, ducklings and quack bubbles drift up behind
+- Pull to refresh: a feather, a duckling and a quack bubble circle the paddling duck
+
 ## Do not
 - No rubber-duck brand looks, no Donald/Daffy/any studio duck, no sailor caps or clothing.
 - Do not make the bill a cartoon "smile" from a known mascot; keep it a plain flat bill.

@@ -37,6 +37,14 @@ Now (`ScenesB.WEB_CHAT`): misty garden morning, big orb web in the top corner be
 moves, a small spider lowers itself and climbs back once a minute, grass at the bottom. Rebuild: same with
 lit dew beads and depth haze.
 
+## Own effects
+- Ring: an orb web with dew drops, the spider walks a spoke
+- Chat background: misty garden morning with a dewy orb web
+- Like: the spider drops on its thread, the heart bursts into spiders, webs and dew drops
+- Typing dots: a spider, a web and a dew drop hop
+- Story bar: a spider rides the tip, webs and dew drops drift behind
+- Pull to refresh: spiders, webs and dew drops circle the hanging spider
+
 ## Do not
 - No Spider-Man: the red/blue spider must not get a mask, web pattern on the body, eye lenses, chest
   spider emblem or a human figure. Prefer brown/natural for rings to stay clear of it.

@@ -37,6 +37,14 @@ Now (`ScenesC.OOZE_CHAT`): slow lava lamp of black ink in a dim room, blobs rise
 ink pool sways at the bottom, a drip from the ceiling every 30 s. Rebuild: same, blobs with glossy 3D
 shading and the lamp's back light as rim.
 
+## Own effects
+- Ring: glossy black goo with violet sheen, drops swell and fall
+- Chat background: slow black ink lava lamp in a dim room
+- Like: the ooze blob splats, the heart bursts into ink drops and violet bubbles
+- Typing dots: an ink drop, a bubble and an ink drop hop
+- Story bar: an ink drop rides the tip, bubbles drift behind
+- Pull to refresh: ink drops and bubbles circle the blob
+
 ## Do not
 - No Venom/symbiote: no fangs, long tongue, white spider emblem or human shape.
 - No Slimer, Muk or game slime monsters; no Lava Lamp brand bottle shape.

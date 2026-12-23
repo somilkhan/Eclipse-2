@@ -38,6 +38,14 @@ Now (`ScenesB.AURORA_CHAT`): still night over snowy hills, two curtains folding 
 stars, dark pines on the ridge. Rebuild: hills lit by the aurora (green bounce on snow), depth haze, a still
 lake reflection optional.
 
+## Own effects
+- Ring: northern night strip with a green curtain over snowy pines
+- Chat background: night over snowy hills, aurora curtains folding
+- Like: the light ribbon flares, the heart bursts into aurora sparkles, snowflakes and stars
+- Typing dots: a sparkle, a snowflake and a star hop
+- Story bar: a sparkle rides the tip, snowflakes and stars drift behind
+- Pull to refresh: sparkles, snowflakes and stars circle the ribbon
+
 ## Do not
 - No Windows/macOS aurora wallpapers traced, no national flags or tourism logos.
 - Avoid rainbow aurora; stick to real emission colours.

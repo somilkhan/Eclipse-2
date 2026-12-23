@@ -36,5 +36,13 @@ highlight on a yellow/orange band.
 Now: backdrop + outline of the sun on the horizon and a paper plane. Rebuild: a low sun over soft hills,
 glossy balloons drifting at the edges, a 3D paper plane gliding across once per 60 s.
 
+## Own effects
+- Ring: sunny tube with paper planes, hearts and clouds riding round it
+- Chat background: the sun on the horizon with a paper plane
+- Like: the bunny throws, the heart bursts into paper planes, hearts and puffs
+- Typing dots: a paper plane, a heart and a puff hop
+- Story bar: the bunny head rides the tip, hearts and puffs drift behind
+- Pull to refresh: paper planes, hearts and puffs circle the bunny
+
 ## Do not
 - No Bad Bunny likeness/logo, no Bugs Bunny, Judy Hopps, Miffy, Cinnamoroll or playboy bunny symbol.

@@ -38,6 +38,14 @@ Now (`ScenesC.SEA_CHAT`): reef from the side, light rays from the surface, kelp 
 rising bubbles, the octopus drifts past once in a while. Rebuild: coral and rocks modelled with blue depth
 haze, kelp lit from above, octopus crossing once per 60 s.
 
+## Own effects
+- Ring: a sea strip with a rolling crest and swaying kelp
+- Chat background: reef with light rays, kelp and coral
+- Like: the octopus squishes, the heart bursts into starfish, bubbles and shells
+- Typing dots: a starfish, a bubble and a shell hop
+- Story bar: a starfish rides the tip, bubbles and shells drift behind
+- Pull to refresh: starfish, bubbles and shells circle the octopus
+
 ## Do not
 - No Hank (Finding Dory), Octodad, Squidward, Ursula, Splatoon inklings or Octorok.
 - No real-reef photos traced; no brand aquarium/sea-life park logos.

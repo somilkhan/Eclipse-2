@@ -40,6 +40,14 @@ Now (`ScenesC.NINJA_CHAT`): night over tiled roofs with upturned eaves, big pale
 paper windows, once a minute a shadow leaps across. Rebuild: roofs modelled with tile ridges lit by the
 moon, glowing shoji windows, haze between roof rows.
 
+## Own effects
+- Ring: indigo cloth band, the ninja dashes round with a shuriken
+- Chat background: night over tiled roofs with a pale moon
+- Like: the ninja vanishes and lands, the heart bursts into shuriken and leaves
+- Typing dots: a shuriken, a leaf and a shuriken hop
+- Story bar: a shuriken rides the tip, leaves drift behind
+- Pull to refresh: shuriken and leaves spin round the ninja
+
 ## Do not
 - No Naruto: no leaf (or any village) symbol on the headband plate, no orange suit, no whisker marks.
 - No TMNT (no turtles, coloured bandanas over eyes), no Shinobi/Mortal Kombat/Ninjago looks; no katana on

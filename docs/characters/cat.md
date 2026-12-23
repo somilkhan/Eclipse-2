@@ -39,6 +39,14 @@ Now (`ScenesA.CAT_CHAT`): a cosy window at night, moonlight and stars over rooft
 swishing its tail, a red yarn ball rolling to and fro. Rebuild: same composition; the cat and yarn ball
 modelled and moonlit (cool key from the window, warm room bounce), rooftops in haze, tail swish every 20 s.
 
+## Own effects
+- Ring: a ginger tabby chases its own tail round the photo
+- Chat background: a cosy window at night, a cat on the sill under the moon
+- Like: the cat arches and pounces, the heart bursts into paw prints, a yarn ball and a fish bone
+- Typing dots: a paw print, a yarn ball and a fish bone hop
+- Story bar: a paw rides the tip, yarn and fish bones drift behind
+- Pull to refresh: paw prints, yarn and a fish bone circle the stretching cat
+
 ## Do not
 - No Hello Kitty, Garfield, Felix, Puss in Boots, Luna or any mascot cat; no bows or collars with tags.
 - No "lucky cat" waving pose (a specific cultural/commercial figure).

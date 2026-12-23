@@ -43,16 +43,14 @@ is made of the building's own blue tiles.
 3. A pale stone platform under it.
 
 ## Ring (full)
-The band is a run of glazed Ottoman tiles. Each cell is a cobalt tile with a white lozenge panel and a
-turquoise heart, between marble rims. It is lit like a rounded moulding (bevel, top light, specular), and a
-glint runs round it once every 24 s. The Dome of the Rock always stands upright at 6 o'clock, about 5.5
-strokes tall, with its platform on the band (out to rv +1.0) and the dome rising over the photo's lower edge
-inside its own sector. It is raymarched (one map, 28 steps, 4-tap normal, 5-step soft shadow, 1 AO tap) and
-lit from the top left. The gold is metallic, with a dark lower reflection and a bright sky reflection. A thin
-dark outline comes from the march's closest miss. The building turns a quarter turn every 24 s, because the
-plan, the 4 porches and the 16 drum windows repeat every quarter turn. The crescent is drawn crossed so the
-loop is seamless. A light sweeps the gold every 6 s. Olive sprigs lie on the band on each side and sway
-over 4 s.
+2026-12-23 (owner: the older keffiyeh ring was better): the band is keffiyeh cloth again. White cotton with a
+faint weave, the black fishnet in the middle woven over and under (the top thread casts a small shadow), bold
+black edge lines, the olive-leaf zigzag on the inner edge and thin green and red lines on the outer edge. The
+cloth is lit like a soft rounded fold; folds ripple round it (7 per lap, one cycle every 3 s) and a warm sheen
+runs round every 6 s. A watermelon slice (rind, white, red flesh, seeds, a highlight) walks round in 24 s,
+rocking. The Dome of the Rock stays at 6 o'clock as a small hero (about 4 strokes tall, same raymarch as
+before, quarter turn every 24 s) with olive sprigs swaying each side. The small ring is the same cloth with a
+bold net and the sticker Dome.
 
 ## Small ring
 A two-colour cobalt and white tile band. The hero is the same building as a bold sticker about 5 strokes tall
@@ -77,3 +75,12 @@ slow event is a light sweeping across the dome once every 60 s.
 - The dome is gold, not silver. The walls are blue and white tile over marble, not plain stone.
 - No flags, no weapons, no people, no slogans or text, and no symbols of other countries.
 - Olive, tatreez and keffiyeh are fine as secondary motifs only, with tatreez in red on cream.
+
+## Own effects
+- Ring: keffiyeh cloth band (woven fishnet, bold lines, olive zigzag, green and red lines) with a small Dome of the Rock hero, a rocking watermelon slice and olive sprigs; folds ripple and a sheen runs round
+- Chat background: Jerusalem from the Mount of Olives, olive trees swaying, light sweeping the dome
+- Like: the flag heart bursts into watermelon slices, olive leaves and flags
+- Typing dots: a watermelon slice, an olive leaf and a flag hop
+- Story bar: the country icon rides the tip, olive leaves and flags drift behind
+- Pull to refresh: watermelon, olive leaves and a flag circle the scene
+

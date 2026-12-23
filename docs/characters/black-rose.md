@@ -38,6 +38,14 @@ band.
 Now: backdrop + outline of the full moon and a rose. Rebuild: a full moon behind drifting cloud, a rose bush
 in silhouette with lit crimson blooms at the bottom, petals falling slowly.
 
+## Own effects
+- Ring: dark tube with roses, petals and moons riding round it
+- Chat background: full moon and a rose
+- Like: the wolf howls, the heart bursts into dark roses, red petals and moons
+- Typing dots: a rose, a petal and a moon hop
+- Story bar: the wolf head rides the tip, petals and moons drift behind
+- Pull to refresh: roses, petals and moons circle the wolf
+
 ## Do not
 - No real artist likeness or album cover, no Guns N' Roses logo, no Twilight/Underworld/Teen Wolf looks,
   no Beauty and the Beast glass-dome rose.

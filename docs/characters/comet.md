@@ -36,5 +36,13 @@ Rebuild: same; head as a shaded sphere with one highlight, outlined.
 Now (`ScenesB.COMET_CHAT`): clear night above dark hills, a great comet in the top corner with two tails, slow
 twinkling, a meteor every 30 s. Rebuild: hills with faint rim light from the comet, horizon haze.
 
+## Own effects
+- Ring: a night strip where a comet laps with its ion tail
+- Chat background: clear night above dark hills with a great comet
+- Like: the comet streaks, the heart bursts into little comets, stars and glints
+- Typing dots: a comet, a star and a glint hop
+- Story bar: a comet rides the tip, stars and glints drift behind
+- Pull to refresh: comets, stars and glints orbit the head
+
 ## Do not
 - No Halley/Hale-Bopp photos traced; no space-agency logos; avoid a "shooting star" emoji look.

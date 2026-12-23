@@ -37,6 +37,14 @@ Now (`ScenesA.GLASS_CHAT`): slow liquid-glass blobs over soft bands of colour, b
 rims and highlights; they merge and part. Rebuild: same idea, blobs as 2D metaball lenses with proper
 refraction offsets and Fresnel rims, very slow (60-120 s), middle kept quiet.
 
+## Own effects
+- Ring: a liquid-glass tube with a light streak running round
+- Chat background: slow glass blobs bending soft colour bands
+- Like: the glass drop wobbles, the heart bursts into glass bubbles, glints and droplets
+- Typing dots: a bubble, a glint and a droplet hop
+- Story bar: a bubble rides the tip, glints and droplets drift behind
+- Pull to refresh: bubbles, glints and droplets circle the glass drop
+
 ## Do not
 - Do not copy Apple's "Liquid Glass" UI assets or iOS wallpapers; no OS logos or app icons in the glass.
 - Keep the glass neutral (no brand-coloured gradients).

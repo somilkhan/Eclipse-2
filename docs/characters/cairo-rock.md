@@ -43,6 +43,14 @@ gold/blue band.
 Now: backdrop + outline of the pyramids, the tower, a minaret and a dome. Rebuild: dusk skyline modelled
 in layers with depth haze, the sun low over the Nile with a lit reflection, felucca crossing once per 120 s.
 
+## Own effects
+- Ring: Nile-dusk tube with guitar picks, paw prints and notes riding round it
+- Chat background: pyramids, the tower, a minaret and a dome at dusk
+- Like: the sand cat strums, the heart bursts into red guitar picks, paw prints and notes
+- Typing dots: a pick, a paw and a note hop
+- Story bar: the cat head rides the tip, paws and notes drift behind
+- Pull to refresh: picks, paws and notes circle the sand cat
+
 ## Do not
 - No real Egyptian musician/band likeness, no Gibson/Fender headstock shapes or logos, no flags.
 - Don't give the sand cat tall lynx/caracal ears; don't mix Gulf/Mecca landmarks into Cairo.

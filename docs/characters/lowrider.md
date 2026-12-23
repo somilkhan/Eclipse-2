@@ -36,6 +36,14 @@ Now: Canvas tube and dots. Rebuild: dog head sticker with shades and hat, one hi
 Now: backdrop + outline of two palms and a lowrider. Rebuild: a low sun at the horizon, palms with lit
 fronds at the sides, the car modelled (candy paint, chrome) rolling past and bouncing once per 60 s.
 
+## Own effects
+- Ring: sunset tube with gold wheels, notes and stars riding round it
+- Chat background: palms and a lowrider at sunset
+- Like: the dog bounces the car, the heart bursts into chrome wheels, notes and stars
+- Typing dots: a wheel, a note and a star hop
+- Story bar: the dog head rides the tip, notes and stars drift behind
+- Pull to refresh: wheels, notes and stars circle the dog
+
 ## Do not
 - No Snoop Dogg likeness (no braids, no signature items), no Goofy/Scooby-Doo, no real car brand badges
   (no Chevy Impala bowtie), no gang signs or colours.

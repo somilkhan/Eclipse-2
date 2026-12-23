@@ -37,6 +37,14 @@ rim) on a blue/violet band.
 Now: backdrop + outline of a rocket, a ringed planet and a moon. Rebuild: lit planet with ring shadow in a
 bottom corner, a slowly turning galaxy at the top, a small rocket crossing once per 120 s.
 
+## Own effects
+- Ring: space tube with planets, stars and comets riding round it
+- Chat background: a ringed planet, a rocket and a moon in space
+- Like: the astronaut floats, the heart bursts into planets, stars and comets
+- Typing dots: a planet, a star and a comet hop
+- Story bar: the helmet rides the tip, stars and comets drift behind
+- Pull to refresh: planets, stars and comets orbit the astronaut
+
 ## Do not
 - No Travis Scott/Astroworld imagery, no real rapper likeness, no NASA meatball/agency patches or flags,
   no Among Us crewmate shape.

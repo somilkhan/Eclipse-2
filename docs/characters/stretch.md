@@ -35,5 +35,13 @@ Now (`ScenesC.STRETCH_CHAT`): an elastic grid of soft coral lines on cream, slow
 something drops near an edge and the grid boings out in rings. Rebuild: grid as raised soft cords with
 shading, the dropped thing a small 3D ball.
 
+## Own effects
+- Ring: a coral rubber band pulled and snapping back
+- Chat background: an elastic coral grid that breathes and wobbles
+- Like: the label stretches and snaps, the heart bursts into name tags and stars
+- Typing dots: a tag, a star and a tag hop
+- Story bar: a tag rides the tip, stars and tags drift behind
+- Pull to refresh: tags and stars circle the label
+
 ## Do not
 - No hands (keep the finger unseen), no brand rubber-band/eraser looks.

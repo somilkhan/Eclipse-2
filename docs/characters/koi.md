@@ -40,6 +40,14 @@ shading (white body gradient, one highlight), red patch clear.
 Now (`ScenesB.FISH_CHAT`): calm koi pond from above, dappled light, lily pads in two corners, three koi glide
 round the edges with shadows on the floor. Rebuild: same; lily pads with lift and shadow, koi modelled.
 
+## Own effects
+- Ring: a koi pond strip where three koi glide in sunlight
+- Chat background: koi pond from above with lily pads and dappled light
+- Like: the koi leaps, the heart bursts into little fish, bubbles and lotus petals
+- Typing dots: a fish, a bubble and a lotus petal hop
+- Story bar: a fish rides the tip, bubbles and petals drift behind
+- Pull to refresh: fish, bubbles and petals swirl round the koi
+
 ## Do not
 - No Nemo/clownfish, no Magikarp/Gyarados or any game fish; no specific famous koi photos traced.
 - Don't put the tancho red spot anywhere but the head.

@@ -68,6 +68,14 @@ windows along the bottom; the Seine at the very bottom with lamp reflections. Mi
 sky. A soft beacon beam sweeps from the top every 24 s. One slow event: every 60 s the tower
 sparkles for about 4 s.
 
+## Own effects
+- Ring: zinc Paris roofs band with the Eiffel Tower hero
+- Chat background: Paris at dusk from the Seine, the tower lit gold
+- Like: the flag heart bursts into flags, gold stars and blue hearts
+- Typing dots: a flag, a star and a heart hop
+- Story bar: the country icon rides the tip, stars and hearts drift behind
+- Pull to refresh: a flag, stars and hearts circle the scene
+
 ## Do not
 - No French flag tricolour, no berets/moustache/onion-string clichés, no Louvre pyramid logo or
   any "Paris" branded artwork, no copying the official light show design.

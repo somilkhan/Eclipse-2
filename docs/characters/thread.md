@@ -37,5 +37,13 @@ Now (`ScenesB.THREAD_CHAT`): close-up of denim, a double row of mustard topstitc
 bottom the fabric feeds past a needle sewing a running stitch. Rebuild: same, with lit seam fold and thread
 relief; keep the middle plain twill.
 
+## Own effects
+- Ring: a denim strip sewn round by a steel needle
+- Chat background: close-up denim with topstitching and a sewn heart
+- Like: the needle stitches, the heart bursts into buttons, cross stitches and stitched hearts
+- Typing dots: a button, a cross stitch and a heart hop
+- Story bar: the needle sews the bar, buttons and stitches drift behind
+- Pull to refresh: buttons, stitches and hearts circle the needle
+
 ## Do not
 - No Levi's arcuate stitch, red tab or leather patch, no brand rivets; no sewing-machine brand look.

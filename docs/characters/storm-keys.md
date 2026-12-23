@@ -39,6 +39,14 @@ Now: soft backdrop + outline of a grand piano under a rain cloud. Rebuild: a mod
 bottom (glossy black lacquer, lid open, key light from a window), rain streaks at the edges, a soft cloud
 bank at the top; one lightning-free gentle rain loop.
 
+## Own effects
+- Ring: piano tube with raindrops, bolts and notes riding round it
+- Chat background: grand piano under a rain cloud
+- Like: the panda plays, the heart bursts into raindrops, bolts and notes
+- Typing dots: a raindrop, a bolt and a note hop
+- Story bar: the panda head rides the tip, bolts and notes drift behind
+- Pull to refresh: raindrops, bolts and notes circle the panda
+
 ## Do not
 - No Kung Fu Panda (Po), no WWF panda logo, no "We Bare Bears"; no real pianist likeness; no Steinway
   or Yamaha names on the piano.
