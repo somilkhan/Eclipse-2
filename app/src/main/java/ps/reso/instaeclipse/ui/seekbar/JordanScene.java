@@ -163,12 +163,12 @@ final class JordanScene {
                 float sun = jorSun(uv);
                 float3 far = mix(float3(0.8, 0.47, 0.4), jorStone(uv * float2(1.0, 5.0), n0), 0.45);
                 float deep = smoothstep(H * 0.25, H * 0.9, y);
-                float3 c = far * far * (float3(0.35, 0.27, 0.3) + float3(0.25, 0.2, 0.18) * deep + float3(1.4, 1.1, 0.8) * sun * deep);
+                float3 c = far * (float3(0.26, 0.2, 0.22) + float3(0.2, 0.16, 0.15) * deep + float3(0.62, 0.5, 0.38) * sun * deep);
                 // A sliver of evening sky at the top.
                 c = mix(c, mix(float3(0.98, 0.83, 0.62), float3(0.55, 0.68, 0.86), smoothstep(0.2, 0.0, y)), smoothstep(0.32, 0.18, y + 0.1 * n0));
                 // The Treasury, marched only inside its box.
                 float2 bc = float2(0.5, H * 0.95);
-                float S = 0.05;
+                float S = 0.057;
                 float2 u = float2(x - bc.x, bc.y - y) / S;
                 if (abs(u.x) < 4.6 && u.y > -0.5 && u.y < 11.4) {
                     float yaw = -0.2;
@@ -194,7 +194,10 @@ final class JordanScene {
                     float dif = max(dot(nn, L), 0.0) * sh;
                     float3 col = alb * alb * (float3(2.3, 1.8, 1.3) * dif + float3(0.85, 0.62, 0.6) * (0.6 + 0.4 * nn.y) * ao)
                             + float3(1.0, 0.85, 0.7) * pow(max(dot(nn, normalize(L - rd)), 0.0), 30.0) * 0.3 * sh;
-                    float m = smoothstep(4.6, 3.6, abs(u.x)) * smoothstep(11.4, 10.6, u.y);
+                    // Only the carved recess replaces the far cliff, so no box edge shows.
+                    float m = smoothstep(-0.0, -0.06, pp.z);
+                    col = col * (2.2 * col + 0.05) / (col * (2.1 * col + 0.62) + 0.14);
+                    c = mix(c, c * 0.55, smoothstep(0.18, 0.0, abs(sdBox(u - float2(0.0, 5.3), float2(3.45, 5.6)))) * (1.0 - m));
                     c = mix(c, col, m);
                 }
                 // Sand floor of the gorge, and the Treasury's shadow on it.
@@ -209,10 +212,13 @@ final class JordanScene {
                 float wd = max(xl - x, x - xr);
                 float lip = max(wd, 0.0);
                 float3 wall = jorStone(float2(lip * 3.0, y * 7.0 + 2.0 * fbm(float2(lip * 4.0, y * 1.5))), n1);
-                float3 wc = wall * wall * (0.16 + 0.55 * exp(-lip * 18.0) * (0.4 + 0.6 * smoothstep(0.2, H, y))) * float3(1.0, 0.82, 0.8);
+                float lit = 0.4 + 0.6 * smoothstep(0.2, H, y);
+                float3 wc = wall * (0.14 + 0.1 * vnoise(float2(lip * 30.0, y * 4.0)) + 0.6 * exp(-lip * 12.0) * lit) * float3(1.0, 0.8, 0.78);
+                wc *= 0.55 + 0.45 * smoothstep(0.0, 0.006, lip);
                 c = mix(c, wc, fillp(-wd, 2.0));
                 // Dust drifting through the light.
-                float2 dq = float2(x * 40.0 + uT * TAU / 120.0 * 6.0, y * 40.0 - uT * TAU / 120.0 * 3.0);
+                float ph = uT * TAU / 120.0;
+                float2 dq = float2(x * 40.0 + 4.0 * sin(ph) + 1.5 * sin(ph * 3.0), y * 40.0 - 3.0 * cos(ph));
                 float dust = smoothstep(0.92, 1.0, hash2(floor(dq))) * smoothstep(0.35, 0.05, length(fract(dq) - 0.5));
                 c += float3(1.0, 0.85, 0.6) * dust * sun * smoothstep(H * 0.5, H * 0.8, y) * 0.35 * step(wd, 0.0);
                 return c;

@@ -1,7 +1,7 @@
 # Jordan (style 21)
 
 The character: **Al-Khazneh, the Treasury at Petra**, carved into rose-red sandstone and seen at the
-end of the Siq. Secondary: a camel with a red-and-white shemagh saddle cloth walking the ring.
+end of the Siq. (A walking camel was tried on the ring and dropped: on the top arc it hung upside down.)
 Mansaf (the national dish) was considered as the hero; at 40-60 dp a tray with a mound of rice reads
 as "any rice dish", while the Treasury's two storeys + round tholos + urn silhouette is unique, so the
 Treasury is the hero everywhere and mansaf is left to the existing seek bar character.
@@ -34,20 +34,21 @@ Treasury is the hero everywhere and mansaf is left to the existing seek bar char
 
 ## Full ring
 The band is a carved sandstone tube: shaded like a rounded moulding (key light top left, specular on
-top, dark lip), with swirling Petra strata in salmon, cream and plum. At 12 o'clock the band swells
-into a cliff block and the Treasury is raymarched in it (one map, <= 32 steps, cheap 6 step shadow):
-columns, pediments, tholos and urn throw real shadows into the recess. The sun drifts left-right
-over 24 s so the shadows slide. A small camel with a shemagh saddle cloth walks a lap every 24 s and
-passes behind the cliff.
+top, dark lip), with swirling Petra strata in salmon, cream and plum; a warm glint of sun runs round
+it once in 24 s. At 6 o'clock the band swells into a cliff block that rises about 6 strokes over the
+photo's bottom edge (always upright), and the Treasury is raymarched in it (one map, <= 32 steps,
+7 step soft shadow, AO): six columns, pediments, tholos, cone and urn throw real shadows into the
+recess. The sun drifts left-right over 24 s so the shadows slide.
 
 ## Small ring
-Two-colour rose band and the Treasury as a bold sticker: rock block, lower storey with pediment,
-tholos with cone and urn between the two half pediments; key light gradient + one highlight.
+Two-colour rose band and the Treasury as a bold sticker standing upright at 6 o'clock over the
+photo: lower storey with pediment, doorway and column lines; upper storey tholos with cone and urn
+between the two half pediments; key light gradient, a warm glint sliding across, one highlight.
 
 ## Chat
 The Siq: dark curving canyon walls down both edges, a thin warm sky at the top, the Treasury lit in
-the gap at the bottom (raymarched, <= 40 steps), sand floor. A slow shaft of light slides across it
-over 120 s, dust motes drift. The middle is the dim canyon so messages stay readable.
+the gap at the bottom (raymarched, <= 40 steps, only the carved recess replaces the far cliff), sand
+floor. The edge of the sunlight slides across cliff and facade over 120 s, dust motes circle in it. The middle is the dim canyon so messages stay readable.
 
 ## What NOT to do
 - No flags; no Dome of the Rock or mosque domes (the tholos is a Hellenistic round pavilion with a cone).
