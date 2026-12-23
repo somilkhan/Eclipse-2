@@ -51,11 +51,17 @@ public final class GlassLook {
         private long at;
         private long key = Long.MIN_VALUE;
         private boolean queued;
+        private final long gap;
+
+        Pace() { this(BACKDROP_GAP_MS); }
+
+        /** A longer gap for glass the page slides under every frame (the feed's top bar). */
+        Pace(long gapMs) { gap = gapMs; }
 
         /** True: record the backdrop now. False: keep the last one (a catch-up redraw is queued). */
         boolean due(View host, long geometry, boolean hasPicture) {
             long now = android.os.SystemClock.uptimeMillis();
-            if (geometry != key || !hasPicture || now - at >= BACKDROP_GAP_MS) {
+            if (geometry != key || !hasPicture || now - at >= gap) {
                 key = geometry;
                 at = now;
                 return true;
@@ -65,7 +71,7 @@ public final class GlassLook {
                 host.postOnAnimationDelayed(() -> {
                     queued = false;
                     host.invalidate();
-                }, Math.max(1, BACKDROP_GAP_MS - (now - at)));
+                }, Math.max(1, gap - (now - at)));
             }
             return false;
         }
