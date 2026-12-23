@@ -72,7 +72,7 @@ final class SettingsParitySource {
     }
 
     static String read(String path) throws IOException {
-        File f = new File("src/main/java/ps/reso/instaeclipse/" + path);
+        File f = new File("src/main/java/io/github/somilkhan/instaeclipse2/" + path);
         if (!f.exists()) f = new File("app/" + f.getPath());
         return new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
     }
