@@ -181,22 +181,27 @@ final class ScenesC {
             }
             """;
 
-    // Katana: the ring is the sword itself, a curved steel blade with a wavy temper line, an oval
-    // guard and a wrapped hilt. Every 6 s it slashes a quarter turn and a glint runs down the steel.
+    // Katana: a real-proportioned sword (blade about three times the hilt, a gentle curve) rides round a
+    // braided silk cord, the sageo. It is one rigid model in its own frame, never bent along the ring.
+    // Every 6 s it slashes a quarter turn, leaving a silver crescent that fades, and a glint runs down the steel.
     static final String KATANA_RING = """
-            // The sword laid along the ring: x along it (strokes, 0 = the guard, + towards the point), v = rv.
-            // Returns the distance to the whole sword; the slash turns it a quarter every 6 s.
-            float kaGeo(float2 p, out float x) {
-                float v = rv(p), L = ringLen();
-                float k = uT / 6.0;
-                float e = 1.0 - pow(1.0 - smoothstep(0.0, 0.14, fract(k)), 3.0);
-                float s = fract(turns(p) - (floor(k) + e) * 0.25) * L;
-                x = s > L - 5.6 ? s - L : s;
-                float tip = L - 6.6;
-                float tp = sqrt(clamp((tip - x) / 1.6, 0.0, 1.0));
-                float blade = max(max(-0.34 - v, v - (-0.34 + 0.68 * tp)), max(0.55 - x, x - tip));
-                float hilt = min(sdBox(float2(x + 2.55, v), float2(2.4, 0.46)) - 0.04, sdBox(float2(x + 5.05, v), float2(0.14, 0.5)) - 0.04);
-                return min(min(blade, sdBox(float2(x - 0.38, v), float2(0.22, 0.42))), min(sdEllipse(float2(x - 0.02, v), float2(0.2, 1.05)), hilt));
+            // Where the sword is: its middle at turn kaTurn(), x along it (strokes, 0 = the guard, + towards the
+            // point), y across it (+ the edge, outwards). The slight curve (sori) follows the ring a little.
+            float kaE() { return 1.0 - pow(1.0 - smoothstep(0.0, 0.14, fract(uT / 6.0)), 3.0); }
+            float kaTurn() { return (floor(uT / 6.0) + kaE()) * 0.25; }
+            float2 kaFrame(float2 p) {
+                float2 q = at(p, kaTurn()) / 1.35;                                  // the sword is 1.35 strokes to its unit
+                float x = q.x + 2.3;
+                return float2(x, q.y + 0.78 + 0.03 * (x - 2.3) * (x - 2.3));
+            }
+            const float KTIP = 6.6;
+            float kf(float d) { return fill(d * 1.35); }
+            float kaGeo(float2 xv) {
+                float x = xv.x, v = xv.y;
+                float tp = sqrt(clamp((KTIP - x) / 1.1, 0.0, 1.0));
+                float blade = max(max(-0.2 - v, v - (-0.2 + 0.42 * tp)), max(0.3 - x, x - KTIP));
+                float hilt = min(sdBox(float2(x + 1.45, v), float2(1.25, 0.27)) - 0.03, sdBox(float2(x + 2.78, v), float2(0.09, 0.3)) - 0.03);
+                return min(min(blade, sdBox(float2(x - 0.2, v), float2(0.12, 0.26))), min(sdEllipse(float2(x - 0.02, v), float2(0.12, 0.66)), hilt));
             }
             float3 kaLit(float3 alb, float3 n, float3 L, float sp, float pw) {
                 float dif = max(dot(n, L), 0.0);
@@ -205,66 +210,75 @@ final class ScenesC {
                 return alb * (0.45 + 0.7 * dif) + float3(1.0, 0.98, 0.92) * pow(nh, pw) * sp + float3(0.75, 0.82, 1.0) * rim * 0.25;
             }
             float4 ring(float2 p) {
-                float v = rv(p);
-                if (v < -1.6 || v > 1.4) return float4(0.0);
-                float x, xs;
-                float all = kaGeo(p, x);
-                float sh = kaGeo(p - float2(0.3, 0.45) * uW, xs);
-                if (min(all, sh) > 0.6) return float4(0.0);
-                float L = ringLen(), tip = L - 6.6, u = fract(uT / 6.0);
-                float e = 1.0 - pow(1.0 - smoothstep(0.0, 0.14, u), 3.0);
-                float2 rd = p / max(length(p), 1.0), tg = float2(-rd.y, rd.x);
+                float v0 = rv(p);
+                if (v0 < -2.0 || v0 > 1.6) return float4(0.0);
+                float L = ringLen(), u = fract(uT / 6.0), e = kaE(), aS = kaTurn();
                 float3 Lk = normalize(float3(-0.5, -0.7, 0.75));
                 float4 c = float4(0.0);
-                // Soft shadow on whatever is behind, then a thin dark outline.
-                c = over(c, float3(0.0), clamp(0.5 - sh * 1.5, 0.0, 1.0) * 0.25 * step(0.0, all));
-                c = over(c, float3(0.05, 0.05, 0.07), fill(all - 0.12) * 0.9);
-                // Blade section: the flat by the spine, the ridge line (shinogi), the face sloping to the edge
-                // and a polished edge facet. Each part tilts the normal across the blade, so the key light
-                // lays a long streak along the steel where the curve turns to face it.
-                float tp = sqrt(clamp((tip - x) / 1.6, 0.0, 1.0));
-                float edge = -0.34 + 0.68 * tp;
-                float blade = max(max(-0.34 - v, v - edge), max(0.55 - x, x - tip));
-                float w = (v + 0.34) / max(edge + 0.34, 0.01);
+                // The sageo: a braided indigo silk cord round the ring, round in section, the plait running along it.
+                float s = turns(p) * L;
+                float cv = clamp(v0 / 0.42, -1.0, 1.0);
+                float2 rd = p / max(length(p), 1.0);
+                float3 cn = normalize(float3(rd * cv, sqrt(max(1.0 - cv * cv, 0.0)) + 0.1));
+                float pl = abs(fract(s / 0.55 + abs(v0) * 0.9) - 0.5);
+                float3 silk = mix(float3(0.13, 0.12, 0.22), float3(0.36, 0.33, 0.56), smoothstep(0.32, 0.1, pl));
+                c = over(c, float3(0.04, 0.04, 0.06), fill(abs(v0) - 0.54) * 0.9);
+                c = over(c, clamp(kaLit(silk, cn, Lk, 0.25, 16.0), 0.0, 1.0), fill(abs(v0) - 0.42));
+                // The cut: a silver crescent along the path of the swing, thin at its ends, fading after it.
+                float sw = smoothstep(0.0, 0.02, u) * (1.0 - smoothstep(0.12, 0.4, u));
+                float tailT = aS - 5.0 * 1.35 / L;                                          // from the pommel back to where the swing began
+                float back = fract(tailT - turns(p)) * L, len = max(e, 0.05) * 0.25 * L;
+                float f = clamp(back / len, 0.0, 1.0);
+                float cr = abs(v0 + 0.75 + 0.3 * f) - 0.3 * sin(clamp(0.15 + f, 0.0, 1.0) * PI);
+                c = over(c, uDark > 0.5 ? float3(0.93, 0.96, 1.0) : float3(0.5, 0.56, 0.68), fill(cr) * sw * step(back, len) * (1.0 - f * 0.5) * 0.9);
+                // The sword, its soft shadow first, then a thin dark outline.
+                float2 xv = kaFrame(p);
+                float x = xv.x, v = xv.y;
+                float all = kaGeo(xv), sh = kaGeo(kaFrame(p - float2(0.3, 0.45) * uW));
+                if (min(all, sh) > 0.6) return c;
+                float g = aS * TAU;
+                float2 nA = float2(sin(g), -cos(g)), tA = float2(cos(g), sin(g));
+                c = over(c, float3(0.0), clamp(0.5 - sh * 1.5, 0.0, 1.0) * 0.3 * step(0.0, all));
+                c = over(c, float3(0.05, 0.05, 0.07), kf(all - 0.1) * 0.9);
+                // Blade section: the flat by the spine, the ridge line (shinogi), the face to the edge and a
+                // polished edge facet, each tilting the normal so the key light lays a streak along the steel.
+                float tp = sqrt(clamp((KTIP - x) / 1.1, 0.0, 1.0));
+                float edge = -0.2 + 0.42 * tp;
+                float blade = max(max(-0.2 - v, v - edge), max(0.3 - x, x - KTIP));
+                float w = (v + 0.2) / max(edge + 0.2, 0.01);
                 float tilt = w < 0.35 ? -0.35 : (w < 0.86 ? 0.35 + 0.5 * (w - 0.35) : 1.3);
-                float3 n = normalize(float3(rd * tilt, 1.0));
-                float ham = 0.55 + 0.12 * sin(x * 2.3) + 0.06 * sin(x * 5.1);
-                float hm = smoothstep(-0.08, 0.1, w - ham) * (0.75 + 0.25 * vnoise(float2(x * 3.0, w * 6.0)));
+                float3 n = normalize(float3(nA * tilt, 1.0));
+                float ham = 0.55 + 0.12 * sin(x * 3.4) + 0.06 * sin(x * 7.3);
+                float hm = smoothstep(-0.08, 0.1, w - ham) * (0.75 + 0.25 * vnoise(float2(x * 4.0, w * 6.0)));
                 float3 st = mix(float3(0.36, 0.4, 0.47), float3(0.62, 0.67, 0.74), clamp(0.5 + 0.5 * dot(n, Lk), 0.0, 1.0));
                 st = mix(st, float3(0.9, 0.92, 0.94), hm * 0.9);
                 st = kaLit(st, n, Lk, 1.1, 90.0);
-                st = mix(st, float3(0.2, 0.22, 0.27), fill(abs(w - 0.35) * (edge + 0.34) - 0.02) * 0.6);
-                // A glint runs down the steel after each slash, a slow shimmer between.
-                float gp = (u - 0.12) / 0.2 * (tip + 1.0);
-                float gx = (x - gp) / 0.7;
+                st = mix(st, float3(0.2, 0.22, 0.27), kf(abs(w - 0.35) * (edge + 0.2) - 0.015) * 0.6);
+                float gx = (x - (u - 0.12) / 0.2 * (KTIP + 1.0)) / 0.6;
                 float gl = (u > 0.12 && u < 0.35) ? exp(-gx * gx) : 0.0;
-                float shim = smoothstep(0.85, 1.0, sin((x / tip - uT / 3.0) * TAU)) * 0.25;
+                float shim = smoothstep(0.85, 1.0, sin((x / KTIP - uT / 3.0) * TAU)) * 0.25;
                 st += float3(1.0) * (gl * 0.9 + shim * smoothstep(0.6, 1.0, w));
-                c = over(c, clamp(st, 0.0, 1.0), fill(blade));
-                // Brass collar, rounded.
-                float habaki = sdBox(float2(x - 0.38, v), float2(0.22, 0.42));
-                float2 hq = float2((x - 0.38) / 0.26, v / 0.46);
-                float3 hn = normalize(float3(tg * hq.x * 0.6 + rd * hq.y * 0.8, 0.8));
-                c = over(c, clamp(kaLit(float3(0.85, 0.64, 0.26), hn, Lk, 0.9, 40.0), 0.0, 1.0), fill(habaki));
-                // Iron guard seen edge-on, with a brass rim, shaded like a rolled plate.
-                float tsu = sdEllipse(float2(x - 0.02, v), float2(0.2, 1.05));
-                float2 te = float2((x - 0.02) / 0.2, v / 1.05);
-                float3 tn = normalize(float3(tg * te.x + rd * te.y * 0.5, sqrt(max(1.0 - dot(te, te), 0.0)) + 0.15));
-                c = over(c, clamp(kaLit(float3(0.62, 0.46, 0.18), tn, Lk, 0.8, 30.0), 0.0, 1.0), fill(tsu));
-                c = over(c, clamp(kaLit(float3(0.1, 0.09, 0.1), tn, Lk, 0.6, 40.0), 0.0, 1.0), fill(tsu + 0.12));
-                // Hilt: a round grip, cord diamonds raised over pale ray skin with shadow in the gaps.
-                float grip = sdBox(float2(x + 2.55, v), float2(2.4, 0.46)) - 0.04;
-                float gv = clamp(v / 0.5, -1.0, 1.0);
-                float3 gn = normalize(float3(rd * gv, sqrt(max(1.0 - gv * gv, 0.0)) + 0.1));
-                float dm = abs(fract(x / 0.85) - 0.5) * 0.85 + abs(v) * 0.6 - 0.2;
-                float3 skin = float3(0.93, 0.9, 0.82) * (0.7 + 0.3 * smoothstep(0.0, 0.12, -dm));
-                float3 cord = float3(0.15, 0.14, 0.24) * (1.0 + 0.6 * smoothstep(0.0, 0.2, dm));
-                c = over(c, clamp(kaLit(mix(cord, skin, fill(dm)), gn, Lk, 0.35, 20.0), 0.0, 1.0), fill(grip));
-                float cap = sdBox(float2(x + 5.05, v), float2(0.14, 0.5)) - 0.04;
-                c = over(c, clamp(kaLit(float3(0.62, 0.46, 0.18), gn, Lk, 0.9, 30.0), 0.0, 1.0), fill(cap));
-                // Swoosh while it swings.
-                float sw = sin(e * PI) * step(x, tip) * smoothstep(tip - 9.0, tip, x);
-                c = over(c, float3(1.0), fill(abs(v - 0.85) - 0.06) * sw * 0.7);
+                c = over(c, clamp(st, 0.0, 1.0), kf(blade));
+                // Brass collar.
+                float2 hq = float2((x - 0.2) / 0.15, v / 0.28);
+                float3 hn = normalize(float3(tA * hq.x * 0.6 + nA * hq.y * 0.8, 0.8));
+                c = over(c, clamp(kaLit(float3(0.85, 0.64, 0.26), hn, Lk, 0.9, 40.0), 0.0, 1.0), kf(sdBox(float2(x - 0.2, v), float2(0.12, 0.26))));
+                // Iron guard seen edge-on, with a brass rim.
+                float tsu = sdEllipse(float2(x - 0.02, v), float2(0.12, 0.66));
+                float2 te = float2((x - 0.02) / 0.12, v / 0.66);
+                float3 tn = normalize(float3(tA * te.x + nA * te.y * 0.5, sqrt(max(1.0 - dot(te, te), 0.0)) + 0.15));
+                c = over(c, clamp(kaLit(float3(0.62, 0.46, 0.18), tn, Lk, 0.8, 30.0), 0.0, 1.0), kf(tsu));
+                c = over(c, clamp(kaLit(float3(0.1, 0.09, 0.1), tn, Lk, 0.6, 40.0), 0.0, 1.0), kf(tsu + 0.08));
+                // Hilt: a round grip, cord diamonds over pale ray skin, a brass cap.
+                float grip = sdBox(float2(x + 1.45, v), float2(1.25, 0.27)) - 0.03;
+                float gv = clamp(v / 0.3, -1.0, 1.0);
+                float3 gn = normalize(float3(nA * gv, sqrt(max(1.0 - gv * gv, 0.0)) + 0.1));
+                float dm = abs(fract(x / 0.5) - 0.5) * 0.5 + abs(v) * 0.55 - 0.12;
+                float3 skin = float3(0.93, 0.9, 0.82) * (0.7 + 0.3 * smoothstep(0.0, 0.08, -dm));
+                float3 cord = float3(0.15, 0.14, 0.24) * (1.0 + 0.6 * smoothstep(0.0, 0.12, dm));
+                c = over(c, clamp(kaLit(mix(cord, skin, kf(dm)), gn, Lk, 0.35, 20.0), 0.0, 1.0), kf(grip));
+                float cap = sdBox(float2(x + 2.78, v), float2(0.09, 0.3)) - 0.03;
+                c = over(c, clamp(kaLit(float3(0.62, 0.46, 0.18), gn, Lk, 0.9, 30.0), 0.0, 1.0), kf(cap));
                 return c;
             }
             """;

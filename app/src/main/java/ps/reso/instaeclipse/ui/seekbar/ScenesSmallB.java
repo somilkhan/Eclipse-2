@@ -64,39 +64,42 @@ final class ScenesSmallB {
             }
             """;
 
-    // Katana: the ring is the sword, one bold curved steel blade with an oval guard and a dark hilt.
+    // Katana: one bold whole katana (steel blade, oval guard, dark hilt) riding a braided indigo cord.
     static final String KATANA = """
             float4 ring(float2 p) {
-                float v = rv(p), L = ringLen();
-                float s = fract(turns(p) - uT / 24.0) * L;
-                float x = s > L - 9.0 ? s - L : s;
-                float tip = L * 0.62;
-                float tp = sqrt(clamp((tip - x) / 2.5, 0.0, 1.0));
-                float edge = -0.6 + 1.2 * tp;
-                float blade = max(max(-0.6 - v, v - edge), max(0.3 - x, x - tip));
-                float guard = sdEllipse(float2(x, v), float2(0.6, 1.35));
-                float grip = sdBox(float2(x + 3.4, v), float2(3.0, 0.6)) - 0.08;
+                // A whole sword in its own rigid frame riding the ring (blade about three times the hilt),
+                // not a blade bent round it. x along it from the guard, v across it (+ the edge, outwards).
+                float L = ringLen();
+                float2 q = at(p, fract(uT / 24.0));
+                float x = q.x + 2.0, v = q.y + 0.35 + 0.035 * (x - 2.0) * (x - 2.0);
+                float tip = 6.2;
+                float tp = sqrt(clamp((tip - x) / 1.4, 0.0, 1.0));
+                float edge = -0.38 + 0.76 * tp;
+                float blade = max(max(-0.38 - v, v - edge), max(0.25 - x, x - tip));
+                float guard = sdEllipse(float2(x, v), float2(0.3, 0.95));
+                float grip = sdBox(float2(x + 1.55, v), float2(1.3, 0.42)) - 0.06;
                 float all = min(blade, min(guard, grip));
-                float4 c = over(float4(0.0), INK, fill(all - 0.38));
+                float4 c = sBand(p, float3(0.17, 0.15, 0.3), float3(0.36, 0.33, 0.56), fit(1.1));
+                c = over(c, INK, fill(all - 0.38));
                 // Steel shaded across the blade: the flat by the spine and the face to the edge each catch the
                 // top-left key light by how the curve turns them; one bright streak where they face it.
                 float2 rd = p / max(length(p), 1.0);
                 float3 Lk = normalize(float3(-0.5, -0.7, 0.75));
-                float w = (v + 0.6) / max(edge + 0.6, 0.01);
+                float w = (v + 0.38) / max(edge + 0.38, 0.01);
                 float3 n = normalize(float3(rd * (w < 0.45 ? -0.4 : 0.6), 1.0));
                 float dl = clamp(0.5 + 0.6 * dot(n, Lk) - 0.3, 0.0, 1.0);
                 float3 st = mix(float3(0.42, 0.46, 0.54), float3(0.9, 0.92, 0.95), dl);
                 st = mix(st, float3(0.97, 0.98, 1.0), step(0.78, w) * 0.7);
                 st += float3(1.0) * pow(max(dot(n, normalize(Lk + float3(0.0, 0.0, 1.0))), 0.0), 40.0) * 0.8;
                 c = over(c, clamp(st, 0.0, 1.0), fill(blade));
-                float gv = clamp(v / 0.6, -1.0, 1.0);
+                float gv = clamp(v / 0.42, -1.0, 1.0);
                 float gl = clamp(0.55 - 0.45 * dot(rd * gv, Lk.xy), 0.3, 1.0);
                 c = over(c, float3(0.15, 0.13, 0.24) * (0.6 + gl), fill(grip));
-                c = over(c, float3(0.93, 0.9, 0.82) * (0.7 + 0.3 * gl), fill(abs(abs(fract(x / 1.5) - 0.5) * 1.5 - abs(v) * 0.9) - 0.15) * fill(grip + 0.12));
-                float2 ge = float2(x / 0.6, v / 1.35);
+                c = over(c, float3(0.93, 0.9, 0.82) * (0.7 + 0.3 * gl), fill(abs(abs(fract(x / 0.9) - 0.5) * 0.9 - abs(v) * 0.8) - 0.1) * fill(grip + 0.12));
+                float2 ge = float2(x / 0.3, v / 0.95);
                 float gb = clamp(0.6 - 0.5 * dot(rd * ge.y, Lk.xy), 0.3, 1.0);
                 c = over(c, float3(0.85, 0.66, 0.28) * (0.55 + 0.6 * gb), fill(guard));
-                c = over(c, float3(0.14, 0.12, 0.12), fill(guard + 0.22));
+                c = over(c, float3(0.14, 0.12, 0.12), fill(guard + 0.14));
                 return c;
             }
             """;
