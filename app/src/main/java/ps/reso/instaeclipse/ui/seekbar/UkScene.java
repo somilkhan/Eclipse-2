@@ -11,6 +11,11 @@ final class UkScene {
     // UK: the band is honey limestone carved with narrow pointed Gothic panels and a gilt fillet,
     // like the Elizabeth Tower's own skin. A raymarched red double-decker drives round it once a loop.
     static final String RING = """
+            // The bus patrols the bottom arc so it is never upside down: it comes in from the lower
+            // left, waits at 6 o'clock, drives off to the lower right, then fades round for the next one.
+            float ukPos() { return 0.64 - 0.14 * smoothstep(0.0, 8.0, uT) - 0.14 * smoothstep(14.0, 22.0, uT); }
+            float ukFade() { return smoothstep(0.0, 1.5, uT) * (1.0 - smoothstep(20.5, 22.0, uT)); }
+            float ukMove() { return 1.0 - smoothstep(7.0, 8.0, uT) * (1.0 - smoothstep(14.0, 15.0, uT)); }
             float ukBox(float3 p, float3 b, float r) {
                 float3 q = abs(p) - b + r;
                 return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - r;
@@ -25,36 +30,39 @@ final class UkScene {
                 float wh = max(min(length(f.xy), length(r.xy)) - 0.36, abs(f.z) - 0.12);
                 return min(b, wh);
             }
+            float3 ukGlass(float3 p) {
+                float sh = step(fract((p.x + p.y * 1.3) * 0.7), 0.16);
+                return mix(float3(0.14, 0.18, 0.25), float3(0.42, 0.52, 0.64), sh * 0.6 + 0.25 * smoothstep(0.8, 2.1, p.y));
+            }
             float4 ukMat(float3 p) {
                 float az = abs(p.z);
                 float2 f = float2(p.x - 1.5, p.y - 0.36), r = float2(p.x + 1.05, p.y - 0.36);
                 float2 w = length(f) < length(r) ? f : r;
                 if (length(w) < 0.4 && az > 0.36) {
                     if (length(w) > 0.22) return float4(0.07, 0.07, 0.08, 0.15);
-                    float a = atan(w.y, w.x) + uT * TAU * 1.5;
+                    float a = atan(w.y, w.x) + ukPos() * 160.0;
                     return float4(float3(0.72, 0.73, 0.76) * (0.7 + 0.3 * step(0.5, fract(a * 0.95))), 0.9);
                 }
                 bool side = az > 0.5;
                 bool front = p.x > 2.18;
                 if (front && az > 0.28 && az < 0.5 && abs(p.y - 0.62) < 0.1) return float4(1.6, 1.45, 1.1, 0.0);
                 if (p.y < 0.4) return float4(0.12, 0.05, 0.05, 0.3);
+                if (front && az < 0.26 && p.y < 0.98) return float4(float3(0.5, 0.5, 0.52) * (0.6 + 0.4 * step(0.5, fract(p.z * 22.0))), 0.9);
                 if (abs(p.y - 1.45) < 0.08 && (side || front)) return float4(0.93, 0.86, 0.68, 0.5);
                 bool up = abs(p.y - 1.86) < 0.26, low = abs(p.y - 1.08) < 0.25;
-                if (side && (up || low) && abs(p.x) < 2.05 && fract((p.x + 2.05) / 0.68) > 0.12) return float4(0.16, 0.2, 0.27, 1.0);
-                if (front && az < 0.48 && (up || (low && p.z > -0.05))) return float4(0.16, 0.2, 0.27, 1.0);
+                if (side && (up || low) && abs(p.x) < 2.05 && fract((p.x + 2.05) / 0.68) > 0.12) return float4(ukGlass(p), 1.0);
+                if (front && az < 0.48 && (up || (low && p.z > -0.05))) return float4(ukGlass(p), 1.0);
                 if (p.x < -2.18 && up && az < 0.48) return float4(0.16, 0.2, 0.27, 1.0);
                 return float4(0.8, 0.07, 0.08, 0.6);
             }
             float3 ukView(float3 v) {
-                v.yz = rot(v.yz, -0.24);
-                v.xz = rot(v.xz, -0.6);
+                v.yz = rot(v.yz, -0.22);
+                v.xz = rot(v.xz, -0.85);
                 return v;
             }
-            float4 ukBus(float4 c, float2 s) {
+            float4 ukBus(float4 c, float2 s, float S) {
                 if (abs(s.x) > 3.0 || s.y < -0.4 || s.y > 3.2) return c;
-                // Soft shadow on the stone under the bus.
-                c = over(c, float3(0.0), 0.32 * exp(-s.x * s.x * 0.28 - (s.y - 0.15) * (s.y - 0.15) * 7.0));
-                float2 sv = rot(s - float2(0.0, 1.3), -0.17);
+                float2 sv = rot(s - float2(0.0, 1.3), -0.2);
                 float3 ro = ukView(float3(sv, 4.0)) + float3(0.0, 1.3, 0.0);
                 float3 rd = ukView(float3(0.0, 0.0, -1.0));
                 float t = 0.0, md = 1e3, mt = 0.0;
@@ -65,13 +73,13 @@ final class UkScene {
                     t += d * 0.9;
                 }
                 if (md > 0.3) return c;
-                c = over(c, float3(0.05, 0.03, 0.04), fill(md - 0.14));
+                c = over(c, float3(0.05, 0.03, 0.04), fill(md * S - 0.16));
                 float3 p = ro + rd * mt;
                 float2 e = float2(0.03, -0.03);
                 float3 n = normalize(e.xyy * ukMap(p + e.xyy) + e.yyx * ukMap(p + e.yyx) + e.yxy * ukMap(p + e.yxy) + e.xxx * ukMap(p + e.xxx));
                 float4 m = ukMat(p);
                 float3 alb = m.rgb * m.rgb;
-                float3 L = normalize(float3(-0.35, 0.85, 0.45));
+                float3 L = normalize(float3(0.45, 0.8, 0.5));
                 float3 V = -rd;
                 float dif = clamp(dot(n, L), 0.0, 1.0);
                 float ao = clamp(0.55 + 0.45 * n.y + 0.4 * (p.y - 0.4), 0.35, 1.0);
@@ -82,7 +90,7 @@ final class UkScene {
                 col += m.a * fr * float3(0.55, 0.62, 0.75) * 0.6;
                 if (m.r > 1.0) col = float3(1.0, 0.93, 0.7);
                 col = col * (2.2 * col + 0.05) / (col * (2.1 * col + 0.62) + 0.14);
-                return over(c, sqrt(clamp(col, 0.0, 1.0)), fill(md - 0.01));
+                return over(c, sqrt(clamp(col, 0.0, 1.0)), fill(md * S - 0.01));
             }
             float ukArch(float2 q) {
                 float hw = 0.26, h0 = 0.3;
@@ -98,7 +106,7 @@ final class UkScene {
             float4 ring(float2 p) {
                 float v = rv(p);
                 float4 c = float4(0.0);
-                if (v < -2.4 || v > 1.2) return c;
+                if (v < -5.6 || v > 1.2) return c;
                 float2 ur = normalize(p);
                 float2 Lp = normalize(float2(-0.55, -0.83));
                 float lr = dot(ur, Lp);
@@ -116,9 +124,14 @@ final class UkScene {
                 float gf = fill(abs(v - 0.44) - 0.06);
                 float3 gilt = float3(0.89, 0.69, 0.29) * (0.8 + 0.5 * max(lr, 0.0)) + float3(0.4, 0.3, 0.1) * pow(max(lr, 0.0), 8.0);
                 c = over(c, gilt, gf);
-                float2 q = at(p, uT / 24.0);
-                float bob = 0.03 * sin(uT * TAU * 2.0);
-                return ukBus(c, float2(q.x, q.y + 1.66 + bob));
+                float2 q = at(p, ukPos());
+                q.x = -q.x;
+                float fa = ukFade();
+                if (fa <= 0.0) return c;
+                float4 c0 = c;
+                c = over(c, float3(0.0), 0.3 * exp(-q.x * q.x * 0.08 - (q.y + 0.1) * (q.y + 0.1) * 2.5) * smoothstep(1.0, 0.5, v));
+                float bob = 0.03 * sin(uT * TAU * 2.0) * ukMove();
+                return mix(c0, ukBus(c, float2(q.x, 0.3 - q.y + bob) / 1.9, 1.9), fa);
             }
             """;
 
@@ -287,12 +300,22 @@ final class UkScene {
 
     // UK small: two-tone limestone blocks, one bold red double-decker sticker driving round.
     static final String SMALL = """
+            // The bus patrols the bottom arc so it is never upside down: it comes in from the lower
+            // left, waits at 6 o'clock, drives off to the lower right, then fades round for the next one.
+            float ukPos() { return 0.64 - 0.14 * smoothstep(0.0, 8.0, uT) - 0.14 * smoothstep(14.0, 22.0, uT); }
+            float ukFade() { return smoothstep(0.0, 1.5, uT) * (1.0 - smoothstep(20.5, 22.0, uT)); }
+            float ukMove() { return 1.0 - smoothstep(7.0, 8.0, uT) * (1.0 - smoothstep(14.0, 15.0, uT)); }
             float4 ring(float2 p) {
                 float n = 2.0 * floor(fit(2.2) / 2.0);
                 float4 c = sBand(p, float3(0.86, 0.74, 0.52), float3(0.72, 0.6, 0.42), n);
-                float k = 2.0;
-                float2 q = at(p, uT / 24.0) / k;
-                q.y += 0.02 * sin(uT * TAU * 2.0);
+                float k = 2.5;
+                float fa = ukFade();
+                if (fa <= 0.0) return c;
+                float4 c0 = c;
+                float2 q = sAt(p, ukPos(), k);
+                q.x = -q.x;
+                q.y -= 0.86;
+                q.y += 0.02 * sin(uT * TAU * 2.0) * ukMove();
                 float2 b = q - float2(0.0, -0.18);
                 float body = sdBox(b, float2(0.92, 0.38)) - 0.1;
                 float2 f = q - float2(0.56, -0.66), r = q - float2(-0.42, -0.66);
@@ -310,7 +333,7 @@ final class UkScene {
                 c = sCol(c, wh, k, float3(0.08));
                 c = sCol(c, min(length(f), length(r)) - 0.07, k, float3(0.7, 0.72, 0.76));
                 c = sCol(c, length(b - float2(0.98, -0.36)) - 0.06, k, float3(1.0, 0.92, 0.6));
-                return c;
+                return mix(c0, c, fa);
             }
             """;
 }
