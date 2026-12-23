@@ -93,7 +93,7 @@
     <string name="ig_reels_filter_min_views">Minimum views</string>
     <string name="ig_reels_filter_section">Content filters</string>
     <string name="ig_reels_filter_threshold_title">View / like thresholds</string>
-    <string name="feature_unsupported">Not supported on this Instagram version</string>
+    <string name="feature_unsupported">Not working on this Instagram yet</string>
     <string name="requires_android_15">Requires Android 15+</string>
     <string name="theme_accent_color">Accent color</string>
     <string name="theme_accent_only">Recolor accent only</string>
@@ -130,4 +130,5 @@
     <string name="ig_unsent_search_none">Nothing matches.</string>
     <string name="ig_data_backup">Back up data (deleted messages, analyzed profiles…)</string>
     <string name="ig_data_restore">Restore data</string>
+    <string name="feature_no_effect">No effect</string>
 </resources>

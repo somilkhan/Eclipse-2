@@ -73,6 +73,15 @@ public final class UpdateSource {
         return inFolder(u) && path.startsWith(URI.create(base).getRawPath() + "/wallpapers/");
     }
 
+    /** The cosmetics folder of the hosted source ("" when there is none). */
+    static String cosmeticsBase() { return hosted() ? base + "/cosmetics/" : ""; }
+
+    /** True when {@code u} (already known to be plain https) is inside the cosmetics folder. */
+    static boolean inCosmetics(URI u) {
+        String path = u.getRawPath();
+        return inFolder(u) && path.startsWith(URI.create(base).getRawPath() + "/cosmetics/");
+    }
+
     /** ".." in any spelling. Encoded separators and percent signs have no use here either. */
     private static boolean climbs(String rawPath) {
         String p = rawPath.toLowerCase(Locale.ROOT);

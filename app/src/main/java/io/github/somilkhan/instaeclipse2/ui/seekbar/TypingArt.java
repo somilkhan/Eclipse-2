@@ -7,7 +7,8 @@ import android.graphics.Shader;
 
 /**
  * The "someone is typing" dots in the Characters design: three glossy pearls in the design's
- * colours bounce in a wave, and the design's own character hops from pearl to pearl (a country
+ * colours bounce in a wave (in the 3D look, lit balls in the design's material, a GPU program on
+ * Android 13 and up, that squash on landing over soft contact shadows), and the design's own character hops from pearl to pearl (a country
  * design sends its symbol instead). Used by the DM typing bubble and by the live preview.
  */
 public final class TypingArt {
@@ -24,11 +25,25 @@ public final class TypingArt {
     private final RadialGradient[] shade = new RadialGradient[3];
     private float shadeR;
     private boolean walkerFailed;
+    private int mode = StoryBarArt.LOOK_3D;
+    /** The 3D look: the bar's material and colours, the balls' heights and squash, kept between frames. */
+    private final float mat;
+    private final float[] col;
+    private final float[] y = new float[3], sq = new float[3], xs = new float[5];
+    private final Paint gpu = new Paint();
 
     public TypingArt(int style) {
         this.style = style;
         pal = StoryBarArt.palette(style);
         walker = CountryArt.is(style) || !SeekBarArt.available(style) ? null : new SeekBarArt(style);
+        StoryBarArt bar = new StoryBarArt(style);
+        mat = bar.material();
+        col = bar.rgb();
+    }
+
+    /** {@link StoryBarArt#LOOK_3D} or {@link StoryBarArt#LOOK_FLAT}. */
+    public void look(int look) {
+        mode = look;
     }
 
     public int style() {
@@ -40,16 +55,48 @@ public final class TypingArt {
      * a still frame (animations off).
      */
     public void draw(Canvas c, float w, float h, float dp, long now) {
+        if (io.github.somilkhan.instaeclipse2.ui.cosmetics.Cosmetics.drawPlace(c, io.github.somilkhan.instaeclipse2.ui.cosmetics.Cosmetics.P_TYPING,
+                0f, 0f, w, h, (now % 3_600_000L) / 1000f, 1f)) return;
         float r = 4.2f * dp, gap = 12f * dp, base = h - 7f * dp, hop = 5f * dp;
         float x0 = w / 2f - gap;
-        float[] y = new float[3];
         for (int i = 0; i < 3; i++) {
             float k = now == 0 ? 0f : ((now + WAVE_MS - i * 150L) % WAVE_MS) / (float) WAVE_MS;
             float up = k < 0.5f ? (float) Math.sin(k * 2f * Math.PI) : 0f;  // up and back, then a rest
             y[i] = base - up * hop;
-            float squash = k >= 0.5f && k < 0.62f ? (float) Math.sin((k - 0.5f) / 0.12f * Math.PI) * 0.22f : 0f;
-            pearl(c, x0 + i * gap, y[i], r, base + r, i, squash, dp);
+            // Squash when landing, and a little stretch on the way up.
+            sq[i] = k >= 0.5f && k < 0.62f ? (float) Math.sin((k - 0.5f) / 0.12f * Math.PI) * 0.22f
+                    : mode == StoryBarArt.LOOK_FLAT ? 0f : -0.08f * (float) Math.sin(k * 2f * Math.PI) * (k < 0.25f ? 1f : 0f);
         }
+        boolean done = false;
+        if (Motifs.has(style)) {                       // the character's own things hop instead of plain dots
+            for (int i = 0; i < 3; i++) {
+                float lift = Math.max(0f, base - y[i]);
+                p.setShader(null);
+                p.setStyle(Paint.Style.FILL);
+                p.setColor(((int) (0x40 * (1f - Math.min(1f, lift / (6f * dp))) + 0x14) << 24));
+                float sw = r * (1.1f - 0.3f * Math.min(1f, lift / (6f * dp)));
+                c.drawOval(x0 + i * gap - sw, base + r - 1.2f * dp, x0 + i * gap + sw, base + r + 1.4f * dp, p);
+                int n = c.save();
+                c.translate(x0 + i * gap, y[i] + r * sq[i]);
+                c.scale(1f + sq[i] * 0.6f, 1f - sq[i]);
+                float tilt = (y[i] - base) / hop * -14f * (i == 1 ? -1f : 1f);
+                Motifs.draw(c, p, style, i, 0f, 0f, r * 1.35f, tilt, 1f, mode == StoryBarArt.LOOK_FLAT);
+                c.restoreToCount(n);
+            }
+            done = true;
+        }
+        if (!done && mode != StoryBarArt.LOOK_FLAT && android.os.Build.VERSION.SDK_INT >= 33) {
+            android.graphics.RuntimeShader s = SolidGpu.dots();
+            if (s != null) {
+                try {
+                    SolidGpu.dots(c, gpu, s, w, h, x0, gap, r, base + r, y, sq, col, mat, style == 23 ? 1f : 0f, dp);
+                    done = true;
+                } catch (Throwable e) {
+                    SolidGpu.failed(false, e);
+                }
+            }
+        }
+        if (!done) for (int i = 0; i < 3; i++) pearl(c, x0 + i * gap, y[i], r, base + r, i, sq[i], dp);
         rider(c, x0, gap, y, r, w, dp, now);
     }
 
@@ -78,8 +125,18 @@ public final class TypingArt {
         p.setShader(shade[i]);
         c.drawCircle(0f, 0f, r, p);
         p.setShader(null);
-        p.setColor(0xCCFFFFFF);
-        c.drawOval(-r * 0.62f, -r * 0.72f, -r * 0.05f, -r * 0.28f, p);
+        if (mode == StoryBarArt.LOOK_FLAT) {
+            p.setColor(0xCCFFFFFF);
+            c.drawOval(-r * 0.62f, -r * 0.72f, -r * 0.05f, -r * 0.28f, p);
+        } else {                                       // a sharp highlight and a thin light rim below
+            p.setColor(0xF2FFFFFF);
+            c.drawCircle(-r * 0.36f, -r * 0.42f, r * 0.2f, p);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(Math.max(0.6f, r * 0.12f));
+            p.setColor(0x40FFFFFF);
+            c.drawArc(-r * 0.9f, -r * 0.9f, r * 0.9f, r * 0.9f, 20f, 110f, false, p);
+            p.setStyle(Paint.Style.FILL);
+        }
         c.restoreToCount(n);
     }
 
@@ -90,7 +147,11 @@ public final class TypingArt {
         float seg = k * 4f;
         int s = Math.min(3, (int) seg);
         float f = seg - s;
-        float[] xs = {-6f * dp, x0, x0 + gap, x0 + 2f * gap, w + 6f * dp};
+        xs[0] = -6f * dp;
+        xs[1] = x0;
+        xs[2] = x0 + gap;
+        xs[3] = x0 + 2f * gap;
+        xs[4] = w + 6f * dp;
         float x = xs[s] + (xs[s + 1] - xs[s]) * f;
         float land = s == 3 ? y[2] : y[Math.min(2, s)];
         float top = Math.min(land, s < 3 ? y[s] : y[2]) - r;

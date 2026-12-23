@@ -33,6 +33,7 @@ public class ModernEntry extends XposedModule {
     public void onModuleLoaded(@NonNull ModuleLoadedParam param) {
         processName = param.getProcessName();
         BackgroundVerifier.turnOff(this);
+        PatchedAppInfoGuard.install(this);
     }
 
     @Override
@@ -61,12 +62,18 @@ public class ModernEntry extends XposedModule {
             update.broken(t);
             return false;
         }
+        HostBridge bridge = new HostBridge(this);
         try {
-            start.invoke(null, new HostBridge(this), processName, update.apk.getPath(), self.nativeLibraryDir,
+            start.invoke(null, bridge, processName, update.apk.getPath(), self.nativeLibraryDir,
                     param.getPackageName(), param.getClassLoader(), param.getApplicationInfo(), param.isFirstPackage());
+            bridge.settle();
         } catch (Throwable t) {
-            // Some of its hooks may be in already: running the installed code too would double them.
             update.broken(t instanceof InvocationTargetException ? t.getCause() : t);
+            // Take its hooks back out so the installed code runs instead. If one won't come off,
+            // running the installed code too would double them, so this start stays as it is.
+            boolean back = bridge.rollBack();
+            Ota.log(back ? "update failed to start, rolled back to the installed code" : "update failed to start, couldn't roll back");
+            return !back;
         }
         return true;
     }

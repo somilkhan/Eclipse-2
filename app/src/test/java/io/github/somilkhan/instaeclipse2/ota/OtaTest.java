@@ -134,6 +134,8 @@ public class OtaTest {
         assertEquals(10_000_002, m.best(OWN, 1, 460, Collections.emptySet()).build);
         assertEquals(10_000_001, m.best(OWN, 1, 0, Collections.emptySet()).build);
         assertNull(m.best(10_100_000, 1, 459, Collections.emptySet()));
+        assertEquals("OTA 2: not for Instagram 459, OTA 3: blocked, OTA 4: needs loader 2", m.skipped(OWN, 1, 459, Collections.emptySet()));
+        assertEquals("OTA 2: Instagram version unknown, OTA 3: blocked, OTA 4: needs loader 2", m.skipped(OWN, 1, 0, Collections.emptySet()));
     }
 
     /** OTA 1 was made for the first 1.0.0 (100). It must never run over the tester build (101) or the final one (102). */

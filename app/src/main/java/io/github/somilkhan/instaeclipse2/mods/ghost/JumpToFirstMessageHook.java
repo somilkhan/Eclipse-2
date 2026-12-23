@@ -27,7 +27,14 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+import org.luckypray.dexkit.DexKitBridge;
+import org.luckypray.dexkit.query.FindMethod;
+import org.luckypray.dexkit.query.matchers.MethodMatcher;
+import org.luckypray.dexkit.result.MethodData;
+
 import io.github.somilkhan.instaeclipse2.R;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.ghost.CurrentThreadTracker;
@@ -148,7 +155,13 @@ public class JumpToFirstMessageHook {
     private static final Map<Class<?>, ReverseInfo> REVERSE_INFOS =
             Collections.synchronizedMap(new WeakHashMap<>());
 
+    /** DexKitCache key: class name of Kotlin's EmptyCoroutineContext (obfuscated in Instagram). */
+    private static final String EMPTY_CONTEXT_KEY = "JumpFirst.emptyContextClass";
+    /** Found once at install (the DexKit bridge is closed later); read by the dummy continuation. */
+    private static volatile String emptyContextClass;
+
     public void install() {
+        resolveEmptyContextClass();
         CurrentThreadTracker.addListener((activity, threadId) -> {
             if (!FeatureFlags.jumpToFirstMessage) return;
             final int[] tries = {0};
@@ -164,6 +177,49 @@ public class JumpToFirstMessageHook {
             }, 300);
         });
         ModuleLog.line("(Eclipse 2 | JumpFirst) ✅ installed");
+    }
+
+    /**
+     * Kotlin's EmptyCoroutineContext is renamed in Instagram (459 X.02bd, 460 X.02aZ). Its
+     * toString() returns "EmptyCoroutineContext", and only that class uses the bare string.
+     */
+    private static void resolveEmptyContextClass() {
+        try {
+            if (DexKitCache.isCacheValid()) {
+                String cached = DexKitCache.loadString(EMPTY_CONTEXT_KEY);
+                if ("missing".equals(cached)) return;
+                if (cached != null && !cached.isEmpty()) {
+                    emptyContextClass = cached;
+                    return;
+                }
+            }
+            DexKitBridge bridge = io.github.somilkhan.instaeclipse2.Xposed.Module.dexKitBridge;
+            if (bridge == null || !bridge.isValid()) return;
+            String found = null;
+            for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
+                    .name("toString")
+                    .returnType("java.lang.String")
+                    .paramCount(0)
+                    .usingEqStrings(List.of("EmptyCoroutineContext"))))) {
+                String name = md.getClassName();
+                if (found != null && !found.equals(name)) {
+                    ModuleLog.line("(Eclipse 2 | JumpFirst) ⚠️ empty context: more than one class ("
+                            + found + ", " + name + "), using the first");
+                    break;
+                }
+                found = name;
+            }
+            if (found == null) {
+                DexKitCache.saveMissing(EMPTY_CONTEXT_KEY);
+                ModuleLog.line("(Eclipse 2 | JumpFirst) ⚠️ empty coroutine context class not found");
+                return;
+            }
+            emptyContextClass = found;
+            DexKitCache.saveString(EMPTY_CONTEXT_KEY, found);
+            ModuleLog.line("(Eclipse 2 | JumpFirst) empty coroutine context = " + found);
+        } catch (Throwable t) {
+            ModuleLog.line("(Eclipse 2 | JumpFirst) ⚠️ empty context lookup: " + t);
+        }
     }
 
     @SuppressLint("DiscouragedApi")
@@ -1763,9 +1819,8 @@ public class JumpToFirstMessageHook {
 
     /**
      * Invokes the state's suspend scroll-to-item(index, 0) with a dummy continuation
-     * and reports how the call ended. The method is located by name (IG 457 obfuscated
-     * A04 first - dex: LazyListState$scrollToItem$2 whose invokeSuspend only sets the
-     * scroll position and returns Unit - then the stock name), else by shape: one
+     * and reports how the call ended. The method is located by the stock name (obfuscated
+     * names are not used), else by shape: one
      * continuation-shaped parameter plus integer parameters. The dummy continuation
      * never resumes anything itself; if the host machinery suspends for real, the
      * returned sentinel is not Unit, this reports suspended, and the caller stops
@@ -1839,22 +1894,17 @@ public class JumpToFirstMessageHook {
     }
 
     /**
-     * The scroll-to-item method on a lazy list state class: IG 457's obfuscated name
-     * first (A04 - its sibling A03 is the animated variant, whose block suspends per
-     * frame, so it is excluded from the shape scan), then the stock name, then any
-     * method with the same shape (exactly one continuation parameter and at least
-     * one int, non-void, non-static). Null when nothing matches - scrolling then
+     * The scroll-to-item method on a lazy list state class: the stock name first, then
+     * any method with the same shape (exactly one continuation parameter and at least
+     * one int, non-void, non-static). Obfuscated letters are not used: they change
+     * with every Instagram build. Null when nothing matches - scrolling then
      * stays inert and the state reads alone judge the jump.
      */
     private static Method findScrollMethod(Class<?> stateClass) {
-        String[] preferred = {"A04", "scrollToItem"};
-        for (String name : preferred) {
-            for (Method method : stateClass.getDeclaredMethods()) {
-                if (name.equals(method.getName()) && isScrollShape(method)) return method;
-            }
+        for (Method method : stateClass.getDeclaredMethods()) {
+            if ("scrollToItem".equals(method.getName()) && isScrollShape(method)) return method;
         }
         for (Method method : stateClass.getDeclaredMethods()) {
-            if ("A03".equals(method.getName())) continue;
             if (isScrollShape(method)) return method;
         }
         return null;
@@ -1894,7 +1944,8 @@ public class JumpToFirstMessageHook {
     }
 
     /** A no-op continuation over [type]: getContext yields the empty context when one
-     *  can be found (stock name, then the IG 457 singleton LX/01sw;.A00 from dex),
+     *  can be found (stock name, then the obfuscated class found at install by its
+     *  "EmptyCoroutineContext" toString string, taking its static self-typed field),
      *  resumeWith only logs. A host that suspends for real gets one logged resume at
      *  most per abandoned call, and the caller stops invoking after that. */
     private static Object dummyContinuation(Class<?> type, ClassLoader loader) {
@@ -1935,7 +1986,6 @@ public class JumpToFirstMessageHook {
                     ? ClassLoader.getSystemClassLoader() : loader;
             String[][] candidates = {
                     {"kotlin.coroutines.EmptyCoroutineContext", "INSTANCE"},
-                    {"X.01sw", "A00"},
             };
             for (String[] candidate : candidates) {
                 try {
@@ -1954,6 +2004,24 @@ public class JumpToFirstMessageHook {
                     }
                 } catch (Throwable ignored) {
                     // Next candidate: the host shape differs, stay fail-safe.
+                }
+            }
+            String renamed = emptyContextClass;
+            if (renamed != null) {
+                try {
+                    Class<?> type = Class.forName(renamed, false, useLoader);
+                    for (Field field : type.getDeclaredFields()) {
+                        if (!java.lang.reflect.Modifier.isStatic(field.getModifiers())
+                                || field.getType() != type) continue;
+                        field.setAccessible(true);
+                        Object value = field.get(null);
+                        if (value != null) {
+                            emptyContext = value;
+                            return value;
+                        }
+                    }
+                } catch (Throwable ignored) {
+                    // Fall through to the not-found log.
                 }
             }
             if (!emptyContextLogged) {

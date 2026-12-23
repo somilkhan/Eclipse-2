@@ -40,10 +40,12 @@ public class ExternalBrowserHook {
                     }
                 }
             }).size();
+            // Not marked broken at 0: execStartActivity is hidden API, so the offline checker never sees it.
             FeatureStatusTracker.setHooked("OpenLinksExternally");
-            ModuleLog.line("(Eclipse 2 | ExtBrowser) ✅ hooked execStartActivity x" + n);
+            ModuleLog.line("(Eclipse 2 | ExtBrowser) " + (n > 0 ? "✅" : "⚠️") + " hooked execStartActivity x" + n);
         } catch (Throwable t) {
             ModuleLog.line("(Eclipse 2 | ExtBrowser) ❌ install: " + t);
+            FeatureStatusTracker.setBroken("OpenLinksExternally", "install failed");
         }
     }
 

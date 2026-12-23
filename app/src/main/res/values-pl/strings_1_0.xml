@@ -367,7 +367,7 @@
     <string name="ig_reels_filter_min_views">Minimalna liczba wyświetleń</string>
     <string name="ig_reels_filter_section">Filtry treści</string>
     <string name="ig_reels_filter_threshold_title">Progi wyświetleń / polubień</string>
-    <string name="feature_unsupported">Nieobsługiwane w tej wersji Instagrama</string>
+    <string name="feature_unsupported">Jeszcze nie działa w tej wersji Instagrama</string>
     <string name="requires_android_15">Wymaga Androida 15+</string>
     <string name="theme_accent_color">Kolor akcentu</string>
     <string name="theme_accent_only">Zmień tylko kolor akcentu</string>
@@ -470,8 +470,6 @@
     <string name="patch_no_file">Nie masz jeszcze pliku?</string>
     <string name="patch_no_file_sub">Pobierz przetestowaną wersję</string>
     <string name="patch_get">Pobierz</string>
-    <string name="patch_keep">Zapisz załatany plik zamiast instalować</string>
-    <string name="patch_only">Załataj i zapisz</string>
     <string name="patch_keep_in">W %1$s</string>
     <string name="patch_install_again">Zainstaluj</string>
     <string name="patch_idle">Nic nie działa. Każdy krok pojawi się tutaj.</string>
@@ -722,4 +720,5 @@
     <string name="home_out_title">Wyszedł Instagram %1$s</string>
     <string name="home_out_body">Obsługa jest jeszcze sprawdzana. Na razie zostań przy %1$s.</string>
     <string name="home_out_body_on">Masz %1$s. Obsługa jest jeszcze sprawdzana, więc niektóre funkcje mogą jeszcze nie działać. Najnowsza obsługiwana wersja to %2$s.</string>
+    <string name="feature_no_effect">Bez efektu</string>
 </resources>

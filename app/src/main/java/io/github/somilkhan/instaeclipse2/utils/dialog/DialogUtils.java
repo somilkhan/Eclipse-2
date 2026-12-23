@@ -61,10 +61,12 @@ public class DialogUtils {
     private static AlertDialog currentDialog;
 
     // ==== COLOURS ====
-    // Always dark, whatever Instagram's own mode is. The same rose as the companion app, over
-    // Instagram's neutral greys. Fixed values: our theme attributes do not exist in here.
-    // Recomputed by refreshColors() each time a sheet opens: a dark custom theme's palette when
-    // one is on, so the menu follows the theme; otherwise these neutral greys.
+    // Follow Instagram's current day/night mode (its own setting wins over the phone's), and the
+    // custom theme's palette for that mode when one is on. The same rose as the companion app over
+    // Instagram's neutral greys otherwise. Fixed values: our theme attributes do not exist in here.
+    // Recomputed by refreshColors() each time a sheet opens, so a mode or theme switch shows on the
+    // next open without restarting Instagram.
+    private static boolean menuDark = true;
     private static int C_SHEET      = 0xFF12171C;
     private static int C_CARD       = 0xFF1C2126; // rows
     private static int C_HIGH       = 0xFF2A3036; // search field, restart bar, pressed rows
@@ -75,19 +77,21 @@ public class DialogUtils {
     private static int C_GRAB       = 0xFF6D757D;
     private static int C_TEXT       = 0xFFF5F5F5;
     private static int C_TEXT2      = 0xFFB4BAC0;
-    private static final int C_PRIMARY    = 0xFFFFB1C2;
-    private static final int C_ON_PRIMARY = 0xFF5E1130;
+    private static int C_PRIMARY    = 0xFFFFB1C2;
+    private static int C_ON_PRIMARY = 0xFF5E1130;
     private static int C_PRIMARY_CONTAINER    = 0xFF7B2946;
     private static int C_ON_PRIMARY_CONTAINER = 0xFFFFD9E0;
 
-    /** Point the sheet colours at the custom theme (dark palettes only: the menu is always dark). */
+    /** Point the sheet colours at Instagram's current mode and the custom theme for it. */
     private static void refreshColors() {
         try {
+            boolean night = io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.isNightNow();
             io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemePalette p =
                     io.github.somilkhan.instaeclipse2.mods.ui.theme.ModuleUiColors.fullPalette();
-            if (p != null && io.github.somilkhan.instaeclipse2.utils.ui.Contrast.luminance(0xFF000000 | p.background) < 0.18) {
+            if (p != null) {
                 io.github.somilkhan.instaeclipse2.mods.ui.theme.ModuleUiColors ui =
-                        io.github.somilkhan.instaeclipse2.mods.ui.theme.ModuleUiColors.of(true);
+                        io.github.somilkhan.instaeclipse2.mods.ui.theme.ModuleUiColors.of(night);
+                menuDark = io.github.somilkhan.instaeclipse2.utils.ui.Contrast.luminance(0xFF000000 | p.background) < 0.18;
                 C_SHEET = 0xFF000000 | p.background;
                 C_CARD = ui.bg;
                 C_HIGH = ui.field;
@@ -95,7 +99,8 @@ public class DialogUtils {
                 C_TEXT2 = ui.sub;
                 C_LINE = blendOpaque(C_CARD, C_TEXT2, 0.65f);
                 C_GRAB = blendOpaque(C_SHEET, C_TEXT2, 0.5f);
-            } else {
+            } else if (night) {
+                menuDark = true;
                 C_SHEET = 0xFF12171C;
                 C_CARD = 0xFF1C2126;
                 C_HIGH = 0xFF2A3036;
@@ -103,25 +108,36 @@ public class DialogUtils {
                 C_GRAB = 0xFF6D757D;
                 C_TEXT = 0xFFF5F5F5;
                 C_TEXT2 = 0xFFB4BAC0;
+            } else {
+                menuDark = false;
+                C_SHEET = 0xFFF1F2F4;
+                C_CARD = 0xFFFFFFFF;
+                C_HIGH = 0xFFE6E8EB;
+                C_LINE = 0xFF80868B;
+                C_GRAB = 0xFFBDC1C6;
+                C_TEXT = 0xFF111111;
+                C_TEXT2 = 0xFF5F6368;
             }
+            C_PRIMARY = menuDark ? 0xFFFFB1C2 : 0xFF9A3D58;
+            C_ON_PRIMARY = menuDark ? 0xFF5E1130 : 0xFFFFFFFF;
             int a = accent();
             if (a == C_PRIMARY) {
-                C_PRIMARY_CONTAINER = 0xFF7B2946;
-                C_ON_PRIMARY_CONTAINER = 0xFFFFD9E0;
+                C_PRIMARY_CONTAINER = menuDark ? 0xFF7B2946 : 0xFFFFD9E0;
+                C_ON_PRIMARY_CONTAINER = menuDark ? 0xFFFFD9E0 : 0xFF3E0019;
             } else {
-                C_PRIMARY_CONTAINER = blendOpaque(C_CARD, a, 0.3f);
+                C_PRIMARY_CONTAINER = blendOpaque(C_CARD, a, menuDark ? 0.3f : 0.18f);
                 C_ON_PRIMARY_CONTAINER = io.github.somilkhan.instaeclipse2.utils.ui.Contrast.ensure(
-                        0xFFFFFFFF, C_PRIMARY_CONTAINER, 4.5);
+                        menuDark ? 0xFFFFFFFF : 0xFF000000, C_PRIMARY_CONTAINER, 4.5);
             }
         } catch (Throwable ignored) { }
     }
 
-    /** Icons, counts and switches: the custom theme's accent when one is on, lifted for contrast on our dark sheet. */
+    /** Icons, counts and switches: the custom theme's accent when one is on, moved for contrast on our sheet. */
     private static int accent() {
         int a = io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.accentOr(C_PRIMARY);
         if (io.github.somilkhan.instaeclipse2.utils.ui.Contrast.ratio(a, C_CARD) >= 4.5) return a;
         for (float t = 0.15f; t <= 0.85f; t += 0.1f) {
-            int lifted = blendOpaque(a, 0xFFFFFFFF, t);
+            int lifted = blendOpaque(a, menuDark ? 0xFFFFFFFF : 0xFF000000, t);
             if (io.github.somilkhan.instaeclipse2.utils.ui.Contrast.ratio(lifted, C_CARD) >= 4.5) return lifted;
         }
         return C_PRIMARY;
@@ -159,6 +175,26 @@ public class DialogUtils {
     private static final float GLYPH_LARGE_SP    = 20f;   // reorder arrow glyphs
     private static final float PIN_INPUT_SP      = 20f;   // centred PIN/number entry text
     private static final float SECTION_TITLE_SP  = 22f;   // title of the menu and of each section
+
+    /**
+     * The InstaEclipse menu's window when it is open over this screen, else null. Messages fired
+     * while the menu is open (a picker's result, for example) go on it, or the menu hides them.
+     */
+    public static android.view.Window menuWindowOver(android.app.Activity screen) {
+        AlertDialog d = currentDialog;
+        try {
+            if (d == null || !d.isShowing() || d.getWindow() == null) return null;
+            Context c = d.getContext();
+            while (c instanceof android.content.ContextWrapper && !(c instanceof android.app.Activity)) {
+                Context next = ((android.content.ContextWrapper) c).getBaseContext();
+                if (next == c) break;
+                c = next;
+            }
+            return c == screen ? d.getWindow() : null;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
 
     public static void showEclipseOptionsDialog(Context context) {
         refreshColors();
@@ -1086,7 +1122,7 @@ public class DialogUtils {
             else if (h == FeatureStatusTracker.HealthState.FAILED) failed++;
         }
         TextView state = chip(context, I18n.t(context, R.string.menu_active, attached, health.size()),
-                attached == health.size() ? 0xFF30D158 : failed > 0 ? 0xFFFF9F0A : C_TEXT2);
+                attached == health.size() ? (menuDark ? 0xFF30D158 : 0xFF137333) : failed > 0 ? (menuDark ? 0xFFFF9F0A : 0xFFB06000) : C_TEXT2);
         state.setOnClickListener(v -> showHealth(context));
         state.setAccessibilityDelegate(new View.AccessibilityDelegate() {
             @Override public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
@@ -1275,33 +1311,33 @@ public class DialogUtils {
         appearance.addView(menuRow(context, R.drawable.m3_sparkle, R.string.cos_title, "cosmetics", () -> showCosmeticsOptions(context),
                 sectionCount(context, "cosmetics", "likeFollowsCharacters", "customLikeAnimation", "reelSeekBarTint", "customFontEnabled", "customEmojiEnabled")));
         appearance.addView(menuRow(context, R.drawable.m3_sliders, R.string.ig_glass_liquid, "glass", () -> showGlassOptions(context),
-                sectionCount(context, "glass", "glassTabBar", "floatingTabBar", "glassReelsBehind", "glassSheets", "glassTopBar", "glassChats", "glassReelsButtons", "glassExploreBar", "glassProfileBar", "glassStoryBar", "glassCalls", "glassMenus")));
+                sectionCount(context, "glass", "glassTabBar", "floatingTabBar", "glassReelsBehind", "glassSheets", "glassTopBar", "glassChats", "glassChatBubbles", "glassReelsButtons", "glassExploreBar", "glassProfileBar", "glassStoryBar", "glassCalls", "glassMenus")));
         list.addView(sectionHeader(context, I18n.t(context, R.string.feat_group_appearance)));
         list.addView(appearance);
 
         LinearLayout browsing = card(context);
         browsing.addView(withNew(context, menuRow(context, R.drawable.m3_feed, R.string.menu_feed, "feed", () -> showFeedOptions(context),
-                sectionCount(context, "feed", "hideSuggestionsInFeed", "hideThreadsSuggestions", "hideLikedPosts", "hideCommunityNotes", "hidePlusUpsells", "followingOnlyFeed", "disableDiscoverPeople", "expandCaptions", "exactTimestamps", "highResolutionImages", "enablePhotoZoom", "disableVideoAutoPlay", "confirmFeedRefresh", "hidePaidPartnerships", "hideFeedFollowButton", "feedVideoSeekBar", "feedVideoHold2x", "feedVideoDoubleTapSkip", "feedVideoTapPause", "open_home_following", "full_screen_home", "comments_without_keyboard", "comment_gif_name", "select_text", "hide_repost_home", "hide_repost_other", "hide_save_home", "hide_save_other", "disable_home_retap_refresh", "disable_pull_to_refresh", "disable_swipe_to_navigate", "disable_double_tap_comments", "disable_pinch_zoom", "disable_long_press_preview")),
+                sectionCount(context, "feed", "hideSuggestionsInFeed", "hideThreadsSuggestions", "hideLikedPosts", "hideCommunityNotes", "hidePlusUpsells", "followingOnlyFeed", "disableDiscoverPeople", "expandCaptions", "exactTimestamps", "highResolutionImages", "enablePhotoZoom", "disableVideoAutoPlay", "confirmFeedRefresh", "hidePaidPartnerships", "hideFeedFollowButton", "hideFeedLikeButton", "hideFeedCaptions", "hideFeedActivityBubbles", "feedVideoSeekBar", "feedVideoHold2x", "feedVideoDoubleTapSkip", "feedVideoTapPause", "open_home_following", "full_screen_home", "comments_without_keyboard", "comment_gif_name", "select_text", "hide_repost_home", "hide_repost_other", "hide_save_home", "hide_save_other", "disable_home_retap_refresh", "disable_pull_to_refresh", "disable_swipe_to_navigate", "disable_double_tap_comments", "disable_pinch_zoom", "disable_long_press_preview")),
                 sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_FEED)));
         browsing.addView(withNew(context, menuRow(context, R.drawable.m3_reel, R.string.menu_reels, "reels", () -> showReelsOptions(context),
-                sectionCount(context, "reels", "reelsLimitByCount", "reelsLimitByTime", "reelsAutoScroll", "reelsLockScroll", "forceReelScrubber", "holdLeftSlowMotion", "disableRepost", "keepVideoPlayingBackground", "videoPictureInPicture", "reelsBlurBars", "roundReelCorners", "hideSuggestionsInReels", "reelsHideFollow", "reelsHideMetaAi", "reelsHidePills", "reelsHideCommentBar", "hideReelsByCaption", "hideReelsByLanguage", "hideLowViewReels")),
+                sectionCount(context, "reels", catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_REELS), "reelsLimitByCount", "reelsLimitByTime", "reelsAutoScroll", "reelsLockScroll", "forceReelScrubber", "holdLeftSlowMotion", "disableRepost", "keepVideoPlayingBackground", "videoPictureInPicture", "reelsBlurBars", "roundReelCorners", "resumeReels", "hideSuggestionsInReels", "reelsHideFollow", "hideReelsFollowButton", "reelsHideMetaAi", "reelsHidePills", "reelsHideCommentBar", "hideReelsByCaption", "hideReelsByLanguage", "hideLowViewReels")),
                 sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_REELS)));
         browsing.addView(menuRow(context, R.drawable.m3_story, R.string.menu_stories, "stories", () -> showStoriesOptions(context),
-                sectionCount(context, "stories", "disableStoryFlipping", "enableStoryMentions", "storyLinks", "storyInfo", "storyViewerSearch", "hideStorySuggestions", "hideStoriesTray")));
+                sectionCount(context, "stories", "disableStoryFlipping", "enableStoryMentions", "storyLinks", "storyInfo", "storyViewerSearch", "hideStorySuggestions", "hideStoryFollowButton", "hideStoriesTray", "filterStoryTray", "customStoryRingSize")));
         browsing.addView(menuRow(context, R.drawable.m3_home, R.string.menu_navigation, "navigation", () -> showNavigationOptions(context),
                 navCount(context)));
         browsing.addView(withNew(context, menuRow(context, R.drawable.m3_heart, R.string.menu_likes_comments, "interactions", () -> showLikesCommentsOptions(context),
                 sectionCount(context, "interactions", "disableDoubleTapLike", "likeUndo", "enableCopyComment", "commentSearch", "enableCaptionCopy", "confirmLikes")),
                 sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_LIKES)));
         browsing.addView(withNew(context, menuRow(context, R.drawable.m3_user, R.string.menu_profiles, "profiles", () -> showProfilesOptions(context),
-                sectionCount(context, "profiles", "confirmFollows", "profileFollowsYouLabel", "fancyBioFont", "showFollowerToast", "followListExport", "followersHistory", "savedOnProfile", "hideThreadsButton", "profileSpoofer", "profileMenuTools", "postCountSpoof", "ownAnalyzer", "ownAnalyzerFullUpdate", "profileAnalyzer", "hideProfileHighlights", "hideProfileBanners")),
+                sectionCount(context, "profiles", "confirmFollows", "profileFollowsYouLabel", "fancyBioFont", "showFollowerToast", "followListExport", "followersHistory", "savedOnProfile", "hideThreadsButton", "profileSpoofer", "profileMenuTools", "postCountSpoof", "ownAnalyzer", "ownAnalyzerFullUpdate", "profileAnalyzer", "hideProfileHighlights", "hideProfileBioLinks", "copyProfileUsername", "hideProfileBanners")),
                 sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PROFILES)));
         list.addView(sectionHeader(context, I18n.t(context, R.string.feat_group_browsing)));
         list.addView(browsing);
 
         LinearLayout messages = card(context);
         messages.addView(withNew(context, menuRow(context, R.drawable.m3_chat, R.string.menu_messages, "messages", () -> showMessagesOptions(context),
-                sectionCount(context, "messages", catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_MESSAGES), "keepEphemeralMessages", "keepEditHistory", "jumpToFirstMessage", "translateMessages", "bulkUnsend", "chatExport", "hideNotesTray", "hideDmBlend", "hideShareCreateGroup", "confirmCalls", "hideDmSuggestions", "voiceMessagesList")),
+                sectionCount(context, "messages", catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_MESSAGES), "keepEphemeralMessages", "disableDisappearingSwipe", "keepEditHistory", "jumpToFirstMessage", "translateMessages", "bulkUnsend", "chatExport", "hideNotesTray", "hideDmBlend", "hideShareCreateGroup", "confirmCalls", "hideDmSuggestions", "hideHiddenRequests", "voiceMessagesList")),
                 sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_MESSAGES)));
         messages.addView(withNew(context, menuRow(context, R.drawable.m3_undo, R.string.ig_dialog_unsent_title, "unsent", () -> showUnsentOptions(context),
                 sectionCount(context, "unsent", catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_UNSENT), "keepUnsentMessages", "keepUnsentInChat", "hideUnsentLabel", "showDeletedMessagesButton")),
@@ -2418,7 +2454,7 @@ public class DialogUtils {
                 int pad = dp(context, 14);
                 row.setPadding(pad, dp(context, 11), pad, dp(context, 12));
                 GradientDrawable bg = roundedColor(C_CARD, dp(context, 26));
-                bg.setStroke(Math.max(1, dp(context, 1)), 0x33FFFFFF);
+                bg.setStroke(Math.max(1, dp(context, 1)), (C_TEXT & 0x00FFFFFF) | 0x33000000);
                 row.setBackground(bg);
                 TextView meta = new TextView(context);
                 String chat = chats.get(e);
@@ -2616,6 +2652,85 @@ public class DialogUtils {
                     FeatureFlags.storyTrayScale = STORY_TRAY_SIZES[which];
                     SettingsManager.saveAllFlags();
                     if (label != null) label.setText(storyTraySizeLabel(context));
+                })
+                .show();
+    }
+
+    private static String storyFilterTypesLabel(Context context) {
+        java.util.List<Integer> on = io.github.somilkhan.instaeclipse2.utils.feature.StoryTrayChoices.typesOn(FeatureFlags.storyFilterTypes);
+        StringBuilder names = new StringBuilder();
+        for (int i : on) {
+            if (names.length() > 0) names.append(", ");
+            names.append(I18n.t(context, io.github.somilkhan.instaeclipse2.utils.feature.StoryTrayChoices.TYPE_LABELS[i]));
+        }
+        return I18n.t(context, R.string.ig_story_filter_types) + "  \u00b7  "
+                + (on.isEmpty() ? I18n.t(context, R.string.ig_story_filter_none) : names);
+    }
+
+    /** Story tray filter: which kinds of tray items to hide, several at once. */
+    private static void showStoryFilterTypesDialog(Context context, TextView label) {
+        try {
+            IeDialog dlg = new IeDialog(context).title(I18n.t(context, R.string.ig_story_filter_types));
+            int[] labels = io.github.somilkhan.instaeclipse2.utils.feature.StoryTrayChoices.TYPE_LABELS;
+            String[] csv = {FeatureFlags.storyFilterTypes};
+            for (int i = 0; i < labels.length; i++) {
+                final int idx = i;
+                ToggleRow row = createSwitch(context, I18n.t(context, labels[i]),
+                        io.github.somilkhan.instaeclipse2.utils.feature.StoryTrayChoices.typeOn(csv[0], i));
+                row.setOnCheckedChangeListener((b, checked) ->
+                        csv[0] = io.github.somilkhan.instaeclipse2.utils.feature.StoryTrayChoices.setType(csv[0], idx, checked));
+                dlg.grouped(row);
+            }
+            dlg.secondary(context.getString(android.R.string.cancel), null);
+            dlg.primary(context.getString(android.R.string.ok), () -> {
+                FeatureFlags.storyFilterTypes = csv[0];
+                SettingsManager.saveAllFlags();
+                if (label != null) label.setText(storyFilterTypesLabel(context));
+            });
+            dlg.show();
+        } catch (Throwable ignored) {}
+    }
+
+    private static String storyFilterUsersLabel(Context context) {
+        int i = io.github.somilkhan.instaeclipse2.utils.feature.StoryTrayChoices.userIndex(FeatureFlags.storyFilterUsers);
+        return I18n.t(context, R.string.ig_story_filter_users) + "  \u00b7  "
+                + I18n.t(context, io.github.somilkhan.instaeclipse2.utils.feature.StoryTrayChoices.USER_LABELS[i]);
+    }
+
+    /** Story tray filter: everyone, or hide verified / unverified accounts. */
+    private static void showStoryFilterUsersDialog(Context context, TextView label) {
+        int[] labels = io.github.somilkhan.instaeclipse2.utils.feature.StoryTrayChoices.USER_LABELS;
+        CharSequence[] rows = new CharSequence[labels.length];
+        for (int i = 0; i < rows.length; i++) rows[i] = I18n.t(context, labels[i]);
+        new IeDialog(context)
+                .title(I18n.t(context, R.string.ig_story_filter_users))
+                .choices(rows, io.github.somilkhan.instaeclipse2.utils.feature.StoryTrayChoices.userIndex(FeatureFlags.storyFilterUsers), which -> {
+                    FeatureFlags.storyFilterUsers = io.github.somilkhan.instaeclipse2.utils.feature.StoryTrayChoices.USER_VALUES[which];
+                    SettingsManager.saveAllFlags();
+                    if (label != null) label.setText(storyFilterUsersLabel(context));
+                })
+                .show();
+    }
+
+    private static String storyRingSizeLabel(Context context) {
+        return I18n.t(context, R.string.ig_story_ring_size) + "  \u00b7  " + FeatureFlags.storyRingSizeDp + " dp";
+    }
+
+    /** Custom story ring size, in dp. */
+    private static void showStoryRingSizeDialog(Context context, TextView label) {
+        int[] sizes = io.github.somilkhan.instaeclipse2.utils.feature.StoryTrayChoices.RING_SIZES;
+        CharSequence[] rows = new CharSequence[sizes.length];
+        int checked = -1;
+        for (int i = 0; i < rows.length; i++) {
+            rows[i] = sizes[i] + " dp";
+            if (sizes[i] == FeatureFlags.storyRingSizeDp) checked = i;
+        }
+        new IeDialog(context)
+                .title(I18n.t(context, R.string.ig_story_ring_size))
+                .choices(rows, checked, which -> {
+                    FeatureFlags.storyRingSizeDp = sizes[which];
+                    SettingsManager.saveAllFlags();
+                    if (label != null) label.setText(storyRingSizeLabel(context));
                 })
                 .show();
     }
@@ -2908,7 +3023,8 @@ public class DialogUtils {
         // Same groups as the companion app's Messages page.
         layout.addView(sectionHeader(context, I18n.t(context, R.string.ie_msg_group_vanish)));
         layout.addView(cardOf(context,
-                flagSwitch(context, R.drawable.ic_timer, A_PRIVACY, R.string.ig_dialog_ghost_keep_disappearing, "keepEphemeralMessages")));
+                flagSwitch(context, R.drawable.ic_timer, A_PRIVACY, R.string.ig_dialog_ghost_keep_disappearing, "keepEphemeralMessages"),
+                flagSwitch(context, R.drawable.ic_block, A_PRIVACY, R.string.ig_feat_disappearing_swipe, "disableDisappearingSwipe")));
         layout.addView(sectionHeader(context, I18n.t(context, R.string.ie_msg_group_edits)));
         layout.addView(cardOf(context,
                 flagSwitch(context, R.drawable.ic_chat, A_PRIVACY, R.string.ig_dialog_ghost_edit_history, "keepEditHistory")));
@@ -2928,6 +3044,7 @@ public class DialogUtils {
         layout.addView(cardOf(context,
                 flagSwitch(context, R.drawable.ic_block, A_PRIVACY, R.string.ig_dialog_distraction_hide_notes_tray, "hideNotesTray"),
                 flagSwitch(context, R.drawable.ic_block, A_PRIVACY, R.string.ig_hide_dm_suggestions, "hideDmSuggestions"),
+                flagSwitch(context, R.drawable.ic_block, A_PRIVACY, R.string.ig_feat_hide_hidden_requests, "hideHiddenRequests"),
                 flagSwitch(context, R.drawable.ic_block, A_PRIVACY, R.string.ig_dialog_hide_dm_blend, "hideDmBlend"),
                 flagSwitch(context, R.drawable.ic_block, A_PRIVACY, R.string.ig_dialog_misc_hide_share_create_group, "hideShareCreateGroup")));
         layout.addView(sectionHeader(context, I18n.t(context, R.string.cat_more_options)));
@@ -3312,15 +3429,8 @@ public class DialogUtils {
                     .show();
         });
 
-        // Layout building
-        layout.addView(extremeModeSwitch);
-        layout.addView(focusRow[0]);
-        layout.addView(createActionRow(context, R.drawable.ic_timer, LimitDialogs.scheduleLabel(context, FeatureFlags.focusSchedule), A_MEDIA,
-                v -> LimitDialogs.schedule(context, FeatureFlags.focusSchedule, saved -> {
-                    FeatureFlags.focusSchedule = saved;
-                    SettingsManager.saveAllFlags();
-                    if (findFirstText(v) instanceof TextView t) t.setText(LimitDialogs.scheduleLabel(context, saved));
-                })));
+        // Layout building, as in the app: what people come here for first, then the parts that
+        // hold them to it (and can't be undone) under "Danger zone".
         layout.addView(createDivider(context));
         layout.addView(createEnableAllSwitch(context, enableAllSwitch));
         layout.addView(createDivider(context));
@@ -3330,6 +3440,18 @@ public class DialogUtils {
             groupCard.addView(s);
         }
         layout.addView(groupCard);
+
+        // feat_danger_zone reads "Danger zone:" (written for the app), so drop the colon for a header.
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.feat_danger_zone).replaceAll("[:：]\\s*$", "")));
+        layout.addView(cardOf(context,
+                createActionRow(context, R.drawable.ic_timer, LimitDialogs.scheduleLabel(context, FeatureFlags.focusSchedule), A_MEDIA,
+                        v -> LimitDialogs.schedule(context, FeatureFlags.focusSchedule, saved -> {
+                            FeatureFlags.focusSchedule = saved;
+                            SettingsManager.saveAllFlags();
+                            if (findFirstText(v) instanceof TextView t) t.setText(LimitDialogs.scheduleLabel(context, saved));
+                        })),
+                focusRow[0],
+                extremeModeSwitch));
 
         registerSectionToggleRows("distract", layout);
         showSectionDialog(context, I18n.t(context, R.string.ig_dialog_section_distraction_free), layout, () -> {
@@ -3560,6 +3682,9 @@ public class DialogUtils {
         layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_dialog_feed_declutter)));
         java.util.List<View> declutter = new java.util.ArrayList<>();
         declutter.add(flagSwitch(context, R.drawable.ic_eye_off, A_FEED, R.string.ig_feat_hide_feed_follow, "hideFeedFollowButton"));
+        declutter.add(flagSwitch(context, R.drawable.ic_eye_off, A_FEED, R.string.ig_feat_hide_feed_like, "hideFeedLikeButton"));
+        declutter.add(flagSwitch(context, R.drawable.ic_eye_off, A_FEED, R.string.ig_feat_hide_feed_captions, "hideFeedCaptions"));
+        declutter.add(flagSwitch(context, R.drawable.ic_eye_off, A_FEED, R.string.ig_feat_hide_feed_activity_bubbles, "hideFeedActivityBubbles"));
         java.util.Collections.addAll(declutter, feedCatalogRows(context, "hide_repost_home", "hide_repost_other", "hide_save_home", "hide_save_other"));
         layout.addView(cardOf(context, declutter.toArray(new View[0])));
 
@@ -3585,10 +3710,15 @@ public class DialogUtils {
 
     /** Rows for the given Feed catalog keys, in this order; unknown keys are skipped. */
     private static View[] feedCatalogRows(Context context, String... keys) {
+        return catalogRows(context, A_FEED, keys);
+    }
+
+    /** Rows for the given catalog keys, in this order; unknown keys are skipped. */
+    private static View[] catalogRows(Context context, String area, String... keys) {
         java.util.List<View> rows = new java.util.ArrayList<>();
         for (String k : keys) {
             io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.Entry e = io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.entry(k);
-            if (e != null) rows.add(catalogRow(context, e, A_FEED, () -> {}));
+            if (e != null) rows.add(catalogRow(context, e, area, () -> {}));
         }
         return rows.toArray(new View[0]);
     }
@@ -3597,6 +3727,12 @@ public class DialogUtils {
 
     private static String feedSkipLabel(Context context) {
         return I18n.t(context, R.string.ig_feed_video_skip_seconds) + "  ·  " + FeatureFlags.feedVideoSkipSeconds + "s";
+    }
+
+    /** "Clear above  ·  100 MB": the same name and value as the app's Auto-clear row. */
+    private static String clearAboveLabel(Context context) {
+        return I18n.t(context, R.string.row_clear_above) + "  ·  "
+                + I18n.t(context, R.string.row_size_mb, FeatureFlags.autoClearCacheSizeMb);
     }
 
     /** How far a feed-video double-tap seeks. */
@@ -3664,8 +3800,12 @@ public class DialogUtils {
     private static void showReelsOptions(Context context) {
         LinearLayout layout = createSwitchLayout(context);
 
-        layout.addView(cardOf(context, tagRowFlag(createActionRow(context, R.drawable.ic_movie, reelQualityLabel(context), A_APPEARANCE,
-                v -> showReelQualityPicker(context, (TextView) findFirstText(v))), "forceReelQuality")));
+        // Quality: what Instagram plays, holding it while scrolling, and mobile data saving.
+        java.util.List<View> quality = new java.util.ArrayList<>();
+        quality.add(tagRowFlag(createActionRow(context, R.drawable.ic_movie, reelQualityLabel(context), A_APPEARANCE,
+                v -> showReelQualityPicker(context, (TextView) findFirstText(v))), "forceReelQuality"));
+        java.util.Collections.addAll(quality, catalogRows(context, A_APPEARANCE, "hold_reels_quality", "data_saver_mobile"));
+        layout.addView(cardOf(context, quality.toArray(new View[0])));
 
         layout.addView(cardOf(context,
                 extraSwitch(context, A_APPEARANCE, "reelsAutoScroll"),
@@ -3675,7 +3815,8 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_movie, A_APPEARANCE, R.string.ig_background_play_title, "keepVideoPlayingBackground"),
                 needsSdk(context, flagSwitch(context, R.drawable.ic_movie, A_APPEARANCE, R.string.ig_video_pip_title, "videoPictureInPicture"), 35, R.string.requires_android_15),
                 extraSwitch(context, A_APPEARANCE, "reelsBlurBars"),
-                extraSwitch(context, A_APPEARANCE, "roundReelCorners")));
+                extraSwitch(context, A_APPEARANCE, "roundReelCorners"),
+                flagSwitch(context, R.drawable.ic_restart, A_APPEARANCE, R.string.ig_feat_resume_reels, "resumeReels")));
 
         Runnable[] limitChanged = {null};
         Runnable onLimit = () -> {
@@ -3690,6 +3831,7 @@ public class DialogUtils {
         layout.addView(cardOf(context,
                 flagSwitch(context, R.drawable.ic_sparkle, A_APPEARANCE, R.string.ig_dialog_clean_feed_hide_suggested_reels, "hideSuggestionsInReels"),
                 extraSwitch(context, A_APPEARANCE, "reelsHideFollow"),
+                flagSwitch(context, R.drawable.ic_eye_off, A_APPEARANCE, R.string.ig_feat_hide_reels_follow, "hideReelsFollowButton"),
                 extraSwitch(context, A_APPEARANCE, "reelsHideMetaAi"),
                 extraSwitch(context, A_APPEARANCE, "reelsHidePills"),
                 extraSwitch(context, A_APPEARANCE, "reelsHideCommentBar"),
@@ -3834,13 +3976,31 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_link, A_APPEARANCE, R.string.ig_dialog_misc_story_links, "storyLinks"),
                 flagSwitch(context, R.drawable.ic_info, A_APPEARANCE, R.string.ig_dialog_misc_story_info, "storyInfo"),
                 flagSwitch(context, R.drawable.ic_search, A_APPEARANCE, R.string.ig_dialog_misc_viewer_search, "storyViewerSearch"),
-                flagSwitch(context, R.drawable.ic_ui_person, A_APPEARANCE, R.string.ig_dialog_clean_feed_hide_suggested_stories, "hideStorySuggestions")));
+                flagSwitch(context, R.drawable.ic_ui_person, A_APPEARANCE, R.string.ig_dialog_clean_feed_hide_suggested_stories, "hideStorySuggestions"),
+                flagSwitch(context, R.drawable.ic_eye_off, A_APPEARANCE, R.string.ig_feat_hide_story_follow, "hideStoryFollowButton")));
 
-        // The story tray on Home.
+        // The story tray on Home: its filter's two choices and the ring size only work while their switch is on.
+        View filterTypes = createActionRow(context, R.drawable.ic_block, storyFilterTypesLabel(context), A_APPEARANCE,
+                v -> showStoryFilterTypesDialog(context, (TextView) findFirstText(v)));
+        View filterUsers = createActionRow(context, R.drawable.ic_ui_person, storyFilterUsersLabel(context), A_APPEARANCE,
+                v -> showStoryFilterUsersDialog(context, (TextView) findFirstText(v)));
+        View ringSize = createActionRow(context, R.drawable.ic_story_ring, storyRingSizeLabel(context), A_APPEARANCE,
+                v -> showStoryRingSizeDialog(context, (TextView) findFirstText(v)));
+        Runnable syncTray = () -> {
+            setRowEnabled(filterTypes, FeatureFlags.filterStoryTray);
+            setRowEnabled(filterUsers, FeatureFlags.filterStoryTray);
+            setRowEnabled(ringSize, FeatureFlags.customStoryRingSize);
+        };
         layout.addView(cardOf(context,
                 extraSwitch(context, A_APPEARANCE, "hideStoriesTray"),
                 createActionRow(context, R.drawable.ic_ui_layers_tray, storyTraySizeLabel(context), A_APPEARANCE,
-                        v -> showStoryTraySizeDialog(context, (TextView) findFirstText(v)))));
+                        v -> showStoryTraySizeDialog(context, (TextView) findFirstText(v))),
+                flagSwitch(context, R.drawable.ic_ui_layers_tray, A_APPEARANCE, R.string.ig_feat_filter_story_tray, "filterStoryTray", syncTray),
+                filterTypes,
+                filterUsers,
+                flagSwitch(context, R.drawable.ic_story_ring, A_APPEARANCE, R.string.ig_feat_story_ring_size, "customStoryRingSize", syncTray),
+                ringSize));
+        syncTray.run();
 
         registerSectionToggleRows("stories", layout);
         showSectionDialog(context, I18n.t(context, R.string.menu_stories), layout, () -> {});
@@ -3914,7 +4074,7 @@ public class DialogUtils {
 
         // 6. Lockable Saved collections (#219) - 🔒 button in a collection; uses the code above.
         ToggleRow lockColl = createSwitch(context, R.drawable.ic_shield, A_SOCIAL,
-                I18n.t(context, R.string.ig_locked_coll_setting_short), FeatureFlags.lockSavedCollections);
+                I18n.t(context, R.string.ig_locked_coll_setting), FeatureFlags.lockSavedCollections);
         lockColl.setOnCheckedChangeListener((b, checked) -> {
             FeatureFlags.lockSavedCollections = checked;
             SettingsManager.saveAllFlags();
@@ -3953,7 +4113,9 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_eye, A_SOCIAL, R.string.ig_feat_followers_history, "followersHistory"),
                 flagSwitch(context, R.drawable.ic_save, A_SOCIAL, R.string.ig_saved_on_profile, "savedOnProfile"),
                 flagSwitch(context, R.drawable.ic_story_ring, A_SOCIAL, R.string.ig_dialog_hide_profile_highlights, "hideProfileHighlights"),
-                // Song, bio links and interests have no row: Instagram draws them in Compose, so they can't be hidden by view id.
+                flagSwitch(context, R.drawable.ic_link, A_SOCIAL, R.string.ig_feat_hide_profile_bio_links, "hideProfileBioLinks"),
+                flagSwitch(context, R.drawable.ic_content_copy, A_SOCIAL, R.string.ig_feat_copy_profile_username, "copyProfileUsername"),
+                // Song and interests have no row: Instagram draws them in Compose, so they can't be hidden by view id.
                 flagSwitch(context, R.drawable.ic_block, A_SOCIAL, R.string.ig_dialog_hide_profile_banners, "hideProfileBanners"),
                 flagSwitch(context, R.drawable.ic_content_copy, A_SOCIAL, R.string.ig_profile_menu_tools, "profileMenuTools"),
                 flagSwitch(context, R.drawable.ic_heart, A_SOCIAL, R.string.ig_post_counts_feature, "postCountSpoof"),
@@ -4035,6 +4197,12 @@ public class DialogUtils {
         if (!(row instanceof LinearLayout)) return;
         String value = catalogValueText(context, e);
         String text = summary == null ? value : value + " · " + summary;
+        rowSubtitle(context, row, text);
+    }
+
+    /** Puts a second, smaller line under a menu row's title (made once, then reused). */
+    private static void rowSubtitle(Context context, View row, CharSequence text) {
+        if (!(row instanceof LinearLayout)) return;
         Object tag = row.getTag(R.id.ie_catalog_subtitle);
         TextView sub;
         if (tag instanceof TextView) {
@@ -4608,10 +4776,6 @@ public class DialogUtils {
         return null;
     }
 
-    // ── Piko ports (batch 2): pickers ──────────────────────────────────────────
-
-    /** Multi-select over {@code choices}, saved as CSV in storyFilterTypes or storyFilterUsers. */
-
     /** Custom share domain: replaces instagram.com in links Instagram copies or shares. */
     private static void showShareDomainDialog(Context context, TextView label) {
         try {
@@ -4781,8 +4945,16 @@ public class DialogUtils {
                 glassSurface(context, R.string.ig_glass_profile_bar, "glassProfileBar")));
 
         layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_glass_section_stories)));
+        ToggleRow glassChats = glassSurface(context, R.string.ig_glass_chats, "glassChats");
+        ToggleRow glassBubbles = needsSdk(context, withSummary(context,
+                flagSwitch(context, R.drawable.ic_tune, A_THEME, R.string.ig_glass_chat_bubbles, "glassChatBubbles"),
+                R.string.ig_glass_chat_bubbles_sub), 31, R.string.ig_glass_requires_android_12);
+        View glassLook = createActionRow(context, R.drawable.ic_ui_droplet, glassChatLookLabel(context), A_THEME,
+                v -> showGlassChatLookDialog(context, (TextView) findFirstText(v)));
         layout.addView(cardOf(context,
-                glassSurface(context, R.string.ig_glass_chats, "glassChats"),
+                glassChats,
+                glassBubbles,
+                glassLook,
                 glassSurface(context, R.string.ig_glass_story_bar, "glassStoryBar"),
                 flagSwitch(context, R.drawable.ic_tune, A_THEME, R.string.ig_glass_calls, "glassCalls")));
 
@@ -4799,6 +4971,40 @@ public class DialogUtils {
         showSectionDialog(context, I18n.t(context, R.string.ig_glass_liquid), layout, () -> {});
     }
 
+    private static String glassChatLookLabel(Context context) {
+        return I18n.t(context, R.string.ig_glass_chat_look) + "  \u00b7  "
+                + ("custom".equals(FeatureFlags.glassChatTint)
+                ? I18n.t(context, R.string.ig_glass_chat_tint_custom)
+                : I18n.t(context, R.string.ig_glass_chat_tint_theme))
+                + ", " + FeatureFlags.glassChatBlur;
+    }
+
+    /** Glass messages look: blur strength and tint, with a live preview. Saved and applied on OK. */
+    private static void showGlassChatLookDialog(Context context, TextView label) {
+        try {
+            IeDialog dlg = new IeDialog(context).title(I18n.t(context, R.string.ig_glass_chat_look));
+            io.github.somilkhan.instaeclipse2.mods.ui.GlassChatPanel.State st = new io.github.somilkhan.instaeclipse2.mods.ui.GlassChatPanel.State(
+                    FeatureFlags.glassChatBlur, "custom".equals(FeatureFlags.glassChatTint), FeatureFlags.glassChatTintColor);
+            dlg.view(io.github.somilkhan.instaeclipse2.mods.ui.GlassChatPanel.build(context, st,
+                    new io.github.somilkhan.instaeclipse2.mods.ui.GlassChatPanel.Palette(dlg.text, dlg.sub, dlg.field, dlg.accent,
+                            io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.isNightNow()), v -> {}));
+            dlg.secondary(context.getString(android.R.string.cancel), null);
+            dlg.primary(context.getString(android.R.string.ok), () -> {
+                FeatureFlags.glassChatBlur = st.blur;
+                FeatureFlags.glassChatTint = st.custom ? "custom" : "theme";
+                FeatureFlags.glassChatTintColor = st.color;
+                SettingsManager.saveAllFlags();
+                io.github.somilkhan.instaeclipse2.mods.ui.GlassLive.notifyChanged();
+                if (label != null) label.setText(glassChatLookLabel(context));
+            });
+            dlg.show();
+        } catch (Throwable t) {
+            ModuleLog.line("InstaEclipse: glass messages look failed to open", t);
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context,
+                    I18n.t(context, R.string.ig_dialog_unable_open_ui), Toast.LENGTH_LONG).show();
+        }
+    }
+
     /** A glass surface switch: blur needs Android 12+, older phones see why it is greyed out. */
     private static ToggleRow glassSurface(Context context, int labelRes, String flag) {
         return needsSdk(context, flagSwitch(context, R.drawable.ic_tune, A_THEME, labelRes, flag),
@@ -4809,6 +5015,7 @@ public class DialogUtils {
         LinearLayout layout = createSwitchLayout(context);
 
         // ---- App icon (long-press the Instagram logo opens the free picker) ----
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_app_icon_title)));
         layout.addView(cardOf(context,
                 withSummary(context, flagSwitch(context, R.drawable.ic_palette, A_THEME, R.string.ig_free_app_icons, "freeAppIcons"), R.string.menu_sub_free_app_icons)));
 
@@ -4888,12 +5095,27 @@ public class DialogUtils {
     private static void showCosmeticsOptions(Context context) {
         LinearLayout layout = createSwitchLayout(context);
 
+        // The hosted catalog: wallpapers, rings, chat scenes and packs to download.
+        View getMore = createActionRow(context, R.drawable.ic_download, I18n.t(context, R.string.cos_get_more), A_THEME, null);
+        rowSubtitle(context, getMore, I18n.t(context, R.string.cos_get_more_sub));
+        // Use / Remove in the store can change the chat wallpaper: refresh its row when the store closes.
+        View[] wallRowRef = new View[1];
+        getMore.setOnClickListener(v -> {
+            Activity a = activityOf(context);
+            if (a != null) CosmeticsStorePage.show(a, CosmeticsStorePage.FILTER_ALL, () -> {
+                TextView t = wallRowRef[0] == null ? null : (TextView) findFirstText(wallRowRef[0]);
+                if (t != null) t.setText(wallpaperLabel(context));
+            });
+        });
+        layout.addView(cardOf(context, getMore));
+
         layout.addView(sectionHeader(context, I18n.t(context, R.string.cos_characters)));
         layout.addView(cardOf(context, animationsRow(context, A_THEME),
                 needsSdk(context, extraSwitch(context, A_THEME, "reelSeekBarTint"), 33, R.string.sb_needs_13)));
 
         layout.addView(sectionHeader(context, I18n.t(context, R.string.wp_title)));
         View wallRow = createActionRow(context, R.drawable.ic_ui_gallery, wallpaperLabel(context), A_THEME, null);
+        wallRowRef[0] = wallRow;
         wallRow.setOnClickListener(v -> {
             Activity a = activityOf(context);
             if (a == null) return;
@@ -4927,6 +5149,16 @@ public class DialogUtils {
                 v -> showStoryRingColorDialog(context, (TextView) findFirstText(v)));
         View ringSwatchText = findFirstText(ringColorRow);
         if (ringSwatchText instanceof TextView tv) tv.setText(storyRingColorLabel(context));
+        // A character draws the rings: no colour to set. Checked again when the menu comes back from Characters.
+        Runnable ringState = () -> {
+            boolean off = FeatureFlags.ringIsCharacter();
+            setRowEnabled(ringColorRow, !off);
+            if (off || ringColorRow.getTag(R.id.ie_catalog_subtitle) != null)
+                rowSubtitle(context, ringColorRow, off ? I18n.t(context, R.string.ring_color_off_character) : "");
+            if (ringColorRow.getTag(R.id.ie_catalog_subtitle) instanceof TextView sub) sub.setVisibility(off ? View.VISIBLE : View.GONE);
+        };
+        ringState.run();
+        ringColorRow.getViewTreeObserver().addOnWindowFocusChangeListener(has -> { if (has) ringState.run(); });
         layout.addView(cardOf(context, ringColorRow));
 
         layout.addView(sectionHeader(context, I18n.t(context, R.string.theme_section_fonts)));
@@ -4960,37 +5192,27 @@ public class DialogUtils {
         return io.github.somilkhan.instaeclipse2.mods.ui.theme.ThemePresets.getDisplayName(context, value);
     }
 
-    // Curated accent colors for the "Recolor accent only" picker (localized names, parallel RGB).
-    private static final int[] ACCENT_NAME_RES = {
-            R.string.theme_accent_blue, R.string.theme_accent_purple, R.string.theme_accent_pink,
-            R.string.theme_accent_red, R.string.theme_accent_orange, R.string.theme_accent_green,
-            R.string.theme_accent_teal, R.string.theme_accent_indigo, R.string.theme_accent_magenta,
-            R.string.theme_accent_amber
-    };
-    private static final int[] ACCENT_COLORS = {0xFF3897F0, 0xFF7638FA, 0xFFD6005A, 0xFFE0010D,
-            0xFFD95700, 0xFF118841, 0xFF00838F, 0xFF5E5CE6, 0xFFFF2D92, 0xFFFFB300};
-
+    // Curated accent colors for the "Recolor accent only" picker: the same list as the app (ThemeAccents).
     private static CharSequence[] accentNames(Context context) {
-        CharSequence[] names = new CharSequence[ACCENT_NAME_RES.length];
-        for (int i = 0; i < ACCENT_NAME_RES.length; i++) names[i] = I18n.t(context, ACCENT_NAME_RES[i]);
+        int[] res = io.github.somilkhan.instaeclipse2.utils.feature.ThemeAccents.NAMES;
+        CharSequence[] names = new CharSequence[res.length];
+        for (int i = 0; i < res.length; i++) names[i] = I18n.t(context, res[i]);
         return names;
     }
 
     private static String accentColorLabel(Context context, int color) {
-        int rgb = color | 0xFF000000;
-        for (int i = 0; i < ACCENT_COLORS.length; i++) if (ACCENT_COLORS[i] == rgb) return I18n.t(context, ACCENT_NAME_RES[i]);
-        return String.format("#%06X", rgb & 0xFFFFFF);
+        int i = io.github.somilkhan.instaeclipse2.utils.feature.ThemeAccents.indexOf(color);
+        return i >= 0 ? I18n.t(context, io.github.somilkhan.instaeclipse2.utils.feature.ThemeAccents.NAMES[i])
+                : io.github.somilkhan.instaeclipse2.utils.feature.ThemeAccents.hex(color);
     }
 
     /** Accent color used by the "Recolor accent only" layer (also the dynamic-accent fallback). */
     private static void pickAccentColor(Context context) {
-        int sel = 0;
-        int current = FeatureFlags.themeAccentColor | 0xFF000000;
-        for (int i = 0; i < ACCENT_COLORS.length; i++) if (ACCENT_COLORS[i] == current) sel = i;
+        int sel = Math.max(0, io.github.somilkhan.instaeclipse2.utils.feature.ThemeAccents.indexOf(FeatureFlags.themeAccentColor));
         new IeDialog(context)
                 .title(I18n.t(context, R.string.theme_accent_color))
                 .choices(accentNames(context), sel, which -> {
-                    FeatureFlags.themeAccentColor = ACCENT_COLORS[which];
+                    FeatureFlags.themeAccentColor = io.github.somilkhan.instaeclipse2.utils.feature.ThemeAccents.COLORS[which];
                     SettingsManager.saveAllFlags();
                     if (currentDialog != null) {
                         try { currentDialog.dismiss(); } catch (Exception ignored) {}
@@ -5162,6 +5384,11 @@ public class DialogUtils {
 
     /** One choice for both: Standard, or Best with no cap / up to a resolution. */
     private static void showDownloadQuality(Context context, TextView label, Runnable onChange) {
+        showDownloadQuality(context, label, onChange, R.string.ie_download_quality);
+    }
+
+    /** @param rowTitle the row's own name, kept in front of the new value */
+    private static void showDownloadQuality(Context context, TextView label, Runnable onChange, int rowTitle) {
         int[] ceilings = {-1, 0, 2160, 1440, 1080, 720, 480}; // -1 = Standard
         String[] labels = new String[ceilings.length];
         int selected = 0;
@@ -5177,7 +5404,7 @@ public class DialogUtils {
                     FeatureFlags.downloaderUseOriginal = ceilings[which] < 0;
                     if (ceilings[which] >= 0) FeatureFlags.downloaderQualityMaxShortSide = ceilings[which];
                     SettingsManager.saveAllFlags();
-                    if (label != null) label.setText(I18n.t(context, R.string.ie_download_quality) + " · " + downloadModeLabel(context));
+                    if (label != null) label.setText(I18n.t(context, rowTitle) + " · " + downloadModeLabel(context));
                     onChange.run();
                 })
                 .show();
@@ -5195,50 +5422,8 @@ public class DialogUtils {
 
     private static void showDownloaderOptions(Context context) {
         LinearLayout layout = createSwitchLayout(context);
-        layout.addView(cardOf(context,
-                createActionRow(context, R.drawable.ic_ui_gallery, I18n.t(context, R.string.mc_open), A_MEDIA,
-                        v -> openCompanionScreen(context, io.github.somilkhan.instaeclipse2.utils.ipc.BrokerPayload.MEDIA_CENTER))));
 
-        ToggleRow compatibility = createSwitch(context, R.drawable.ic_tune, A_MEDIA,
-                I18n.t(context, R.string.ie_download_compatibility), FeatureFlags.downloaderCompatibility);
-        compatibility.setOnCheckedChangeListener((b, checked) -> {
-            FeatureFlags.downloaderCompatibility = checked;
-            SettingsManager.saveAllFlags();
-        });
-        ToggleRow lowerFallback = createSwitch(context, R.drawable.ic_download, A_MEDIA,
-                I18n.t(context, R.string.ie_download_fallback), FeatureFlags.downloaderAllowFallback);
-        lowerFallback.setOnCheckedChangeListener((b, checked) -> {
-            FeatureFlags.downloaderAllowFallback = checked;
-            SettingsManager.saveAllFlags();
-        });
-        // "Play everywhere" works in both modes (#309, #311); the lower-quality fallback only in Best.
-        Runnable updateBestControls = () -> {
-            int visibility = FeatureFlags.downloaderUseOriginal ? View.GONE : View.VISIBLE;
-            lowerFallback.setVisibility(visibility);
-        };
-        View quality = createActionRow(context, R.drawable.ic_download,
-                I18n.t(context, R.string.ie_download_quality) + " · " + downloadModeLabel(context),
-                A_MEDIA, v -> showDownloadQuality(context, (TextView) findFirstText(v), updateBestControls));
-        layout.addView(cardOf(context, quality, compatibility, lowerFallback));
-        updateBestControls.run();
-        addMasterGroup(context, layout,
-                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_downloader_posts, "enablePostDownload"),
-                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_downloader_stories, "enableStoryDownload"),
-                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_downloader_reels, "enableReelDownload"),
-                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_downloader_profiles, "enableProfileDownload"));
-
-        layout.addView(createDivider(context));
-        layout.addView(cardOf(context,
-                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_downloader_voice, "enableVoiceDownload"),
-                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_downloader_dm_media, "enableDmMediaDownload"),
-                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_downloader_offer_audio, "offerAudioDownload"),
-                // Cache Stories (24h) - keep viewed stories locally so they survive expiry/deletion.
-                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_misc_cache_stories, "cacheStories"),
-                flagSwitch(context, R.drawable.ic_ui_sticker_face, A_MEDIA, R.string.ig_feat_sticker_download, "enableStickerDownload"),
-                createActionRow(context, R.drawable.ic_eye, I18n.t(context, R.string.ig_story_cache_view), A_MEDIA, v -> showCachedStories(context)),
-                createActionRow(context, R.drawable.ic_download, I18n.t(context, R.string.ig_story_pinned_title), A_MEDIA, v -> showPinnedStories(context))));
-
-        // Where and how files are saved.
+        // Where files go. The folder is picked with the system folder picker, which only the app can run.
         String folderRaw = FeatureFlags.downloaderCustomPath.isEmpty()
                 ? android.os.Environment.getExternalStorageDirectory().getAbsolutePath()
                         + "/Download/InstaEclipse"
@@ -5246,8 +5431,6 @@ public class DialogUtils {
         // Strip everything up to and including the primary storage root ("…/0/")
         // so "/storage/emulated/0/Download/InstaEclipse" → "Download/InstaEclipse"
         String folderDisplay = folderRaw.replaceFirst("^.*/0/", "");
-        layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_dialog_section_downloader_settings)));
-        // The folder is picked with the system folder picker, which only the companion app can run.
         TextView folderHint = new TextView(context);
         folderHint.setText(I18n.t(context, R.string.ig_downloader_folder_hint));
         folderHint.setTextSize(LABEL_SP);
@@ -5257,14 +5440,100 @@ public class DialogUtils {
         folderBlock.setOrientation(LinearLayout.VERTICAL);
         folderBlock.addView(createInfoSection(context, I18n.t(context, R.string.ig_dialog_downloader_folder), folderDisplay));
         folderBlock.addView(folderHint);
-        layout.addView(cardOf(context,
-                folderBlock,
-                flagSwitch(context, R.drawable.ic_folder, A_MEDIA, R.string.ig_dialog_downloader_username_subfolder, "downloaderUsernameFolder"),
-                flagSwitch(context, R.drawable.ic_timer, A_MEDIA, R.string.ig_dialog_downloader_add_timestamp, "downloaderAddTimestamp")));
+        layout.addView(cardOf(context, folderBlock));
+
+        // The lower-quality fallback only means something in Best; "Play everywhere" works in both (#309, #311).
+        View[] lowerFallback = new View[1];
+        Runnable updateBestControls = () -> {
+            if (lowerFallback[0] != null) lowerFallback[0].setVisibility(FeatureFlags.downloaderUseOriginal ? View.GONE : View.VISIBLE);
+        };
+
+        // Same sections, names and order as the Downloader page in the app (DownloaderLayout).
+        java.util.Set<String> placed = new java.util.HashSet<>();
+        java.util.Map<String, View> catalogRows = new java.util.LinkedHashMap<>();
+        Runnable[] syncParents = new Runnable[1];
+        syncParents[0] = () -> {
+            for (java.util.Map.Entry<String, View> c : catalogRows.entrySet()) {
+                io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.Entry e = io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.entry(c.getKey());
+                if (e != null && e.parent != null) setRowEnabled(c.getValue(), io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.on(e.parent));
+            }
+        };
+        for (io.github.somilkhan.instaeclipse2.utils.feature.DownloaderLayout.Section section : io.github.somilkhan.instaeclipse2.utils.feature.DownloaderLayout.SECTIONS) {
+            java.util.List<View> rows = new java.util.ArrayList<>();
+            java.util.List<ToggleRow> masterRows = new java.util.ArrayList<>();
+            for (io.github.somilkhan.instaeclipse2.utils.feature.DownloaderLayout.Row r : section.rows) {
+                placed.add(r.key);
+                View row = downloaderRow(context, r, updateBestControls, catalogRows, () -> syncParents[0].run());
+                if (row == null) continue;
+                if ("downloaderAllowFallback".equals(r.key)) lowerFallback[0] = row;
+                if (java.util.Arrays.asList(io.github.somilkhan.instaeclipse2.utils.feature.DownloaderLayout.MASTER_KEYS).contains(r.key)
+                        && row instanceof ToggleRow) masterRows.add((ToggleRow) row);
+                else rows.add(row);
+            }
+            if (rows.isEmpty() && masterRows.isEmpty()) continue;
+            layout.addView(sectionHeader(context, I18n.t(context, section.title)));
+            if (!masterRows.isEmpty()) {
+                LinearLayout group = addMasterGroup(context, layout, masterRows.toArray(new ToggleRow[0]));
+                for (View row : rows) group.addView(row);
+            } else {
+                layout.addView(cardOf(context, rows.toArray(new View[0])));
+            }
+        }
+        // Catalog settings the table doesn't place yet, so none can get lost.
+        java.util.List<View> more = new java.util.ArrayList<>();
+        for (io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.Entry e
+                : io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.section(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_DOWNLOADS)) {
+            if (placed.contains(e.key)) continue;
+            View row = catalogRow(context, e, A_MEDIA, () -> syncParents[0].run());
+            if (row instanceof ToggleRow) ((ToggleRow) row).markCountExcluded();
+            catalogRows.put(e.key, row);
+            more.add(row);
+        }
+        if (!more.isEmpty()) {
+            layout.addView(sectionHeader(context, I18n.t(context, R.string.dl_more)));
+            layout.addView(cardOf(context, more.toArray(new View[0])));
+        }
+        syncParents[0].run();
+        updateBestControls.run();
+        // Catalog switches are counted by the menu row itself (catalogOn), so they are left out here.
         registerSectionToggleRows("downloader", layout);
-        // After the count above: the menu row adds the catalog's own switches with catalogOn.
-        addCatalogCard(context, layout, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_DOWNLOADS, A_MEDIA);
         showSectionDialog(context, I18n.t(context, R.string.ig_dialog_section_downloader), layout, () -> {});
+    }
+
+    /** One row of the shared Downloader table, or null when this menu has nothing for it. */
+    private static View downloaderRow(Context context, io.github.somilkhan.instaeclipse2.utils.feature.DownloaderLayout.Row r,
+                                      Runnable updateBestControls, java.util.Map<String, View> catalogRows, Runnable afterCatalog) {
+        switch (r.key) {
+            case io.github.somilkhan.instaeclipse2.utils.feature.DownloaderLayout.OPEN_MEDIA_CENTER:
+                return createActionRow(context, r.icon, I18n.t(context, r.title), A_MEDIA,
+                        v -> openCompanionScreen(context, io.github.somilkhan.instaeclipse2.utils.ipc.BrokerPayload.MEDIA_CENTER));
+            case io.github.somilkhan.instaeclipse2.utils.feature.DownloaderLayout.QUALITY:
+                return createActionRow(context, r.icon, I18n.t(context, r.title) + " · " + downloadModeLabel(context),
+                        A_MEDIA, v -> showDownloadQuality(context, (TextView) findFirstText(v), updateBestControls, r.title));
+            case io.github.somilkhan.instaeclipse2.utils.feature.DownloaderLayout.CACHED_STORIES:
+                return createActionRow(context, r.icon, I18n.t(context, r.title), A_MEDIA, v -> showCachedStories(context));
+            case io.github.somilkhan.instaeclipse2.utils.feature.DownloaderLayout.PINNED_STORIES:
+                return createActionRow(context, r.icon, I18n.t(context, r.title), A_MEDIA, v -> showPinnedStories(context));
+            default:
+                break;
+        }
+        io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.Entry e = io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.entry(r.key);
+        if (e != null) {
+            View row = catalogRow(context, e, A_MEDIA, afterCatalog);
+            if (row instanceof ToggleRow) ((ToggleRow) row).markCountExcluded();
+            catalogRows.put(e.key, row);
+            return row;
+        }
+        try {
+            FeatureFlags.class.getField(r.key).getBoolean(null);
+        } catch (Throwable notAFlag) {
+            return null;
+        }
+        ToggleRow row = flagSwitch(context, r.icon, A_MEDIA, r.title, r.key);
+        if (r.summary != 0) withSummary(context, row, r.summary);
+        // Keeping the list of downloads is not a download feature: the row's "on" count leaves them out.
+        if (r.key.startsWith("mediaCenter")) row.markCountExcluded();
+        return row;
     }
 
     /** Post ⋮ menu extras (copy link/image, media info, playback speed) and upload/Instants tweaks. */
@@ -5760,11 +6029,11 @@ public class DialogUtils {
         // fire, so the reachable options are low. The bulk of IG storage is *data*, not cache.
         final int[] presets = {50, 100, 200, 500};
         final View sizeRow = createActionRow(context, R.drawable.ic_folder,
-                I18n.t(context, R.string.ig_dialog_auto_clear_cache_size, FeatureFlags.autoClearCacheSizeMb), A_MEDIA, v -> {
+                clearAboveLabel(context), A_MEDIA, v -> {
                     int cur = FeatureFlags.autoClearCacheSizeMb, idx = 0;
                     for (int i = 0; i < presets.length; i++) if (presets[i] == cur) { idx = i; break; }
                     FeatureFlags.autoClearCacheSizeMb = presets[(idx + 1) % presets.length];
-                    saveRow(v, I18n.t(context, R.string.ig_dialog_auto_clear_cache_size, FeatureFlags.autoClearCacheSizeMb));
+                    saveRow(v, clearAboveLabel(context));
                 });
         layout.addView(cardOf(context,
                 flagSwitch(context, R.drawable.ic_timer, A_MEDIA, R.string.ig_dialog_auto_clear_cache, "autoClearCache"),
@@ -6512,6 +6781,18 @@ public class DialogUtils {
                     w.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, sheetH);
                     w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
                     w.setDimAmount(0.45f);
+                    // The sheet runs under the navigation bar: dark buttons on a light sheet.
+                    if (!menuDark) {
+                        if (android.os.Build.VERSION.SDK_INT >= 30 && w.getInsetsController() != null) {
+                            w.getInsetsController().setSystemBarsAppearance(
+                                    android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
+                                    android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+                        } else if (android.os.Build.VERSION.SDK_INT >= 26) {
+                            View dv = w.getDecorView();
+                            dv.setSystemUiVisibility(dv.getSystemUiVisibility()
+                                    | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+                        }
+                    }
                     // The window keeps its size; Android fits the page above the keyboard. Shrinking the
                     // window put it behind the keyboard, because it sits at the bottom of the screen.
                     View chips = contentView.findViewWithTag(TAG_STATUS_CHIPS);

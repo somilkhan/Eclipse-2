@@ -655,4 +655,12 @@ Restez sur cet écran jusqu\'à la fin.</string>
     <string name="sb_ring_still_short">Fixe</string>
     <string name="sb_ring_still">Anneaux fixes</string>
     <string name="sb_ring_still_desc">Les anneaux ne bougent plus. L\'économiseur de batterie les arrête toujours.</string>
+    <string name="sb_look">Apparence</string>
+    <string name="sb_look_desc">La 3D éclaire les couleurs du personnage comme un vrai objet. Simple garde ici l\'apparence d\'Instagram.</string>
+    <string name="sb_look_3d">3D</string>
+    <string name="sb_look_flat">Plat</string>
+    <string name="sb_look_plain">Simple (celle d\'Instagram)</string>
+    <string name="sb_look_plain_note">Instagram dessine celui-ci, donc aucun personnage ne tourne ici. Choisissez 3D ou Plat pour en choisir un.</string>
+    <string name="sb_pack_open">Ouvert</string>
+    <string name="sb_pack_closed">Fermé</string>
 </resources>

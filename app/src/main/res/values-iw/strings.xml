@@ -653,4 +653,12 @@
     <string name="sb_ring_still_short">קבועה</string>
     <string name="sb_ring_still">טבעות קבועות</string>
     <string name="sb_ring_still_desc">הטבעות מפסיקות לזוז. חיסכון בסוללה תמיד עוצר אותן.</string>
+    <string name="sb_look">מראה</string>
+    <string name="sb_look_desc">תלת־ממד מאיר את צבעי הדמות כמו חפץ אמיתי. פשוט שומר כאן על המראה של Instagram.</string>
+    <string name="sb_look_3d">תלת־ממד</string>
+    <string name="sb_look_flat">שטוח</string>
+    <string name="sb_look_plain">פשוט (של Instagram)</string>
+    <string name="sb_look_plain_note">אינסטגרם מצייר את זה בעצמו, אז אף דמות לא פועלת כאן. בחרו תלת־ממד או שטוח כדי לבחור אחת.</string>
+    <string name="sb_pack_open">פתוח</string>
+    <string name="sb_pack_closed">סגור</string>
 </resources>

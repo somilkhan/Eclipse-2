@@ -93,6 +93,9 @@ public final class ReelSeekBarHook {
      * Draws the chosen design on our own feed video seek bar. The bar is made tall enough for the
      * characters, so they need no unclipping and a finger on them already lands on the bar.
      */
+    /** Character frame gap while a video plays and nobody touches the bar. */
+    private static final long PLAY_FRAME_MS = 33;
+
     public static boolean drawFeed(SeekBar sb, Canvas c) {
         int style = feedStyle();
         if (style <= 0) return false;
@@ -142,10 +145,12 @@ public final class ReelSeekBarHook {
         long now = SystemClock.uptimeMillis();
         if (!art.draw(c, left, right, cy, prog, sb.isPressed(), u, now)) return false;
         if (!feed) remember(sb, cy, cy - 30f * u, now);
-        // Every frame under a finger; about 60 a second while the reel just plays, to go easy on the battery.
+        // Every frame under a finger; 30 a second while the video just plays. More made the whole
+        // screen redraw at 120 Hz behind a playing video (a full character shader each frame) and
+        // the feed and Reels lagged.
         if (sb.isShown()) {
             if (sb.isPressed()) sb.postInvalidateOnAnimation();
-            else sb.postInvalidateDelayed(10);
+            else sb.postInvalidateDelayed(PLAY_FRAME_MS);
         }
         return true;
     }

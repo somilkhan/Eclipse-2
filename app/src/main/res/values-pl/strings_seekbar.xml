@@ -86,26 +86,9 @@
     <string name="anim_place_reels">Pasek przewijania Reels</string>
     <string name="anim_place_feed">Pasek filmów w aktualnościach</string>
     <string name="anim_place_chat">Żywe tło czatu</string>
-    <string name="sb_style_eminem">Eminem</string>
-    <string name="sb_style_nf">NF</string>
-    <string name="sb_style_logic">Logic</string>
-    <string name="sb_style_cordae">Cordae</string>
-    <string name="sb_style_snoop">Snoop Dogg</string>
-    <string name="sb_style_cairokee">Cairokee</string>
-    <string name="sb_style_josha">Josh A</string>
-    <string name="sb_style_revive">Lil Revive</string>
-    <string name="sb_desc_eminem">Eminem w stylu fan art z krótko ściętymi rozjaśnionymi włosami rapuje do mikrofonu na kartce zeszytu. Polub, a upuści mikrofon: fala uderzeniowa i latające kartki.</string>
-    <string name="sb_desc_nf">NF w stylu fan art cały na czarno idzie po klawiszach fortepianu. Polub, a pod deszczową chmurą wyrośnie klawiatura.</string>
-    <string name="sb_desc_logic">Logic w stylu fan art w czapce i okularach przemierza gwiaździste niebo. Polub, a wskaże w górę, gdy rakieta przeleci obok planet.</string>
-    <string name="sb_desc_cordae">Cordae w stylu fan art z twistami i ciepłym uśmiechem idzie po słońcu. Polub, a wzejdzie słońce, a papierowy samolot zatoczy wokół niego pętlę.</string>
-    <string name="sb_desc_snoop">Snoop Dogg w stylu fan art z długimi warkoczami i okrągłymi okularami odpoczywa o zachodzie słońca. Polub, a lowrider przeskoczy obok palm.</string>
-    <string name="sb_desc_cairokee">Wokalista Cairokee w stylu fan art gra na gitarze nad Nilem. Polub, a zespół dołączy do niego przed Kairem o zmierzchu.</string>
-    <string name="sb_desc_josha">Josh A w stylu fan art w czarnym kapturze trzyma czarną różę. Polub, a wzejdzie pełnia, a ciemne płatki zaczną spadać.</string>
-    <string name="sb_desc_revive">Lil Revive w stylu fan art w czerni i ognistej czerwieni idzie po linii bicia serca. Polub, a za nim rozłożą się skrzydła feniksa.</string>
     <string name="sb_pack_cartoons">Kreskówki</string>
     <string name="sb_pack_effects">Efekty</string>
     <string name="sb_pack_countries">Kraje</string>
-    <string name="sb_pack_artists">Artyści</string>
     <string name="sb_pack_vibes">Muzyczne klimaty</string>
     <string name="sb_pack_yours">Twój własny</string>
     <string name="sb_style_mic_drop">Mic Drop</string>
@@ -129,4 +112,5 @@
     <string name="sb_pic_position_hint">Przeciągnij, aby przesunąć, zsuń palce, aby powiększyć. Używana jest część w kwadracie.</string>
     <string name="sb_pic_use">Użyj</string>
     <string name="sb_pic_whole">Cały obraz</string>
+    <string name="ring_color_off_character">Wyłączone, gdy postać rysuje pierścienie relacji. Wybierz pierścień Instagrama w Postaciach, aby użyć koloru.</string>
 </resources>

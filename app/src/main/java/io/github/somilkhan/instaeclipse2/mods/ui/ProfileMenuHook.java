@@ -102,7 +102,10 @@ public final class ProfileMenuHook {
     private static final String USER_DETAIL = "com.instagram.profile.fragment.UserDetailFragment";
     private static final String USER_DETAIL_MODEL = "com.instagram.profile.fragment.UserDetailViewModel";
     private static final String IG_LINEAR_LAYOUT = "com.instagram.common.ui.base.IgLinearLayout";
-    private static final String RIGHT_ROW_FIELD = "A07";
+    /** Row our button goes in. Field letters swap sides between builds (A07 = left on 459, right on 460). */
+    private static final String ROW_ID_NAME = "left_action_bar_buttons";
+    private static volatile int rowId;
+    private static volatile boolean rowPathLogged;
 
     private static final class BarState {
         volatile java.lang.ref.WeakReference<ViewGroup> rowRef;
@@ -187,6 +190,7 @@ public final class ProfileMenuHook {
         XposedBridge.hookMethod(binderFinal, new XC_MethodHook() {
             @Override protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                 try {
+                    logBind(param);
                     if (param.thisObject instanceof View bar) {
                         Object session = param.args != null && param.args.length > 0 ? param.args[0] : null;
                         bound(bar, session);
@@ -216,6 +220,114 @@ public final class ProfileMenuHook {
         }
         ModuleLog.line(TAG + "✅ bar binder=" + binderFinal.getName() + " callers=" + n);
         return n > 0;
+    }
+
+    private static volatile int bindLogs;
+
+    /** First few binds: whether Instagram bound the bar without its data (blank title) or threw. */
+    private static void logBind(XC_MethodHook.MethodHookParam param) {
+        if (bindLogs >= 20) return;
+        bindLogs++;
+        Object data = param.args != null && param.args.length > 2 ? param.args[2] : null;
+        Throwable t = param.getThrowable();
+        ModuleLog.line(TAG + "bar bind: data=" + (data != null) + (t != null ? " threw " + t : ""));
+        // After layout: is the title there and shown, and how many buttons each side got.
+        if (param.thisObject instanceof View bar) bar.postDelayed(() -> {
+            try {
+                StringBuilder sb = new StringBuilder(TAG + "bar after bind:");
+                int titleId = resolveId(bar.getResources(), bar.getContext().getPackageName(), "action_bar_title");
+                if (titleId != 0 && bar.findViewById(titleId) instanceof TextView tv) {
+                    View row = tv.getParent() instanceof View p ? p : tv;
+                    sb.append(" title=").append(tv.getText() != null ? tv.getText().length() : -1).append(" chars")
+                            .append(" shown=").append(tv.isShown())
+                            .append(" rowVis=").append(row.getVisibility()).append(" rowAlpha=").append(row.getAlpha())
+                            .append(" title[").append(tv.getLeft()).append(',').append(tv.getTop()).append(' ')
+                            .append(tv.getWidth()).append('x').append(tv.getHeight()).append(" a=").append(tv.getAlpha())
+                            .append(" color=").append(Integer.toHexString(tv.getCurrentTextColor())).append(']')
+                            .append(" row[").append(row.getWidth()).append('x').append(row.getHeight())
+                            .append(" tx=").append(row.getTranslationX()).append(" ty=").append(row.getTranslationY()).append(']')
+                            .append(" bar[").append(bar.getWidth()).append('x').append(bar.getHeight())
+                            .append(" a=").append(bar.getAlpha()).append(']');
+                    int[] loc = new int[2];
+                    tv.getLocationOnScreen(loc);
+                    sb.append(" titleOnScreen[").append(loc[0]).append(',').append(loc[1]).append(" clip=")
+                            .append(tv.getParent() instanceof ViewGroup pg && pg.getClipChildren()).append(']');
+                    // Everything is laid out and visible yet not drawn: force a redraw of the bar.
+                    bar.requestLayout();
+                    bar.invalidate();
+                    row.invalidate();
+                    tv.invalidate();
+                } else {
+                    sb.append(" title view missing");
+                }
+                for (Field f : SafeReflect.fields(bar.getClass())) {
+                    if (!IG_LINEAR_LAYOUT.equals(f.getType().getName())) continue;
+                    try {
+                        f.setAccessible(true);
+                        if (f.get(bar) instanceof ViewGroup g) {
+                            sb.append(' ').append(f.getName()).append('=').append(g.getChildCount())
+                                    .append('[').append(g.getLeft()).append(',').append(g.getWidth()).append('x').append(g.getHeight())
+                                    .append(" vis=").append(g.getVisibility()).append(" a=").append(g.getAlpha());
+                            for (int i = 0; i < g.getChildCount() && i < 4; i++) {
+                                View c = g.getChildAt(i);
+                                sb.append(" c").append(i).append('(').append(c.getWidth()).append('x').append(c.getHeight())
+                                        .append(" v").append(c.getVisibility()).append(" a").append(c.getAlpha()).append(')');
+                            }
+                            sb.append(']');
+                        }
+                    } catch (Throwable ignored) { }
+                }
+                ModuleLog.line(sb.toString());
+                logCovers(bar);
+            } catch (Throwable e) {
+                ModuleLog.line(TAG + "bar after bind: " + e);
+            }
+        }, 600);
+    }
+
+    /** Lists visible views drawn after the bar that overlap it (what could hide the title and buttons). */
+    private static void logCovers(View bar) {
+        try {
+            View root = bar.getRootView();
+            int[] bl = new int[2];
+            bar.getLocationOnScreen(bl);
+            android.graphics.Rect br = new android.graphics.Rect(bl[0], bl[1], bl[0] + bar.getWidth(), bl[1] + bar.getHeight());
+            StringBuilder sb = new StringBuilder(TAG + "bar covers: layer=" + bar.getLayerType()
+                    + " bg=" + (bar.getBackground() != null ? bar.getBackground().getClass().getSimpleName() : "none")
+                    + " rect=" + br.toShortString() + " ->");
+            boolean[] seen = {false};
+            int[] count = {0};
+            collectCovers(root, bar, br, seen, count, sb, 0);
+            ModuleLog.line(sb.toString());
+        } catch (Throwable e) {
+            ModuleLog.line(TAG + "bar covers: " + e);
+        }
+    }
+
+    private static void collectCovers(View v, View bar, android.graphics.Rect br, boolean[] seen, int[] count,
+                                      StringBuilder sb, int depth) {
+        if (v == bar) { seen[0] = true; return; }
+        if (v.getVisibility() != View.VISIBLE || depth > 40) return;
+        if (seen[0] && !(v instanceof ViewGroup) || seen[0] && ((ViewGroup) v).getChildCount() == 0) {
+            if (v.getAlpha() > 0f && count[0] < 8 && v.getWidth() > 0) {
+                int[] l = new int[2];
+                v.getLocationOnScreen(l);
+                android.graphics.Rect r = new android.graphics.Rect(l[0], l[1], l[0] + v.getWidth(), l[1] + v.getHeight());
+                if (android.graphics.Rect.intersects(r, br)) {
+                    count[0]++;
+                    String id;
+                    try { id = v.getId() != View.NO_ID ? v.getResources().getResourceEntryName(v.getId()) : "-"; }
+                    catch (Throwable t) { id = "?"; }
+                    sb.append(" [").append(v.getClass().getSimpleName()).append(' ').append(id).append(' ')
+                            .append(r.toShortString()).append(" a=").append(v.getAlpha())
+                            .append(" bg=").append(v.getBackground() != null).append(']');
+                }
+            }
+            return;
+        }
+        if (v instanceof ViewGroup g) {
+            for (int i = 0; i < g.getChildCount(); i++) collectCovers(g.getChildAt(i), bar, br, seen, count, sb, depth + 1);
+        }
     }
 
     private static void bound(View bar, Object session) {
@@ -401,15 +513,18 @@ public final class ProfileMenuHook {
         return false;
     }
 
+    @SuppressLint("DiscouragedApi")
     private static ViewGroup rightRowOf(View bar) {
         try {
-            for (Class<?> c = bar.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
-                try {
-                    Field f = c.getDeclaredField(RIGHT_ROW_FIELD);
-                    f.setAccessible(true);
-                    Object v = f.get(bar);
-                    if (v instanceof ViewGroup g) return g;
-                } catch (NoSuchFieldException ignored) { }
+            int id = rowId;
+            if (id == 0) {
+                // getPackageName() is fine in the clone: CloneResources asks again under the original name.
+                id = bar.getResources().getIdentifier(ROW_ID_NAME, "id", bar.getContext().getPackageName());
+                if (id != 0) rowId = id;
+            }
+            if (id != 0 && bar.findViewById(id) instanceof ViewGroup g) {
+                logRowPath("id " + ROW_ID_NAME);
+                return g;
             }
         } catch (Throwable ignored) { }
         ViewGroup fallback = null;
@@ -421,7 +536,7 @@ public final class ProfileMenuHook {
                     Object v = f.get(bar);
                     if (v instanceof ViewGroup g) {
                         if (containsClickableImage(g)) {
-                            ModuleLog.line(TAG + "right row fallback field=" + f.getName());
+                            logRowPath("fallback field=" + f.getName());
                             return g;
                         }
                         if (fallback == null) fallback = g;
@@ -430,6 +545,12 @@ public final class ProfileMenuHook {
             }
         }
         return fallback;
+    }
+
+    private static void logRowPath(String how) {
+        if (rowPathLogged) return;
+        rowPathLogged = true;
+        ModuleLog.line(TAG + "action bar row found by " + how);
     }
 
     private static boolean containsClickableImage(View v) {
@@ -477,6 +598,7 @@ public final class ProfileMenuHook {
      * click, so the button shows on every profile screen, own profile included.
      */
     private static void placeNow(View bar, BarState s, ViewGroup row) {
+        if (bar.isAttachedToWindow()) io.github.somilkhan.instaeclipse2.mods.extras.RefreshCharacterHook.attachProfile(bar);
         try {
             if (!wantedNow() || !bar.isAttachedToWindow()) return;
             ViewGroup target = row;

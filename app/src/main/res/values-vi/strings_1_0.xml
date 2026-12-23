@@ -365,7 +365,7 @@
     <string name="ig_reels_filter_min_views">Số lượt xem tối thiểu</string>
     <string name="ig_reels_filter_section">Bộ lọc nội dung</string>
     <string name="ig_reels_filter_threshold_title">Ngưỡng lượt xem / lượt thích</string>
-    <string name="feature_unsupported">Không được hỗ trợ trên phiên bản Instagram này</string>
+    <string name="feature_unsupported">Chưa hoạt động trên phiên bản Instagram này</string>
     <string name="requires_android_15">Yêu cầu Android 15+</string>
     <string name="theme_accent_color">Màu nhấn</string>
     <string name="theme_accent_only">Chỉ đổi màu nhấn</string>
@@ -468,8 +468,6 @@
     <string name="patch_no_file">Chưa có tệp?</string>
     <string name="patch_no_file_sub">Tải phiên bản đã thử nghiệm</string>
     <string name="patch_get">Tải</string>
-    <string name="patch_keep">Lưu tệp đã vá thay vì cài đặt</string>
-    <string name="patch_only">Vá và lưu</string>
     <string name="patch_keep_in">Trong %1$s</string>
     <string name="patch_install_again">Cài đặt</string>
     <string name="patch_idle">Chưa có gì đang chạy. Mỗi bước sẽ hiện ở đây.</string>
@@ -711,4 +709,5 @@
     <string name="home_out_title">Instagram %1$s đã ra mắt</string>
     <string name="home_out_body">Việc hỗ trợ vẫn đang được kiểm tra. Hãy dùng %1$s lúc này.</string>
     <string name="home_out_body_on">Bạn đang dùng %1$s. Việc hỗ trợ vẫn đang được kiểm tra nên một số tính năng có thể chưa hoạt động. Phiên bản được hỗ trợ mới nhất là %2$s.</string>
+    <string name="feature_no_effect">Không có tác dụng</string>
 </resources>

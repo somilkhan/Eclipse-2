@@ -22,7 +22,7 @@ public final class NewSeen {
     public static final Set<String> NEW_FLAGS = java.util.Collections.unmodifiableSet(new java.util.HashSet<>(
             java.util.Arrays.asList(
                     // 1.0: the new Liquid glass surfaces.
-                    "glassExploreBar", "glassProfileBar", "glassStoryBar", "glassCalls", "glassMenus")));
+                    "glassExploreBar", "glassProfileBar", "glassStoryBar", "glassCalls", "glassMenus", "glassChatBubbles")));
 
     private static final Pattern ITEM = Pattern.compile("[A-Za-z0-9_.:-]{1,80}");
     /** Keeps the setting small; far more than all the "New" rows there have ever been. */

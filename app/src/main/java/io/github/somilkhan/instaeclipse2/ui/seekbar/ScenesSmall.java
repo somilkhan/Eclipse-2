@@ -4,7 +4,7 @@ import androidx.annotation.Nullable;
 
 /**
  * Small-size rings (feed avatars, under about 48 dp): the same character as the full ring in
- * {@code ScenesA..F}, drawn as one bold sticker hero with a thick dark outline on a plain two
+ * {@code ScenesA..D}, drawn as one bold sticker hero with a thick dark outline on a plain two
  * colour band. Fine details (patterns, faces, small props) are left out so the silhouette reads.
  */
 final class ScenesSmall {
@@ -14,11 +14,10 @@ final class ScenesSmall {
     @Nullable
     static String ring(int style) {
         switch (style) {
-            case 21: return JORDAN;
+            case 21: return JordanScene.SMALL;
             default:
                 String r = ScenesSmallA.ring(style);
                 if (r == null) r = ScenesSmallB.ring(style);
-                if (r == null) r = ScenesSmallC.ring(style);
                 return r;
         }
     }
@@ -47,23 +46,4 @@ final class ScenesSmall {
             float4 sPart(float4 c, float d, float k, float3 col) { return sCol(sInk(c, d, k), d, k, col); }
             """;
 
-    // Jordan: one big camel on a rose sandstone band.
-    static final String JORDAN = """
-            float4 ring(float2 p) {
-                float4 c = sBand(p, float3(0.86, 0.5, 0.4), float3(0.72, 0.36, 0.3), fit(3.0));
-                float k = 2.5;
-                float2 q = sAt(p, uT / 24.0, k);
-                float s = sin(uT * TAU * 0.5);
-                float d = smin(sdEllipse(q - float2(-0.05, 0.62), float2(0.62, 0.26)),
-                        sdEllipse(q - float2(-0.12, 0.84), float2(0.32, 0.26)), 0.12);
-                d = smin(d, sdSeg(q, float2(0.45, 0.66), float2(0.72, 1.08)) - 0.12, 0.08);
-                d = min(d, sdEllipse(q - float2(0.84, 1.1), float2(0.22, 0.12)));
-                d = min(d, sdSeg(q, float2(0.36, 0.6), float2(0.36 + 0.1 * s, 0.22)) - 0.09);
-                d = min(d, sdSeg(q, float2(-0.44, 0.6), float2(-0.44 - 0.1 * s, 0.22)) - 0.09);
-                c = sPart(c, d, k, float3(0.8, 0.56, 0.32));
-                // Red saddle cloth, the one detail kept.
-                c = sCol(c, sdBox(q - float2(-0.1, 0.7), float2(0.2, 0.13)), k, float3(0.8, 0.12, 0.14));
-                return c;
-            }
-            """;
 }

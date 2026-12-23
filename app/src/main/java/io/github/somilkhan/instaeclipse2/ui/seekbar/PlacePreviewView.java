@@ -41,6 +41,9 @@ public final class PlacePreviewView extends View {
     private float burstX = Float.NaN, burstY;
     private long nextLike, lastTap;
     private final List<RectF> filled = new ArrayList<>();
+    private final RectF[] played = {new RectF(), new RectF(), new RectF()};
+    /** The story bar's or typing dots' look (StoryBarArt.LOOK_*); Instagram's own draws like no design. */
+    private int look;
     private float[] wave;
     private long waveAt;
     private int waveSeed = 7;
@@ -54,12 +57,17 @@ public final class PlacePreviewView extends View {
         this.dark = dark;
         dp = ctx.getResources().getDisplayMetrics().density;
         if (place == FEED || place == REFRESH) bar = new SeekBarArt(style);
+        android.content.SharedPreferences prefs = io.github.somilkhan.instaeclipse2.utils.core.CompanionPrefs.get(ctx);
+        if (place == STORY) look = SeekBarStudioActivity.lookOf(prefs, "storyBarLook");
+        if (place == TYPING) look = SeekBarStudioActivity.lookOf(prefs, "typingLook");
         if (place == STORY && style > 0) story = new StoryBarArt(style);
+        if (story != null) story.look(look);
         if (place == RING && style > 0) {
             rings = new RingArt[4];
             for (int i = 0; i < rings.length; i++) rings[i] = new RingArt(style, 9173 * (i + 1));
         }
         if (place == TYPING && style > 0) typing = new TypingArt(style);
+        if (typing != null) typing.look(look);
         nextLike = born + 500;
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     }
@@ -76,6 +84,64 @@ public final class PlacePreviewView extends View {
         stage.addView(back, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         stage.addView(v, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         return stage;
+    }
+
+    /**
+     * Gets the programs a grid of {@code place} cards needs ready on a background thread, in grid
+     * order, so building or scrolling the grid never waits for a compile on the main thread.
+     */
+    public static void warm(int place, int[] styles) {
+        if (android.os.Build.VERSION.SDK_INT >= 33) warm33(place, styles);
+    }
+
+    @androidx.annotation.RequiresApi(33)
+    private static void warm33(int place, int[] styles) {
+        switch (place) {
+            case REELS: case FEED: case REFRESH: case TYPING:
+                SeekBarArt.warm(styles, null);
+                break;
+            case RING:
+                SeekBarGpu.background(() -> {
+                    for (int st : styles) {
+                        if (st > 0 && SceneGpu.hasRing(st)) SceneGpu.ring(st);
+                    }
+                });
+                break;
+            case LIKE:
+                SeekBarGpu.background(() -> {
+                    for (int st : styles) {
+                        if (LikeGpu.has(st)) LikeGpu.of(st);
+                    }
+                });
+                break;
+            case CHAT:
+                for (int st : styles) {
+                    if (st > 0 && SceneGpu.hasChat(st)) SceneGpu.compileChat(st, () -> {});
+                }
+                break;
+            default:
+                break;
+        }
+    }
+
+    /**
+     * Whether a live preview of {@code style} in {@code place} can draw at once; if not, its
+     * program is compiled now, ahead of the grid's queue, and the card keeps its still meanwhile.
+     */
+    public static boolean readyOrHurry(int place, int style) {
+        if (android.os.Build.VERSION.SDK_INT < 33 || style <= 0) return true;
+        switch (place) {
+            case REELS: case FEED: case REFRESH: case TYPING:
+                if (style == CustomCharacter.STYLE || style > SeekBarArt.COUNT || SeekBarArt.gone(style) || SeekBarGpu.ready(style)) return true;
+                SeekBarArt.urgent(style);
+                return false;
+            case CHAT:
+                if (!SceneGpu.hasChat(style) || SceneGpu.chatIfReady(style) != null) return true;
+                SceneGpu.compileChat(style, () -> {});
+                return false;
+            default:
+                return true;
+        }
     }
 
     /** How tall the preview card is for a place, in dp. */
@@ -99,9 +165,22 @@ public final class PlacePreviewView extends View {
         }
     }
 
+    /** For a still picture: the moment of the loop to draw (ms after the start), or -1 to run live. */
+    private long frozen = -1;
+
+    /** Draws this one moment from now on and never asks for a next frame (a card's still picture). */
+    public static void freeze(View preview, long atMs) {
+        if (preview instanceof PlacePreviewView p) p.frozen = atMs;
+        else if (preview instanceof SeekBarPreviewView b) b.freeze(atMs);
+        else if (preview instanceof android.view.ViewGroup g) {
+            for (int i = 0; i < g.getChildCount(); i++) freeze(g.getChildAt(i), atMs);
+        }
+        if (preview instanceof PlacePreviewView p && p.backdrop != null) p.backdrop.stillFrame();
+    }
+
     @Override
     protected void onDraw(Canvas c) {
-        long now = SystemClock.uptimeMillis();
+        long now = frozen >= 0 ? born + frozen : SystemClock.uptimeMillis();
         int w = getWidth(), h = getHeight();
         if (w <= 0 || h <= 0) return;
         switch (place) {
@@ -116,7 +195,7 @@ public final class PlacePreviewView extends View {
             case TYPING: drawTyping(c, w, h, now); break;
             default: break;
         }
-        if (live(this)) next(this);
+        if (frozen < 0 && live(this)) next(this);
     }
 
     private static final android.graphics.Rect SEEN = new android.graphics.Rect();
@@ -127,17 +206,73 @@ public final class PlacePreviewView extends View {
      * A preview scrolled out of sight stops; the screen holding it invalidates it when it scrolls back.
      */
     public static boolean live(View v) {
+        if (resting(v)) return false;
         if (!v.isShown() || !v.getGlobalVisibleRect(SEEN) || !android.animation.ValueAnimator.areAnimatorsEnabled()) return false;
         if (power == null) power = (android.os.PowerManager) v.getContext().getApplicationContext().getSystemService(Context.POWER_SERVICE);
         return power == null || !power.isPowerSaveMode();
     }
 
-    /** The next frame at 60 fps at most: a 120 Hz screen would double the GPU work for no visible gain. */
-    public static void next(View v) {
-        android.view.Display d = v.getDisplay();
-        if (d != null && d.getRefreshRate() > 70f) v.postInvalidateDelayed(14);
-        else v.postInvalidateOnAnimation();
+    /** Tag of a picker card: only the selected card's preview animates, the others hold one still frame. */
+    public static final Object PICKER_CARD = new Object();
+
+    /** Whether a preview sits in a picker card that isn't the selected one. */
+    public static boolean resting(View v) {
+        android.view.ViewParent p = v.getParent();
+        for (int i = 0; i < 4 && p instanceof View pv; i++, p = pv.getParent()) {
+            if (pv.getTag() == PICKER_CARD) return !pv.isSelected();
+        }
+        return false;
     }
+
+    /** Previews waiting for the shared tick: they drew a frame and want the next one. */
+    private static final java.util.Set<View> TICK = new java.util.LinkedHashSet<>();
+    private static boolean ticking;
+    private static long lastTick, scrolledAt;
+
+    /**
+     * The next frame, from one shared tick so every card on screen draws in the same frame:
+     * 60 fps for a few previews, 24 fps for a grid of them (each card runs a full shader, and a
+     * screen of them at 30 fps or more is more than the GPU of a mid phone can draw). While the
+     * page scrolls, the previews hold still so the scroll only moves finished pictures.
+     */
+    public static void next(View v) {
+        TICK.add(v);
+        if (!ticking) {
+            ticking = true;
+            android.view.Choreographer.getInstance().postFrameCallback(TICKER);
+        }
+    }
+
+    /** Whether a preview (or the stage holding it) is waiting for the shared tick. */
+    public static boolean waiting(View v) {
+        if (TICK.contains(v)) return true;
+        if (v instanceof android.view.ViewGroup g) {
+            for (int i = 0; i < g.getChildCount(); i++) if (TICK.contains(g.getChildAt(i))) return true;
+        }
+        return false;
+    }
+
+    /** The page holding previews scrolled: they pause until it has rested a moment. */
+    public static void scrolled() {
+        scrolledAt = SystemClock.uptimeMillis();
+    }
+
+    private static final android.view.Choreographer.FrameCallback TICKER = new android.view.Choreographer.FrameCallback() {
+        @Override
+        public void doFrame(long frameNanos) {
+            long ms = frameNanos / 1_000_000L, now = SystemClock.uptimeMillis();
+            long gap = TICK.size() > 4 ? 40L : 14L;
+            if (ms - lastTick < gap || now - scrolledAt < 160L) {
+                android.view.Choreographer.getInstance().postFrameCallback(this);
+                return;
+            }
+            lastTick = ms;
+            ticking = false;
+            View[] due = TICK.toArray(new View[0]);
+            TICK.clear();
+            for (View v : due) v.invalidate();
+        }
+    };
 
     /** Instagram's own thin bar with its round thumb (the look with no design). */
     private void stockBar(Canvas c, float l, float r, float cy, float prog, boolean grabbed) {
@@ -303,11 +438,14 @@ public final class PlacePreviewView extends View {
             rect.set(l, top, l + seg, top + th);
             c.drawRoundRect(rect, th / 2f, th / 2f, fill);
             float k = Math.max(0f, Math.min(1f, p - i));
-            if (k > 0f) filled.add(new RectF(l, top, l + seg * k, top + th));
+            if (k > 0f) {
+                played[i].set(l, top, l + seg * k, top + th);
+                filled.add(played[i]);
+            }
             if (k > 0f && k < 1f) headX = l + seg * k;
         }
         float t = android.animation.ValueAnimator.areAnimatorsEnabled() ? now / 1000f : 0f;
-        if (style == 0) for (RectF f : filled) {
+        if (style == 0 || look == StoryBarArt.LOOK_PLAIN) for (RectF f : filled) {
             fill.setColor(0xFFFFFFFF);
             c.drawRoundRect(f, th / 2f, th / 2f, fill);
         }
@@ -378,7 +516,7 @@ public final class PlacePreviewView extends View {
         c.drawRoundRect(rect, bh / 2f, bh / 2f, fill);
         int n = c.save();
         c.translate(rect.left + 10f * dp, bt + 3f * dp);
-        if (style == 0) {                                   // Instagram's grey dots, brightening one after another
+        if (style == 0 || look == StoryBarArt.LOOK_PLAIN) {  // Instagram's grey dots, brightening one after another
             for (int i = 0; i < 3; i++) {
                 float k = ((now + 1200L - i * 200L) % 1200L) / 1200f;
                 fill.setColor(ink(k < 0.5f ? (int) (0x55 + 0x70 * Math.sin(k * 2f * Math.PI)) : 0x55));

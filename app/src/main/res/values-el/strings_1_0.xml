@@ -367,7 +367,7 @@
     <string name="ig_reels_filter_min_views">Ελάχιστες προβολές</string>
     <string name="ig_reels_filter_section">Φίλτρα περιεχομένου</string>
     <string name="ig_reels_filter_threshold_title">Όρια προβολών / Μου αρέσει</string>
-    <string name="feature_unsupported">Δεν υποστηρίζεται σε αυτή την έκδοση του Instagram</string>
+    <string name="feature_unsupported">Δεν λειτουργεί ακόμα σε αυτή την έκδοση του Instagram</string>
     <string name="requires_android_15">Απαιτεί Android 15+</string>
     <string name="theme_accent_color">Χρώμα έμφασης</string>
     <string name="theme_accent_only">Αλλαγή χρώματος μόνο της έμφασης</string>
@@ -470,8 +470,6 @@
     <string name="patch_no_file">Δεν έχετε αρχείο ακόμα;</string>
     <string name="patch_no_file_sub">Κατεβάστε τη δοκιμασμένη έκδοση</string>
     <string name="patch_get">Λήψη</string>
-    <string name="patch_keep">Αποθήκευση του αρχείου με patch αντί για εγκατάσταση</string>
-    <string name="patch_only">Patch και αποθήκευση</string>
     <string name="patch_keep_in">Στο %1$s</string>
     <string name="patch_install_again">Εγκατάσταση</string>
     <string name="patch_idle">Δεν εκτελείται τίποτα. Κάθε βήμα εμφανίζεται εδώ.</string>
@@ -713,4 +711,5 @@
     <string name="home_out_title">Κυκλοφόρησε το Instagram %1$s</string>
     <string name="home_out_body">Η υποστήριξή του ελέγχεται ακόμα. Μείνε στην %1$s προς το παρόν.</string>
     <string name="home_out_body_on">Έχεις την %1$s. Η υποστήριξή της ελέγχεται ακόμα, οπότε κάποιες λειτουργίες μπορεί να μη δουλεύουν ακόμα. Η νεότερη υποστηριζόμενη έκδοση είναι η %2$s.</string>
+    <string name="feature_no_effect">Καμία επίδραση</string>
 </resources>

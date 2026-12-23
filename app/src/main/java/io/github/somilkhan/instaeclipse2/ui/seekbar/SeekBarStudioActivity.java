@@ -86,8 +86,9 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
 
     @Override
     protected void build(@NonNull LinearLayout screen, @Nullable Bundle state) {
+        io.github.somilkhan.instaeclipse2.ui.cosmetics.CharacterPacks.attach(this);
         SharedPreferences prefs = CompanionPrefs.get(this);
-        selected = prefs.getInt(PREF, 0);
+        selected = SeekBarArt.clean(prefs.getInt(PREF, 0), 0);
         // Settings from before Sync: a place with its own design keeps it, with Sync off.
         sync = io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags.syncCharacters(prefs);
         if (!prefs.contains(SYNC)) CompanionPrefs.setFeature(this, SYNC, sync);
@@ -106,7 +107,7 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
         Row tint = new Row(this).title(R.string.sb_tint).support(R.string.sb_tint_desc)
                 .toggle(prefs.getBoolean(TINT, false), on -> {
                     CompanionPrefs.setFeature(this, TINT, on);
-                    for (SeekBarPreviewView b : bars) b.tinted(on);
+                    fillPlace();
                 });
         if (Build.VERSION.SDK_INT < 33) tint.unsupported(R.string.sb_needs_13);
         top.addView(tint);
@@ -128,6 +129,7 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
     @Override
     protected void onDestroy() {
         RingArt.SPEED = st -> 100;
+        CardStills.cancelPending();
         super.onDestroy();
     }
 
@@ -137,14 +139,37 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
         out.putInt(STATE_PLACE, place);
     }
 
+    private final android.graphics.Rect seen = new android.graphics.Rect();
+
+    /**
+     * The page scrolled: the previews pause until it rests (no card redraws its scene while the
+     * finger moves the page), and cards that come back on screen start again.
+     */
     private void wake() {
+        PlacePreviewView.scrolled();
+        CardStills.scrolling();
+        if (pressed >= 0 && !(pressed < options.size() && options.get(pressed) == chosen())) {
+            int k = pressed;                                     // the finger became a scroll: that card goes still again
+            pressed = -1;
+            showStill(k);
+        }
         for (View v : previews) {
+            // No hardware layers here: drawing the designs into layers doubles the GPU programs
+            // and the S20 then compiles them again and again while scrolling.
+            if (!v.isAttachedToWindow() || !v.getGlobalVisibleRect(seen) || PlacePreviewView.waiting(v)) continue;
             if (v instanceof ViewGroup g) {
                 for (int i = 0; i < g.getChildCount(); i++) g.getChildAt(i).invalidate();
             } else {
                 v.invalidate();
             }
         }
+    }
+
+    /** Compiles the shown designs in the background, top of the grid first, so the cards open without a freeze. */
+    private void warm() {
+        int[] styles = new int[options.size()];
+        for (int k = 0; k < styles.length; k++) styles[k] = options.get(k) < 0 ? designOf(place) : options.get(k);
+        PlacePreviewView.warm(place, styles);
     }
 
     /** One chip per place; the checked one is the place the grid shows. */
@@ -180,7 +205,7 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
 
     /** The design a place draws right now. */
     private int designOf(int at) {
-        int own = CompanionPrefs.get(this).getInt(PLACES[at], -1);
+        int own = SeekBarArt.clean(CompanionPrefs.get(this).getInt(PLACES[at], -1), -1);
         int style = !sync && own >= 0 && own <= SeekBarArt.COUNT ? own : selected;
         return SeekBarArt.available(style) ? style : 0;
     }
@@ -188,7 +213,7 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
     /** The option that is ringed: the character (Sync on), or this place's own choice (-1 = the character). */
     private int chosen() {
         if (sync) return selected;
-        int own = CompanionPrefs.get(this).getInt(PLACES[place], -1);
+        int own = SeekBarArt.clean(CompanionPrefs.get(this).getInt(PLACES[place], -1), -1);
         return own < 0 || own > SeekBarArt.COUNT || place == LIKE && own == 0 ? -1 : own;
     }
 
@@ -206,6 +231,10 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
         options.clear();
         previews.clear();
         bars.clear();
+        stills.clear();
+        lives.clear();
+        pressed = -1;
+        CardStills.cancelPending();
         SharedPreferences prefs = CompanionPrefs.get(this);
         boolean igLike = place == LIKE && !prefs.getBoolean(FOLLOWS, true);
 
@@ -226,6 +255,17 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
                         fillPlace();
                     }));
             if (igLike) Ui.note(g, getString(R.string.cos_like_in_instagram));
+        }
+        if (place == PlacePreviewView.STORY || place == PlacePreviewView.TYPING) {
+            String key = lookKey();
+            RowGroup g = Ui.section(placeBox, null);
+            ((LinearLayout.LayoutParams) g.getLayoutParams()).topMargin = Ui.dp(this, 12);
+            g.addView(new Row(this).title(R.string.sb_look).support(R.string.sb_look_desc)
+                    .end(getString(LOOKS[lookOf(prefs, key)])).opens(this::chooseLook));
+            if (lookOf(prefs, key) == StoryBarArt.LOOK_PLAIN) {   // Instagram draws it: nothing to pick, nothing runs
+                Ui.note(g, getString(R.string.sb_look_plain_note));
+                return;
+            }
         }
         if (place == PlacePreviewView.FEED && !prefs.getBoolean("feedVideoSeekBar", false)) {
             RowGroup g = Ui.section(placeBox, null);
@@ -255,25 +295,35 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
         boolean night = Appearance.isNight(this);
         int columns = getResources().getConfiguration().screenWidthDp >= 600 ? 3 : 2;
         int gap = Ui.dp(this, 12);
+        int now = chosen();
         LinearLayout row = null;
+        LinearLayout box = placeBox;                                        // the open or closed pack the cards go in
         int col = 0;
         for (int k = 0; k < options.size(); k++) {
             Integer head = heads.get(options.get(k));
             if (head != null && k > 0) {                                    // each pack starts on a new row under its heading
                 padRow(row, col, columns, gap);
                 col = 0;
+                box = placeBox;
             }
             if (head != null && head > 0) {
                 LinearLayout.LayoutParams hlp = Ui.matchWrap();
                 hlp.topMargin = Ui.dp(this, k > 0 ? 20 : 12);
-                placeBox.addView(Ui.label(this, getString(head)), hlp);
+                LinearLayout pack = new LinearLayout(this);
+                pack.setOrientation(LinearLayout.VERTICAL);
+                boolean open = openPacks.contains(head) || packHas(options, heads, k, now);
+                if (open) openPacks.add(head);
+                placeBox.addView(packHeader(getString(head), head, pack, open), hlp);
+                pack.setVisibility(open ? View.VISIBLE : View.GONE);
+                placeBox.addView(pack, Ui.matchWrap());
+                box = pack;
             }
             if (col % columns == 0) {
                 row = new LinearLayout(this);
                 row.setOrientation(LinearLayout.HORIZONTAL);
                 LinearLayout.LayoutParams rlp = Ui.matchWrap();
-                if (k > 0) rlp.topMargin = gap;
-                placeBox.addView(row, rlp);
+                if (box.getChildCount() > 0 || box == placeBox && k > 0) rlp.topMargin = gap;
+                box.addView(row, rlp);
             }
             LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
             if (col % columns > 0) clp.setMarginStart(gap);
@@ -291,6 +341,32 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
         pic.addView(pictureRow);
         pic.addView(new Row(this).title(R.string.sb_pic_position).opens(this::positionPicture));
         mark();
+        warm();
+        placeBox.post(this::wake);
+    }
+
+    /** The story bar's and typing dots' look: 3D, flat or Instagram's own (StoryBarArt.LOOK_*). */
+    private static final int[] LOOKS = {R.string.sb_look_3d, R.string.sb_look_flat, R.string.sb_look_plain};
+
+    private String lookKey() {
+        return place == PlacePreviewView.STORY ? "storyBarLook" : "typingLook";
+    }
+
+    static int lookOf(SharedPreferences prefs, String key) {
+        int v = prefs.getInt(key, StoryBarArt.LOOK_3D);
+        return v >= 0 && v < LOOKS.length ? v : StoryBarArt.LOOK_3D;
+    }
+
+    private void chooseLook() {
+        String key = lookKey();
+        String[] labels = new String[LOOKS.length];
+        for (int i = 0; i < LOOKS.length; i++) labels[i] = getString(LOOKS[i]);
+        GlassDialogs.builder(this).setTitle(R.string.sb_look)
+                .setSingleChoiceItems(labels, lookOf(CompanionPrefs.get(this), key), (d, w) -> {
+                    savePlace(key, w);
+                    d.dismiss();
+                    fillPlace();
+                }).show();
     }
 
     /** The grid's packs in order, each under its heading (0 = none): every design id appears once. */
@@ -300,10 +376,14 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
             {1, 2, 4, 5, 7, 8, 9, 14, 15, 17, 28, 29},
             {3, 6, 10, 11, 12, 13, 16, 18, 19},
             {21, 22, 23, 24, 25, 26, 27},
-            {30, 31, 32, 33, 34, 35, 36, 37},
             {38, 39, 40, 41, 42, 43, 44, 45}};
     private static final int[] PACK_NAMES = {R.string.sb_pack_yours, 0, R.string.sb_pack_cartoons, R.string.sb_pack_effects,
-            R.string.sb_pack_countries, R.string.sb_pack_artists, R.string.sb_pack_vibes};
+            R.string.sb_pack_countries, R.string.sb_pack_vibes};
+
+    /** The packs and their headings, for other grids (chat wallpapers). Don't change the arrays. */
+    public static int[][] packs() { return PACKS; }
+
+    public static int[] packNames() { return PACK_NAMES; }
 
     /** Keeps the last cards of a row the same width as the others. */
     private void padRow(LinearLayout row, int count, int columns, int gap) {
@@ -314,33 +394,122 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
         }
     }
 
-    /** One large card: the live preview of this option in this place, ringed when chosen, the name under it. */
-    private View card(int option, boolean night, boolean dim) {
+    /** Packs the person opened (by heading), kept while the screen is open. */
+    private final java.util.Set<Integer> openPacks = new java.util.HashSet<>();
+    /** Per card: its still picture, and its live preview while it is chosen or pressed (else null). */
+    private final java.util.List<android.widget.ImageView> stills = new java.util.ArrayList<>();
+    private final java.util.List<View> lives = new java.util.ArrayList<>();
+    /** The card under the finger, or -1. */
+    private int pressed = -1;
+    /** Bumped when a card waits to go live, so only the newest wait goes on. */
+    private int liveWait, liveFor = -1, liveTries;
+
+    /** Whether the pack that starts at option k holds the chosen option (it opens by itself). */
+    private static boolean packHas(java.util.List<Integer> options, java.util.Map<Integer, Integer> heads, int k, int now) {
+        for (int j = k; j < options.size(); j++) {
+            if (j > k && heads.get(options.get(j)) != null) break;
+            if (options.get(j) == now) return true;
+        }
+        return false;
+    }
+
+    /** A pack's heading that opens and closes it; a closed pack has no cards drawn at all. */
+    private View packHeader(String title, int head, LinearLayout pack, boolean open) {
+        LinearLayout h = new LinearLayout(this);
+        h.setOrientation(LinearLayout.HORIZONTAL);
+        h.setGravity(Gravity.CENTER_VERTICAL);
+        TextView label = Ui.label(this, title);
+        label.setPaddingRelative(Ui.dp(this, 4), 0, Ui.dp(this, 4), 0);
+        h.addView(label, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        android.widget.ImageView arrow = new android.widget.ImageView(this);
+        arrow.setImageResource(R.drawable.ic_ui_expand_more);
+        arrow.setImageTintList(android.content.res.ColorStateList.valueOf(
+                Appearance.color(this, com.google.android.material.R.attr.colorOnSurfaceVariant)));
+        arrow.setRotation(open ? 180f : 0f);
+        arrow.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        int s = Ui.dp(this, 24);
+        h.addView(arrow, new LinearLayout.LayoutParams(s, s));
+        h.setMinimumHeight(Ui.dp(this, 48));
+        h.setPadding(0, 0, Ui.dp(this, 4), Ui.dp(this, 4));
+        android.util.TypedValue tv = new android.util.TypedValue();
+        getTheme().resolveAttribute(android.R.attr.selectableItemBackground, tv, true);
+        h.setBackgroundResource(tv.resourceId);
+        h.setClickable(true);
+        h.setFocusable(true);
+        h.setContentDescription(title);
+        androidx.core.view.ViewCompat.setAccessibilityHeading(h, true);
+        androidx.core.view.ViewCompat.setStateDescription(h, getString(open ? R.string.sb_pack_open : R.string.sb_pack_closed));
+        h.setOnClickListener(v -> {
+            boolean on = pack.getVisibility() != View.VISIBLE;
+            if (on) openPacks.add(head);
+            else openPacks.remove(head);
+            pack.setVisibility(on ? View.VISIBLE : View.GONE);
+            arrow.animate().rotation(on ? 180f : 0f).setDuration(160).start();
+            androidx.core.view.ViewCompat.setStateDescription(h, getString(on ? R.string.sb_pack_open : R.string.sb_pack_closed));
+            placeBox.post(this::wake);
+        });
+        return h;
+    }
+
+    /** The design a card shows. */
+    private int styleOf(int option) {
         int style = option < 0 ? designOf(place) : option;
         if (!sync && option < 0) style = SeekBarArt.available(selected) ? selected : 0;
+        return style;
+    }
+
+    /** One large card: a still picture of this option in this place (live while chosen or pressed), ringed when chosen, the name under it. */
+    private View card(int option, boolean night, boolean dim) {
+        int style = styleOf(option);
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
+        int index = cards.size();
 
         FrameLayout frame = new FrameLayout(this) {
             @Override public boolean onInterceptTouchEvent(android.view.MotionEvent e) {
                 return true;                                     // the whole card is one button
             }
+
+            @Override public boolean dispatchTouchEvent(android.view.MotionEvent e) {
+                int a = e.getActionMasked();
+                if (a == android.view.MotionEvent.ACTION_DOWN && isClickable()) {
+                    pressed = index;
+                    showLive(index);                             // the card under the finger moves
+                } else if ((a == android.view.MotionEvent.ACTION_UP || a == android.view.MotionEvent.ACTION_CANCEL) && pressed == index) {
+                    postDelayed(() -> {
+                        if (pressed == index) pressed = -1;
+                        if (index < options.size() && options.get(index) != chosen() && pressed != index) showStill(index);
+                    }, 900);
+                }
+                return super.dispatchTouchEvent(e);
+            }
         };
         int ring = Ui.dp(this, 3);
         frame.setPadding(ring + Ui.dp(this, 2), ring + Ui.dp(this, 2), ring + Ui.dp(this, 2), ring + Ui.dp(this, 2));
-        View preview = PlacePreviewView.make(this, place, style, night);
-        if (preview instanceof SeekBarPreviewView bar) {
-            bar.tinted(CompanionPrefs.get(this).getBoolean(TINT, false));
-            bars.add(bar);
+        android.widget.ImageView still = new android.widget.ImageView(this);
+        still.setScaleType(android.widget.ImageView.ScaleType.FIT_XY);
+        still.setBackground(stage(night));
+        still.setClipToOutline(true);
+        still.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        int h = Ui.dp(this, CARD_DP[place]);
+        String key = stillKey(style, night);
+        int at = place;
+        boolean hosted = packPlace(style);
+        if (hosted) {
+            // its ring and chat are a pack: the card's picture is the catalog one (a saved still could be
+            // drawn before the pack compiles); the chosen or pressed card shows it live
+            still.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+            loadPackPreview(still, style);
+        } else {
+            still.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                if (r - l > 0 && (r - l != or - ol || b - t != ob - ot))
+                    CardStills.show(still, key, r - l, b - t, () -> stillPreview(at, style, night));
+            });
         }
-        GradientDrawable stage = new GradientDrawable();
-        stage.setColor(PlacePreviewView.stage(place, night));
-        stage.setCornerRadius(Ui.dp(this, 18));
-        preview.setBackground(stage);
-        preview.setClipToOutline(true);
-        preview.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-        previews.add(preview);
-        frame.addView(preview, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, CARD_DP[place])));
+        frame.addView(still, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, h));
+        if (waitsForPack(style)) frame.addView(packBadge(style), new FrameLayout.LayoutParams(Ui.dp(this, 30), Ui.dp(this, 30), Gravity.TOP | Gravity.END));
+        stills.add(still);
+        lives.add(null);
         frame.setClickable(!dim);
         frame.setFocusable(!dim);
         frame.setOnClickListener(v -> pick(option));
@@ -359,6 +528,79 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
         frame.setContentDescription(label + ", " + getString(PLACE_NAMES[place]));
         cards.add(frame);
         return box;
+    }
+
+    private GradientDrawable stage(boolean night) {
+        GradientDrawable stage = new GradientDrawable();
+        stage.setColor(PlacePreviewView.stage(place, night));
+        stage.setCornerRadius(Ui.dp(this, 18));
+        return stage;
+    }
+
+    /** What a still picture depends on: a change to any of these draws a new one. */
+    private String stillKey(int style, boolean night) {
+        SharedPreferences prefs = CompanionPrefs.get(this);
+        StringBuilder k = new StringBuilder("p").append(place).append("_s").append(style).append(night ? "_n" : "_d");
+        if (place == PlacePreviewView.STORY || place == PlacePreviewView.TYPING) k.append("_l").append(lookOf(prefs, lookKey()));
+        if (place == PlacePreviewView.REELS && prefs.getBoolean(TINT, false)) k.append("_t");
+        if (place == RING) k.append("_v").append(speedOf(style));   // ring speed changes the frame the still shows
+        if (style == CustomCharacter.STYLE) k.append("_c").append(prefs.getInt(CustomCharacter.PREF, 0)).append('.').append(prefs.getInt(CustomCharacter.CROP_PREF, 0));
+        return k.toString();
+    }
+
+    /** A detached preview held at one moment of its loop, for its still picture. */
+    private View stillPreview(int at, int style, boolean night) {
+        if (isDestroyed() || at != place) return null;
+        View v = PlacePreviewView.make(this, at, style, night);
+        if (v instanceof SeekBarPreviewView bar) bar.tinted(CompanionPrefs.get(this).getBoolean(TINT, false));
+        v.setBackground(stage(night));
+        PlacePreviewView.freeze(v, STILL_AT_MS);
+        return v;
+    }
+
+    /** The moment of each loop a still shows: the character is in view and the design at work. */
+    private static final long STILL_AT_MS = 2600;
+
+    /** Puts the live preview on card k (chosen, or under the finger). */
+    private void showLive(int k) {
+        if (k < 0 || k >= cards.size() || lives.get(k) != null) return;
+        if (waitsForPack(styleOf(options.get(k)))) return;      // the catalog picture stays until the pack is here
+        if (liveFor != k) {
+            liveFor = k;
+            liveTries = 0;
+        }
+        if (liveTries++ < 40 && !PlacePreviewView.readyOrHurry(place, styleOf(options.get(k)))) {   // at most ~5 s
+            // Still compiling: the card keeps its still picture and goes live once the program is there.
+            int at = place, gen = ++liveWait;
+            placeBox.postDelayed(() -> {
+                if (at != place || gen != liveWait || isDestroyed() || k >= options.size()) return;
+                if (pressed == k || options.get(k) == chosen()) showLive(k);
+            }, 120);
+            return;
+        }
+        boolean night = Appearance.isNight(this);
+        View preview = PlacePreviewView.make(this, place, styleOf(options.get(k)), night);
+        if (preview instanceof SeekBarPreviewView bar) {
+            bar.tinted(CompanionPrefs.get(this).getBoolean(TINT, false));
+            bars.add(bar);
+        }
+        preview.setBackground(stage(night));
+        preview.setClipToOutline(true);
+        preview.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        previews.add(preview);
+        lives.set(k, preview);
+        cards.get(k).addView(preview, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, CARD_DP[place])));
+    }
+
+    /** Card k back to its still picture: its live preview is removed, nothing of it runs. */
+    private void showStill(int k) {
+        if (k < 0 || k >= cards.size()) return;
+        View live = lives.get(k);
+        if (live == null) return;
+        lives.set(k, null);
+        previews.remove(live);
+        if (live instanceof SeekBarPreviewView bar) bars.remove(bar);
+        cards.get(k).removeView(live);
     }
 
     /** Rings the chosen card and names what it does. */
@@ -435,6 +677,8 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
             g.setColor(Color.TRANSPARENT);
             g.setStroke(Ui.dp(this, on ? 3 : 1), on ? primary : outline);
             FrameLayout card = cards.get(k);
+            if (on) showLive(k);
+            else if (k != pressed) showStill(k);
             card.setForeground(g);
             card.setSelected(on);
             String label = options.get(k) < 0 ? getString(R.string.sb_place_same) : getString(SeekBarArt.NAMES[options.get(k)]);
@@ -454,6 +698,7 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
             pickPicture();
             return;
         }
+        if (option > 0 && waitsForPack(option)) fetchPack(option);
         if (sync) {
             choose(option);
             return;
@@ -557,6 +802,101 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
                         .show();
             });
         }, "IE-character-edit").start();
+    }
+
+    // ---- characters whose ring and chat scene are a hosted pack (CharacterPacks) ----
+
+    /** True when this place draws a hosted pack of the design (Android 13+, Ring and Chat). */
+    private boolean packPlace(int style) {
+        return Build.VERSION.SDK_INT >= 33 && (place == RING || place == PlacePreviewView.CHAT)
+                && io.github.somilkhan.instaeclipse2.ui.cosmetics.CharacterPacks.hosted(style);
+    }
+
+    /** {@link #packPlace} and the pack isn't downloaded yet. */
+    private boolean waitsForPack(int style) {
+        return packPlace(style) && !io.github.somilkhan.instaeclipse2.ui.cosmetics.CharacterPacks.ready(this, style);
+    }
+
+    private final java.util.Set<Integer> fetching = new java.util.HashSet<>();
+    private static final android.util.SparseArray<android.graphics.Bitmap> PACK_PREVIEWS = new android.util.SparseArray<>();
+    private static final java.util.concurrent.ExecutorService PACK_BG = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "ie-pack-studio");
+        t.setDaemon(true);
+        return t;
+    });
+
+    private void loadPackPreview(ImageView still, int style) {
+        android.graphics.Bitmap have;
+        synchronized (PACK_PREVIEWS) {
+            have = PACK_PREVIEWS.get(style);
+        }
+        if (have != null) {
+            still.setImageBitmap(have);
+            return;
+        }
+        android.content.Context app = getApplicationContext();
+        PACK_BG.execute(() -> {
+            android.graphics.Bitmap b;
+            synchronized (PACK_PREVIEWS) {
+                b = PACK_PREVIEWS.get(style);
+            }
+            if (b == null) {
+                try {
+                    b = io.github.somilkhan.instaeclipse2.ui.cosmetics.CharacterPacks.preview(app, style);
+                } catch (Throwable ignored) {
+                }
+                if (b != null) synchronized (PACK_PREVIEWS) {
+                    PACK_PREVIEWS.put(style, b);
+                }
+            }
+            android.graphics.Bitmap done = b;
+            if (done != null) runOnUiThread(() -> {
+                if (!isDestroyed()) still.setImageBitmap(done);
+            });
+        });
+    }
+
+    /** A round download mark in the card's corner; it spins while the pack downloads. */
+    private View packBadge(int style) {
+        ImageView b = new ImageView(this);
+        b.setImageResource(R.drawable.ic_download);
+        int pad = Ui.dp(this, 6);
+        b.setPadding(pad, pad, pad, pad);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setShape(GradientDrawable.OVAL);
+        bg.setColor(Appearance.color(this, com.google.android.material.R.attr.colorSurfaceContainerHighest));
+        b.setBackground(bg);
+        b.setImageTintList(ColorStateList.valueOf(Appearance.color(this, androidx.appcompat.R.attr.colorPrimary)));
+        b.setContentDescription(getString(R.string.cos_get_download));
+        if (fetching.contains(style)) b.setAlpha(0.5f);
+        return b;
+    }
+
+    /** Downloads a design's pack (the user picked it: no metered-network question), then redraws the cards. */
+    private void fetchPack(int style) {
+        if (!fetching.add(style)) return;
+        android.content.Context app = getApplicationContext();
+        PACK_BG.execute(() -> {
+            boolean ok = false;
+            try {
+                ok = io.github.somilkhan.instaeclipse2.ui.cosmetics.CharacterPacks.download(app, style);
+            } catch (Throwable t) {
+                io.github.somilkhan.instaeclipse2.utils.log.ModuleLog.line("(InstaEclipse | Studio) pack " + style + ": " + t);
+            }
+            boolean done = ok;
+            runOnUiThread(() -> {
+                fetching.remove(style);
+                if (isDestroyed()) return;
+                if (!done) {
+                    io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(this, getString(R.string.cos_store_failed),
+                            android.widget.Toast.LENGTH_LONG).show();
+                }
+                fillPlace();
+                mark();
+            });
+        });
+        fillPlace();
+        mark();
     }
 
     private void choose(int style) {

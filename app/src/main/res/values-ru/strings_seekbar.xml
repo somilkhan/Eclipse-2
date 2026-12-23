@@ -86,26 +86,9 @@
     <string name="anim_place_reels">Полоса перемотки Reels</string>
     <string name="anim_place_feed">Полоса видео в ленте</string>
     <string name="anim_place_chat">Живой фон чата</string>
-    <string name="sb_style_eminem">Eminem</string>
-    <string name="sb_style_nf">NF</string>
-    <string name="sb_style_logic">Logic</string>
-    <string name="sb_style_cordae">Cordae</string>
-    <string name="sb_style_snoop">Snoop Dogg</string>
-    <string name="sb_style_cairokee">Cairokee</string>
-    <string name="sb_style_josha">Josh A</string>
-    <string name="sb_style_revive">Lil Revive</string>
-    <string name="sb_desc_eminem">Фан-арт Eminem с осветлённым ёжиком читает рэп в микрофон на тетрадной странице. Лайкни, и он роняет микрофон: ударная волна и летящие страницы.</string>
-    <string name="sb_desc_nf">Фан-арт NF во всём чёрном идёт по клавишам пианино. Лайкни, и под дождевой тучей поднимается клавиатура.</string>
-    <string name="sb_desc_logic">Фан-арт Logic в кепке и очках идёт по звёздному небу. Лайкни, и он показывает вверх, а мимо планет пролетает ракета.</string>
-    <string name="sb_desc_cordae">Фан-арт Cordae с твистами и тёплой улыбкой идёт по солнечному свету. Лайкни, и встаёт солнце, а вокруг него кружит бумажный самолётик.</string>
-    <string name="sb_desc_snoop">Фан-арт Snoop Dogg с длинными косами и круглыми очками отдыхает на закате. Лайкни, и мимо пальм подпрыгивает лоурайдер.</string>
-    <string name="sb_desc_cairokee">Солист Cairokee в стиле фан-арт играет на гитаре над Нилом. Лайкни, и к нему присоединяется группа на фоне Каира в сумерках.</string>
-    <string name="sb_desc_josha">Фан-арт Josh A в чёрном капюшоне держит чёрную розу. Лайкни, и восходит полная луна, а падают тёмные лепестки.</string>
-    <string name="sb_desc_revive">Фан-арт Lil Revive в чёрном и огненно-красном идёт по линии сердцебиения. Лайкни, и за ним раскрываются крылья феникса.</string>
     <string name="sb_pack_cartoons">Мультяшки</string>
     <string name="sb_pack_effects">Эффекты</string>
     <string name="sb_pack_countries">Страны</string>
-    <string name="sb_pack_artists">Артисты</string>
     <string name="sb_pack_vibes">Музыкальные вайбы</string>
     <string name="sb_pack_yours">Свой</string>
     <string name="sb_style_mic_drop">Мик-дроп</string>
@@ -129,4 +112,5 @@
     <string name="sb_pic_position_hint">Перетащите, чтобы сдвинуть, сведите пальцы, чтобы увеличить. Используется часть в квадрате.</string>
     <string name="sb_pic_use">Готово</string>
     <string name="sb_pic_whole">Вся картинка</string>
+    <string name="ring_color_off_character">Выключено, пока персонаж рисует кольца историй. Выберите кольцо Instagram в разделе «Персонажи», чтобы задать цвет.</string>
 </resources>

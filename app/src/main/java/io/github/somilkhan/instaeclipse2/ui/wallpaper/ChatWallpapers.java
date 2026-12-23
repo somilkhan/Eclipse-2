@@ -100,6 +100,10 @@ public final class ChatWallpapers {
             } catch (Exception ignored) {}
         }
         SettingsManager.saveAllFlags();
+        // a Character scene of a hosted character, or a catalog wallpaper: fetch it if it isn't here
+        if (spec != null && (spec.kind == WallpaperSpec.CHARACTER || spec.kind == WallpaperSpec.CATALOG)) {
+            io.github.somilkhan.instaeclipse2.ui.cosmetics.Cosmetics.ensureChosen(SettingsManager.appContext());
+        }
     }
 
     /** Deletes stored pictures no saved choice uses any more. Blocking file work: background thread. */
@@ -115,6 +119,46 @@ public final class ChatWallpapers {
             collect(o.optString("l", ""), lib, own);
         }
         WallpaperStore.prune(ctx, lib, own);
+    }
+
+    /** Catalog ids of every saved chat wallpaper choice (all chats, light, per chat). */
+    public static Set<String> catalogIds() {
+        Set<String> ids = new HashSet<>();
+        java.util.List<String> all = new java.util.ArrayList<>();
+        all.add(FeatureFlags.chatWallpaper);
+        all.add(FeatureFlags.chatWallpaperLight);
+        JSONObject chats = chats();
+        for (Iterator<String> it = chats.keys(); it.hasNext(); ) {
+            JSONObject o = chats.optJSONObject(it.next());
+            if (o == null) continue;
+            all.add(o.optString("d", ""));
+            all.add(o.optString("l", ""));
+        }
+        for (String j : all) {
+            WallpaperSpec s = WallpaperSpec.fromJson(j);
+            if (s.kind == WallpaperSpec.CATALOG && !s.key.isEmpty()) ids.add(s.key);
+        }
+        return ids;
+    }
+
+    /** Keys of every Character scene chat wallpaper (all chats and per chat, both modes). */
+    public static java.util.List<String> characterKeys() {
+        java.util.List<String> keys = new java.util.ArrayList<>();
+        java.util.List<String> all = new java.util.ArrayList<>();
+        all.add(FeatureFlags.chatWallpaper);
+        all.add(FeatureFlags.chatWallpaperLight);
+        JSONObject chats = chats();
+        for (Iterator<String> it = chats.keys(); it.hasNext(); ) {
+            JSONObject o = chats.optJSONObject(it.next());
+            if (o == null) continue;
+            all.add(o.optString("d", ""));
+            all.add(o.optString("l", ""));
+        }
+        for (String j : all) {
+            WallpaperSpec s = WallpaperSpec.fromJson(j);
+            if (s.kind == WallpaperSpec.CHARACTER) keys.add(s.key);
+        }
+        return keys;
     }
 
     private static void collect(String json, Set<String> lib, Set<String> own) {

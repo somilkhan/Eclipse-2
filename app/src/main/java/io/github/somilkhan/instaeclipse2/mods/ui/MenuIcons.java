@@ -205,7 +205,7 @@ public final class MenuIcons {
 
     /** Every window's root view (activity, dialogs, bottom sheets). */
     @SuppressWarnings("unchecked")
-    private static List<View> rootViews() {
+    public static List<View> rootViews() {
         try {
             Class<?> wmg = Class.forName("android.view.WindowManagerGlobal");
             Object inst = wmg.getMethod("getInstance").invoke(null);

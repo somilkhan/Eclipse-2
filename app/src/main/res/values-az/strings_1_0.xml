@@ -366,7 +366,7 @@
     <string name="ig_reels_filter_min_views">Minimum baxış</string>
     <string name="ig_reels_filter_section">Məzmun filtrləri</string>
     <string name="ig_reels_filter_threshold_title">Baxış / bəyənmə hədləri</string>
-    <string name="feature_unsupported">Bu Instagram versiyasında dəstəklənmir</string>
+    <string name="feature_unsupported">Bu Instagram versiyasında hələ işləmir</string>
     <string name="requires_android_15">Android 15+ tələb olunur</string>
     <string name="theme_accent_color">Vurğu rəngi</string>
     <string name="theme_accent_only">Yalnız vurğunu yenidən rənglə</string>
@@ -469,8 +469,6 @@
     <string name="patch_no_file">Hələ fayl yoxdur?</string>
     <string name="patch_no_file_sub">Sınaqdan keçmiş versiyanı əldə edin</string>
     <string name="patch_get">Əldə et</string>
-    <string name="patch_keep">Quraşdırmaq əvəzinə patch edilmiş faylı saxla</string>
-    <string name="patch_only">Patch et və saxla</string>
     <string name="patch_keep_in">%1$s qovluğunda</string>
     <string name="patch_install_again">Quraşdır</string>
     <string name="patch_idle">Heç nə işləmir. Hər addım burada görünəcək.</string>
@@ -712,4 +710,5 @@
     <string name="home_out_title">Instagram %1$s çıxdı</string>
     <string name="home_out_body">Onun dəstəyi hələ yoxlanılır. Hələlik %1$s versiyasında qalın.</string>
     <string name="home_out_body_on">Siz %1$s versiyasındasınız. Onun dəstəyi hələ yoxlanılır, ona görə bəzi funksiyalar hələ işləməyə bilər. Ən yeni dəstəklənən versiya %2$s-dir.</string>
+    <string name="feature_no_effect">Heç bir təsiri yoxdur</string>
 </resources>

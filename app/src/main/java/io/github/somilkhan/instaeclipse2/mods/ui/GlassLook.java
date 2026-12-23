@@ -37,6 +37,181 @@ import io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine;
  * hardware-safe outer floating shadows, and animated liquid selection lenses.
  */
 public final class GlassLook {
+
+    /**
+     * Keeps one glass piece's finished picture (backdrop, tint, fade, shadow, rim) in a GPU layer.
+     * The glass is redrawn by Java only a few times a second while the feed scrolls, but its
+     * drawing commands were replayed on every frame: the fade's saveLayer, the blurred shadow and
+     * the soft rim each cost the GPU its own render pass (about 10 extra passes a frame on the
+     * S20 with the top bar, status strip and tab bar). Now a frame in between just draws the
+     * layer; the layer is painted again only when the glass itself redraws, so it looks the same.
+     * {@code setprop debug.instaeclipse.glasscache 0} turns it off for A/B checks.
+     */
+    static final class Cache {
+        private static Boolean on;
+        private Object node;
+
+        static boolean on() {
+            if (on == null) on = Build.VERSION.SDK_INT >= 29
+                    && !"0".equals(io.github.somilkhan.instaeclipse2.Xposed.Module.debugProp("debug.instaeclipse.glasscache"));
+            return on;
+        }
+
+        private long lastKey;
+        private boolean hasKey;
+
+        /**
+         * Draws the layer covering l,t-r,b (canvas coordinates). It is recorded again from
+         * {@code body} only when {@code key} (everything the picture depends on) changed or
+         * {@code fresh} asks for it (a new backdrop is due); false = draw directly instead.
+         */
+        @android.annotation.TargetApi(29)
+        boolean draw(Canvas c, int l, int t, int r, int b, long key, boolean fresh, java.util.function.Consumer<Canvas> body) {
+            if (!on() || !c.isHardwareAccelerated() || r <= l || b <= t) return false;
+            key = Pace.mix(Pace.mix(Pace.mix(Pace.mix(key, l), t), r), b);
+            if (!fresh && hasKey && key == lastKey && node instanceof android.graphics.RenderNode old && old.hasDisplayList()) {
+                c.drawRenderNode(old);
+                return true;
+            }
+            hasKey = false;
+            if (node == null) {
+                android.graphics.RenderNode n = new android.graphics.RenderNode("ie_glass_cache");
+                n.setUseCompositingLayer(true, null);
+                node = n;
+            }
+            android.graphics.RenderNode n = (android.graphics.RenderNode) node;
+            n.setPosition(l, t, r, b);
+            android.graphics.RecordingCanvas rc = n.beginRecording(r - l, b - t);
+            try {
+                rc.translate(-l, -t);
+                body.accept(rc);
+                lastKey = key;
+                hasKey = true;   // only a finished picture is reused
+            } finally {
+                n.endRecording();
+            }
+            c.drawRenderNode(n);
+            return true;
+        }
+    }
+
+    /** Shortest gap between two recordings of one glass backdrop: at most 60 a second. */
+    static final long BACKDROP_GAP_MS = 16;
+
+    /**
+     * Paces one glass surface's backdrop. Recording the backdrop walks and redraws every view
+     * behind the glass and blurs it again; at 120 Hz that was most of the lag while the feed
+     * scrolls. Between two recordings (under 16 ms apart, same place and size) the last blurred
+     * picture is drawn again, and one redraw is queued so the glass ends on the latest content.
+     */
+    static final class Pace {
+        private long at;
+        private long key = Long.MIN_VALUE;
+        private boolean queued;
+        private final long gap;
+
+        Pace() { this(BACKDROP_GAP_MS); }
+
+        /** A longer gap for glass the page slides under every frame (the feed's top bar). */
+        Pace(long gapMs) { gap = gapMs; }
+
+        /** True: record the backdrop now. False: keep the last one (a catch-up redraw is queued). */
+        private io.github.somilkhan.instaeclipse2.utils.pacing.FrameTrace drawn, recorded;
+
+        boolean due(View host, long geometry, boolean hasPicture) {
+            boolean d = dueNow(host, geometry, hasPicture);
+            if (io.github.somilkhan.instaeclipse2.utils.pacing.FrameTrace.on()) {
+                if (drawn == null) {
+                    String n = GlassTopBarHook.name(host);
+                    drawn = new io.github.somilkhan.instaeclipse2.utils.pacing.FrameTrace("glass drawn " + n);
+                    recorded = new io.github.somilkhan.instaeclipse2.utils.pacing.FrameTrace("glass recorded " + n);
+                }
+                drawn.frame();
+                if (d) recorded.frame();
+            }
+            return d;
+        }
+
+        private boolean dueNow(View host, long geometry, boolean hasPicture) {
+            long now = android.os.SystemClock.uptimeMillis();
+            watchScroll(host);
+            long g = gap;
+            if (scrolling(now)) g = Math.max(g, SCROLL_GAP_MS);   // smooth scrolling: the glass catches up when the page settles
+            if (geometry != key || !hasPicture || now - at >= g) {
+                key = geometry;
+                at = now;
+                return true;
+            }
+            if (!queued) {
+                queued = true;
+                host.postOnAnimationDelayed(() -> {
+                    queued = false;
+                    host.invalidate();
+                }, Math.max(1, g - (now - at)));
+            }
+            return false;
+        }
+
+        /**
+         * Whether a new backdrop recording is due by time alone. When it isn't, a catch-up redraw
+         * is queued, so a glass that keeps its last picture still ends on the latest content.
+         */
+        boolean timeToRecord(View host) {
+            long now = android.os.SystemClock.uptimeMillis();
+            watchScroll(host);
+            long g = gap;
+            if (scrolling(now)) g = Math.max(g, SCROLL_GAP_MS);
+            if (now - at >= g) return true;
+            if (!queued) {
+                queued = true;
+                host.postOnAnimationDelayed(() -> {
+                    queued = false;
+                    host.invalidate();
+                }, Math.max(1, g - (now - at)));
+            }
+            return false;
+        }
+
+        /** Mixes numbers that decide where and how the backdrop is drawn. */
+        static long mix(long h, float v) {
+            return h * 1_000_003L + Float.floatToIntBits(v);
+        }
+
+        /** Same for whole numbers (colours, ids), kept exact. */
+        static long mix(long h, long v) {
+            return h * 1_000_003L + v;
+        }
+    }
+
+    /**
+     * Smooth scrolling: while a page under the glass scrolls, each backdrop is recorded and
+     * blurred again only 8 times a second instead of every frame (the recording walks and
+     * redraws the whole page behind the glass, the biggest cost of a scrolled frame). Under a
+     * wide blur the difference doesn't show; the last picture is redrawn in between and the
+     * glass catches up as soon as the page stops. {@code setprop debug.instaeclipse.glassscroll 0}
+     * turns it off for A/B checks.
+     */
+    static final long SCROLL_GAP_MS = 125;
+    /** A page counts as scrolling until this long after its last moved frame. */
+    static final long SETTLE_MS = 150;
+    private static volatile long scrolledAt;
+    private static Boolean smoothScroll;
+    private static final java.util.Set<android.view.ViewTreeObserver> SCROLL_WATCHED =
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
+    /** Listens once per window for any scrolled view (RecyclerView reports each scrolled frame). */
+    static void watchScroll(View host) {
+        if (smoothScroll == null) smoothScroll = !"0".equals(io.github.somilkhan.instaeclipse2.Xposed.Module.debugProp("debug.instaeclipse.glassscroll"));
+        if (!smoothScroll) return;
+        android.view.ViewTreeObserver vto = host.getViewTreeObserver();
+        if (!vto.isAlive() || !SCROLL_WATCHED.add(vto)) return;
+        vto.addOnScrollChangedListener(() -> scrolledAt = android.os.SystemClock.uptimeMillis());
+    }
+
+    static boolean scrolling(long now) {
+        return now - scrolledAt < SETTLE_MS;
+    }
+
     private GlassLook() {}
 
     /** Set once the AGSL shader fails on a device: liquid/clear draw cleanly without the lens. */
@@ -1012,7 +1187,7 @@ public final class GlassLook {
         if (v instanceof android.view.SurfaceView) return;
         if (v instanceof android.view.TextureView) sawTextureVideo = true;
         if (!(v instanceof ViewGroup g) || depth > 24 || isComposeCanvas(v)) {
-            v.draw(rc);
+            drawLeaf(rc, v);
             return;
         }
         Drawable bg = g.getBackground();
@@ -1064,6 +1239,45 @@ public final class GlassLook {
                 drawBgSafe(rc, fg);
                 rc.restoreToCount(save);
             }
+        }
+    }
+
+    private static java.lang.reflect.Method onDraw;
+    private static boolean onDrawLooked;
+
+    /**
+     * {@link View#draw} records a view's background as its own RenderNode. A borderless ripple
+     * background (like, comment, share, a row's close button...) is marked to project backwards onto
+     * an ancestor; recorded into a blur that node can outlive the recycled row it came from and
+     * crashes hwui in drawBackwardsProjectedNodes (RenderThread SIGSEGV). Such views get their
+     * background drawn straight onto the canvas, then onDraw and the foreground, so no projecting
+     * node ever enters a glass recording. Every glass surface draws its backdrop through here.
+     */
+    private static void drawLeaf(Canvas rc, View v) {
+        Drawable bg = v.getBackground();
+        if (bg == null || !bg.isProjected() || v instanceof ViewGroup) {
+            v.draw(rc);
+            return;
+        }
+        if (!onDrawLooked) {
+            onDrawLooked = true;
+            try {
+                onDraw = View.class.getDeclaredMethod("onDraw", Canvas.class);
+                onDraw.setAccessible(true);
+            } catch (Throwable ignored) {
+                onDraw = null;
+            }
+        }
+        int save = rc.save();
+        rc.translate(v.getScrollX(), v.getScrollY());
+        drawBgSafe(rc, bg);
+        rc.restoreToCount(save);
+        if (onDraw == null) return;
+        try {
+            onDraw.invoke(v, rc);
+            if (Build.VERSION.SDK_INT >= 23) v.onDrawForeground(rc);
+        } catch (Throwable ignored) {
+            // Leave the view out of the blur rather than risk the projecting node.
         }
     }
 

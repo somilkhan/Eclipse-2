@@ -23,6 +23,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
@@ -48,6 +49,11 @@ public final class ComposerButtonsHook {
             case "VOICE_MESSAGE" -> FeatureCatalog.on("composer_hide_voice");
             default -> false;
         };
+    }
+
+    /** Whether the chat's top bar loses its call buttons (the catalog option or the older Chats switch). */
+    static boolean hidesCalls() {
+        return FeatureCatalog.on("chat_hide_calls") || FeatureFlags.hideChatCallButtons;
     }
 
     /** Whether {@code name} is a button that starts a call (not one that joins a running call). */
@@ -173,7 +179,7 @@ public final class ComposerButtonsHook {
         XposedBridge.hookAllConstructors(state, new XC_MethodHook() {
             @Override protected void beforeHookedMethod(MethodHookParam p) throws Throwable {
                 JitGuard.tick(p.method);
-                if (!FeatureCatalog.on("chat_hide_calls")) return;
+                if (!hidesCalls()) return;
                 for (int i = 0; i < p.args.length; i++) if (p.args[i] instanceof List<?> list && !list.isEmpty()) {
                     List<Object> kept = new ArrayList<>(list.size());
                     for (Object o : list)

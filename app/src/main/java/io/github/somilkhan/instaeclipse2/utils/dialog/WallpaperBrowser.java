@@ -36,6 +36,8 @@ import io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine;
 import io.github.somilkhan.instaeclipse2.ui.wallpaper.ChatWallpapers;
 import io.github.somilkhan.instaeclipse2.ui.wallpaper.MovingScenes;
 import io.github.somilkhan.instaeclipse2.ui.wallpaper.OwnPicker;
+import io.github.somilkhan.instaeclipse2.ui.cosmetics.CosmeticCatalog;
+import io.github.somilkhan.instaeclipse2.ui.cosmetics.CosmeticStore;
 import io.github.somilkhan.instaeclipse2.ui.wallpaper.WallShaders;
 import io.github.somilkhan.instaeclipse2.ui.wallpaper.WallpaperCatalog;
 import io.github.somilkhan.instaeclipse2.ui.wallpaper.WallpaperSpec;
@@ -52,12 +54,12 @@ import io.github.somilkhan.instaeclipse2.utils.toast.IeToast;
  * living background, what a chat shows while nothing is picked) and Instagram's own. Under them
  * the tabs Live (shaders), Moving (tilt scenes),
  * Library (hosted images, downloaded when chosen) and Your own (photo, GIF or video from the
- * gallery). Every card plays its wallpaper live while it is on screen. The choice applies to all
+ * gallery). Cards show a still picture; only the chosen one plays, while on screen. The choice applies to all
  * chats or only the open one, per light / dark mode, with dim, blur, motion and readability options.
  */
 public final class WallpaperBrowser {
 
-    private static final int TAB_LIVE = 0, TAB_MOVING = 1, TAB_LIBRARY = 2, TAB_OWN = 3;
+    private static final int TAB_LIVE = 0, TAB_MOVING = 1, TAB_LIBRARY = 2, TAB_OWN = 3, TAB_CHARS = 4;
     private static int lastTab = TAB_LIVE;
 
     private final Activity act;
@@ -132,6 +134,8 @@ public final class WallpaperBrowser {
         sheet.onDismiss(() -> {
             for (WallpaperView v : cards) v.release();
             cards.clear();
+            livesOn.clear();
+            io.github.somilkhan.instaeclipse2.ui.seekbar.CardStills.cancelPending();
         });
         buildScope();
         buildTabs();
@@ -142,13 +146,17 @@ public final class WallpaperBrowser {
         sheet.show();
     }
 
-    private final ViewTreeObserver.OnScrollChangedListener scrollWatch = this::updateLive;
+    private final ViewTreeObserver.OnScrollChangedListener scrollWatch = () -> {
+        io.github.somilkhan.instaeclipse2.ui.seekbar.CardStills.scrolling();
+        updateLive();
+    };
     private final ViewTreeObserver.OnGlobalLayoutListener layoutWatch = this::updateLive;
 
-    /** Only cards on screen play. */
+    /** Only the chosen card plays, and only while it is on screen; the others hold their first frame. */
     private void updateLive() {
         for (WallpaperView v : cards) {
-            boolean on = v.isShown() && v.getGlobalVisibleRect(tmp) && tmp.height() > 0;
+            boolean chosen = v.getParent() instanceof View p && p.isSelected();
+            boolean on = chosen && v.isShown() && v.getGlobalVisibleRect(tmp) && tmp.height() > 0;
             v.setLive(on);
         }
     }
@@ -192,16 +200,22 @@ public final class WallpaperBrowser {
     private void buildTabs() {
         tabRow.removeAllViews();
         // "Your own" comes first, like in every Cosmetics grid.
-        int[] order = {TAB_OWN, TAB_LIVE, TAB_MOVING, TAB_LIBRARY};
-        int[] labels = {R.string.wp_tab_own, R.string.wp_tab_live, R.string.wp_tab_moving, R.string.wp_tab_library};
+        int[] order = {TAB_OWN, TAB_LIVE, TAB_CHARS, TAB_MOVING, TAB_LIBRARY};
+        int[] labels = {R.string.wp_tab_own, R.string.wp_tab_live, R.string.wp_characters, R.string.wp_tab_moving, R.string.wp_tab_library};
         for (int i = 0; i < labels.length; i++) {
             final int k = order[i];
-            tabRow.addView(chip(t(labels[i]), tab == k, () -> {
+            String label = t(labels[i]);
+            TextView c = chip(label, tab == k, () -> {
                 tab = k;
                 lastTab = k;
                 buildTabs();
                 buildGrid();
-            }));
+            });
+            // Five tabs: each gets room by its word length, so a long one (Characters) doesn't break mid-word.
+            ((LinearLayout.LayoutParams) c.getLayoutParams()).weight = 6 + label.length();
+            c.setMaxLines(1);   // one line: the text shrinks a little instead of breaking a word
+            c.setPadding(sheet.dp(3), c.getPaddingTop(), sheet.dp(3), c.getPaddingBottom());
+            tabRow.addView(c);
         }
     }
 
@@ -210,6 +224,9 @@ public final class WallpaperBrowser {
     private void buildGrid() {
         for (WallpaperView v : cards) v.release();
         cards.clear();
+        stillSpecs.clear();
+        livesOn.clear();
+        io.github.somilkhan.instaeclipse2.ui.seekbar.CardStills.cancelPending();
         cardFrames.clear();
         cardKeys.clear();
         grid.removeAllViews();
@@ -219,10 +236,15 @@ public final class WallpaperBrowser {
                 List<View> list = new ArrayList<>();
                 for (int i = 0; i < WallShaders.count(); i++)
                     list.add(card(new WallpaperSpec(WallpaperSpec.LIVE, WallShaders.KEYS[i]), liveName(act, i)));
+                list.addAll(downloadedCards(CosmeticCatalog.WALL_LIVE));
                 addPairs(list);
+                grid.addView(getMoreRow());
                 if (android.os.Build.VERSION.SDK_INT < 33) grid.addView(note(t(R.string.wp_live_needs_13)));
                 break;
             }
+            case TAB_CHARS:
+                buildCharacters();
+                break;
             case TAB_MOVING: {
                 List<View> list = new ArrayList<>();
                 for (int i = 0; i < MovingScenes.count(); i++)
@@ -231,13 +253,68 @@ public final class WallpaperBrowser {
                 grid.addView(note(t(R.string.wp_moving_note)));
                 break;
             }
-            case TAB_LIBRARY:
+            case TAB_LIBRARY: {
+                List<View> mine = downloadedCards(CosmeticCatalog.WALL_STATIC, CosmeticCatalog.WALL_MOVING);
+                if (!mine.isEmpty()) {
+                    grid.addView(label(t(R.string.cos_store_downloaded)));
+                    addPairs(mine);
+                }
+                grid.addView(getMoreRow());
                 buildLibrary();
                 break;
+            }
             default:
                 buildOwn();
         }
         grid.post(this::updateLive);
+    }
+
+    /** Cards for the downloaded catalog wallpapers of these kinds (Cosmetics > Get more). */
+    private List<View> downloadedCards(String... kinds) {
+        List<View> out = new ArrayList<>();
+        for (CosmeticCatalog.Item it : CosmeticStore.installedItems(act)) {
+            for (String k : kinds) {
+                if (k.equals(it.kind)) out.add(card(new WallpaperSpec(WallpaperSpec.CATALOG, it.id), it.title));
+            }
+        }
+        return out;
+    }
+
+    /** Opens the store on its wallpapers; coming back shows what was downloaded. */
+    private View getMoreRow() {
+        TextView b = note(t(R.string.wp_get_more));
+        b.setTextColor(sheet.accent);
+        b.setGravity(Gravity.CENTER);
+        b.setPadding(sheet.dp(12), sheet.dp(14), sheet.dp(12), sheet.dp(14));
+        b.setClickable(true);
+        b.setFocusable(true);
+        b.setOnClickListener(v -> CosmeticsStorePage.show(act, CosmeticsStorePage.FILTER_WALLPAPERS, () -> {
+            if (!sheet.isShowing()) return;
+            spec = currentSpec();
+            buildGrid();
+            buildOptions();
+        }));
+        return b;
+    }
+
+    /** Every character's and country's own living scene, under its pack heading. */
+    private void buildCharacters() {
+        int[][] packs = io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarStudioActivity.packs();
+        int[] names = io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarStudioActivity.packNames();
+        for (int g = 0; g < packs.length; g++) {
+            List<View> list = new ArrayList<>();
+            for (int id : packs[g]) {
+                if (id <= 0 || id == io.github.somilkhan.instaeclipse2.ui.seekbar.CustomCharacter.STYLE
+                        || io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.gone(id)
+                        || id >= io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.NAMES.length) continue;
+                list.add(card(new WallpaperSpec(WallpaperSpec.CHARACTER, String.valueOf(id)),
+                        t(io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.NAMES[id])));
+            }
+            if (list.isEmpty()) continue;
+            if (names[g] != 0) grid.addView(label(t(names[g])));
+            addPairs(list);
+        }
+        if (android.os.Build.VERSION.SDK_INT < 33) grid.addView(note(t(R.string.wp_live_needs_13)));
     }
 
     /** Character scene and Instagram's own, above the tabs so they are there on every tab. */
@@ -285,6 +362,18 @@ public final class WallpaperBrowser {
             off.setGravity(Gravity.CENTER);
             off.setPadding(sheet.dp(12), sheet.dp(8), sheet.dp(12), sheet.dp(36));
             f.addView(off, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        } else if (stillable(s)) {
+            // A still picture of the wallpaper (drawn once off screen, kept); only the chosen card runs live.
+            ImageView still = new ImageView(sheet.ctx);
+            still.setScaleType(ImageView.ScaleType.FIT_XY);
+            still.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            String sk = stillKey(s);
+            still.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                if (r - l > 0 && (r - l != or - ol || b - t != ob - ot))
+                    io.github.somilkhan.instaeclipse2.ui.seekbar.CardStills.show(still, sk, r - l, b - t, () -> stillView(s));
+            });
+            f.addView(still, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            stillSpecs.put(f, s);
         } else {
             WallpaperView v = new WallpaperView(sheet.ctx);
             v.setDarkMode(dark);
@@ -312,13 +401,73 @@ public final class WallpaperBrowser {
      * is on (else Instagram's own); any Character scene pick rings the one card.
      */
     private String selKey() {
+        if (spec.kind == WallpaperSpec.CHARACTER && !spec.key.isEmpty()) return WallpaperSpec.CHARACTER + ":" + spec.key;
         if (spec.kind == WallpaperSpec.CHARACTER
                 || spec.isNone() && ChatWallpapers.isDefault(thread, dark) && characterOn())
             return WallpaperSpec.CHARACTER + ":";
         return spec.kind + ":" + spec.key;
     }
 
+    /** Cards that show a still picture, with the wallpaper each stands for. */
+    private final java.util.Map<View, WallpaperSpec> stillSpecs = new java.util.HashMap<>();
+    /** The live wallpaper over the chosen still card, by card. */
+    private final java.util.Map<View, WallpaperView> livesOn = new java.util.HashMap<>();
+
+    /** Whether a card shows a still picture: built-in live and moving looks, character scenes, downloaded live ones. */
+    private boolean stillable(WallpaperSpec s) {
+        if (android.os.Build.VERSION.SDK_INT < 29) return false;
+        if (WallpaperView.stillable(s)) return true;
+        if (s.kind != WallpaperSpec.CATALOG) return false;
+        CosmeticCatalog.Item it = CosmeticStore.installed(act, s.key);
+        return it != null && CosmeticCatalog.WALL_LIVE.equals(it.kind) && android.os.Build.VERSION.SDK_INT >= 33;
+    }
+
+    /** What a card's still depends on: the look, its version (downloads), light or dark. */
+    private String stillKey(WallpaperSpec s) {
+        String v = "";
+        if (s.kind == WallpaperSpec.CATALOG) {
+            CosmeticCatalog.Item it = CosmeticStore.installed(act, s.key);
+            v = it == null ? "" : "_v" + it.version();
+        }
+        if (s.kind == WallpaperSpec.CHARACTER) v = "_c" + WallpaperView.characterStyle(s.key);
+        return "wp" + s.kind + "_" + s.key.replaceAll("[^A-Za-z0-9]", "") + v + (dark ? "_n" : "_d");
+    }
+
+    /** A detached wallpaper held at one moment, for a card's still picture. */
+    private View stillView(WallpaperSpec s) {
+        if (!sheet.isShowing()) return null;
+        WallpaperView v = new WallpaperView(sheet.ctx);
+        v.setDarkMode(dark);
+        v.setTiltEnabled(false);
+        v.setSpec(s, true);
+        v.stillPicture();
+        return v;
+    }
+
+    /** The chosen still card runs its wallpaper live on top of the picture; the others stop and free it. */
+    private void setLive(View f, boolean on) {
+        WallpaperSpec s = stillSpecs.get(f);
+        if (s == null || !(f instanceof FrameLayout frame)) return;
+        WallpaperView live = livesOn.get(f);
+        if (on && live == null) {
+            WallpaperView v = new WallpaperView(sheet.ctx);
+            v.setDarkMode(dark);
+            v.setTiltEnabled(false);
+            v.setSpec(s, true);
+            frame.addView(v, 1, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            livesOn.put(f, v);
+            cards.add(v);
+            frame.post(this::updateLive);
+        } else if (!on && live != null) {
+            live.release();
+            cards.remove(live);
+            livesOn.remove(f);
+            frame.removeView(live);
+        }
+    }
+
     private void mark(View f, boolean selected) {
+        setLive(f, selected);
         GradientDrawable ring = new GradientDrawable();
         ring.setCornerRadius(sheet.dp(20));
         ring.setColor(Color.TRANSPARENT);
@@ -330,6 +479,7 @@ public final class WallpaperBrowser {
     private void remark() {
         String now = selKey();
         for (int i = 0; i < cardFrames.size(); i++) mark(cardFrames.get(i), cardKeys.get(i).equals(now));
+        updateLive();
     }
 
     private FrameLayout frame() {
@@ -514,7 +664,7 @@ public final class WallpaperBrowser {
 
     /** Drag to move, pinch to zoom, on a phone-shaped preview. */
     private void editPosition() {
-        if (spec.kind != WallpaperSpec.LIBRARY && spec.kind != WallpaperSpec.OWN) return;
+        if (spec.kind != WallpaperSpec.LIBRARY && spec.kind != WallpaperSpec.OWN && spec.kind != WallpaperSpec.CATALOG) return;
         IeDialog ed = new IeDialog(act);
         WallpaperSpec work = spec.copy();
         WallpaperView v = new WallpaperView(ed.ctx);
@@ -572,10 +722,13 @@ public final class WallpaperBrowser {
         if (spec.isNone()) return;
         options.addView(section(t(R.string.wp_options)));
         options.addView(slider(R.string.wp_dim, 80, spec.dim, p -> spec.dim = p));
-        boolean image = spec.kind == WallpaperSpec.LIBRARY || spec.kind == WallpaperSpec.OWN;
+        CosmeticCatalog.Item cat = spec.kind == WallpaperSpec.CATALOG ? CosmeticStore.installed(act, spec.key) : null;
+        boolean catMedia = cat != null && (CosmeticCatalog.WALL_STATIC.equals(cat.kind) || CosmeticCatalog.WALL_MOVING.equals(cat.kind));
+        boolean image = spec.kind == WallpaperSpec.LIBRARY || spec.kind == WallpaperSpec.OWN || catMedia;
         if (image) {
             options.addView(slider(R.string.wp_blur, 100, spec.blur, p -> spec.blur = p));
-            boolean video = spec.kind == WallpaperSpec.OWN && WallpaperStore.ownType(spec.key) == WallpaperStore.TYPE_VIDEO;
+            boolean video = spec.kind == WallpaperSpec.OWN && WallpaperStore.ownType(spec.key) == WallpaperStore.TYPE_VIDEO
+                    || cat != null && CosmeticCatalog.WALL_MOVING.equals(cat.kind);
             if (!video) {
                 LinearLayout motion = row();
                 int[] labels = {R.string.wp_motion_still, R.string.wp_motion_tilt, R.string.wp_motion_pan};
@@ -591,6 +744,21 @@ public final class WallpaperBrowser {
                 options.addView(motion);
             }
             options.addView(action(t(R.string.wp_position), this::editPosition));
+        }
+        if (spec.kind == WallpaperSpec.CHARACTER) {
+            // A character scene runs live, live with tilt, or holds one frame (no battery use).
+            LinearLayout motion = row();
+            int[] labels = {R.string.wp_tab_live, R.string.wp_motion_tilt, R.string.wp_motion_still};
+            for (int i = 0; i < 3; i++) {
+                final int m = i;
+                motion.addView(chip(t(labels[i]), spec.motion == i, () -> {
+                    spec.motion = m;
+                    save();
+                    buildOptions();
+                }));
+            }
+            options.addView(label(t(R.string.wp_motion)));
+            options.addView(motion);
         }
         options.addView(toggle(t(R.string.wp_readable), t(R.string.wp_readable_note), spec.scrim, on -> {
             spec.scrim = on;
@@ -634,6 +802,7 @@ public final class WallpaperBrowser {
             if (!spec.isNone()) {
                 next.dim = spec.dim;
                 next.scrim = spec.scrim;
+                if (next.kind == WallpaperSpec.CHARACTER && spec.kind == WallpaperSpec.CHARACTER) next.motion = spec.motion;
                 if (next.kind == spec.kind && next.key.equals(spec.key)) next = spec.copy();
             }
         }
@@ -671,6 +840,10 @@ public final class WallpaperBrowser {
                 return n.isEmpty() ? I18n.t(act, R.string.wp_tab_library) : Character.toUpperCase(n.charAt(0)) + n.substring(1);
             }
             case WallpaperSpec.OWN: return I18n.t(act, R.string.wp_tab_own);
+            case WallpaperSpec.CATALOG: {
+                CosmeticCatalog.Item it = CosmeticStore.installed(act, s.key);
+                return it != null ? it.title : s.key;
+            }
             case WallpaperSpec.CHARACTER: return I18n.t(act, R.string.wp_character_scene);
             default: return fallback != null ? fallback : I18n.t(act, R.string.wp_instagram);
         }

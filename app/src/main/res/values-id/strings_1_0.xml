@@ -366,7 +366,7 @@
     <string name="ig_reels_filter_min_views">Tayangan minimum</string>
     <string name="ig_reels_filter_section">Filter konten</string>
     <string name="ig_reels_filter_threshold_title">Ambang tayangan / suka</string>
-    <string name="feature_unsupported">Tidak didukung di versi Instagram ini</string>
+    <string name="feature_unsupported">Belum berfungsi di versi Instagram ini</string>
     <string name="requires_android_15">Memerlukan Android 15+</string>
     <string name="theme_accent_color">Warna aksen</string>
     <string name="theme_accent_only">Warnai ulang aksen saja</string>
@@ -469,8 +469,6 @@
     <string name="patch_no_file">Belum punya file?</string>
     <string name="patch_no_file_sub">Dapatkan versi yang diuji</string>
     <string name="patch_get">Dapatkan</string>
-    <string name="patch_keep">Simpan file yang di-patch tanpa menginstal</string>
-    <string name="patch_only">Patch dan simpan</string>
     <string name="patch_keep_in">Di %1$s</string>
     <string name="patch_install_again">Instal</string>
     <string name="patch_idle">Tidak ada yang berjalan. Setiap langkah muncul di sini.</string>
@@ -713,4 +711,5 @@
     <string name="home_out_title">Instagram %1$s sudah rilis</string>
     <string name="home_out_body">Dukungannya masih diperiksa. Tetap di %1$s untuk sekarang.</string>
     <string name="home_out_body_on">Kamu memakai %1$s. Dukungannya masih diperiksa, jadi beberapa fitur mungkin belum berfungsi. Versi terbaru yang didukung adalah %2$s.</string>
+    <string name="feature_no_effect">Tidak berpengaruh</string>
 </resources>

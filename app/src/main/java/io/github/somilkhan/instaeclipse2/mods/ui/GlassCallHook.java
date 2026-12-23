@@ -40,6 +40,8 @@ public final class GlassCallHook {
     private static final Set<View> watchedRoots = Collections.newSetFromMap(new WeakHashMap<>());
     /** Views we gave a glass background, with the background they had before (may be null). */
     private static final Map<View, Drawable> originals = new WeakHashMap<>();
+    /** Pill texts we recoloured for the dark glass, with the colours they had before. */
+    private static final Map<android.widget.TextView, android.content.res.ColorStateList> pillTexts = new WeakHashMap<>();
     private static boolean loggedWatch;
     private static int attachLogs;
 
@@ -173,7 +175,29 @@ public final class GlassCallHook {
         return v != null && v.getBackground() instanceof Glass;
     }
 
+    /**
+     * Instagram's pill text is dark for its own light pill; on the dark glass it would be dark on
+     * dark, so in the dark look the texts go white, in the light look they keep their colour.
+     */
+    static void pillText(View v, boolean dark) {
+        if (v instanceof android.widget.TextView tv) {
+            if (dark) {
+                if (!pillTexts.containsKey(tv)) pillTexts.put(tv, tv.getTextColors());
+                if (tv.getCurrentTextColor() != 0xFFFFFFFF) tv.setTextColor(0xFFFFFFFF);
+            } else if (pillTexts.containsKey(tv)) {
+                android.content.res.ColorStateList o = pillTexts.remove(tv);
+                if (o != null) tv.setTextColor(o);
+            }
+        } else if (v instanceof ViewGroup g) {
+            for (int i = 0; i < g.getChildCount(); i++) pillText(g.getChildAt(i), dark);
+        }
+    }
+
     static void restoreAll() {
+        for (Map.Entry<android.widget.TextView, android.content.res.ColorStateList> e : new ArrayList<>(pillTexts.entrySet())) {
+            if (e.getKey() != null && e.getValue() != null) e.getKey().setTextColor(e.getValue());
+        }
+        pillTexts.clear();
         for (Map.Entry<View, Drawable> e : new ArrayList<>(originals.entrySet())) {
             View v = e.getKey();
             if (v != null && v.getBackground() instanceof Glass) v.setBackground(e.getValue());

@@ -156,22 +156,24 @@ public class UIHookManager {
         // Glass navigation bar: draw Instagram's floating tab bar as blurred glass.
         io.github.somilkhan.instaeclipse2.mods.ui.GlassTabBarHook.watchActivity(activity);
         // Glass sheets: comments, share and the menus that slide up.
-        io.github.somilkhan.instaeclipse2.mods.ui.GlassSheetHook.watchActivity(activity);
+        if (!io.github.somilkhan.instaeclipse2.Xposed.Module.skip("GlassSheetHook")) io.github.somilkhan.instaeclipse2.mods.ui.GlassSheetHook.watchActivity(activity);
         // Glass top bar: Home's feed scrolls under a glass logo row.
-        io.github.somilkhan.instaeclipse2.mods.ui.GlassTopBarHook.watchActivity(activity);
+        if (!io.github.somilkhan.instaeclipse2.Xposed.Module.skip("GlassTopBarHook")) io.github.somilkhan.instaeclipse2.mods.ui.GlassTopBarHook.watchActivity(activity);
         // Glass chats: DM header with round glass buttons, glass message bar.
-        io.github.somilkhan.instaeclipse2.mods.ui.GlassChatHook.watchActivity(activity);
+        if (!io.github.somilkhan.instaeclipse2.Xposed.Module.skip("GlassChatHook")) io.github.somilkhan.instaeclipse2.mods.ui.GlassChatHook.watchActivity(activity);
+        // Glass messages: bubbles, replies and reactions over a blurred chat background.
+        if (!io.github.somilkhan.instaeclipse2.Xposed.Module.skip("GlassBubbleHook")) io.github.somilkhan.instaeclipse2.mods.ui.GlassBubbleHook.watchActivity(activity);
         // Living chat background: slow colours behind DMs that react when you send.
-        io.github.somilkhan.instaeclipse2.mods.extras.ChatBackdropHook.watchActivity(activity);
+        if (!io.github.somilkhan.instaeclipse2.Xposed.Module.skip("ChatBackdropHook")) io.github.somilkhan.instaeclipse2.mods.extras.ChatBackdropHook.watchActivity(activity);
         // Glass Reels buttons: round glass drops behind the Reels side buttons.
-        io.github.somilkhan.instaeclipse2.mods.ui.GlassReelsButtonsHook.watchActivity(activity);
+        if (!io.github.somilkhan.instaeclipse2.Xposed.Module.skip("GlassReelsButtonsHook")) io.github.somilkhan.instaeclipse2.mods.ui.GlassReelsButtonsHook.watchActivity(activity);
         // Glass story reply bar: the reply pill and buttons under a story.
-        io.github.somilkhan.instaeclipse2.mods.ui.GlassStoryBarHook.watchActivity(activity);
+        if (!io.github.somilkhan.instaeclipse2.Xposed.Module.skip("GlassStoryBarHook")) io.github.somilkhan.instaeclipse2.mods.ui.GlassStoryBarHook.watchActivity(activity);
         // Glass pop-up menus: small menus that open next to a button.
-        io.github.somilkhan.instaeclipse2.mods.ui.GlassMenuHook.watchActivity(activity);
+        if (!io.github.somilkhan.instaeclipse2.Xposed.Module.skip("GlassMenuHook")) io.github.somilkhan.instaeclipse2.mods.ui.GlassMenuHook.watchActivity(activity);
 
         // Edge to edge: pages run behind the status bar and the navigation bar.
-        io.github.somilkhan.instaeclipse2.mods.ui.EdgeToEdgeHook.watchActivity(activity);
+        if (!io.github.somilkhan.instaeclipse2.Xposed.Module.skip("EdgeToEdgeHook")) io.github.somilkhan.instaeclipse2.mods.ui.EdgeToEdgeHook.watchActivity(activity);
 
         // Cache resource IDs once per IG install (string table lookup is non-trivial).
         ensureIdsCached(activity);

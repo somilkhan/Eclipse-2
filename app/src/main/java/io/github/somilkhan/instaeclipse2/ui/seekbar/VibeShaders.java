@@ -1,13 +1,13 @@
 package io.github.somilkhan.instaeclipse2.ui.seekbar;
 
 /**
- * The music vibes pack: eight original characters of our own (no artist names or likenesses), each
+ * The music vibes pack: eight original characters of our own, each
  * in one of the music moods. A vibe borrows the ribbon, the backdrop and the like scene of a mood
- * from {@link MusicShaders#scene} and brings its own character, sometimes with a little extra in the
+ * from {@link MoodShaders#scene} and brings its own character, sometimes with a little extra in the
  * scene (a spotlight, balloons, chains, embers): an extra {@code back} or {@code front} gets the
  * mood's own one as {@code back0} / {@code front0}.
  *
- * One program per vibe: {@link SeekBarShaders#LIB} + {@link CountryShaders#LIB} + {@link MusicShaders#MLIB}
+ * One program per vibe: {@link SeekBarShaders#LIB} + {@link CountryShaders#LIB} + {@link MoodShaders#MLIB}
  * + {@link #VLIB} + the mood with the character + {@link CountryShaders#MAIN}. Keep ONE model() call
  * per program: Android 13 refuses larger programs.
  */
@@ -552,13 +552,13 @@ final class VibeShaders {
     private static final String[] CHARS = {MIC_DROP, STORM_KEYS, ORBIT, PAPER_PLANE, LOWRIDER, CAIRO_ROCK, BLACK_ROSE, PHOENIX};
     private static final String[] EXTRAS = {MIC_DROP_X, "", ORBIT_X, PAPER_PLANE_X, "", "", BLACK_ROSE_X, PHOENIX_X};
 
-    /** The bar program for vibe {@code i} (0 = the first in the pack), set in mood {@code i} of the music pack. */
+    /** The bar program for vibe {@code i} (0 = the first in the pack), set in mood {@code i} (see {@link MoodShaders}). */
     static String source(int i) {
-        String scene = MusicShaders.scene(i), extra = EXTRAS[i];
+        String scene = MoodShaders.scene(i), extra = EXTRAS[i];
         if (extra.contains("float4 back(")) scene = scene.replace("float4 back(", "float4 back0(");
         if (extra.contains("float4 front(")) scene = scene.replace("float4 front(", "float4 front0(");
         int at = scene.indexOf("//@scene");
-        return SeekBarShaders.LIB + CountryShaders.LIB + MusicShaders.MLIB + VLIB
+        return SeekBarShaders.LIB + CountryShaders.LIB + MoodShaders.MLIB + VLIB
                 + scene.substring(0, at) + CHARS[i].replace("//@studio", SeekBarShaders.STUDIO) + scene.substring(at)
                 + extra + CountryShaders.MAIN;
     }

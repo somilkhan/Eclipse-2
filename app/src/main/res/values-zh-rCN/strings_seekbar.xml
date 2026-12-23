@@ -86,26 +86,9 @@
     <string name="anim_place_reels">Reels 进度条</string>
     <string name="anim_place_feed">动态视频进度条</string>
     <string name="anim_place_chat">动态聊天背景</string>
-    <string name="sb_style_eminem">Eminem</string>
-    <string name="sb_style_nf">NF</string>
-    <string name="sb_style_logic">Logic</string>
-    <string name="sb_style_cordae">Cordae</string>
-    <string name="sb_style_snoop">Snoop Dogg</string>
-    <string name="sb_style_cairokee">Cairokee</string>
-    <string name="sb_style_josha">Josh A</string>
-    <string name="sb_style_revive">Lil Revive</string>
-    <string name="sb_desc_eminem">同人风格的 Eminem，留着漂白的寸头，在笔记本纸上对着麦克风说唱。点赞后他扔下麦克风：一道冲击波，纸页纷飞。</string>
-    <string name="sb_desc_nf">同人风格的 NF 一身黑衣，走在钢琴键上。点赞后一架键盘在雨云下升起。</string>
-    <string name="sb_desc_logic">同人风格的 Logic 戴着帽子和眼镜，走过星空。点赞后他指向天空，一枚火箭从行星旁飞过。</string>
-    <string name="sb_desc_cordae">同人风格的 Cordae 留着扭辫，带着温暖的笑容走在阳光上。点赞后太阳升起，一架纸飞机绕着他飞。</string>
-    <string name="sb_desc_snoop">同人风格的 Snoop Dogg 留着长辫、戴着圆墨镜，在夕阳下悠闲后仰。点赞后一辆低底盘车从棕榈树旁弹跳而过。</string>
-    <string name="sb_desc_cairokee">同人风格的 Cairokee 主唱在尼罗河上弹吉他。点赞后乐队在黄昏的开罗前与他会合。</string>
-    <string name="sb_desc_josha">同人风格的 Josh A 戴着黑色兜帽，手拿一朵黑玫瑰。点赞后满月升起，深色花瓣飘落。</string>
-    <string name="sb_desc_revive">同人风格的 Lil Revive 一身黑与火红，走在心跳线上。点赞后他身后展开凤凰的翅膀。</string>
     <string name="sb_pack_cartoons">卡通</string>
     <string name="sb_pack_effects">特效</string>
     <string name="sb_pack_countries">国家</string>
-    <string name="sb_pack_artists">艺人</string>
     <string name="sb_pack_vibes">音乐氛围</string>
     <string name="sb_pack_yours">你自己的</string>
     <string name="sb_style_mic_drop">扔麦</string>
@@ -129,4 +112,5 @@
     <string name="sb_pic_position_hint">拖动来移动，双指缩放。方框里的部分会被使用。</string>
     <string name="sb_pic_use">使用</string>
     <string name="sb_pic_whole">整张图片</string>
+    <string name="ring_color_off_character">角色绘制快拍圆环时不可用。在“角色”中选择 Instagram 的圆环即可使用颜色。</string>
 </resources>

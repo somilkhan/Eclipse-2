@@ -30,6 +30,7 @@ import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
@@ -82,12 +83,21 @@ public final class FeedUfiButtonsHook {
     private Class<?> modelClass;
 
     public void install(DexKitBridge bridge, ClassLoader cl, Context context) {
+        // The 460 feed draws its first posts a moment after the hooks start: the Compose row goes
+        // first (cached, instant after the first start of a new Instagram version).
+        composeRow(bridge, cl);
         MethodData render = findBarRender(bridge);
         Method renderMethod = null;
         try {
             if (render != null) renderMethod = render.getMethodInstance(cl);
         } catch (Throwable t) {
             ModuleLog.line(TAG + "⚠️ bar render: " + t);
+        }
+        // Like button, likes line, captions, activity bubbles (uses the bar render's types when found).
+        try {
+            new FeedPostPartsHook().install(bridge, cl, context, renderMethod);
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "⚠️ post parts: " + t);
         }
         if (renderMethod == null) {
             ModuleLog.line(TAG + "❌ action bar component not found");
@@ -99,6 +109,15 @@ public final class FeedUfiButtonsHook {
 
         installSave(bridge, render, renderMethod, cl, context);
         installRepost(bridge, cl, context, renderMethod);
+    }
+
+    /** The Compose action row (like/repost/save on the 460 feed). */
+    private static void composeRow(DexKitBridge bridge, ClassLoader cl) {
+        try {
+            FeedPostPartsHook.installComposeRow(bridge, cl);
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "⚠️ compose row: " + t);
+        }
     }
 
     // ---- discovery ----------------------------------------------------------
@@ -193,7 +212,7 @@ public final class FeedUfiButtonsHook {
             XposedBridge.hookMethod(renderMethod, new XC_MethodHook() {
                 @Override
                 protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                    boolean home = FeatureCatalog.on(SAVE_HOME), other = FeatureCatalog.on(SAVE_OTHER);
+                    boolean home = saveHome(), other = saveOther();
                     if (!home && !other && SAVE_ORIGINAL.isEmpty()) return;
                     try {
                         applySave(param.thisObject, home, other);
@@ -238,7 +257,7 @@ public final class FeedUfiButtonsHook {
                 }
                 if ("invoke".equals(m.getName()) && r != null && modelClass.isInstance(r)) {
                     try {
-                        applySaveTo(r, moduleName(bar), FeatureCatalog.on(SAVE_HOME), FeatureCatalog.on(SAVE_OTHER));
+                        applySaveTo(r, moduleName(bar), saveHome(), saveOther());
                     } catch (Throwable ignored) {
                     }
                 }
@@ -289,7 +308,7 @@ public final class FeedUfiButtonsHook {
                     XposedBridge.hookMethod(m, new XC_MethodHook() {
                         @Override
                         protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                            boolean home = FeatureCatalog.on(SAVE_HOME), other = FeatureCatalog.on(SAVE_OTHER);
+                            boolean home = saveHome(), other = saveOther();
                             if (!home && !other) return;
                             try {
                                 String module = moduleName(param.thisObject);
@@ -347,7 +366,7 @@ public final class FeedUfiButtonsHook {
                     XposedBridge.hookMethod(m, new XC_MethodHook() {
                         @Override
                         protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                            boolean home = FeatureCatalog.on(REPOST_HOME), other = FeatureCatalog.on(REPOST_OTHER);
+                            boolean home = repostHome(), other = repostOther();
                             if (!home && !other) return;
                             try {
                                 String module = moduleName(param.thisObject);
@@ -378,6 +397,23 @@ public final class FeedUfiButtonsHook {
     }
 
     // ---- helpers ------------------------------------------------------------
+
+    /* The older single "Hide save / repost button" settings act like both the Home and the other option. */
+    private static boolean saveHome() {
+        return FeatureFlags.hideFeedSaveButton || FeatureCatalog.on(SAVE_HOME);
+    }
+
+    private static boolean saveOther() {
+        return FeatureFlags.hideFeedSaveButton || FeatureCatalog.on(SAVE_OTHER);
+    }
+
+    private static boolean repostHome() {
+        return FeatureFlags.hideFeedRepostButton || FeatureCatalog.on(REPOST_HOME);
+    }
+
+    private static boolean repostOther() {
+        return FeatureFlags.hideFeedRepostButton || FeatureCatalog.on(REPOST_OTHER);
+    }
 
     private static boolean isHome(String module) {
         return module != null && HOME_MODULES.contains(module);

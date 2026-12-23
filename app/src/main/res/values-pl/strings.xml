@@ -669,4 +669,12 @@ Pozostań na tym ekranie do zakończenia.</string>
     <string name="sb_ring_still_short">Stoi</string>
     <string name="sb_ring_still">Nieruchome pierścienie</string>
     <string name="sb_ring_still_desc">Pierścienie przestają się ruszać. Oszczędzanie baterii zawsze je zatrzymuje.</string>
+    <string name="sb_look">Wygląd</string>
+    <string name="sb_look_desc">3D oświetla kolory postaci jak prawdziwy przedmiot. Zwykły zostawia tu wygląd Instagrama.</string>
+    <string name="sb_look_3d">3D</string>
+    <string name="sb_look_flat">Płaski</string>
+    <string name="sb_look_plain">Zwykły (Instagrama)</string>
+    <string name="sb_look_plain_note">To rysuje sam Instagram, więc nie działa tu żadna postać. Wybierz 3D lub Płaski, aby ją wybrać.</string>
+    <string name="sb_pack_open">Otwarte</string>
+    <string name="sb_pack_closed">Zamknięte</string>
 </resources>

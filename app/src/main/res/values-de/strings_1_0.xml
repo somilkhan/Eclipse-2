@@ -370,7 +370,7 @@
     <string name="ig_reels_filter_min_views">Mindestanzahl an Aufrufen</string>
     <string name="ig_reels_filter_section">Inhaltsfilter</string>
     <string name="ig_reels_filter_threshold_title">Schwellenwerte für Aufrufe / Likes</string>
-    <string name="feature_unsupported">Auf dieser Instagram-Version nicht unterstützt</string>
+    <string name="feature_unsupported">Funktioniert auf dieser Instagram-Version noch nicht</string>
     <string name="requires_android_15">Erfordert Android 15+</string>
     <string name="theme_accent_color">Akzentfarbe</string>
     <string name="theme_accent_only">Nur Akzent umfärben</string>
@@ -473,8 +473,6 @@
     <string name="patch_no_file">Noch keine Datei?</string>
     <string name="patch_no_file_sub">Hol dir die getestete Version</string>
     <string name="patch_get">Holen</string>
-    <string name="patch_keep">Gepatchte Datei speichern, statt zu installieren</string>
-    <string name="patch_only">Patchen und speichern</string>
     <string name="patch_keep_in">In %1$s</string>
     <string name="patch_install_again">Installieren</string>
     <string name="patch_idle">Es läuft nichts. Jeder Schritt erscheint hier.</string>
@@ -719,4 +717,5 @@
     <string name="home_out_title">Instagram %1$s ist erschienen</string>
     <string name="home_out_body">Die Unterstützung wird noch geprüft. Bleib vorerst bei %1$s.</string>
     <string name="home_out_body_on">Du nutzt %1$s. Die Unterstützung wird noch geprüft, daher funktionieren manche Funktionen vielleicht noch nicht. Die neueste unterstützte Version ist %2$s.</string>
+    <string name="feature_no_effect">Keine Wirkung</string>
 </resources>

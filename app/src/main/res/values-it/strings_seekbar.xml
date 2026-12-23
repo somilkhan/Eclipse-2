@@ -86,26 +86,9 @@
     <string name="anim_place_reels">Barra dei Reels</string>
     <string name="anim_place_feed">Barra dei video del feed</string>
     <string name="anim_place_chat">Sfondo chat animato</string>
-    <string name="sb_style_eminem">Eminem</string>
-    <string name="sb_style_nf">NF</string>
-    <string name="sb_style_logic">Logic</string>
-    <string name="sb_style_cordae">Cordae</string>
-    <string name="sb_style_snoop">Snoop Dogg</string>
-    <string name="sb_style_cairokee">Cairokee</string>
-    <string name="sb_style_josha">Josh A</string>
-    <string name="sb_style_revive">Lil Revive</string>
-    <string name="sb_desc_eminem">Un Eminem in fan art con i capelli rasati e ossigenati rappa al microfono su una pagina di quaderno. Metti mi piace e lascia cadere il microfono: un\'onda d\'urto e pagine che volano.</string>
-    <string name="sb_desc_nf">Un NF in fan art tutto in nero cammina sui tasti di un pianoforte. Metti mi piace e una tastiera si alza sotto una nuvola di pioggia.</string>
-    <string name="sb_desc_logic">Un Logic in fan art con cappellino e occhiali attraversa un cielo stellato. Metti mi piace e indica il cielo mentre un razzo passa tra i pianeti.</string>
-    <string name="sb_desc_cordae">Un Cordae in fan art con i suoi twist e un sorriso caldo cammina sul sole. Metti mi piace e sorge il sole mentre un aeroplanino di carta gli gira intorno.</string>
-    <string name="sb_desc_snoop">Uno Snoop Dogg in fan art con lunghe trecce e occhiali tondi si rilassa al tramonto. Metti mi piace e una lowrider passa saltellando tra le palme.</string>
-    <string name="sb_desc_cairokee">Il cantante dei Cairokee in fan art suona la chitarra sopra il Nilo. Metti mi piace e la band lo raggiunge davanti al Cairo al tramonto.</string>
-    <string name="sb_desc_josha">Un Josh A in fan art con il cappuccio nero tiene una rosa nera. Metti mi piace e sorge la luna piena mentre cadono petali scuri.</string>
-    <string name="sb_desc_revive">Un Lil Revive in fan art in nero e rosso fuoco cammina su una linea del battito cardiaco. Metti mi piace e dietro di lui si aprono ali di fenice.</string>
     <string name="sb_pack_cartoons">Cartoni</string>
     <string name="sb_pack_effects">Effetti</string>
     <string name="sb_pack_countries">Paesi</string>
-    <string name="sb_pack_artists">Artisti</string>
     <string name="sb_pack_vibes">Atmosfere musicali</string>
     <string name="sb_pack_yours">Il tuo</string>
     <string name="sb_style_mic_drop">Mic Drop</string>
@@ -129,4 +112,5 @@
     <string name="sb_pic_position_hint">Trascina per spostare, pizzica per ingrandire. Viene usata la parte nel quadrato.</string>
     <string name="sb_pic_use">Usa</string>
     <string name="sb_pic_whole">Immagine intera</string>
+    <string name="ring_color_off_character">Disattivato mentre un personaggio disegna gli anelli delle storie. Scegli l\'anello di Instagram in Personaggi per usare un colore.</string>
 </resources>

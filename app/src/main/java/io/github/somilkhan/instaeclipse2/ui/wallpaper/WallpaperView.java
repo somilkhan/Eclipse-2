@@ -14,6 +14,7 @@ import android.graphics.RecordingCanvas;
 import android.graphics.RenderEffect;
 import android.graphics.RenderNode;
 import android.graphics.RuntimeShader;
+
 import android.graphics.Shader;
 import android.graphics.SurfaceTexture;
 import android.graphics.drawable.AnimatedImageDrawable;
@@ -44,6 +45,10 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import io.github.somilkhan.instaeclipse2.ui.cosmetics.CosmeticCatalog;
+import io.github.somilkhan.instaeclipse2.ui.cosmetics.CosmeticShader;
+import io.github.somilkhan.instaeclipse2.ui.cosmetics.CosmeticStore;
+import io.github.somilkhan.instaeclipse2.ui.cosmetics.Cosmetics;
 import io.github.somilkhan.instaeclipse2.mods.extras.ChatBackdropHook;
 import io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
@@ -55,7 +60,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * backdrop, with a dim / readability scrim on top. Animates only while shown, at 60 fps at most
  * (30 in previews), and holds one still frame in battery saver or with animations off.
  */
-public final class WallpaperView extends FrameLayout {
+public final class WallpaperView extends FrameLayout implements io.github.somilkhan.instaeclipse2.ui.seekbar.CardStills.Pending {
     private static final String TAG = "(Eclipse 2 | Wallpaper) ";
     private static final float TWO_PI = (float) (Math.PI * 2);
     private static final int PREVIEW_MAX = 480;      // longest side of a preview decode
@@ -88,6 +93,7 @@ public final class WallpaperView extends FrameLayout {
 
     // time
     private float tSec = 10f;
+    private int fpsCap = 60;     // a downloaded live wallpaper's own frame rate
     private long lastFrameMs;
 
     // frame pacing
@@ -114,7 +120,7 @@ public final class WallpaperView extends FrameLayout {
     // live fallback gradient
     private final RadialGradient[] blobs = new RadialGradient[3];
     private int blobBase;
-    private int blobsFor = -1;
+    private int blobsFor = Integer.MIN_VALUE; // never a real key: catalog programs use idx -1, so -1 is one (dark)
     private Object gpu;          // LiveGpu on API 33+
 
     // image / gif
@@ -164,8 +170,14 @@ public final class WallpaperView extends FrameLayout {
     /** Shows {@code s}. {@code preview}: a small card or the editor, so no sensors, 30 fps and small decodes. */
     public void setSpec(WallpaperSpec s, boolean preview) {
         WallpaperSpec n = s == null ? new WallpaperSpec() : s.copy();
-        boolean isImage = n.kind == WallpaperSpec.LIBRARY || n.kind == WallpaperSpec.OWN;
+        boolean isImage = n.kind == WallpaperSpec.LIBRARY || n.kind == WallpaperSpec.OWN || n.kind == WallpaperSpec.CATALOG;
         String id = n.kind + "\n" + n.key + "\n" + (isImage ? n.blur : 0) + "\n" + preview;
+        if (n.kind == WallpaperSpec.CATALOG) {
+            // a download or update of the item swaps the stand-in or the old file for the new one
+            io.github.somilkhan.instaeclipse2.ui.cosmetics.CosmeticCatalog.Item have = null;
+            try { have = io.github.somilkhan.instaeclipse2.ui.cosmetics.CosmeticStore.installed(getContext(), n.key); } catch (Throwable ignored) {}
+            id += "\n" + (have == null ? "" : have.version());
+        }
         spec = n;
         this.preview = preview;
         if (!id.equals(loadedId)) {
@@ -192,7 +204,7 @@ public final class WallpaperView extends FrameLayout {
         darkExplicit = true;
         if (dark == d) return;
         dark = d;
-        blobsFor = -1;
+        blobsFor = Integer.MIN_VALUE;
         invalidate();
     }
 
@@ -209,6 +221,29 @@ public final class WallpaperView extends FrameLayout {
         live = on;
         updateRunning();
         invalidate();
+    }
+
+    /**
+     * A grid card's still picture: one frame of the wallpaper, drawn off screen once and kept as a
+     * bitmap (see CardStills). Nothing ticks, no sensors, no player.
+     */
+    public void stillPicture() {
+        live = false;
+        if (backdrop != null) backdrop.stillFrame();
+        updateRunning();
+    }
+
+    /** Whether the kind of wallpaper {@code s} is can be shown as a still picture in a grid card. */
+    public static boolean stillable(WallpaperSpec s) {
+        return s.kind == WallpaperSpec.LIVE || s.kind == WallpaperSpec.MOVING
+                || s.kind == WallpaperSpec.CHARACTER && characterStyle(s.key) > 0
+                && characterStyle(s.key) != io.github.somilkhan.instaeclipse2.ui.seekbar.CustomCharacter.STYLE;   // your picture changes: drawn live
+    }
+
+    @Override
+    public boolean stillPending() {
+        // The live program is still compiling: the still waits instead of keeping the blob stand-in.
+        return mode == M_LIVE && Build.VERSION.SDK_INT >= 33 && gpu instanceof LiveGpu g && g.program == null && !g.failed;
     }
 
     /** Frees the picture, player, sensors and children. The view shows nothing until the next setSpec. */
@@ -228,6 +263,7 @@ public final class WallpaperView extends FrameLayout {
         idx = 0;
         file = null;
         mediaLuma = -1f;
+        fpsCap = 60;
         try {
             switch (spec.kind) {
                 case WallpaperSpec.LIVE: {
@@ -236,10 +272,13 @@ public final class WallpaperView extends FrameLayout {
                     if (i < 0) break;
                     idx = i;
                     mode = M_LIVE;
-                    blobsFor = -1;
-                    if (Build.VERSION.SDK_INT >= 33) gpu = LiveGpu.request(this, WallShaders.KEYS[i], i);
+                    blobsFor = Integer.MIN_VALUE;
+                    if (Build.VERSION.SDK_INT >= 33) gpu = LiveGpu.builtin(this, i);
                     break;
                 }
+                case WallpaperSpec.CATALOG:
+                    setupCatalog();
+                    break;
                 case WallpaperSpec.MOVING: {
                     int i = MovingScenes.indexOf(spec.key);
                     idx = Math.max(0, i);
@@ -270,6 +309,7 @@ public final class WallpaperView extends FrameLayout {
                     mode = M_CHAR;
                     backdrop = new ChatBackdropHook.Backdrop(getContext());
                     addView(backdrop, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+                    backdrop.setStill(spec.motion == WallpaperSpec.CHAR_STILL);
                     backdrop.restyle(characterStyle(spec.key));
                     break;
                 }
@@ -283,10 +323,70 @@ public final class WallpaperView extends FrameLayout {
         applyBlurEffect();
     }
 
+    /**
+     * A downloaded cosmetic: a live program, a video or a picture from {@link CosmeticStore}. Until
+     * it is there (or when it is broken) the built-in live wallpaper shows; the choice is kept.
+     */
+    private void setupCatalog() {
+        Context ctx = getContext();
+        CosmeticCatalog.Item it = CosmeticStore.installed(ctx, spec.key);
+        File main = it == null ? null : CosmeticStore.file(ctx, it, "main");
+        if (it == null || main == null || !it.isWallpaper()) {
+            if (it == null) ModuleLog.line(TAG + "cosmetic " + spec.key + " not downloaded yet, showing the built-in one");
+            mode = M_LIVE;
+            idx = 0;
+            blobsFor = Integer.MIN_VALUE;
+            if (Build.VERSION.SDK_INT >= 33) gpu = LiveGpu.builtin(this, 0);
+            return;
+        }
+        if (CosmeticCatalog.WALL_LIVE.equals(it.kind)) {
+            if (Build.VERSION.SDK_INT >= 33) {
+                mode = M_LIVE;
+                idx = -1;
+                blobsFor = Integer.MIN_VALUE;
+                fpsCap = it.fps();
+                gpu = LiveGpu.request(this, "c:" + it.main().sha256, () -> Cosmetics.program(ctx, it, "main", it.kind));
+                return;
+            }
+            // Android 12 and older can't run it: its preview as a still picture.
+            main = CosmeticStore.file(ctx, it, "preview");
+            if (main == null) return;
+            file = main;
+            mode = M_IMAGE;
+            maybeDecode();
+            return;
+        }
+        file = main;
+        if (CosmeticCatalog.WALL_MOVING.equals(it.kind)) {
+            mode = M_VIDEO;
+            setupVideo();
+        } else {
+            mode = M_IMAGE;
+            maybeDecode();
+        }
+    }
+
     /** Options that need no reload: focus, zoom, dim, scrim, motion. */
     private void applyCheap() {
         if (mode == M_VIDEO) applyVideoTransform();
-        if (mode == M_CHAR && backdrop != null) backdrop.restyle(characterStyle(spec.key));
+        if (mode == M_CHAR && backdrop != null) {
+            backdrop.setStill(spec.motion == WallpaperSpec.CHAR_STILL);
+            backdrop.restyle(characterStyle(spec.key));
+            charTilt();
+        }
+    }
+
+    /** A character scene with Tilt moves as one layer, a little over-sized so no edge shows. */
+    private void charTilt() {
+        if (backdrop == null) return;
+        boolean on = mode == M_CHAR && usesTilt();
+        float s = on ? 1.06f : 1f;
+        if (backdrop.getScaleX() != s) {
+            backdrop.setScaleX(s);
+            backdrop.setScaleY(s);
+        }
+        backdrop.setTranslationX(on ? -tiltX * getWidth() * 0.03f : 0f);
+        backdrop.setTranslationY(on ? -tiltY * getHeight() * 0.02f : 0f);
     }
 
     private void teardown() {
@@ -326,7 +426,7 @@ public final class WallpaperView extends FrameLayout {
     public static int characterStyle(String key) {
         try {
             int k = Integer.parseInt(key == null ? "" : key.trim());
-            if (k > 0) return k;
+            if (k > 0 && !io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.gone(k)) return k;
         } catch (NumberFormatException ignored) {
         }
         return Math.max(0, FeatureFlags.seekBarDesign(FeatureFlags.seekBarChat));
@@ -394,7 +494,7 @@ public final class WallpaperView extends FrameLayout {
             boolean d = isNight(c);
             if (d != dark) {
                 dark = d;
-                blobsFor = -1;
+                blobsFor = Integer.MIN_VALUE;
                 invalidate();
             }
         }
@@ -471,6 +571,8 @@ public final class WallpaperView extends FrameLayout {
             case M_IMAGE:
             case M_GIF:
                 return spec.motion == WallpaperSpec.MOTION_TILT;
+            case M_CHAR:
+                return spec.motion == WallpaperSpec.CHAR_TILT;
             default:
                 return false;
         }
@@ -520,7 +622,7 @@ public final class WallpaperView extends FrameLayout {
         frameQueued = true;
         Display d = getDisplay();
         float hz = d != null ? d.getRefreshRate() : 60f;
-        float target = preview ? 30f : 60f;
+        float target = Math.min(preview ? 30f : 60f, fpsCap);
         vsyncEvery = Math.max(1, (int) (hz / target + 0.25f));
         Choreographer.getInstance().postFrameCallback(frameCb);
     }
@@ -1076,6 +1178,7 @@ public final class WallpaperView extends FrameLayout {
         float k = sensorRot ? 0.12f : 0.06f;
         tiltX += (rx - tiltX) * k;
         tiltY += (ry - tiltY) * k;
+        if (mode == M_CHAR) charTilt();
         if (!continuous() && (Math.abs(tiltX - drawnX) + Math.abs(tiltY - drawnY) > 0.004f) && shown()) scheduleFrame();
     }
 
@@ -1103,47 +1206,51 @@ public final class WallpaperView extends FrameLayout {
 
     @RequiresApi(33)
     private static final class LiveGpu {
-        private static final ConcurrentHashMap<String, Compiled> CACHE = new ConcurrentHashMap<>();
-        private static final int U_RES = 1, U_TIME = 2, U_TILT = 4, U_DARK = 8;
-
-        static final class Compiled {
-            final RuntimeShader shader;
-            int mask = -1;      // which uniforms survived compilation, found on first use
-
-            Compiled(RuntimeShader s) { shader = s; }
-        }
+        // Compiled programs by key, so a card or chat that comes back draws at once.
+        private static final ConcurrentHashMap<String, CosmeticShader.Program> CACHE = new ConcurrentHashMap<>();
 
         final String key;
-        Compiled compiled;
+        volatile CosmeticShader.Program program;
+        volatile boolean failed;
         final Paint paint = new Paint();
         RenderNode node;
 
         private LiveGpu(String key) { this.key = key; }
 
+        /** A built-in program ({@link WallShaders}, same uniforms as the catalog ones). */
+        static Object builtin(WallpaperView v, int i) {
+            String src = WallShaders.source(i);
+            return request(v, "b:" + WallShaders.KEYS[i], () -> CosmeticShader.compile(
+                    "b:" + WallShaders.KEYS[i] + ":" + src.hashCode(), src, CosmeticCatalog.WALL_LIVE, java.util.Collections.emptyMap()));
+        }
+
         /** Compiles off the main thread (once per key); the view draws the blob fallback meanwhile. */
-        static Object request(WallpaperView v, String key, int i) {
+        static Object request(WallpaperView v, String key, java.util.concurrent.Callable<CosmeticShader.Program> make) {
             LiveGpu g = new LiveGpu(key);
-            Compiled c = CACHE.get(key);
+            CosmeticShader.Program c = CACHE.get(key);
             if (c != null) {
-                g.compiled = c;
+                g.program = c;
                 return g;
             }
             final int my = v.token;
             BG.execute(() -> {
-                Compiled made = CACHE.get(key);
+                CosmeticShader.Program made = CACHE.get(key);
                 if (made == null) {
                     try {
-                        made = new Compiled(new RuntimeShader(WallShaders.source(i)));
-                        CACHE.put(key, made);
+                        made = make.call();
                     } catch (Throwable t) {
                         ModuleLog.line(TAG + "shader " + key + " failed: " + t);
+                    }
+                    if (made == null || made.shader == null) {
+                        g.failed = true;                 // the blob stand-in stays; a still doesn't wait for it
                         return;
                     }
+                    CACHE.put(key, made);
                 }
-                final Compiled done = made;
+                final CosmeticShader.Program done = made;
                 MAIN.post(() -> {
                     if (v.token != my || v.gpu != g) return;
-                    g.compiled = done;
+                    g.program = done;
                     v.invalidate();
                 });
             });
@@ -1152,21 +1259,22 @@ public final class WallpaperView extends FrameLayout {
 
         static boolean draw(Object o, Canvas c, int w, int h, float t, float tx, float ty, boolean dark) {
             LiveGpu g = (LiveGpu) o;
-            Compiled cs = g.compiled;
-            if (cs == null) return false;
+            CosmeticShader.Program cs = g.program;
+            if (cs == null || !(cs.shader instanceof RuntimeShader s)) return false;
             boolean hw = c.isHardwareAccelerated();
             // Half resolution in a layer, scaled up: a quarter of the shader work, still smooth.
             int rw = hw ? Math.max(1, (w + 1) / 2) : w, rh = hw ? Math.max(1, (h + 1) / 2) : h;
-            RuntimeShader s = cs.shader;
-            if (cs.mask < 0) cs.mask = probe(s);
-            int m = cs.mask;
-            if ((m & U_RES) != 0) s.setFloatUniform("uRes", rw, rh);
-            if ((m & U_TIME) != 0) s.setFloatUniform("uTime", t);
-            if ((m & U_TILT) != 0) s.setFloatUniform("uTilt", tx, ty);
-            if ((m & U_DARK) != 0) s.setFloatUniform("uDark", dark ? 1f : 0f);
+            CosmeticShader.bind(cs, rw, rh, t, dark, Cosmetics.accent(), 0f, 0f, 1f);
             g.paint.setShader(s);
+            int save = c.save();
+            if (tx != 0f || ty != 0f) {
+                // Tilt moves the whole layer a few %, a little over-sized so no edge shows.
+                c.translate(-tx * w * 0.03f, -ty * h * 0.02f);
+                c.scale(1.06f, 1.06f, w / 2f, h / 2f);
+            }
             if (!hw) {
                 c.drawRect(0, 0, w, h, g.paint);
+                c.restoreToCount(save);
                 return true;
             }
             if (g.node == null) {
@@ -1181,20 +1289,10 @@ public final class WallpaperView extends FrameLayout {
             } finally {
                 n.endRecording();
             }
-            int save = c.save();
             c.scale(w / (float) rw, h / (float) rh);
             c.drawRenderNode(n);
             c.restoreToCount(save);
             return true;
-        }
-
-        private static int probe(RuntimeShader s) {
-            int m = 0;
-            try { s.setFloatUniform("uRes", 1f, 1f); m |= U_RES; } catch (IllegalArgumentException ignored) {}
-            try { s.setFloatUniform("uTime", 0f); m |= U_TIME; } catch (IllegalArgumentException ignored) {}
-            try { s.setFloatUniform("uTilt", 0f, 0f); m |= U_TILT; } catch (IllegalArgumentException ignored) {}
-            try { s.setFloatUniform("uDark", 0f); m |= U_DARK; } catch (IllegalArgumentException ignored) {}
-            return m;
         }
     }
 }

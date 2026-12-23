@@ -90,7 +90,11 @@ public final class LikeAnimationPicker {
                     FeatureFlags.likeAnimation = idx == 2 ? LikeAnimationHook.RANDOM : styles[idx - 3];
                 }
                 SettingsManager.saveAllFlags();
-                for (int k = 0; k < n; k++) cells[k].setSelected(k == idx);
+                for (int k = 0; k < n; k++) {
+                    if (k != idx && cells[k].selected) cells[k].rest();   // the old choice stops and holds its still frame
+                    cells[k].setSelected(k == idx);
+                }
+                if (idx == 1 && live(ctx)) cells[1].pop(main);
                 if (idx >= 2 && previews) cells[idx].play(main, live(ctx));
                 if (onChanged != null) onChanged.run();
             });
@@ -107,12 +111,13 @@ public final class LikeAnimationPicker {
         }
         int current = current(styles);
         for (int k = 0; k < n; k++) cells[k].setSelected(k == current);
-        // Every card plays by itself, a little after the one before; Instagram's own is its plain heart popping.
+        // Only the chosen card moves; the others hold a still frame and play once when tapped.
+        // Instagram's own is its plain heart popping.
         if (live(ctx)) {
-            cells[1].pop(main);
-            for (int k = 2; k < n && previews; k++) {
-                Cell c = cells[k];
-                main.postDelayed(() -> c.play(main, true), 350L + 220L * k);
+            if (current == 1) cells[1].pop(main);
+            else if (current >= 2 && previews) {
+                Cell c = cells[current];
+                main.postDelayed(() -> c.play(main, true), 350L);
             }
         }
 
@@ -140,6 +145,9 @@ public final class LikeAnimationPicker {
         for (int i = 0; i < styles.length; i++) if (styles[i].equals(v)) return i + 3;
         return 1;
     }
+
+    /** Still pictures of Instagram's animations by style (each about 40 KB). */
+    private static final android.util.LruCache<String, android.graphics.Bitmap> STILLS = new android.util.LruCache<>(64);
 
     /** One card: a preview box on top, the name under it. */
     private static final class Cell {
@@ -202,14 +210,93 @@ public final class LikeAnimationPicker {
             image.setImageTintList(null);
         }
 
-        /** Instagram's animation, held still; false when it can't be made. */
-        boolean still() {
-            Drawable d = LikeAnimationHook.preview(dlg.ctx, style, false);
-            if (d == null) return false;
+        /** Instagram's players this card has shown, made once each (Random's card shows several). */
+        final java.util.Map<String, LikeAnimationHook.Player> players = new java.util.HashMap<>();
+
+        LikeAnimationHook.Player playerOf(String which) {
+            LikeAnimationHook.Player pl = players.get(which);
+            if (pl == null && !players.containsKey(which)) {
+                pl = LikeAnimationHook.player(dlg.ctx, which);
+                players.put(which, pl);
+            }
+            return pl;
+        }
+
+        void show(Drawable d) {
             image.setScaleType(ImageView.ScaleType.FIT_CENTER);
             image.setPadding(0, 0, 0, 0);
-            image.setImageDrawable(d);
+            if (image.getDrawable() != d) image.setImageDrawable(d);
+            else if (d.getCallback() != image) d.setCallback(image);   // Instagram's hidden player took its redraws back
+        }
+
+        /**
+         * Instagram's animation, held still, as a small picture: a held animation still redraws all
+         * its vector shapes every frame the sheet scrolls, a picture is one texture. Kept per style,
+         * so opening the picker again doesn't make the players again. False when it can't be made.
+         */
+        boolean still() {
+            android.graphics.Bitmap b = STILLS.get(style);
+            if (b != null) {
+                image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                image.setPadding(0, 0, 0, 0);
+                image.setImageBitmap(b);
+                return true;
+            }
+            LikeAnimationHook.Player pl = playerOf(style);
+            if (pl == null) return false;
+            LikeAnimationHook.hold(pl);
+            show(pl.drawable);
+            // Instagram loads the animation in the background: take the picture once it shows something.
+            int id = playId;
+            snapLater(pl.drawable, id, 0);
             return true;
+        }
+
+        private void snapLater(Drawable d, int id, int tries) {
+            image.postDelayed(() -> {
+                if (id != playId || image.getDrawable() != d || !image.isAttachedToWindow()) return;
+                android.graphics.Bitmap b = snapshot(d, dlg.dp(72));
+                if (b != null && !blank(b)) {
+                    STILLS.put(style, b);
+                    image.setImageBitmap(b);
+                } else if (tries < 8) {
+                    snapLater(d, id, tries + 1);
+                }
+            }, 500L + 150L * tries);
+        }
+
+        /** Whether a picture has nothing drawn (the animation not loaded yet). */
+        static boolean blank(android.graphics.Bitmap b) {
+            int w = b.getWidth(), h = b.getHeight();
+            int[] row = new int[w];
+            for (int y = 0; y < h; y += 3) {
+                b.getPixels(row, 0, w, 0, y, w, 1);
+                for (int x = 0; x < w; x += 3) if ((row[x] >>> 24) > 16) return false;
+            }
+            return true;
+        }
+
+        /** One frame of {@code d}, fitted into a square of {@code size} px, or null. */
+        static android.graphics.Bitmap snapshot(Drawable d, int size) {
+            int iw = d.getIntrinsicWidth(), ih = d.getIntrinsicHeight();
+            if (iw <= 0 || ih <= 0) iw = ih = size;
+            float k = Math.min(size / (float) iw, size / (float) ih);
+            int w = Math.max(1, Math.round(iw * k)), h = Math.max(1, Math.round(ih * k));
+            final int fw = iw, fh = ih;
+            return io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> {
+                try {
+                    android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888);
+                    android.graphics.Canvas c = new android.graphics.Canvas(b);
+                    android.graphics.Rect old = new android.graphics.Rect(d.getBounds());
+                    c.scale(w / (float) fw, h / (float) fh);
+                    d.setBounds(0, 0, fw, fh);
+                    d.draw(c);
+                    d.setBounds(old);
+                    return b;
+                } catch (Throwable t) {
+                    return null;
+                }
+            });
         }
 
         /** Whether the card is on screen (the sheet scrolls). */
@@ -217,11 +304,26 @@ public final class LikeAnimationPicker {
             return image.isAttachedToWindow() && image.isShown() && image.getGlobalVisibleRect(new android.graphics.Rect());
         }
 
-        /** Instagram's own heart: pops up and settles, again and again. */
+        /** Stops this card's loop: its play or pop check ends, the still frame stays. */
+        void rest() {
+            playId++;
+            image.animate().cancel();
+            image.setScaleX(1f);
+            image.setScaleY(1f);
+            try {
+                if (pool != null) icon(R.drawable.ic_ui_sparkle);
+                else if (style != null && !still()) icon(R.drawable.ic_ui_heart);
+            } catch (Throwable t) {
+                ModuleLog.line(TAG + "picker: " + t);
+            }
+        }
+
+        /** Instagram's own heart: pops up and settles, again and again, while it is the chosen card. */
         void pop(Handler main) {
+            final int id = ++playId;
             main.postDelayed(new Runnable() {
                 @Override public void run() {
-                    if (!image.isAttachedToWindow()) return;
+                    if (id != playId || !selected || !image.isAttachedToWindow()) return;
                     if (onScreen()) {
                         image.setScaleX(0.6f);
                         image.setScaleY(0.6f);
@@ -233,20 +335,57 @@ public final class LikeAnimationPicker {
             }, 600);
         }
 
+        /** How long a card's animation plays when it moves it through its frames itself. */
+        static final long PLAY_MS = 1400;
+
         /** Plays the animation once, then goes back to the still frame; {@code loop} plays it again while on screen. */
         void play(Handler main, boolean loop) {
+            if (loop && !selected) return;                         // only the chosen card loops
             if (loop && !onScreen()) {                             // scrolled away: look again in a moment
-                if (image.isAttachedToWindow()) main.postDelayed(() -> play(main, true), 1200);
+                final int wait = playId;
+                if (image.isAttachedToWindow()) main.postDelayed(() -> { if (wait == playId) play(main, true); }, 1200);
                 return;
             }
             String which = style != null ? style : pool != null && pool.length > 0
                     ? pool[(int) (Math.random() * pool.length)] : null;
             if (which == null) return;
-            Drawable d = LikeAnimationHook.preview(dlg.ctx, which, true);
-            if (d == null) return;
-            image.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            image.setPadding(0, 0, 0, 0);
-            image.setImageDrawable(d);
+            LikeAnimationHook.Player pl = playerOf(which);
+            if (pl == null) return;
+            if (LikeAnimationHook.seek(pl, 0f)) {
+                // Moves the kept player through its frames: Instagram's own play didn't move a
+                // player that isn't on screen, so the cards stayed on their still frame.
+                show(pl.drawable);
+                final int id = ++playId;
+                android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(0f, 1f);
+                a.setDuration(PLAY_MS);
+                a.setInterpolator(new android.view.animation.LinearInterpolator());
+                a.addUpdateListener(an -> {
+                    if (id != playId || !image.isAttachedToWindow()) {
+                        an.cancel();
+                        return;
+                    }
+                    LikeAnimationHook.seek(pl, (Float) an.getAnimatedValue());
+                    pl.drawable.invalidateSelf();
+                });
+                a.addListener(new android.animation.AnimatorListenerAdapter() {
+                    @Override
+                    public void onAnimationEnd(android.animation.Animator an) {
+                        if (id != playId || !image.isAttachedToWindow()) return;
+                        try {
+                            if (style == null) icon(R.drawable.ic_ui_sparkle);
+                            else if (!still()) icon(R.drawable.ic_ui_heart);
+                        } catch (Throwable t) {
+                            ModuleLog.line(TAG + "picker: " + t);
+                        }
+                        if (loop) main.postDelayed(() -> play(main, true), 900);
+                    }
+                });
+                a.start();
+                return;
+            }
+            Drawable d = pl.drawable;
+            LikeAnimationHook.play(pl);
+            show(d);
             final int id = ++playId;
             final long started = SystemClock.uptimeMillis();
             final boolean[] seenPlaying = {false};
@@ -269,7 +408,8 @@ public final class LikeAnimationPicker {
                     } catch (Throwable t) {
                         ModuleLog.line(TAG + "picker: " + t);
                     }
-                    if (loop && id == playId && image.isAttachedToWindow()) main.postDelayed(() -> play(main, true), 900);
+                    if (loop && id == playId && selected && image.isAttachedToWindow())
+                        main.postDelayed(() -> { if (id == playId) play(main, true); }, 900);
                 }
             }, 300);
         }

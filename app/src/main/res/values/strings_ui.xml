@@ -121,8 +121,6 @@
     <string name="patch_no_file">No file yet?</string>
     <string name="patch_no_file_sub">Get the tested version</string>
     <string name="patch_get">Get it</string>
-    <string name="patch_keep">Save the patched file instead of installing</string>
-    <string name="patch_only">Patch and save</string>
     <string name="patch_keep_in">In %1$s</string>
     <string name="patch_go">Patch and install</string>
     <string name="patch_install_again">Install</string>

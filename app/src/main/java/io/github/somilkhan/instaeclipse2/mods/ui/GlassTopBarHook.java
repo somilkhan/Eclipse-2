@@ -45,6 +45,8 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public final class GlassTopBarHook {
     private static final String TAG = "(Eclipse 2 | GlassTopBar) ";
+    /** Top bars over a scrolling feed re-record their backdrop at most 30 times a second. */
+    static final long TOP_GAP_MS = 33;
     private static final Map<View, Bar> bars = new java.util.WeakHashMap<>();
     private static final java.util.Set<View> watched =
             java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
@@ -337,6 +339,7 @@ public final class GlassTopBarHook {
             }
             int more = Math.round((b.height() - strip) * Math.max(0f, 1f - solid));
             stripRect.set(b.left, b.top, b.right, b.top + strip + more);
+            stripGlass.backdropArea.set(b);
             float alone = Math.max(0f, 1f - solid);
             stripGlass.heavy = alone > 0.5f;
             stripGlass.veil = alone;
@@ -896,6 +899,7 @@ public final class GlassTopBarHook {
             }
             int more = Math.round((b.height() - strip) * Math.max(0f, 1f - solid));
             stripRect.set(b.left, b.top, b.right, b.top + strip + more);
+            stripGlass.backdropArea.set(b);
             float alone = Math.max(0f, 1f - solid);
             stripGlass.heavy = alone > 0.5f;
             stripGlass.veil = alone;
@@ -975,6 +979,12 @@ public final class GlassTopBarHook {
         private final int[] loc = new int[2];
         private final int[] other = new int[2];
         private Object clipNode, blurNode, lensShader;
+        private final GlassLook.Pace pace = new GlassLook.Pace(TOP_GAP_MS);
+        /**
+         * Status strips grow while the header slides away: their backdrop is recorded once for the
+         * full strip and only clipped to what shows, so a slide doesn't re-record every frame.
+         */
+        final Rect backdropArea = new Rect();
         private int effectKey = Integer.MIN_VALUE, fadeFrom = -1, fadeTo = -1;
         private boolean drawing, failedLogged;
         boolean heavy;
@@ -1044,8 +1054,33 @@ public final class GlassTopBarHook {
             if (!paint(c, v, glassRect, from, rowAlpha) && original != null) original.draw(c);
         }
 
+        private final GlassLook.Cache cache = new GlassLook.Cache();
+        private boolean painted;
+
         boolean paint(Canvas c, View v, Rect area, int from, float alpha) {
             if (drawing || area.isEmpty()) return false;
+            GlassConfig.Params p = GlassConfig.resolve(surface);
+            long key = GlassLook.Pace.mix(GlassLook.Pace.mix(GlassLook.Pace.mix(GlassLook.Pace.mix(GlassLook.Pace.mix(
+                    GlassLook.Pace.mix(GlassLook.Pace.mix(System.identityHashCode(p), from), alpha), veil), veilScale),
+                    (long) themed(color)), heavy ? 1 : 0), IgThemeEngine.isActive() ? 1 : 0);
+            key = GlassLook.Pace.mix(GlassLook.Pace.mix(GlassLook.Pace.mix(GlassLook.Pace.mix(key,
+                    backdropArea.left), backdropArea.top), backdropArea.right), backdropArea.bottom);
+            key = GlassLook.Pace.mix(GlassLook.Pace.mix(key, (backdropOwnRect ? 1 : 0) + (noPage ? 2 : 0)), fadeFraction);
+            boolean backdrop = p.style != GlassConfig.Style.SOLID && GlassLook.needsBackdrop(p);
+            boolean fresh = backdrop && pace.timeToRecord(v);
+            if (cache.draw(c, area.left, area.top, area.right, area.bottom, key, fresh,
+                    rc -> painted = paintNow(rc, v, area, from, alpha))) return painted;
+            return paintNow(c, v, area, from, alpha);
+        }
+
+        private static int themed(int base) {
+            if (IgThemeEngine.isActive()) {
+                try { return IgColorRemapEngine.remap(base); } catch (Throwable ignored) {}
+            }
+            return base;
+        }
+
+        private boolean paintNow(Canvas c, View v, Rect area, int from, float alpha) {
             int base = color;
             if (IgThemeEngine.isActive()) {
                 try { base = IgColorRemapEngine.remap(base); } catch (Throwable ignored) {}
@@ -1119,6 +1154,8 @@ public final class GlassTopBarHook {
             }
             RenderNode clip = (RenderNode) clipNode;
             RenderNode blur = (RenderNode) blurNode;
+            Rect shown = g;
+            if (!backdropArea.isEmpty() && backdropArea.contains(g)) g = backdropArea;
             int w = g.width(), h = g.height();
             float blurDp = heavy ? Math.max(24f, p.blurDp() + 12f)
                     : (p.blur > 0 ? Math.max(p.blurDp(), p.style == GlassConfig.Style.LIQUID ? 8f : p.blurDp()) : 0f);
@@ -1126,9 +1163,13 @@ public final class GlassTopBarHook {
                     Math.min(Math.round(64f * density), Math.round(blurDp * 2f * density)));
             // Edge-to-edge top bars/status strips use continuous blur + vibrancy without the
             // 4-edge pill lens shader, avoiding any refraction seam across y = statusBarHeight.
-            int key = (p.effectFingerprint() * 31) ^ (heavy ? 2 : 0);
+            // A wide blur hides detail anyway: the backdrop is drawn and blurred at a third (or
+            // half) of its size, so the GPU blurs far fewer pixels on every scrolled frame.
+            float blurPx = blurDp * density;
+            int down = blurPx >= 24f ? 3 : blurPx >= 12f ? 2 : 1;
+            int key = ((p.effectFingerprint() * 31) ^ (heavy ? 2 : 0)) * 7 + down;
             if (key != effectKey) {
-                RenderEffect fx = GlassLook.effect(blurDp * density, p, null);
+                RenderEffect fx = GlassLook.effect(blurPx / down, p, null);
                 blur.setRenderEffect(fx);
                 effectKey = key;
             }
@@ -1136,11 +1177,34 @@ public final class GlassTopBarHook {
             v.getLocationInWindow(loc);
             float ox = loc[0] + g.left - m, oy = loc[1] + g.top - m;
 
-            blur.setPosition(0, 0, bw, bh);
-            RecordingCanvas rc = blur.beginRecording(bw, bh);
+            long geo = GlassLook.Pace.mix(GlassLook.Pace.mix(GlassLook.Pace.mix(GlassLook.Pace.mix(GlassLook.Pace.mix(
+                    GlassLook.Pace.mix(key, g.width()), g.height()), bw), bh), 0f), 0f);   // not its place: the header slides every frame while the feed scrolls, a frame-old blur there looks the same
+            geo = GlassLook.Pace.mix(GlassLook.Pace.mix(geo, opaque), (backdropOwnRect ? 1 : 0) + (noPage ? 2 : 0));
+            int save = c.save();
+            c.clipRect(shown);
+            try {
+                if (!pace.due(v, geo, blur.hasDisplayList() && clip.hasDisplayList())) {
+                    c.drawRenderNode(clip);                      // the last backdrop, still in place
+                    return true;
+                }
+                record(clip, blur, g, v, opaque, w, h, m, bw, bh, ox, oy, down);
+                c.drawRenderNode(clip);
+                return true;
+            } finally {
+                c.restoreToCount(save);
+            }
+        }
+
+        @android.annotation.TargetApi(31)
+        private void record(RenderNode clip, RenderNode blur, Rect g, View v, int opaque,
+                            int w, int h, int m, int bw, int bh, float ox, float oy, int down) {
+            int sw = (bw + down - 1) / down, sh = (bh + down - 1) / down;
+            blur.setPosition(0, 0, sw, sh);
+            RecordingCanvas rc = blur.beginRecording(sw, sh);
             recording++;
             try {
                 rc.drawColor(opaque);
+                if (down > 1) rc.scale(1f / down, 1f / down);
                 if (backdropOwnRect) rc.clipRect(0, m, bw, m + h);
                 if (!noPage) drawBehind(rc, branch.get(), ox, oy, bw, bh);
             } finally {
@@ -1153,12 +1217,11 @@ public final class GlassTopBarHook {
             try {
                 cc.drawColor(opaque);
                 cc.translate(-m, -m);
+                if (down > 1) cc.scale(down, down);
                 cc.drawRenderNode(blur);
             } finally {
                 clip.endRecording();
             }
-            c.drawRenderNode(clip);
-            return true;
         }
 
         private void drawBehind(Canvas rc, View branch, float ox, float oy, int bw, int bh) {

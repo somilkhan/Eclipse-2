@@ -16,6 +16,9 @@ public class SettingsManager {
     /** Application context, for pushing in-app changes to the companion (CompanionSync). */
     private static Context appContext;
 
+    /** The application context given to {@link #init} (Instagram's inside Instagram), or null before it. */
+    public static Context appContext() { return appContext; }
+
     public static void init(Context context) {
         hostProcess = context != null && CommonUtils.SUPPORTED_PACKAGES.contains(context.getPackageName());
         if (appContext == null && context != null) {
@@ -93,6 +96,8 @@ public class SettingsManager {
         editor.putInt("seekBarVoice", FeatureFlags.seekBarVoice);
         editor.putInt("seekBarTyping", FeatureFlags.seekBarTyping);
         editor.putBoolean("syncCharacters", FeatureFlags.syncCharacters);
+        editor.putInt("storyBarLook", FeatureFlags.storyBarLook);
+        editor.putInt("typingLook", FeatureFlags.typingLook);
         editor.putInt("ringSpeed", FeatureFlags.ringSpeed);
         editor.putString("storyRingColor", FeatureFlags.storyRingColor);
         editor.putBoolean("backLeavesHome", FeatureFlags.backLeavesHome);
@@ -184,7 +189,6 @@ public class SettingsManager {
         editor.putBoolean("openLinksExternally", FeatureFlags.openLinksExternally);
 
         // Misc
-        editor.putBoolean("isMiscEnabled", FeatureFlags.isMiscEnabled);
         editor.putBoolean("disableStoryFlipping", FeatureFlags.disableStoryFlipping);
         editor.putBoolean("disableVideoAutoPlay", FeatureFlags.disableVideoAutoPlay);
         editor.putBoolean("spoofLastSeen", FeatureFlags.spoofLastSeen);
@@ -244,6 +248,7 @@ public class SettingsManager {
         editor.putBoolean("followListExport", FeatureFlags.followListExport);
         editor.putBoolean("followersHistory", FeatureFlags.followersHistory);
         editor.putBoolean("mediaCenter", FeatureFlags.mediaCenter);
+        editor.putBoolean("mediaCenterByAccount", FeatureFlags.mediaCenterByAccount);
         editor.putBoolean("ownAnalyzer", FeatureFlags.ownAnalyzer);
         editor.putBoolean("ownAnalyzerFullUpdate", FeatureFlags.ownAnalyzerFullUpdate);
         editor.putBoolean("ownAnalyzerRerun", FeatureFlags.ownAnalyzerRerun);
@@ -276,6 +281,7 @@ public class SettingsManager {
         editor.putBoolean("customEmojiEnabled", FeatureFlags.customEmojiEnabled);
         editor.putString("customEmojiPath", FeatureFlags.customEmojiPath);
         editor.putString("customFontCatalogId", FeatureFlags.customFontCatalogId);
+        editor.putString("cosmeticsInUse", FeatureFlags.cosmeticsInUse);
         editor.putString("customEmojiCatalogId", FeatureFlags.customEmojiCatalogId);
         editor.putString("chatWallpaper", FeatureFlags.chatWallpaper);
         editor.putString("chatWallpaperLight", FeatureFlags.chatWallpaperLight);
@@ -352,6 +358,10 @@ public class SettingsManager {
         editor.putBoolean("glassSheets", FeatureFlags.glassSheets);
         editor.putBoolean("glassTopBar", FeatureFlags.glassTopBar);
         editor.putBoolean("glassChats", FeatureFlags.glassChats);
+        editor.putBoolean("glassChatBubbles", FeatureFlags.glassChatBubbles);
+        editor.putInt("glassChatBlur", FeatureFlags.glassChatBlur);
+        editor.putString("glassChatTint", FeatureFlags.glassChatTint);
+        editor.putInt("glassChatTintColor", FeatureFlags.glassChatTintColor);
         editor.putBoolean("glassReelsButtons", FeatureFlags.glassReelsButtons);
         editor.putBoolean("glassExploreBar", FeatureFlags.glassExploreBar);
         editor.putBoolean("glassProfileBar", FeatureFlags.glassProfileBar);
@@ -413,6 +423,37 @@ public class SettingsManager {
                 .remove("keepViewedInstants")
                 .putBoolean("instantsHistoryMergedV1", true)
                 .apply();
+        return true;
+    }
+
+    /** The design prefs a removed Characters design can be saved in: the synced one, then each place's own. */
+    static final String[] DESIGN_PREFS = {"reelSeekBarStyle", "seekBarReels", "seekBarFeed", "seekBarRefresh", "seekBarLike",
+            "seekBarStory", "seekBarChat", "seekBarRing", "seekBarVoice", "seekBarTyping"};
+
+    /**
+     * Moves anyone off a removed Characters design once (see SeekBarArt#gone): the synced design goes
+     * back to Instagram's own (0), a place's own design to "same as Characters" (-1), and that design's
+     * ring speed is dropped. Also under a per-copy {@code pkg|} prefix as in the companion's
+     * instagram_copies file. Reading the prefs cleans them too, this keeps syncs and backups tidy.
+     */
+    public static boolean dropGoneDesigns(SharedPreferences p) {
+        if (p == null || p.getBoolean("goneDesignsDroppedV1", false)) return false;
+        SharedPreferences.Editor e = p.edit();
+        for (java.util.Map.Entry<String, ?> en : p.getAll().entrySet()) {
+            String key = en.getKey(), k = key.substring(key.lastIndexOf('|') + 1);
+            if (k.startsWith("ringSpeed_")) {
+                try {
+                    if (io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.gone(Integer.parseInt(k.substring(10)))) e.remove(key);
+                } catch (NumberFormatException ignored) {
+                }
+                continue;
+            }
+            if (!(en.getValue() instanceof Integer v) || !io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.gone(v)) continue;
+            for (int i = 0; i < DESIGN_PREFS.length; i++) {
+                if (DESIGN_PREFS[i].equals(k)) e.putInt(key, i == 0 ? 0 : -1);
+            }
+        }
+        e.putBoolean("goneDesignsDroppedV1", true).apply();
         return true;
     }
 
@@ -504,22 +545,24 @@ public class SettingsManager {
         // Ported identity/feed/story tools
         FeatureFlags.storyTrayScale = prefs.getInt("storyTrayScale", 100);
         FeatureFlags.feedCornerRadius = prefs.getInt("feedCornerRadius", 0);
-        FeatureFlags.reelSeekBarStyle = prefs.getInt("reelSeekBarStyle", 0);
+        FeatureFlags.reelSeekBarStyle = io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.clean(prefs.getInt("reelSeekBarStyle", 0), 0);
         FeatureFlags.characterPictureCrop = prefs.getInt("characterPictureCrop", 0);
         io.github.somilkhan.instaeclipse2.ui.seekbar.CustomCharacter.crop(FeatureFlags.characterPictureCrop);
         FeatureFlags.characterPicture = prefs.getInt("characterPicture", 0);
         io.github.somilkhan.instaeclipse2.ui.seekbar.CustomCharacter.stamp(FeatureFlags.characterPicture);
-        FeatureFlags.seekBarReels = prefs.getInt("seekBarReels", -1);
-        FeatureFlags.seekBarFeed = prefs.getInt("seekBarFeed", -1);
-        FeatureFlags.seekBarRefresh = prefs.getInt("seekBarRefresh", -1);
-        FeatureFlags.seekBarLike = prefs.getInt("seekBarLike", -1);
+        FeatureFlags.seekBarReels = io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.clean(prefs.getInt("seekBarReels", -1), -1);
+        FeatureFlags.seekBarFeed = io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.clean(prefs.getInt("seekBarFeed", -1), -1);
+        FeatureFlags.seekBarRefresh = io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.clean(prefs.getInt("seekBarRefresh", -1), -1);
+        FeatureFlags.seekBarLike = io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.clean(prefs.getInt("seekBarLike", -1), -1);
         FeatureFlags.likeFollowsCharacters = prefs.getBoolean("likeFollowsCharacters", true);
-        FeatureFlags.seekBarStory = prefs.getInt("seekBarStory", -1);
-        FeatureFlags.seekBarChat = prefs.getInt("seekBarChat", -1);
-        FeatureFlags.seekBarRing = prefs.getInt("seekBarRing", -1);
-        FeatureFlags.seekBarVoice = prefs.getInt("seekBarVoice", -1);
-        FeatureFlags.seekBarTyping = prefs.getInt("seekBarTyping", -1);
+        FeatureFlags.seekBarStory = io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.clean(prefs.getInt("seekBarStory", -1), -1);
+        FeatureFlags.seekBarChat = io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.clean(prefs.getInt("seekBarChat", -1), -1);
+        FeatureFlags.seekBarRing = io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.clean(prefs.getInt("seekBarRing", -1), -1);
+        FeatureFlags.seekBarVoice = io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.clean(prefs.getInt("seekBarVoice", -1), -1);
+        FeatureFlags.seekBarTyping = io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.clean(prefs.getInt("seekBarTyping", -1), -1);
         FeatureFlags.syncCharacters = FeatureFlags.syncCharacters(prefs);
+        FeatureFlags.storyBarLook = prefs.getInt("storyBarLook", 0);
+        FeatureFlags.typingLook = prefs.getInt("typingLook", 0);
         FeatureFlags.ringSpeed = prefs.getInt("ringSpeed", 100);
         int[] speeds = new int[io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.COUNT + 1];
         for (int i = 0; i < speeds.length; i++) speeds[i] = prefs.getInt("ringSpeed_" + i, -1);
@@ -614,7 +657,6 @@ public class SettingsManager {
         FeatureFlags.openLinksExternally = prefs.getBoolean("openLinksExternally", false);
 
         // Misc
-        FeatureFlags.isMiscEnabled = prefs.getBoolean("isMiscEnabled", false);
         FeatureFlags.disableStoryFlipping = prefs.getBoolean("disableStoryFlipping", false);
         FeatureFlags.disableVideoAutoPlay = prefs.getBoolean("disableVideoAutoPlay", false);
         FeatureFlags.spoofLastSeen = prefs.getBoolean("spoofLastSeen", false);
@@ -693,6 +735,10 @@ public class SettingsManager {
         FeatureFlags.glassSheets = prefs.getBoolean("glassSheets", false);
         FeatureFlags.glassTopBar = prefs.getBoolean("glassTopBar", false);
         FeatureFlags.glassChats = prefs.getBoolean("glassChats", false);
+        FeatureFlags.glassChatBubbles = prefs.getBoolean("glassChatBubbles", false);
+        FeatureFlags.glassChatBlur = Math.max(0, Math.min(100, prefs.getInt("glassChatBlur", 60)));
+        FeatureFlags.glassChatTint = "custom".equals(prefs.getString("glassChatTint", "theme")) ? "custom" : "theme";
+        FeatureFlags.glassChatTintColor = prefs.getInt("glassChatTintColor", 0xFF7B4DFF) | 0xFF000000;
         FeatureFlags.glassReelsButtons = prefs.getBoolean("glassReelsButtons", false);
         FeatureFlags.glassExploreBar = prefs.getBoolean("glassExploreBar", false);
         FeatureFlags.glassProfileBar = prefs.getBoolean("glassProfileBar", false);
@@ -706,6 +752,7 @@ public class SettingsManager {
         FeatureFlags.themeAccentOnly = prefs.getBoolean("themeAccentOnly", false);
         FeatureFlags.themeAccentColor = prefs.getInt("themeAccentColor", 0xFF3897F0);
         migrateInstantsHistory(prefs);
+        dropGoneDesigns(prefs);
         FeatureFlags.keepInstantHistory = prefs.getBoolean("keepInstantHistory", false);
         FeatureFlags.pinnedStoryUsers = prefs.getString("pinnedStoryUsers", "");
         FeatureFlags.pinnedStoryLimit = prefs.getInt("pinnedStoryLimit", 30);
@@ -750,6 +797,7 @@ public class SettingsManager {
         FeatureFlags.followListExport = prefs.getBoolean("followListExport", false);
         FeatureFlags.followersHistory = prefs.getBoolean("followersHistory", false);
         FeatureFlags.mediaCenter = prefs.getBoolean("mediaCenter", true);
+        FeatureFlags.mediaCenterByAccount = prefs.getBoolean("mediaCenterByAccount", false);
         FeatureFlags.ownAnalyzer = prefs.getBoolean("ownAnalyzer", false);
         FeatureFlags.ownAnalyzerFullUpdate = prefs.getBoolean("ownAnalyzerFullUpdate", false);
         FeatureFlags.ownAnalyzerRerun = prefs.getBoolean("ownAnalyzerRerun", false);
@@ -782,6 +830,7 @@ public class SettingsManager {
         FeatureFlags.customEmojiEnabled       = prefs.getBoolean("customEmojiEnabled", false);
         FeatureFlags.customEmojiPath          = prefs.getString("customEmojiPath", "");
         FeatureFlags.customFontCatalogId      = prefs.getString("customFontCatalogId", "");
+        FeatureFlags.cosmeticsInUse           = prefs.getString("cosmeticsInUse", "");
         FeatureFlags.customEmojiCatalogId     = prefs.getString("customEmojiCatalogId", "");
         FeatureFlags.chatWallpaper            = prefs.getString("chatWallpaper", "");
         FeatureFlags.chatWallpaperLight       = prefs.getString("chatWallpaperLight", "");

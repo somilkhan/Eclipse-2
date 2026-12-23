@@ -366,7 +366,7 @@
     <string name="ig_reels_filter_min_views">Minimum de vues</string>
     <string name="ig_reels_filter_section">Filtres de contenu</string>
     <string name="ig_reels_filter_threshold_title">Seuils de vues / J\'aime</string>
-    <string name="feature_unsupported">Non pris en charge sur cette version d\'Instagram</string>
+    <string name="feature_unsupported">Ne fonctionne pas encore sur cette version d\'Instagram</string>
     <string name="requires_android_15">Nécessite Android 15+</string>
     <string name="theme_accent_color">Couleur d\'accentuation</string>
     <string name="theme_accent_only">Recolorer seulement l\'accent</string>
@@ -471,8 +471,6 @@
     <string name="patch_no_file">Pas encore de fichier ?</string>
     <string name="patch_no_file_sub">Obtenir la version testée</string>
     <string name="patch_get">L\'obtenir</string>
-    <string name="patch_keep">Enregistrer le fichier patché au lieu de l\'installer</string>
-    <string name="patch_only">Patcher et enregistrer</string>
     <string name="patch_keep_in">Dans %1$s</string>
     <string name="patch_install_again">Installer</string>
     <string name="patch_idle">Rien en cours. Chaque étape apparaît ici.</string>
@@ -720,4 +718,5 @@
     <string name="home_out_title">Instagram %1$s est sorti</string>
     <string name="home_out_body">Sa prise en charge est encore en cours de vérification. Reste sur %1$s pour l\'instant.</string>
     <string name="home_out_body_on">Tu es sur %1$s. Sa prise en charge est encore en cours de vérification, certaines fonctions peuvent ne pas marcher. La dernière version prise en charge est %2$s.</string>
+    <string name="feature_no_effect">Aucun effet</string>
 </resources>

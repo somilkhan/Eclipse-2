@@ -86,7 +86,17 @@ public final class SceneShaders {
 
     static final String RING_MAIN = """
             half4 main(float2 xy) {
-                float4 c = ring(xy - uC);
+                float2 p = xy - uC;
+                float4 c = ring(p);
+                // Shared life for every ring: the band is shaded like a rounded tube (darker at its
+                // edges) and a soft light runs round it three times a loop, brightest on the lit rim.
+                float v = rv(p), s = clamp(v / 0.62, -1.0, 1.0);
+                float inB = clamp((0.78 - abs(v)) / 0.2, 0.0, 1.0);
+                float gp = fract(turns(p) - uT / 8.0 + 0.5) - 0.5;
+                float sweep = exp(-gp * gp * 60.0);
+                float lit = pow(clamp(1.0 - abs(s + 0.35) * 1.5, 0.0, 1.0), 2.0);
+                c.rgb *= 1.0 - 0.2 * pow(abs(s), 4.0) * inB;
+                c.rgb += float3(1.0, 0.96, 0.88) * c.a * sweep * (0.08 + 0.22 * lit) * mix(0.45, 1.0, inB);
                 return half4(clamp(c, 0.0, 1.0));
             }
             """;
@@ -109,9 +119,14 @@ public final class SceneShaders {
                 float3 c = clamp(scene(uv), 0.0, 1.0);
                 // Auto scrim: the scene steps back so messages and dates stay easy to read.
                 float l = dot(c, float3(0.299, 0.587, 0.114));
-                float3 g = mix(float3(l), c, 0.8);
-                float3 base = uDark > 0.5 ? float3(0.035, 0.035, 0.045) : float3(0.975, 0.97, 0.965);
-                c = mix(g, base, uDark > 0.5 ? 0.42 : 0.58);
+                if (uDark > 0.5) {
+                    c = mix(mix(float3(l), c, 0.8), float3(0.035, 0.035, 0.045), 0.36);
+                } else {
+                    // Light pages: lift the brightness into a pale range but keep the scene's own colour, more
+                    // of it the darker the scene, so a night sky becomes a soft dusk blue instead of grey.
+                    float k = 1.0 - l;
+                    c = float3(0.55 + 0.4 * l) + (c - l) * (0.42 + 1.4 * k * k * k * k);
+                }
                 c += (hash2(xy) - 0.5) / 255.0;
                 return half4(c, 1.0);
             }
@@ -123,8 +138,6 @@ public final class SceneShaders {
         if (s == null) s = ScenesB.ring(style);
         if (s == null) s = ScenesC.ring(style);
         if (s == null) s = ScenesD.ring(style);
-        if (s == null) s = ScenesE.ring(style);
-        if (s == null) s = ScenesF.ring(style);
         return s;
     }
 
@@ -134,8 +147,6 @@ public final class SceneShaders {
         if (s == null) s = ScenesB.chat(style);
         if (s == null) s = ScenesC.chat(style);
         if (s == null) s = ScenesD.chat(style);
-        if (s == null) s = ScenesE.chat(style);
-        if (s == null) s = ScenesF.chat(style);
         return s;
     }
 

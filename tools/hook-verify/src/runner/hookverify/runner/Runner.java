@@ -256,7 +256,11 @@ public final class Runner {
             case "dexKitBridge": return bridge;
             case "lpparam.classLoader":
             case "hostClassLoader":
-            case "classLoader": return igLoader;
+            case "classLoader":
+            case "context.getClassLoader()": return igLoader;
+            // The Application context the Module hands to post-attach installs; the mock one is enough
+            // for installs that only read resources or prefs from it.
+            case "context": return new android.app.Application();
             case "moduleSourceDir": return moduleSource;
             case "hostApplication": return new android.app.Application(); // mockable android.jar
             case "lpparam": {
@@ -345,7 +349,9 @@ public final class Runner {
     static final String APP_CAST = "(android.app.Application) param.thisObject";
 
     void execute(StepSpec s) throws Exception {
-        String expr = s.expr.replace(APP_CAST, "hostApplication");
+        // context.getClassLoader() is Instagram's loader; folded first so the call patterns, which
+        // take no nested parentheses, still match.
+        String expr = s.expr.replace(APP_CAST, "hostApplication").replace("context.getClassLoader()", "lpparam.classLoader");
         Matcher n = NEW_CALL.matcher(expr);
         if (n.matches()) {
             Class<?> c = Class.forName(resolveClass(n.group(1)), true, moduleLoader);

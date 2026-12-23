@@ -26,6 +26,8 @@ import io.github.somilkhan.instaeclipse2.ui.glass.GlassStyle;
 public abstract class SubScreenActivity extends AppCompatActivity {
 
     private LinearLayout screen;
+    private NestedScrollView scroll;
+    private FrameLayout root;
 
     @Override
     protected void attachBaseContext(Context base) {
@@ -50,11 +52,11 @@ public abstract class SubScreenActivity extends AppCompatActivity {
         screen.setPadding(side, Ui.dp(this, 4), side, Ui.dp(this, 24));
         column.addView(screen, Ui.matchWrap());
 
-        NestedScrollView scroll = new NestedScrollView(this);
+        scroll = new NestedScrollView(this);
         scroll.setClipToPadding(false);
         scroll.addView(column, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
-        FrameLayout root = new FrameLayout(this);
+        root = new FrameLayout(this);
         root.addView(scroll);
         if (GlassStyle.enabled(this)) root.setBackgroundResource(R.drawable.bg_glass_mesh);
         setContentView(root);
@@ -80,6 +82,12 @@ public abstract class SubScreenActivity extends AppCompatActivity {
 
     /** Adds the sections. {@code state} is the saved state on the first call only. */
     protected abstract void build(@NonNull LinearLayout screen, @Nullable Bundle state);
+
+    /** The scrolling page that holds the sections. */
+    @NonNull protected final NestedScrollView scroller() { return scroll; }
+
+    /** The window's frame, for things that float over the page; it is padded above the system bars. */
+    @NonNull protected final FrameLayout overlay() { return root; }
 
     /** Replaces the sections after something they show has changed. */
     protected final void rebuild() {

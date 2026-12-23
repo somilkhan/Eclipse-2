@@ -537,7 +537,7 @@
     <string name="ig_reels_filter_min_views">Minsta antal visningar</string>
     <string name="ig_reels_filter_section">Innehållsfilter</string>
     <string name="ig_reels_filter_threshold_title">Gränser för visningar / gillamarkeringar</string>
-    <string name="feature_unsupported">Stöds inte på den här Instagram-versionen</string>
+    <string name="feature_unsupported">Fungerar inte på den här Instagram-versionen än</string>
     <string name="requires_android_15">Kräver Android 15+</string>
     <string name="theme_accent_color">Accentfärg</string>
     <string name="theme_accent_only">Färglägg bara accenten</string>
@@ -675,8 +675,6 @@
     <string name="patch_no_file">Ingen fil än?</string>
     <string name="patch_no_file_sub">Hämta den testade versionen</string>
     <string name="patch_get">Hämta</string>
-    <string name="patch_keep">Spara den patchade filen i stället för att installera</string>
-    <string name="patch_only">Patcha och spara</string>
     <string name="patch_keep_in">I %1$s</string>
     <string name="patch_go">Patcha och installera</string>
     <string name="patch_install_again">Installera</string>
@@ -934,4 +932,5 @@
     <string name="home_out_title">Instagram %1$s har kommit</string>
     <string name="home_out_body">Stödet kontrolleras fortfarande. Stanna på %1$s så länge.</string>
     <string name="home_out_body_on">Du har %1$s. Stödet kontrolleras fortfarande, så vissa funktioner kanske inte fungerar än. Nyaste versionen som stöds är %2$s.</string>
+    <string name="feature_no_effect">Ingen effekt</string>
 </resources>

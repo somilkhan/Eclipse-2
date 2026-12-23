@@ -63,6 +63,7 @@ public class ExactTimestampHook {
                 DexKitCache.saveMethod(CACHE_KEY, target);
             } catch (Throwable t) {
                 ModuleLog.line(TAG + "❌ " + t);
+                FeatureStatusTracker.setBroken("ExactTimestamps", "lookup failed");
                 return;
             }
         }

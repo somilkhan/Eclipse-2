@@ -52,7 +52,10 @@ public final class ChatBackdropHook {
     private ChatBackdropHook() {}
 
     private static int style() {
-        return FeatureFlags.seekBarDesign(FeatureFlags.seekBarChat);
+        int style = FeatureFlags.seekBarDesign(FeatureFlags.seekBarChat);
+        // A downloaded chat scene (Cosmetics) needs the backdrop even with no character on.
+        if (style <= 0 && io.github.somilkhan.instaeclipse2.ui.cosmetics.Cosmetics.active(io.github.somilkhan.instaeclipse2.ui.cosmetics.Cosmetics.P_CHAT)) return 1;
+        return style;
     }
 
     /** Called on every activity resume. */
@@ -69,12 +72,37 @@ public final class ChatBackdropHook {
             }
             if (containerId == 0) return;
             View root = a.getWindow().getDecorView();
-            if (watched.add(root)) root.getViewTreeObserver().addOnGlobalLayoutListener(() -> find(root));
+            if (watched.add(root)) root.getViewTreeObserver().addOnGlobalLayoutListener(() -> findSoon(root));
             find(root);
         } catch (Throwable t) {
             ModuleLog.line(TAG + "⚠️ watch: " + t);
         }
     }
+
+    private static long lastFind;
+    private static boolean findQueued;
+
+    /**
+     * A layout happened: look for the chat at most every 200 ms. The look walks the whole window,
+     * and a scrolling feed lays out many times a second; the first layout after a quiet moment
+     * (a chat opening) still looks right away.
+     */
+    private static void findSoon(View root) {
+        long now = SystemClock.uptimeMillis();
+        if (now - lastFind >= FIND_GAP_MS) {
+            lastFind = now;
+            find(root);
+        } else if (!findQueued) {
+            findQueued = true;
+            root.postDelayed(() -> {
+                findQueued = false;
+                lastFind = SystemClock.uptimeMillis();
+                if (root.isAttachedToWindow()) find(root);
+            }, FIND_GAP_MS - (now - lastFind));
+        }
+    }
+
+    private static final long FIND_GAP_MS = 200;
 
     private static void find(View root) {
         try {
@@ -186,7 +214,8 @@ public final class ChatBackdropHook {
         currentWall = new WeakReference<>(wv);
         // A Character scene follows the character, so a new character redraws it.
         String key = json + "|" + dark + "|" + FeatureFlags.chatWallpaperTilt
-                + (spec.kind == WallpaperSpec.CHARACTER ? "|" + WallpaperView.characterStyle(spec.key) : "");
+                + (spec.kind == WallpaperSpec.CHARACTER ? "|" + WallpaperView.characterStyle(spec.key) : "")
+                + (spec.kind == WallpaperSpec.CATALOG ? "|" + catalogVersion(ctx, spec.key) : "");
         if (!key.equals(wv.getTag())) {
             wv.setTag(key);
             wv.setDarkMode(dark);
@@ -195,6 +224,16 @@ public final class ChatBackdropHook {
             ModuleLog.line(TAG + "wallpaper in chat: kind " + spec.kind + " " + spec.key);
         }
         return true;
+    }
+
+    /** The downloaded version of a catalog wallpaper ("" while it isn't there), so a finished download or update redraws. */
+    private static String catalogVersion(Context ctx, String id) {
+        try {
+            io.github.somilkhan.instaeclipse2.ui.cosmetics.CosmeticCatalog.Item it = io.github.somilkhan.instaeclipse2.ui.cosmetics.CosmeticStore.installed(ctx, id);
+            return it == null ? "" : it.version();
+        } catch (Throwable t) {
+            return "";
+        }
     }
 
     /** The open chat's thread id, for "this chat only" in the Wallpapers page; null outside a chat. */
@@ -222,7 +261,7 @@ public final class ChatBackdropHook {
         }
     }
 
-    public static final class Backdrop extends View {
+    public static final class Backdrop extends View implements io.github.somilkhan.instaeclipse2.ui.seekbar.CardStills.Pending {
         private static final float R0 = 1000f;          // shaders are made at this radius and scaled
         private static final long WAVE_MS = 1400;
         private static final float[] SX = {0.19f, 0.13f, 0.16f}, SY = {0.15f, 0.21f, 0.11f};
@@ -233,6 +272,7 @@ public final class ChatBackdropHook {
         private final RadialGradient[] blobs = new RadialGradient[3];
         private RadialGradient wave;
         private final Runnable tick = this::invalidate;
+        private final io.github.somilkhan.instaeclipse2.utils.pacing.FrameTrace trace = new io.github.somilkhan.instaeclipse2.utils.pacing.FrameTrace("chat backdrop");
         private int style = -1;
         private int first;                               // which blob gets which colour, moves on each send
         private float phase = (SystemClock.uptimeMillis() % 100000) / 1000f;
@@ -252,6 +292,32 @@ public final class ChatBackdropHook {
             setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         }
 
+        /** Holds one frame of the scene (a still wallpaper): nothing ticks, no battery use. */
+        public void setStill(boolean on) {
+            if (still == on) return;
+            still = on;
+            if (on) sceneMs = STILL_MS;
+            dirty = true;
+            invalidate();
+        }
+
+        /** A card's still picture: one frame, drawn straight onto the canvas (the off-screen picture has no next frame to wait for). */
+        public void stillFrame() {
+            setStill(true);
+            direct = true;
+        }
+
+        private static final long STILL_MS = 40000;
+        private boolean still, direct;
+        /** The scene's program is being compiled in the background; a still picture waits for it. */
+        private volatile boolean compiling;
+        private static final android.os.Handler BACKDROP_MAIN = new android.os.Handler(android.os.Looper.getMainLooper());
+
+        @Override
+        public boolean stillPending() {
+            return compiling;
+        }
+
         public void restyle(int s) {
             if (s <= 0) {
                 if (getVisibility() != GONE) setVisibility(GONE);
@@ -267,7 +333,22 @@ public final class ChatBackdropHook {
         private void build() {
             sky = null;
             builtColours = io.github.somilkhan.instaeclipse2.ui.seekbar.CustomCharacter.coloursVersion;
-            scene = android.os.Build.VERSION.SDK_INT >= 33 ? io.github.somilkhan.instaeclipse2.ui.seekbar.SceneGpu.chat(style) : null;
+            scene = android.os.Build.VERSION.SDK_INT >= 33 ? io.github.somilkhan.instaeclipse2.ui.seekbar.SceneGpu.chatIfReady(style) : null;
+            compiling = scene == null && io.github.somilkhan.instaeclipse2.ui.seekbar.SceneGpu.hasChat(style);
+            if (compiling) {
+                // Never compile on the UI thread: the blobs show until the scene is ready (a moment).
+                int want = style;
+                io.github.somilkhan.instaeclipse2.ui.seekbar.SceneGpu.compileChat(want, () -> BACKDROP_MAIN.post(() -> {
+                    // not View.post: a detached still preview would never run it
+                    if (style != want) return;
+                    compiling = false;
+                    Object made = io.github.somilkhan.instaeclipse2.ui.seekbar.SceneGpu.chatIfReady(want);
+                    if (made == null) return;
+                    scene = made;
+                    dirty = true;
+                    invalidate();
+                }));
+            }
             dirty = true;
             int[] p = StoryBarArt.palette(style);
             float[] hsv = new float[3];
@@ -321,7 +402,9 @@ public final class ChatBackdropHook {
         }
 
         private boolean moving() {
+            if (still) return false;
             if (!visible || !isAttachedToWindow() || !ValueAnimator.areAnimatorsEnabled()) return false;
+            if (io.github.somilkhan.instaeclipse2.ui.seekbar.PlacePreviewView.resting(this)) return false;   // a picker card not chosen
             if (pm == null) pm = (PowerManager) getContext().getSystemService(Context.POWER_SERVICE);
             return pm == null || !pm.isPowerSaveMode();
         }
@@ -344,7 +427,7 @@ public final class ChatBackdropHook {
             }
             last = now;
 
-            if (scene != null && android.os.Build.VERSION.SDK_INT >= 33) {
+            if (android.os.Build.VERSION.SDK_INT >= 33 && (scene != null || cosmetic() != null)) {
                 drawScene(canvas, w, h, moving);
             } else {
                 float r = Math.max(w, h) * 0.6f;
@@ -378,29 +461,55 @@ public final class ChatBackdropHook {
 
             removeCallbacks(tick);
             if (!moving) return;
+            trace.frame();
             if (waveAt >= 0) postInvalidateOnAnimation();
-            else postDelayed(tick, scene != null ? 33 : 66);
+            else postDelayed(tick, scene != null || cosmetic() != null ? 50 : 66);
         }
 
         /**
-         * The scene at about 30 frames a second, drawn small off the UI thread and stretched over the
+         * The scene at about 20 frames a second (its motions are slow drifts), drawn small off the UI thread and stretched over the
          * chat (SceneRenderer). Its clock only runs while it moves, so a pause keeps the frame.
          */
         @androidx.annotation.RequiresApi(33)
         private void drawScene(Canvas canvas, int w, int h, boolean moving) {
-            android.graphics.RuntimeShader s = (android.graphics.RuntimeShader) scene;
+            io.github.somilkhan.instaeclipse2.ui.cosmetics.CosmeticShader.Program cp = cosmetic();
+            if (cp != null && cp != lastCosmetic) dirty = true;
+            lastCosmetic = cp;
+            android.graphics.RuntimeShader s = cp != null ? (android.graphics.RuntimeShader) cp.shader : (android.graphics.RuntimeShader) scene;
+            if (s == null) return;
             if (renderer == null) renderer = new io.github.somilkhan.instaeclipse2.ui.seekbar.SceneRenderer(this);
+            if (direct) {
+                boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+                if (cp != null) {
+                    io.github.somilkhan.instaeclipse2.ui.cosmetics.CosmeticShader.bind(cp, w, h, sceneMs / 1000f, dark,
+                            io.github.somilkhan.instaeclipse2.ui.cosmetics.Cosmetics.accent(), 0f, 0f, 1f);
+                } else {
+                    s.setFloatUniform("uRes", w, h);
+                    s.setFloatUniform("uT", sceneMs / 1000f);
+                    s.setFloatUniform("uDark", dark ? 1f : 0f);
+                }
+                paint.setShader(s);
+                paint.setAlpha(255);
+                canvas.drawRect(0, 0, w, h, paint);
+                paint.setShader(null);
+                return;
+            }
             io.github.somilkhan.instaeclipse2.ui.seekbar.SceneRenderer sr = (io.github.somilkhan.instaeclipse2.ui.seekbar.SceneRenderer) renderer;
             long now = SystemClock.uptimeMillis();
             android.graphics.Bitmap f = sr.frame();
-            if (f == null || dirty || moving && now - sceneLast >= 30) {
+            if (f == null || dirty || moving && now - sceneLast >= 45) {
                 if (moving && sceneLast != 0) sceneMs = (sceneMs + Math.min(100, now - sceneLast)) % io.github.somilkhan.instaeclipse2.ui.seekbar.SceneShaders.CHAT_LOOP;
                 sceneLast = moving ? now : 0;
                 dirty = false;
                 boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-                s.setFloatUniform("uRes", sr.width(w), sr.height(h));
-                s.setFloatUniform("uT", sceneMs / 1000f);
-                s.setFloatUniform("uDark", dark ? 1f : 0f);
+                if (cp != null) {
+                    io.github.somilkhan.instaeclipse2.ui.cosmetics.CosmeticShader.bind(cp, sr.width(w), sr.height(h), sceneMs / 1000f, dark,
+                            io.github.somilkhan.instaeclipse2.ui.cosmetics.Cosmetics.accent(), 0f, 0f, 1f);
+                } else {
+                    s.setFloatUniform("uRes", sr.width(w), sr.height(h));
+                    s.setFloatUniform("uT", sceneMs / 1000f);
+                    s.setFloatUniform("uDark", dark ? 1f : 0f);
+                }
                 try {
                     sr.render(s, w, h);
                 } catch (Throwable t) {
@@ -415,6 +524,21 @@ public final class ChatBackdropHook {
         }
 
         private long sceneLast;
+        private Object lastCosmetic;
+
+        /** A downloaded chat scene in use and compiled, else null (the character's own scene draws). */
+        @androidx.annotation.Nullable
+        private io.github.somilkhan.instaeclipse2.ui.cosmetics.CosmeticShader.Program cosmetic() {
+            if (android.os.Build.VERSION.SDK_INT < 33) return null;
+            io.github.somilkhan.instaeclipse2.ui.cosmetics.CosmeticShader.Program p = io.github.somilkhan.instaeclipse2.ui.cosmetics.Cosmetics.part(
+                    getContext(), io.github.somilkhan.instaeclipse2.ui.cosmetics.Cosmetics.P_CHAT);
+            // a character whose chat scene is a downloaded pack (the plain sky until it is here)
+            if (p == null && !io.github.somilkhan.instaeclipse2.ui.cosmetics.Cosmetics.active(io.github.somilkhan.instaeclipse2.ui.cosmetics.Cosmetics.P_CHAT)
+                    && io.github.somilkhan.instaeclipse2.ui.cosmetics.CharacterPacks.hosted(style)) {
+                p = io.github.somilkhan.instaeclipse2.ui.cosmetics.CharacterPacks.chat(getContext(), style);
+            }
+            return p != null && p.shader instanceof android.graphics.RuntimeShader ? p : null;
+        }
         private boolean dirty = true;
         private Object renderer;
         private final android.graphics.Rect dst = new android.graphics.Rect();
@@ -456,7 +580,22 @@ public final class ChatBackdropHook {
             canvas.translate(w / 2f + w * 0.015f * (float) Math.sin(phase * 0.12f), h);
             canvas.drawPath(sky, skyPaint);
             canvas.restoreToCount(n);
+            if (style >= 38 && io.github.somilkhan.instaeclipse2.ui.seekbar.Motifs.has(style)) {
+                // The vibe's own things (notes, planets, picks, roses...) float up slowly behind the chat.
+                boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+                for (int i = 0; i < 9; i++) {
+                    float hx = (float) ((Math.sin(i * 12.9898) * 43758.5453) % 1.0 + 1.0) % 1f;
+                    float k = ((phase / 38f + i / 9f) % 1f + 1f) % 1f;
+                    float x = w * (0.06f + 0.88f * hx) + w * 0.03f * (float) Math.sin(phase * 0.4f + i);
+                    float y = h * (1.05f - 1.1f * k);
+                    float a = Math.min(1f, Math.min(k, 1f - k) * 6f) * (dark ? 0.34f : 0.28f);
+                    io.github.somilkhan.instaeclipse2.ui.seekbar.Motifs.draw(canvas, motifPaint, style, i, x, y, w * (0.03f + 0.012f * (i % 3)),
+                            18f * (float) Math.sin(phase * 0.5f + i), a, false);
+                }
+            }
         }
+
+        private final Paint motifPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
         private static int blend(int a, int b) {
             return Color.rgb((Color.red(a) + Color.red(b)) / 2, (Color.green(a) + Color.green(b)) / 2, (Color.blue(a) + Color.blue(b)) / 2);

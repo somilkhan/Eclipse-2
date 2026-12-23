@@ -109,6 +109,12 @@ public final class HistoryCapture {
         MAIN.postDelayed(HistoryCapture::tick, TICK);
     }
 
+    /** When anything in the window last scrolled; looks wait until the page has settled. */
+    private static volatile long scrolledAt;
+    private static final long SETTLE_MS = 400;
+    private static final java.util.Set<View> SCROLL_WATCHED =
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
     private static void tick() {
         Activity a = screen.get();
         if (a == null || a.isFinishing() || a.isDestroyed() || !FeatureCatalog.on("history_enabled")) {
@@ -126,6 +132,13 @@ public final class HistoryCapture {
         }
         long now = SystemClock.elapsedRealtime(), passed = Math.min(now - lastTick, 2 * TICK);
         lastTick = now;
+        if (SCROLL_WATCHED.add(decor)) decor.getViewTreeObserver().addOnScrollChangedListener(() -> scrolledAt = SystemClock.elapsedRealtime());
+        if (now - scrolledAt < SETTLE_MS) {
+            // The page is moving: nothing stays on screen long enough to count, and the look walks
+            // the whole window several times, which made a scroll stutter twice a second.
+            MAIN.postDelayed(HistoryCapture::tick, TICK);
+            return;
+        }
         try {
             if (decor.hasWindowFocus()) look(a, decor, now, passed); // not under our menu or a dialog
         } catch (Throwable t) {

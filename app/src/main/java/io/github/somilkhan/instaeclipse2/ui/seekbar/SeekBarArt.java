@@ -23,6 +23,9 @@ public final class SeekBarArt {
 
     /** 0 is Instagram's own bar; 1..COUNT are the designs below. */
     public static final int COUNT = 45;
+    /** Ids 30..37 were a pack that was taken out; they stay empty so the other designs keep their saved numbers. */
+    static final int GONE_FIRST = 30, GONE_LAST = 37;
+    private static final int GONE = R.string.sb_style_default, GONE_DESC = R.string.sb_desc_default;
     static final int STRETCH = 18, CHARGE = 19;
     /** The designs from here on are drawn on the GPU only and need Android 13. */
     private static final int GPU_ONLY = 13;
@@ -34,9 +37,9 @@ public final class SeekBarArt {
             R.string.sb_style_katana, R.string.sb_style_chase, R.string.sb_style_stretch, R.string.sb_style_charge,
             R.string.sb_style_picture, R.string.sb_style_jordan, R.string.sb_style_palestine, R.string.sb_style_france,
             R.string.sb_style_uk, R.string.sb_style_england, R.string.sb_style_russia, R.string.sb_style_india,
-            R.string.sb_style_ninja, R.string.sb_style_sea, R.string.sb_style_eminem, R.string.sb_style_nf,
-            R.string.sb_style_logic, R.string.sb_style_cordae, R.string.sb_style_snoop, R.string.sb_style_cairokee,
-            R.string.sb_style_josha, R.string.sb_style_revive, R.string.sb_style_mic_drop, R.string.sb_style_storm_keys,
+            R.string.sb_style_ninja, R.string.sb_style_sea, GONE, GONE,
+            GONE, GONE, GONE, GONE,
+            GONE, GONE, R.string.sb_style_mic_drop, R.string.sb_style_storm_keys,
             R.string.sb_style_orbit, R.string.sb_style_paper_plane, R.string.sb_style_lowrider, R.string.sb_style_cairo_rock,
             R.string.sb_style_black_rose, R.string.sb_style_phoenix};
     public static final int[] DESCS = {
@@ -47,9 +50,9 @@ public final class SeekBarArt {
             R.string.sb_desc_katana, R.string.sb_desc_chase, R.string.sb_desc_stretch, R.string.sb_desc_charge,
             R.string.sb_desc_picture, R.string.sb_desc_jordan, R.string.sb_desc_palestine, R.string.sb_desc_france,
             R.string.sb_desc_uk, R.string.sb_desc_england, R.string.sb_desc_russia, R.string.sb_desc_india,
-            R.string.sb_desc_ninja, R.string.sb_desc_sea, R.string.sb_desc_eminem, R.string.sb_desc_nf,
-            R.string.sb_desc_logic, R.string.sb_desc_cordae, R.string.sb_desc_snoop, R.string.sb_desc_cairokee,
-            R.string.sb_desc_josha, R.string.sb_desc_revive, R.string.sb_desc_mic_drop, R.string.sb_desc_storm_keys,
+            R.string.sb_desc_ninja, R.string.sb_desc_sea, GONE_DESC, GONE_DESC,
+            GONE_DESC, GONE_DESC, GONE_DESC, GONE_DESC,
+            GONE_DESC, GONE_DESC, R.string.sb_desc_mic_drop, R.string.sb_desc_storm_keys,
             R.string.sb_desc_orbit, R.string.sb_desc_paper_plane, R.string.sb_desc_lowrider, R.string.sb_desc_cairo_rock,
             R.string.sb_desc_black_rose, R.string.sb_desc_phoenix};
 
@@ -86,8 +89,44 @@ public final class SeekBarArt {
 
     /** Whether this phone can draw a design at all. */
     public static boolean available(int style) {
+        if (gone(style)) return false;
         return style >= 0 && style < GPU_ONLY || style == CustomCharacter.STYLE
                 || style <= COUNT && android.os.Build.VERSION.SDK_INT >= 33;
+    }
+
+    /** A design number that no longer exists (a removed pack). */
+    public static boolean gone(int style) {
+        return style >= GONE_FIRST && style <= GONE_LAST;
+    }
+
+    /**
+     * A saved design made safe to use: a removed one becomes {@code fallback} (0 = Instagram's own,
+     * -1 = same as Characters for a place), and anything out of range too.
+     */
+    public static int clean(int style, int fallback) {
+        return gone(style) || style > COUNT || style < -1 ? fallback : style;
+    }
+
+    /**
+     * Compiles the designs' programs on a background thread, in this order, so a screen of live
+     * cards opens and scrolls without stalls; {@code eachDone} runs (on that thread) after each one.
+     */
+    public static void warm(int[] styles, Runnable eachDone) {
+        if (android.os.Build.VERSION.SDK_INT >= 33) warm33(styles, eachDone);
+    }
+
+    @androidx.annotation.RequiresApi(33)
+    private static void warm33(int[] styles, Runnable eachDone) {
+        int n = 0;
+        int[] gpu = new int[styles.length];
+        for (int st : styles) if (st > 0 && st <= COUNT && st != CustomCharacter.STYLE && !gone(st)) gpu[n++] = st;
+        SeekBarGpu.warm(java.util.Arrays.copyOf(gpu, n), eachDone);
+    }
+
+    /** A card of this design was touched: compile it ahead of the grid's queue. */
+    public static void urgent(int style) {
+        if (android.os.Build.VERSION.SDK_INT >= 33 && style > 0 && style <= COUNT && style != CustomCharacter.STYLE && !gone(style))
+            SeekBarGpu.urgent(style);
     }
 
     /** The colour for the played part (red, green, blue, 0..1), or null for the design's own. */
@@ -103,7 +142,11 @@ public final class SeekBarArt {
         }
         if (android.os.Build.VERSION.SDK_INT >= 33 && !gpuFailed) {
             try {
-                if (gpu == null) gpu = new SeekBarGpu(style);
+                if (gpu == null) {
+                    // still compiling in the background: leave this frame empty instead of freezing the screen
+                    if (SeekBarGpu.warming(style)) return true;
+                    gpu = new SeekBarGpu(style);
+                }
                 gpu.tint(tint);
                 gpu.draw(c, left, right, cy, prog, touching, dp, nowMs);
                 return true;

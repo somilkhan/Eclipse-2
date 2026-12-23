@@ -81,6 +81,9 @@ final class OtaCheck {
             }
         } else if (u != null) {
             result = OtaManifest.name(u.build) + " is here already";
+        } else {
+            String why = m.skipped(own, loader, ig, store.bad());
+            if (!why.isEmpty()) result += " (" + why + ")";
         }
         HashSet<String> keep = new HashSet<>();
         if (running > 0) keep.add(OtaManifest.fileName(running));

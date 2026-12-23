@@ -86,26 +86,9 @@
     <string name="anim_place_reels">Reels-spolfält</string>
     <string name="anim_place_feed">Flödets videofält</string>
     <string name="anim_place_chat">Levande chattbakgrund</string>
-    <string name="sb_style_eminem">Eminem</string>
-    <string name="sb_style_nf">NF</string>
-    <string name="sb_style_logic">Logic</string>
-    <string name="sb_style_cordae">Cordae</string>
-    <string name="sb_style_snoop">Snoop Dogg</string>
-    <string name="sb_style_cairokee">Cairokee</string>
-    <string name="sb_style_josha">Josh A</string>
-    <string name="sb_style_revive">Lil Revive</string>
-    <string name="sb_desc_eminem">En Eminem i fan art med blekt snaggad frisyr rappar i mikrofonen på en anteckningsboksida. Gilla och han släpper micken: en tryckvåg och flygande sidor.</string>
-    <string name="sb_desc_nf">En NF i fan art helt i svart går på pianotangenter. Gilla och ett klaviatur reser sig under ett regnmoln.</string>
-    <string name="sb_desc_logic">En Logic i fan art med keps och glasögon färdas över en stjärnhimmel. Gilla och han pekar uppåt när en raket flyger förbi planeterna.</string>
-    <string name="sb_desc_cordae">En Cordae i fan art med twists och ett varmt leende går på solsken. Gilla och solen går upp medan ett pappersflygplan cirklar runt honom.</string>
-    <string name="sb_desc_snoop">En Snoop Dogg i fan art med långa flätor och runda solglasögon lutar sig tillbaka i solnedgången. Gilla och en lowrider studsar förbi palmerna.</string>
-    <string name="sb_desc_cairokee">Sångaren i Cairokee i fan art spelar gitarr över Nilen. Gilla och bandet ansluter framför Kairo i skymningen.</string>
-    <string name="sb_desc_josha">En Josh A i fan art med svart luva håller en svart ros. Gilla och fullmånen stiger medan mörka kronblad faller.</string>
-    <string name="sb_desc_revive">En Lil Revive i fan art i svart och eldrött går på en hjärtslagslinje. Gilla och fenixvingar öppnar sig bakom honom.</string>
     <string name="sb_pack_cartoons">Tecknat</string>
     <string name="sb_pack_effects">Effekter</string>
     <string name="sb_pack_countries">Länder</string>
-    <string name="sb_pack_artists">Artister</string>
     <string name="sb_pack_vibes">Musikvibbar</string>
     <string name="sb_pack_yours">Din egen</string>
     <string name="sb_style_mic_drop">Mic Drop</string>
@@ -129,4 +112,5 @@
     <string name="sb_pic_position_hint">Dra för att flytta, nyp för att zooma. Delen i rutan används.</string>
     <string name="sb_pic_use">Använd</string>
     <string name="sb_pic_whole">Hela bilden</string>
+    <string name="ring_color_off_character">Av medan en figur ritar storyringarna. Välj Instagrams ring under Figurer för att använda en färg.</string>
 </resources>

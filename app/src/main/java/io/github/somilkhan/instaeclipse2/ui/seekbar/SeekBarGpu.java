@@ -41,8 +41,103 @@ final class SeekBarGpu {
 
     SeekBarGpu(int style) {
         this.style = style;
-        shader = new RuntimeShader(SeekBarShaders.source(style));
+        shader = program(style);
         paint.setShader(shader);
+    }
+
+    /**
+     * One compiled program per design, shared by every bar, card and like of that design: compiling
+     * the source is the slow part (up to a few hundred ms for the big ones), and a uniform set on a
+     * shared shader only changes the draws recorded after it.
+     */
+    private static final android.util.SparseArray<RuntimeShader> PROGRAMS = new android.util.SparseArray<>();
+    private static final java.util.Set<Integer> QUEUED = new java.util.HashSet<>();
+    private static java.util.concurrent.ExecutorService warmer;
+
+    static RuntimeShader program(int style) {
+        synchronized (PROGRAMS) {
+            RuntimeShader s = PROGRAMS.get(style);
+            if (s != null) return s;
+        }
+        RuntimeShader made = new RuntimeShader(SeekBarShaders.source(style));
+        synchronized (PROGRAMS) {
+            RuntimeShader s = PROGRAMS.get(style);
+            if (s != null) return s;
+            PROGRAMS.put(style, made);
+            return made;
+        }
+    }
+
+    /** Whether the program is compiled, so the first draw does not stall the screen. */
+    static boolean ready(int style) {
+        synchronized (PROGRAMS) {
+            return PROGRAMS.get(style) != null;
+        }
+    }
+
+    /** Whether a background compile was asked for this design and has not finished yet. */
+    static boolean warming(int style) {
+        synchronized (PROGRAMS) {
+            return QUEUED.contains(style) && PROGRAMS.get(style) == null;
+        }
+    }
+
+    /** Runs a compile job on the shared background thread (one at a time, low priority). */
+    static void background(Runnable job) {
+        synchronized (PROGRAMS) {
+            if (warmer == null) warmer = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+                Thread t = new Thread(r, "IE-shader-warm");
+                t.setPriority(Thread.NORM_PRIORITY - 1);
+                t.setDaemon(true);
+                return t;
+            });
+        }
+        warmer.execute(() -> {
+            try {
+                job.run();
+            } catch (Throwable ignored) {
+                // the card's own draw tries again and falls back to the drawn version
+            }
+        });
+    }
+
+    /**
+     * A card was touched: its design compiles now on a thread of its own, not behind the rest of
+     * the grid's queue (the card shows its still picture until then, the UI never waits).
+     */
+    static void urgent(int style) {
+        if (ready(style)) return;
+        Thread t = new Thread(() -> {
+            try {
+                program(style);
+            } catch (Throwable ignored) {
+            }
+        }, "IE-shader-now");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /** Compiles these designs on a background thread, in this order, so a screen full of cards opens without a freeze. */
+    static void warm(int[] styles, @Nullable Runnable eachDone) {
+        java.util.List<Integer> todo = new java.util.ArrayList<>();
+        synchronized (PROGRAMS) {
+            for (int st : styles) {
+                if (PROGRAMS.get(st) == null && QUEUED.add(st)) todo.add(st);
+            }
+            if (todo.isEmpty()) return;
+        }
+        for (int st : todo) {
+            background(() -> {
+                try {
+                    program(st);
+                } finally {
+                    synchronized (PROGRAMS) {
+                        QUEUED.remove(st);
+                    }
+                    if (eachDone != null) eachDone.run();
+                }
+            });
+        }
     }
 
     /** The colour for the played part, or null for the design's own. */

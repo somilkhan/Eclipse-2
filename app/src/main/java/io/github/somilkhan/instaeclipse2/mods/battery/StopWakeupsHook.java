@@ -183,30 +183,58 @@ public final class StopWakeupsHook {
             }
         };
 
-        Class<?> impl;
+        // The real class comes from the app's own JobScheduler service: the hidden
+        // android.app.JobSchedulerImpl name is only a fallback, and JobScheduler itself is abstract.
+        java.util.LinkedHashSet<Class<?>> impls = new java.util.LinkedHashSet<>();
+        String source = "none";
         try {
-            impl = Class.forName("android.app.JobSchedulerImpl");
-        } catch (Throwable t) {
-            impl = JobScheduler.class; // last resort (abstract - hook may be inert); fail open
+            android.app.Application app = io.github.somilkhan.instaeclipse2.compat.AndroidAppHelper.currentApplication();
+            JobScheduler js = app == null ? null : app.getSystemService(JobScheduler.class);
+            if (js != null) {
+                impls.add(js.getClass());
+                source = "service " + js.getClass().getName();
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            if (impls.add(Class.forName("android.app.JobSchedulerImpl")) && impls.size() == 1) {
+                source = "name android.app.JobSchedulerImpl";
+            }
+        } catch (Throwable ignored) {
         }
 
-        int n = 0;
-        try {
-            XposedHelpers.findAndHookMethod(impl, "schedule", JobInfo.class, jobHook);
-            n++;
-        } catch (Throwable ignored) {
+        Set<Method> hooked = new java.util.HashSet<>();
+        for (Class<?> impl : impls) {
+            hookConcrete(impl, "schedule", new Class<?>[]{JobInfo.class}, jobHook, hooked);
+            hookConcrete(impl, "enqueue", new Class<?>[]{JobInfo.class, JobWorkItem.class}, jobHook, hooked);
         }
-        try {
-            XposedHelpers.findAndHookMethod(impl, "enqueue", JobInfo.class, JobWorkItem.class, jobHook);
-            n++;
-        } catch (Throwable ignored) {
-        }
+        int n = hooked.size();
+        ModuleLog.line("(InstaEclipse | StopWakeups): JobScheduler class from " + source);
         if (n > 0) {
             FeatureStatusTracker.setHooked("StopBackgroundPrefetch");
             ModuleLog.line("(Eclipse 2 | StopWakeups): ✅ JobScheduler hooks: " + n);
         } else {
             ModuleLog.line("(Eclipse 2 | StopWakeups): ⚠️ could not hook JobScheduler.schedule");
             FeatureStatusTracker.setBroken("StopBackgroundPrefetch", "Android's job scheduler could not be hooked");
+        }
+    }
+
+    /** Hooks the nearest non-abstract declaration of {@code name} from {@code cls} up to JobScheduler. */
+    private static void hookConcrete(Class<?> cls, String name, Class<?>[] params,
+                                     XC_MethodHook hook, Set<Method> hooked) {
+        for (Class<?> c = cls; c != null && c != JobScheduler.class && c != Object.class; c = c.getSuperclass()) {
+            try {
+                Method m = c.getDeclaredMethod(name, params);
+                if (java.lang.reflect.Modifier.isAbstract(m.getModifiers())) return;
+                if (hooked.contains(m)) return;
+                XposedBridge.hookMethod(m, hook);
+                hooked.add(m);
+                return;
+            } catch (NoSuchMethodException ignored) {
+                // Declared further up.
+            } catch (Throwable t) {
+                return;
+            }
         }
     }
 }

@@ -86,26 +86,9 @@
     <string name="anim_place_reels">شريط تقديم الريلز</string>
     <string name="anim_place_feed">شريط فيديو الخلاصة</string>
     <string name="anim_place_chat">خلفية دردشة حية</string>
-    <string name="sb_style_eminem">Eminem</string>
-    <string name="sb_style_nf">NF</string>
-    <string name="sb_style_logic">Logic</string>
-    <string name="sb_style_cordae">Cordae</string>
-    <string name="sb_style_snoop">Snoop Dogg</string>
-    <string name="sb_style_cairokee">كايروكي</string>
-    <string name="sb_style_josha">Josh A</string>
-    <string name="sb_style_revive">Lil Revive</string>
-    <string name="sb_desc_eminem">رسم معجبين لـ Eminem بشعر قصير فاتح يغني في الميكروفون على صفحة دفتر. اضغط إعجاب فيُسقط الميكروفون: موجة صدمة وأوراق تتطاير.</string>
-    <string name="sb_desc_nf">رسم معجبين لـ NF بالأسود كله يمشي على مفاتيح البيانو. اضغط إعجاب فيرتفع بيانو تحت سحابة ممطرة.</string>
-    <string name="sb_desc_logic">رسم معجبين لـ Logic بقبعته ونظارته فوق سماء من النجوم. اضغط إعجاب فيشير للأعلى وصاروخ يمر بين الكواكب.</string>
-    <string name="sb_desc_cordae">رسم معجبين لـ Cordae بضفائره القصيرة وابتسامته الدافئة يمشي على أشعة الشمس. اضغط إعجاب فتشرق الشمس وطائرة ورقية تدور حوله.</string>
-    <string name="sb_desc_snoop">رسم معجبين لـ Snoop Dogg بضفائر طويلة ونظارة مستديرة يسترخي على غروب الشمس. اضغط إعجاب فتمر سيارة لورايدر تقفز بين النخيل.</string>
-    <string name="sb_desc_cairokee">مغني كايروكي برسم معجبين يعزف على جيتاره فوق النيل. اضغط إعجاب فتنضم إليه الفرقة أمام القاهرة وقت الغروب.</string>
-    <string name="sb_desc_josha">رسم معجبين لـ Josh A بقلنسوته السوداء يحمل وردة سوداء. اضغط إعجاب فيطلع البدر وتتساقط بتلات داكنة.</string>
-    <string name="sb_desc_revive">رسم معجبين لـ Lil Revive بالأسود والأحمر الناري يمشي على خط نبض القلب. اضغط إعجاب فتنفتح أجنحة العنقاء خلفه.</string>
     <string name="sb_pack_cartoons">رسوم كرتونية</string>
     <string name="sb_pack_effects">مؤثرات</string>
     <string name="sb_pack_countries">دول</string>
-    <string name="sb_pack_artists">فنانون</string>
     <string name="sb_pack_vibes">أجواء موسيقية</string>
     <string name="sb_pack_yours">الخاص بك</string>
     <string name="sb_style_mic_drop">إسقاط المايك</string>
@@ -129,4 +112,5 @@
     <string name="sb_pic_position_hint">اسحب للتحريك وقرّب بإصبعين للتكبير. يُستخدم الجزء داخل المربع.</string>
     <string name="sb_pic_use">استخدام</string>
     <string name="sb_pic_whole">الصورة كاملة</string>
+    <string name="ring_color_off_character">متوقف بينما ترسم شخصية حلقات القصص. اختر حلقة إنستغرام في الشخصيات لاستخدام لون.</string>
 </resources>

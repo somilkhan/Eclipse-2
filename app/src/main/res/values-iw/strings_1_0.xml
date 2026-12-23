@@ -353,7 +353,7 @@
     <string name="ig_reels_filter_min_views">מינימום צפיות</string>
     <string name="ig_reels_filter_section">מסנני תוכן</string>
     <string name="ig_reels_filter_threshold_title">ספי צפיות / לייקים</string>
-    <string name="feature_unsupported">לא נתמך בגרסת Instagram זו</string>
+    <string name="feature_unsupported">עדיין לא עובד בגרסת Instagram זו</string>
     <string name="requires_android_15">דורש Android 15 ומעלה</string>
     <string name="theme_accent_color">צבע הדגשה</string>
     <string name="theme_accent_only">צבע מחדש את ההדגשה בלבד</string>
@@ -456,8 +456,6 @@
     <string name="patch_no_file">אין עדיין קובץ?</string>
     <string name="patch_no_file_sub">קבל את הגרסה שנבדקה</string>
     <string name="patch_get">קבל</string>
-    <string name="patch_keep">שמור את הקובץ המתוקן במקום להתקין</string>
-    <string name="patch_only">תקן ושמור</string>
     <string name="patch_keep_in">ב-%1$s</string>
     <string name="patch_install_again">התקן</string>
     <string name="patch_idle">דבר לא רץ. כל שלב יופיע כאן.</string>
@@ -702,4 +700,5 @@
     <string name="home_out_title">Instagram %1$s יצא</string>
     <string name="home_out_body">התמיכה בו עדיין נבדקת. הישאר על %1$s בינתיים.</string>
     <string name="home_out_body_on">אתה על %1$s. התמיכה בה עדיין נבדקת, ולכן חלק מהתכונות אולי לא יעבדו עדיין. הגרסה הנתמכת החדשה ביותר היא %2$s.</string>
+    <string name="feature_no_effect">ללא השפעה</string>
 </resources>

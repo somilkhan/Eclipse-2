@@ -167,6 +167,7 @@ public final class RingArt {
         light.setLocalMatrix(m);
         shade(light);
         c.drawCircle(cx, cy, r, p);
+        if (style >= 38 && Motifs.has(style)) MusicArt.vibeMotifs(c, style, cx, cy, r, w, -t * 70f, p);
 
         if (look == THREAD) {                    // stitches running along the tube
             p.setShader(null);
@@ -297,7 +298,11 @@ public final class RingArt {
 
     /** Whether this ring draws the character's own scene (Android 13+, see {@link SceneShaders}). */
     public boolean scene() {
-        return style == CustomCharacter.STYLE || SceneGpu.hasRing(style);
+        return style == CustomCharacter.STYLE || SceneGpu.hasRing(style)
+                || io.github.somilkhan.instaeclipse2.ui.cosmetics.Cosmetics.active(io.github.somilkhan.instaeclipse2.ui.cosmetics.Cosmetics.P_RING)
+                || android.os.Build.VERSION.SDK_INT >= 33 && io.github.somilkhan.instaeclipse2.ui.cosmetics.CharacterPacks.hosted(style)
+                && io.github.somilkhan.instaeclipse2.ui.cosmetics.CharacterPacks.ring(
+                        io.github.somilkhan.instaeclipse2.ui.cosmetics.CharacterPacks.context(), style, false) != null;
     }
 
     /**
@@ -306,6 +311,7 @@ public final class RingArt {
      * program is not there, so the caller can draw the shared ring instead.
      */
     public boolean drawScene(Canvas c, float cx, float cy, float r, float stroke, float avatar, long now, boolean dark) {
+        if (drawCosmetic(c, cx, cy, r, stroke, avatar, now, dark)) return true;
         if (style == CustomCharacter.STYLE) {
             // The picture's colours as the tube, and the picture itself riding round it, upright.
             rf.set(cx - r, cy - r, cx + r, cy + r);
@@ -324,6 +330,8 @@ public final class RingArt {
             return true;
         }
         if (android.os.Build.VERSION.SDK_INT < 33) return false;
+        // a software canvas (a drag shadow or snapshot of the row) can't run shaders and would crash
+        if (!c.isHardwareAccelerated()) return false;
         android.graphics.RuntimeShader s = null;
         // Feed-size avatars get the simplified ring: the full heroes only read as shapes there.
         if (r + stroke / 2f < SMALL_RADIUS_DP * android.content.res.Resources.getSystem().getDisplayMetrics().density) {
@@ -345,6 +353,41 @@ public final class RingArt {
         p.setShader(s);
         float m = r + stroke * 1.7f;
         c.drawRect(cx - m, cy - m, cx + m, cy + m, p);
+        p.setShader(null);
+        return true;
+    }
+
+    /**
+     * A downloaded ring (Cosmetics, catalog shader contract) instead of the character's own: the
+     * program gets a square round the avatar, centre in the middle, {@code iInner} = the avatar
+     * edge and {@code iOuter} = the ring's outer edge. False while it is not chosen or not ready.
+     */
+    private boolean drawCosmetic(Canvas c, float cx, float cy, float r, float stroke, float avatar, long now, boolean dark) {
+        if (android.os.Build.VERSION.SDK_INT < 33 || !c.isHardwareAccelerated()) return false;
+        boolean small = r + stroke / 2f < SMALL_RADIUS_DP * android.content.res.Resources.getSystem().getDisplayMetrics().density;
+        android.content.Context ctx = io.github.somilkhan.instaeclipse2.ui.cosmetics.CharacterPacks.context();
+        io.github.somilkhan.instaeclipse2.ui.cosmetics.CosmeticShader.Program prog = null;
+        if (io.github.somilkhan.instaeclipse2.ui.cosmetics.Cosmetics.on(io.github.somilkhan.instaeclipse2.ui.cosmetics.Cosmetics.P_RING)) {
+            prog = io.github.somilkhan.instaeclipse2.ui.cosmetics.Cosmetics.ring(ctx, small);
+        }
+        if (prog == null && !io.github.somilkhan.instaeclipse2.ui.cosmetics.Cosmetics.active(io.github.somilkhan.instaeclipse2.ui.cosmetics.Cosmetics.P_RING)
+                && io.github.somilkhan.instaeclipse2.ui.cosmetics.CharacterPacks.hosted(style)) {
+            // a character whose ring is a downloaded pack: the shared ring until it is here
+            prog = io.github.somilkhan.instaeclipse2.ui.cosmetics.CharacterPacks.ring(ctx, style, small);
+        }
+        if (prog == null || !(prog.shader instanceof android.graphics.RuntimeShader s)) return false;
+        now = advance(now, now > 0);
+        float t = ((now + (long) (seed * 3_600_000L)) % 3_600_000L) / 1000f;
+        float m = r + stroke * 1.7f;
+        io.github.somilkhan.instaeclipse2.ui.cosmetics.CosmeticShader.bind(prog, 2f * m, 2f * m, t, dark,
+                io.github.somilkhan.instaeclipse2.ui.cosmetics.Cosmetics.accent(), avatar, r + stroke / 2f, 1f);
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(0xFF000000);
+        p.setShader(s);
+        int save = c.save();
+        c.translate(cx - m, cy - m);
+        c.drawRect(0, 0, 2f * m, 2f * m, p);
+        c.restoreToCount(save);
         p.setShader(null);
         return true;
     }

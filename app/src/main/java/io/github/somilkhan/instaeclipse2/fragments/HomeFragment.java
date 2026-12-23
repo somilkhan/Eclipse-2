@@ -117,11 +117,13 @@ public class HomeFragment extends Fragment {
             "isDevEnabled", "removeBuildExpiredPopup",
             // Brought over from 0.8.3
             "keepVideoPlayingBackground", "videoPictureInPicture", "hideReelsByCaption", "hideReelsByLanguage", "hideLowViewReels",
-            "hideSuggestionsInReels", "hideStorySuggestions", "hidePaidPartnerships", "hideFeedFollowButton", "feedVideoSeekBar", "feedVideoHold2x",
+            "hideSuggestionsInReels", "hideStorySuggestions", "hidePaidPartnerships", "hideFeedFollowButton", "hideFeedLikeButton", "hideFeedCaptions", "hideFeedActivityBubbles", "feedVideoSeekBar", "feedVideoHold2x",
             "feedVideoDoubleTapSkip", "hideExploreGrid", "exploreNoPersonalization", "hideSearchSuggestions", "hideUnsentLabel",
             "markSeenReadLocally", "voiceMessagesList", "stopBackgroundHeartbeat", "stopUploadAlarm", "stopBackgroundPrefetch",
-            "groupNotifications", "groupNotificationsByType", "hideProfileHighlights", "hideProfileBanners", "freeAppIcons",
-            "glassTabBar", "floatingTabBar", "glassSheets", "glassTopBar", "glassChats", "glassReelsButtons", "glassExploreBar", "glassProfileBar", "glassStoryBar", "glassMenus", "edgeToEdge", "themeDynamicAccent", "themeOledSurfaces", "themeAccentOnly", "keepInstantHistory"
+            "groupNotifications", "groupNotificationsByType", "hideProfileHighlights", "hideProfileBioLinks", "copyProfileUsername", "hideProfileBanners", "freeAppIcons",
+            "hideStoryFollowButton", "filterStoryTray", "customStoryRingSize", "hideReelsFollowButton", "resumeReels",
+            "disableDisappearingSwipe", "hideHiddenRequests",
+            "glassTabBar", "floatingTabBar", "glassSheets", "glassTopBar", "glassChats", "glassChatBubbles", "glassReelsButtons", "glassExploreBar", "glassProfileBar", "glassStoryBar", "glassMenus", "edgeToEdge", "themeDynamicAccent", "themeOledSurfaces", "themeAccentOnly", "keepInstantHistory"
     };
 
     /** Locked while Extreme Mode is on, as in the Features tab. */

@@ -365,7 +365,7 @@
     <string name="ig_reels_filter_min_views">Минимум просмотров</string>
     <string name="ig_reels_filter_section">Фильтры контента</string>
     <string name="ig_reels_filter_threshold_title">Пороги просмотров / лайков</string>
-    <string name="feature_unsupported">Не поддерживается в этой версии Instagram</string>
+    <string name="feature_unsupported">Пока не работает в этой версии Instagram</string>
     <string name="requires_android_15">Требуется Android 15+</string>
     <string name="theme_accent_color">Цвет акцента</string>
     <string name="theme_accent_only">Менять только акцент</string>
@@ -468,8 +468,6 @@
     <string name="patch_no_file">Ещё нет файла?</string>
     <string name="patch_no_file_sub">Получите протестированную версию</string>
     <string name="patch_get">Получить</string>
-    <string name="patch_keep">Сохранить пропатченный файл вместо установки</string>
-    <string name="patch_only">Пропатчить и сохранить</string>
     <string name="patch_keep_in">В %1$s</string>
     <string name="patch_install_again">Установить</string>
     <string name="patch_idle">Ничего не запущено. Каждый шаг появится здесь.</string>
@@ -719,4 +717,5 @@
     <string name="home_out_title">Вышел Instagram %1$s</string>
     <string name="home_out_body">Поддержка ещё проверяется. Пока оставайтесь на %1$s.</string>
     <string name="home_out_body_on">У вас %1$s. Поддержка ещё проверяется, поэтому некоторые функции могут пока не работать. Новейшая поддерживаемая версия: %2$s.</string>
+    <string name="feature_no_effect">Ни на что не влияет</string>
 </resources>

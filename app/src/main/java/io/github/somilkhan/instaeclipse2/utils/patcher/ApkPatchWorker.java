@@ -8,7 +8,6 @@ import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 
-import androidx.documentfile.provider.DocumentFile;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -55,8 +54,9 @@ public final class ApkPatchWorker {
         /** Progress fraction 0..1 (or negative for indeterminate) with a status string id. */
         void onProgress(int statusRes, float fraction);
 
-        /** {@code saved} is false when a folder was chosen but the copy there failed. */
-        void onSuccess(File patchedApk, String packageName, String versionName, long versionCode, boolean saved);
+        /** {@code copy} is how saving the asked-for copy went, null when none was asked for. */
+        void onSuccess(File patchedApk, String packageName, String versionName, long versionCode,
+                       @androidx.annotation.Nullable PatchedCopy.Result copy);
 
         /** Failure with a short technical reason (may be null for plain rejections). */
         void onFailure(int statusRes, String detail);
@@ -105,14 +105,15 @@ public final class ApkPatchWorker {
         this.listener = listener;
     }
 
-    public void start(Uri sourceUri, String sourceName, Uri outputFolder) {
-        executor.execute(() -> run(dest -> copyUriToFile(sourceUri, dest), sourceName, outputFolder));
+    /** @param copy where a copy of the patched file goes, or null for none */
+    public void start(Uri sourceUri, String sourceName, PatchedCopy.Target copy) {
+        executor.execute(() -> run(dest -> copyUriToFile(sourceUri, dest), sourceName, copy));
     }
 
     /** Patches the Instagram on this phone, or the original inside one that was patched before. */
-    public void startInstalled(String pkg, String version, Uri outputFolder) {
+    public void startInstalled(String pkg, String version, PatchedCopy.Target copy) {
         executor.execute(() -> run(dest -> InstalledInstagram.pack(context, pkg, dest),
-                "instagram-" + version + ".apks", outputFolder));
+                "instagram-" + version + ".apks", copy));
     }
 
     private interface Source { void copyTo(File dest) throws IOException; }
@@ -132,12 +133,14 @@ public final class ApkPatchWorker {
         executor.shutdownNow();
     }
 
-    private void run(Source source, String sourceName, Uri outputFolder) {
+    private void run(Source source, String sourceName, PatchedCopy.Target copyTo) {
         try {
             if (cancelled.get()) { postCancelled(); return; }
             File workDir = new File(context.getCacheDir(), "patcher");
             //noinspection ResultOfMethodCallIgnored
             workDir.mkdirs();
+            // The last patched file is no longer needed once a new patch starts.
+            InstagramFile.clear(keptDir(context));
             clean(workDir, null);
             File input = new File(workDir, "patch-input.apk");
 
@@ -360,12 +363,24 @@ public final class ApkPatchWorker {
                 successFile = bundleOutput;
             }
 
-            boolean saved = outputFolder == null || cancelled.get() || copyToFolder(successFile, outputFolder);
+            PatchedCopy.Result copy = null;
+            if (copyTo != null && !cancelled.get()) {
+                postProgress(io.github.somilkhan.instaeclipse2.R.string.patch_stage_copy, 0.97f);
+                String name = PatchedCopy.nameFor(successFile, sourceName);
+                try {
+                    // A failed copy must not fail the patch: the file here is still installable.
+                    copy = PatchedCopy.save(context, successFile, name, copyTo, cancelled::get);
+                } catch (PatchedCopy.Stopped e) {
+                    throw new PatchCancelled();
+                }
+            }
             if (cancelled.get()) { postCancelled(); return; }
             clean(workDir, successFile);
+            successFile = keep(context, successFile);
             String version = parsed.versionName == null ? "" : parsed.versionName;
             File success = successFile;
             long code = parsed.getLongVersionCode();
+            PatchedCopy.Result saved = copy;
             main.post(() -> listener.onSuccess(success, pkg, version, code, saved));
         } catch (PatchCancelled e) {
             postCancelled();
@@ -410,6 +425,22 @@ public final class ApkPatchWorker {
     /** The picked file, its parts, the patched parts and the new bundle, with room for what is added. */
     static long spaceNeeded(long input, boolean bundle) {
         return (bundle ? 4 : 2) * input + 150L * 1024 * 1024;
+    }
+
+    /** Where the patched file waits to be installed or saved: not the cache, which Android empties when it needs room. */
+    static File keptDir(Context context) {
+        return new File(context.getNoBackupFilesDir(), "patched");
+    }
+
+    /** Moves the patched file out of the cache; the cache copy stays when it can't be moved. */
+    private static File keep(Context context, File patched) {
+        File dir = keptDir(context);
+        InstagramFile.clear(dir);
+        if (!dir.isDirectory() && !dir.mkdirs()) return patched;
+        File kept = new File(dir, patched.getName());
+        if (patched.renameTo(kept)) return kept;
+        ModuleLog.line("[patcher] could not move the patched file out of the cache");
+        return patched;
     }
 
     /** Deletes what earlier runs left behind, except {@code keep} and the small loader files. */
@@ -745,38 +776,6 @@ public final class ApkPatchWorker {
                 if (cancelled.get()) throw new PatchCancelled();
                 out.write(buffer, 0, read);
             }
-        }
-    }
-
-    private boolean copyToFolder(File patched, Uri folderUri) {
-        try {
-            DocumentFile folder = DocumentFile.fromTreeUri(context, folderUri);
-            if (folder == null || !folder.canWrite()) return false;
-            boolean bundle = PatchTargetValidator.isBundleFileName(patched.getName());
-            String name = bundle ? patched.getName()
-                    : PatchTargetValidator.patchedFileName(
-                            patched.getName(), org.lsposed.lspatch.share.LSPConfig.instance.VERSION_CODE);
-            String mime = bundle ? "application/octet-stream"
-                    : "application/vnd.android.package-archive";
-            DocumentFile target = folder.createFile(mime, name);
-            if (target == null) return false;
-            try (InputStream in = new java.io.FileInputStream(patched);
-                 OutputStream out = context.getContentResolver().openOutputStream(target.getUri())) {
-                if (out == null) return false;
-                byte[] buffer = new byte[COPY_BUFFER];
-                int read;
-                while ((read = in.read(buffer)) != -1) {
-                    if (cancelled.get()) throw new PatchCancelled();
-                    out.write(buffer, 0, read);
-                }
-            }
-            return true;
-        } catch (PatchCancelled e) {
-            throw e;
-        } catch (Exception e) {
-            // The cache copy is still installable; a failed folder copy must not fail the patch.
-            ModuleLog.line("[patcher] folder copy failed (cache copy kept)", e);
-            return false;
         }
     }
 

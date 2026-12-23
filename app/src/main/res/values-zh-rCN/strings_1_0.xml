@@ -365,7 +365,7 @@
     <string name="ig_reels_filter_min_views">最低播放量</string>
     <string name="ig_reels_filter_section">内容过滤</string>
     <string name="ig_reels_filter_threshold_title">播放量 / 点赞阈值</string>
-    <string name="feature_unsupported">此 Instagram 版本不支持</string>
+    <string name="feature_unsupported">在此 Instagram 版本上暂不可用</string>
     <string name="requires_android_15">需要 Android 15 及以上</string>
     <string name="theme_accent_color">强调色</string>
     <string name="theme_accent_only">仅重新着色强调色</string>
@@ -468,8 +468,6 @@
     <string name="patch_no_file">还没有文件？</string>
     <string name="patch_no_file_sub">获取已测试的版本</string>
     <string name="patch_get">获取</string>
-    <string name="patch_keep">保存已修补的文件而不安装</string>
-    <string name="patch_only">修补并保存</string>
     <string name="patch_keep_in">位于 %1$s</string>
     <string name="patch_install_again">安装</string>
     <string name="patch_idle">当前没有任务。每一步都会显示在这里。</string>
@@ -710,4 +708,5 @@
     <string name="home_out_title">Instagram %1$s 已发布</string>
     <string name="home_out_body">仍在检查对它的支持。暂时请继续使用 %1$s。</string>
     <string name="home_out_body_on">你正在使用 %1$s。仍在检查对它的支持，部分功能可能暂时无法使用。最新支持的版本是 %2$s。</string>
+    <string name="feature_no_effect">无效果</string>
 </resources>

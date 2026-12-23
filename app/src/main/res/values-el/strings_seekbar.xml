@@ -86,26 +86,9 @@
     <string name="anim_place_reels">Γραμμή αναζήτησης Reels</string>
     <string name="anim_place_feed">Γραμμή βίντεο ροής</string>
     <string name="anim_place_chat">Ζωντανό φόντο συνομιλίας</string>
-    <string name="sb_style_eminem">Eminem</string>
-    <string name="sb_style_nf">NF</string>
-    <string name="sb_style_logic">Logic</string>
-    <string name="sb_style_cordae">Cordae</string>
-    <string name="sb_style_snoop">Snoop Dogg</string>
-    <string name="sb_style_cairokee">Cairokee</string>
-    <string name="sb_style_josha">Josh A</string>
-    <string name="sb_style_revive">Lil Revive</string>
-    <string name="sb_desc_eminem">Ένας fan-art Eminem με ξανθό κοντό κούρεμα ραπάρει στο μικρόφωνο πάνω σε σελίδα τετραδίου. Κάνε like και αφήνει το μικρόφωνο να πέσει: ωστικό κύμα και σελίδες που πετούν.</string>
-    <string name="sb_desc_nf">Ένας fan-art NF ντυμένος στα μαύρα περπατά στα πλήκτρα του πιάνου. Κάνε like και ένα πληκτρολόγιο ανεβαίνει κάτω από ένα σύννεφο βροχής.</string>
-    <string name="sb_desc_logic">Ένας fan-art Logic με καπέλο και γυαλιά περνά πάνω από έναστρο ουρανό. Κάνε like και δείχνει ψηλά καθώς ένας πύραυλος περνά από τους πλανήτες.</string>
-    <string name="sb_desc_cordae">Ένας fan-art Cordae με twists και ζεστό χαμόγελο περπατά στον ήλιο. Κάνε like και ο ήλιος ανατέλλει ενώ ένα χάρτινο αεροπλανάκι κάνει κύκλους γύρω του.</string>
-    <string name="sb_desc_snoop">Ένας fan-art Snoop Dogg με μακριές κοτσίδες και στρογγυλά γυαλιά ηλίου γέρνει πίσω στο ηλιοβασίλεμα. Κάνε like και ένα lowrider περνά χοροπηδώντας δίπλα στους φοίνικες.</string>
-    <string name="sb_desc_cairokee">Ο τραγουδιστής των Cairokee σε fan art παίζει κιθάρα πάνω από τον Νείλο. Κάνε like και η μπάντα έρχεται μαζί του μπροστά στο Κάιρο το σούρουπο.</string>
-    <string name="sb_desc_josha">Ένας fan-art Josh A με μαύρη κουκούλα κρατά ένα μαύρο τριαντάφυλλο. Κάνε like και η πανσέληνος ανατέλλει καθώς πέφτουν σκούρα πέταλα.</string>
-    <string name="sb_desc_revive">Ένας fan-art Lil Revive σε μαύρο και κόκκινο της φωτιάς περπατά σε μια γραμμή καρδιογραφήματος. Κάνε like και φτερά φοίνικα ανοίγουν πίσω του.</string>
     <string name="sb_pack_cartoons">Κινούμενα σχέδια</string>
     <string name="sb_pack_effects">Εφέ</string>
     <string name="sb_pack_countries">Χώρες</string>
-    <string name="sb_pack_artists">Καλλιτέχνες</string>
     <string name="sb_pack_vibes">Μουσικές διαθέσεις</string>
     <string name="sb_pack_yours">Δικό σου</string>
     <string name="sb_style_mic_drop">Πτώση μικροφώνου</string>
@@ -129,4 +112,5 @@
     <string name="sb_pic_position_hint">Σύρε για μετακίνηση, τσίμπησε για ζουμ. Χρησιμοποιείται το κομμάτι μέσα στο τετράγωνο.</string>
     <string name="sb_pic_use">Χρήση</string>
     <string name="sb_pic_whole">Όλη η εικόνα</string>
+    <string name="ring_color_off_character">Ανενεργό όσο ένας χαρακτήρας σχεδιάζει τους δακτυλίους ιστοριών. Επίλεξε τον δακτύλιο του Instagram στους Χαρακτήρες για να βάλεις χρώμα.</string>
 </resources>

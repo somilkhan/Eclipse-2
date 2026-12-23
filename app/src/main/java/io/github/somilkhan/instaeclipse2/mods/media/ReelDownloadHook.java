@@ -182,6 +182,7 @@ public class ReelDownloadHook {
                 opts[1] = mediaOption(classLoader, "COPY_LINK");   // #117 - clicks handled by PostDownloadContextMenuHook
                 opts[2] = mediaOption(classLoader, PostDownloadContextMenuHook.MEDIA_INFO_CARRIER); // #231
                 opts[3] = mediaOption(classLoader, PostDownloadContextMenuHook.SPEED_CARRIER);      // #247
+                opts[4] = mediaOption(classLoader, ExternalDownloader.CARRIER);
                 if (opts[0] == null && opts[1] == null)
                     ModuleLog.line("(Eclipse 2 | Reel) ❌ DOWNLOAD/COPY_LINK enum values not found");
             };
@@ -369,20 +370,22 @@ public class ReelDownloadHook {
                     XposedBridge.hookMethod(m, new XC_MethodHook() {
                         @Override
                         protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                            if (!FeatureFlags.enableReelDownload || param.args[holderIdx] == null
+                            if (!sheetRowsWanted() || param.args[holderIdx] == null
                                     || param.args[optIdx] == null) return;
                             // our own rows are in this sheet already: drop the native Download and the
                             // Media info row that the options list brings along
                             String option = ((Enum<?>) param.args[optIdx]).name();
                             // (and the caption rows, which ours already cover at the top)
-                            if (("DOWNLOAD".equals(option) || (FeatureFlags.offerMediaInfo
-                                    && PostDownloadContextMenuHook.MEDIA_INFO_CARRIER.equals(option))
-                                    || io.github.somilkhan.instaeclipse2.mods.misc.CaptionCopyContextMenuHook.isOwnCarrier(param.args[optIdx]))
-                                    && ROWS_ADDED.contains(param.args[holderIdx])) param.setResult(null);
+                            boolean ours = FeatureFlags.enableReelDownload && ("DOWNLOAD".equals(option)
+                                    || (FeatureFlags.offerMediaInfo && PostDownloadContextMenuHook.MEDIA_INFO_CARRIER.equals(option))
+                                    || io.github.somilkhan.instaeclipse2.mods.misc.CaptionCopyContextMenuHook.isOwnCarrier(param.args[optIdx]));
+                            // the external row is ours here too; drop the borrowed carrier the options list brings
+                            if (FeatureFlags.externalDownloader && ExternalDownloader.CARRIER.equals(option)) ours = true;
+                            if (ours && ROWS_ADDED.contains(param.args[holderIdx])) param.setResult(null);
                         }
                         @Override
                         protected void afterHookedMethod(MethodHookParam param) {
-                            if (!FeatureFlags.enableReelDownload) return;
+                            if (!sheetRowsWanted()) return;
                             Object[] sheet = SHEET.get();
                             Object holder = param.args[holderIdx];
                             if (SHEET_TRACE_COUNT.getAndIncrement() < 20) {
@@ -418,10 +421,13 @@ public class ReelDownloadHook {
                                 }
                                 final Object mediaCopy = media, controllerCopy = controller;
                                 final Activity activityCopy = act;
-                                invokeRowAdder(add, holder, activityCopy, I18n.t(activityCopy, R.string.ig_dl_title),
-                                        resolveDownloadIcon(activityCopy),
-                                        v -> startReelDownload(activityCopy, mediaCopy, controllerCopy));
-                                addExtraReelRows(add, holder, activityCopy, mediaCopy, controllerCopy);
+                                if (FeatureFlags.enableReelDownload) {
+                                    invokeRowAdder(add, holder, activityCopy, I18n.t(activityCopy, R.string.ig_dl_title),
+                                            resolveDownloadIcon(activityCopy),
+                                            v -> startReelDownload(activityCopy, mediaCopy, controllerCopy));
+                                    addExtraReelRows(add, holder, activityCopy, mediaCopy, controllerCopy);
+                                }
+                                if (FeatureFlags.externalDownloader) externalRow(add, holder, activityCopy, mediaCopy);
                                 ROWS_ADDED.add(holder);
                                 if (sheet != null) sheet[2] = Boolean.TRUE;
                                 ModuleLog.line("(Eclipse 2 | Reel) ✅ Download row injected; holder="
@@ -434,6 +440,7 @@ public class ReelDownloadHook {
                 }
                 controllerClass = ctrl;
                 FeatureStatusTracker.setHooked("ReelDownload");
+                FeatureStatusTracker.setHooked("ExternalDownloader");
                 ModuleLog.line("(Eclipse 2 | Reel) ✅ sheet row injection: " + ctrlName + " builders=" + hooked
                         + " rowAdders=" + rowAdders.size());
                 return true;
@@ -442,6 +449,21 @@ public class ReelDownloadHook {
             ModuleLog.line("(Eclipse 2 | Reel) ❌ installSheetRowInjection: " + t);
         }
         return false;
+    }
+
+    /**
+     * The sheet gets our rows when Reel download is on (Download + the extra rows) or when only
+     * the external downloader is on (just that row).
+     */
+    private static boolean sheetRowsWanted() {
+        return FeatureFlags.enableReelDownload || FeatureFlags.externalDownloader;
+    }
+
+    /** "Open in external downloader" row: sends this reel's link to the chosen app. */
+    private static void externalRow(Method add, Object holder, Activity act, Object media) {
+        namedIconRow(add, holder, act, R.string.ig_external_downloader_title,
+                "instagram_external_link_pano_outline_24", "SHARE",
+                v -> ExternalDownloader.open(act, media, true));
     }
 
     /** 457 holder: first (by name) instance void(Context, OnClickListener, String, int) method. */

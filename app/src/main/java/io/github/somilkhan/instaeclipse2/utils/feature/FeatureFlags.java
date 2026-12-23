@@ -27,10 +27,24 @@ public class FeatureFlags {
     public static volatile int seekBarTyping = -1;         // DM typing dots' own design, -1 = same as Characters
     public static volatile int ringSpeed = 100;             // story ring speed in percent, 0 = still (Sync on, or a design without its own)
     public static volatile boolean syncCharacters = true;  // every place uses the one Characters design
+    public static volatile int storyBarLook = 0;           // story progress bar with a design: 0 lit 3D, 1 flat colours, 2 Instagram's own
+    public static volatile int typingLook = 0;             // DM typing dots with a design: 0 lit 3D, 1 flat pearls, 2 Instagram's own
 
     /** The design a place draws: the synced one, or (Sync off) its own choice. */
     public static int seekBarDesign(int place) {
         return !syncCharacters && place >= 0 ? place : reelSeekBarStyle;
+    }
+
+    /** A character draws the unseen story rings, so the Ring colour has nothing to colour. */
+    public static boolean ringIsCharacter() {
+        return seekBarDesign(seekBarRing) > 0;
+    }
+
+    /** {@link #ringIsCharacter()} from saved settings (the companion app's copy). */
+    public static boolean ringIsCharacter(android.content.SharedPreferences prefs) {
+        int ring = io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.clean(prefs.getInt("seekBarRing", -1), -1);
+        int all = io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.clean(prefs.getInt("reelSeekBarStyle", 0), 0);
+        return (!syncCharacters(prefs) && ring >= 0 ? ring : all) > 0;
     }
 
     /** Sync is on unless saved off; older settings with a place's own design start with it off. */
@@ -178,7 +192,6 @@ public class FeatureFlags {
     public static volatile boolean openLinksExternally = false;
 
     // Misc Options
-    public static volatile boolean isMiscEnabled = false;
     public static volatile boolean disableStoryFlipping = false;
     public static volatile boolean disableVideoAutoPlay = false;
     public static volatile boolean spoofLastSeen = false;
@@ -188,6 +201,7 @@ public class FeatureFlags {
     public static volatile boolean confirmCalls = false; // ask before a chat call starts (#277)
     public static volatile boolean followListExport = false; // Export CSV pill on followers/following lists (#224)
     public static volatile boolean mediaCenter = true; // keep a list of downloads for the Media Center (on the phone only)
+    public static volatile boolean mediaCenterByAccount = false; // the Media Center shows each account its own downloads
     public static volatile boolean ownAnalyzer = false; // Analyzer: remember what your own lists, counts and follows showed
     public static volatile boolean ownAnalyzerRerun = false; // Analyzer: let a full update run again the same day (capped, at your own risk)
     public static volatile boolean ownAnalyzerFullUpdate = false; // Analyzer: offer a slow, human-paced full load of your own lists
@@ -237,9 +251,13 @@ public class FeatureFlags {
 
     /** Boolean prefs whose default is ON (companion UI must show the same default the module uses). */
     public static boolean defaultOn(String key) {
-        return "markSeenReadLocally".equals(key) || "markReadEyeButton".equals(key)
+        if ("markSeenReadLocally".equals(key) || "markReadEyeButton".equals(key)
                 || "downloaderUseOriginal".equals(key) || "lockUseFingerprint".equals(key) || "safePacing".equals(key) || "autoFixes".equals(key)
-                || "crashReports".equals(key) || "mediaCenter".equals(key) || "likeFollowsCharacters".equals(key) || "glassCalls".equals(key);
+                || "crashReports".equals(key) || "mediaCenter".equals(key) || "likeFollowsCharacters".equals(key) || "glassCalls".equals(key)
+                || "ownAnalyzerProfileButton".equals(key) || "chatWallpaperTilt".equals(key) || "syncCharacters".equals(key)) return true;
+        // Catalog switches that start out on (unsent kinds, History parts) carry their own default.
+        FeatureCatalog.Entry e = FeatureCatalog.entry(key);
+        return e != null && e.type == FeatureCatalog.Type.BOOL && e.def == 1;
     }
     public static volatile boolean commentSearch = false; // search the loaded comments of a post (#230)
     public static volatile boolean storyInfo = false; // Story Info / Quiz Answer / Poll Results in the story menu
@@ -335,6 +353,7 @@ public class FeatureFlags {
     public static volatile String  customFontPath = "";         // path to the user-picked font in the module's filesDir
     public static volatile boolean customEmojiEnabled = false;  // replace IG's emoji font (needs an EmojiCompat-format .ttf)
     public static volatile String  customEmojiPath = "";        // path to the user-picked EmojiCompat emoji font
+    public static volatile String  cosmeticsInUse = "";         // downloaded cosmetics per place, JSON {place: catalog id} (Cosmetics)
     public static volatile String  customFontCatalogId = "";    // id of the downloaded free font in use ("" = own file)
     // Chat wallpapers (WallpaperSpec JSON, "" = Instagram's own background)
     public static volatile String  chatWallpaper = "";          // all chats (dark mode, and light mode unless split)
@@ -426,6 +445,10 @@ public class FeatureFlags {
     public static volatile boolean liquidGlass = false; // glass bar: lens edges and a rim highlight (Android 13+ for the lens)
     public static volatile boolean glassSheets = false; // bottom sheets (comments, share, menus) drawn as glass
     public static volatile boolean glassChats = false; // DM chats: glass header with round buttons, glass message bar
+    public static volatile boolean glassChatBubbles = false; // DM chats: message bubbles, replies and reactions as glass
+    public static volatile int glassChatBlur = 60; // glass chat: blur strength 0..100
+    public static volatile String glassChatTint = "theme"; // glass chat tint: "theme" (follow the theme) or "custom"
+    public static volatile int glassChatTintColor = 0xFF7B4DFF; // glass chat custom tint colour
     public static volatile boolean glassReelsButtons = false; // Reels: round glass drops behind the side buttons
     public static volatile boolean glassTopBar = false; // Home: the feed scrolls under a glass top action bar
     public static volatile boolean glassExploreBar = false; // Explore: the grid scrolls under a glass search bar

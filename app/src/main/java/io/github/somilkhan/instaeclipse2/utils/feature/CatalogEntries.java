@@ -37,8 +37,8 @@ final class CatalogEntries {
                         bool("instants_screenshots", S_INSTANTS, R.string.instants_screenshots, R.string.instants_screenshots_sub, R.drawable.ic_camera)),
                 // Playback: the Reels quality hook picks the version Instagram plays.
                 hook("ForceReelQuality",
-                        bool("data_saver_mobile", S_DOWNLOADS, R.string.dl_data_saver, R.string.dl_data_saver_sub, R.drawable.ic_tune),
-                        bool("hold_reels_quality", S_DOWNLOADS, R.string.dl_hold_reels, R.string.dl_hold_reels_sub, R.drawable.ic_movie)),
+                        bool("data_saver_mobile", S_REELS, R.string.dl_data_saver, R.string.dl_data_saver_sub, R.drawable.ic_tune),
+                        bool("hold_reels_quality", S_REELS, R.string.dl_hold_reels, R.string.dl_hold_reels_sub, R.drawable.ic_movie)),
                 hook("InlineDownloadButtons",
                         bool("download_buttons", S_DOWNLOADS, R.string.dl_buttons, R.string.dl_buttons_sub, R.drawable.ic_download)),
                 hook("PostDownloadButton",

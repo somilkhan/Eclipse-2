@@ -87,4 +87,17 @@ final class OtaManifest {
         }
         return best;
     }
+
+    /** Why each update newer than {@code own} was passed over, for the log; empty when none was. */
+    String skipped(long own, int loader, long ig, Set<Long> bad) {
+        StringBuilder out = new StringBuilder();
+        for (Update u : updates) {
+            if (u.build <= own) continue;
+            String why = blocked.contains(u.build) ? "blocked" : bad.contains(u.build) ? "failed before"
+                    : u.minLoader > loader ? "needs loader " + u.minLoader
+                    : u.fits(loader, ig) ? null : ig == 0 ? "Instagram version unknown" : "not for Instagram " + ig;
+            if (why != null) out.append(out.length() == 0 ? "" : ", ").append(name(u.build)).append(": ").append(why);
+        }
+        return out.toString();
+    }
 }
