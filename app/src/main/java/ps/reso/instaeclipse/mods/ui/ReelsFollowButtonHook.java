@@ -65,6 +65,10 @@ public class ReelsFollowButtonHook {
                 return;
             }
             FeatureStatusTracker.setHooked(STATUS);
+            // The Extras "Clean up Reels: no Follow button" switch shares this path: its Litho
+            // render hook (ReelsCleanupHook) finds nothing on 460, where the marker moved into a
+            // private two-argument helper.
+            FeatureStatusTracker.setHooked("reelsHideFollow");
             ModuleLog.line(TAG + "✅ hooked " + n + " FollowButtonBase constructors");
         } catch (ClassNotFoundException e) {
             FeatureStatusTracker.setMissing(STATUS, "no FollowButtonBase class in this Instagram");
@@ -74,10 +78,15 @@ public class ReelsFollowButtonHook {
         }
     }
 
+    /** Either switch: this feature or the Extras "reelsHideFollow". */
+    static boolean on() {
+        return FeatureFlags.hideReelsFollowButton || FeatureFlags.reelsHideFollow;
+    }
+
     private static final View.OnAttachStateChangeListener WATCHER = new View.OnAttachStateChangeListener() {
         @Override public void onViewAttachedToWindow(View v) {
             try {
-                if (FeatureFlags.hideReelsFollowButton && insideReels(v)) hide(v);
+                if (on() && insideReels(v)) hide(v);
                 else release(v);
             } catch (Throwable ignored) { }
         }
@@ -91,7 +100,7 @@ public class ReelsFollowButtonHook {
                     boolean ours;
                     synchronized (HIDDEN) { ours = HIDDEN.containsKey(v); }
                     if (!ours) return;
-                    if (!FeatureFlags.hideReelsFollowButton) release(v);
+                    if (!on()) release(v);
                     else if (v.getVisibility() != View.GONE) v.setVisibility(View.GONE);
                 } catch (Throwable ignored) { }
             };
