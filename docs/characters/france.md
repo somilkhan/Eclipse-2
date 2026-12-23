@@ -47,20 +47,23 @@ dusk from the Seine with the tower lit.
 ## Ring (full)
 The band is a row of Paris zinc roofs seen from above: grey-blue zinc with raised standing seams,
 bevel-lit (light top-left), a cream stone edge on the outer side. Small dormers repeat round it
-(cells fitted to a whole number). The 3D tower stands on the band at the top-right (it does not
+(cells fitted to a whole number). The 3D tower stands on the band at the bottom (it does not
 travel), raymarched in its own box: four splayed legs, the base arch, two platforms, top cabin,
 antenna; lattice shown by shading bands, Eiffel brown darker at the foot. A soft contact shadow on
-the roofs. Every 6 s a glint climbs the tower; a tiny light blinks at the tip every 2 s.
+the roofs. The tower stands at the bottom of the ring and sways its view a little (12 s), every
+6 s a glint climbs it, and a warm light blinks at the tip every 2 s.
 
 ## Small ring
 Two-tone zinc band, the tower as a bold sticker (outlined A-shape with the arch cut out and two
-platform bars), riding slowly round the ring; a brown key-light gradient and one gold highlight.
+platform bars) standing at the bottom like the full ring (base drawn a little wider than real so it
+reads at 40 dp); a brown key-light gradient, one gold highlight, a glint climbing every 4 s.
 
 ## Chat
 Paris at dusk from the Seine: violet-to-amber sky, the 3D tower lit gold from inside, raymarched
 only in its box, on the right third; distant cream Haussmann blocks with zinc roofs and lit
 windows along the bottom; the Seine at the very bottom with lamp reflections. Middle stays quiet
-sky. One slow event: every 60 s the tower sparkles for a few seconds.
+sky. A soft beacon beam sweeps from the top every 24 s. One slow event: every 60 s the tower
+sparkles for about 4 s.
 
 ## Do not
 - No French flag tricolour, no berets/moustache/onion-string clichés, no Louvre pyramid logo or
