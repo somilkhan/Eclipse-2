@@ -63,6 +63,28 @@ final class LikeGpu {
     private final RuntimeShader bar, heart;
     private final Paint barPaint = new Paint(), heartPaint = new Paint(), mask = new Paint(), shadow = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final float phase = (float) (Math.random() * 20.0);
+    private final Paint motif = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    /**
+     * The character's own things burst out of the heart (the duck's feathers, a duckling and a quack
+     * bubble, the cat's paws and yarn...): they fly out, tumble, fall a little and fade.
+     */
+    private void burst(Canvas c, float t, float hx, float hy, float size) {
+        float k = span(t, 0.36f, 1f);
+        if (k <= 0f) return;
+        int n = 7;
+        for (int i = 0; i < n; i++) {
+            float ang = (float) Math.toRadians(-90f + (i - (n - 1) / 2f) * 34f + 9f * (float) Math.sin(phase + i * 2.3f));
+            float sp = size * (0.34f + 0.1f * ((i * 37) % 5) / 4f);
+            float d = sp * out(k);
+            float x = hx + (float) Math.cos(ang) * d * 1.15f;
+            float y = hy + (float) Math.sin(ang) * d * 0.85f + size * 0.22f * k * k;
+            float r = size * (0.085f + 0.03f * (i % 3 == 1 ? 1f : 0f)) * back(span(k, 0f, 0.3f), 2f);
+            float spin = (i % 2 == 0 ? 1f : -1f) * 160f * k + (float) Math.toDegrees(ang + Math.PI / 2) * 0.4f;
+            float a = 1f - span(k, 0.6f, 1f);
+            Motifs.draw(c, motif, style, i, x, y, r, spin, a, false);
+        }
+    }
     /** Countries play their own little scene: no jump, the like's progress drives it. */
     private final boolean country;
 
@@ -189,6 +211,7 @@ final class LikeGpu {
             heart.setFloatUniform("uSq", 1f + wob, 1f - wob);
             float hr = 9f * u;
             c.drawRect(hx - hr, hy - hr, hx + hr, hy + hr, heartPaint);
+            if (Motifs.has(style)) burst(c, t, hx, hy, size);
         }
         c.restoreToCount(outer);
     }

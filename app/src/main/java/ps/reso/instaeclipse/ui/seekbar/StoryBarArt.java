@@ -31,6 +31,11 @@ public final class StoryBarArt {
             {0xFFFF9933, 0xFFFAFAF8, 0xFF138808}};
     private float fillT = Float.NaN, fillB;
 
+    /** Stripe i (0..2) of a country's flag, for the designs 21..27. */
+    static int flagColor(int style, int i) {
+        return FLAGS[style - 21][i];
+    }
+
     private final int style, look;
     private final int from, to;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -45,6 +50,19 @@ public final class StoryBarArt {
     private final float mat;
     private final float[] col = new float[9], drip = new float[4];
     private final Paint gpu = new Paint();
+    private final Paint mp = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    /** Little copies of the character's things drift up from behind the tip and fade, one every 0.7 s (t in seconds). */
+    private void trail(Canvas c, float hx, float hy, int dir, float dp, float t) {
+        int cnt = Motifs.count(style);
+        for (int j = 0; j < 3; j++) {
+            float k = ((t + j * 0.7f) % 2.1f) / 2.1f;
+            int seq = (int) ((t + j * 0.7f) / 2.1f) * 3 + j;
+            float x = hx - dir * (5f + 16f * k) * dp, y = hy - (1f + 5.5f * k) * dp;
+            float a = (k < 0.15f ? k / 0.15f : 1f) * (1f - k) * 0.85f;
+            Motifs.draw(c, mp, style, 1 + seq % Math.max(1, cnt - 1), x, y, 2.4f * dp * (1f - 0.3f * k), 40f * k * (seq % 2 == 0 ? 1 : -1), a, mode == LOOK_FLAT);
+        }
+    }
     private LinearGradient shine;
     private float shineT = Float.NaN, shineB;
     private RadialGradient bead, iconLight;
@@ -168,6 +186,11 @@ public final class StoryBarArt {
                 break;
             default: glow(c, headX, headY, h, dp, tSec); break;
         }
+        if (!Float.isNaN(headX) && look != PICTURE && Motifs.has(style)) {
+            trail(c, headX, headY, dir, dp, tSec);
+            if (look == GLOW || look == INK || look == BLADE)
+                Motifs.draw(c, mp, style, 0, headX, headY - 3.2f * dp, 4.2f * dp, 0f, 1f, true);
+        }
     }
 
     /** The colours across the bar (a flag's stripes), made again only when the bar moves. */
@@ -244,9 +267,14 @@ public final class StoryBarArt {
             }
         }
         if (!tip) return;
+        if (!pic && Motifs.has(style) && mode != LOOK_PLAIN) trail(c, hx, hy, dir, dp, t);
         if (look == THREAD) needle(c, hx, hy, dir, dp, t);
         else if (look == FLAG || look == MUSIC) litIcon(c, hx, hy - 4f * dp, 11f * dp, t);
         else if (pic) picture(c, hx, hy, h, dp, t);
+        else if (Motifs.has(style) && mode != LOOK_PLAIN) {         // the character's own thing rides the tip
+            float bob = (float) Math.sin(t * 6f) * 0.8f * dp;
+            Motifs.draw(c, mp, style, 0, hx, hy - 3.2f * dp + bob, 4.2f * dp, 8f * (float) Math.sin(t * 4f), 1f, mode == LOOK_FLAT);
+        }
     }
 
     /** Below Android 13: the same tubes with lit gradients, all cached. */

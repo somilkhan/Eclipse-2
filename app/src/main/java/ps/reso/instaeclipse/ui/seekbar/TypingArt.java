@@ -66,7 +66,24 @@ public final class TypingArt {
                     : mode == StoryBarArt.LOOK_FLAT ? 0f : -0.08f * (float) Math.sin(k * 2f * Math.PI) * (k < 0.25f ? 1f : 0f);
         }
         boolean done = false;
-        if (mode != StoryBarArt.LOOK_FLAT && android.os.Build.VERSION.SDK_INT >= 33) {
+        if (Motifs.has(style)) {                       // the character's own things hop instead of plain dots
+            for (int i = 0; i < 3; i++) {
+                float lift = Math.max(0f, base - y[i]);
+                p.setShader(null);
+                p.setStyle(Paint.Style.FILL);
+                p.setColor(((int) (0x40 * (1f - Math.min(1f, lift / (6f * dp))) + 0x14) << 24));
+                float sw = r * (1.1f - 0.3f * Math.min(1f, lift / (6f * dp)));
+                c.drawOval(x0 + i * gap - sw, base + r - 1.2f * dp, x0 + i * gap + sw, base + r + 1.4f * dp, p);
+                int n = c.save();
+                c.translate(x0 + i * gap, y[i] + r * sq[i]);
+                c.scale(1f + sq[i] * 0.6f, 1f - sq[i]);
+                float tilt = (y[i] - base) / hop * -14f * (i == 1 ? -1f : 1f);
+                Motifs.draw(c, p, style, i, 0f, 0f, r * 1.35f, tilt, 1f, mode == StoryBarArt.LOOK_FLAT);
+                c.restoreToCount(n);
+            }
+            done = true;
+        }
+        if (!done && mode != StoryBarArt.LOOK_FLAT && android.os.Build.VERSION.SDK_INT >= 33) {
             android.graphics.RuntimeShader s = SolidGpu.dots();
             if (s != null) {
                 try {

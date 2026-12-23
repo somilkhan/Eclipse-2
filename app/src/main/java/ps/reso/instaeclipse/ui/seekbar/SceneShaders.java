@@ -86,7 +86,17 @@ public final class SceneShaders {
 
     static final String RING_MAIN = """
             half4 main(float2 xy) {
-                float4 c = ring(xy - uC);
+                float2 p = xy - uC;
+                float4 c = ring(p);
+                // Shared life for every ring: the band is shaded like a rounded tube (darker at its
+                // edges) and a soft light runs round it three times a loop, brightest on the lit rim.
+                float v = rv(p), s = clamp(v / 0.62, -1.0, 1.0);
+                float inB = clamp((0.78 - abs(v)) / 0.2, 0.0, 1.0);
+                float gp = fract(turns(p) - uT / 8.0 + 0.5) - 0.5;
+                float sweep = exp(-gp * gp * 60.0);
+                float lit = pow(clamp(1.0 - abs(s + 0.35) * 1.5, 0.0, 1.0), 2.0);
+                c.rgb *= 1.0 - 0.2 * pow(abs(s), 4.0) * inB;
+                c.rgb += float3(1.0, 0.96, 0.88) * c.a * sweep * (0.08 + 0.22 * lit) * mix(0.45, 1.0, inB);
                 return half4(clamp(c, 0.0, 1.0));
             }
             """;

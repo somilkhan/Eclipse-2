@@ -41,6 +41,7 @@ public final class RefreshCharacterHook {
     private static final Set<Class<?>> HOOKED = Collections.synchronizedSet(new HashSet<>());
     private static Class<?> parentClass;
     private static String drawName, stateName;
+    private static final android.graphics.Paint MOTIF = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
     private static volatile boolean loggedDraw, loggedFailure;
 
     public void install(ClassLoader cl) {
@@ -151,6 +152,18 @@ public final class RefreshCharacterHook {
             c.scale(1f, sy, mid, cy);
             art.tint(null);
             drawn = art.draw(c, mid - half, mid + half, cy, prog, s.refreshing, u, now);
+            if (drawn && ps.reso.instaeclipse.ui.seekbar.Motifs.has(style)) {
+                // The character's own things circle round it: further ones smaller and dimmer.
+                float ph = s.refreshing ? (now - s.since) / 700f : grow * 2.2f;
+                float show = Math.min(1f, grow * 1.4f);
+                for (int i = 0; i < 4; i++) {
+                    double ang = ph + i * Math.PI / 2;
+                    float depth = 0.5f + 0.5f * (float) Math.sin(ang);
+                    float x = mid + (float) Math.cos(ang) * half * 0.9f, y = cy - 16f * u + (float) Math.sin(ang) * 6f * u;
+                    ps.reso.instaeclipse.ui.seekbar.Motifs.draw(c, MOTIF, style, i, x, y, (3.2f + 1.8f * depth) * u * show,
+                            (float) Math.toDegrees(ang) * 0.25f, 0.5f + 0.5f * depth, false);
+                }
+            }
         } finally {
             c.restoreToCount(n);
         }
