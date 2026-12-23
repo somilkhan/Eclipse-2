@@ -196,12 +196,16 @@ public final class WallpaperBrowser {
         int[] labels = {R.string.wp_tab_own, R.string.wp_tab_live, R.string.wp_characters, R.string.wp_tab_moving, R.string.wp_tab_library};
         for (int i = 0; i < labels.length; i++) {
             final int k = order[i];
-            tabRow.addView(chip(t(labels[i]), tab == k, () -> {
+            String label = t(labels[i]);
+            TextView c = chip(label, tab == k, () -> {
                 tab = k;
                 lastTab = k;
                 buildTabs();
                 buildGrid();
-            }));
+            });
+            // Five tabs: each gets room by its word length, so a long one (Characters) doesn't break mid-word.
+            ((LinearLayout.LayoutParams) c.getLayoutParams()).weight = Math.max(4, label.length());
+            tabRow.addView(c);
         }
     }
 
