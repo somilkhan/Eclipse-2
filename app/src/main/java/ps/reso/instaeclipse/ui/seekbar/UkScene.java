@@ -8,54 +8,117 @@ final class UkScene {
 
     private UkScene() {}
 
-    // UK: the band is a wet road with a dashed white line; a plain red double-decker drives
-    // round it, lights on, while light rain falls across the ring.
+    // UK: the band is honey limestone carved with narrow pointed Gothic panels and a gilt fillet,
+    // like the Elizabeth Tower's own skin. A raymarched red double-decker drives round it once a loop.
     static final String RING = """
-            float4 ukBus(float4 c, float2 q) {
-                // q: x forward, y up (towards the avatar), strokes. Wheels on the road.
-                float bob = 0.03 * sin(uT * TAU * 2.0);
-                float2 b = q - float2(0.0, 1.2 + bob);
-                float body = sdBox(b, float2(1.75, 0.82)) - 0.12;
-                c = over(c, float3(0.08, 0.04, 0.04), fill(body - 0.13) * 0.9);
-                c = over(c, mix(float3(0.62, 0.05, 0.06), float3(0.86, 0.1, 0.1), clamp(b.y + 0.6, 0.0, 1.0)), fill(body));
-                // Two rows of windows and a cream band between the decks.
-                float wx = abs(fract((b.x + 1.75) / 0.6) - 0.5) * 0.6;
-                float win = max(wx - 0.21, abs(abs(b.y - 0.02) - 0.4) - 0.17);
-                win = max(win, abs(b.x) - 1.55);
-                c = over(c, float3(0.16, 0.2, 0.26), fill(win));
-                c = over(c, float3(0.95, 0.88, 0.7), fill(abs(b.y - 0.02) - 0.04) * step(abs(b.x), 1.7) * 0.8);
-                // Headlamp and wheels.
-                c = over(c, float3(1.0, 0.92, 0.55), fill(sdCircle(b - float2(1.72, -0.55), 0.13)));
-                float wh = min(sdCircle(q - float2(1.05, 0.3), 0.34), sdCircle(q - float2(-1.1, 0.3), 0.34));
-                c = over(c, float3(0.05), fill(wh));
-                c = over(c, float3(0.6), fill(wh + 0.22));
-                return c;
+            float ukBox(float3 p, float3 b, float r) {
+                float3 q = abs(p) - b + r;
+                return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - r;
             }
-            float4 ring(float2 p) {
-                float v = rv(p), a = turns(p);
-                float4 c = float4(0.0);
-                // Wet tarmac with a moving sheen and the dashed centre line.
-                float n = fit(1.6);
-                float sheen = 0.5 + 0.5 * sin((a * floor(n / 4.0) - uT / 6.0) * TAU);
-                float3 road = mix(float3(0.17, 0.18, 0.2), float3(0.3, 0.32, 0.36), sheen * 0.6);
-                c = over(c, float3(0.06), fill(abs(v) - 0.62));
-                c = over(c, road, band(p));
+            // The bus in strokes: x forward, y up from the road, z towards the viewer.
+            float ukMap(float3 p) {
+                float b = ukBox(p - float3(0.0, 1.34, 0.0), float3(2.3, 1.06, 0.62), 0.3);
+                float3 f = float3(p.x - 1.5, p.y - 0.36, abs(p.z) - 0.5);
+                float3 r = float3(p.x + 1.05, p.y - 0.36, abs(p.z) - 0.5);
+                float arch = min(length(f.xy), length(r.xy)) - 0.44;
+                b = max(b, -max(arch, -0.12 - f.z));
+                float wh = max(min(length(f.xy), length(r.xy)) - 0.36, abs(f.z) - 0.12);
+                return min(b, wh);
+            }
+            float4 ukMat(float3 p) {
+                float az = abs(p.z);
+                float2 f = float2(p.x - 1.5, p.y - 0.36), r = float2(p.x + 1.05, p.y - 0.36);
+                float2 w = length(f) < length(r) ? f : r;
+                if (length(w) < 0.4 && az > 0.36) {
+                    if (length(w) > 0.22) return float4(0.07, 0.07, 0.08, 0.15);
+                    float a = atan(w.y, w.x) + uT * TAU * 1.5;
+                    return float4(float3(0.72, 0.73, 0.76) * (0.7 + 0.3 * step(0.5, fract(a * 0.95))), 0.9);
+                }
+                bool side = az > 0.5;
+                bool front = p.x > 2.18;
+                if (front && az > 0.28 && az < 0.5 && abs(p.y - 0.62) < 0.1) return float4(1.6, 1.45, 1.1, 0.0);
+                if (p.y < 0.4) return float4(0.12, 0.05, 0.05, 0.3);
+                if (abs(p.y - 1.45) < 0.08 && (side || front)) return float4(0.93, 0.86, 0.68, 0.5);
+                bool up = abs(p.y - 1.86) < 0.26, low = abs(p.y - 1.08) < 0.25;
+                if (side && (up || low) && abs(p.x) < 2.05 && fract((p.x + 2.05) / 0.68) > 0.12) return float4(0.16, 0.2, 0.27, 1.0);
+                if (front && az < 0.48 && (up || (low && p.z > -0.05))) return float4(0.16, 0.2, 0.27, 1.0);
+                if (p.x < -2.18 && up && az < 0.48) return float4(0.16, 0.2, 0.27, 1.0);
+                return float4(0.8, 0.07, 0.08, 0.6);
+            }
+            float3 ukView(float3 v) {
+                v.yz = rot(v.yz, -0.24);
+                v.xz = rot(v.xz, -0.6);
+                return v;
+            }
+            float4 ukBus(float4 c, float2 s) {
+                if (abs(s.x) > 3.0 || s.y < -0.4 || s.y > 3.2) return c;
+                // Soft shadow on the stone under the bus.
+                c = over(c, float3(0.0), 0.32 * exp(-s.x * s.x * 0.28 - (s.y - 0.15) * (s.y - 0.15) * 7.0));
+                float2 sv = rot(s - float2(0.0, 1.3), -0.17);
+                float3 ro = ukView(float3(sv, 4.0)) + float3(0.0, 1.3, 0.0);
+                float3 rd = ukView(float3(0.0, 0.0, -1.0));
+                float t = 0.0, md = 1e3, mt = 0.0;
+                for (int i = 0; i < 32; i++) {
+                    float d = ukMap(ro + rd * t);
+                    if (d < md) { md = d; mt = t; }
+                    if (d < 0.005 || t > 8.0) break;
+                    t += d * 0.9;
+                }
+                if (md > 0.3) return c;
+                c = over(c, float3(0.05, 0.03, 0.04), fill(md - 0.14));
+                float3 p = ro + rd * mt;
+                float2 e = float2(0.03, -0.03);
+                float3 n = normalize(e.xyy * ukMap(p + e.xyy) + e.yyx * ukMap(p + e.yyx) + e.yxy * ukMap(p + e.yxy) + e.xxx * ukMap(p + e.xxx));
+                float4 m = ukMat(p);
+                float3 alb = m.rgb * m.rgb;
+                float3 L = normalize(float3(-0.35, 0.85, 0.45));
+                float3 V = -rd;
+                float dif = clamp(dot(n, L), 0.0, 1.0);
+                float ao = clamp(0.55 + 0.45 * n.y + 0.4 * (p.y - 0.4), 0.35, 1.0);
+                float3 col = alb * (float3(2.3, 2.15, 1.95) * dif + float3(0.45, 0.52, 0.66) * (0.6 + 0.4 * n.y) * ao);
+                float3 h = normalize(L + V);
+                col += m.a * pow(clamp(dot(n, h), 0.0, 1.0), 40.0) * 1.6;
+                float fr = pow(1.0 - clamp(dot(n, V), 0.0, 1.0), 3.0);
+                col += m.a * fr * float3(0.55, 0.62, 0.75) * 0.6;
+                if (m.r > 1.0) col = float3(1.0, 0.93, 0.7);
+                col = col * (2.2 * col + 0.05) / (col * (2.1 * col + 0.62) + 0.14);
+                return over(c, sqrt(clamp(col, 0.0, 1.0)), fill(md - 0.01));
+            }
+            float ukArch(float2 q) {
+                float hw = 0.26, h0 = 0.3;
+                float a = max(max(length(q - float2(-0.6 * hw, h0)) - 1.6 * hw, length(q - float2(0.6 * hw, h0)) - 1.6 * hw), h0 - q.y);
+                return min(sdBox(q - float2(0.0, h0 * 0.5), float2(hw, h0 * 0.5)), a);
+            }
+            float ukPanel(float2 p, float n) {
                 float id;
                 float2 g = cells(p, n, 0.0, id);
-                c = over(c, float3(0.92, 0.92, 0.88), fill(max(abs(g.x) - 0.4, abs(v) - 0.07)));
-                // Rain: thin slanted streaks falling down the screen, only round the ring.
-                float2 r = p / uW;
-                float col = floor(r.x / 0.9 + r.y * 0.15);
-                float fy = fract(r.y / 4.0 - uT / 2.0 + hash(col));
-                float dx = abs(fract(r.x / 0.9 + r.y * 0.15) - 0.5) * 0.9;
-                float drop = fill(dx - 0.05) * smoothstep(0.0, 0.1, fy) * step(fy, 0.32);
-                float zone = smoothstep(-2.0, -1.4, v) * smoothstep(1.1, 0.7, v);
-                float3 rc = uDark > 0.5 ? float3(0.7, 0.78, 0.9) : float3(0.35, 0.45, 0.6);
-                c = over(c, rc, drop * zone * 0.4);
+                float d = ukArch(float2(g.x, 0.3 - g.y));
+                return max(d, -(abs(g.x) - 0.025));
+            }
+            float4 ring(float2 p) {
+                float v = rv(p);
+                float4 c = float4(0.0);
+                if (v < -2.4 || v > 1.2) return c;
+                float2 ur = normalize(p);
+                float2 Lp = normalize(float2(-0.55, -0.83));
+                float lr = dot(ur, Lp);
+                c = over(c, float3(0.06, 0.05, 0.04), fill(abs(v) - 0.64) * 0.85);
+                // Limestone with a rounded profile lit from the top left.
+                float grain = hash2(floor(p * 0.7)) * 0.05;
+                float3 st = float3(0.82, 0.7, 0.49) * (0.86 + 0.34 * lr * clamp(2.0 * v, -1.0, 1.0) + grain);
+                float n = fit(1.05);
+                float d = ukPanel(p, n), d2 = ukPanel(p - Lp * uW * 0.12, n);
+                float ins = fill(d);
+                // The recess: darker, its edge towards the light in shadow, the far edge caught.
+                st = mix(st, st * float3(0.66, 0.6, 0.55) * (1.0 + 0.9 * clamp((d - d2) * 4.0, -0.6, 0.6)), ins * step(abs(v), 0.5));
+                c = over(c, st, band(p));
+                // Gilt fillet on the outer edge.
+                float gf = fill(abs(v - 0.44) - 0.06);
+                float3 gilt = float3(0.89, 0.69, 0.29) * (0.8 + 0.5 * max(lr, 0.0)) + float3(0.4, 0.3, 0.1) * pow(max(lr, 0.0), 8.0);
+                c = over(c, gilt, gf);
                 float2 q = at(p, uT / 24.0);
-                q.y = -q.y;
-                c = ukBus(c, q * 0.95);
-                return c;
+                float bob = 0.03 * sin(uT * TAU * 2.0);
+                return ukBus(c, float2(q.x, q.y + 1.66 + bob));
             }
             """;
 
