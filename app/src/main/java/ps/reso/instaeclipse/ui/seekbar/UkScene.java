@@ -187,22 +187,31 @@ final class UkScene {
             }
             """;
 
-    // UK: dark wet road with a dashed white line, one big red double-decker driving round.
+    // UK small: two-tone limestone blocks, one bold red double-decker sticker driving round.
     static final String SMALL = """
             float4 ring(float2 p) {
-                float4 c = sBand(p, float3(0.22, 0.23, 0.26), float3(0.22, 0.23, 0.26), 1.0);
-                float id;
-                float2 g = cells(p, fit(3.0), 0.0, id);
-                c = over(c, float3(0.92, 0.92, 0.88), fill(max(abs(g.x) - 0.7, abs(g.y) - 0.15)));
-                float k = 2.4;
-                float2 q = sAt(p, uT / 24.0, k);
-                float body = sdBox(q - float2(0.0, 0.78), float2(0.72, 0.46)) - 0.06;
-                float wh = min(sdCircle(q - float2(-0.42, 0.3), 0.15), sdCircle(q - float2(0.42, 0.3), 0.15));
+                float n = 2.0 * floor(fit(2.2) / 2.0);
+                float4 c = sBand(p, float3(0.86, 0.74, 0.52), float3(0.72, 0.6, 0.42), n);
+                float k = 2.0;
+                float2 q = at(p, uT / 24.0) / k;
+                q.y += 0.02 * sin(uT * TAU * 2.0);
+                float2 b = q - float2(0.0, -0.18);
+                float body = sdBox(b, float2(0.92, 0.38)) - 0.1;
+                float2 f = q - float2(0.56, -0.66), r = q - float2(-0.42, -0.66);
+                float wh = min(length(f), length(r)) - 0.17;
                 c = sInk(c, min(body, wh), k);
-                c = sCol(c, body, k, float3(0.82, 0.1, 0.1));
-                float win = max(abs(q.x) - 0.6, min(abs(q.y - 1.0) - 0.09, abs(q.y - 0.64) - 0.08));
-                c = sCol(c, win, k, float3(0.98, 0.9, 0.62));
+                // Red body lit from above, darker skirt, one specular streak along the roof.
+                float g = clamp(b.y / 0.48 * 0.5 + 0.5, 0.0, 1.0);
+                float3 red = mix(float3(0.5, 0.03, 0.05), float3(0.92, 0.14, 0.13), g);
+                c = sCol(c, body, k, red);
+                c = sCol(c, max(body, abs(b.y - 0.34) - 0.05), k, float3(1.0, 0.62, 0.55));
+                float rows = min(abs(b.y - 0.14) - 0.1, abs(b.y + 0.2) - 0.09);
+                float win = max(rows, abs(b.x - 0.04) - 0.8);
+                c = sCol(c, win, k, mix(float3(0.12, 0.15, 0.22), float3(0.35, 0.45, 0.6), clamp(b.y + 0.4, 0.0, 1.0)));
+                c = sCol(c, max(abs(b.y + 0.02) - 0.035, abs(b.x) - 0.95), k, float3(0.95, 0.88, 0.68));
                 c = sCol(c, wh, k, float3(0.08));
+                c = sCol(c, min(length(f), length(r)) - 0.07, k, float3(0.7, 0.72, 0.76));
+                c = sCol(c, length(b - float2(0.98, -0.36)) - 0.06, k, float3(1.0, 0.92, 0.6));
                 return c;
             }
             """;
