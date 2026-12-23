@@ -511,7 +511,22 @@ public final class ChatBackdropHook {
             canvas.translate(w / 2f + w * 0.015f * (float) Math.sin(phase * 0.12f), h);
             canvas.drawPath(sky, skyPaint);
             canvas.restoreToCount(n);
+            if (style >= 38 && ps.reso.instaeclipse.ui.seekbar.Motifs.has(style)) {
+                // The vibe's own things (notes, planets, picks, roses...) float up slowly behind the chat.
+                boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+                for (int i = 0; i < 9; i++) {
+                    float hx = (float) ((Math.sin(i * 12.9898) * 43758.5453) % 1.0 + 1.0) % 1f;
+                    float k = ((phase / 38f + i / 9f) % 1f + 1f) % 1f;
+                    float x = w * (0.06f + 0.88f * hx) + w * 0.03f * (float) Math.sin(phase * 0.4f + i);
+                    float y = h * (1.05f - 1.1f * k);
+                    float a = Math.min(1f, Math.min(k, 1f - k) * 6f) * (dark ? 0.34f : 0.28f);
+                    ps.reso.instaeclipse.ui.seekbar.Motifs.draw(canvas, motifPaint, style, i, x, y, w * (0.03f + 0.012f * (i % 3)),
+                            18f * (float) Math.sin(phase * 0.5f + i), a, false);
+                }
+            }
         }
+
+        private final Paint motifPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
         private static int blend(int a, int b) {
             return Color.rgb((Color.red(a) + Color.red(b)) / 2, (Color.green(a) + Color.green(b)) / 2, (Color.blue(a) + Color.blue(b)) / 2);
