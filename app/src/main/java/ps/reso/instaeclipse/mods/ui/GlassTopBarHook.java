@@ -1138,9 +1138,13 @@ public final class GlassTopBarHook {
                     Math.min(Math.round(64f * density), Math.round(blurDp * 2f * density)));
             // Edge-to-edge top bars/status strips use continuous blur + vibrancy without the
             // 4-edge pill lens shader, avoiding any refraction seam across y = statusBarHeight.
-            int key = (p.effectFingerprint() * 31) ^ (heavy ? 2 : 0);
+            // A wide blur hides detail anyway: the backdrop is drawn and blurred at a third (or
+            // half) of its size, so the GPU blurs far fewer pixels on every scrolled frame.
+            float blurPx = blurDp * density;
+            int down = blurPx >= 24f ? 3 : blurPx >= 12f ? 2 : 1;
+            int key = ((p.effectFingerprint() * 31) ^ (heavy ? 2 : 0)) * 7 + down;
             if (key != effectKey) {
-                RenderEffect fx = GlassLook.effect(blurDp * density, p, null);
+                RenderEffect fx = GlassLook.effect(blurPx / down, p, null);
                 blur.setRenderEffect(fx);
                 effectKey = key;
             }
@@ -1158,7 +1162,7 @@ public final class GlassTopBarHook {
                     c.drawRenderNode(clip);                      // the last backdrop, still in place
                     return true;
                 }
-                record(clip, blur, g, v, opaque, w, h, m, bw, bh, ox, oy);
+                record(clip, blur, g, v, opaque, w, h, m, bw, bh, ox, oy, down);
                 c.drawRenderNode(clip);
                 return true;
             } finally {
@@ -1168,12 +1172,14 @@ public final class GlassTopBarHook {
 
         @android.annotation.TargetApi(31)
         private void record(RenderNode clip, RenderNode blur, Rect g, View v, int opaque,
-                            int w, int h, int m, int bw, int bh, float ox, float oy) {
-            blur.setPosition(0, 0, bw, bh);
-            RecordingCanvas rc = blur.beginRecording(bw, bh);
+                            int w, int h, int m, int bw, int bh, float ox, float oy, int down) {
+            int sw = (bw + down - 1) / down, sh = (bh + down - 1) / down;
+            blur.setPosition(0, 0, sw, sh);
+            RecordingCanvas rc = blur.beginRecording(sw, sh);
             recording++;
             try {
                 rc.drawColor(opaque);
+                if (down > 1) rc.scale(1f / down, 1f / down);
                 if (backdropOwnRect) rc.clipRect(0, m, bw, m + h);
                 if (!noPage) drawBehind(rc, branch.get(), ox, oy, bw, bh);
             } finally {
@@ -1186,6 +1192,7 @@ public final class GlassTopBarHook {
             try {
                 cc.drawColor(opaque);
                 cc.translate(-m, -m);
+                if (down > 1) cc.scale(down, down);
                 cc.drawRenderNode(blur);
             } finally {
                 clip.endRecording();
