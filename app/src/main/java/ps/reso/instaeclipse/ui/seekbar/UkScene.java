@@ -122,67 +122,165 @@ final class UkScene {
             }
             """;
 
-    // UK: a rainy evening street. Terraced houses with warm windows, a clock tower in the mist,
-    // a red phone box under a street lamp, puddle reflections; a red bus passes once a loop.
+    // UK: dusk at Westminster across the Thames. The Elizabeth Tower (raymarched, low sun from the
+    // left, opal dials in gilt and Prussian blue, the Ayrton Light on), the Palace facade with warm
+    // windows, the river, the green arches of Westminster Bridge; a red bus crosses once a loop.
     static final String CHAT = """
+            const float UT = 0.92;
+            float ukSlab(float3 p, float y0, float y1, float w) {
+                float3 q = float3(abs(p.x) - w, max(y0 - p.y, p.y - y1), abs(p.z) - w);
+                return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0);
+            }
+            float ukPyr(float3 p, float y0, float y1, float w0, float w1) {
+                float w = mix(w0, w1, clamp((p.y - y0) / (y1 - y0), 0.0, 1.0));
+                return max((max(abs(p.x), abs(p.z)) - w) * 0.95, max(y0 - p.y, p.y - y1));
+            }
+            // The Elizabeth Tower, y up from its foot, in width units: about 8 times as tall as wide.
+            float ukMap(float3 p) {
+                float d = ukSlab(p, 0.0, 0.47 * UT, 0.052);
+                d = min(d, ukSlab(p, 0.47 * UT, 0.5 * UT, 0.055));
+                d = min(d, ukSlab(p, 0.5 * UT, 0.645 * UT, 0.058));
+                d = min(d, ukSlab(p, 0.645 * UT, 0.745 * UT, 0.05));
+                float2 cq = abs(p.xz) - float2(0.053);
+                float ph = clamp((p.y - 0.645 * UT) / (0.1 * UT), 0.0, 1.0);
+                d = min(d, max(length(cq) - 0.008 * (1.0 - ph), max(0.645 * UT - p.y, p.y - 0.745 * UT)));
+                d = min(d, ukPyr(p, 0.745 * UT, 0.885 * UT, 0.054, 0.022));
+                d = min(d, ukSlab(p, 0.885 * UT, 0.91 * UT, 0.02));
+                d = min(d, ukPyr(p, 0.91 * UT, 0.985 * UT, 0.016, 0.0015));
+                return min(d, length(p - float3(0.0, 0.99 * UT, 0.0)) - 0.0045);
+            }
+            // Albedo (rgb) and gloss (a); emissive parts come back with rgb above 1.
+            float4 ukMat(float3 p, float3 n) {
+                float u = abs(n.x) > abs(n.z) ? p.z : p.x;
+                float y = p.y / UT;
+                float3 stone = float3(0.8, 0.64, 0.42);
+                float3 gold = float3(0.95, 0.74, 0.32);
+                if (y > 0.975) return float4(gold, 1.0);
+                if (y > 0.885 && y < 0.91) return float4(2.2, 1.9, 1.3, 0.0);
+                if (y > 0.745) {
+                    float rib = step(max(abs(p.x), abs(p.z)) - min(abs(p.x), abs(p.z)), 0.004);
+                    float luc = step(abs(fract(u / 0.024 + 0.5) - 0.5), 0.12) * step(abs(y - 0.8), 0.015);
+                    return mix(float4(0.2, 0.25, 0.33, 0.5), float4(gold, 1.0), max(rib, luc));
+                }
+                if (y > 0.645) {
+                    if (abs(fract(u / 0.0333 + 0.5) - 0.5) < 0.26 && y > 0.66 && y < 0.73) return float4(0.08, 0.07, 0.08, 0.2);
+                    return float4(stone, 0.04);
+                }
+                if (y > 0.5) {
+                    float2 dq = float2(u, p.y - 0.572 * UT);
+                    float r = length(dq);
+                    if (r < 0.031) {
+                        float a = atan(dq.x, dq.y);
+                        float hands = min(abs(dot(dq, float2(cos(0.7), -sin(0.7)))) + step(dot(dq, float2(sin(0.7), cos(0.7))), 0.0) + step(0.016, r),
+                                          abs(dot(dq, float2(cos(-1.9), -sin(-1.9)))) + step(dot(dq, float2(sin(-1.9), cos(-1.9))), 0.0) + step(0.025, r));
+                        if (hands < 0.0016 || abs(r - 0.027) < 0.0012 && abs(fract(a / TAU * 12.0 + 0.5) - 0.5) < 0.2) return float4(0.1, 0.09, 0.08, 0.3);
+                        return float4(2.0, 1.85, 1.45, 0.0);
+                    }
+                    if (r < 0.036) return float4(gold, 1.0);
+                    if (abs(u) < 0.046 && abs(dq.y) < 0.046) return float4(mix(float3(0.13, 0.24, 0.4), gold, step(0.8, fract((u + dq.y) * 160.0))), 0.7);
+                    if (y < 0.515) return float4(gold, 0.8);
+                    return float4(stone, 0.04);
+                }
+                float g = step(abs(fract(u / 0.0173 + 0.5) - 0.5), 0.1) + step(fract(y * 26.0), 0.1);
+                return float4(stone * (1.0 - 0.2 * min(g, 1.0)), 0.04);
+            }
+            float4 ukTower(float2 q) {
+                if (abs(q.x) > 0.09 || q.y < -0.01 || q.y > UT + 0.01) return float4(0.0);
+                float3 ro = float3(q.x, q.y, -0.4), rd = float3(0.0, 0.0, 1.0);
+                ro.xz = rot(ro.xz, 0.62); rd.xz = rot(rd.xz, 0.62);
+                float t = 0.0, md = 1e3, mt = 0.0;
+                for (int i = 0; i < 40; i++) {
+                    float d = ukMap(ro + rd * t);
+                    if (d < md) { md = d; mt = t; }
+                    if (d < 0.0004 || t > 0.8) break;
+                    t += d * 0.9;
+                }
+                float a = fillp(md - 0.0004, 1.2);
+                if (a <= 0.0) return float4(0.0);
+                float3 p = ro + rd * mt;
+                float2 e = float2(0.0012, -0.0012);
+                float3 n = normalize(e.xyy * ukMap(p + e.xyy) + e.yyx * ukMap(p + e.yyx) + e.yxy * ukMap(p + e.yxy) + e.xxx * ukMap(p + e.xxx));
+                float4 m = ukMat(p, n);
+                if (m.r > 1.0) return float4(m.rgb * 0.5, a);
+                float3 L = normalize(float3(-0.85, 0.45, 0.2));
+                L.xz = rot(L.xz, 0.62);
+                float3 alb = m.rgb * m.rgb;
+                float dif = clamp(dot(n, L), 0.0, 1.0);
+                float ao = 0.55 + 0.45 * clamp(p.y / 0.3, 0.0, 1.0);
+                float3 col = alb * (float3(1.25, 0.9, 0.6) * dif + float3(0.36, 0.42, 0.6) * (0.55 + 0.45 * n.y) * ao);
+                float3 h = normalize(L - rd);
+                col += m.a * pow(clamp(dot(n, h), 0.0, 1.0), 30.0) * float3(1.4, 1.1, 0.7) * dif;
+                col = col * (2.2 * col + 0.05) / (col * (2.1 * col + 0.62) + 0.14);
+                return float4(sqrt(clamp(col, 0.0, 1.0)), a);
+            }
+            float3 ukSky(float y, float H) {
+                return mix(float3(0.42, 0.52, 0.68), float3(0.96, 0.78, 0.6), smoothstep(0.1, H - 0.4, y));
+            }
             float3 scene(float2 uv) {
-                float H = uH(), t = uT, x = uv.x;
-                float y = uv.y / H;
-                float3 c = mix(float3(0.34, 0.38, 0.45), float3(0.55, 0.57, 0.6), smoothstep(0.0, 0.8, y));
-                // Clock tower in the mist: shaft, lit clock face, belfry, spire.
-                float2 q = float2(x - 0.24, H * 0.82 - uv.y);
-                float tw = sdBox(q - float2(0.0, 0.2), float2(0.035, 0.2));
-                tw = min(tw, sdBox(q - float2(0.0, 0.43), float2(0.042, 0.035)));
-                tw = min(tw, max(abs(q.x) * 2.6 + (q.y - 0.56), 0.465 - q.y));
-                tw = min(tw, sdBox(q - float2(0.0, 0.48), float2(0.03, 0.02)));
-                c = mix(c, float3(0.42, 0.44, 0.5), fillp(tw, 1.5));
-                float fc = sdCircle(q - float2(0.0, 0.43), 0.024);
-                c = mix(c, float3(0.98, 0.88, 0.62), fillp(fc, 1.5) * 0.85);
-                float hand = min(sdSeg(q, float2(0.0, 0.43), float2(0.0, 0.448)), sdSeg(q, float2(0.0, 0.43), float2(0.012, 0.43)));
-                c = mix(c, float3(0.3, 0.26, 0.2), fillp(hand - 0.0015, 1.0) * fillp(fc, 1.0));
-                // Terraced houses: pitched roofs, chimneys, warm windows.
-                float cw = 0.16;
-                float ci = floor(x / cw);
-                float lx = (fract(x / cw) - 0.5) * cw;
-                float top = H * 0.8;
-                float hs = max(max(abs(lx) * 0.6 + top - 0.02 - uv.y, abs(lx) - cw * 0.5), 0.0 - 1.0);
-                hs = min(hs, sdBox(float2(lx - 0.045, uv.y - top + 0.025), float2(0.01, 0.02)));
-                c = mix(c, float3(0.36, 0.3, 0.3), fillp(hs, 1.5));
-                float2 wv = float2(fract(lx / 0.05 + 0.5) - 0.5, fract((uv.y - top) / 0.06) - 0.5);
-                float win = step(abs(wv.x), 0.2) * step(abs(wv.y), 0.25) * step(top + 0.02, uv.y) * step(uv.y, H * 0.92);
-                float lit = step(fract(hash(floor(x / 0.05) + floor(uv.y / 0.06) * 9.0) + t / 120.0), 0.4);
-                c = mix(c, mix(float3(0.25, 0.24, 0.27), float3(0.95, 0.75, 0.45), lit), win * 0.8);
-                // Wet street with blurred reflections of the windows.
-                float st = H * 0.93;
-                float3 wet = mix(float3(0.24, 0.25, 0.28), float3(0.32, 0.31, 0.3), 0.5 + 0.5 * sin(x * 30.0 + sin(uv.y * 80.0 + t * TAU / 10.0) * 0.6));
-                c = mix(c, wet, step(st, uv.y));
-                // Red phone box under a lamp.
-                float2 pb = float2(x - 0.82, st - uv.y);
-                float box = sdBox(pb - float2(0.0, 0.065), float2(0.024, 0.065));
-                box = min(box, sdEllipse(pb - float2(0.0, 0.13), float2(0.024, 0.008)));
-                c = mix(c, float3(0.78, 0.12, 0.1), fillp(box, 1.5));
-                float2 pg = float2(fract((pb.x + 0.018) / 0.012) - 0.5, fract(pb.y / 0.014) - 0.5);
-                float glass = step(abs(pg.x), 0.3) * step(abs(pg.y), 0.3) * step(abs(pb.x), 0.017) * step(0.03, pb.y) * step(pb.y, 0.106);
-                c = mix(c, float3(0.95, 0.85, 0.6), glass * 0.7);
-                c = mix(c, float3(0.95, 0.92, 0.85), fillp(sdBox(pb - float2(0.0, 0.114), float2(0.016, 0.004)), 1.0) * 0.8);
-                float2 lp = float2(x - 0.92, st - uv.y);
-                c = mix(c, float3(0.2, 0.2, 0.22), fillp(sdBox(lp - float2(0.0, 0.1), float2(0.003, 0.1)), 1.0));
-                c += float3(0.35, 0.28, 0.15) * exp(-length(lp - float2(0.0, 0.2)) * 18.0);
-                c = mix(c, float3(1.0, 0.9, 0.65), fillp(sdCircle(lp - float2(0.0, 0.2), 0.008), 1.5));
-                // The bus passes once a loop.
-                float k = fract(t / 120.0);
-                float2 bq = float2(x - (1.3 - k * 1.8), st + 0.005 - uv.y);
-                float bus = sdBox(bq - float2(0.0, 0.06), float2(0.11, 0.055)) - 0.006;
-                c = mix(c, float3(0.75, 0.1, 0.1), fillp(bus, 1.5));
-                float bw = max(abs(fract(bq.x / 0.03) - 0.5) * 0.03 - 0.009, abs(abs(bq.y - 0.065) - 0.025) - 0.01);
-                c = mix(c, float3(0.9, 0.78, 0.5), fillp(max(bw, abs(bq.x) - 0.1), 1.0) * 0.8);
-                c = mix(c, float3(0.08), fillp(min(sdCircle(bq - float2(0.07, 0.006), 0.012), sdCircle(bq - float2(-0.07, 0.006), 0.012)), 1.0));
-                // Rain: soft slanted streaks.
-                float2 rr = float2(x + uv.y * 0.12, uv.y);
-                float cl = floor(rr.x / 0.012);
-                float fy = fract(rr.y / 0.25 - t / 2.0 + hash(cl));
-                float rain = step(abs(fract(rr.x / 0.012) - 0.5), 0.08) * step(fy, 0.15) * step(0.6, hash(cl * 1.3));
-                c = mix(c, float3(0.8, 0.85, 0.92), rain * 0.18);
+                float H = uH(), t = uT, x = uv.x, y = uv.y;
+                float yb = H - 0.42, yd = H - 0.14, yw = H - 0.035;
+                float3 c = ukSky(y, H);
+                // Sun low on the left, soft cloud streaks lit from below.
+                c += float3(0.5, 0.32, 0.16) * exp(-length(float2(x + 0.05, (y - yb + 0.5) * 1.4)) * 4.0);
+                float cl = fbm(float2(x * 2.5 + 0.2 * sin(TAU * t / 120.0), y * 9.0));
+                c = mix(c, float3(1.0, 0.86, 0.72), smoothstep(0.55, 0.8, cl) * 0.35 * smoothstep(0.2, 0.5, y) * smoothstep(yb - 0.3, yb - 0.6, y));
+                // The Palace: pinnacled roofline, the Central Tower and the Victoria Tower far right.
+                float px = fract(x / 0.035) - 0.5;
+                float roof = yb - 0.095 - max(0.026 * (1.0 - abs(px) * 5.0), 0.0);
+                float pal = roof - y;
+                float ct = max(abs(x - 0.6) - 0.018, (yb - 0.17) - y);
+                ct = min(ct, max(abs(x - 0.6) * 4.0 + (yb - 0.26) - y, y - yb));
+                float vt = max(abs(x - 0.92) - 0.042, (yb - 0.48) - y);
+                vt = min(vt, max(abs(abs(x - 0.92) - 0.038) - 0.005, (yb - 0.51) - y));
+                float dp = min(min(pal, ct), vt);
+                float3 fac = mix(float3(0.7, 0.56, 0.42), float3(0.84, 0.69, 0.52), step(abs(fract(x / 0.012) - 0.5), 0.3));
+                fac *= 1.0 - 0.22 * step(abs(px), 0.08);
+                fac = mix(fac, ukSky(y, H), 0.18);
+                float lit = step(0.4, hash(floor(x / 0.012) * 7.0 + floor(y / 0.018)));
+                float win = step(abs(fract(x / 0.012) - 0.5), 0.18) * step(abs(fract(y / 0.018) - 0.5), 0.22) * step(y, yb - 0.008) * step(yb - 0.08, y);
+                fac = mix(fac, mix(float3(0.42, 0.36, 0.34), float3(1.0, 0.8, 0.48), lit), win);
+                c = mix(c, fac, fillp(-max(-dp, y - yb), 1.0) * step(0.2, x));
+                // Embankment wall, then the river with a slow shimmer and the tower's warm reflection.
+                c = mix(c, float3(0.6, 0.55, 0.5), step(yb, y) * step(y, yb + 0.018));
+                if (y > yb + 0.018) {
+                    float dy = y - yb;
+                    float3 w = mix(float3(0.82, 0.62, 0.5), float3(0.2, 0.3, 0.36), smoothstep(0.0, 0.3, dy));
+                    float rip = vnoise(float2(x * 26.0 + 1.5 * sin(TAU * t / 60.0), dy * 140.0 - t * TAU / 30.0 * 0.0));
+                    float rx = x + (rip - 0.5) * 0.02;
+                    w = mix(w, float3(0.5, 0.42, 0.32), step(abs(rx - 0.16), 0.05) * exp(-dy * 5.0) * 0.6);
+                    w = mix(w, float3(1.0, 0.86, 0.6), smoothstep(0.62, 0.9, rip) * 0.35 * exp(-dy * 3.0));
+                    c = w;
+                }
+                // The tower itself.
+                float4 tw = ukTower(float2(x - 0.16, yb - y));
+                c = c * (1.0 - tw.a) + tw.rgb;
+                // Westminster Bridge: green parapet and deck on stone piers with low arches.
+                float ax = (fract(x / 0.3 + 0.35) - 0.5) * 0.3;
+                float arch = length(float2(ax / 0.125, (y - yw) / (yw - yd - 0.006))) - 1.0;
+                bool br = y > yd - 0.012 && y < yw && (arch > 0.0 || y < yd + 0.006);
+                if (br) {
+                    float3 g = float3(0.16, 0.4, 0.31) * (1.2 - 0.6 * smoothstep(yd - 0.012, yw, y));
+                    if (abs(ax) > 0.12 && y > yd + 0.01) g = float3(0.55, 0.52, 0.48) * (1.0 - 0.3 * smoothstep(yd, yw, y));
+                    if (y < yd - 0.002 && step(abs(fract(x / 0.008) - 0.5), 0.2) < 0.5 && y > yd - 0.01) g *= 0.55;
+                    c = g;
+                }
+                float lx = (fract(x / 0.3 + 0.5) - 0.5) * 0.3;
+                c = mix(c, float3(0.1, 0.14, 0.12), fillp(sdBox(float2(lx, y - yd + 0.035), float2(0.002, 0.025)), 1.0));
+                c += float3(1.0, 0.75, 0.4) * exp(-length(float2(lx, y - yd + 0.062)) * 90.0) * 0.8;
+                // A red double-decker crosses the bridge once a loop.
+                float k = (t - 64.0) / 26.0;
+                float2 bq = float2(x - (-0.12 + 1.24 * k), yd - 0.012 - y);
+                if (k > 0.0 && k < 1.0 && abs(bq.x) < 0.08) {
+                    float body = sdBox(bq - float2(0.0, 0.036), float2(0.058, 0.028)) - 0.005;
+                    float3 red = mix(float3(0.5, 0.04, 0.05), float3(0.92, 0.16, 0.14), clamp(bq.y / 0.07, 0.0, 1.0));
+                    float row = min(abs(bq.y - 0.05) - 0.008, abs(bq.y - 0.024) - 0.007);
+                    red = mix(red, float3(0.2, 0.24, 0.3), step(row, 0.0) * step(abs(bq.x), 0.052) * step(0.2, fract(bq.x / 0.013)));
+                    red = mix(red, float3(0.95, 0.88, 0.7), step(abs(bq.y - 0.037), 0.002));
+                    c = mix(c, float3(0.06), fillp(body - 0.0015, 1.0));
+                    c = mix(c, red, fillp(body, 1.0));
+                    float wh = min(length(bq - float2(0.036, 0.004)), length(bq - float2(-0.028, 0.004))) - 0.007;
+                    c = mix(c, float3(0.06), fillp(wh, 1.0));
+                }
                 return c;
             }
             """;
