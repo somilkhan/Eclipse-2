@@ -151,6 +151,27 @@ final class PalestineScene {
                 col = col * (2.2 * col + 0.05) / (col * (2.1 * col + 0.62) + 0.14);
                 return over(c, sqrt(clamp(col, 0.0, 1.0)), a);
             }
+            // An olive sprig lying along the band: q in strokes, x along the stem (0..2.6), y across.
+            float4 palSprig(float4 c, float2 q, float sw) {
+                q = rot(q, sw);
+                float st = sdSeg(q, float2(0.0, 0.0), float2(2.5, 0.0)) - 0.05;
+                float lf = 1e3, ol = 1e3;
+                for (int i = 0; i < 5; i++) {
+                    float fi = float(i), sd = mod(fi, 2.0) * 2.0 - 1.0;
+                    float2 b = float2(0.35 + fi * 0.5, 0.0);
+                    float2 l = rot(q - b, -sd * 0.75) - float2(0.34, 0.0);
+                    lf = min(lf, sdEllipse(l, float2(0.36, 0.1)));
+                }
+                ol = min(sdEllipse(q - float2(1.15, 0.22), float2(0.13, 0.16)), sdEllipse(q - float2(1.95, -0.22), float2(0.12, 0.15)));
+                float d = min(min(st, lf), ol);
+                c = over(c, float3(0.04, 0.05, 0.03), fill(d - 0.09) * 0.9);
+                float3 lc = mix(float3(0.33, 0.42, 0.24), float3(0.62, 0.7, 0.55), palSat(0.5 + q.y * 2.0));
+                c = over(c, float3(0.36, 0.3, 0.2), fill(st));
+                c = over(c, lc, fill(lf));
+                c = over(c, float3(0.24, 0.2, 0.26), fill(ol));
+                c = over(c, float3(0.75, 0.7, 0.8), fill(length(q - float2(1.1, 0.27)) - 0.035) + fill(length(q - float2(1.9, -0.17)) - 0.035));
+                return c;
+            }
             float4 ring(float2 p) {
                 float v = rv(p);
                 float4 c = float4(0.0);
@@ -178,8 +199,14 @@ final class PalestineScene {
                 col += float3(1.0, 0.97, 0.9) * (pow(palSat(1.0 - abs(s + 0.45) * 1.6), 3.0) * (0.25 + 0.6 * exp(-gp * gp * 90.0)));
                 c = over(c, float3(0.04, 0.04, 0.07), fill(abs(v) - 0.62) * 0.9);
                 c = over(c, clamp(col, 0.0, 1.0), band(p));
-                // The hero at 6 o'clock with a soft shadow on the band.
+                // Olive sprigs on the band each side of the hero, swaying a little.
                 float2 h = float2(p.x, uR - p.y) / uW;
+                if (abs(h.x) > 1.6 && abs(h.x) < 6.0 && p.y > 0.0) {
+                    float sd = sign(h.x);
+                    float2 o = at(p, 0.5 - sd * 2.0 / ringLen());
+                    c = palSprig(c, float2(-o.x * sd, o.y), 0.06 * sin(uT * TAU / 4.0 + sd));
+                }
+                // The hero at 6 o'clock with a soft shadow on the band.
                 if (abs(h.x) < 3.2 && h.y > -1.3 && h.y < 2.6) {
                     c = over(c, float3(0.0), 0.35 * exp(-h.x * h.x * 0.5 - (h.y - 0.05) * (h.y - 0.05) * 18.0) * band(p));
                     float4 d = palDome(h);
