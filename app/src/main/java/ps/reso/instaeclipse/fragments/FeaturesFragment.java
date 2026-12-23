@@ -343,9 +343,6 @@ public class FeaturesFragment extends Fragment {
         fragmentView = inflater.inflate(R.layout.fragment_features, container, false);
         localCache = ps.reso.instaeclipse.utils.core.CommonUtils.companionCache(requireContext());
         ps.reso.instaeclipse.utils.core.SettingsManager.migrateInstantsHistory(localCache);
-        ps.reso.instaeclipse.utils.core.SettingsManager.dropDeadPrefs(localCache);
-        ps.reso.instaeclipse.utils.core.SettingsManager.dropDeadPrefs(
-                requireContext().getSharedPreferences("instagram_copies", android.content.Context.MODE_PRIVATE));
         ps.reso.instaeclipse.utils.core.SettingsManager.dropGoneDesigns(localCache);
         ps.reso.instaeclipse.utils.core.SettingsManager.dropGoneDesigns(
                 requireContext().getSharedPreferences("instagram_copies", android.content.Context.MODE_PRIVATE));
