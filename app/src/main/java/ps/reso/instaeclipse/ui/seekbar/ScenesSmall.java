@@ -4,7 +4,7 @@ import androidx.annotation.Nullable;
 
 /**
  * Small-size rings (feed avatars, under about 48 dp): the same character as the full ring in
- * {@code ScenesA..F}, drawn as one bold sticker hero with a thick dark outline on a plain two
+ * {@code ScenesA..D}, drawn as one bold sticker hero with a thick dark outline on a plain two
  * colour band. Fine details (patterns, faces, small props) are left out so the silhouette reads.
  */
 final class ScenesSmall {
@@ -18,7 +18,6 @@ final class ScenesSmall {
             default:
                 String r = ScenesSmallA.ring(style);
                 if (r == null) r = ScenesSmallB.ring(style);
-                if (r == null) r = ScenesSmallC.ring(style);
                 return r;
         }
     }

@@ -33,6 +33,18 @@ public class FeatureFlags {
         return !syncCharacters && place >= 0 ? place : reelSeekBarStyle;
     }
 
+    /** A character draws the unseen story rings, so the Ring colour has nothing to colour. */
+    public static boolean ringIsCharacter() {
+        return seekBarDesign(seekBarRing) > 0;
+    }
+
+    /** {@link #ringIsCharacter()} from saved settings (the companion app's copy). */
+    public static boolean ringIsCharacter(android.content.SharedPreferences prefs) {
+        int ring = ps.reso.instaeclipse.ui.seekbar.SeekBarArt.clean(prefs.getInt("seekBarRing", -1), -1);
+        int all = ps.reso.instaeclipse.ui.seekbar.SeekBarArt.clean(prefs.getInt("reelSeekBarStyle", 0), 0);
+        return (!syncCharacters(prefs) && ring >= 0 ? ring : all) > 0;
+    }
+
     /** Sync is on unless saved off; older settings with a place's own design start with it off. */
     /** Story ring speed in percent for a design (0 = still). */
     public static int ringSpeed(int style) {

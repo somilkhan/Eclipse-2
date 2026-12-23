@@ -424,6 +424,37 @@ public class SettingsManager {
         return false;
     }
 
+    /** The design prefs a removed Characters design can be saved in: the synced one, then each place's own. */
+    static final String[] DESIGN_PREFS = {"reelSeekBarStyle", "seekBarReels", "seekBarFeed", "seekBarRefresh", "seekBarLike",
+            "seekBarStory", "seekBarChat", "seekBarRing", "seekBarVoice", "seekBarTyping"};
+
+    /**
+     * Moves anyone off a removed Characters design once (see SeekBarArt#gone): the synced design goes
+     * back to Instagram's own (0), a place's own design to "same as Characters" (-1), and that design's
+     * ring speed is dropped. Also under a per-copy {@code pkg|} prefix as in the companion's
+     * instagram_copies file. Reading the prefs cleans them too, this keeps syncs and backups tidy.
+     */
+    public static boolean dropGoneDesigns(SharedPreferences p) {
+        if (p == null || p.getBoolean("goneDesignsDroppedV1", false)) return false;
+        SharedPreferences.Editor e = p.edit();
+        for (java.util.Map.Entry<String, ?> en : p.getAll().entrySet()) {
+            String key = en.getKey(), k = key.substring(key.lastIndexOf('|') + 1);
+            if (k.startsWith("ringSpeed_")) {
+                try {
+                    if (ps.reso.instaeclipse.ui.seekbar.SeekBarArt.gone(Integer.parseInt(k.substring(10)))) e.remove(key);
+                } catch (NumberFormatException ignored) {
+                }
+                continue;
+            }
+            if (!(en.getValue() instanceof Integer v) || !ps.reso.instaeclipse.ui.seekbar.SeekBarArt.gone(v)) continue;
+            for (int i = 0; i < DESIGN_PREFS.length; i++) {
+                if (DESIGN_PREFS[i].equals(k)) e.putInt(key, i == 0 ? 0 : -1);
+            }
+        }
+        e.putBoolean("goneDesignsDroppedV1", true).apply();
+        return true;
+    }
+
     /** The "New" pills already seen (see NewSeen). */
     public static String newSeen() {
         if (prefs == null && appContext != null) prefs = appContext.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
@@ -512,21 +543,21 @@ public class SettingsManager {
         // Ported identity/feed/story tools
         FeatureFlags.storyTrayScale = prefs.getInt("storyTrayScale", 100);
         FeatureFlags.feedCornerRadius = prefs.getInt("feedCornerRadius", 0);
-        FeatureFlags.reelSeekBarStyle = prefs.getInt("reelSeekBarStyle", 0);
+        FeatureFlags.reelSeekBarStyle = ps.reso.instaeclipse.ui.seekbar.SeekBarArt.clean(prefs.getInt("reelSeekBarStyle", 0), 0);
         FeatureFlags.characterPictureCrop = prefs.getInt("characterPictureCrop", 0);
         ps.reso.instaeclipse.ui.seekbar.CustomCharacter.crop(FeatureFlags.characterPictureCrop);
         FeatureFlags.characterPicture = prefs.getInt("characterPicture", 0);
         ps.reso.instaeclipse.ui.seekbar.CustomCharacter.stamp(FeatureFlags.characterPicture);
-        FeatureFlags.seekBarReels = prefs.getInt("seekBarReels", -1);
-        FeatureFlags.seekBarFeed = prefs.getInt("seekBarFeed", -1);
-        FeatureFlags.seekBarRefresh = prefs.getInt("seekBarRefresh", -1);
-        FeatureFlags.seekBarLike = prefs.getInt("seekBarLike", -1);
+        FeatureFlags.seekBarReels = ps.reso.instaeclipse.ui.seekbar.SeekBarArt.clean(prefs.getInt("seekBarReels", -1), -1);
+        FeatureFlags.seekBarFeed = ps.reso.instaeclipse.ui.seekbar.SeekBarArt.clean(prefs.getInt("seekBarFeed", -1), -1);
+        FeatureFlags.seekBarRefresh = ps.reso.instaeclipse.ui.seekbar.SeekBarArt.clean(prefs.getInt("seekBarRefresh", -1), -1);
+        FeatureFlags.seekBarLike = ps.reso.instaeclipse.ui.seekbar.SeekBarArt.clean(prefs.getInt("seekBarLike", -1), -1);
         FeatureFlags.likeFollowsCharacters = prefs.getBoolean("likeFollowsCharacters", true);
-        FeatureFlags.seekBarStory = prefs.getInt("seekBarStory", -1);
-        FeatureFlags.seekBarChat = prefs.getInt("seekBarChat", -1);
-        FeatureFlags.seekBarRing = prefs.getInt("seekBarRing", -1);
-        FeatureFlags.seekBarVoice = prefs.getInt("seekBarVoice", -1);
-        FeatureFlags.seekBarTyping = prefs.getInt("seekBarTyping", -1);
+        FeatureFlags.seekBarStory = ps.reso.instaeclipse.ui.seekbar.SeekBarArt.clean(prefs.getInt("seekBarStory", -1), -1);
+        FeatureFlags.seekBarChat = ps.reso.instaeclipse.ui.seekbar.SeekBarArt.clean(prefs.getInt("seekBarChat", -1), -1);
+        FeatureFlags.seekBarRing = ps.reso.instaeclipse.ui.seekbar.SeekBarArt.clean(prefs.getInt("seekBarRing", -1), -1);
+        FeatureFlags.seekBarVoice = ps.reso.instaeclipse.ui.seekbar.SeekBarArt.clean(prefs.getInt("seekBarVoice", -1), -1);
+        FeatureFlags.seekBarTyping = ps.reso.instaeclipse.ui.seekbar.SeekBarArt.clean(prefs.getInt("seekBarTyping", -1), -1);
         FeatureFlags.syncCharacters = FeatureFlags.syncCharacters(prefs);
         FeatureFlags.ringSpeed = prefs.getInt("ringSpeed", 100);
         int[] speeds = new int[ps.reso.instaeclipse.ui.seekbar.SeekBarArt.COUNT + 1];
@@ -704,6 +735,7 @@ public class SettingsManager {
         FeatureFlags.themeAccentColor = prefs.getInt("themeAccentColor", 0xFF3897F0);
         migrateInstantsHistory(prefs);
         dropDeadPrefs(prefs);
+        dropGoneDesigns(prefs);
         FeatureFlags.keepInstantHistory = prefs.getBoolean("keepInstantHistory", false);
         FeatureFlags.pinnedStoryUsers = prefs.getString("pinnedStoryUsers", "");
         FeatureFlags.pinnedStoryLimit = prefs.getInt("pinnedStoryLimit", 30);

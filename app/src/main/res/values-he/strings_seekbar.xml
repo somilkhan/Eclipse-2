@@ -86,26 +86,9 @@
     <string name="anim_place_reels">סרגל ההתקדמות של Reels</string>
     <string name="anim_place_feed">סרגל וידאו בפיד</string>
     <string name="anim_place_chat">רקע צ\'אט חי</string>
-    <string name="sb_style_eminem">Eminem</string>
-    <string name="sb_style_nf">NF</string>
-    <string name="sb_style_logic">Logic</string>
-    <string name="sb_style_cordae">Cordae</string>
-    <string name="sb_style_snoop">Snoop Dogg</string>
-    <string name="sb_style_cairokee">Cairokee</string>
-    <string name="sb_style_josha">Josh A</string>
-    <string name="sb_style_revive">Lil Revive</string>
-    <string name="sb_desc_eminem">Eminem בציור מעריצים, עם תספורת קצרה ובהירה, עושה ראפ למיקרופון על דף מחברת. תעשו לייק והוא מפיל את המיקרופון: גל הדף ודפים עפים.</string>
-    <string name="sb_desc_nf">NF בציור מעריצים, כולו בשחור, הולך על קלידי פסנתר. תעשו לייק ומקלדת עולה מתחת לענן גשם.</string>
-    <string name="sb_desc_logic">Logic בציור מעריצים, עם כובע ומשקפיים, עובר על שמי כוכבים. תעשו לייק והוא מצביע למעלה כשטיל חולף ליד הכוכבים.</string>
-    <string name="sb_desc_cordae">Cordae בציור מעריצים, עם הטוויסטים וחיוך חם, הולך על אור שמש. תעשו לייק והשמש זורחת בזמן שמטוס נייר מסתובב סביבו.</string>
-    <string name="sb_desc_snoop">Snoop Dogg בציור מעריצים, עם צמות ארוכות ומשקפי שמש עגולים, נשען לאחור בשקיעה. תעשו לייק ולואוריידר קופץ ועובר ליד עצי הדקל.</string>
-    <string name="sb_desc_cairokee">הזמר של Cairokee בציור מעריצים מנגן בגיטרה מעל הנילוס. תעשו לייק והלהקה מצטרפת אליו מול קהיר בשעת בין ערביים.</string>
-    <string name="sb_desc_josha">Josh A בציור מעריצים, בקפוצ\'ון שחור, מחזיק ורד שחור. תעשו לייק והירח המלא עולה בזמן שעלי כותרת כהים נושרים.</string>
-    <string name="sb_desc_revive">Lil Revive בציור מעריצים, בשחור ואדום אש, הולך על קו דופק. תעשו לייק וכנפי עוף החול נפתחות מאחוריו.</string>
     <string name="sb_pack_cartoons">סרטים מצוירים</string>
     <string name="sb_pack_effects">אפקטים</string>
     <string name="sb_pack_countries">מדינות</string>
-    <string name="sb_pack_artists">אמנים</string>
     <string name="sb_pack_vibes">אווירות מוזיקה</string>
     <string name="sb_pack_yours">משלך</string>
     <string name="sb_style_mic_drop">הפלת מיקרופון</string>
@@ -129,4 +112,5 @@
     <string name="sb_pic_position_hint">גרור כדי להזיז, צבוט כדי להגדיל. החלק שבתוך הריבוע הוא שישמש.</string>
     <string name="sb_pic_use">שימוש</string>
     <string name="sb_pic_whole">התמונה כולה</string>
+    <string name="ring_color_off_character">כבוי כל עוד דמות מציירת את טבעות הסטוריז. בחרו בטבעת של אינסטגרם בדמויות כדי להשתמש בצבע.</string>
 </resources>

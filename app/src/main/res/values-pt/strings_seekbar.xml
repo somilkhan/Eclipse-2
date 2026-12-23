@@ -86,26 +86,9 @@
     <string name="anim_place_reels">Barra de Reels</string>
     <string name="anim_place_feed">Barra de vídeos do feed</string>
     <string name="anim_place_chat">Fundo de conversa animado</string>
-    <string name="sb_style_eminem">Eminem</string>
-    <string name="sb_style_nf">NF</string>
-    <string name="sb_style_logic">Logic</string>
-    <string name="sb_style_cordae">Cordae</string>
-    <string name="sb_style_snoop">Snoop Dogg</string>
-    <string name="sb_style_cairokee">Cairokee</string>
-    <string name="sb_style_josha">Josh A</string>
-    <string name="sb_style_revive">Lil Revive</string>
-    <string name="sb_desc_eminem">Um Eminem em fan art com cabelo raspado e descolorido faz rap no microfone sobre uma folha de caderno. Curta e ele larga o microfone: uma onda de choque e páginas voando.</string>
-    <string name="sb_desc_nf">Um NF em fan art todo de preto caminha sobre as teclas de um piano. Curta e um teclado surge sob uma nuvem de chuva.</string>
-    <string name="sb_desc_logic">Um Logic em fan art de boné e óculos atravessa um céu estrelado. Curta e ele aponta para cima enquanto um foguete passa pelos planetas.</string>
-    <string name="sb_desc_cordae">Um Cordae em fan art com seus twists e um sorriso caloroso caminha sobre o sol. Curta e o sol nasce enquanto um avião de papel dá voltas ao redor dele.</string>
-    <string name="sb_desc_snoop">Um Snoop Dogg em fan art com tranças longas e óculos redondos relaxa no pôr do sol. Curta e um lowrider passa quicando pelas palmeiras.</string>
-    <string name="sb_desc_cairokee">O vocalista do Cairokee em fan art toca violão sobre o Nilo. Curta e a banda se junta a ele diante do Cairo ao entardecer.</string>
-    <string name="sb_desc_josha">Um Josh A em fan art de capuz preto segura uma rosa negra. Curta e a lua cheia nasce enquanto pétalas escuras caem.</string>
-    <string name="sb_desc_revive">Um Lil Revive em fan art de preto e vermelho fogo caminha sobre uma linha de batimentos. Curta e asas de fênix se abrem atrás dele.</string>
     <string name="sb_pack_cartoons">Desenhos</string>
     <string name="sb_pack_effects">Efeitos</string>
     <string name="sb_pack_countries">Países</string>
-    <string name="sb_pack_artists">Artistas</string>
     <string name="sb_pack_vibes">Vibes musicais</string>
     <string name="sb_pack_yours">O seu</string>
     <string name="sb_style_mic_drop">Mic Drop</string>
@@ -129,4 +112,5 @@
     <string name="sb_pic_position_hint">Arraste para mover e faça pinça para ampliar. A parte dentro do quadrado é usada.</string>
     <string name="sb_pic_use">Usar</string>
     <string name="sb_pic_whole">Imagem inteira</string>
+    <string name="ring_color_off_character">Desativado enquanto um personagem desenha os anéis dos stories. Escolha o anel do Instagram em Personagens para usar uma cor.</string>
 </resources>

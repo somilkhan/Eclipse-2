@@ -4045,6 +4045,12 @@ public class DialogUtils {
         if (!(row instanceof LinearLayout)) return;
         String value = catalogValueText(context, e);
         String text = summary == null ? value : value + " · " + summary;
+        rowSubtitle(context, row, text);
+    }
+
+    /** Puts a second, smaller line under a menu row's title (made once, then reused). */
+    private static void rowSubtitle(Context context, View row, CharSequence text) {
+        if (!(row instanceof LinearLayout)) return;
         Object tag = row.getTag(R.id.ie_catalog_subtitle);
         TextView sub;
         if (tag instanceof TextView) {
@@ -4937,6 +4943,16 @@ public class DialogUtils {
                 v -> showStoryRingColorDialog(context, (TextView) findFirstText(v)));
         View ringSwatchText = findFirstText(ringColorRow);
         if (ringSwatchText instanceof TextView tv) tv.setText(storyRingColorLabel(context));
+        // A character draws the rings: no colour to set. Checked again when the menu comes back from Characters.
+        Runnable ringState = () -> {
+            boolean off = FeatureFlags.ringIsCharacter();
+            setRowEnabled(ringColorRow, !off);
+            if (off || ringColorRow.getTag(R.id.ie_catalog_subtitle) != null)
+                rowSubtitle(context, ringColorRow, off ? I18n.t(context, R.string.ring_color_off_character) : "");
+            if (ringColorRow.getTag(R.id.ie_catalog_subtitle) instanceof TextView sub) sub.setVisibility(off ? View.VISIBLE : View.GONE);
+        };
+        ringState.run();
+        ringColorRow.getViewTreeObserver().addOnWindowFocusChangeListener(has -> { if (has) ringState.run(); });
         layout.addView(cardOf(context, ringColorRow));
 
         layout.addView(sectionHeader(context, I18n.t(context, R.string.theme_section_fonts)));

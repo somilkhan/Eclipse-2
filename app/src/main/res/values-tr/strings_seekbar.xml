@@ -86,26 +86,9 @@
     <string name="anim_place_reels">Reels ilerleme çubuğu</string>
     <string name="anim_place_feed">Akış video çubuğu</string>
     <string name="anim_place_chat">Canlı sohbet arka planı</string>
-    <string name="sb_style_eminem">Eminem</string>
-    <string name="sb_style_nf">NF</string>
-    <string name="sb_style_logic">Logic</string>
-    <string name="sb_style_cordae">Cordae</string>
-    <string name="sb_style_snoop">Snoop Dogg</string>
-    <string name="sb_style_cairokee">Cairokee</string>
-    <string name="sb_style_josha">Josh A</string>
-    <string name="sb_style_revive">Lil Revive</string>
-    <string name="sb_desc_eminem">Açık renk kısa saçlı hayran çizimi Eminem, bir defter sayfasında mikrofona rap yapıyor. Beğen ve mikrofonu bırakıyor: bir şok dalgası ve uçuşan sayfalar.</string>
-    <string name="sb_desc_nf">Baştan aşağı siyahlar içindeki hayran çizimi NF piyano tuşlarında yürüyor. Beğen ve bir yağmur bulutunun altında bir klavye yükseliyor.</string>
-    <string name="sb_desc_logic">Şapkası ve gözlükleriyle hayran çizimi Logic yıldızlı bir gökyüzünde ilerliyor. Beğen ve o yukarıyı gösterirken bir roket gezegenlerin yanından geçiyor.</string>
-    <string name="sb_desc_cordae">Twist saçları ve sıcak gülümsemesiyle hayran çizimi Cordae güneş ışığında yürüyor. Beğen ve güneş doğarken bir kağıt uçak etrafında dönüyor.</string>
-    <string name="sb_desc_snoop">Uzun örgüleri ve yuvarlak güneş gözlükleriyle hayran çizimi Snoop Dogg gün batımında arkasına yaslanıyor. Beğen ve bir lowrider palmiyelerin yanından zıplayarak geçiyor.</string>
-    <string name="sb_desc_cairokee">Hayran çizimi Cairokee solisti Nil üzerinde gitar çalıyor. Beğen ve grup alacakaranlıkta Kahire önünde ona katılıyor.</string>
-    <string name="sb_desc_josha">Siyah kapüşonuyla hayran çizimi Josh A siyah bir gül tutuyor. Beğen ve dolunay doğarken koyu taç yapraklar düşüyor.</string>
-    <string name="sb_desc_revive">Siyah ve ateş kırmızısı giymiş hayran çizimi Lil Revive bir kalp atışı çizgisinde yürüyor. Beğen ve arkasında anka kuşu kanatları açılıyor.</string>
     <string name="sb_pack_cartoons">Çizgi filmler</string>
     <string name="sb_pack_effects">Efektler</string>
     <string name="sb_pack_countries">Ülkeler</string>
-    <string name="sb_pack_artists">Sanatçılar</string>
     <string name="sb_pack_vibes">Müzik havası</string>
     <string name="sb_pack_yours">Seninki</string>
     <string name="sb_style_mic_drop">Mikrofon düşür</string>
@@ -129,4 +112,5 @@
     <string name="sb_pic_position_hint">Taşımak için sürükleyin, yakınlaştırmak için iki parmakla açın. Karenin içindeki kısım kullanılır.</string>
     <string name="sb_pic_use">Kullan</string>
     <string name="sb_pic_whole">Resmin tamamı</string>
+    <string name="ring_color_off_character">Bir karakter hikaye halkalarını çizerken kapalı. Renk kullanmak için Karakterler\'de Instagram halkasını seç.</string>
 </resources>

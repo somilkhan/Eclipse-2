@@ -43,7 +43,7 @@ public final class StoryBarArt {
             case 21: case 22: case 23: case 24: case 25: case 26: case 27:                         // the flags
                 look = FLAG; from = FLAGS[style - 21][0]; to = FLAGS[style - 21][2]; break;
             default: {
-                look = MusicArt.is(style) ? MUSIC : GLOW;                    // the music pack: its colours and the artist's head
+                look = MusicArt.is(style) ? MUSIC : GLOW;                    // the music vibes: the mood's colours and the vibe's head
                 int[] c = colours(style);
                 from = c[0];
                 to = c[1];

@@ -86,26 +86,9 @@
     <string name="anim_place_reels">Barra de Reels</string>
     <string name="anim_place_feed">Barra de videos del feed</string>
     <string name="anim_place_chat">Fondo de chat animado</string>
-    <string name="sb_style_eminem">Eminem</string>
-    <string name="sb_style_nf">NF</string>
-    <string name="sb_style_logic">Logic</string>
-    <string name="sb_style_cordae">Cordae</string>
-    <string name="sb_style_snoop">Snoop Dogg</string>
-    <string name="sb_style_cairokee">Cairokee</string>
-    <string name="sb_style_josha">Josh A</string>
-    <string name="sb_style_revive">Lil Revive</string>
-    <string name="sb_desc_eminem">Un Eminem fan art con el pelo rapado y decolorado rapea al micro sobre una hoja de cuaderno. Dale like y suelta el micro: una onda expansiva y hojas volando.</string>
-    <string name="sb_desc_nf">Un NF fan art todo de negro camina sobre las teclas de un piano. Dale like y sube un teclado bajo una nube de lluvia.</string>
-    <string name="sb_desc_logic">Un Logic fan art con gorra y gafas recorre un cielo de estrellas. Dale like y señala arriba mientras un cohete pasa junto a los planetas.</string>
-    <string name="sb_desc_cordae">Un Cordae fan art con sus twists y una sonrisa cálida camina sobre el sol. Dale like y sale el sol mientras un avión de papel da vueltas a su alrededor.</string>
-    <string name="sb_desc_snoop">Un Snoop Dogg fan art con trenzas largas y gafas redondas se relaja en un atardecer. Dale like y un lowrider pasa botando junto a las palmeras.</string>
-    <string name="sb_desc_cairokee">El cantante de Cairokee en fan art toca la guitarra sobre el Nilo. Dale like y la banda se une a él frente a El Cairo al anochecer.</string>
-    <string name="sb_desc_josha">Un Josh A fan art con su capucha negra sostiene una rosa negra. Dale like y sale la luna llena mientras caen pétalos oscuros.</string>
-    <string name="sb_desc_revive">Un Lil Revive fan art de negro y rojo fuego camina sobre una línea de latidos. Dale like y se abren alas de fénix detrás de él.</string>
     <string name="sb_pack_cartoons">Dibujos</string>
     <string name="sb_pack_effects">Efectos</string>
     <string name="sb_pack_countries">Países</string>
-    <string name="sb_pack_artists">Artistas</string>
     <string name="sb_pack_vibes">Vibras musicales</string>
     <string name="sb_pack_yours">El tuyo</string>
     <string name="sb_style_mic_drop">Mic Drop</string>
@@ -129,4 +112,5 @@
     <string name="sb_pic_position_hint">Arrastra para mover y pellizca para hacer zoom. Se usa la parte dentro del cuadrado.</string>
     <string name="sb_pic_use">Usar</string>
     <string name="sb_pic_whole">Imagen completa</string>
+    <string name="ring_color_off_character">Desactivado mientras un personaje dibuja los anillos de historias. Elige el anillo de Instagram en Personajes para usar un color.</string>
 </resources>

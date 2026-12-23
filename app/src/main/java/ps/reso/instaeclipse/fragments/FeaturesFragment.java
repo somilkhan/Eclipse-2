@@ -346,6 +346,9 @@ public class FeaturesFragment extends Fragment {
         ps.reso.instaeclipse.utils.core.SettingsManager.dropDeadPrefs(localCache);
         ps.reso.instaeclipse.utils.core.SettingsManager.dropDeadPrefs(
                 requireContext().getSharedPreferences("instagram_copies", android.content.Context.MODE_PRIVATE));
+        ps.reso.instaeclipse.utils.core.SettingsManager.dropGoneDesigns(localCache);
+        ps.reso.instaeclipse.utils.core.SettingsManager.dropGoneDesigns(
+                requireContext().getSharedPreferences("instagram_copies", android.content.Context.MODE_PRIVATE));
         readSupport();
         if (ps.reso.instaeclipse.utils.core.BackgroundAccess.needsStoragePermission()
                 && ContextCompat.checkSelfPermission(requireContext(), android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
@@ -474,6 +477,9 @@ public class FeaturesFragment extends Fragment {
         public List<String> requiresAnyOf;
         /** Switch is locked (disabled) when this key is currently true. */
         public String disabledWhenTrue;
+        /** Row is greyed out while this is true, with {@link #disabledNote} as the reason under it. */
+        public java.util.function.BooleanSupplier disabledIf;
+        public String disabledNote;
         /** Recomputes the title when the row is refreshed (its value depends on another switch). */
         public java.util.function.Supplier<String> liveTitle;
         /** Recomputes the value at the end of the row when it is refreshed. */
@@ -644,7 +650,9 @@ public class FeaturesFragment extends Fragment {
             boolean supported = isSupported(item);
             if (!supported) row.tvTitle.setTextColor(Appearance.color(ctx,
                     com.google.android.material.R.attr.colorOnSurfaceVariant));
-            String subtitle = supported ? item.subtitle : getString(R.string.feature_unsupported);
+            boolean offByOther = item.disabledIf != null && item.disabledIf.getAsBoolean();
+            String subtitle = supported ? (offByOther && item.disabledNote != null ? item.disabledNote : item.subtitle)
+                    : getString(R.string.feature_unsupported);
             if (supported && ps.reso.instaeclipse.utils.feature.RestartRequired.isRestartRequired(item.prefKey)) {
                 String note = getString(R.string.ig_feat_restart_needed);
                 subtitle = subtitle == null || subtitle.isEmpty() ? note : subtitle + "\n" + note;
@@ -686,6 +694,7 @@ public class FeaturesFragment extends Fragment {
                 }
             }
             if (item.disabledWhenTrue != null && getCurrentState(item.disabledWhenTrue)) enabled = false;
+            if (offByOther) enabled = false;
             row.itemView.setEnabled(enabled && supported);
             row.swToggle.setEnabled(enabled && supported);
             // Not faded when unsupported: the reason has to stay readable.
@@ -821,7 +830,7 @@ public class FeaturesFragment extends Fragment {
         void refreshConditionalItems() {
             for (int i = 0; i < items.size(); i++) {
                 FeatureItem fi = items.get(i);
-                if (fi.requiresAnyOf != null || fi.disabledWhenTrue != null) {
+                if (fi.requiresAnyOf != null || fi.disabledWhenTrue != null || fi.disabledIf != null) {
                     if (fi.liveTitle != null) fi.title = fi.liveTitle.get();
                     if (fi.liveEnd != null) fi.end = fi.liveEnd.get();
                     notifyItemChanged(i);
@@ -3222,7 +3231,10 @@ public class FeaturesFragment extends Fragment {
                 likeAnimItem()));
 
         defs.add(getString(R.string.sb_place_ring));
-        defs.add(Arrays.asList(withSubtitle(createValue(R.drawable.ic_palette, getString(R.string.ig_story_ring_color), this::storyRingColorText, this::chooseStoryRingColor), R.string.menu_sub_story_ring)));
+        FeatureItem ringColor = withSubtitle(createValue(R.drawable.ic_palette, getString(R.string.ig_story_ring_color), this::storyRingColorText, this::chooseStoryRingColor), R.string.menu_sub_story_ring);
+        ringColor.disabledIf = () -> ps.reso.instaeclipse.utils.feature.FeatureFlags.ringIsCharacter(localCache);
+        ringColor.disabledNote = getString(R.string.ring_color_off_character);
+        defs.add(Arrays.asList(ringColor));
 
         // Font and emoji files are picked from inside Instagram; here only the switches.
         defs.add(getString(R.string.theme_section_fonts));
@@ -3238,7 +3250,7 @@ public class FeaturesFragment extends Fragment {
         FeatureItem row = createNav(getString(R.string.cos_characters), () ->
                 seekBarLauncher.launch(new Intent(requireContext(),
                         ps.reso.instaeclipse.ui.seekbar.SeekBarStudioActivity.class)));
-        int sbStyle = Math.max(0, Math.min(ps.reso.instaeclipse.ui.seekbar.SeekBarArt.COUNT, localCache.getInt("reelSeekBarStyle", 0)));
+        int sbStyle = Math.max(0, ps.reso.instaeclipse.ui.seekbar.SeekBarArt.clean(localCache.getInt("reelSeekBarStyle", 0), 0));
         row.subtitle = getString(ps.reso.instaeclipse.ui.seekbar.SeekBarArt.NAMES[sbStyle]);
         return row;
     }

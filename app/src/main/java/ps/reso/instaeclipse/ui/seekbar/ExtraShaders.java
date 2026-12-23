@@ -399,7 +399,7 @@ final class ExtraShaders {
         """;
 
     /** Design ids, after "Your picture" ({@link CustomCharacter#STYLE}). */
-    static final int JORDAN_ID = 21, NINJA_ID = 28, SEA_ID = 29, MUSIC_ID = 30, VIBE_ID = 38;
+    static final int JORDAN_ID = 21, NINJA_ID = 28, SEA_ID = 29, VIBE_ID = 38;
     private static final String[] FLAGS = {JORDAN, PALESTINE, FRANCE, UK, ENGLAND, RUSSIA, INDIA};
 
     static boolean isFlag(int style) {
@@ -407,18 +407,17 @@ final class ExtraShaders {
     }
 
     static boolean isMusic(int style) {
-        return style >= MUSIC_ID && style < VIBE_ID + 8;            // the artists, then the music vibes
+        return style >= VIBE_ID && style < VIBE_ID + 8;             // the music vibes (30..37 are no longer used)
     }
 
-    /** Designs whose like plays a little scene instead of jumping: the countries and the music pack. */
+    /** Designs whose like plays a little scene instead of jumping: the countries and the music vibes. */
     static boolean hasScene(int style) {
         return isFlag(style) || isMusic(style);
     }
 
     /** The bar program for designs 21 to 45. */
     static String source(int style) {
-        if (style >= VIBE_ID && isMusic(style)) return VibeShaders.source(style - VIBE_ID);
-        if (isMusic(style)) return MusicShaders.source(style - MUSIC_ID);
+        if (isMusic(style)) return VibeShaders.source(style - VIBE_ID);
         if (isFlag(style)) return CountryShaders.source(style - JORDAN_ID, FLAGS[style - JORDAN_ID]);
         return SeekBarShaders.LIB + (style == NINJA_ID ? NINJA : SEA).replace("//@studio", SeekBarShaders.STUDIO);
     }

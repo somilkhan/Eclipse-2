@@ -87,7 +87,7 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
     @Override
     protected void build(@NonNull LinearLayout screen, @Nullable Bundle state) {
         SharedPreferences prefs = CompanionPrefs.get(this);
-        selected = prefs.getInt(PREF, 0);
+        selected = SeekBarArt.clean(prefs.getInt(PREF, 0), 0);
         // Settings from before Sync: a place with its own design keeps it, with Sync off.
         sync = ps.reso.instaeclipse.utils.feature.FeatureFlags.syncCharacters(prefs);
         if (!prefs.contains(SYNC)) CompanionPrefs.setFeature(this, SYNC, sync);
@@ -180,7 +180,7 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
 
     /** The design a place draws right now. */
     private int designOf(int at) {
-        int own = CompanionPrefs.get(this).getInt(PLACES[at], -1);
+        int own = SeekBarArt.clean(CompanionPrefs.get(this).getInt(PLACES[at], -1), -1);
         int style = !sync && own >= 0 && own <= SeekBarArt.COUNT ? own : selected;
         return SeekBarArt.available(style) ? style : 0;
     }
@@ -188,7 +188,7 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
     /** The option that is ringed: the character (Sync on), or this place's own choice (-1 = the character). */
     private int chosen() {
         if (sync) return selected;
-        int own = CompanionPrefs.get(this).getInt(PLACES[place], -1);
+        int own = SeekBarArt.clean(CompanionPrefs.get(this).getInt(PLACES[place], -1), -1);
         return own < 0 || own > SeekBarArt.COUNT || place == LIKE && own == 0 ? -1 : own;
     }
 
@@ -293,10 +293,9 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
             {1, 2, 4, 5, 7, 8, 9, 14, 15, 17, 28, 29},
             {3, 6, 10, 11, 12, 13, 16, 18, 19},
             {21, 22, 23, 24, 25, 26, 27},
-            {30, 31, 32, 33, 34, 35, 36, 37},
             {38, 39, 40, 41, 42, 43, 44, 45}};
     private static final int[] PACK_NAMES = {R.string.sb_pack_yours, 0, R.string.sb_pack_cartoons, R.string.sb_pack_effects,
-            R.string.sb_pack_countries, R.string.sb_pack_artists, R.string.sb_pack_vibes};
+            R.string.sb_pack_countries, R.string.sb_pack_vibes};
 
     /** Keeps the last cards of a row the same width as the others. */
     private void padRow(LinearLayout row, int count, int columns, int gap) {

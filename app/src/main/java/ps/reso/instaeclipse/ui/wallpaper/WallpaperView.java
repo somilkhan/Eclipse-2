@@ -326,7 +326,7 @@ public final class WallpaperView extends FrameLayout {
     public static int characterStyle(String key) {
         try {
             int k = Integer.parseInt(key == null ? "" : key.trim());
-            if (k > 0) return k;
+            if (k > 0 && !ps.reso.instaeclipse.ui.seekbar.SeekBarArt.gone(k)) return k;
         } catch (NumberFormatException ignored) {
         }
         return Math.max(0, FeatureFlags.seekBarDesign(FeatureFlags.seekBarChat));

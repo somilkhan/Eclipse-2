@@ -20,7 +20,7 @@ public final class CountryArt {
 
     private CountryArt() {}
 
-    /** A country, or an artist of the music pack (drawn by {@link MusicArt}, the same places). */
+    /** A country, or a music vibe (drawn by {@link MusicArt}, the same places). */
     public static boolean is(int style) {
         return style >= FIRST && style <= LAST || MusicArt.is(style);
     }

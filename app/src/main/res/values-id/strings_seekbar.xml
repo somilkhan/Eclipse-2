@@ -86,26 +86,9 @@
     <string name="anim_place_reels">Bilah geser Reels</string>
     <string name="anim_place_feed">Bilah video feed</string>
     <string name="anim_place_chat">Latar obrolan hidup</string>
-    <string name="sb_style_eminem">Eminem</string>
-    <string name="sb_style_nf">NF</string>
-    <string name="sb_style_logic">Logic</string>
-    <string name="sb_style_cordae">Cordae</string>
-    <string name="sb_style_snoop">Snoop Dogg</string>
-    <string name="sb_style_cairokee">Cairokee</string>
-    <string name="sb_style_josha">Josh A</string>
-    <string name="sb_style_revive">Lil Revive</string>
-    <string name="sb_desc_eminem">Eminem versi fan art dengan rambut cepak pirang nge-rap ke mikrofon di atas halaman buku catatan. Sukai dan dia menjatuhkan mikrofon: gelombang kejut dan kertas beterbangan.</string>
-    <string name="sb_desc_nf">NF versi fan art serba hitam berjalan di atas tuts piano. Sukai dan sebuah keyboard muncul di bawah awan hujan.</string>
-    <string name="sb_desc_logic">Logic versi fan art dengan topi dan kacamata melintasi langit berbintang. Sukai dan dia menunjuk ke atas saat roket melesat melewati planet.</string>
-    <string name="sb_desc_cordae">Cordae versi fan art dengan rambut twist dan senyum hangat berjalan di atas sinar matahari. Sukai dan matahari terbit sementara pesawat kertas berputar mengelilinginya.</string>
-    <string name="sb_desc_snoop">Snoop Dogg versi fan art dengan kepang panjang dan kacamata bulat bersandar santai saat matahari terbenam. Sukai dan lowrider lewat sambil melompat di dekat pohon palem.</string>
-    <string name="sb_desc_cairokee">Vokalis Cairokee versi fan art memainkan gitar di atas Sungai Nil. Sukai dan bandnya bergabung di depan Kairo saat senja.</string>
-    <string name="sb_desc_josha">Josh A versi fan art dengan tudung hitam memegang mawar hitam. Sukai dan bulan purnama terbit saat kelopak gelap berjatuhan.</string>
-    <string name="sb_desc_revive">Lil Revive versi fan art berbaju hitam dan merah api berjalan di atas garis detak jantung. Sukai dan sayap phoenix terbuka di belakangnya.</string>
     <string name="sb_pack_cartoons">Kartun</string>
     <string name="sb_pack_effects">Efek</string>
     <string name="sb_pack_countries">Negara</string>
-    <string name="sb_pack_artists">Artis</string>
     <string name="sb_pack_vibes">Nuansa musik</string>
     <string name="sb_pack_yours">Milikmu</string>
     <string name="sb_style_mic_drop">Mic Drop</string>
@@ -129,4 +112,5 @@
     <string name="sb_pic_position_hint">Seret untuk memindahkan, cubit untuk memperbesar. Bagian di dalam kotak yang dipakai.</string>
     <string name="sb_pic_use">Pakai</string>
     <string name="sb_pic_whole">Seluruh gambar</string>
+    <string name="ring_color_off_character">Mati selama karakter menggambar cincin story. Pilih cincin Instagram di Karakter untuk memakai warna.</string>
 </resources>
