@@ -226,7 +226,7 @@ public final class ProfileMenuHook {
 
     /** First few binds: whether Instagram bound the bar without its data (blank title) or threw. */
     private static void logBind(XC_MethodHook.MethodHookParam param) {
-        if (bindLogs >= 12) return;
+        if (bindLogs >= 20) return;
         bindLogs++;
         Object data = param.args != null && param.args.length > 2 ? param.args[2] : null;
         Throwable t = param.getThrowable();
@@ -240,7 +240,14 @@ public final class ProfileMenuHook {
                     View row = tv.getParent() instanceof View p ? p : tv;
                     sb.append(" title=").append(tv.getText() != null ? tv.getText().length() : -1).append(" chars")
                             .append(" shown=").append(tv.isShown())
-                            .append(" rowVis=").append(row.getVisibility()).append(" rowAlpha=").append(row.getAlpha());
+                            .append(" rowVis=").append(row.getVisibility()).append(" rowAlpha=").append(row.getAlpha())
+                            .append(" title[").append(tv.getLeft()).append(',').append(tv.getTop()).append(' ')
+                            .append(tv.getWidth()).append('x').append(tv.getHeight()).append(" a=").append(tv.getAlpha())
+                            .append(" color=").append(Integer.toHexString(tv.getCurrentTextColor())).append(']')
+                            .append(" row[").append(row.getWidth()).append('x').append(row.getHeight())
+                            .append(" tx=").append(row.getTranslationX()).append(" ty=").append(row.getTranslationY()).append(']')
+                            .append(" bar[").append(bar.getWidth()).append('x').append(bar.getHeight())
+                            .append(" a=").append(bar.getAlpha()).append(']');
                 } else {
                     sb.append(" title view missing");
                 }
@@ -248,7 +255,17 @@ public final class ProfileMenuHook {
                     if (!IG_LINEAR_LAYOUT.equals(f.getType().getName())) continue;
                     try {
                         f.setAccessible(true);
-                        if (f.get(bar) instanceof ViewGroup g) sb.append(' ').append(f.getName()).append('=').append(g.getChildCount());
+                        if (f.get(bar) instanceof ViewGroup g) {
+                            sb.append(' ').append(f.getName()).append('=').append(g.getChildCount())
+                                    .append('[').append(g.getLeft()).append(',').append(g.getWidth()).append('x').append(g.getHeight())
+                                    .append(" vis=").append(g.getVisibility()).append(" a=").append(g.getAlpha());
+                            for (int i = 0; i < g.getChildCount() && i < 4; i++) {
+                                View c = g.getChildAt(i);
+                                sb.append(" c").append(i).append('(').append(c.getWidth()).append('x').append(c.getHeight())
+                                        .append(" v").append(c.getVisibility()).append(" a").append(c.getAlpha()).append(')');
+                            }
+                            sb.append(']');
+                        }
                     } catch (Throwable ignored) { }
                 }
                 ModuleLog.line(sb.toString());
