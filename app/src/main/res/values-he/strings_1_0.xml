@@ -302,13 +302,9 @@
     <string name="ig_explore_hide_grid">הסתר את רשת Explore</string>
     <string name="ig_explore_hide_search_suggestions">הסתר הצעות חיפוש</string>
     <string name="ig_explore_no_personalization">Explore ללא התאמה אישית</string>
-    <string name="ig_feat_hide_feed_activity_bubbles">הסתר בועות פעילות</string>
     <string name="ig_feat_hide_feed_audio_icon">הסתר סמל אודיו</string>
-    <string name="ig_feat_hide_feed_captions">הסתר כיתובים</string>
-    <string name="ig_feat_hide_feed_like">הסתר את כפתור הלייק</string>
     <string name="ig_feat_hide_feed_made_with_edits">הסתר את \"נוצר עם Edits\"</string>
     <string name="ig_feat_hide_profile_banners">הסתר באנרים</string>
-    <string name="ig_feat_hide_profile_bio_links">הסתר קישורים בביוגרפיה</string>
     <string name="ig_feat_hide_profile_highlights">הסתר היילייטס</string>
     <string name="ig_feat_hide_profile_interests">הסתר תחומי עניין</string>
     <string name="ig_feat_hide_profile_song">הסתר שיר</string>

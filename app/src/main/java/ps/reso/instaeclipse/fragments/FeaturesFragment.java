@@ -473,6 +473,8 @@ public class FeaturesFragment extends Fragment {
         public String disabledWhenTrue;
         /** Recomputes the title when the row is refreshed (its value depends on another switch). */
         public java.util.function.Supplier<String> liveTitle;
+        /** Recomputes the value at the end of the row when it is refreshed. */
+        public java.util.function.Supplier<String> liveEnd;
 
         public int segmentPosition;
         public int segmentSize;
@@ -801,12 +803,24 @@ public class FeaturesFragment extends Fragment {
             return null;
         }
 
+        /** Redraws the value at the end of every value row, after one was changed. */
+        void refreshValues() {
+            for (int i = 0; i < items.size(); i++) {
+                FeatureItem fi = items.get(i);
+                if (fi.liveEnd != null) {
+                    fi.end = fi.liveEnd.get();
+                    notifyItemChanged(i);
+                }
+            }
+        }
+
         /** Refreshes any item whose enabled state depends on runtime conditions. */
         void refreshConditionalItems() {
             for (int i = 0; i < items.size(); i++) {
                 FeatureItem fi = items.get(i);
                 if (fi.requiresAnyOf != null || fi.disabledWhenTrue != null) {
                     if (fi.liveTitle != null) fi.title = fi.liveTitle.get();
+                    if (fi.liveEnd != null) fi.end = fi.liveEnd.get();
                     notifyItemChanged(i);
                 }
             }
@@ -980,6 +994,14 @@ public class FeaturesFragment extends Fragment {
     private FeatureItem createClickable(int iconRes, String title, Runnable onClick) {
         FeatureItem item = createClickable(title, onClick);
         item.iconRes = iconRes;
+        return item;
+    }
+
+    /** A setting with a value: the label, the current value at the end, one tap opens the picker. */
+    private FeatureItem createValue(int iconRes, String title, java.util.function.Supplier<String> value, Runnable onClick) {
+        FeatureItem item = createClickable(iconRes, title, onClick);
+        item.liveEnd = value;
+        item.end = value.get();
         return item;
     }
 
@@ -1484,8 +1506,8 @@ public class FeaturesFragment extends Fragment {
         defs.add(getString(R.string.ig_dialog_section_auto_clear_cache));
         defs.add(Arrays.asList(
                 createSwitch(R.drawable.ic_timer, getString(R.string.ig_dialog_auto_clear_cache), "autoClearCache"),
-                createClickable(R.drawable.ic_folder, getString(R.string.ig_dialog_auto_clear_cache_size, localCache.getInt("autoClearCacheSizeMb", 100)),
-                        this::pickAutoClearSize)
+                createValue(R.drawable.ic_folder, getString(R.string.row_clear_above),
+                        () -> getString(R.string.row_size_mb, localCache.getInt("autoClearCacheSizeMb", 100)), this::pickAutoClearSize)
         ));
         defs.add(Arrays.asList(crashes, raw));
         return defs;
@@ -2067,7 +2089,7 @@ public class FeaturesFragment extends Fragment {
         defs.add(getString(R.string.menu_hdr_links));
         defs.add(Arrays.asList(
                 createSwitch(R.drawable.ic_ui_external, getString(R.string.ig_dialog_open_links_externally), "openLinksExternally"),
-                createClickable(R.drawable.ic_link, shareDomainLabel(), this::showShareDomainDialog)
+                createValue(R.drawable.ic_link, getString(R.string.ig_dialog_extras_share_domain), this::shareDomainValue, this::showShareDomainDialog)
         ));
         defs.add(getString(R.string.menu_hdr_meta));
         defs.add(Arrays.asList(
@@ -2107,7 +2129,7 @@ public class FeaturesFragment extends Fragment {
                 withSubtitle(createSwitch(R.drawable.ic_search, getString(R.string.ig_dialog_misc_photo_zoom), "enablePhotoZoom"), R.string.menu_sub_photo_zoom),
                 createSwitch(R.drawable.ic_ui_block, getString(R.string.ig_dialog_misc_disable_video_autoplay), "disableVideoAutoPlay"),
                 withInfo(createSwitch(R.drawable.ic_restart, getString(R.string.ig_confirm_refresh), "confirmFeedRefresh"), R.string.ie_info_confirm_refresh),
-                createClickable(R.drawable.ic_sparkle, feedCornerText(), this::chooseFeedCorner)
+                createValue(R.drawable.ic_sparkle, getString(R.string.ig_feed_corner_radius), this::feedCornerText, this::chooseFeedCorner)
         ));
 
         defs.add(getString(R.string.ig_dialog_feed_declutter));
@@ -2121,7 +2143,7 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_movie, getString(R.string.ig_dialog_feed_video_seek_bar), "feedVideoSeekBar"),
                 createSwitch(R.drawable.ic_movie, getString(R.string.ig_dialog_feed_video_hold_2x), "feedVideoHold2x"),
                 createSwitch(R.drawable.ic_movie, getString(R.string.ig_dialog_feed_video_double_tap_skip), "feedVideoDoubleTapSkip"),
-                createClickable(R.drawable.ic_timer, feedSkipText(), this::chooseFeedSkip)
+                createValue(R.drawable.ic_timer, getString(R.string.ig_feed_video_skip_seconds), this::feedSkipText, this::chooseFeedSkip)
         ));
 
         addCatalog(defs, ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_FEED);
@@ -2194,7 +2216,7 @@ public class FeaturesFragment extends Fragment {
         defs.add(getString(R.string.menu_nav_order));
         defs.add(Arrays.asList(
                 createClickable(R.drawable.ic_tune, getString(R.string.ig_nav_tab_order), this::showTabOrderDialog),
-                createClickable(R.drawable.ic_tune, startupTabLabel(), this::showStartupTabDialog)
+                createValue(R.drawable.ic_tune, getString(R.string.ig_dialog_extras_startup_tab), this::startupTabLabel, this::showStartupTabDialog)
         ));
 
         defs.add(getString(R.string.menu_explore_search));
@@ -2276,10 +2298,9 @@ public class FeaturesFragment extends Fragment {
                 .show();
     }
 
-    private String shareDomainLabel() {
+    private String shareDomainValue() {
         String d = localCache.getString("customShareDomain", "");
-        return getString(R.string.ig_dialog_extras_share_domain) + "  ·  "
-                + (d.isEmpty() ? getString(R.string.ig_dialog_extras_share_domain_off) : d);
+        return (d.isEmpty() ? getString(R.string.ig_dialog_extras_share_domain_off) : d);
     }
 
     /** Custom share domain (saved as the "customShareDomain" string pref). */
@@ -2329,8 +2350,8 @@ public class FeaturesFragment extends Fragment {
 
     /** Date format row: greyed out until "Show exact dates" is on (#265). */
     private FeatureItem timestampFormatItem() {
-        FeatureItem item = createClickable(R.drawable.ic_ui_timer, getString(R.string.ig_timestamp_format) + "  ·  " + timestampFormatName(localCache.getString("exactTimestampFormat", "")),
-                this::showTimestampFormatDialog);
+        FeatureItem item = createValue(R.drawable.ic_ui_timer, getString(R.string.ig_timestamp_format),
+                () -> timestampFormatName(localCache.getString("exactTimestampFormat", "")), this::showTimestampFormatDialog);
         item.requiresAnyOf = Arrays.asList("exactTimestamps");
         return item;
     }
@@ -2420,7 +2441,7 @@ public class FeaturesFragment extends Fragment {
 
     private String startupTabLabel() {
         int i = Arrays.asList(ps.reso.instaeclipse.mods.ui.StartupTabHook.TABS).indexOf(localCache.getString("startupTab", ""));
-        return getString(R.string.ig_dialog_extras_startup_tab) + "  ·  " + startupTabNames()[Math.max(i, 0)];
+        return startupTabNames()[Math.max(i, 0)];
     }
 
     /** Which tab Instagram opens on (saved as the "startupTab" string pref). */
@@ -2488,7 +2509,11 @@ public class FeaturesFragment extends Fragment {
     private void addCatalog(List<Object> defs, String section) {
         List<FeatureItem> items = new ArrayList<>();
         for (ps.reso.instaeclipse.utils.feature.FeatureCatalog.Entry e : ps.reso.instaeclipse.utils.feature.FeatureCatalog.section(section)) {
-            if (e.type != ps.reso.instaeclipse.utils.feature.FeatureCatalog.Type.BOOL) continue; // value rows are edited in Instagram's menu
+            if (e.type == ps.reso.instaeclipse.utils.feature.FeatureCatalog.Type.TEXT) continue; // lists are edited in Instagram's menu
+            if (e.type != ps.reso.instaeclipse.utils.feature.FeatureCatalog.Type.BOOL) {
+                items.add(catalogValueItem(e, section));
+                continue;
+            }
             FeatureItem item = e.parent == null
                     ? createSwitch(e.icon, getString(e.label), e.key)
                     : createSwitchWithDependency(e.icon, getString(e.label), e.key, e.parent);
@@ -2499,6 +2524,39 @@ public class FeaturesFragment extends Fragment {
         if (items.isEmpty()) return;
         defs.add(getString(R.string.cat_more_options));
         defs.add(items);
+    }
+
+    /** A catalog number or choice: the label, the value at the end, one tap opens the picker. */
+    private FeatureItem catalogValueItem(ps.reso.instaeclipse.utils.feature.FeatureCatalog.Entry e, String section) {
+        java.util.function.Supplier<Integer> current = () -> ps.reso.instaeclipse.utils.feature.FeatureCatalog.clamp(e, localCache.getInt(e.key, e.def));
+        java.util.function.Supplier<String> value = () -> {
+            int v = current.get();
+            return e.type == ps.reso.instaeclipse.utils.feature.FeatureCatalog.Type.CHOICE ? getString(e.choices[v]) : String.valueOf(v);
+        };
+        FeatureItem item = createValue(e.icon, getString(e.label), value, () -> {
+            Runnable reload = () -> { if (isAdded()) adapter.refreshValues(); };
+            if (e.type == ps.reso.instaeclipse.utils.feature.FeatureCatalog.Type.CHOICE) {
+                String[] labels = new String[e.choices.length];
+                for (int i = 0; i < labels.length; i++) labels[i] = getString(e.choices[i]);
+                GlassDialogs.builder(requireContext()).setTitle(e.label)
+                        .setSingleChoiceItems(labels, current.get(), (dialog, which) -> {
+                            putIntPref(e.key, which);
+                            dialog.dismiss();
+                            reload.run();
+                        }).setNegativeButton(android.R.string.cancel, null).show();
+            } else {
+                LimitDialogs.number(requireContext(), e.label, false, current.get(), e.range[0], e.range[1], e.range[2], n -> {
+                    putIntPref(e.key, ps.reso.instaeclipse.utils.feature.FeatureCatalog.clamp(e, n));
+                    reload.run();
+                });
+            }
+        });
+        item.prefKey = null;
+        item.supportKey = e.key;
+        if (e.summary != 0) item.subtitle = getString(e.summary);
+        if (e.parent != null) item.requiresAnyOf = Arrays.asList(e.parent);
+        item.isNew = e.isNew();
+        return item;
     }
 
 
@@ -2822,12 +2880,12 @@ public class FeaturesFragment extends Fragment {
         boolean count = getCurrentState("reelsLimitByCount"), time = getCurrentState("reelsLimitByTime");
         List<FeatureItem> rows = new ArrayList<>();
         rows.add(limitSwitch(R.drawable.ic_movie, R.string.ig_reels_limit_by_count, "reelsLimitByCount"));
-        if (count) rows.add(limitNumber(LimitDialogs.countLabel(requireContext(), localCache.getInt("reelsLimitCount", 30)),
+        if (count) rows.add(limitNumber(() -> String.valueOf(localCache.getInt("reelsLimitCount", 30)),
                 R.string.ig_reels_limit_count_label, "reelsLimitCount", 30, LimitDialogs.MAX_REELS));
         rows.add(limitSwitch(R.drawable.ic_ui_timer, R.string.ig_reels_limit_by_time, "reelsLimitByTime"));
-        if (time) rows.add(limitNumber(LimitDialogs.minutesLabel(requireContext(), localCache.getInt("reelsLimitMinutes", 15)),
+        if (time) rows.add(limitNumber(() -> getString(R.string.ig_minutes, localCache.getInt("reelsLimitMinutes", 15)),
                 R.string.ig_reels_limit_time_label, "reelsLimitMinutes", 15, LimitDialogs.MAX_MINUTES));
-        if (count || time) rows.add(limitNumber(LimitDialogs.breakLabel(requireContext(), localCache.getInt("reelsBreakMinutes", 5)),
+        if (count || time) rows.add(limitNumber(() -> getString(R.string.ig_minutes, localCache.getInt("reelsBreakMinutes", 5)),
                 R.string.ig_reels_break, "reelsBreakMinutes", 5, LimitDialogs.MAX_BREAK));
         return rows;
     }
@@ -2845,8 +2903,8 @@ public class FeaturesFragment extends Fragment {
         return item;
     }
 
-    private FeatureItem limitNumber(String label, int title, String key, int def, int max) {
-        return createClickable(R.drawable.ic_tune, label, () ->
+    private FeatureItem limitNumber(java.util.function.Supplier<String> value, int title, String key, int def, int max) {
+        return createValue(R.drawable.ic_tune, getString(title), value, () ->
                 LimitDialogs.number(requireContext(), title, !"reelsLimitCount".equals(key), localCache.getInt(key, def), max, 5, n -> {
                     putIntPref(key, n);
                     loadReelsMenu();
@@ -2855,7 +2913,8 @@ public class FeaturesFragment extends Fragment {
 
     private FeatureItem focusScheduleItem() {
         String saved = localCache.getString("focusSchedule", "");
-        return createClickable(R.drawable.ic_ui_timer, LimitDialogs.scheduleLabel(requireContext(), saved),
+        return createValue(R.drawable.ic_ui_timer, getString(R.string.ig_focus_schedule),
+                () -> LimitDialogs.scheduleValue(requireContext(), saved),
                 () -> LimitDialogs.schedule(requireContext(), saved, s -> {
                     putStringPref("focusSchedule", s);
                     loadDistractionMenu();
@@ -2865,9 +2924,9 @@ public class FeaturesFragment extends Fragment {
     private FeatureItem focusLockItem() {
         long left = focusLockLeft();
         boolean locked = getCurrentState("isExtremeMode") && left > 0;
-        String title = getString(R.string.ig_focus_lock) + (locked ? "  ·  " + getString(R.string.ig_focus_lock_active,
-                ps.reso.instaeclipse.utils.feature.FocusLock.format(left)) : "");
-        return createClickable(R.drawable.ic_ui_timer, title, this::showFocusLockDialog);
+        FeatureItem item = createClickable(R.drawable.ic_ui_timer, getString(R.string.ig_focus_lock), this::showFocusLockDialog);
+        if (locked) item.end = getString(R.string.ig_focus_lock_active, ps.reso.instaeclipse.utils.feature.FocusLock.format(left));
+        return item;
     }
 
     private void showFocusLockDialog() {
@@ -3113,10 +3172,10 @@ public class FeaturesFragment extends Fragment {
                         themeCustomizerLauncher.launch(new Intent(requireContext(), ThemeCustomizerActivity.class))),
                 // Follows the phone's mode, like the customizer and the in-IG dialog.
                 isNightMode()
-                        ? createClickable(R.drawable.ic_palette, getString(R.string.theme_dark_mode) + ": " + darkModeLabel(localCache.getInt("themePresetId", 1)),
-                                this::pickDarkModeTheme)
-                        : createClickable(R.drawable.ic_palette, getString(R.string.theme_light_mode) + ": " + lightModeLabel(localCache.getInt("themeLightPresetId", -1)),
-                                this::pickLightModeTheme)
+                        ? createValue(R.drawable.ic_palette, getString(R.string.theme_dark_mode),
+                                () -> darkModeLabel(localCache.getInt("themePresetId", 1)), this::pickDarkModeTheme)
+                        : createValue(R.drawable.ic_palette, getString(R.string.theme_light_mode),
+                                () -> lightModeLabel(localCache.getInt("themeLightPresetId", -1)), this::pickLightModeTheme)
         ));
 
         // Theme extras: Material You accent + OLED surfaces layer on the custom theme; accent-only
@@ -3149,7 +3208,7 @@ public class FeaturesFragment extends Fragment {
                 likeAnimItem()));
 
         defs.add(getString(R.string.sb_place_ring));
-        defs.add(Arrays.asList(withSubtitle(createClickable(R.drawable.ic_palette, storyRingColorText(), this::chooseStoryRingColor), R.string.menu_sub_story_ring)));
+        defs.add(Arrays.asList(withSubtitle(createValue(R.drawable.ic_palette, getString(R.string.ig_story_ring_color), this::storyRingColorText, this::chooseStoryRingColor), R.string.menu_sub_story_ring)));
 
         // Font and emoji files are picked from inside Instagram; here only the switches.
         defs.add(getString(R.string.theme_section_fonts));
@@ -3288,7 +3347,7 @@ public class FeaturesFragment extends Fragment {
         List<Object> defs = new ArrayList<>();
         int quality = localCache.getInt("forceReelQuality", 0);
         defs.add(Arrays.asList(
-                createClickable(R.drawable.ic_movie, getString(R.string.ig_dialog_quality_force_reels) + "  ·  " + qualityLabel(quality), () -> pickQuality(quality)),
+                createValue(R.drawable.ic_movie, getString(R.string.ig_dialog_quality_force_reels), () -> qualityLabel(quality), () -> pickQuality(quality)),
                 createExtrasSwitch("reelsAutoScroll"),
                 createExtrasSwitch("reelsLockScroll"),
                 createSwitch(R.drawable.ic_movie, getString(R.string.ig_dialog_downloader_reel_scrubber), "forceReelScrubber"),
@@ -3401,8 +3460,8 @@ public class FeaturesFragment extends Fragment {
                 createExtrasSwitch("hideStoriesTray")
         ));
         defs.add(Arrays.asList(
-                createClickable(R.drawable.ic_story_ring, getString(R.string.ig_story_tray_size) + "  ·  " + localCache.getInt("storyTrayScale", 100) + "%",
-                        this::chooseStoryTraySize)
+                createValue(R.drawable.ic_story_ring, getString(R.string.ig_story_tray_size),
+                        () -> localCache.getInt("storyTrayScale", 100) + "%", this::chooseStoryTraySize)
         ));
 
         return defs;
@@ -3421,7 +3480,7 @@ public class FeaturesFragment extends Fragment {
 
     private String spoofDeviceLabel() {
         int i = Arrays.asList(ps.reso.instaeclipse.mods.misc.DeviceSpoofHook.DEVICES).indexOf(localCache.getString("spoofDevice", ""));
-        return getString(R.string.ig_spoof_device) + "  \u00b7  " + spoofDeviceNames()[Math.max(i, 0)];
+        return spoofDeviceNames()[Math.max(i, 0)];
     }
 
     private void showSpoofDeviceDialog() {
@@ -3453,7 +3512,7 @@ public class FeaturesFragment extends Fragment {
     }
     private String feedSkipText() {
         int s = localCache.getInt("feedVideoSkipSeconds", 10);
-        return getString(R.string.ig_feed_video_skip_seconds) + "  ·  " + s + "s";
+        return s + "s";
     }
 
     private void chooseFeedSkip() {
@@ -3472,9 +3531,8 @@ public class FeaturesFragment extends Fragment {
     }
     /** Instagram's own like animations, locked while the double-tap like follows Characters. */
     private FeatureItem likeAnimItem() {
-        FeatureItem item = createClickable(R.drawable.ic_heart, likeAnimText(), this::chooseLikeAnimation);
+        FeatureItem item = createValue(R.drawable.ic_heart, getString(R.string.feed_like_anim), this::likeAnimText, this::chooseLikeAnimation);
         item.disabledWhenTrue = "likeFollowsCharacters";
-        item.liveTitle = this::likeAnimText;
         return item;
     }
 
@@ -3485,7 +3543,7 @@ public class FeaturesFragment extends Fragment {
                 : (v == null || v.isEmpty() || ps.reso.instaeclipse.mods.feed.LikeAnimationHook.RANDOM.equals(v))
                 ? getString(R.string.feed_like_anim_random)
                 : ps.reso.instaeclipse.utils.dialog.LikeAnimationPicker.name(requireContext(), v);
-        return getString(R.string.feed_like_anim) + "  ·  " + value;
+        return value;
     }
 
     /** Like animation: Instagram's own, Random, or one of its animations (previews are in Instagram's menu). */
@@ -3511,8 +3569,7 @@ public class FeaturesFragment extends Fragment {
 
     private String feedCornerText() {
         int dp = localCache.getInt("feedCornerRadius", 0);
-        return getString(R.string.ig_feed_corner_radius) + "  ·  "
-                + (dp <= 0 ? getString(R.string.ig_dialog_extras_share_domain_off) : dp + " dp");
+        return (dp <= 0 ? getString(R.string.ig_dialog_extras_share_domain_off) : dp + " dp");
     }
     private void chooseFeedCorner() {
         int[] radii = ps.reso.instaeclipse.utils.dialog.DialogUtils.FEED_CORNER_RADII;
@@ -3623,8 +3680,7 @@ public class FeaturesFragment extends Fragment {
     }
     private String storyRingColorText() {
         String v = localCache.getString("storyRingColor", "");
-        return getString(R.string.ig_story_ring_color) + "  ·  "
-                + (v.isEmpty() ? getString(R.string.ig_story_ring_default) : v.replace(",", " → "));
+        return (v.isEmpty() ? getString(R.string.ig_story_ring_default) : v.replace(",", " → "));
     }
     private void chooseStoryRingColor() {
         Context ctx = requireContext();
@@ -3687,8 +3743,9 @@ public class FeaturesFragment extends Fragment {
     }
 
     /**
-     * Puts the Downloader's rows under the headings of the Downloader screen, with shorter names
-     * that make sense under them. Rows this doesn't know go under "More", so none can get lost.
+     * Puts the Downloader's rows under the headings of the shared Downloader table (the same in
+     * Instagram's menu), with its short names. Rows the table doesn't know go under "More", so
+     * none can get lost.
      */
     private List<Object> arrangeDownloader(List<Object> defs) {
         java.util.LinkedHashMap<String, FeatureItem> rows = new java.util.LinkedHashMap<>();
@@ -3699,9 +3756,16 @@ public class FeaturesFragment extends Fragment {
             if (item.onClick != null && (reset.equals(item.title) || item.iconRes == R.drawable.ic_folder)) continue;
             if (item.type == FeatureItem.TYPE_MASTER_SWITCH) continue;
             if (item.prefKey != null) rows.put(item.prefKey, item);
-            else if (getString(R.string.ie_download_quality).equals(item.title)) rows.put("quality", item);
+            else if (getString(R.string.ie_download_quality).equals(item.title))
+                rows.put(ps.reso.instaeclipse.utils.feature.DownloaderLayout.QUALITY, item);
             else more.add(item);
         }
+        rows.put(ps.reso.instaeclipse.utils.feature.DownloaderLayout.OPEN_MEDIA_CENTER,
+                createTool(R.drawable.ic_ui_gallery, getString(R.string.mc_open), null,
+                        () -> startActivity(new android.content.Intent(requireContext(),
+                                ps.reso.instaeclipse.ui.mediacenter.MediaCenterActivity.class))));
+        rows.put("mediaCenter", createSwitch(R.drawable.ic_ui_save, getString(R.string.mc_keep), "mediaCenter"));
+        rows.put("mediaCenterByAccount", createSwitch(R.drawable.ic_ui_person, getString(R.string.mc_by_account), "mediaCenterByAccount"));
 
         List<Object> out = new ArrayList<>();
         FeatureItem folder = new FeatureItem();
@@ -3713,58 +3777,17 @@ public class FeaturesFragment extends Fragment {
         space.type = FeatureItem.TYPE_SPACER;
         out.add(space);
 
-        // Media Center: everything downloaded, in the app
-        FeatureItem keep = createSwitch(R.drawable.ic_ui_save, getString(R.string.mc_keep), "mediaCenter");
-        keep.subtitle = getString(R.string.mc_keep_sub);
-        FeatureItem byAccount = createSwitch(R.drawable.ic_ui_person, getString(R.string.mc_by_account), "mediaCenterByAccount");
-        byAccount.subtitle = getString(R.string.mc_by_account_sub);
-        out.add(getString(R.string.mc_section));
-        out.add(new ArrayList<>(Arrays.asList(
-                createTool(R.drawable.ic_ui_gallery, getString(R.string.mc_open), getString(R.string.mc_open_sub),
-                        () -> startActivity(new android.content.Intent(requireContext(),
-                                ps.reso.instaeclipse.ui.mediacenter.MediaCenterActivity.class))),
-                keep, byAccount)));
-
-        Object[][] sections = {
-                {R.string.dl_where, "enablePostDownload", R.string.dl_posts, 0, "enableStoryDownload", R.string.dl_stories, 0,
-                        "enableReelDownload", R.string.dl_reels, 0, "enableProfileDownload", R.string.dl_profiles, 0,
-                        "download_buttons", R.string.dl_buttons, R.string.dl_buttons_sub,
-                        "download_button_posts", R.string.dl_button_posts, R.string.dl_button_posts_sub,
-                        "download_button_reels", R.string.dl_button_reels, R.string.dl_button_reels_sub,
-                        "download_button_view_once", R.string.dl_button_view_once, R.string.dl_button_view_once_sub,
-                        "profile_select", R.string.dl_profile_select, R.string.dl_profile_select_sub},
-                {R.string.dl_chats, "enableDmMediaDownload", R.string.dl_media, 0, "enableVoiceDownload", R.string.dl_voice, 0,
-                        "enableStickerDownload", R.string.dl_stickers, 0},
-                {R.string.dl_quality, "quality", R.string.dl_video_quality, R.string.dl_video_quality_sub,
-                        "downloaderCompatibility", R.string.dl_compat, R.string.dl_compat_sub,
-                        "downloaderAllowFallback", R.string.dl_lower, R.string.dl_lower_sub,
-                        "offerAudioDownload", R.string.dl_audio, R.string.dl_audio_sub,
-                        "quick_carousel_download", R.string.dl_quick_carousel, R.string.dl_quick_carousel_sub,
-                        "hold_reels_quality", R.string.dl_hold_reels, R.string.dl_hold_reels_sub,
-                        "data_saver_mobile", R.string.dl_data_saver, R.string.dl_data_saver_sub,
-                        "normal_hdr_brightness", R.string.dl_hdr, R.string.dl_hdr_sub},
-                {R.string.dl_files, "downloaderUsernameFolder", R.string.dl_folder_each, 0,
-                        "split_media_by_type", R.string.dl_split_type, R.string.dl_split_type_sub,
-                        "downloaderAddTimestamp", R.string.dl_date, 0,
-                        "keep_post_date", R.string.dl_post_date, R.string.dl_post_date_sub,
-                        "download_collections", R.string.dl_collections, R.string.dl_collections_sub},
-                {R.string.dl_keep, "cacheStories", R.string.dl_stories_kept, R.string.dl_stories_kept_sub}};
-        for (Object[] section : sections) {
+        for (ps.reso.instaeclipse.utils.feature.DownloaderLayout.Section section : ps.reso.instaeclipse.utils.feature.DownloaderLayout.SECTIONS) {
             List<FeatureItem> group = new ArrayList<>();
-            for (int i = 1; i < section.length; i += 3) {
-                FeatureItem item = rows.remove((String) section[i]);
-                if (item == null) continue;
-                if ("quality".equals(section[i])) {
-                    item.end = item.subtitle; // the current choice
-                    item.isNav = false;
-                    item.subtitle = null;
-                }
-                item.title = getString((Integer) section[i + 1]); // a restart note is drawn on the second line
-                if ((Integer) section[i + 2] != 0) item.subtitle = getString((Integer) section[i + 2]);
+            for (ps.reso.instaeclipse.utils.feature.DownloaderLayout.Row r : section.rows) {
+                FeatureItem item = rows.remove(r.key);
+                if (item == null) continue; // a row only Instagram's menu has
+                item.title = getString(r.title); // a restart note is drawn on the second line
+                if (r.summary != 0) item.subtitle = getString(r.summary);
                 group.add(item);
             }
             if (group.isEmpty()) continue;
-            out.add(getString((Integer) section[0]));
+            out.add(getString(section.title));
             out.add(group);
         }
         more.addAll(0, rows.values());
@@ -3805,8 +3828,8 @@ public class FeaturesFragment extends Fragment {
 
         defs.add(getString(R.string.menu_quality));
         List<FeatureItem> quality = new ArrayList<>();
-        quality.add(createTool(R.drawable.ic_download, getString(R.string.ie_download_quality),
-                downloadModeLabel(), this::chooseDownloadQuality));
+        quality.add(createValue(R.drawable.ic_download, getString(R.string.ie_download_quality),
+                this::downloadModeLabel, this::chooseDownloadQuality));
         // "Play everywhere" works in both modes (#309, #311); the lower-quality fallback only in Best.
         quality.add(createSwitch(R.drawable.ic_tune, getString(R.string.ie_download_compatibility), "downloaderCompatibility"));
         if (!getCurrentState("downloaderUseOriginal")) {
@@ -3866,7 +3889,7 @@ public class FeaturesFragment extends Fragment {
         defs.add(getString(R.string.menu_hdr_uploads));
         defs.add(Arrays.asList(
                 createSwitch(R.drawable.ic_upload, getString(R.string.ig_dialog_max_upload_quality), "maxUploadQuality"),
-                createClickable(R.drawable.ic_movie, spoofDeviceLabel(), this::showSpoofDeviceDialog)
+                createValue(R.drawable.ic_movie, getString(R.string.ig_spoof_device), this::spoofDeviceLabel, this::showSpoofDeviceDialog)
         ));
 
         return defs;

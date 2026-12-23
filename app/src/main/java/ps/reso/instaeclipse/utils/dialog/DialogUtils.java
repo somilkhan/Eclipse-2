@@ -5147,6 +5147,11 @@ public class DialogUtils {
 
     /** One choice for both: Standard, or Best with no cap / up to a resolution. */
     private static void showDownloadQuality(Context context, TextView label, Runnable onChange) {
+        showDownloadQuality(context, label, onChange, R.string.ie_download_quality);
+    }
+
+    /** @param rowTitle the row's own name, kept in front of the new value */
+    private static void showDownloadQuality(Context context, TextView label, Runnable onChange, int rowTitle) {
         int[] ceilings = {-1, 0, 2160, 1440, 1080, 720, 480}; // -1 = Standard
         String[] labels = new String[ceilings.length];
         int selected = 0;
@@ -5162,7 +5167,7 @@ public class DialogUtils {
                     FeatureFlags.downloaderUseOriginal = ceilings[which] < 0;
                     if (ceilings[which] >= 0) FeatureFlags.downloaderQualityMaxShortSide = ceilings[which];
                     SettingsManager.saveAllFlags();
-                    if (label != null) label.setText(I18n.t(context, R.string.ie_download_quality) + " · " + downloadModeLabel(context));
+                    if (label != null) label.setText(I18n.t(context, rowTitle) + " · " + downloadModeLabel(context));
                     onChange.run();
                 })
                 .show();
@@ -5180,50 +5185,8 @@ public class DialogUtils {
 
     private static void showDownloaderOptions(Context context) {
         LinearLayout layout = createSwitchLayout(context);
-        layout.addView(cardOf(context,
-                createActionRow(context, R.drawable.ic_ui_gallery, I18n.t(context, R.string.mc_open), A_MEDIA,
-                        v -> openCompanionScreen(context, ps.reso.instaeclipse.utils.ipc.BrokerPayload.MEDIA_CENTER))));
 
-        ToggleRow compatibility = createSwitch(context, R.drawable.ic_tune, A_MEDIA,
-                I18n.t(context, R.string.ie_download_compatibility), FeatureFlags.downloaderCompatibility);
-        compatibility.setOnCheckedChangeListener((b, checked) -> {
-            FeatureFlags.downloaderCompatibility = checked;
-            SettingsManager.saveAllFlags();
-        });
-        ToggleRow lowerFallback = createSwitch(context, R.drawable.ic_download, A_MEDIA,
-                I18n.t(context, R.string.ie_download_fallback), FeatureFlags.downloaderAllowFallback);
-        lowerFallback.setOnCheckedChangeListener((b, checked) -> {
-            FeatureFlags.downloaderAllowFallback = checked;
-            SettingsManager.saveAllFlags();
-        });
-        // "Play everywhere" works in both modes (#309, #311); the lower-quality fallback only in Best.
-        Runnable updateBestControls = () -> {
-            int visibility = FeatureFlags.downloaderUseOriginal ? View.GONE : View.VISIBLE;
-            lowerFallback.setVisibility(visibility);
-        };
-        View quality = createActionRow(context, R.drawable.ic_download,
-                I18n.t(context, R.string.ie_download_quality) + " · " + downloadModeLabel(context),
-                A_MEDIA, v -> showDownloadQuality(context, (TextView) findFirstText(v), updateBestControls));
-        layout.addView(cardOf(context, quality, compatibility, lowerFallback));
-        updateBestControls.run();
-        addMasterGroup(context, layout,
-                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_downloader_posts, "enablePostDownload"),
-                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_downloader_stories, "enableStoryDownload"),
-                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_downloader_reels, "enableReelDownload"),
-                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_downloader_profiles, "enableProfileDownload"));
-
-        layout.addView(createDivider(context));
-        layout.addView(cardOf(context,
-                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_downloader_voice, "enableVoiceDownload"),
-                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_downloader_dm_media, "enableDmMediaDownload"),
-                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_downloader_offer_audio, "offerAudioDownload"),
-                // Cache Stories (24h) - keep viewed stories locally so they survive expiry/deletion.
-                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_misc_cache_stories, "cacheStories"),
-                flagSwitch(context, R.drawable.ic_ui_sticker_face, A_MEDIA, R.string.ig_feat_sticker_download, "enableStickerDownload"),
-                createActionRow(context, R.drawable.ic_eye, I18n.t(context, R.string.ig_story_cache_view), A_MEDIA, v -> showCachedStories(context)),
-                createActionRow(context, R.drawable.ic_download, I18n.t(context, R.string.ig_story_pinned_title), A_MEDIA, v -> showPinnedStories(context))));
-
-        // Where and how files are saved.
+        // Where files go. The folder is picked with the system folder picker, which only the app can run.
         String folderRaw = FeatureFlags.downloaderCustomPath.isEmpty()
                 ? android.os.Environment.getExternalStorageDirectory().getAbsolutePath()
                         + "/Download/InstaEclipse"
@@ -5231,8 +5194,6 @@ public class DialogUtils {
         // Strip everything up to and including the primary storage root ("…/0/")
         // so "/storage/emulated/0/Download/InstaEclipse" → "Download/InstaEclipse"
         String folderDisplay = folderRaw.replaceFirst("^.*/0/", "");
-        layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_dialog_section_downloader_settings)));
-        // The folder is picked with the system folder picker, which only the companion app can run.
         TextView folderHint = new TextView(context);
         folderHint.setText(I18n.t(context, R.string.ig_downloader_folder_hint));
         folderHint.setTextSize(LABEL_SP);
@@ -5242,14 +5203,100 @@ public class DialogUtils {
         folderBlock.setOrientation(LinearLayout.VERTICAL);
         folderBlock.addView(createInfoSection(context, I18n.t(context, R.string.ig_dialog_downloader_folder), folderDisplay));
         folderBlock.addView(folderHint);
-        layout.addView(cardOf(context,
-                folderBlock,
-                flagSwitch(context, R.drawable.ic_folder, A_MEDIA, R.string.ig_dialog_downloader_username_subfolder, "downloaderUsernameFolder"),
-                flagSwitch(context, R.drawable.ic_timer, A_MEDIA, R.string.ig_dialog_downloader_add_timestamp, "downloaderAddTimestamp")));
+        layout.addView(cardOf(context, folderBlock));
+
+        // The lower-quality fallback only means something in Best; "Play everywhere" works in both (#309, #311).
+        View[] lowerFallback = new View[1];
+        Runnable updateBestControls = () -> {
+            if (lowerFallback[0] != null) lowerFallback[0].setVisibility(FeatureFlags.downloaderUseOriginal ? View.GONE : View.VISIBLE);
+        };
+
+        // Same sections, names and order as the Downloader page in the app (DownloaderLayout).
+        java.util.Set<String> placed = new java.util.HashSet<>();
+        java.util.Map<String, View> catalogRows = new java.util.LinkedHashMap<>();
+        Runnable[] syncParents = new Runnable[1];
+        syncParents[0] = () -> {
+            for (java.util.Map.Entry<String, View> c : catalogRows.entrySet()) {
+                ps.reso.instaeclipse.utils.feature.FeatureCatalog.Entry e = ps.reso.instaeclipse.utils.feature.FeatureCatalog.entry(c.getKey());
+                if (e != null && e.parent != null) setRowEnabled(c.getValue(), ps.reso.instaeclipse.utils.feature.FeatureCatalog.on(e.parent));
+            }
+        };
+        for (ps.reso.instaeclipse.utils.feature.DownloaderLayout.Section section : ps.reso.instaeclipse.utils.feature.DownloaderLayout.SECTIONS) {
+            java.util.List<View> rows = new java.util.ArrayList<>();
+            java.util.List<ToggleRow> masterRows = new java.util.ArrayList<>();
+            for (ps.reso.instaeclipse.utils.feature.DownloaderLayout.Row r : section.rows) {
+                placed.add(r.key);
+                View row = downloaderRow(context, r, updateBestControls, catalogRows, () -> syncParents[0].run());
+                if (row == null) continue;
+                if ("downloaderAllowFallback".equals(r.key)) lowerFallback[0] = row;
+                if (java.util.Arrays.asList(ps.reso.instaeclipse.utils.feature.DownloaderLayout.MASTER_KEYS).contains(r.key)
+                        && row instanceof ToggleRow) masterRows.add((ToggleRow) row);
+                else rows.add(row);
+            }
+            if (rows.isEmpty() && masterRows.isEmpty()) continue;
+            layout.addView(sectionHeader(context, I18n.t(context, section.title)));
+            if (!masterRows.isEmpty()) {
+                LinearLayout group = addMasterGroup(context, layout, masterRows.toArray(new ToggleRow[0]));
+                for (View row : rows) group.addView(row);
+            } else {
+                layout.addView(cardOf(context, rows.toArray(new View[0])));
+            }
+        }
+        // Catalog settings the table doesn't place yet, so none can get lost.
+        java.util.List<View> more = new java.util.ArrayList<>();
+        for (ps.reso.instaeclipse.utils.feature.FeatureCatalog.Entry e
+                : ps.reso.instaeclipse.utils.feature.FeatureCatalog.section(ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_DOWNLOADS)) {
+            if (placed.contains(e.key)) continue;
+            View row = catalogRow(context, e, A_MEDIA, () -> syncParents[0].run());
+            if (row instanceof ToggleRow) ((ToggleRow) row).markCountExcluded();
+            catalogRows.put(e.key, row);
+            more.add(row);
+        }
+        if (!more.isEmpty()) {
+            layout.addView(sectionHeader(context, I18n.t(context, R.string.dl_more)));
+            layout.addView(cardOf(context, more.toArray(new View[0])));
+        }
+        syncParents[0].run();
+        updateBestControls.run();
+        // Catalog switches are counted by the menu row itself (catalogOn), so they are left out here.
         registerSectionToggleRows("downloader", layout);
-        // After the count above: the menu row adds the catalog's own switches with catalogOn.
-        addCatalogCard(context, layout, ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_DOWNLOADS, A_MEDIA);
         showSectionDialog(context, I18n.t(context, R.string.ig_dialog_section_downloader), layout, () -> {});
+    }
+
+    /** One row of the shared Downloader table, or null when this menu has nothing for it. */
+    private static View downloaderRow(Context context, ps.reso.instaeclipse.utils.feature.DownloaderLayout.Row r,
+                                      Runnable updateBestControls, java.util.Map<String, View> catalogRows, Runnable afterCatalog) {
+        switch (r.key) {
+            case ps.reso.instaeclipse.utils.feature.DownloaderLayout.OPEN_MEDIA_CENTER:
+                return createActionRow(context, r.icon, I18n.t(context, r.title), A_MEDIA,
+                        v -> openCompanionScreen(context, ps.reso.instaeclipse.utils.ipc.BrokerPayload.MEDIA_CENTER));
+            case ps.reso.instaeclipse.utils.feature.DownloaderLayout.QUALITY:
+                return createActionRow(context, r.icon, I18n.t(context, r.title) + " · " + downloadModeLabel(context),
+                        A_MEDIA, v -> showDownloadQuality(context, (TextView) findFirstText(v), updateBestControls, r.title));
+            case ps.reso.instaeclipse.utils.feature.DownloaderLayout.CACHED_STORIES:
+                return createActionRow(context, r.icon, I18n.t(context, r.title), A_MEDIA, v -> showCachedStories(context));
+            case ps.reso.instaeclipse.utils.feature.DownloaderLayout.PINNED_STORIES:
+                return createActionRow(context, r.icon, I18n.t(context, r.title), A_MEDIA, v -> showPinnedStories(context));
+            default:
+                break;
+        }
+        ps.reso.instaeclipse.utils.feature.FeatureCatalog.Entry e = ps.reso.instaeclipse.utils.feature.FeatureCatalog.entry(r.key);
+        if (e != null) {
+            View row = catalogRow(context, e, A_MEDIA, afterCatalog);
+            if (row instanceof ToggleRow) ((ToggleRow) row).markCountExcluded();
+            catalogRows.put(e.key, row);
+            return row;
+        }
+        try {
+            FeatureFlags.class.getField(r.key).getBoolean(null);
+        } catch (Throwable notAFlag) {
+            return null;
+        }
+        ToggleRow row = flagSwitch(context, r.icon, A_MEDIA, r.title, r.key);
+        if (r.summary != 0) withSummary(context, row, r.summary);
+        // Keeping the list of downloads is not a download feature: the row's "on" count leaves them out.
+        if (r.key.startsWith("mediaCenter")) row.markCountExcluded();
+        return row;
     }
 
     /** Post ⋮ menu extras (copy link/image, media info, playback speed) and upload/Instants tweaks. */

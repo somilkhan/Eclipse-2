@@ -316,13 +316,9 @@
     <string name="ig_explore_hide_grid">Ukryj siatkę Eksploruj</string>
     <string name="ig_explore_hide_search_suggestions">Ukryj sugestie wyszukiwania</string>
     <string name="ig_explore_no_personalization">Eksploruj bez personalizacji</string>
-    <string name="ig_feat_hide_feed_activity_bubbles">Ukryj dymki aktywności</string>
     <string name="ig_feat_hide_feed_audio_icon">Ukryj ikonę dźwięku</string>
-    <string name="ig_feat_hide_feed_captions">Ukryj opisy</string>
-    <string name="ig_feat_hide_feed_like">Ukryj przycisk Polub</string>
     <string name="ig_feat_hide_feed_made_with_edits">Ukryj „Stworzono w Edits”</string>
     <string name="ig_feat_hide_profile_banners">Ukryj banery</string>
-    <string name="ig_feat_hide_profile_bio_links">Ukryj linki w bio</string>
     <string name="ig_feat_hide_profile_highlights">Ukryj wyróżnione</string>
     <string name="ig_feat_hide_profile_interests">Ukryj zainteresowania</string>
     <string name="ig_feat_hide_profile_song">Ukryj utwór</string>

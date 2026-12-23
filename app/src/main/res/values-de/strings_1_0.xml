@@ -319,13 +319,9 @@
     <string name="ig_explore_hide_grid">Entdecken-Raster verbergen</string>
     <string name="ig_explore_hide_search_suggestions">Suchvorschläge verbergen</string>
     <string name="ig_explore_no_personalization">Entdecken ohne Personalisierung</string>
-    <string name="ig_feat_hide_feed_activity_bubbles">Aktivitätsblasen verbergen</string>
     <string name="ig_feat_hide_feed_audio_icon">Audio-Symbol verbergen</string>
-    <string name="ig_feat_hide_feed_captions">Beschreibungen verbergen</string>
-    <string name="ig_feat_hide_feed_like">Like-Schaltfläche verbergen</string>
     <string name="ig_feat_hide_feed_made_with_edits">„Mit Edits erstellt“ verbergen</string>
     <string name="ig_feat_hide_profile_banners">Banner verbergen</string>
-    <string name="ig_feat_hide_profile_bio_links">Bio-Links verbergen</string>
     <string name="ig_feat_hide_profile_highlights">Highlights verbergen</string>
     <string name="ig_feat_hide_profile_interests">Interessen verbergen</string>
     <string name="ig_feat_hide_profile_song">Song verbergen</string>

@@ -314,13 +314,9 @@
     <string name="ig_explore_hide_grid">隐藏探索网格</string>
     <string name="ig_explore_hide_search_suggestions">隐藏搜索建议</string>
     <string name="ig_explore_no_personalization">不个性化的探索</string>
-    <string name="ig_feat_hide_feed_activity_bubbles">隐藏动态气泡</string>
     <string name="ig_feat_hide_feed_audio_icon">隐藏音频图标</string>
-    <string name="ig_feat_hide_feed_captions">隐藏说明文字</string>
-    <string name="ig_feat_hide_feed_like">隐藏点赞按钮</string>
     <string name="ig_feat_hide_feed_made_with_edits">隐藏“Made with Edits”</string>
     <string name="ig_feat_hide_profile_banners">隐藏横幅</string>
-    <string name="ig_feat_hide_profile_bio_links">隐藏简介链接</string>
     <string name="ig_feat_hide_profile_highlights">隐藏精选</string>
     <string name="ig_feat_hide_profile_interests">隐藏兴趣</string>
     <string name="ig_feat_hide_profile_song">隐藏歌曲</string>

@@ -178,7 +178,6 @@ public class FeatureFlags {
     public static volatile boolean openLinksExternally = false;
 
     // Misc Options
-    public static volatile boolean isMiscEnabled = false;
     public static volatile boolean disableStoryFlipping = false;
     public static volatile boolean disableVideoAutoPlay = false;
     public static volatile boolean spoofLastSeen = false;
@@ -188,6 +187,7 @@ public class FeatureFlags {
     public static volatile boolean confirmCalls = false; // ask before a chat call starts (#277)
     public static volatile boolean followListExport = false; // Export CSV pill on followers/following lists (#224)
     public static volatile boolean mediaCenter = true; // keep a list of downloads for the Media Center (on the phone only)
+    public static volatile boolean mediaCenterByAccount = false; // the Media Center shows each account its own downloads
     public static volatile boolean ownAnalyzer = false; // Analyzer: remember what your own lists, counts and follows showed
     public static volatile boolean ownAnalyzerRerun = false; // Analyzer: let a full update run again the same day (capped, at your own risk)
     public static volatile boolean ownAnalyzerFullUpdate = false; // Analyzer: offer a slow, human-paced full load of your own lists
@@ -248,7 +248,6 @@ public class FeatureFlags {
     public static volatile boolean savedOnProfile = false;        // #237: Saved button on your own profile
     public static volatile boolean profileFollowsYouLabel = false; // "Follows you" label on profiles (#239)
     public static volatile boolean fancyBioFont = false; // Edit profile: fancy (Unicode) fonts for the bio
-    public static volatile boolean copyProfileUsername = false; // long-press the profile username to copy it
     public static volatile boolean confirmFollow = false;   // ask before following
     public static volatile boolean confirmUnfollow = false; // ask before unfollowing / cancelling a request
     public static volatile boolean likeUndo = false; // hold likes for a few seconds with an Undo bar (#235)
@@ -256,27 +255,14 @@ public class FeatureFlags {
     public static volatile String  exactTimestampFormat = ""; // its SimpleDateFormat pattern, "" = device default (#265)
     public static volatile boolean hideShareCreateGroup = false; // hide "Create group" on the DM share sheet (#240)
     public static volatile boolean hideFeedShareButton = false; // hide the share button and count under feed posts (Piko port)
-    public static volatile boolean hideFeedSaveButton = false; // hide the save button under feed posts (Piko port)
-    public static volatile boolean hideFeedRepostButton = false; // hide the repost button under feed posts; disableRepost only blocks the action (Piko port)
     public static volatile boolean hideFeedLikeCount = false; // hide the like count under feed posts (Piko port)
-    public static volatile boolean disableHighlights = false; // hide the story highlights row on profiles (Piko port)
-    public static volatile boolean hideHiddenRequests = false; // hide the Hidden requests row in message requests (Piko port)
     public static volatile boolean removeEmptyBottomSpace = false; // drop the empty strip under the tab bar (Piko port)
     // Piko ports, batch 2
-    public static volatile boolean hideStoryFollowButton = false; // hide Follow on stories of people you don't follow
-    public static volatile boolean hideReelsFollowButton = false; // hide the inline Follow next to the author on Reels
-    public static volatile boolean disableDisappearingSwipe = false; // swipe up in a chat can't turn ON vanish mode
-    public static volatile boolean hideChatCallButtons = false; // hide audio/video call buttons in the chat header
-    public static volatile boolean filterStoryTray = false; // filter the story tray by type / user
     public static volatile String  storyFilterTypes = ""; // CSV of reel types to hide (ads_reel, ...)
     public static volatile String  storyFilterUsers = ""; // "" = everyone, "verified" / "unverified" = hide those
     public static volatile boolean customLikeAnimation = false; // force a specific like animation
     public static volatile String  likeAnimation = "RANDOM"; // render enum name or RANDOM
-    public static volatile boolean customStoryRingSize = false; // custom story tray avatar size
     public static volatile int     storyRingSizeDp = 100; // dp, 40..160
-    public static volatile boolean resumeReels = false; // resume a reel where you left off
-    public static volatile boolean externalDownloader = false; // "Open in external downloader" in the media menu
-    public static volatile String  externalDownloaderPackage = ""; // "" = system chooser
     public static volatile boolean markReadAfterReply = false; // ghost seen: send the pending seen receipt after you reply
     public static volatile String  focusLockUntil = ""; // epoch ms; while in the future, extreme mode can't be turned off
     public static volatile String  focusSchedule = ""; // hours in which only messages work (FocusSchedule)
@@ -372,11 +358,8 @@ public class FeatureFlags {
     // ---- Feed and Explore (from 0.8.3) ----
     // Feed Declutter: per-element toggles that hide chrome on home-feed posts (FeedDeclutterHook)
     public static volatile boolean hideFeedFollowButton = false;  // hide Follow/Subscribe on feed posts
-    public static volatile boolean hideFeedLikeButton = false;    // hide the Like button + like count
-    public static volatile boolean hideFeedActivityBubbles = false; // hide friend-activity facepile bubbles
     public static volatile boolean hideFeedAudioIcon = false;     // hide the audio icon on feed posts
     public static volatile boolean hideFeedMadeWithEdits = false; // hide the "Made with Edits" label
-    public static volatile boolean hideFeedCaptions = false;      // hide post captions in the feed
     public static volatile boolean feedVideoTapPause = false; // tap a home-feed video to pause/play it
     public static volatile boolean feedVideoSeekBar = false; // scrubber overlay on home-feed videos
     public static volatile boolean feedVideoHold2x = false; // hold a home-feed video for 2x playback
@@ -414,7 +397,6 @@ public class FeatureFlags {
     // Profile Declutter: hide clutter from profile headers (ProfileDeclutterHook)
     public static volatile boolean hideProfileHighlights = false; // hide the story-highlights tray on profiles
     public static volatile boolean hideProfileSong = false;       // hide the profile song/music block
-    public static volatile boolean hideProfileBioLinks = false;   // hide the bio links row
     public static volatile boolean hideProfileInterests = false;  // hide interests / category chips
     public static volatile boolean hideProfileBanners = false;    // hide cross-app banner row (Threads/FB/WhatsApp)
     public static volatile boolean freeAppIcons = false; // long-press the logo: our free picker of Instagram's app icons

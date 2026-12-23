@@ -173,7 +173,7 @@ public class ReelDownloadHook {
         try {
             // Enum constants are resolved lazily on first call: the lookup below must not depend
             // on running Instagram code at install time.
-            final Object[] opts = new Object[5]; // DOWNLOAD, COPY_LINK, info carrier, speed carrier, external carrier
+            final Object[] opts = new Object[4]; // DOWNLOAD, COPY_LINK, info carrier, speed carrier
             final boolean[] resolved = {false};
             final Runnable resolve = () -> {
                 if (resolved[0]) return;
@@ -191,13 +191,12 @@ public class ReelDownloadHook {
                 protected void afterHookedMethod(MethodHookParam param) { ps.reso.instaeclipse.utils.core.JitGuard.tick(param.method);
                     if (!MediaMenuFeatures.anyReelMenuFeature()) return;
                     resolve.run();
-                    final Object download = opts[0], copyLink = opts[1], info = opts[2], speedRow = opts[3], external = opts[4];
+                    final Object download = opts[0], copyLink = opts[1], info = opts[2], speedRow = opts[3];
                     boolean wantDl = FeatureFlags.enableReelDownload && download != null;
                     boolean wantCl = FeatureFlags.copyMediaLink && copyLink != null;
                     boolean wantInfo = FeatureFlags.offerMediaInfo && info != null;
                     boolean wantSpeed = FeatureFlags.offerPlaybackSpeed && speedRow != null;
-                    boolean wantExternal = FeatureFlags.externalDownloader && external != null;
-                    if (!wantDl && !wantCl && !wantInfo && !wantSpeed && !wantExternal) return;
+                    if (!wantDl && !wantCl && !wantInfo && !wantSpeed) return;
                     try {
                         Object result = param.getResult();
                         if (result instanceof List<?> list) {
@@ -207,7 +206,6 @@ public class ReelDownloadHook {
                             if (wantCl && !mutable.contains(copyLink)) mutable.add(copyLink);
                             if (wantInfo && !mutable.contains(info)) mutable.add(info);
                             if (wantSpeed && !mutable.contains(speedRow)) mutable.add(speedRow);
-                            if (wantExternal && !mutable.contains(external)) mutable.add(external);
                         }
                     } catch (Throwable t) {
                         ModuleLog.line("(InstaEclipse | Reel) ❌ options-list patch failed: " + t);

@@ -15,7 +15,7 @@ public class RestartRequiredTest {
         // The custom theme is not restart-required any more: ThemeRefresh recreates the current
         // activity when a theme key arrives from the companion.
         for (String k : new String[] {"customFontEnabled", "customEmojiEnabled",
-                "disableVideoAutoPlay", "customStoryRingSize"}) {
+                "disableVideoAutoPlay", "glassTabBar"}) {
             assertTrue(k, RestartRequired.isRestartRequired(k));
         }
         assertFalse(RestartRequired.isRestartRequired("enableGhostMode"));
@@ -36,8 +36,8 @@ public class RestartRequiredTest {
 
     @Test
     public void noteIsNeverDoubled() {
-        String once = RestartRequired.withNote("Story ring size", "customStoryRingSize", NOTE);
-        assertEquals(once, RestartRequired.withNote(once, "customStoryRingSize", NOTE));
+        String once = RestartRequired.withNote("Glass tab bar", "glassTabBar", NOTE);
+        assertEquals(once, RestartRequired.withNote(once, "glassTabBar", NOTE));
         assertEquals("Always Show Full Captions (restart IG)",
                 RestartRequired.withNote("Always Show Full Captions (restart IG)", "expandCaptions", NOTE));
         // A translated label with its own hint gets no second one.

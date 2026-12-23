@@ -38,6 +38,14 @@ public final class LimitDialogs {
         return title + " · " + time(c, s.from) + " - " + time(c, s.to);
     }
 
+    /** The schedule alone, for a row that shows its label separately: the times, or "Off". */
+    public static String scheduleValue(Context c, String saved) {
+        FocusSchedule s = FocusSchedule.parse(saved);
+        if (s == null) return I18n.t(c, R.string.ig_dialog_extras_share_domain_off);
+        if (s.isActive(Calendar.getInstance())) return I18n.t(c, R.string.ig_focus_schedule_until, time(c, s.to));
+        return time(c, s.from) + " - " + time(c, s.to);
+    }
+
     /** @param save gets the new schedule, or "" for none; not called while one is running */
     public static void schedule(Context c, String saved, Consumer<String> save) {
         FocusSchedule s = FocusSchedule.parse(saved);
@@ -179,6 +187,11 @@ public final class LimitDialogs {
 
     /** A number to type, with a minus and a plus next to it. Kept between 1 and {@code max}. */
     public static void number(Context c, int title, boolean minutes, int now, int max, int step, IntConsumer save) {
+        number(c, title, minutes, now, 1, max, step, save);
+    }
+
+    /** Same, kept between {@code min} and {@code max}. */
+    public static void number(Context c, int title, boolean minutes, int now, int min, int max, int step, IntConsumer save) {
         IeDialog d = new IeDialog(c).title(I18n.t(c, title));
         EditText field = bigNumber(d, String.valueOf(now), String.valueOf(max).length());
         field.setContentDescription(I18n.t(c, title));
@@ -186,9 +199,9 @@ public final class LimitDialogs {
         LinearLayout row = new LinearLayout(d.ctx);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(0, d.dp(10), 0, d.dp(10));
-        row.addView(stepButton(d, "−", () -> step(field, -step, max)), new LinearLayout.LayoutParams(d.dp(56), d.dp(56)));
+        row.addView(stepButton(d, "−", () -> step(field, -step, min, max)), new LinearLayout.LayoutParams(d.dp(56), d.dp(56)));
         row.addView(field, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-        row.addView(stepButton(d, "+", () -> step(field, step, max)), new LinearLayout.LayoutParams(d.dp(56), d.dp(56)));
+        row.addView(stepButton(d, "+", () -> step(field, step, min, max)), new LinearLayout.LayoutParams(d.dp(56), d.dp(56)));
         d.view(row);
         if (minutes) {
             TextView unit = new TextView(d.ctx);
@@ -199,7 +212,7 @@ public final class LimitDialogs {
             d.view(unit);
         }
         d.secondary(I18n.t(c, R.string.ig_dialog_cancel), null);
-        d.primary(I18n.t(c, R.string.ig_profile_spoofer_save), () -> save.accept(clamp(value(field, now), max)));
+        d.primary(I18n.t(c, R.string.ig_profile_spoofer_save), () -> save.accept(clamp(value(field, now), min, max)));
         d.show();
     }
 
@@ -231,13 +244,17 @@ public final class LimitDialogs {
 
     /** 1, 5, 10, 15: from 1 the first step of 5 lands on 5, not on 6. */
     static int stepped(int value, int by, int max) {
-        int size = Math.abs(by);
-        int next = by > 0 ? (value / size + 1) * size : ((value + size - 1) / size - 1) * size;
-        return clamp(next, max);
+        return stepped(value, by, 1, max);
     }
 
-    private static void step(EditText field, int by, int max) {
-        field.setText(String.valueOf(stepped(value(field, 1), by, max)));
+    static int stepped(int value, int by, int min, int max) {
+        int size = Math.abs(by);
+        int next = by > 0 ? (value / size + 1) * size : ((value + size - 1) / size - 1) * size;
+        return clamp(next, min, max);
+    }
+
+    private static void step(EditText field, int by, int min, int max) {
+        field.setText(String.valueOf(stepped(value(field, min), by, min, max)));
         field.setSelection(field.length());
     }
 
@@ -249,7 +266,7 @@ public final class LimitDialogs {
         }
     }
 
-    private static int clamp(int value, int max) {
-        return Math.max(1, Math.min(max, value));
+    private static int clamp(int value, int min, int max) {
+        return Math.max(min, Math.min(max, value));
     }
 }

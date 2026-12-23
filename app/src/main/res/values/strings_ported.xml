@@ -35,14 +35,10 @@
     <string name="ig_explore_hide_grid">Hide Explore grid</string>
     <string name="ig_explore_hide_search_suggestions">Hide search suggestions</string>
     <string name="ig_explore_no_personalization">Explore without personalization</string>
-    <string name="ig_feat_hide_feed_activity_bubbles">Hide activity bubbles</string>
     <string name="ig_feat_hide_feed_audio_icon">Hide audio icon</string>
-    <string name="ig_feat_hide_feed_captions">Hide captions</string>
     <string name="ig_feat_hide_feed_follow">Hide Follow button</string>
-    <string name="ig_feat_hide_feed_like">Hide Like button</string>
     <string name="ig_feat_hide_feed_made_with_edits">Hide \"Made with Edits\"</string>
     <string name="ig_feat_hide_profile_banners">Hide banners</string>
-    <string name="ig_feat_hide_profile_bio_links">Hide bio links</string>
     <string name="ig_feat_hide_profile_highlights">Hide highlights</string>
     <string name="ig_feat_hide_profile_interests">Hide interests</string>
     <string name="ig_feat_hide_profile_song">Hide song</string>

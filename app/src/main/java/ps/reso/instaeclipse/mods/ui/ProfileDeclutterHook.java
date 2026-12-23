@@ -45,7 +45,6 @@ public class ProfileDeclutterHook {
     private static boolean resolved;
     private static int idHighlightsTray, idHighlightsRecycler;
     private static int idMusic;
-    private static int idLinksView, idLinksInsetBanner;
     private static int idInterestsRow, idAfiContainer, idBusinessCategory;
     private static int idBannerItemIcon, idBannerRow, idProfileHeaderFixedList, idProfileHeaderContainer;
 
@@ -63,7 +62,6 @@ public class ProfileDeclutterHook {
             });
             FeatureStatusTracker.setHooked("HideProfileHighlights");
             FeatureStatusTracker.setHooked("HideProfileSong");
-            FeatureStatusTracker.setHooked("HideProfileBioLinks");
             FeatureStatusTracker.setHooked("HideProfileInterests");
             FeatureStatusTracker.setHooked("HideProfileBanners");
             ModuleLog.line(TAG + "✅ installed");
@@ -74,7 +72,7 @@ public class ProfileDeclutterHook {
 
     private static boolean anyOn() {
         return FeatureFlags.hideProfileHighlights || FeatureFlags.hideProfileSong
-                || FeatureFlags.hideProfileBioLinks || FeatureFlags.hideProfileInterests
+                || FeatureFlags.hideProfileInterests
                 || FeatureFlags.hideProfileBanners;
     }
 
@@ -87,8 +85,6 @@ public class ProfileDeclutterHook {
             idHighlightsTray = r.getIdentifier("highlights_tray", "id", pkg);
             idHighlightsRecycler = r.getIdentifier("highlights_reel_tray_recycler_view", "id", pkg);
             idMusic = r.getIdentifier("profile_header_music", "id", pkg);
-            idLinksView = r.getIdentifier("profile_links_view", "id", pkg);
-            idLinksInsetBanner = r.getIdentifier("profile_links_inset_banner", "id", pkg);
             idInterestsRow = r.getIdentifier("interests_row", "id", pkg);
             idAfiContainer = r.getIdentifier("afi_view_container", "id", pkg);
             idBusinessCategory = r.getIdentifier("profile_header_business_category", "id", pkg);
@@ -110,10 +106,6 @@ public class ProfileDeclutterHook {
             }
             if (FeatureFlags.hideProfileSong) {
                 hideById(decor, idMusic);
-            }
-            if (FeatureFlags.hideProfileBioLinks) {
-                hideById(decor, idLinksView);
-                hideById(decor, idLinksInsetBanner);
             }
             if (FeatureFlags.hideProfileInterests) {
                 hideById(decor, idInterestsRow);

@@ -315,13 +315,9 @@
     <string name="ig_explore_hide_grid">Masquer la grille Explorer</string>
     <string name="ig_explore_hide_search_suggestions">Masquer les suggestions de recherche</string>
     <string name="ig_explore_no_personalization">Explorer sans personnalisation</string>
-    <string name="ig_feat_hide_feed_activity_bubbles">Masquer les bulles d\'activité</string>
     <string name="ig_feat_hide_feed_audio_icon">Masquer l\'icône audio</string>
-    <string name="ig_feat_hide_feed_captions">Masquer les légendes</string>
-    <string name="ig_feat_hide_feed_like">Masquer le bouton J\'aime</string>
     <string name="ig_feat_hide_feed_made_with_edits">Masquer « Créé avec Edits »</string>
     <string name="ig_feat_hide_profile_banners">Masquer les bannières</string>
-    <string name="ig_feat_hide_profile_bio_links">Masquer les liens de la bio</string>
     <string name="ig_feat_hide_profile_highlights">Masquer les stories à la une</string>
     <string name="ig_feat_hide_profile_interests">Masquer les centres d\'intérêt</string>
     <string name="ig_feat_hide_profile_song">Masquer la chanson</string>

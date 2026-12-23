@@ -479,14 +479,10 @@
     <string name="ig_explore_hide_grid">Dölj Utforska-rutnätet</string>
     <string name="ig_explore_hide_search_suggestions">Dölj sökförslag</string>
     <string name="ig_explore_no_personalization">Utforska utan personalisering</string>
-    <string name="ig_feat_hide_feed_activity_bubbles">Dölj aktivitetsbubblor</string>
     <string name="ig_feat_hide_feed_audio_icon">Dölj ljudikon</string>
-    <string name="ig_feat_hide_feed_captions">Dölj bildtexter</string>
     <string name="ig_feat_hide_feed_follow">Dölj knappen Följ</string>
-    <string name="ig_feat_hide_feed_like">Dölj Gilla-knappen</string>
     <string name="ig_feat_hide_feed_made_with_edits">Dölj \"Gjord med Edits\"</string>
     <string name="ig_feat_hide_profile_banners">Dölj banners</string>
-    <string name="ig_feat_hide_profile_bio_links">Dölj länkar i bion</string>
     <string name="ig_feat_hide_profile_highlights">Dölj höjdpunkter</string>
     <string name="ig_feat_hide_profile_interests">Dölj intressen</string>
     <string name="ig_feat_hide_profile_song">Dölj låt</string>
