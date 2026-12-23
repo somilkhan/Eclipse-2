@@ -43,13 +43,15 @@ carries the red.
 ## Ring (full)
 Band = carved limestone with a run of narrow pointed (Perpendicular) blind panels, bevelled and lit
 from the top left, a thin gilt fillet on the outer edge. The hero is a raymarched red double-decker
-driving clockwise once every 24 s, wheels on the band and roof over the gap (like a car inside a
-loop), with turning wheels, a slight bob, glassy windows with a specular streak, a soft shadow on the
-stone and a thin dark outline.
+(about 4.5 strokes tall, 3/4 front view: grille, headlamps, glassy windows with a sheen, turning
+wheels, soft shadow on the stone, thin dark outline). It never goes upside down: it patrols the
+bottom arc, fading in at the lower left, driving to 6 o'clock, waiting there (wheels and bob stop),
+then driving off to the lower right and fading out; one run per 24 s loop.
 
 ## Small ring
 Two-tone stone band (light/dark blocks). A bold bus sticker with a thick dark outline, red body lit
-by a top-down gradient, one specular streak, dark window rows and the cream band, two wheels.
+by a top-down gradient, one specular streak, window rows with pillars, the cream band, two wheels;
+same bottom-arc run as the full ring.
 
 ## Chat
 Dusk at Westminster seen from across the Thames. On the left the Elizabeth Tower, raymarched and lit by

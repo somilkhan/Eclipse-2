@@ -308,7 +308,7 @@ final class UkScene {
             float4 ring(float2 p) {
                 float n = 2.0 * floor(fit(2.2) / 2.0);
                 float4 c = sBand(p, float3(0.86, 0.74, 0.52), float3(0.72, 0.6, 0.42), n);
-                float k = 2.5;
+                float k = 3.2;
                 float fa = ukFade();
                 if (fa <= 0.0) return c;
                 float4 c0 = c;
@@ -327,7 +327,7 @@ final class UkScene {
                 c = sCol(c, body, k, red);
                 c = sCol(c, max(body, abs(b.y - 0.34) - 0.05), k, float3(1.0, 0.62, 0.55));
                 float rows = min(abs(b.y - 0.14) - 0.1, abs(b.y + 0.2) - 0.09);
-                float win = max(rows, abs(b.x - 0.04) - 0.8);
+                float win = max(max(rows, abs(b.x - 0.04) - 0.8), 0.035 - abs(fract(b.x / 0.3) - 0.5) * 0.3);
                 c = sCol(c, win, k, mix(float3(0.12, 0.15, 0.22), float3(0.35, 0.45, 0.6), clamp(b.y + 0.4, 0.0, 1.0)));
                 c = sCol(c, max(abs(b.y + 0.02) - 0.035, abs(b.x) - 0.95), k, float3(0.95, 0.88, 0.68));
                 c = sCol(c, wh, k, float3(0.08));
