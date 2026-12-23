@@ -32,7 +32,7 @@ final class PalestineScene {
             }
             // The building in metres, y up from the platform top. Finial drawn 1.6x so it reads small.
             float palMap(float3 p) {
-                float d = palPrism(p, 28.0, -3.0, 0.0);                       // the raised platform
+                float d = palPrism(p, 25.5, -2.6, 0.0);                       // the raised platform
                 d = min(d, palPrism(p, 24.0, 0.0, 11.0));                     // the octagon, sides 19.9 m
                 d = min(d, palPrism(p, 24.35, 11.0, 12.0));                   // parapet
                 float2 s = abs(p.xz); s = s.x > s.y ? s.yx : s;
@@ -108,9 +108,9 @@ final class PalestineScene {
             }
             // The hero, h in strokes from the band's bottom centre (y up). Premultiplied.
             float4 palDome(float2 h) {
-                const float S = 11.6, PIV = 17.0;
+                const float S = 7.0, PIV = 17.0;
                 float pm = S / uW;
-                float2 m = (h - float2(0.0, -0.66)) * S;
+                float2 m = (h - float2(0.0, -0.58)) * S;
                 float yaw = 0.3 + uT / 24.0 * 1.5707963, pit = -0.1;
                 float cy = cos(yaw), sy = sin(yaw), cp = cos(pit), sp = sin(pit);
                 float3 ro = palW(float3(m.x, m.y - PIV, 60.0), cy, sy, cp, sp) + float3(0.0, PIV, 0.0);
@@ -201,14 +201,14 @@ final class PalestineScene {
                 c = over(c, clamp(col, 0.0, 1.0), band(p));
                 // Olive sprigs on the band each side of the hero, swaying a little.
                 float2 h = float2(p.x, uR - p.y) / uW;
-                if (abs(h.x) > 1.6 && abs(h.x) < 6.0 && p.y > 0.0) {
+                if (abs(h.x) > 3.4 && abs(h.x) < 8.0 && p.y > 0.0) {
                     float sd = sign(h.x);
-                    float2 o = at(p, 0.5 - sd * 2.0 / ringLen());
+                    float2 o = at(p, 0.5 - sd * 3.8 / ringLen());
                     c = palSprig(c, float2(-o.x * sd, o.y), 0.06 * sin(uT * TAU / 4.0 + sd));
                 }
                 // The hero at 6 o'clock with a soft shadow on the band.
-                if (abs(h.x) < 3.2 && h.y > -1.3 && h.y < 2.6) {
-                    c = over(c, float3(0.0), 0.35 * exp(-h.x * h.x * 0.5 - (h.y - 0.05) * (h.y - 0.05) * 18.0) * band(p));
+                if (abs(h.x) < 4.4 && h.y > -1.3 && h.y < 5.8) {
+                    c = over(c, float3(0.0), 0.35 * exp(-h.x * h.x * 0.12 - (h.y - 0.05) * (h.y - 0.05) * 18.0) * band(p));
                     float4 d = palDome(h);
                     c = d + c * (1.0 - d.a);
                 }
@@ -285,20 +285,43 @@ final class PalestineScene {
             }
             """;
 
-    // Palestine: keffiyeh band, one big watermelon slice rocking round it.
+    // Palestine: a cobalt and white tile band, the Dome of the Rock as a bold sticker at 6 o'clock:
+    // stone platform, blue octagon on a marble base, tiled drum, gold dome with a glint that slides
+    // across it, finial. Lit from the top left.
     static final String SMALL = """
+            float4 palShade(float4 c, float d, float k, float3 col, float2 q, float2 cen, float w) {
+                float g = clamp((q.x - cen.x) / w * 0.5 - (q.y - cen.y) / w * 0.3, -1.0, 1.0);
+                return sCol(c, d, k, col * (1.0 - 0.32 * g));
+            }
             float4 ring(float2 p) {
-                float4 c = sBand(p, float3(0.97, 0.96, 0.93), float3(0.12, 0.12, 0.12), fit(2.0));
-                float k = 2.5;
-                float2 q = sAt(p, uT / 24.0, k) - float2(0.0, 0.25);
-                float r = 0.18 * sin(uT * TAU / 4.0), cr = cos(r), sr = sin(r);
-                q = float2(cr * q.x + sr * q.y, -sr * q.x + cr * q.y);
-                float2 m = q - float2(0.0, 0.7);
-                float disc = max(sdCircle(m, 0.68), m.y);
-                c = sPart(c, disc, k, float3(0.13, 0.48, 0.2));
-                c = sCol(c, max(sdCircle(m, 0.55), m.y), k, float3(0.95, 0.96, 0.86));
-                c = sCol(c, max(sdCircle(m, 0.47), m.y), k, float3(0.86, 0.15, 0.17));
-                c = sCol(c, sdEllipse(float2(abs(m.x) - 0.2, m.y + 0.2), float2(0.06, 0.09)), k, float3(0.08, 0.05, 0.05));
+                float4 c = sBand(p, float3(0.13, 0.32, 0.68), float3(0.93, 0.95, 0.97), fit(1.6));
+                float2 h = float2(p.x, uR - p.y) / uW;
+                if (abs(h.x) > 4.2 || h.y < -1.4 || h.y > 5.0) return c;
+                float k = 2.0;
+                float2 q = (h - float2(0.0, 0.72)) / k;
+                // Silhouette parts.
+                float plat = sdBox(q - float2(0.0, -0.62), float2(1.75, 0.1));
+                float2 o = q - float2(0.0, -0.05);
+                float oct = max(sdBox(o, float2(1.55, 0.45)), dot(float2(abs(o.x), o.y), float2(0.97, 0.26)) - 1.56);
+                float drum = sdBox(q - float2(0.0, 0.56), float2(0.74, 0.16));
+                float2 dq = q - float2(0.0, 0.72);
+                float dome = max(min(sdEllipse(dq, float2(0.74, 0.86)), max(abs(dq.x) * 1.4 + dq.y - 1.02, -dq.y)), -dq.y);
+                float fin = sdSeg(q, float2(0.0, 1.62), float2(0.0, 1.88)) - 0.07;
+                float all = min(min(min(plat, oct), min(drum, dome)), fin);
+                c = sInk(c, all, k);
+                c = palShade(c, plat, k, float3(0.82, 0.74, 0.6), q, float2(0.0, -0.62), 1.9);
+                c = palShade(c, oct, k, float3(0.16, 0.38, 0.78), q, float2(0.0, -0.05), 1.5);
+                // marble base, the window band, and the side faces turned away from the light
+                c = palShade(c, max(oct, q.y + 0.2), k, float3(0.95, 0.93, 0.88), q, float2(0.0, -0.3), 1.5);
+                c = over(c, float3(0.04, 0.08, 0.24), fill(max(oct, max(abs(o.y - 0.08) - 0.13, abs(fract(o.x / 0.42 + 0.5) - 0.5) * 0.42 - 0.08))) * 0.85);
+                c = over(c, float3(0.0), fill(max(oct, 1.04 - abs(o.x))) * (o.x > 0.0 ? 0.24 : 0.08));
+                c = palShade(c, drum, k, float3(0.13, 0.32, 0.68), q, float2(0.0, 0.56), 0.7);
+                c = over(c, float3(0.93, 0.95, 0.97), fill(max(drum, abs(q.y - 0.62) - 0.04)) * 0.8);
+                c = palShade(c, dome, k, float3(0.98, 0.72, 0.22), q, float2(-0.1, 0.95), 0.7);
+                c = over(c, float3(0.55, 0.32, 0.05), fill(max(dome, 0.55 - length(dq - float2(-0.3, 0.4)))) * 0.45);
+                float gx = -0.3 + 0.14 * sin(uT * TAU / 6.0);
+                c = over(c, float3(1.0, 0.97, 0.85), fill(sdEllipse(dq - float2(gx, 0.5), float2(0.13, 0.2))) * 0.95);
+                c = sCol(c, fin, k, float3(0.98, 0.78, 0.3));
                 return c;
             }
             """;
