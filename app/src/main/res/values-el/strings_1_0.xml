@@ -367,7 +367,7 @@
     <string name="ig_reels_filter_min_views">Ελάχιστες προβολές</string>
     <string name="ig_reels_filter_section">Φίλτρα περιεχομένου</string>
     <string name="ig_reels_filter_threshold_title">Όρια προβολών / Μου αρέσει</string>
-    <string name="feature_unsupported">Δεν υποστηρίζεται σε αυτή την έκδοση του Instagram</string>
+    <string name="feature_unsupported">Δεν λειτουργεί ακόμα σε αυτή την έκδοση του Instagram</string>
     <string name="requires_android_15">Απαιτεί Android 15+</string>
     <string name="theme_accent_color">Χρώμα έμφασης</string>
     <string name="theme_accent_only">Αλλαγή χρώματος μόνο της έμφασης</string>

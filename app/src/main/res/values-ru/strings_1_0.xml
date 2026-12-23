@@ -365,7 +365,7 @@
     <string name="ig_reels_filter_min_views">Минимум просмотров</string>
     <string name="ig_reels_filter_section">Фильтры контента</string>
     <string name="ig_reels_filter_threshold_title">Пороги просмотров / лайков</string>
-    <string name="feature_unsupported">Не поддерживается в этой версии Instagram</string>
+    <string name="feature_unsupported">Пока не работает в этой версии Instagram</string>
     <string name="requires_android_15">Требуется Android 15+</string>
     <string name="theme_accent_color">Цвет акцента</string>
     <string name="theme_accent_only">Менять только акцент</string>

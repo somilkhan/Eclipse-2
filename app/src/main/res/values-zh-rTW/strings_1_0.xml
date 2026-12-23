@@ -365,7 +365,7 @@
     <string name="ig_reels_filter_min_views">最低觀看數</string>
     <string name="ig_reels_filter_section">內容篩選</string>
     <string name="ig_reels_filter_threshold_title">觀看數／讚數門檻</string>
-    <string name="feature_unsupported">此 Instagram 版本不支援</string>
+    <string name="feature_unsupported">在此 Instagram 版本上尚無法使用</string>
     <string name="requires_android_15">需要 Android 15 以上</string>
     <string name="theme_accent_color">強調色</string>
     <string name="theme_accent_only">僅重新著色強調色</string>

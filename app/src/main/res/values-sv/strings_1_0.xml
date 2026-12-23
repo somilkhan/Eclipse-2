@@ -537,7 +537,7 @@
     <string name="ig_reels_filter_min_views">Minsta antal visningar</string>
     <string name="ig_reels_filter_section">Innehållsfilter</string>
     <string name="ig_reels_filter_threshold_title">Gränser för visningar / gillamarkeringar</string>
-    <string name="feature_unsupported">Stöds inte på den här Instagram-versionen</string>
+    <string name="feature_unsupported">Fungerar inte på den här Instagram-versionen än</string>
     <string name="requires_android_15">Kräver Android 15+</string>
     <string name="theme_accent_color">Accentfärg</string>
     <string name="theme_accent_only">Färglägg bara accenten</string>

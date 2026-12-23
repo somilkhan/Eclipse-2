@@ -175,6 +175,15 @@ public final class FeatureSupport {
             new Entry("edgeToEdge", "EdgeToEdge", R.string.ig_edge_to_edge),
             new Entry("keepInstantHistory", "KeepInstantHistory", R.string.ig_instant_history_title),
             new Entry("startupTab", "StartupTab", R.string.ig_dialog_extras_startup_tab),
+            new Entry("copyProfileUsername", "CopyProfileUsername", R.string.ig_feat_copy_profile_username),
+            new Entry("hideStoryFollowButton", "HideStoryFollowButton", R.string.ig_feat_hide_story_follow),
+            new Entry("filterStoryTray", "StoryTrayFilter", R.string.ig_feat_filter_story_tray),
+            new Entry("customStoryRingSize", "StoryRingSize", R.string.ig_feat_story_ring_size),
+            new Entry("hideReelsFollowButton", "HideReelsFollowButton", R.string.ig_feat_hide_reels_follow),
+            new Entry("resumeReels", "ResumeReels", R.string.ig_feat_resume_reels),
+            new Entry("disableDisappearingSwipe", "DisappearingSwipe", R.string.ig_feat_disappearing_swipe),
+            new Entry("hideHiddenRequests", "HideHiddenRequests", R.string.ig_feat_hide_hidden_requests),
+            new Entry("externalDownloader", "ExternalDownloader", R.string.ig_external_downloader_title),
     };
 
     /** Settings that only steer another one, or that run on the same hook. */

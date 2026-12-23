@@ -370,7 +370,7 @@
     <string name="ig_reels_filter_min_views">Mindestanzahl an Aufrufen</string>
     <string name="ig_reels_filter_section">Inhaltsfilter</string>
     <string name="ig_reels_filter_threshold_title">Schwellenwerte für Aufrufe / Likes</string>
-    <string name="feature_unsupported">Auf dieser Instagram-Version nicht unterstützt</string>
+    <string name="feature_unsupported">Funktioniert auf dieser Instagram-Version noch nicht</string>
     <string name="requires_android_15">Erfordert Android 15+</string>
     <string name="theme_accent_color">Akzentfarbe</string>
     <string name="theme_accent_only">Nur Akzent umfärben</string>

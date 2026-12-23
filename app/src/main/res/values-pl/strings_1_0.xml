@@ -367,7 +367,7 @@
     <string name="ig_reels_filter_min_views">Minimalna liczba wyświetleń</string>
     <string name="ig_reels_filter_section">Filtry treści</string>
     <string name="ig_reels_filter_threshold_title">Progi wyświetleń / polubień</string>
-    <string name="feature_unsupported">Nieobsługiwane w tej wersji Instagrama</string>
+    <string name="feature_unsupported">Jeszcze nie działa w tej wersji Instagrama</string>
     <string name="requires_android_15">Wymaga Androida 15+</string>
     <string name="theme_accent_color">Kolor akcentu</string>
     <string name="theme_accent_only">Zmień tylko kolor akcentu</string>

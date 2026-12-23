@@ -366,7 +366,7 @@
     <string name="ig_reels_filter_min_views">Minimum baxış</string>
     <string name="ig_reels_filter_section">Məzmun filtrləri</string>
     <string name="ig_reels_filter_threshold_title">Baxış / bəyənmə hədləri</string>
-    <string name="feature_unsupported">Bu Instagram versiyasında dəstəklənmir</string>
+    <string name="feature_unsupported">Bu Instagram versiyasında hələ işləmir</string>
     <string name="requires_android_15">Android 15+ tələb olunur</string>
     <string name="theme_accent_color">Vurğu rəngi</string>
     <string name="theme_accent_only">Yalnız vurğunu yenidən rənglə</string>

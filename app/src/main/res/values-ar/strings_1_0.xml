@@ -340,7 +340,7 @@
     <string name="ig_reels_filter_min_views">الحد الأدنى للمشاهدات</string>
     <string name="ig_reels_filter_section">مرشحات المحتوى</string>
     <string name="ig_reels_filter_threshold_title">حدود المشاهدات/الإعجابات</string>
-    <string name="feature_unsupported">غير مدعوم في إصدار Instagram هذا</string>
+    <string name="feature_unsupported">لا يعمل على إصدار Instagram هذا بعد</string>
     <string name="requires_android_15">يتطلب Android 15 أو أحدث</string>
     <string name="theme_accent_color">لون التمييز</string>
     <string name="theme_accent_only">تغيير لون التمييز فقط</string>

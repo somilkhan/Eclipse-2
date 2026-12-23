@@ -365,7 +365,7 @@
     <string name="ig_reels_filter_min_views">En az izlenme</string>
     <string name="ig_reels_filter_section">İçerik filtreleri</string>
     <string name="ig_reels_filter_threshold_title">İzlenme / beğeni eşikleri</string>
-    <string name="feature_unsupported">Bu Instagram sürümünde desteklenmiyor</string>
+    <string name="feature_unsupported">Bu Instagram sürümünde henüz çalışmıyor</string>
     <string name="requires_android_15">Android 15+ gerekir</string>
     <string name="theme_accent_color">Vurgu rengi</string>
     <string name="theme_accent_only">Yalnızca vurguyu yeniden renklendir</string>

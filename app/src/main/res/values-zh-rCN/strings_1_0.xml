@@ -365,7 +365,7 @@
     <string name="ig_reels_filter_min_views">最低播放量</string>
     <string name="ig_reels_filter_section">内容过滤</string>
     <string name="ig_reels_filter_threshold_title">播放量 / 点赞阈值</string>
-    <string name="feature_unsupported">此 Instagram 版本不支持</string>
+    <string name="feature_unsupported">在此 Instagram 版本上暂不可用</string>
     <string name="requires_android_15">需要 Android 15 及以上</string>
     <string name="theme_accent_color">强调色</string>
     <string name="theme_accent_only">仅重新着色强调色</string>

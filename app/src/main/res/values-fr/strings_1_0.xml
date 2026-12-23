@@ -366,7 +366,7 @@
     <string name="ig_reels_filter_min_views">Minimum de vues</string>
     <string name="ig_reels_filter_section">Filtres de contenu</string>
     <string name="ig_reels_filter_threshold_title">Seuils de vues / J\'aime</string>
-    <string name="feature_unsupported">Non pris en charge sur cette version d\'Instagram</string>
+    <string name="feature_unsupported">Ne fonctionne pas encore sur cette version d\'Instagram</string>
     <string name="requires_android_15">Nécessite Android 15+</string>
     <string name="theme_accent_color">Couleur d\'accentuation</string>
     <string name="theme_accent_only">Recolorer seulement l\'accent</string>

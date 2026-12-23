@@ -365,7 +365,7 @@
     <string name="ig_reels_filter_min_views">Số lượt xem tối thiểu</string>
     <string name="ig_reels_filter_section">Bộ lọc nội dung</string>
     <string name="ig_reels_filter_threshold_title">Ngưỡng lượt xem / lượt thích</string>
-    <string name="feature_unsupported">Không được hỗ trợ trên phiên bản Instagram này</string>
+    <string name="feature_unsupported">Chưa hoạt động trên phiên bản Instagram này</string>
     <string name="requires_android_15">Yêu cầu Android 15+</string>
     <string name="theme_accent_color">Màu nhấn</string>
     <string name="theme_accent_only">Chỉ đổi màu nhấn</string>
