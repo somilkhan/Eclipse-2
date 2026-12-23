@@ -509,7 +509,7 @@
     <string name="patch_next_file">Datei wählen</string>
     <string name="patch_next_space">Speicher freigeben</string>
     <string name="patch_updated">Aktualisiert. Deine Anmeldung ist weiterhin vorhanden.</string>
-    <string name="patch_remove_other">Dieses Instagram wurde mit einem Schlüssel signiert, den dieses Telefon nicht hat, daher kann Android es nicht aktualisieren. Wenn du den Schlüssel gesichert hast, brich ab, stelle ihn unten wieder her und patche dann erneut. Beim Entfernen von Instagram wirst du abgemeldet und Entwürfe werden gelöscht.</string>
+    <string name="patch_remove_other">Dieses Instagram wurde mit einem Schlüssel signiert, den dieses Telefon nicht hat, daher kann Android es nicht aktualisieren. Wenn du den Schlüssel gesichert hast, tippe auf Schlüssel wiederherstellen und patche dann erneut. Beim Entfernen von Instagram wirst du abgemeldet und Entwürfe werden gelöscht.</string>
     <string name="key_section">Signaturschlüssel</string>
     <string name="key_title">Schlüssel sichern</string>
     <string name="key_none">Wird beim ersten Patchen erstellt</string>

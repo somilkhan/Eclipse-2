@@ -507,7 +507,7 @@
     <string name="patch_next_file">Choisir un fichier</string>
     <string name="patch_next_space">Libérer de l\'espace</string>
     <string name="patch_updated">Mis à jour. Votre connexion est conservée.</string>
-    <string name="patch_remove_other">Cet Instagram a été signé avec une clé que ce téléphone n\'a pas, Android ne peut donc pas le mettre à jour. Si vous avez sauvegardé cette clé, annulez et restaurez-la ci-dessous, puis patchez à nouveau. Supprimer Instagram vous déconnecte et efface les brouillons.</string>
+    <string name="patch_remove_other">Cet Instagram a été signé avec une clé que ce téléphone n\'a pas, Android ne peut donc pas le mettre à jour. Si vous avez sauvegardé cette clé, touchez Restaurer une clé, puis patchez à nouveau. Supprimer Instagram vous déconnecte et efface les brouillons.</string>
     <string name="key_section">Clé de signature</string>
     <string name="key_title">Sauvegarder la clé</string>
     <string name="key_none">Créée au premier patch</string>

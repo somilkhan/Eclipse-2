@@ -504,7 +504,7 @@
     <string name="patch_next_file">Chọn tệp</string>
     <string name="patch_next_space">Giải phóng dung lượng</string>
     <string name="patch_updated">Đã cập nhật. Đăng nhập của bạn vẫn còn.</string>
-    <string name="patch_remove_other">Instagram này được ký bằng khóa mà điện thoại này không có, nên Android không thể cập nhật nó. Nếu bạn đã sao lưu khóa đó, hãy hủy và khôi phục bên dưới, rồi vá lại. Gỡ Instagram sẽ đăng xuất bạn và xóa bản nháp.</string>
+    <string name="patch_remove_other">Instagram này được ký bằng khóa mà điện thoại này không có, nên Android không thể cập nhật nó. Nếu bạn đã sao lưu khóa đó, hãy nhấn Khôi phục khóa, rồi vá lại. Gỡ Instagram sẽ đăng xuất bạn và xóa bản nháp.</string>
     <string name="key_section">Khóa ký</string>
     <string name="key_title">Sao lưu khóa</string>
     <string name="key_none">Được tạo lần đầu bạn vá</string>

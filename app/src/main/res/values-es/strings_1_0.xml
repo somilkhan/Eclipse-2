@@ -504,7 +504,7 @@
     <string name="patch_next_file">Elegir archivo</string>
     <string name="patch_next_space">Liberar espacio</string>
     <string name="patch_updated">Actualizado. Tu sesión sigue iniciada.</string>
-    <string name="patch_remove_other">Este Instagram se firmó con una clave que este teléfono no tiene, así que Android no puede actualizarlo. Si guardaste esa clave, cancela y restáurala abajo; luego parchea de nuevo. Al quitar Instagram se cierra tu sesión y se borran los borradores.</string>
+    <string name="patch_remove_other">Este Instagram se firmó con una clave que este teléfono no tiene, así que Android no puede actualizarlo. Si guardaste esa clave, toca Restaurar una clave y luego parchea de nuevo. Al quitar Instagram se cierra tu sesión y se borran los borradores.</string>
     <string name="key_section">Clave de firma</string>
     <string name="key_title">Respaldar la clave</string>
     <string name="key_none">Se crea la primera vez que parcheas</string>

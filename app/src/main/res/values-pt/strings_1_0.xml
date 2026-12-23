@@ -507,7 +507,7 @@
     <string name="patch_next_file">Escolher ficheiro</string>
     <string name="patch_next_space">Libertar espaço</string>
     <string name="patch_updated">Atualizado. O seu início de sessão mantém-se.</string>
-    <string name="patch_remove_other">Este Instagram foi assinado com uma chave que este telemóvel não tem, por isso o Android não o consegue atualizar. Se fez cópia dessa chave, cancele e restaure-a abaixo e aplique o patch de novo. Remover o Instagram termina a sessão e elimina rascunhos.</string>
+    <string name="patch_remove_other">Este Instagram foi assinado com uma chave que este telemóvel não tem, por isso o Android não o consegue atualizar. Se fez cópia dessa chave, toque em Restaurar uma chave e aplique o patch de novo. Remover o Instagram termina a sessão e elimina rascunhos.</string>
     <string name="key_section">Chave de assinatura</string>
     <string name="key_title">Fazer cópia da chave</string>
     <string name="key_none">Criada na primeira vez que aplica o patch</string>

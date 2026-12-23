@@ -438,6 +438,20 @@ public final class PatcherActivity extends SubScreenActivity {
         fileRow = new Row(this).title(R.string.patch_pick_file).support(R.string.patch_file_none);
         pickButton = fileRow.button(getString(R.string.ui_choose), false, this::pickFile);
         pick.addView(fileRow);
+
+        // On the first page so it can be restored before choosing a file (an update needs it).
+        RowGroup keys = Ui.section(page, getString(R.string.key_section));
+        keyRow = new Row(this).title(R.string.key_title);
+        keyButton = keyRow.button(getString(R.string.key_back_up), false, () ->
+                askPassword(R.string.key_title, R.string.key_password_new, PatchKey.MIN_PASSWORD, pw -> {
+                    keyPassword = pw;
+                    launch(keySaver, "InstaEclipse-key.p12");
+                }));
+        keys.addView(keyRow);
+        restoreRow = new Row(this).title(R.string.key_restore).support(R.string.key_restore_sub);
+        restoreButton = restoreRow.button(getString(R.string.ui_choose), false,
+                () -> launch(keyPicker, FilePick.KEY_MIMES));
+        keys.addView(restoreRow);
     }
 
     private void buildOptions(LinearLayout page) {
@@ -471,18 +485,6 @@ public final class PatcherActivity extends SubScreenActivity {
         clearButton = clearRow.button(getString(R.string.patch_clear), false, this::clearFiles);
         after.addView(clearRow);
 
-        RowGroup keys = Ui.section(page, getString(R.string.key_section));
-        keyRow = new Row(this).title(R.string.key_title);
-        keyButton = keyRow.button(getString(R.string.key_back_up), false, () ->
-                askPassword(R.string.key_title, R.string.key_password_new, PatchKey.MIN_PASSWORD, pw -> {
-                    keyPassword = pw;
-                    launch(keySaver, "InstaEclipse-key.p12");
-                }));
-        keys.addView(keyRow);
-        restoreRow = new Row(this).title(R.string.key_restore).support(R.string.key_restore_sub);
-        restoreButton = restoreRow.button(getString(R.string.ui_choose), false,
-                () -> launch(keyPicker, FilePick.KEY_MIMES));
-        keys.addView(restoreRow);
     }
 
     private void buildPatch(LinearLayout page) {
@@ -985,12 +987,17 @@ public final class PatcherActivity extends SubScreenActivity {
 
     /** Android won't replace it, and only the user may remove it: here first, then Android asks again. */
     private void askToRemove(int why) {
-        GlassDialogs.builder(this).setTitle(R.string.get_remove_title).setMessage(why)
+        com.google.android.material.dialog.MaterialAlertDialogBuilder b = GlassDialogs.builder(this)
+                .setTitle(R.string.get_remove_title).setMessage(why)
                 .setPositiveButton(R.string.get_remove, (d, w) -> {
                     waitingForRemoval = true;
                     Ui.start(this, new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + flow.patchedPackage)));
                 })
-                .setNegativeButton(R.string.ui_cancel, null).show();
+                .setNegativeButton(R.string.ui_cancel, null);
+        if (why == R.string.patch_remove_other) {
+            b.setNeutralButton(R.string.key_restore, (d, w) -> launch(keyPicker, FilePick.KEY_MIMES));
+        }
+        b.show();
     }
 
     private void install() {
@@ -1191,7 +1198,11 @@ public final class PatcherActivity extends SubScreenActivity {
         getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(KEY_BACKED_UP, key.sha256()).apply();
         Ui.toast(this, R.string.key_restored);
         // Anything patched before carries the other key.
-        if (!key.sha256().equals(keySha)) forgetPatched();
+        if (!key.sha256().equals(keySha)) {
+            forgetPatched();
+            // The file waiting to install carries the old key: patch it again with this one.
+            if (flow.stage == Stage.INSTALL) show(Stage.OPTIONS);
+        }
         readPhone(null);
     }
 

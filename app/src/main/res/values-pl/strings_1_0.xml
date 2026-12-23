@@ -506,7 +506,7 @@
     <string name="patch_next_file">Wybierz plik</string>
     <string name="patch_next_space">Zwolnij miejsce</string>
     <string name="patch_updated">Zaktualizowano. Twoje logowanie nadal działa.</string>
-    <string name="patch_remove_other">Ten Instagram został podpisany kluczem, którego ten telefon nie ma, więc Android nie może go zaktualizować. Jeśli masz kopię tego klucza, anuluj i przywróć go poniżej, a potem załataj ponownie. Usunięcie Instagrama wyloguje Cię i usunie wersje robocze.</string>
+    <string name="patch_remove_other">Ten Instagram został podpisany kluczem, którego ten telefon nie ma, więc Android nie może go zaktualizować. Jeśli masz kopię tego klucza, dotknij Przywróć klucz, a potem załataj ponownie. Usunięcie Instagrama wyloguje Cię i usunie wersje robocze.</string>
     <string name="key_section">Klucz podpisu</string>
     <string name="key_title">Utwórz kopię klucza</string>
     <string name="key_none">Tworzony przy pierwszym łataniu</string>

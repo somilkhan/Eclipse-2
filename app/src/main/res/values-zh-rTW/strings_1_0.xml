@@ -504,7 +504,7 @@
     <string name="patch_next_file">選擇檔案</string>
     <string name="patch_next_space">釋出空間</string>
     <string name="patch_updated">已更新。你的登入狀態仍然保留。</string>
-    <string name="patch_remove_other">此 Instagram 是用這支手機沒有的金鑰簽署的，因此 Android 無法更新它。如果你備份過該金鑰，請取消並在下方還原，然後重新修補。移除 Instagram 會讓你登出並刪除草稿。</string>
+    <string name="patch_remove_other">此 Instagram 是用這支手機沒有的金鑰簽署的，因此 Android 無法更新它。如果你備份過該金鑰，請點按「還原金鑰」，然後重新修補。移除 Instagram 會讓你登出並刪除草稿。</string>
     <string name="key_section">簽署金鑰</string>
     <string name="key_title">備份金鑰</string>
     <string name="key_none">第一次修補時產生</string>

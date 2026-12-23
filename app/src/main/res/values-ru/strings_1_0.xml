@@ -504,7 +504,7 @@
     <string name="patch_next_file">Выбрать файл</string>
     <string name="patch_next_space">Освободить место</string>
     <string name="patch_updated">Обновлено. Вход сохранён.</string>
-    <string name="patch_remove_other">Этот Instagram подписан ключом, которого нет на этом телефоне, поэтому Android не может его обновить. Если вы сделали копию этого ключа, отмените и восстановите его ниже, затем пропатчьте снова. Удаление Instagram выйдет из аккаунта и удалит черновики.</string>
+    <string name="patch_remove_other">Этот Instagram подписан ключом, которого нет на этом телефоне, поэтому Android не может его обновить. Если вы сделали копию этого ключа, нажмите «Восстановить ключ», затем пропатчьте снова. Удаление Instagram выйдет из аккаунта и удалит черновики.</string>
     <string name="key_section">Ключ подписи</string>
     <string name="key_title">Создать копию ключа</string>
     <string name="key_none">Создаётся при первом патчинге</string>

@@ -504,7 +504,7 @@
     <string name="patch_next_file">选择文件</string>
     <string name="patch_next_space">释放空间</string>
     <string name="patch_updated">已更新。你的登录状态仍然保留。</string>
-    <string name="patch_remove_other">此 Instagram 使用了这部手机没有的密钥签名，因此 Android 无法更新它。如果你备份过该密钥，请取消并在下方恢复，然后重新修补。移除 Instagram 会使你退出登录并删除草稿。</string>
+    <string name="patch_remove_other">此 Instagram 使用了这部手机没有的密钥签名，因此 Android 无法更新它。如果你备份过该密钥，请点按“恢复密钥”，然后重新修补。移除 Instagram 会使你退出登录并删除草稿。</string>
     <string name="key_section">签名密钥</string>
     <string name="key_title">备份密钥</string>
     <string name="key_none">首次修补时生成</string>

@@ -715,7 +715,7 @@
     <string name="patch_next_file">Välj fil</string>
     <string name="patch_next_space">Frigör utrymme</string>
     <string name="patch_updated">Uppdaterat. Din inloggning finns kvar.</string>
-    <string name="patch_remove_other">Det här Instagram signerades med en nyckel som den här telefonen inte har, så Android kan inte uppdatera det. Om du säkerhetskopierade den nyckeln, avbryt och återställ den nedan och patcha sedan igen. Om du tar bort Instagram loggas du ut och utkast raderas.</string>
+    <string name="patch_remove_other">Det här Instagram signerades med en nyckel som den här telefonen inte har, så Android kan inte uppdatera det. Om du säkerhetskopierade den nyckeln, tryck på Återställ en nyckel och patcha sedan igen. Om du tar bort Instagram loggas du ut och utkast raderas.</string>
     <string name="key_section">Signeringsnyckel</string>
     <string name="key_title">Säkerhetskopiera nyckeln</string>
     <string name="key_none">Skapas första gången du patchar</string>

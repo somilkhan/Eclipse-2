@@ -479,7 +479,7 @@
     <string name="patch_next_file">اختيار ملف</string>
     <string name="patch_next_space">تحرير مساحة</string>
     <string name="patch_updated">تم التحديث. لا يزال تسجيل دخولك قائمًا.</string>
-    <string name="patch_remove_other">وُقّع هذا Instagram بمفتاح لا يملكه هذا الهاتف، لذا لا يستطيع Android تحديثه. إذا كان لديك نسخة احتياطية من ذلك المفتاح، فألغِ واستعدها أدناه ثم أعد الترقيع. تؤدي إزالة Instagram إلى تسجيل خروجك وحذف المسودات.</string>
+    <string name="patch_remove_other">وُقّع هذا Instagram بمفتاح لا يملكه هذا الهاتف، لذا لا يستطيع Android تحديثه. إذا كان لديك نسخة احتياطية من ذلك المفتاح، فاضغط استعادة مفتاح ثم أعد الترقيع. تؤدي إزالة Instagram إلى تسجيل خروجك وحذف المسودات.</string>
     <string name="key_section">مفتاح التوقيع</string>
     <string name="key_title">نسخ المفتاح احتياطيًا</string>
     <string name="key_none">يُنشأ عند أول ترقيع</string>

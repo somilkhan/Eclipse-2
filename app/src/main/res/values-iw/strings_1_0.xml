@@ -492,7 +492,7 @@
     <string name="patch_next_file">בחר קובץ</string>
     <string name="patch_next_space">פנה מקום</string>
     <string name="patch_updated">עודכנה. ההתחברות שלך עדיין קיימת.</string>
-    <string name="patch_remove_other">Instagram זו נחתמה במפתח שאין לטלפון הזה, ולכן Android לא יכול לעדכן אותה. אם גיבית את המפתח, בטל ושחזר אותו למטה, ואז תקן שוב. הסרת Instagram מנתקת אותך מהחשבון ומוחקת טיוטות.</string>
+    <string name="patch_remove_other">Instagram זו נחתמה במפתח שאין לטלפון הזה, ולכן Android לא יכול לעדכן אותה. אם גיבית את המפתח, הקש על שחזר מפתח, ואז תקן שוב. הסרת Instagram מנתקת אותך מהחשבון ומוחקת טיוטות.</string>
     <string name="key_section">מפתח חתימה</string>
     <string name="key_title">גבה את המפתח</string>
     <string name="key_none">נוצר בפעם הראשונה שאתה מתקן</string>

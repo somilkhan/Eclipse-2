@@ -507,7 +507,7 @@
     <string name="patch_next_file">Scegli file</string>
     <string name="patch_next_space">Libera spazio</string>
     <string name="patch_updated">Aggiornato. Il tuo accesso è ancora attivo.</string>
-    <string name="patch_remove_other">Questo Instagram è stato firmato con una chiave che questo telefono non ha, quindi Android non può aggiornarlo. Se hai fatto il backup di quella chiave, annulla e ripristinala qui sotto, poi applica di nuovo la patch. Rimuovere Instagram ti disconnette ed elimina le bozze.</string>
+    <string name="patch_remove_other">Questo Instagram è stato firmato con una chiave che questo telefono non ha, quindi Android non può aggiornarlo. Se hai fatto il backup di quella chiave, tocca Ripristina una chiave, poi applica di nuovo la patch. Rimuovere Instagram ti disconnette ed elimina le bozze.</string>
     <string name="key_section">Chiave di firma</string>
     <string name="key_title">Fai il backup della chiave</string>
     <string name="key_none">Creata la prima volta che applichi la patch</string>

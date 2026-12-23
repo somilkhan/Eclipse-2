@@ -506,7 +506,7 @@
     <string name="patch_next_file">Επιλογή αρχείου</string>
     <string name="patch_next_space">Ελευθέρωση χώρου</string>
     <string name="patch_updated">Ενημερώθηκε. Η σύνδεσή σας παραμένει.</string>
-    <string name="patch_remove_other">Αυτό το Instagram υπογράφηκε με κλειδί που δεν έχει αυτό το τηλέφωνο, οπότε το Android δεν μπορεί να το ενημερώσει. Αν κρατήσατε αντίγραφο αυτού του κλειδιού, ακυρώστε και επαναφέρετέ το παρακάτω και μετά κάντε ξανά patch. Η αφαίρεση του Instagram σάς αποσυνδέει και διαγράφει τα πρόχειρα.</string>
+    <string name="patch_remove_other">Αυτό το Instagram υπογράφηκε με κλειδί που δεν έχει αυτό το τηλέφωνο, οπότε το Android δεν μπορεί να το ενημερώσει. Αν κρατήσατε αντίγραφο αυτού του κλειδιού, πατήστε Επαναφορά κλειδιού και μετά κάντε ξανά patch. Η αφαίρεση του Instagram σάς αποσυνδέει και διαγράφει τα πρόχειρα.</string>
     <string name="key_section">Κλειδί υπογραφής</string>
     <string name="key_title">Αντίγραφο ασφαλείας του κλειδιού</string>
     <string name="key_none">Δημιουργείται την πρώτη φορά που κάνετε patch</string>

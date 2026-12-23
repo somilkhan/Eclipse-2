@@ -505,7 +505,7 @@
     <string name="patch_next_file">Pilih file</string>
     <string name="patch_next_space">Kosongkan ruang</string>
     <string name="patch_updated">Diperbarui. Login Anda masih ada.</string>
-    <string name="patch_remove_other">Instagram ini ditandatangani dengan kunci yang tidak dimiliki ponsel ini, jadi Android tidak dapat memperbaruinya. Jika Anda mencadangkan kunci itu, batalkan dan pulihkan di bawah, lalu patch lagi. Menghapus Instagram akan mengeluarkan akun Anda dan menghapus draf.</string>
+    <string name="patch_remove_other">Instagram ini ditandatangani dengan kunci yang tidak dimiliki ponsel ini, jadi Android tidak dapat memperbaruinya. Jika Anda mencadangkan kunci itu, ketuk Pulihkan kunci, lalu patch lagi. Menghapus Instagram akan mengeluarkan akun Anda dan menghapus draf.</string>
     <string name="key_section">Kunci penandatanganan</string>
     <string name="key_title">Cadangkan kunci</string>
     <string name="key_none">Dibuat saat pertama kali Anda patch</string>

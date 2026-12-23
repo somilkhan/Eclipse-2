@@ -161,7 +161,7 @@
     <string name="patch_next_file">Choose file</string>
     <string name="patch_next_space">Free space</string>
     <string name="patch_updated">Updated. Your login is still there.</string>
-    <string name="patch_remove_other">This Instagram was signed with a key this phone doesn\'t have, so Android can\'t update it. If you backed that key up, cancel and restore it below, then patch again. Removing Instagram signs you out and deletes drafts.</string>
+    <string name="patch_remove_other">This Instagram was signed with a key this phone doesn\'t have, so Android can\'t update it. If you backed that key up, tap Restore a key, then patch again. Removing Instagram signs you out and deletes drafts.</string>
 
     <string name="key_section">Signing key</string>
     <string name="key_title">Back up the key</string>

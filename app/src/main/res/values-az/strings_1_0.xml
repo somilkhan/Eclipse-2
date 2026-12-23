@@ -505,7 +505,7 @@
     <string name="patch_next_file">Fayl seç</string>
     <string name="patch_next_space">Yer boşalt</string>
     <string name="patch_updated">Yeniləndi. Girişiniz hələ də qalır.</string>
-    <string name="patch_remove_other">Bu Instagram bu telefonda olmayan açarla imzalanıb, ona görə Android onu yeniləyə bilmir. O açarı yedəkləmisinizsə, ləğv edin və aşağıda bərpa edin, sonra yenidən patch edin. Instagram-ı silmək hesabınızdan çıxarır və qaralamaları silir.</string>
+    <string name="patch_remove_other">Bu Instagram bu telefonda olmayan açarla imzalanıb, ona görə Android onu yeniləyə bilmir. O açarı yedəkləmisinizsə, Açarı bərpa et düyməsinə toxunun, sonra yenidən patch edin. Instagram-ı silmək hesabınızdan çıxarır və qaralamaları silir.</string>
     <string name="key_section">İmza açarı</string>
     <string name="key_title">Açarı yedəklə</string>
     <string name="key_none">İlk patch zamanı yaradılır</string>

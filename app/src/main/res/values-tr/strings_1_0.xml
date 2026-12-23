@@ -504,7 +504,7 @@
     <string name="patch_next_file">Dosya seç</string>
     <string name="patch_next_space">Yer aç</string>
     <string name="patch_updated">Güncellendi. Girişiniz hâlâ duruyor.</string>
-    <string name="patch_remove_other">Bu Instagram, bu telefonda olmayan bir anahtarla imzalanmış, bu yüzden Android onu güncelleyemez. Bu anahtarı yedeklediyseniz iptal edip aşağıdan geri yükleyin, sonra tekrar yamalayın. Instagram\'ı kaldırmak oturumunuzu kapatır ve taslakları siler.</string>
+    <string name="patch_remove_other">Bu Instagram, bu telefonda olmayan bir anahtarla imzalanmış, bu yüzden Android onu güncelleyemez. Bu anahtarı yedeklediyseniz Anahtarı geri yükle\'ye dokunun, sonra tekrar yamalayın. Instagram\'ı kaldırmak oturumunuzu kapatır ve taslakları siler.</string>
     <string name="key_section">İmza anahtarı</string>
     <string name="key_title">Anahtarı yedekle</string>
     <string name="key_none">İlk yamalamada oluşturulur</string>
