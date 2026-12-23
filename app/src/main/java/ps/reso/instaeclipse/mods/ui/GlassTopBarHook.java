@@ -1054,8 +1054,33 @@ public final class GlassTopBarHook {
             if (!paint(c, v, glassRect, from, rowAlpha) && original != null) original.draw(c);
         }
 
+        private final GlassLook.Cache cache = new GlassLook.Cache();
+        private boolean painted;
+
         boolean paint(Canvas c, View v, Rect area, int from, float alpha) {
             if (drawing || area.isEmpty()) return false;
+            GlassConfig.Params p = GlassConfig.resolve(surface);
+            long key = GlassLook.Pace.mix(GlassLook.Pace.mix(GlassLook.Pace.mix(GlassLook.Pace.mix(GlassLook.Pace.mix(
+                    GlassLook.Pace.mix(GlassLook.Pace.mix(System.identityHashCode(p), from), alpha), veil), veilScale),
+                    (long) themed(color)), heavy ? 1 : 0), IgThemeEngine.isActive() ? 1 : 0);
+            key = GlassLook.Pace.mix(GlassLook.Pace.mix(GlassLook.Pace.mix(GlassLook.Pace.mix(key,
+                    backdropArea.left), backdropArea.top), backdropArea.right), backdropArea.bottom);
+            key = GlassLook.Pace.mix(GlassLook.Pace.mix(key, (backdropOwnRect ? 1 : 0) + (noPage ? 2 : 0)), fadeFraction);
+            boolean backdrop = p.style != GlassConfig.Style.SOLID && GlassLook.needsBackdrop(p);
+            boolean fresh = backdrop && pace.timeToRecord(v);
+            if (cache.draw(c, area.left, area.top, area.right, area.bottom, key, fresh,
+                    rc -> painted = paintNow(rc, v, area, from, alpha))) return painted;
+            return paintNow(c, v, area, from, alpha);
+        }
+
+        private static int themed(int base) {
+            if (IgThemeEngine.isActive()) {
+                try { return IgColorRemapEngine.remap(base); } catch (Throwable ignored) {}
+            }
+            return base;
+        }
+
+        private boolean paintNow(Canvas c, View v, Rect area, int from, float alpha) {
             int base = color;
             if (IgThemeEngine.isActive()) {
                 try { base = IgColorRemapEngine.remap(base); } catch (Throwable ignored) {}

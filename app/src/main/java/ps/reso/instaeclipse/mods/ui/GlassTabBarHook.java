@@ -1246,10 +1246,11 @@ public final class GlassTabBarHook {
         return tabChanged;
     }
 
-    static void drawBubble(Canvas c, View bar, float density, boolean dark, GlassConfig.Params p) {
-        if (!(bar instanceof ViewGroup g)) return;
+    /** Draws the selection bubble; true while it is still moving. */
+    static boolean drawBubble(Canvas c, View bar, float density, boolean dark, GlassConfig.Params p) {
+        if (!(bar instanceof ViewGroup g)) return false;
         View sel = selectedTab(g);
-        if (sel == null) return;
+        if (sel == null) return false;
         float v = 4f * density, h = 2f * density;
         tabRect.set(sel.getLeft() + h, sel.getTop() + v, sel.getRight() - h, sel.getBottom() - v);
         boolean pressed = false;
@@ -1260,6 +1261,7 @@ public final class GlassTabBarHook {
         GlassLook.selectionLens(c, m.out, density, dark, m.pressAmount(), m.velocityNorm(), p);
         barBubbleAt = SystemClock.uptimeMillis();
         if (moving) bar.postInvalidateOnAnimation();
+        return moving || m.pressAmount() > 0.01f;
     }
 
     /** Draws volumetric glass glow + interactive press light bloom under the pressed tab. */
@@ -1529,8 +1531,49 @@ public final class GlassTabBarHook {
             effectKey = Integer.MIN_VALUE;
         }
 
+        private final GlassLook.Cache cache = new GlassLook.Cache();
+
+        private boolean bubbleMoving;
+
         void draw(Canvas c, Rect b, View bar, int color) {
             GlassConfig.Snapshot snap = GlassConfig.current();
+            GlassConfig.Params p = snap.forSurface(GlassConfig.Surface.NAV_BAR);
+            boolean classic = snap.navMode == GlassConfig.NavMode.CLASSIC;
+            boolean videoBehind = false;
+            if (p.style != GlassConfig.Style.SOLID) {
+                bar.getLocationInWindow(loc);
+                float sx = Math.abs(bar.getScaleX());
+                float sy = Math.abs(bar.getScaleY());
+                Rect d = classic && bar.getWidth() > 0 && bar.getHeight() > 0 ? new Rect(0, 0, bar.getWidth(), bar.getHeight()) : b;
+                videoBehind = GlassLook.hasSurfaceVideoBehind(bar,
+                        loc[0] + d.left * sx, loc[1] + d.top * sy,
+                        loc[0] + d.right * sx, loc[1] + d.bottom * sy, scratch);
+            }
+            final boolean video = videoBehind;
+            // Everything the picture depends on; the selection bubble and presses animate, so
+            // those frames are always drawn again.
+            long key = GlassLook.Pace.mix(GlassLook.Pace.mix(GlassLook.Pace.mix(GlassLook.Pace.mix(
+                    System.identityHashCode(snap), (long) color), video ? 1 : 0), bar.getScaleX()), bar.getScaleY());
+            key = GlassLook.Pace.mix(GlassLook.Pace.mix(key, (long) bar.getWidth()), (long) bar.getHeight());
+            key = GlassLook.Pace.mix(GlassLook.Pace.mix(GlassLook.Pace.mix(GlassLook.Pace.mix(key,
+                    (long) b.left), (long) b.top), (long) b.right), (long) b.bottom);
+            boolean pressed = false;
+            if (bar instanceof ViewGroup g) {
+                View sel = selectedTab(g);
+                if (sel != null) key = GlassLook.Pace.mix(GlassLook.Pace.mix(key, (long) sel.getLeft()), (long) sel.getRight());
+                for (int i = 0; i < g.getChildCount(); i++) if (g.getChildAt(i).isPressed()) { pressed = true; break; }
+            }
+            boolean backdrop = !video && p.style != GlassConfig.Style.SOLID && GlassLook.needsBackdrop(p);
+            boolean fresh = bubbleMoving || pressed || (backdrop && pace.timeToRecord(bar));
+            // Room for the shadow, glow and selection bubble that reach past the bar.
+            int m = Math.round(40f * density);
+            if (cache.draw(c, Math.min(b.left, 0) - m, Math.min(b.top, 0) - m,
+                    Math.max(b.right, bar.getWidth()) + m, Math.max(b.bottom, bar.getHeight()) + m,
+                    key, fresh, rc -> drawNow(rc, b, bar, color, snap, video))) return;
+            drawNow(c, b, bar, color, snap, video);
+        }
+
+        private void drawNow(Canvas c, Rect b, View bar, int color, GlassConfig.Snapshot snap, boolean videoBehind) {
             GlassConfig.Params p = snap.forSurface(GlassConfig.Surface.NAV_BAR);
             boolean classic = snap.navMode == GlassConfig.NavMode.CLASSIC;
 
@@ -1551,16 +1594,8 @@ public final class GlassTabBarHook {
 
             // When a hardware SurfaceView video (e.g. Reels) sits behind the bar, drawing an
             // opaque RenderNode backdrop would cover the video with solid black. Keep the bar
-            // genuinely translucent over SurfaceView video so the reel shines through the glass.
-            boolean videoBehind = false;
-            if (!solidStyle) {
-                bar.getLocationInWindow(loc);
-                float sx = Math.abs(bar.getScaleX());
-                float sy = Math.abs(bar.getScaleY());
-                videoBehind = GlassLook.hasSurfaceVideoBehind(bar,
-                        loc[0] + drawBounds.left * sx, loc[1] + drawBounds.top * sy,
-                        loc[0] + drawBounds.right * sx, loc[1] + drawBounds.bottom * sy, scratch);
-            }
+            // genuinely translucent over SurfaceView video so the reel shines through the glass
+            // (videoBehind, worked out by draw()).
 
             boolean blurred = false;
             if (!solidStyle && !videoBehind && GlassLook.needsBackdrop(p) && Build.VERSION.SDK_INT >= 31
@@ -1597,7 +1632,7 @@ public final class GlassTabBarHook {
             if (p.edgeHighlight > 0) {
                 GlassLook.rim(c, rect, Math.max(radius, 1f), density, dark, p);
             }
-            drawBubble(c, bar, density, dark, p);
+            bubbleMoving = drawBubble(c, bar, density, dark, p);
         }
 
         /**

@@ -38,6 +38,63 @@ import ps.reso.instaeclipse.mods.ui.theme.IgThemeEngine;
  */
 public final class GlassLook {
 
+    /**
+     * Keeps one glass piece's finished picture (backdrop, tint, fade, shadow, rim) in a GPU layer.
+     * The glass is redrawn by Java only a few times a second while the feed scrolls, but its
+     * drawing commands were replayed on every frame: the fade's saveLayer, the blurred shadow and
+     * the soft rim each cost the GPU its own render pass (about 10 extra passes a frame on the
+     * S20 with the top bar, status strip and tab bar). Now a frame in between just draws the
+     * layer; the layer is painted again only when the glass itself redraws, so it looks the same.
+     * {@code setprop debug.instaeclipse.glasscache 0} turns it off for A/B checks.
+     */
+    static final class Cache {
+        private static Boolean on;
+        private Object node;
+
+        static boolean on() {
+            if (on == null) on = Build.VERSION.SDK_INT >= 29
+                    && !"0".equals(ps.reso.instaeclipse.Xposed.Module.debugProp("debug.instaeclipse.glasscache"));
+            return on;
+        }
+
+        private long lastKey;
+        private boolean hasKey;
+
+        /**
+         * Draws the layer covering l,t-r,b (canvas coordinates). It is recorded again from
+         * {@code body} only when {@code key} (everything the picture depends on) changed or
+         * {@code fresh} asks for it (a new backdrop is due); false = draw directly instead.
+         */
+        @android.annotation.TargetApi(29)
+        boolean draw(Canvas c, int l, int t, int r, int b, long key, boolean fresh, java.util.function.Consumer<Canvas> body) {
+            if (!on() || !c.isHardwareAccelerated() || r <= l || b <= t) return false;
+            key = Pace.mix(Pace.mix(Pace.mix(Pace.mix(key, l), t), r), b);
+            if (!fresh && hasKey && key == lastKey && node instanceof android.graphics.RenderNode old && old.hasDisplayList()) {
+                c.drawRenderNode(old);
+                return true;
+            }
+            hasKey = false;
+            if (node == null) {
+                android.graphics.RenderNode n = new android.graphics.RenderNode("ie_glass_cache");
+                n.setUseCompositingLayer(true, null);
+                node = n;
+            }
+            android.graphics.RenderNode n = (android.graphics.RenderNode) node;
+            n.setPosition(l, t, r, b);
+            android.graphics.RecordingCanvas rc = n.beginRecording(r - l, b - t);
+            try {
+                rc.translate(-l, -t);
+                body.accept(rc);
+                lastKey = key;
+                hasKey = true;   // only a finished picture is reused
+            } finally {
+                n.endRecording();
+            }
+            c.drawRenderNode(n);
+            return true;
+        }
+    }
+
     /** Shortest gap between two recordings of one glass backdrop: at most 60 a second. */
     static final long BACKDROP_GAP_MS = 16;
 
@@ -95,9 +152,34 @@ public final class GlassLook {
             return false;
         }
 
+        /**
+         * Whether a new backdrop recording is due by time alone. When it isn't, a catch-up redraw
+         * is queued, so a glass that keeps its last picture still ends on the latest content.
+         */
+        boolean timeToRecord(View host) {
+            long now = android.os.SystemClock.uptimeMillis();
+            watchScroll(host);
+            long g = gap;
+            if (scrolling(now)) g = Math.max(g, SCROLL_GAP_MS);
+            if (now - at >= g) return true;
+            if (!queued) {
+                queued = true;
+                host.postOnAnimationDelayed(() -> {
+                    queued = false;
+                    host.invalidate();
+                }, Math.max(1, g - (now - at)));
+            }
+            return false;
+        }
+
         /** Mixes numbers that decide where and how the backdrop is drawn. */
         static long mix(long h, float v) {
             return h * 1_000_003L + Float.floatToIntBits(v);
+        }
+
+        /** Same for whole numbers (colours, ids), kept exact. */
+        static long mix(long h, long v) {
+            return h * 1_000_003L + v;
         }
     }
 
