@@ -5,9 +5,8 @@ Status: 3D rebuild pending.
 ## What it is
 A cat of our own. Seek bar reference (`SeekBarShaders.CAT`): a black cat (fur `#16141A`) with a cream paper
 cut-out edge so it reads on dark reels, walking with real leg phases, a jointed swinging tail, paw prints
-pressed under the line; it arches its back when touched. The current ring uses a ginger tabby, the chat a
-black cat on a sill: the rebuild should pick one coat per place deliberately (suggest: ginger tabby ring,
-black cat chat, as now).
+pressed under the line; it arches its back when touched. Since 2026-12-23 the ring,
+the small ring and the chat all use this same black cat (owner: one character, never a stretched body).
 
 ## Reference notes
 - Tabby pattern (mackerel stripes, "M" on the forehead, lighter belly):
@@ -25,14 +24,16 @@ black cat chat, as now).
 3. Arched back / stripes along the body.
 
 ## Ring (full)
-Now (`ScenesA.CAT_RING`): a ginger tabby chasing its own tail round the photo; the striped body is the band,
-the head with ears stands on it and the white-tipped tail flicks just ahead. Rebuild: keep the idea; the band
-becomes a rounded, furry tube with lit stripes (bevel shading, soft fur sheen), the head is an SDF hero (ears,
-muzzle, eye glint) with a contact shadow, the tail tip a small 3D capsule chain flicking on a 2 s cycle.
+Now (`ScenesA.CAT_RING` = `CAT_WALK` + body): the seek bar's black cat, same model, same four-leg walk cycle,
+jointed tail and paper cut-out edge, walking round the inside of the ring with its paws on the band (one lap
+per 24 s loop, a whole number of steps a lap so the paws land the same way each loop; it rests upright at
+the bottom). It is a rigid model in its own frame on the ring, never bent along the path. The band is the
+seek bar's paper line with a thin rim (holds on white pages) and paw prints that fade behind the cat. The
+eye never shrinks under about a pixel and a half. Before: a ginger tabby whose body was the whole band.
 
 ## Small ring
-Now (`ScenesSmallA.CAT`): a ginger cat's head with pointed ears on a ginger tabby band. Rebuild: same head as a
-shaded sticker (top-left light gradient, one highlight on the forehead, thick outline), band in two tones.
+Now (`ScenesSmallA.CAT` = `ScenesA.CAT_WALK` + body): the same black cat, a little bigger against the stroke,
+walking to and fro along the bottom arc and turning at each end so it stays upright at feed size.
 
 ## Chat scene
 Now (`ScenesA.CAT_CHAT`): a cosy window at night, moonlight and stars over rooftops, a black cat on the sill
@@ -40,7 +41,7 @@ swishing its tail, a red yarn ball rolling to and fro. Rebuild: same composition
 modelled and moonlit (cool key from the window, warm room bounce), rooftops in haze, tail swish every 20 s.
 
 ## Own effects
-- Ring: a ginger tabby chases its own tail round the photo
+- Ring: the seek bar's black cat walks round the ring, leaving paw prints on a paper band
 - Chat background: a cosy window at night, a cat on the sill under the moon
 - Like: the cat arches and pounces, the heart bursts into paw prints, a yarn ball and a fish bone
 - Typing dots: a paw print, a yarn ball and a fish bone hop

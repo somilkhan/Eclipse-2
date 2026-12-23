@@ -28,21 +28,21 @@ over pale ray skin.
 3. Diamond-wrapped hilt (ito over same).
 
 ## Ring (full)
-Now (`ScenesC.KATANA_RING`): the ring is the sword, curved steel blade with wavy temper line, oval guard and
-wrapped hilt; every 6 s it slashes a quarter turn and a glint runs down the steel. Rebuild: blade with a real
-bevel (shinogi ridge line, polished edge facet), anisotropic glint, hamon in the steel; tsuba and wrap
-marched in a small box at the hilt with soft shadow.
+Now (`ScenesC.KATANA_RING`): one whole katana in its own rigid frame (blade about three times the hilt, a gentle
+sori, shinogi ridge, hamon, brass habaki, edge-on tsuba, cord-wrapped grip) rides round a braided indigo silk
+cord (the sageo). Every 6 s it slashes a quarter turn, leaving a silver crescent that fades, and a glint runs
+down the steel. Before (until 2026-12-23): the band itself was the blade, bent round almost the whole ring.
 
 ## Small ring
-Now (`ScenesSmallB.KATANA`): one bold curved blade with oval guard and dark hilt. Rebuild: same, steel
-gradient with one specular line, thick outline.
+Now (`ScenesSmallB.KATANA`): the same whole sword as a bold sticker (thick outline, steel with one streak) on a
+two-tone indigo cord band. Before: one blade bent round 60% of the ring.
 
 ## Chat scene
 Now (`ScenesC.KATANA_CHAT`): moonlit bamboo grove, stalks sway at the sides, leaves drift, once a minute a
 silver slash flashes across the sky. Rebuild: bamboo as lit cylinders with nodes and moon rim, mist depth.
 
 ## Own effects
-- Ring: the ring is the sword: steel blade, temper line, guard
+- Ring: a whole katana rides a silk cord round the photo and slashes, leaving a silver crescent
 - Chat background: moonlit bamboo grove with drifting leaves
 - Like: the blade flashes, the heart bursts into cherry petals and steel glints
 - Typing dots: a petal, a glint and a red petal hop
