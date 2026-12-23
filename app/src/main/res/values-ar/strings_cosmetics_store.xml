@@ -34,7 +34,7 @@
     <string name="cos_store_cancel">إلغاء التنزيل</string>
     <string name="cos_store_bad_file">لم يطابق التنزيل الكتالوج، لذلك لم يُستخدم.</string>
     <string name="cos_store_failed">فشل التنزيل. تحقق من اتصالك وحاول مرة أخرى.</string>
-    <string name="cos_store_remove_body">إزالة هذا التنزيل؟ إذا كنت تستخدمه، سيظهر المظهر المدمج حتى تنزّله مرة أخرى.</string>
+    <string name="cos_store_remove_body">إزالة هذا التنزيل؟ إذا كنت تستخدمه، سيظهر المظهر المدمج بدلًا منه. لاستعادته، نزّله مرة أخرى واضغط على استخدام.</string>
     <string name="cos_store_keep">إبقاء</string>
     <string name="cos_store_close">إغلاق</string>
     <string name="cos_btn_download">تنزيل</string>

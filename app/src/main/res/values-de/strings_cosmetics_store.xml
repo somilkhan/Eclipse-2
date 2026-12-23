@@ -34,7 +34,7 @@
     <string name="cos_store_cancel">Download abbrechen</string>
     <string name="cos_store_bad_file">Der Download passte nicht zum Katalog und wurde daher nicht verwendet.</string>
     <string name="cos_store_failed">Download fehlgeschlagen. Prüfe deine Verbindung und versuch es noch mal.</string>
-    <string name="cos_store_remove_body">Diesen Download entfernen? Falls du ihn nutzt, siehst du den eingebauten Look, bis du ihn wieder herunterlädst.</string>
+    <string name="cos_store_remove_body">Diesen Download entfernen? Falls du ihn nutzt, siehst du stattdessen den eingebauten Look. Um ihn zurückzuholen, lade ihn erneut herunter und tippe auf Verwenden.</string>
     <string name="cos_store_keep">Behalten</string>
     <string name="cos_store_close">Schließen</string>
     <string name="cos_btn_download">Herunterladen</string>

@@ -34,7 +34,7 @@
     <string name="cos_store_cancel">Ακύρωση λήψης</string>
     <string name="cos_store_bad_file">Η λήψη δεν ταίριαζε με τον κατάλογο, οπότε δεν χρησιμοποιήθηκε.</string>
     <string name="cos_store_failed">Η λήψη απέτυχε. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.</string>
-    <string name="cos_store_remove_body">Αφαίρεση αυτής της λήψης; Αν τη χρησιμοποιείς, θα εμφανίζεται η ενσωματωμένη εμφάνιση μέχρι να την κατεβάσεις ξανά.</string>
+    <string name="cos_store_remove_body">Αφαίρεση αυτής της λήψης; Αν τη χρησιμοποιείς, θα εμφανίζεται η ενσωματωμένη εμφάνιση στη θέση της. Για να την επαναφέρεις, κατέβασέ την ξανά και πάτησε Χρήση.</string>
     <string name="cos_store_keep">Διατήρηση</string>
     <string name="cos_store_close">Κλείσιμο</string>
     <string name="cos_btn_download">Λήψη</string>

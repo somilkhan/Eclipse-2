@@ -34,7 +34,7 @@
     <string name="cos_store_cancel">Cancelar descarga</string>
     <string name="cos_store_bad_file">La descarga no coincidía con el catálogo, así que no se usó.</string>
     <string name="cos_store_failed">La descarga falló. Revisa tu conexión e inténtalo de nuevo.</string>
-    <string name="cos_store_remove_body">¿Quitar esta descarga? Si la estás usando, se verá el aspecto integrado hasta que la vuelvas a descargar.</string>
+    <string name="cos_store_remove_body">¿Quitar esta descarga? Si la estás usando, se verá el aspecto integrado en su lugar. Para recuperarla, descárgala de nuevo y toca Usar.</string>
     <string name="cos_store_keep">Conservar</string>
     <string name="cos_store_close">Cerrar</string>
     <string name="cos_btn_download">Descargar</string>

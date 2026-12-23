@@ -34,7 +34,7 @@
     <string name="cos_store_cancel">Batalkan unduhan</string>
     <string name="cos_store_bad_file">Unduhan tidak cocok dengan katalog, jadi tidak dipakai.</string>
     <string name="cos_store_failed">Unduhan gagal. Periksa koneksimu lalu coba lagi.</string>
-    <string name="cos_store_remove_body">Hapus unduhan ini? Jika sedang kamu pakai, tampilan bawaan akan muncul sampai kamu mengunduhnya lagi.</string>
+    <string name="cos_store_remove_body">Hapus unduhan ini? Jika sedang kamu pakai, tampilan bawaan akan muncul sebagai gantinya. Untuk mengembalikannya, unduh lagi lalu ketuk Pakai.</string>
     <string name="cos_store_keep">Simpan</string>
     <string name="cos_store_close">Tutup</string>
     <string name="cos_btn_download">Unduh</string>

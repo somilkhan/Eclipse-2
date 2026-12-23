@@ -34,7 +34,7 @@
     <string name="cos_store_cancel">Endirməni ləğv et</string>
     <string name="cos_store_bad_file">Endirilən fayl kataloqa uyğun gəlmədi, ona görə istifadə olunmadı.</string>
     <string name="cos_store_failed">Endirmə alınmadı. Bağlantını yoxlayın və yenidən cəhd edin.</string>
-    <string name="cos_store_remove_body">Bu endirmə silinsin? Əgər istifadə edirsinizsə, yenidən endirənə qədər daxili görünüş göstəriləcək.</string>
+    <string name="cos_store_remove_body">Bu endirmə silinsin? Əgər istifadə edirsinizsə, onun yerinə daxili görünüş göstəriləcək. Geri qaytarmaq üçün yenidən endirin və İstifadə et düyməsinə toxunun.</string>
     <string name="cos_store_keep">Saxla</string>
     <string name="cos_store_close">Bağla</string>
     <string name="cos_btn_download">Endir</string>

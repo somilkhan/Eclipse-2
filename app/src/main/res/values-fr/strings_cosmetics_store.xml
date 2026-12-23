@@ -34,7 +34,7 @@
     <string name="cos_store_cancel">Annuler le téléchargement</string>
     <string name="cos_store_bad_file">Le téléchargement ne correspondait pas au catalogue, il n\'a donc pas été utilisé.</string>
     <string name="cos_store_failed">Le téléchargement a échoué. Vérifie ta connexion et réessaie.</string>
-    <string name="cos_store_remove_body">Supprimer ce téléchargement ? Si tu l\'utilises, l\'apparence intégrée s\'affiche jusqu\'à ce que tu le télécharges à nouveau.</string>
+    <string name="cos_store_remove_body">Supprimer ce téléchargement ? Si tu l\'utilises, l\'apparence intégrée s\'affiche à la place. Pour le récupérer, télécharge-le à nouveau et appuie sur Utiliser.</string>
     <string name="cos_store_keep">Garder</string>
     <string name="cos_store_close">Fermer</string>
     <string name="cos_btn_download">Télécharger</string>

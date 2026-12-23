@@ -34,7 +34,7 @@
     <string name="cos_store_cancel">ביטול ההורדה</string>
     <string name="cos_store_bad_file">ההורדה לא תאמה לקטלוג, ולכן לא נעשה בה שימוש.</string>
     <string name="cos_store_failed">ההורדה נכשלה. בדקו את החיבור ונסו שוב.</string>
-    <string name="cos_store_remove_body">להסיר את ההורדה הזו? אם היא בשימוש, יוצג המראה המובנה עד שתורידו אותה שוב.</string>
+    <string name="cos_store_remove_body">להסיר את ההורדה הזו? אם היא בשימוש, יוצג במקומה המראה המובנה. כדי להחזיר אותה, הורידו אותה שוב והקישו על שימוש.</string>
     <string name="cos_store_keep">להשאיר</string>
     <string name="cos_store_close">סגירה</string>
     <string name="cos_btn_download">הורדה</string>

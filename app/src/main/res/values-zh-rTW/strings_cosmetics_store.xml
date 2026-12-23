@@ -34,7 +34,7 @@
     <string name="cos_store_cancel">取消下載</string>
     <string name="cos_store_bad_file">下載內容與目錄不符，因此未使用。</string>
     <string name="cos_store_failed">下載失敗。請檢查網路連線後再試一次。</string>
-    <string name="cos_store_remove_body">要移除這個下載內容嗎？如果正在使用，重新下載前會顯示內建外觀。</string>
+    <string name="cos_store_remove_body">要移除這個下載內容嗎？如果正在使用，將改為顯示內建外觀。若要恢復，請重新下載並點按「使用」。</string>
     <string name="cos_store_keep">保留</string>
     <string name="cos_store_close">關閉</string>
     <string name="cos_btn_download">下載</string>

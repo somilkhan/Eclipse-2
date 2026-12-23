@@ -34,7 +34,7 @@
     <string name="cos_store_cancel">Avbryt nedladdning</string>
     <string name="cos_store_bad_file">Nedladdningen stämde inte med katalogen, så den användes inte.</string>
     <string name="cos_store_failed">Nedladdningen misslyckades. Kontrollera anslutningen och försök igen.</string>
-    <string name="cos_store_remove_body">Ta bort den här nedladdningen? Om du använder den visas det inbyggda utseendet tills du laddar ned den igen.</string>
+    <string name="cos_store_remove_body">Ta bort den här nedladdningen? Om du använder den visas det inbyggda utseendet i stället. Ladda ned den igen och tryck på Använd för att få tillbaka den.</string>
     <string name="cos_store_keep">Behåll</string>
     <string name="cos_store_close">Stäng</string>
     <string name="cos_btn_download">Ladda ned</string>

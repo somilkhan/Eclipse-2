@@ -34,7 +34,7 @@
     <string name="cos_store_cancel">Anuluj pobieranie</string>
     <string name="cos_store_bad_file">Pobrany plik nie zgadzał się z katalogiem, więc nie został użyty.</string>
     <string name="cos_store_failed">Pobieranie nie powiodło się. Sprawdź połączenie i spróbuj ponownie.</string>
-    <string name="cos_store_remove_body">Usunąć to pobranie? Jeśli go używasz, do czasu ponownego pobrania będzie widoczny wbudowany wygląd.</string>
+    <string name="cos_store_remove_body">Usunąć to pobranie? Jeśli go używasz, zamiast niego będzie widoczny wbudowany wygląd. Aby go przywrócić, pobierz go ponownie i stuknij Użyj.</string>
     <string name="cos_store_keep">Zachowaj</string>
     <string name="cos_store_close">Zamknij</string>
     <string name="cos_btn_download">Pobierz</string>

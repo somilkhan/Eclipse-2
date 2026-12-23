@@ -34,7 +34,7 @@
     <string name="cos_store_cancel">Hủy tải xuống</string>
     <string name="cos_store_bad_file">Tệp tải về không khớp với danh mục nên không được dùng.</string>
     <string name="cos_store_failed">Tải xuống thất bại. Hãy kiểm tra kết nối rồi thử lại.</string>
-    <string name="cos_store_remove_body">Xóa nội dung đã tải này? Nếu đang dùng, giao diện có sẵn sẽ hiển thị cho đến khi bạn tải lại.</string>
+    <string name="cos_store_remove_body">Xóa nội dung đã tải này? Nếu đang dùng, giao diện có sẵn sẽ hiển thị thay thế. Để dùng lại, hãy tải lại và nhấn Dùng.</string>
     <string name="cos_store_keep">Giữ lại</string>
     <string name="cos_store_close">Đóng</string>
     <string name="cos_btn_download">Tải xuống</string>

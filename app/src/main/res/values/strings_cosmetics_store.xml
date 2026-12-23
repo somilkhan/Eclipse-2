@@ -34,7 +34,7 @@
     <string name="cos_store_cancel">Cancel download</string>
     <string name="cos_store_bad_file">The download didn\'t match the catalog, so it wasn\'t used.</string>
     <string name="cos_store_failed">The download failed. Check your connection and try again.</string>
-    <string name="cos_store_remove_body">Remove this download? If you use it, the built-in look shows until you download it again.</string>
+    <string name="cos_store_remove_body">Remove this download? If you use it, the built-in look shows instead. To get it back, download it and tap Use.</string>
     <string name="cos_store_keep">Keep</string>
     <string name="cos_store_close">Close</string>
     <string name="cos_btn_download">Download</string>

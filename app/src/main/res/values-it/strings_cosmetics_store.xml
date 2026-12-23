@@ -34,7 +34,7 @@
     <string name="cos_store_cancel">Annulla download</string>
     <string name="cos_store_bad_file">Il download non corrispondeva al catalogo, quindi non è stato usato.</string>
     <string name="cos_store_failed">Download non riuscito. Controlla la connessione e riprova.</string>
-    <string name="cos_store_remove_body">Rimuovere questo download? Se lo stai usando, verrà mostrato l\'aspetto integrato finché non lo scarichi di nuovo.</string>
+    <string name="cos_store_remove_body">Rimuovere questo download? Se lo stai usando, al suo posto verrà mostrato l\'aspetto integrato. Per riaverlo, scaricalo di nuovo e tocca Usa.</string>
     <string name="cos_store_keep">Tieni</string>
     <string name="cos_store_close">Chiudi</string>
     <string name="cos_btn_download">Scarica</string>

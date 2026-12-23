@@ -34,7 +34,7 @@
     <string name="cos_store_cancel">Отменить загрузку</string>
     <string name="cos_store_bad_file">Загруженный файл не совпал с каталогом, поэтому он не используется.</string>
     <string name="cos_store_failed">Не удалось скачать. Проверьте подключение и попробуйте снова.</string>
-    <string name="cos_store_remove_body">Удалить эту загрузку? Если она используется, будет показан встроенный вид, пока вы не скачаете её снова.</string>
+    <string name="cos_store_remove_body">Удалить эту загрузку? Если она используется, вместо неё будет показан встроенный вид. Чтобы вернуть её, скачайте её снова и нажмите «Использовать».</string>
     <string name="cos_store_keep">Оставить</string>
     <string name="cos_store_close">Закрыть</string>
     <string name="cos_btn_download">Скачать</string>
