@@ -61,10 +61,12 @@ public class DialogUtils {
     private static AlertDialog currentDialog;
 
     // ==== COLOURS ====
-    // Always dark, whatever Instagram's own mode is. The same rose as the companion app, over
-    // Instagram's neutral greys. Fixed values: our theme attributes do not exist in here.
-    // Recomputed by refreshColors() each time a sheet opens: a dark custom theme's palette when
-    // one is on, so the menu follows the theme; otherwise these neutral greys.
+    // Follow Instagram's current day/night mode (its own setting wins over the phone's), and the
+    // custom theme's palette for that mode when one is on. The same rose as the companion app over
+    // Instagram's neutral greys otherwise. Fixed values: our theme attributes do not exist in here.
+    // Recomputed by refreshColors() each time a sheet opens, so a mode or theme switch shows on the
+    // next open without restarting Instagram.
+    private static boolean menuDark = true;
     private static int C_SHEET      = 0xFF12171C;
     private static int C_CARD       = 0xFF1C2126; // rows
     private static int C_HIGH       = 0xFF2A3036; // search field, restart bar, pressed rows
@@ -72,19 +74,21 @@ public class DialogUtils {
     private static int C_GRAB       = 0xFF6D757D;
     private static int C_TEXT       = 0xFFF5F5F5;
     private static int C_TEXT2      = 0xFFB4BAC0;
-    private static final int C_PRIMARY    = 0xFFFFB1C2;
-    private static final int C_ON_PRIMARY = 0xFF5E1130;
+    private static int C_PRIMARY    = 0xFFFFB1C2;
+    private static int C_ON_PRIMARY = 0xFF5E1130;
     private static int C_PRIMARY_CONTAINER    = 0xFF7B2946;
     private static int C_ON_PRIMARY_CONTAINER = 0xFFFFD9E0;
 
-    /** Point the sheet colours at the custom theme (dark palettes only: the menu is always dark). */
+    /** Point the sheet colours at Instagram's current mode and the custom theme for it. */
     private static void refreshColors() {
         try {
+            boolean night = ps.reso.instaeclipse.mods.ui.theme.IgThemeEngine.isNightNow();
             ps.reso.instaeclipse.mods.ui.theme.IgThemePalette p =
                     ps.reso.instaeclipse.mods.ui.theme.ModuleUiColors.fullPalette();
-            if (p != null && ps.reso.instaeclipse.utils.ui.Contrast.luminance(0xFF000000 | p.background) < 0.18) {
+            if (p != null) {
                 ps.reso.instaeclipse.mods.ui.theme.ModuleUiColors ui =
-                        ps.reso.instaeclipse.mods.ui.theme.ModuleUiColors.of(true);
+                        ps.reso.instaeclipse.mods.ui.theme.ModuleUiColors.of(night);
+                menuDark = ps.reso.instaeclipse.utils.ui.Contrast.luminance(0xFF000000 | p.background) < 0.18;
                 C_SHEET = 0xFF000000 | p.background;
                 C_CARD = ui.bg;
                 C_HIGH = ui.field;
@@ -92,7 +96,8 @@ public class DialogUtils {
                 C_TEXT2 = ui.sub;
                 C_LINE = blendOpaque(C_CARD, C_TEXT2, 0.65f);
                 C_GRAB = blendOpaque(C_SHEET, C_TEXT2, 0.5f);
-            } else {
+            } else if (night) {
+                menuDark = true;
                 C_SHEET = 0xFF12171C;
                 C_CARD = 0xFF1C2126;
                 C_HIGH = 0xFF2A3036;
@@ -100,25 +105,36 @@ public class DialogUtils {
                 C_GRAB = 0xFF6D757D;
                 C_TEXT = 0xFFF5F5F5;
                 C_TEXT2 = 0xFFB4BAC0;
+            } else {
+                menuDark = false;
+                C_SHEET = 0xFFF1F2F4;
+                C_CARD = 0xFFFFFFFF;
+                C_HIGH = 0xFFE6E8EB;
+                C_LINE = 0xFF80868B;
+                C_GRAB = 0xFFBDC1C6;
+                C_TEXT = 0xFF111111;
+                C_TEXT2 = 0xFF5F6368;
             }
+            C_PRIMARY = menuDark ? 0xFFFFB1C2 : 0xFF9A3D58;
+            C_ON_PRIMARY = menuDark ? 0xFF5E1130 : 0xFFFFFFFF;
             int a = accent();
             if (a == C_PRIMARY) {
-                C_PRIMARY_CONTAINER = 0xFF7B2946;
-                C_ON_PRIMARY_CONTAINER = 0xFFFFD9E0;
+                C_PRIMARY_CONTAINER = menuDark ? 0xFF7B2946 : 0xFFFFD9E0;
+                C_ON_PRIMARY_CONTAINER = menuDark ? 0xFFFFD9E0 : 0xFF3E0019;
             } else {
-                C_PRIMARY_CONTAINER = blendOpaque(C_CARD, a, 0.3f);
+                C_PRIMARY_CONTAINER = blendOpaque(C_CARD, a, menuDark ? 0.3f : 0.18f);
                 C_ON_PRIMARY_CONTAINER = ps.reso.instaeclipse.utils.ui.Contrast.ensure(
-                        0xFFFFFFFF, C_PRIMARY_CONTAINER, 4.5);
+                        menuDark ? 0xFFFFFFFF : 0xFF000000, C_PRIMARY_CONTAINER, 4.5);
             }
         } catch (Throwable ignored) { }
     }
 
-    /** Icons, counts and switches: the custom theme's accent when one is on, lifted for contrast on our dark sheet. */
+    /** Icons, counts and switches: the custom theme's accent when one is on, moved for contrast on our sheet. */
     private static int accent() {
         int a = ps.reso.instaeclipse.mods.ui.theme.IgThemeEngine.accentOr(C_PRIMARY);
         if (ps.reso.instaeclipse.utils.ui.Contrast.ratio(a, C_CARD) >= 4.5) return a;
         for (float t = 0.15f; t <= 0.85f; t += 0.1f) {
-            int lifted = blendOpaque(a, 0xFFFFFFFF, t);
+            int lifted = blendOpaque(a, menuDark ? 0xFFFFFFFF : 0xFF000000, t);
             if (ps.reso.instaeclipse.utils.ui.Contrast.ratio(lifted, C_CARD) >= 4.5) return lifted;
         }
         return C_PRIMARY;
@@ -1083,7 +1099,7 @@ public class DialogUtils {
             else if (h == FeatureStatusTracker.HealthState.FAILED) failed++;
         }
         TextView state = chip(context, I18n.t(context, R.string.menu_active, attached, health.size()),
-                attached == health.size() ? 0xFF30D158 : failed > 0 ? 0xFFFF9F0A : C_TEXT2);
+                attached == health.size() ? (menuDark ? 0xFF30D158 : 0xFF137333) : failed > 0 ? (menuDark ? 0xFFFF9F0A : 0xFFB06000) : C_TEXT2);
         state.setOnClickListener(v -> showHealth(context));
         state.setAccessibilityDelegate(new View.AccessibilityDelegate() {
             @Override public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
@@ -1281,7 +1297,7 @@ public class DialogUtils {
                 sectionCount(context, "feed", "hideSuggestionsInFeed", "hideThreadsSuggestions", "hideLikedPosts", "hideCommunityNotes", "hidePlusUpsells", "followingOnlyFeed", "disableDiscoverPeople", "expandCaptions", "exactTimestamps", "highResolutionImages", "enablePhotoZoom", "disableVideoAutoPlay", "confirmFeedRefresh", "hidePaidPartnerships", "hideFeedFollowButton", "feedVideoSeekBar", "feedVideoHold2x", "feedVideoDoubleTapSkip", "feedVideoTapPause", "open_home_following", "full_screen_home", "comments_without_keyboard", "comment_gif_name", "select_text", "hide_repost_home", "hide_repost_other", "hide_save_home", "hide_save_other", "disable_home_retap_refresh", "disable_pull_to_refresh", "disable_swipe_to_navigate", "disable_double_tap_comments", "disable_pinch_zoom", "disable_long_press_preview")),
                 sectionHasNew(ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_FEED)));
         browsing.addView(withNew(context, menuRow(context, R.drawable.m3_reel, R.string.menu_reels, "reels", () -> showReelsOptions(context),
-                sectionCount(context, "reels", "reelsLimitByCount", "reelsLimitByTime", "reelsAutoScroll", "reelsLockScroll", "forceReelScrubber", "holdLeftSlowMotion", "disableRepost", "keepVideoPlayingBackground", "videoPictureInPicture", "reelsBlurBars", "roundReelCorners", "hideSuggestionsInReels", "reelsHideFollow", "reelsHideMetaAi", "reelsHidePills", "reelsHideCommentBar", "hideReelsByCaption", "hideReelsByLanguage", "hideLowViewReels")),
+                sectionCount(context, "reels", catalogOn(ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_REELS), "reelsLimitByCount", "reelsLimitByTime", "reelsAutoScroll", "reelsLockScroll", "forceReelScrubber", "holdLeftSlowMotion", "disableRepost", "keepVideoPlayingBackground", "videoPictureInPicture", "reelsBlurBars", "roundReelCorners", "hideSuggestionsInReels", "reelsHideFollow", "reelsHideMetaAi", "reelsHidePills", "reelsHideCommentBar", "hideReelsByCaption", "hideReelsByLanguage", "hideLowViewReels")),
                 sectionHasNew(ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_REELS)));
         browsing.addView(menuRow(context, R.drawable.m3_story, R.string.menu_stories, "stories", () -> showStoriesOptions(context),
                 sectionCount(context, "stories", "disableStoryFlipping", "enableStoryMentions", "storyLinks", "storyInfo", "storyViewerSearch", "hideStorySuggestions", "hideStoriesTray")));
@@ -2403,7 +2419,7 @@ public class DialogUtils {
                 int pad = dp(context, 14);
                 row.setPadding(pad, dp(context, 11), pad, dp(context, 12));
                 GradientDrawable bg = roundedColor(C_CARD, dp(context, 26));
-                bg.setStroke(Math.max(1, dp(context, 1)), 0x33FFFFFF);
+                bg.setStroke(Math.max(1, dp(context, 1)), (C_TEXT & 0x00FFFFFF) | 0x33000000);
                 row.setBackground(bg);
                 TextView meta = new TextView(context);
                 String chat = chats.get(e);
@@ -3570,10 +3586,15 @@ public class DialogUtils {
 
     /** Rows for the given Feed catalog keys, in this order; unknown keys are skipped. */
     private static View[] feedCatalogRows(Context context, String... keys) {
+        return catalogRows(context, A_FEED, keys);
+    }
+
+    /** Rows for the given catalog keys, in this order; unknown keys are skipped. */
+    private static View[] catalogRows(Context context, String area, String... keys) {
         java.util.List<View> rows = new java.util.ArrayList<>();
         for (String k : keys) {
             ps.reso.instaeclipse.utils.feature.FeatureCatalog.Entry e = ps.reso.instaeclipse.utils.feature.FeatureCatalog.entry(k);
-            if (e != null) rows.add(catalogRow(context, e, A_FEED, () -> {}));
+            if (e != null) rows.add(catalogRow(context, e, area, () -> {}));
         }
         return rows.toArray(new View[0]);
     }
@@ -3649,8 +3670,12 @@ public class DialogUtils {
     private static void showReelsOptions(Context context) {
         LinearLayout layout = createSwitchLayout(context);
 
-        layout.addView(cardOf(context, tagRowFlag(createActionRow(context, R.drawable.ic_movie, reelQualityLabel(context), A_APPEARANCE,
-                v -> showReelQualityPicker(context, (TextView) findFirstText(v))), "forceReelQuality")));
+        // Quality: what Instagram plays, holding it while scrolling, and mobile data saving.
+        java.util.List<View> quality = new java.util.ArrayList<>();
+        quality.add(tagRowFlag(createActionRow(context, R.drawable.ic_movie, reelQualityLabel(context), A_APPEARANCE,
+                v -> showReelQualityPicker(context, (TextView) findFirstText(v))), "forceReelQuality"));
+        java.util.Collections.addAll(quality, catalogRows(context, A_APPEARANCE, "hold_reels_quality", "data_saver_mobile"));
+        layout.addView(cardOf(context, quality.toArray(new View[0])));
 
         layout.addView(cardOf(context,
                 extraSwitch(context, A_APPEARANCE, "reelsAutoScroll"),
@@ -6544,6 +6569,18 @@ public class DialogUtils {
                     w.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, sheetH);
                     w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
                     w.setDimAmount(0.45f);
+                    // The sheet runs under the navigation bar: dark buttons on a light sheet.
+                    if (!menuDark) {
+                        if (android.os.Build.VERSION.SDK_INT >= 30 && w.getInsetsController() != null) {
+                            w.getInsetsController().setSystemBarsAppearance(
+                                    android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
+                                    android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+                        } else if (android.os.Build.VERSION.SDK_INT >= 26) {
+                            View dv = w.getDecorView();
+                            dv.setSystemUiVisibility(dv.getSystemUiVisibility()
+                                    | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+                        }
+                    }
                     // The window keeps its size; Android fits the page above the keyboard. Shrinking the
                     // window put it behind the keyboard, because it sits at the bottom of the screen.
                     View chips = contentView.findViewWithTag(TAG_STATUS_CHIPS);
