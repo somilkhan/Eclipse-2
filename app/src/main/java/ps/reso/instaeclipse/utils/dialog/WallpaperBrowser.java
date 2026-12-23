@@ -204,7 +204,7 @@ public final class WallpaperBrowser {
                 buildGrid();
             });
             // Five tabs: each gets room by its word length, so a long one (Characters) doesn't break mid-word.
-            ((LinearLayout.LayoutParams) c.getLayoutParams()).weight = Math.max(4, label.length());
+            ((LinearLayout.LayoutParams) c.getLayoutParams()).weight = 6 + label.length();
             tabRow.addView(c);
         }
     }
