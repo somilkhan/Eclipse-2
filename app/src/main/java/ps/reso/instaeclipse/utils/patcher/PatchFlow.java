@@ -54,6 +54,8 @@ final class PatchFlow implements ApkPatchWorker.Listener, SessionInstaller.Liste
     int problemTitle;
     @Nullable String problemText;
     @Nullable InstallProblem.Next problemNext;
+    /** What the worker is doing right now (a bundle repeats its steps, so the list's last line can be older). */
+    @Nullable String nowDoing;
     /** The log sheet is open; it opens again after a rotation. */
     boolean showLog;
     /** Finished steps, then the current one on the last line. */
@@ -139,6 +141,7 @@ final class PatchFlow implements ApkPatchWorker.Listener, SessionInstaller.Liste
     /** Starts the list of steps over; null empties it. */
     void say(@Nullable String line) {
         steps.clear();
+        nowDoing = null;
         if (line != null) {
             steps.add(line);
             logLine(line);
@@ -174,6 +177,7 @@ final class PatchFlow implements ApkPatchWorker.Listener, SessionInstaller.Liste
     @Override public void onProgress(int statusRes, float fraction) {
         percent = fraction < 0 ? -1 : Math.round(Math.min(1f, fraction) * 100);
         String line = app.getString(statusRes);
+        nowDoing = line;
         // A bundle goes through the same steps for every part; say each one once.
         if (!steps.contains(line)) step(line);
         else if (percent >= 0) logLine(line + " " + percent + "%");

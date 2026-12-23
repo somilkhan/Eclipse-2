@@ -135,8 +135,6 @@ public final class PatcherActivity extends SubScreenActivity {
     /** The Instagram on this phone; null until it was read. */
     @Nullable private InstalledInstagram phone;
     private boolean phoneUsable;
-    /** An Instagram patched with this phone's key (or the shared one) is installed already. */
-    private boolean patchedBefore;
     @Nullable private String keySha;
     private boolean keyBroken;
     @Nullable private char[] keyPassword;
@@ -365,6 +363,8 @@ public final class PatcherActivity extends SubScreenActivity {
             logSheet = null;
             sheet.dismiss();
         }
+        // Left for good: a later visit starts with the log closed.
+        if (isFinishing()) flow.showLog = false;
         flow.detach(patching);
         if (isFinishing() && !PatchFlow.busy()) {
             // Leaving the patcher: the patched file (several hundred MB) isn't needed any more.
@@ -865,12 +865,6 @@ public final class PatcherActivity extends SubScreenActivity {
             String pkg = patched != null ? patched : requested != null ? requested : AppLinks.instagram(app);
             InstalledInstagram ig = InstalledInstagram.read(app, pkg == null ? InstagramSignature.PACKAGE : pkg);
             boolean usable = InstalledInstagram.usable(app, ig);
-            boolean before = ig.patched();
-            for (String other : ps.reso.instaeclipse.utils.core.CommonUtils.SUPPORTED_PACKAGES) {
-                if (before) break;
-                if (!other.equals(ig.pkg)) before = InstalledInstagram.read(app, other).patched();
-            }
-            boolean again = before;
             String sha = null;
             boolean broken = false;
             try {
@@ -885,7 +879,6 @@ public final class PatcherActivity extends SubScreenActivity {
                 if (isFinishing() || isDestroyed()) return;
                 phone = ig;
                 phoneUsable = usable;
-                patchedBefore = again;
                 keySha = mine;
                 keyBroken = bad;
                 if (flow.fromPhone && !usable && flow.worker == null) flow.fromPhone = false;
@@ -1265,7 +1258,7 @@ public final class PatcherActivity extends SubScreenActivity {
                         : flow.sourceName != null ? flow.sourceName : getString(R.string.patch_what_file))
                 .support(getString(R.string.patch_what_sub, BuildConfig.VERSION_NAME));
         // "The first time, it is removed" is only for a first patch, not for patching our own again.
-        boolean first = flow.fromPhone ? phone == null || !phone.patched() : !patchedBefore;
+        boolean first = phone == null || !phone.patched();
         beforeNote.setVisibility(first ? View.VISIBLE : View.GONE);
         boolean keep = keepCopy();
         keepRow.setChecked(keep);
@@ -1398,7 +1391,8 @@ public final class PatcherActivity extends SubScreenActivity {
                     nextButton.setText(R.string.patch_cancel);
                     nextButton.setEnabled(!flow.stopping);
                     // One bar for the whole run; the stage it is in shows under it.
-                    String now = flow.steps.isEmpty() ? getString(R.string.patch_pill_wait)
+                    String now = flow.nowDoing != null ? flow.nowDoing
+                            : flow.steps.isEmpty() ? getString(R.string.patch_pill_wait)
                             : flow.steps.get(flow.steps.size() - 1);
                     status = flow.stopping ? getString(R.string.patcher_status_cancelling)
                             : flow.percent < 0 ? now : getString(R.string.patch_bar_stage, now, flow.percent);
