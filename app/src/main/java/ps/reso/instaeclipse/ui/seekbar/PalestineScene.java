@@ -55,7 +55,8 @@ final class PalestineScene {
                 float r = length(p.xz), e = pm * 0.7;
                 if (p.y > 20.1 && r < 11.0 || p.y > 33.0) {
                     float3 g = float3(0.95, 0.68, 0.24);
-                    g = mix(g, float3(1.0, 0.93, 0.66), 0.8 * exp(-pow((p.x * 0.8 + p.z * 0.3 + (p.y - 27.0) * 0.6 - sweep) / 3.5, 2.0)));
+                    float sw = (p.x * 0.8 + p.z * 0.3 + (p.y - 27.0) * 0.6 - sweep) / 3.5;
+                    g = mix(g, float3(1.0, 0.93, 0.66), 0.8 * exp(-sw * sw));
                     return float4(g, 1.0);
                 }
                 if (p.y < -0.05) {
@@ -216,71 +217,221 @@ final class PalestineScene {
             }
             """;
 
-    // Palestine: dusk over Jerusalem's hills. Stone houses step down the slope with the golden
-    // Dome of the Rock among them, old olive trees in the front sway slowly and windows warm up
-    // one by one as the evening goes on.
+    // Palestine: Jerusalem's old city seen from the Mount of Olives. The Dome of the Rock stands on
+    // its platform behind the crenellated eastern wall and the Golden Gate, the old city's stone houses
+    // and small roof domes beyond it, olive trees in front swaying slowly. Light mode is a clear
+    // morning with the sun on the gold; dark mode is dusk with floodlights and warm windows. Once a
+    // minute a soft light sweeps across the dome.
     static final String CHAT = """
-            float3 palTree(float3 c, float2 q, float s, float t) {
-                // q: trunk foot, y up, width units.
-                float tr = sdSeg(q, float2(0.0, 0.0), float2(0.015 * s, 0.07 * s)) - 0.009 * s;
-                tr = min(tr, sdSeg(q, float2(0.015 * s, 0.05 * s), float2(-0.02 * s, 0.09 * s)) - 0.006 * s);
-                c = mix(c, float3(0.3, 0.24, 0.2), fillp(tr, 1.5));
-                float sw = sin(t * TAU / 20.0 + q.x * 3.0) * 0.006 * s;
-                float2 k = q - float2(sw, 0.13 * s);
-                float n = vnoise(k * 60.0 / s + 3.0);
-                float can = sdEllipse(k, float2(0.11, 0.065) * s) - n * 0.02 * s;
-                float3 lf = mix(float3(0.36, 0.42, 0.3), float3(0.56, 0.62, 0.48), smoothstep(-0.03, 0.06, k.y / s) * n);
-                c = mix(c, lf, fillp(can, 2.0));
-                return c;
+            float palSat(float x) { return clamp(x, 0.0, 1.0); }
+            float palOct(float2 p, float r) {
+                const float2 k = float2(-0.9238795, 0.3826834);
+                p = abs(p);
+                p -= 2.0 * min(dot(k, p), 0.0) * k;
+                p -= 2.0 * min(dot(float2(-k.x, k.y), p), 0.0) * float2(-k.x, k.y);
+                p -= float2(clamp(p.x, -0.4142136 * r, 0.4142136 * r), r);
+                return length(p) * sign(p.y);
+            }
+            float palPrism(float3 p, float r, float y0, float y1) {
+                float2 w = float2(palOct(p.xz, r), abs(p.y - 0.5 * (y0 + y1)) - 0.5 * (y1 - y0));
+                return min(max(w.x, w.y), 0.0) + length(max(w, 0.0));
+            }
+            float palCyl(float3 p, float r, float y0, float y1) {
+                float2 d = float2(length(p.xz) - r, abs(p.y - 0.5 * (y0 + y1)) - 0.5 * (y1 - y0));
+                return min(max(d.x, d.y), 0.0) + length(max(d, 0.0));
+            }
+            // The building in metres, y up from the plinth top.
+            float palMap(float3 p) {
+                float d = palPrism(p, 27.0, -1.6, 0.0);                       // the plinth
+                d = min(d, palPrism(p, 24.0, 0.0, 11.0));                     // the octagon, sides 19.9 m
+                d = min(d, palPrism(p, 24.35, 11.0, 12.0));                   // parapet
+                float2 s = abs(p.xz); s = s.x > s.y ? s.yx : s;
+                d = min(d, max(sdBox(s - float2(0.0, 25.0), float2(4.2, 1.6)), abs(p.y - 3.6) - 3.6));   // four porches
+                d = min(d, palCyl(p, 11.5, 11.0, 20.2));                      // the drum
+                float r = length(p.xz);
+                float k = length((p - float3(0.0, 20.0, 0.0)) / float3(10.7, 12.6, 10.7));
+                float dome = (k - 1.0) * 10.7;
+                float cone = (r - (35.0 - p.y) * 0.62) * 0.85;
+                dome = max(smin(dome, max(cone, 20.0 - p.y), 2.2), 20.0 - p.y);
+                d = min(d, dome);
+                d = min(d, max(r - 0.35, abs(p.y - 35.5) - 2.0));               // finial rod
+                d = min(d, length(p - float3(0.0, 35.6, 0.0)) - 0.7);
+                float2 c = p.xy - float2(0.0, 38.2);
+                float cr = max(length(c) - 1.1, 0.9 - length(c - float2(0.0, 0.45)));
+                return min(d, max(cr, abs(p.z) - 0.25));
+            }
+            // Albedo (rgb) and gloss (a). pm = metres per pixel, used to soften patterns too fine to draw.
+            float4 palMat(float3 p, float pm, float sweep) {
+                float r = length(p.xz), e = pm * 0.7;
+                if (p.y > 20.1 && r < 11.0 || p.y > 33.0) {
+                    float3 g = float3(0.95, 0.68, 0.24);
+                    float sw = (p.x * 0.8 + p.z * 0.3 + (p.y - 27.0) * 0.6 - sweep) / 3.5;
+                    g = mix(g, float3(1.0, 0.93, 0.66), 0.8 * exp(-sw * sw));
+                    return float4(g, 1.0);
+                }
+                if (p.y < -0.05) {
+                    float l = smoothstep(e, -e, abs(fract(p.y / 1.07) - 0.5) * 1.07 - 0.45) * 0.12;
+                    return float4(float3(0.78, 0.7, 0.57) * (1.0 - l), 0.15);
+                }
+                float a = atan(p.z, p.x);
+                if (p.y > 12.05 && r < 11.7) {                                  // the drum
+                    float3 c = float3(0.13, 0.32, 0.68);
+                    float u = abs(fract(a * 16.0 / TAU) - 0.5) * TAU * 11.5 / 16.0;
+                    float w = smoothstep(e, -e, u - 0.95) * smoothstep(e, -e, max(13.6 - p.y, p.y - 16.6 - sqrt(max(0.9 - u * u, 0.0)) * 0.9));
+                    c = mix(c, float3(0.03, 0.06, 0.16), w);
+                    float band = smoothstep(e, -e, abs(p.y - 18.6) - 0.9);
+                    float gl = mix(step(0.55, vnoise(float2(a * 40.0, p.y * 3.0))), 0.35, palSat(pm - 0.5));
+                    c = mix(c, mix(float3(0.06, 0.14, 0.42), float3(0.93, 0.94, 0.96), gl), band);
+                    c = mix(c, float3(0.35, 0.68, 0.8), smoothstep(e, -e, abs(p.y - 12.6) - 0.35));
+                    return float4(c, 0.55);
+                }
+                if (p.y > 11.6 && r < 23.5) return float4(0.36, 0.39, 0.44, 0.5);  // the lead roof
+                if (p.y > 10.95) return float4(0.3, 0.6, 0.74, 0.5);             // parapet
+                const float sec = 0.7853982;
+                float n = floor(a / sec + 0.5);
+                float2 f = rot(p.xz, -n * sec);                                   // f.x out, f.y along the face
+                if (f.x < 23.8) return float4(0.9, 0.87, 0.8, 0.3);               // the porches
+                if (p.y < 4.6) {                                                  // marble with panels
+                    float pu = abs(fract(f.y / 2.84 + 0.5) - 0.5) * 2.84;
+                    float pan = smoothstep(e, -e, pu - 1.1) * smoothstep(e, -e, abs(p.y - 2.5) - 1.5);
+                    return float4(mix(float3(0.93, 0.91, 0.87), float3(0.8, 0.8, 0.82), pan * 0.6), 0.45);
+                }
+                float3 c = float3(0.12, 0.31, 0.66);
+                float u = abs(fract(f.y / 2.84 + 0.5) - 0.5) * 2.84;
+                float fr = smoothstep(e, -e, u - 1.0) * smoothstep(e, -e, max(5.5 - p.y, p.y - 8.6 - sqrt(max(1.0 - u * u, 0.0))));
+                c = mix(c, float3(0.3, 0.64, 0.8), fr);
+                float w = smoothstep(e, -e, u - 0.72) * smoothstep(e, -e, max(5.9 - p.y, p.y - 8.4 - sqrt(max(0.52 - u * u, 0.0))));
+                c = mix(c, float3(0.03, 0.06, 0.16), w);
+                float band = smoothstep(e, -e, abs(p.y - 10.25) - 0.6);
+                float gl = mix(step(0.55, vnoise(float2(f.y * 2.0, p.y * 3.0))), 0.35, palSat(pm - 0.5));
+                c = mix(c, mix(float3(0.06, 0.14, 0.42), float3(0.93, 0.94, 0.96), gl), band);
+                c = mix(c, float3(0.86, 0.9, 0.92), smoothstep(e, -e, 9.55 - abs(f.y)) * 0.0 + smoothstep(-e, e, abs(f.y) - 9.45));
+                return float4(c, 0.55);
+            }
+            // Camera: pitch looks down a little, yaw turns the building.
+            float3 palW(float3 v, float cy, float sy, float cp, float sp) {
+                v = float3(v.x, cp * v.y - sp * v.z, sp * v.y + cp * v.z);
+                return float3(cy * v.x + sy * v.z, v.y, -sy * v.x + cy * v.z);
+            }
+            float3 palV(float3 v, float cy, float sy, float cp, float sp) {
+                v = float3(cy * v.x - sy * v.z, v.y, sy * v.x + cy * v.z);
+                return float3(v.x, cp * v.y + sp * v.z, -sp * v.y + cp * v.z);
+            }
+            float3 palTree(float3 c, float2 q, float s, float t, float D) {
+                // q: trunk foot, y up, width units. Gnarled trunk, a wide silvery crown.
+                if (abs(q.x) > 0.16 * s || q.y < -0.01 || q.y > 0.26 * s) return c;
+                float tr = sdSeg(q, float2(0.0, 0.0), float2(0.018 * s, 0.08 * s)) - 0.011 * s;
+                tr = min(tr, sdSeg(q, float2(0.016 * s, 0.06 * s), float2(-0.035 * s, 0.11 * s)) - 0.006 * s);
+                tr = min(tr, sdSeg(q, float2(0.017 * s, 0.07 * s), float2(0.05 * s, 0.115 * s)) - 0.005 * s);
+                float3 bark = mix(float3(0.36, 0.3, 0.24), float3(0.12, 0.1, 0.1), D);
+                c = mix(c, bark * (0.8 + 0.4 * smoothstep(0.01 * s, -0.01 * s, q.x)), fillp(tr, 1.5));
+                float sw = sin(t * TAU / 20.0 + q.x * 4.0) * 0.004 * s;
+                float2 k = q - float2(sw, 0.15 * s);
+                float n = vnoise(k * 70.0 / s + 3.0);
+                float can = sdEllipse(k, float2(0.14, 0.075) * s) - (n - 0.5) * 0.035 * s;
+                float lit = smoothstep(-0.05, 0.07, k.y / s - k.x / s * 0.4) * (0.6 + 0.4 * n);
+                float3 lf = mix(float3(0.24, 0.32, 0.2), float3(0.6, 0.68, 0.48), lit);
+                lf = mix(lf, float3(0.12, 0.14, 0.15) + lit * float3(0.2, 0.16, 0.14), D);
+                c = mix(c, c * 0.6, fillp(can + 0.012 * s, 6.0) * 0.5);
+                return mix(c, lf, fillp(can, 1.5));
             }
             float3 scene(float2 uv) {
-                float H = uH(), t = uT, x = uv.x;
+                float H = uH(), t = uT, x = uv.x, D = uDark;
                 float y = uv.y / H;
-                float3 c = mix(float3(0.24, 0.3, 0.44), float3(0.94, 0.7, 0.52), smoothstep(0.1, 0.78, y));
-                // A thin new moon high up.
-                float2 mp = uv - float2(0.78, H * 0.12);
-                float moon = max(sdCircle(mp, 0.028), -sdCircle(mp - float2(0.012, -0.006), 0.026));
-                c = mix(c, float3(0.98, 0.94, 0.82), fillp(moon, 1.5) * 0.9);
-                // Far hill line.
-                float h1 = H * 0.74 + 0.03 * sin(x * 3.0 + 0.4) + 0.01 * sin(x * 9.0);
-                c = mix(c, float3(0.62, 0.5, 0.48), fillp(h1 - uv.y, 3.0));
-                // Houses: two rows of flat roofed stone blocks stepping down the slope, warm windows.
-                float base = H * 0.8 + 0.02 * sin(x * 4.0);
-                c = mix(c, float3(0.6, 0.5, 0.42), fillp(base + 0.01 - uv.y, 2.0));
-                for (int r = 0; r < 2; r++) {
-                    float fr = float(r);
-                    float cw = 0.07 - fr * 0.015;
-                    float xx = x + fr * 0.031;
-                    float ci = floor(xx / cw);
-                    float hh = 0.025 + 0.035 * hash(ci * 3.7 + fr * 11.0) - fr * 0.012;
-                    float hx = abs(fract(xx / cw) - 0.5) * cw;
-                    float by = base + fr * 0.03;
-                    float house = max(max(hx - cw * (0.3 + 0.2 * hash(ci + fr * 5.0)), by - hh - uv.y), uv.y - by - 0.012);
-                    float3 stone = mix(float3(0.8, 0.66, 0.54), float3(0.9, 0.78, 0.64), hash(ci + fr)) * (1.0 - fr * 0.05);
-                    c = mix(c, mix(stone * 0.8, stone, step(0.0, fract(xx / cw) - 0.5)), fillp(house, 1.5));
-                    float2 wv = float2(fract(xx / 0.014) - 0.5, fract((uv.y - by) / 0.016) - 0.5);
-                    float lit = step(fract(hash(floor(xx / 0.014) + floor(uv.y / 0.016) * 17.0 + fr) + t / 120.0), 0.22);
-                    float win = step(abs(wv.x), 0.22) * step(abs(wv.y), 0.22);
-                    c = mix(c, float3(1.0, 0.8, 0.46), win * lit * fillp(house + 0.006, 1.0) * 0.85);
+                // Sky: clear morning or dusk with the glow behind the city.
+                float3 top = mix(float3(0.3, 0.55, 0.85), float3(0.08, 0.1, 0.24), D);
+                float3 hor = mix(float3(0.96, 0.86, 0.7), float3(0.98, 0.6, 0.42), D);
+                float3 c = mix(top, hor, smoothstep(0.05, 0.72, y));
+                float cl = vnoise(float2(x * 3.0 + 0.04 * sin(t * TAU / 120.0), y * 14.0)) * smoothstep(0.15, 0.4, y) * smoothstep(0.66, 0.45, y);
+                c = mix(c, mix(float3(1.0, 0.98, 0.95), float3(0.95, 0.55, 0.5), D), smoothstep(0.55, 0.85, cl) * 0.35);
+                float2 mp = uv - float2(0.8, H * 0.14);
+                float moon = max(sdCircle(mp, 0.03), -sdCircle(mp - float2(0.013, -0.007), 0.027));
+                c = mix(c, float3(1.0, 0.95, 0.82), fillp(moon, 1.5) * 0.9 * D);
+                // Far western hills in haze.
+                float h0 = H * 0.66 + 0.012 * sin(x * 5.0 + 1.0) + 0.006 * sin(x * 13.0);
+                c = mix(c, mix(float3(0.7, 0.74, 0.8), float3(0.36, 0.28, 0.38), D), fillp(h0 - uv.y, 2.0) * 0.8);
+                // The old city: stone houses with small white roof domes, a few towers, lit windows at dusk.
+                float base = H * 0.785;
+                float cw = 0.038, ci = floor(x / cw), fx = fract(x / cw) - 0.5;
+                float hh = 0.018 + 0.03 * hash(ci * 3.7) + 0.02 * smoothstep(0.35, 0.0, abs(x - 0.5));
+                float top2 = H * 0.71 - hh + 0.02 * sin(x * 3.0);
+                float house = top2 - uv.y;
+                float rd = hash(ci + 7.0) > 0.55 ? sdCircle(float2(fx * cw, uv.y - top2), 0.0085) : 1.0;
+                float tw = max(abs(x - 0.13) - 0.006, H * 0.6 - uv.y);
+                tw = min(tw, max(abs(x - 0.86) - 0.007, H * 0.62 - uv.y));
+                float3 stone = mix(float3(0.82, 0.7, 0.52), float3(0.42, 0.34, 0.36), D) * (0.84 + 0.16 * hash(ci));
+                stone *= 1.0 - 0.1 * smoothstep(0.3, 0.5, fx) - 0.12 * smoothstep(top2, top2 + 0.05, uv.y);
+                c = mix(c, stone * 0.92, fillp(tw, 1.5));
+                c = mix(c, stone, fillp(min(house, rd), 1.5));
+                float2 wv = float2(fract(x / 0.011) - 0.5, fract(uv.y / 0.013) - 0.5);
+                float lit = step(hash(floor(x / 0.011) * 7.1 + floor(uv.y / 0.013) * 3.3), 0.28) * step(abs(wv.x), 0.2) * step(abs(wv.y), 0.22);
+                c = mix(c, float3(1.0, 0.78, 0.42), lit * fillp(house + 0.006, 1.0) * D * 0.9);
+                // The temple platform: a broad pale terrace with a low arcade on its steps.
+                float plat = uv.y - (base - 0.004);
+                c = mix(c, mix(float3(0.84, 0.78, 0.66), float3(0.38, 0.3, 0.3), D), fillp(-plat, 1.5) * step(uv.y, base + 0.05));
+                // The Dome of the Rock, raymarched in its own box.
+                const float SC = 0.011, PIV = 17.0;
+                if (abs(x - 0.5) < 0.34 && uv.y > base - 0.45 && uv.y < base + 0.04) {
+                    float pm = 1.0 / (SC * uRes.x);
+                    float2 m = float2(x - 0.5, base - uv.y) / SC;
+                    float yaw = 0.38, pit = -0.16;
+                    float cy = cos(yaw), sy = sin(yaw), cp = cos(pit), sp = sin(pit);
+                    float3 ro = palW(float3(m.x, m.y - PIV, 80.0), cy, sy, cp, sp) + float3(0.0, PIV, 0.0);
+                    float3 rd = palW(float3(0.0, 0.0, -1.0), cy, sy, cp, sp);
+                    float tt = 40.0, md = 1e3, mt = 40.0;
+                    for (int i = 0; i < 40; i++) {
+                        float d = palMap(ro + rd * tt);
+                        if (d < md) { md = d; mt = tt; }
+                        if (d < 0.02 || tt > 125.0) break;
+                        tt += d * 0.95;
+                    }
+                    float a = smoothstep(pm * 0.9, 0.0, md - 0.02);
+                    // ground shadow on the terrace
+                    c = mix(c, c * 0.7, (1.0 - a) * exp(-m.x * m.x / 900.0 - (m.y + 1.0) * (m.y + 1.0) / 6.25) * step(m.y, 0.0));
+                    if (a > 0.0) {
+                        float3 p = ro + rd * mt;
+                        float2 k = float2(0.05, -0.05);
+                        float3 n = normalize(k.xyy * palMap(p + k.xyy) + k.yyx * palMap(p + k.yyx) + k.yxy * palMap(p + k.yxy) + k.xxx * palMap(p + k.xxx));
+                        float3 w = palV(n, cy, sy, cp, sp);
+                        float3 key = normalize(mix(float3(-0.55, 0.6, 0.6), float3(0.25, -0.15, 1.0), D));
+                        float3 kc = mix(float3(1.95, 1.8, 1.55), float3(1.6, 1.1, 0.7), D);
+                        float ao = palSat(0.45 + 0.55 * palMap(p + n * 2.5) / 2.5);
+                        float4 mt4 = palMat(p, pm, -30.0 + 60.0 * smoothstep(0.0, 1.0, fract(t / 60.0)) * 1.6);
+                        float gold = step(0.9, mt4.a);
+                        float3 alb = mt4.rgb * mt4.rgb;
+                        float dif = palSat(dot(w, key));
+                        float3 amb = mix(float3(0.45, 0.52, 0.7), float3(0.22, 0.2, 0.34), D);
+                        float3 col = alb * (kc * dif + amb * (0.5 + 0.5 * w.y) * ao) * (1.0 - 0.7 * gold);
+                        float3 hv = normalize(key + float3(0.0, 0.0, 1.0));
+                        col += (gold > 0.5 ? float3(1.0, 0.8, 0.45) : float3(1.0)) * mt4.a * pow(palSat(dot(w, hv)), 40.0) * 2.0 * (1.0 - 0.75 * D);
+                        float3 rf = reflect(float3(0.0, 0.0, -1.0), w);
+                        float3 env = mix(float3(1.5, 1.45, 1.35), float3(1.1, 0.6, 0.45), D);
+                        col += gold * alb * (0.15 + env * smoothstep(-0.1, 0.75, rf.y) + 0.8 * smoothstep(0.3, -0.6, rf.x) * smoothstep(-0.3, 0.3, rf.y)) * ao;
+                        col += mix(float3(0.7, 0.8, 1.0), float3(1.0, 0.55, 0.4), D) * pow(1.0 - palSat(w.z), 3.0) * 0.4 * ao;
+                        col = col * (2.2 * col + 0.05) / (col * (2.1 * col + 0.62) + 0.14);
+                        c = mix(c, sqrt(clamp(col, 0.0, 1.0)), a);
+                    }
                 }
-                // The Dome of the Rock: octagonal drum, tiled walls, gold dome, a crescent finial.
-                float2 q = float2(x - 0.36, base - 0.06 - uv.y) / 1.3;
-                float wall = sdBox(q - float2(0.0, 0.025), float2(0.07, 0.025));
-                float drum = sdBox(q - float2(0.0, 0.06), float2(0.035, 0.012));
-                float dome = max(sdEllipse(q - float2(0.0, 0.072), float2(0.036, 0.042)), -(q.y - 0.072));
-                c = mix(c, float3(0.3, 0.2, 0.15), fillp(min(dome, min(wall, drum)) - 0.002, 1.5) * 0.7);
-                c = mix(c, float3(0.84, 0.74, 0.62), fillp(sdBox(q - float2(0.0, -0.03), float2(0.1, 0.03)), 1.5));
-                c = mix(c, float3(0.3, 0.45, 0.6), fillp(min(wall, drum), 1.5));
-                c = mix(c, float3(0.78, 0.86, 0.9), fillp(abs(q.y - 0.04) - 0.003, 1.0) * fillp(wall, 1.0));
-                c = mix(c, float3(0.98, 0.76, 0.22), fillp(dome, 1.5));
-                c = mix(c, float3(1.0, 0.92, 0.6), fillp(sdEllipse(q - float2(-0.012, 0.095), float2(0.008, 0.014)), 3.0) * 0.6);
-                c = mix(c, float3(0.94, 0.74, 0.3), fillp(sdSeg(q, float2(0.0, 0.112), float2(0.0, 0.13)) - 0.0018, 1.0));
-                // Olive grove on the terraces in front.
-                float g = H * 0.93 + 0.02 * sin(x * 5.0 + 1.0);
-                c = mix(c, float3(0.55, 0.45, 0.36), fillp(g - uv.y, 2.0));
-                c = palTree(c, float2(x - 0.12, g - uv.y + 0.01), 1.1, t);
-                c = palTree(c, float2(x - 0.6, g - uv.y + 0.02), 0.85, t + 7.0);
-                c = palTree(c, float2(x - 0.93, g - uv.y + 0.0), 1.2, t + 3.0);
+                // The eastern city wall with its battlements, and the Golden Gate's double arch.
+                float wt = H * 0.812 + 0.004 * sin(x * 7.0);
+                float mer = step(fract(x / 0.018), 0.5) * 0.008;
+                float gate = max(abs(x - 0.31) - 0.055, wt - 0.035 - uv.y);
+                float gd = sdCircle(float2(abs(x - 0.31) - 0.026, uv.y - (wt - 0.035)), 0.019);
+                float wall = min(min(wt - mer - uv.y, gate), gd);
+                float3 ws = mix(float3(0.74, 0.6, 0.42), float3(0.3, 0.23, 0.26), D);
+                ws *= 0.92 + 0.08 * step(0.5, fract(uv.y / 0.008 + step(0.5, fract(x / 0.02)) * 0.5));
+                c = mix(c, ws, fillp(wall, 1.5));
+                float2 gq = float2(abs(abs(x - 0.31) - 0.026) , uv.y - (wt + 0.006));
+                float ga = min(max(abs(gq.x) - 0.014, abs(gq.y - 0.012) - 0.012), sdCircle(gq, 0.014));
+                c = mix(c, ws * 0.55, fillp(ga, 1.2));
+                c = mix(c, ws * 0.8, fillp(abs(uv.y - wt - 0.002) - 0.0015, 1.0) * fillp(wall, 1.0));
+                // Slope with olive trees in front.
+                float g = H * 0.9 + 0.025 * sin(x * 4.0 + 1.0);
+                float3 soil = mix(float3(0.66, 0.58, 0.44), float3(0.17, 0.14, 0.16), D);
+                c = mix(c, soil * (0.9 + 0.1 * smoothstep(H * 0.9, H, uv.y)), fillp(g - uv.y, 2.0));
+                c = palTree(c, float2(x - 0.1, g - uv.y + 0.02), 1.25, t, D);
+                c = palTree(c, float2(x - 0.62, g - uv.y + 0.05), 0.8, t + 6.0, D);
+                c = palTree(c, float2(x - 0.92, g - uv.y + 0.0), 1.35, t + 12.0, D);
                 return c;
             }
             """;
