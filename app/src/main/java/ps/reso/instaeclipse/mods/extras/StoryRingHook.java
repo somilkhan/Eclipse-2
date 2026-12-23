@@ -216,6 +216,31 @@ public final class StoryRingHook {
      * toString text; its node keeps the width, the brush and a draw-cache node whose draw is hooked.
      * Only round borders with a story gradient (two or more colours, not Close Friends green) change.
      */
+    /**
+     * Newer Instagram builds keep only the bridge create method, declared to return the base node
+     * type, so the border node class comes from the constructor that method calls.
+     */
+    private static Class<?> borderNodeFromInvokes(org.luckypray.dexkit.DexKitBridge bridge, ClassLoader cl, Class<?> element) {
+        try {
+            org.luckypray.dexkit.result.ClassData cd = bridge.getClassData(element.getName());
+            if (cd == null) return null;
+            for (org.luckypray.dexkit.result.MethodData md : cd.getMethods()) {
+                if (!md.isMethod() || md.getParamCount() != 0 || Modifier.isStatic(md.getModifiers())) continue;
+                for (org.luckypray.dexkit.result.MethodData inv : md.getInvokes()) {
+                    if (!inv.isConstructor() || inv.getClassName().equals(element.getName())) continue;
+                    Class<?> t;
+                    try { t = cl.loadClass(inv.getClassName()); } catch (Throwable e) { continue; }
+                    for (Field f : t.getDeclaredFields()) {
+                        if (!Modifier.isStatic(f.getModifiers()) && f.getType() == float.class) return t;
+                    }
+                }
+            }
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "border rings: invoke lookup failed: " + t);
+        }
+        return null;
+    }
+
     public static void installBorder(org.luckypray.dexkit.DexKitBridge bridge, ClassLoader cl) {
         if (bridge == null) return;
         try {
@@ -241,6 +266,7 @@ public final class StoryRingHook {
                     if (!Modifier.isStatic(f.getModifiers()) && f.getType() == float.class) { node = t; break; }
                 }
             }
+            if (node == null) node = borderNodeFromInvokes(bridge, cl, element);
             if (node == null) {
                 ModuleLog.line(TAG + "border rings: node not found on " + element.getName());
                 return;
