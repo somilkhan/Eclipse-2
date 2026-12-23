@@ -1659,6 +1659,8 @@ public final class GlassChatHook {
             }
         }
 
+        private boolean stripLogged;
+
         private void clearCapsuleFill(View v) {
             Drawable d = v.getBackground();
             if (d == null || d == pill || d instanceof StripFill) return;
@@ -1669,7 +1671,10 @@ public final class GlassChatHook {
             int strip = navStripUnder(v);
             if (strip > 0) {
                 v.setBackground(new StripFill(d, strip));
-                ModuleLog.line(TAG + "composer fill kept under the nav bar: " + strip + "px on " + viewName(v));
+                if (!stripLogged) {
+                    stripLogged = true;
+                    ModuleLog.line(TAG + "composer fill kept under the nav bar: " + strip + "px on " + viewName(v));
+                }
             } else {
                 v.setBackground(null);
             }
@@ -1700,7 +1705,7 @@ public final class GlassChatHook {
                 Rect b = getBounds();
                 int save = c.save();
                 c.clipRect(b.left, Math.max(b.top, b.bottom - strip), b.right, b.bottom);
-                orig.setBounds(b);
+                if (!orig.getBounds().equals(b)) orig.setBounds(b);
                 orig.draw(c);
                 c.restoreToCount(save);
             }
