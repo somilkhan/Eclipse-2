@@ -93,16 +93,13 @@ public final class FeedPostPartsHook {
         int hooked = 0;
 
         // Like button (heart + the count next to it).
-        Class<?> ufiState = findUfiState(bridge, cl);
         int likeId = resId(context, "row_feed_button_like", "id");
         if (likeId != 0) {
             List<Method> cands = renderMethodsUsingNumber(bridge, cl, likeId, ctxType, outType);
             List<Method> picked = new ArrayList<>();
-            for (Method m : cands) {
-                if (ufiState == null || hasFieldOfType(m.getDeclaringClass(), ufiState)) picked.add(m);
-            }
-            // Without the model class only an unambiguous single candidate is trusted.
-            if (ufiState == null && picked.size() > 1) picked.clear();
+            // 460 draws the heart with the model-less component (X.0XTJ), 459 with the model one:
+            // every render using the like button id is the heart, so all of them are hooked (at most 3).
+            if (cands.size() <= 3) picked.addAll(cands);
             for (Method m : picked) {
                 if (hookNoComponent(m, flag, "like button")) hooked++;
             }
