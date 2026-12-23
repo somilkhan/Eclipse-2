@@ -470,9 +470,18 @@ public final class EdgeToEdgeHook {
                 rowY = Integer.MIN_VALUE;
                 int covered = at[1] + row.getHeight() - keysTop;
                 int now = margin(sheet).bottomMargin;
+                int nav = in.getInsets(WindowInsets.Type.navigationBars()).bottom;
+                // The short slide is about one nav bar. A sheet that lifts its box some other way
+                // (comments) can look covered by almost the whole keyboard: leave that one alone.
+                float dp = inner.getResources().getDisplayMetrics().density;
+                int most = Math.max(Math.max(nav, bottom), (int) (48 * dp)) + (int) (32 * dp);
+                if (covered > most) {
+                    ModuleLog.line(TAG + "sheet row under the keyboard by " + covered + " px, more than " + most + ": left alone");
+                    return;
+                }
                 if (covered > 2 && covered < ime && sheetKeyboard == 0) {
                     ModuleLog.line(TAG + "sheet row under the keyboard by " + covered + " px (keyboard " + ime
-                            + ", nav " + in.getInsets(WindowInsets.Type.navigationBars()).bottom + ", stable " + bottom
+                            + ", nav " + nav + ", stable " + bottom
                             + ", sheet margin " + now + ", page margin " + margin(coordinator).bottomMargin + "): raised");
                     // Once per keyboard opening, so it can never climb.
                     margin(sheet).bottomMargin = now + covered;
