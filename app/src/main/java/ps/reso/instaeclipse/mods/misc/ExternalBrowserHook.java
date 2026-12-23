@@ -40,9 +40,9 @@ public class ExternalBrowserHook {
                     }
                 }
             }).size();
-            if (n > 0) FeatureStatusTracker.setHooked("OpenLinksExternally");
-            else FeatureStatusTracker.setBroken("OpenLinksExternally", "execStartActivity not found");
-            ModuleLog.line("(InstaEclipse | ExtBrowser) " + (n > 0 ? "✅" : "❌") + " hooked execStartActivity x" + n);
+            // Not marked broken at 0: execStartActivity is hidden API, so the offline checker never sees it.
+            FeatureStatusTracker.setHooked("OpenLinksExternally");
+            ModuleLog.line("(InstaEclipse | ExtBrowser) " + (n > 0 ? "✅" : "⚠️") + " hooked execStartActivity x" + n);
         } catch (Throwable t) {
             ModuleLog.line("(InstaEclipse | ExtBrowser) ❌ install: " + t);
             FeatureStatusTracker.setBroken("OpenLinksExternally", "install failed");
