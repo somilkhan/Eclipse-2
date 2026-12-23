@@ -52,6 +52,10 @@ final class ScenesB {
                 float3 hull = mix(float3(0.74, 0.76, 0.8), float3(1.0), clamp(q.y * 1.2 + 0.55, 0.0, 1.0));
                 c = over(c, hull, fill(body));
                 c = over(c, float3(0.84, 0.16, 0.14), fill(max(body, 0.5 - q.x)));
+                // 3D: a round metal hull, a bright band of reflected light along the top and a dark keel.
+                float hy = clamp(q.y / 0.36, -1.0, 1.0);
+                float hl = exp(-(hy - 0.45) * (hy - 0.45) * 14.0);
+                c.rgb = mix(c.rgb, c.rgb * (0.62 + 0.38 * sqrt(1.0 - hy * hy)) + float3(1.0) * hl * 0.45, fill(body));
                 c = over(c, float3(0.07, 0.06, 0.1), fill(sdCircle(q - float2(0.1, 0.0), 0.19)));
                 c = over(c, float3(0.35, 0.65, 0.85), fill(sdCircle(q - float2(0.1, 0.0), 0.12)));
                 return c;
