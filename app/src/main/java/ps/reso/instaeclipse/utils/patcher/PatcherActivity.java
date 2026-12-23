@@ -80,10 +80,17 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
     private int lastPercent = -1;
     /** The pill shows how it ended, not the progress. */
     private boolean pillResult;
-    private final Runnable hidePill = () -> { if (pill != null) pill.setVisibility(View.GONE); };
+    private final Runnable hidePill = () -> {
+        pillResult = false;
+        if (pill != null) pill.setVisibility(View.GONE);
+    };
     /** Bytes the patcher files take; -1 until read. */
     private long filesSize = -1;
     private boolean clearing;
+    /** Android refused the last install: its files stay so the user can try again. */
+    private boolean installFailed;
+    /** The page is moving by itself towards this y; -1 when the user is in charge. */
+    private int autoY = -1;
     private LinearProgressIndicator bar;
     private TextView steps;
 
@@ -192,6 +199,7 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
 
         @Override public void onMod(String packageName, String signer) {
             worker = null;
+            following = false;
             step(getString(R.string.patch_stopped));
             refresh();
             GlassDialogs.builder(PatcherActivity.this).setTitle(R.string.patch_mod_title)
@@ -371,6 +379,7 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
             SessionInstaller.ifUnanswered(this, () -> {
                 if (isFinishing() || isDestroyed()) return;
                 installing = false;
+                following = false;
                 step(getString(R.string.patch_not_installed));
                 refresh();
             });
@@ -437,7 +446,7 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
     protected void onDestroy() {
         // Leaving the patcher: the patched file (several hundred MB) isn't needed any more.
         if (isFinishing() && !installing && !saving && worker == null && patchedApk != null
-                && prefs().getBoolean(KEY_CLEAN, true)) {
+                && !installFailed && prefs().getBoolean(KEY_CLEAN, true)) {
             //noinspection ResultOfMethodCallIgnored
             patchedApk.delete();
         }
@@ -450,6 +459,7 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
     // ------------------------------------------------------------------ steps
 
     private void go() {
+        if (clearing) return;
         if (worker != null) {
             worker.cancel();
             step(getString(R.string.patcher_status_cancelling));
@@ -467,7 +477,7 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
 
     /** @param allowed signer of a mod the user accepted after the warning, else null */
     private void startPatching(@Nullable String allowed) {
-        if (worker != null || isFinishing()) return;
+        if (worker != null || clearing || isFinishing()) return;
         patchedPackage = null;
         installed = false;
         noProblem();
@@ -566,6 +576,7 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
         if (isFinishing() || isDestroyed()) return;
         installing = false;
         installed = problem == null;
+        installFailed = problem != null;
         if (problem == null) {
             String done = getString(wasPatched ? R.string.patch_updated : R.string.patch_installed);
             step(done);
@@ -642,6 +653,12 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
                     ModuleLog.line("[patcher] saved copy has " + size + " of " + from.length() + " bytes");
                     ok = false;
                 }
+            }
+            if (!ok) {
+                // Leave no empty or cut file behind in the user's folder.
+                try {
+                    android.provider.DocumentsContract.deleteDocument(getContentResolver(), to);
+                } catch (Exception ignored) { }
             }
             boolean done = ok;
             runOnUiThread(() -> {
@@ -802,19 +819,19 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
                 ? R.string.patch_old_key : R.string.patch_file_none)
                 : sourceName == null ? sourceUri.getLastPathSegment() : sourceName);
         pickButton.setText(sourceUri == null ? R.string.ui_choose : R.string.ui_change);
-        pickButton.setEnabled(!busy);
+        pickButton.setEnabled(!busy && !clearing);
         phoneRow.setVisibility(phoneUsable && !fromPhone ? View.VISIBLE : View.GONE);
         if (phone != null) {
             phoneRow.support(getString(phone.maker == InstalledInstagram.Maker.META
                     ? R.string.patch_use_phone_meta : R.string.patch_use_phone_again, phone.version));
         }
-        phoneButton.setEnabled(!busy);
+        phoneButton.setEnabled(!busy && !clearing);
         saveRow.setVisibility(patchedApk != null && !running ? View.VISIBLE : View.GONE);
         if (patchedApk != null) {
             saveRow.support(getString(R.string.patch_save_copy_sub,
                     android.text.format.Formatter.formatShortFileSize(this, patchedApk.length())));
         }
-        saveButton.setEnabled(!busy && !saving);
+        saveButton.setEnabled(!busy && !saving && !clearing);
         keyRow.support(keyBroken ? R.string.key_broken : keySha == null ? R.string.key_none
                 : keySha.equals(getSharedPreferences(PREFS, MODE_PRIVATE).getString(KEY_BACKED_UP, null))
                 ? R.string.key_saved : R.string.key_not_saved);
@@ -832,7 +849,7 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
         goButton.setText(running ? R.string.patch_cancel
                 : installed ? R.string.home_open_instagram
                 : patchedApk != null ? R.string.patch_install_again : R.string.patch_go);
-        goButton.setEnabled(!installing && !saving && (running || sourceUri != null || patchedApk != null
+        goButton.setEnabled(!installing && !saving && !clearing && (running || sourceUri != null || patchedApk != null
                 || fromPhone && phone != null));
         if (!busy) bar.setVisibility(View.GONE);
         allowRow.setVisibility(!busy && patchedPackage != null && !CloneTrust.hasSharedKey(this, patchedPackage)
@@ -937,16 +954,33 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
         overlay().addView(pill, lp);
 
         int slop = android.view.ViewConfiguration.get(this).getScaledTouchSlop();
-        float[] down = new float[1];
-        // A drag by the user ends the following; taps on buttons don't.
+        float[] down = {Float.NaN};
+        // A drag by the user ends the following; taps on buttons don't. A drag that starts on a
+        // button reaches the page without its first touch, so the first move counts as the start.
         scroller().setOnTouchListener((v, e) -> {
-            if (e.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) down[0] = e.getY();
-            else if (e.getActionMasked() == android.view.MotionEvent.ACTION_MOVE
-                    && Math.abs(e.getY() - down[0]) > slop) following = false;
+            int action = e.getActionMasked();
+            if (action == android.view.MotionEvent.ACTION_UP || action == android.view.MotionEvent.ACTION_CANCEL) {
+                down[0] = Float.NaN;
+            } else if (action == android.view.MotionEvent.ACTION_DOWN || Float.isNaN(down[0])) {
+                down[0] = e.getY();
+            } else if (action == android.view.MotionEvent.ACTION_MOVE && Math.abs(e.getY() - down[0]) > slop) {
+                following = false;
+                autoY = -1;
+            }
             return false;
         });
+        // Any scroll we didn't start (keyboard, TalkBack, mouse) also hands the page back to the user.
         scroller().setOnScrollChangeListener((androidx.core.widget.NestedScrollView.OnScrollChangeListener)
-                (v, x, y, ox, oy) -> updatePill());
+                (v, x, y, ox, oy) -> {
+                    if (autoY >= 0) {
+                        boolean towards = Math.abs(autoY - y) <= Math.abs(autoY - oy);
+                        if (y == autoY) autoY = -1;
+                        else if (!towards) { autoY = -1; following = false; }
+                    } else {
+                        following = false;
+                    }
+                    updatePill();
+                });
         progressGroup.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             if (following && (worker != null || installing) && b - t != ob - ot) scrollToProgress(true);
         });
@@ -966,7 +1000,10 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
         int top = offsetIn(progressLabel(), scroll), bottom = offsetIn(progressGroup, scroll) + progressGroup.getHeight();
         int view = scroll.getHeight() - scroll.getPaddingTop() - scroll.getPaddingBottom();
         int gap = Ui.dp(this, 16);
-        int y = Math.max(0, Math.max(top - gap, bottom + gap - view));
+        int most = scroll.getChildCount() == 0 ? 0 : Math.max(0, scroll.getChildAt(0).getHeight() - view);
+        int y = Math.min(most, Math.max(0, Math.max(top - gap, bottom + gap - view)));
+        if (y == scroll.getScrollY()) return;
+        autoY = y;
         if (smooth) scroll.smoothScrollTo(0, y);
         else scroll.scrollTo(0, y);
     }
@@ -999,6 +1036,10 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
     private void updatePill() {
         if (pill == null) return;
         boolean busy = worker != null || installing;
+        if (following) {
+            pill.setVisibility(View.GONE);
+            return;
+        }
         if (!busy) {
             // A result stays until it times out; a progress pill goes with the work.
             if (!pillResult) pill.setVisibility(View.GONE);

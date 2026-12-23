@@ -779,32 +779,44 @@ public final class ApkPatchWorker {
                     : "application/vnd.android.package-archive";
             DocumentFile target = folder.createFile(mime, name);
             if (target == null) return false;
-            try (InputStream in = new java.io.FileInputStream(patched);
-                 OutputStream out = context.getContentResolver().openOutputStream(target.getUri())) {
-                if (out == null) return false;
-                byte[] buffer = new byte[COPY_BUFFER];
-                int read;
-                while ((read = in.read(buffer)) != -1) {
-                    if (cancelled.get()) throw new PatchCancelled();
-                    out.write(buffer, 0, read);
+            boolean done = false;
+            try {
+                done = writeCopy(patched, target);
+                return done;
+            } finally {
+                // An empty or cut copy in the user's folder is worse than none.
+                if (!done) {
+                    try { target.delete(); } catch (RuntimeException ignored) { }
                 }
-                out.flush();
             }
-            // Some storage apps report success but keep an empty or cut file: never call that saved.
-            long written = target.length();
-            if (written != patched.length()) {
-                ModuleLog.line("[patcher] folder copy has " + written + " of " + patched.length() + " bytes");
-                target.delete();
-                return false;
-            }
-            return true;
         } catch (PatchCancelled e) {
             throw e;
         } catch (Exception e) {
-            // The cache copy is still installable; a failed folder copy must not fail the patch.
-            ModuleLog.line("[patcher] folder copy failed (cache copy kept)", e);
+            // The patched file here is still installable; a failed folder copy must not fail the patch.
+            ModuleLog.line("[patcher] folder copy failed (own copy kept)", e);
             return false;
         }
+    }
+
+    private boolean writeCopy(File patched, DocumentFile target) throws IOException {
+        try (InputStream in = new java.io.FileInputStream(patched);
+             OutputStream out = context.getContentResolver().openOutputStream(target.getUri())) {
+            if (out == null) return false;
+            byte[] buffer = new byte[COPY_BUFFER];
+            int read;
+            while ((read = in.read(buffer)) != -1) {
+                if (cancelled.get()) throw new PatchCancelled();
+                out.write(buffer, 0, read);
+            }
+            out.flush();
+        }
+        // Some storage apps report success but keep an empty or cut file: never call that saved.
+        long written = target.length();
+        if (written != patched.length()) {
+            ModuleLog.line("[patcher] folder copy has " + written + " of " + patched.length() + " bytes");
+            return false;
+        }
+        return true;
     }
 
     private int rejectionRes(PatchTargetValidator.Rejection rejection) {
