@@ -700,4 +700,5 @@
     <string name="home_out_title">Instagram %1$s יצא</string>
     <string name="home_out_body">התמיכה בו עדיין נבדקת. הישאר על %1$s בינתיים.</string>
     <string name="home_out_body_on">אתה על %1$s. התמיכה בה עדיין נבדקת, ולכן חלק מהתכונות אולי לא יעבדו עדיין. הגרסה הנתמכת החדשה ביותר היא %2$s.</string>
+    <string name="feature_no_effect">ללא השפעה</string>
 </resources>

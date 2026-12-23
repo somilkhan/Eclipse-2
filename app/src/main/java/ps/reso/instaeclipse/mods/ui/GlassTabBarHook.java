@@ -1300,10 +1300,13 @@ public final class GlassTabBarHook {
             Rect b = getBounds();
             if (b.isEmpty() || !selected()) return;
             // The bar draws the animated selection lens; fallback only if the bar wasn't hooked.
+            // A bar that drew its lens once keeps it: while Instagram blocks the main thread the
+            // tab can redraw before the bar, and a fallback lens then stayed as a second lens.
+            View host = getCallback() instanceof View cv ? cv : null;
+            if (host != null && host.getParent() instanceof View bar && motions.containsKey(bar)) return;
             if (SystemClock.uptimeMillis() - barBubbleAt < 1500) return;
             float v = 4f * density, h = 2f * density;
             r.set(b.left + h, b.top + v, b.right - h, b.bottom - v);
-            View host = getCallback() instanceof View cv ? cv : null;
             GlassLook.selectionLens(canvas, r, density, darkMode(host), 0f, 0f,
                     GlassConfig.resolve(GlassConfig.Surface.NAV_BAR));
         }

@@ -1601,6 +1601,7 @@ public final class GlassChatHook {
                 }
             }
 
+            dumpBottomChain(target);
             if (target.getBackground() != pill) target.setBackground(pill);
             if (pillIsImage && target instanceof ImageView iv) {
                 if (iv.getImageAlpha() != 0) iv.setImageAlpha(0);
@@ -1611,6 +1612,32 @@ public final class GlassChatHook {
                     View ch = g.getChildAt(i);
                     if (ch.getWidth() >= minW) clearCapsuleFill(ch);
                 }
+            }
+        }
+
+        private boolean chainLogged;
+
+        /** One-time log of what sits under the message bar, to find what paints (or misses) the bottom strip. */
+        private void dumpBottomChain(View target) {
+            if (chainLogged || target.getWidth() <= 0) return;
+            chainLogged = true;
+            try {
+                StringBuilder sb = new StringBuilder("bottom chain:");
+                android.view.WindowInsets wi = target.getRootWindowInsets();
+                sb.append(" navInset=").append(wi == null ? -1 : wi.getSystemWindowInsetBottom());
+                sb.append(" rootH=").append(target.getRootView().getHeight());
+                int[] at = new int[2];
+                View v = target;
+                for (int n = 0; n < 8 && v != null; n++) {
+                    v.getLocationInWindow(at);
+                    Drawable bg = v.getBackground();
+                    sb.append(" | ").append(viewName(v)).append(" y=").append(at[1]).append(" h=").append(v.getHeight())
+                            .append(" bg=").append(bg == null ? "-" : bg.getClass().getSimpleName())
+                            .append(" pb=").append(v.getPaddingBottom());
+                    v = v.getParent() instanceof View pv ? pv : null;
+                }
+                ModuleLog.line(TAG + sb);
+            } catch (Throwable ignored) {
             }
         }
 

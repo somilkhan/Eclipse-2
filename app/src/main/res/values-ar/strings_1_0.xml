@@ -712,4 +712,5 @@
     <string name="home_out_title">صدر Instagram %1$s</string>
     <string name="home_out_body">ما زال دعمه قيد الفحص. ابقَ على %1$s حاليًا.</string>
     <string name="home_out_body_on">أنت على %1$s. ما زال دعمه قيد الفحص، لذا قد لا تعمل بعض الميزات بعد. أحدث إصدار مدعوم هو %2$s.</string>
+    <string name="feature_no_effect">بلا تأثير</string>
 </resources>

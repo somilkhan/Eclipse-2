@@ -147,13 +147,14 @@ final class EnglandScene {
                 float a = 0.5 + sin(ph) / 6.0, g = a * TAU;
                 float2 n = float2(sin(g), -cos(g));
                 float2 up = normalize(float2(0.0, -1.0) * 0.65 - n * 0.35), F = float2(-up.y, up.x);
-                float2 d = (p - n * uR) / uW;
+                // Lift the rider off the slope so the downhill hoof stays on the band.
+                float2 d = (p - n * uR) / uW - up * (2.2 * abs(dot(F, n)));
                 float2 q = float2(dot(d, F), dot(d, up));
                 if (abs(q.x) < 5.5 && q.y > -1.8 && q.y < 6.0) {
                     float2 ls = float2(dot(lsc, F), dot(lsc, up));
                     enGait = smoothstep(0.1, 0.5, abs(vel));
                     float yaw = -0.5 - (PI - 1.0) * smoothstep(-0.2, 0.2, vel);
-                    c = over(c, float3(0.0), 0.45 * exp(-(q.x * q.x) / 5.0 - (q.y + 1.1) * (q.y + 1.1) / 0.1));
+                    c = over(c, float3(0.0), 0.45 * exp(-(q.x * q.x) / 5.0 - (q.y + 1.1) * (q.y + 1.1) / 0.1) * fill(abs(v) - 0.66));
                     float4 h = enHero(q, ls, yaw);
                     c = h + c * (1.0 - h.a);
                 }
@@ -348,7 +349,8 @@ final class EnglandScene {
             }
             """;
 
-    // England: scarlet and gold band, one Foot Guard bust in a shaded bearskin and scarlet tunic.
+    // England: scarlet and gold band, one Foot Guard bust in a shaded bearskin and scarlet tunic,
+    // pacing the bottom arc upright.
     static final String SMALL = """
             // Shade a flat part like a rounded solid: o = offset from the part's centre / its size.
             float3 enLit(float3 c, float2 o, float2 ls) {
@@ -358,12 +360,12 @@ final class EnglandScene {
             }
             float4 ring(float2 p) {
                 float4 c = sBand(p, float3(0.74, 0.07, 0.1), float3(0.72, 0.54, 0.2), fit(4.0));
-                float k = 2.7, a = fract(uT / 24.0 + 0.5);
-                float2 q = sAt(p, a, k);
+                // The sentry paces the bottom arc, 5 to 7 o'clock and back, always upright on screen.
+                float k = 2.7, g = (0.5 + sin(uT * TAU / 24.0) / 12.0) * TAU;
+                float2 d = (p - float2(sin(g), -cos(g)) * uR) / uW;
+                float2 q = float2(d.x, -d.y) / k;
                 if (abs(q.x) > 0.8 || q.y < -0.6 || q.y > 1.3) return c;
-                float g = a * TAU;
-                float2 lsc = normalize(float2(-0.5, -0.8));
-                float2 ls = float2(dot(lsc, float2(cos(g), sin(g))), -dot(lsc, float2(sin(g), -cos(g))));
+                float2 ls = normalize(float2(-0.5, 0.8));
                 q.y -= 0.03 * abs(sin(uT * TAU / 1.5));
                 float tunic = sdBox(q - float2(0.0, 0.04), float2(0.3, 0.16)) - 0.1;
                 float head = sdCircle(q - float2(0.0, 0.4), 0.15);

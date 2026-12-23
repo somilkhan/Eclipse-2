@@ -2,7 +2,7 @@
 
 One line per character for each place it appears, describing its OWN effect (owner, 2026-12-23).
 Small things (like burst, typing dots, story bar trail, refresh orbit) come from `ui/seekbar/Motifs.java` (`SET`/`COL` per id);
-rings and chat scenes are the per-character AGSL programs (vibes: `MusicArt`/`RingArt` Canvas ring with `Motifs`).
+rings and chat scenes are the per-character AGSL programs (vibes too since 2026-12-23; `MusicArt` is the Canvas fallback below Android 13).
 
 ## 1 Duck
 - Ring: pond-water band with glints; three ducklings paddle round in a line, each pushing a V wake
@@ -181,7 +181,7 @@ rings and chat scenes are the per-character AGSL programs (vibes: `MusicArt`/`Ri
 - Pull to refresh: a flag, stars and hearts circle the scene
 
 ## 24 United Kingdom
-- Ring: carved limestone band with the Elizabeth Tower hero
+- Ring: carved limestone band with a red double-decker bus riding the bottom arc
 - Chat background: dusk at Westminster across the Thames
 - Like: the flag heart bursts into Union flags, crowns and red hearts
 - Typing dots: a flag, a crown and a heart hop
@@ -197,7 +197,7 @@ rings and chat scenes are the per-character AGSL programs (vibes: `MusicArt`/`Ri
 - Pull to refresh: a flag, roses and crowns circle the scene
 
 ## 26 Russia
-- Ring: lacquered wooden hoop with St Basil's hero
+- Ring: lacquered wooden hoop with a nesting doll hero
 - Chat background: winter evening on Red Square with snow
 - Like: the flag heart bursts into flags, snowflakes and gold stars
 - Typing dots: a flag, a snowflake and a star hop

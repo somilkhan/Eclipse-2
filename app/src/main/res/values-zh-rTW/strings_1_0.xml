@@ -709,4 +709,5 @@
     <string name="home_out_title">Instagram %1$s 已推出</string>
     <string name="home_out_body">仍在檢查對它的支援。暫時請繼續使用 %1$s。</string>
     <string name="home_out_body_on">你正在使用 %1$s。仍在檢查對它的支援，部分功能可能暫時無法使用。最新支援的版本是 %2$s。</string>
+    <string name="feature_no_effect">無效果</string>
 </resources>

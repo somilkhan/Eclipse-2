@@ -52,7 +52,8 @@ smile), gold trim, apron with a red flower, specular highlight, AO and a thin da
 
 ## Small ring
 Black and gold two-colour band; one red matryoshka sticker with a thick outline, a key light
-gradient, a cream face and apron, and one white specular spot, rocking as it goes round.
+gradient, a cream face and apron, and one white specular spot, rocking as it moves along the bottom arc
+(5 to 7 o'clock and back in 24 s, always upright on screen).
 
 ## Chat
 A winter evening on Red Square: twilight sky (blue to peach), St Basil's modelled in 3D in
@@ -69,7 +70,7 @@ haze over the distance. Slow snow falls in two depths; nothing else moves.
 - No bears, vodka or ushanka stereotypes.
 
 ## Own effects
-- Ring: lacquered wooden hoop with St Basil's hero
+- Ring: lacquered wooden hoop with a nesting doll hero
 - Chat background: winter evening on Red Square with snow
 - Like: the flag heart bursts into flags, snowflakes and gold stars
 - Typing dots: a flag, a snowflake and a star hop

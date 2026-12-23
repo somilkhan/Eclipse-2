@@ -709,4 +709,5 @@
     <string name="home_out_title">Instagram %1$s çıktı</string>
     <string name="home_out_body">Desteği hâlâ kontrol ediliyor. Şimdilik %1$s sürümünde kalın.</string>
     <string name="home_out_body_on">%1$s sürümündesiniz. Desteği hâlâ kontrol ediliyor, bu yüzden bazı özellikler henüz çalışmayabilir. En yeni desteklenen sürüm %2$s.</string>
+    <string name="feature_no_effect">Etkisi yok</string>
 </resources>

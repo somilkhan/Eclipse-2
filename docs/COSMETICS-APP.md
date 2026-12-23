@@ -60,7 +60,7 @@ After removing comments:
 - ASCII only, at most 64 KB.
 - Has `half4 main(float2 <name>)`.
 - Every `uniform` is one of: `float2 iResolution`, `float iTime`, `float iDark`, `float4 iAccent` (or `half4`),
-  `float iInner`, `float iOuter`, `float iProgress` (ring kinds only), `shader iImage0..3` (only the ones
+  `float iInner`, `float iOuter` (ring kinds only), `float iProgress` (rings, story bars, likes), `shader iImage0..3` (only the ones
   named in params.uniforms). Anything else is refused.
 - `for` loops must look like `for (int|float v = <number>; v <|<= <number>; ...)` with a bound ≤ 64.
   `while` and `do` are refused.
@@ -88,6 +88,7 @@ is remembered by sha256 and the place falls back to the built-in default.
 | `iAccent` | theme accent (custom theme colour, else Instagram blue), premultiplied |
 | `iInner` / `iOuter` | avatar edge / outer ring radius in px, centre = iResolution / 2 |
 | `iProgress` | 1 for an unseen ring; 0..1 the story bar's progress; the like's 0..1 time |
+| `iImageN` | the texture stretched over iResolution: `iImage0.eval(p)` = the live page's `texture(iImage0, p / iResolution)` |
 
 Live wallpapers get tilt from the view (the drawn layer moves a few %), not from a uniform.
 

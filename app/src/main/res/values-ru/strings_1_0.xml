@@ -717,4 +717,5 @@
     <string name="home_out_title">Вышел Instagram %1$s</string>
     <string name="home_out_body">Поддержка ещё проверяется. Пока оставайтесь на %1$s.</string>
     <string name="home_out_body_on">У вас %1$s. Поддержка ещё проверяется, поэтому некоторые функции могут пока не работать. Новейшая поддерживаемая версия: %2$s.</string>
+    <string name="feature_no_effect">Ни на что не влияет</string>
 </resources>

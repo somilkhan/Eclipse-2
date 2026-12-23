@@ -15,6 +15,7 @@ public final class WallpaperSpec {
     public static final int LIBRARY = 3;    // hosted image, key = catalog id (file kept by WallpaperStore)
     public static final int OWN = 4;        // the user's photo / GIF / video, key = file name in WallpaperStore
     public static final int CHARACTER = 5;  // the Characters living background, key = design number or "" for the synced one
+    public static final int CATALOG = 6;    // a downloaded cosmetic (wallpaper.static / moving / live), key = catalog id
 
     /**
      * Saved text for a picked "Instagram's own". An empty pref means nothing was picked, so the
@@ -76,7 +77,7 @@ public final class WallpaperSpec {
         try {
             JSONObject o = new JSONObject(json);
             int k = o.optInt("k", NONE);
-            if (k < NONE || k > CHARACTER) return s;
+            if (k < NONE || k > CATALOG) return s;
             s.kind = k;
             s.key = o.optString("id", "");
             s.dim = clamp(o.optInt("dim", 0), 0, 80);

@@ -26,12 +26,14 @@ mirrored in still water below; the playhead is a small moon lit by its own auror
 ## Ring (full)
 Now (`ScenesB.AURORA_RING`): a strip of northern night over snowy pine forest, a green curtain hanging from it,
 rays leaning in over the photo, a bright fold travelling round. Rebuild: snow band with soft relief and lit
-crust, pines as small 3D cones with snow caps and moonlight rim; the curtain stays volumetric/additive (no
+crust, pines as small 3D cones with snow caps and moonlight rim, only along the lower arc (about 4:30 to
+7:30) and upright on screen (downhill side sunk in the drift), snow and curtain all round; the curtain stays volumetric/additive (no
 march) with proper colour stratification (red top, green middle, faint violet lower edge).
 
 ## Small ring
 Now (`ScenesSmallA.AURORA`): a bold green curtain over a dark pine on a night band. Rebuild: same, pine shaded
-with one snow highlight; curtain stays a glow.
+with one snow highlight; curtain stays a glow. The scene drifts along the bottom arc (5 to 7 o'clock and
+back in 24 s), the pine always upright on screen.
 
 ## Chat scene
 Now (`ScenesB.AURORA_CHAT`): still night over snowy hills, two curtains folding slowly across the top, faint

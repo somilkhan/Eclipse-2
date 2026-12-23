@@ -69,7 +69,7 @@ loop (120 s) a red bus crosses the bridge. The middle stays plain sky for the me
 - No rain-and-fog cliché weather; no bowler hats, tea cups or other stereotypes.
 
 ## Own effects
-- Ring: carved limestone band with the Elizabeth Tower hero
+- Ring: carved limestone band with a red double-decker bus riding the bottom arc
 - Chat background: dusk at Westminster across the Thames
 - Like: the flag heart bursts into Union flags, crowns and red hearts
 - Typing dots: a flag, a crown and a heart hop

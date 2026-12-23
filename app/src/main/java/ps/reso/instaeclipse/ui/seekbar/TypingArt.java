@@ -55,6 +55,8 @@ public final class TypingArt {
      * a still frame (animations off).
      */
     public void draw(Canvas c, float w, float h, float dp, long now) {
+        if (ps.reso.instaeclipse.ui.cosmetics.Cosmetics.drawPlace(c, ps.reso.instaeclipse.ui.cosmetics.Cosmetics.P_TYPING,
+                0f, 0f, w, h, (now % 3_600_000L) / 1000f, 1f)) return;
         float r = 4.2f * dp, gap = 12f * dp, base = h - 7f * dp, hop = 5f * dp;
         float x0 = w / 2f - gap;
         for (int i = 0; i < 3; i++) {

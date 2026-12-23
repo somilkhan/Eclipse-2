@@ -44,8 +44,14 @@ import ps.reso.instaeclipse.utils.log.ModuleLog;
  * </ol>
  * The item's reel type is the interface's no-arg enum getter whose values include "ads_reel"
  * (459 D2c -> X.01nU, 460 D7y -> X.01iY; toString() is the server value). Its owner is the no-arg
- * getter returning the merge's User type (459 Dnt, 460 Dtx); is_verified is read through the
- * User's generic field accessor.
+ * getter returning the merge's User type (459 Dnt, 460 Dtx).
+ *
+ * <p>Verified state: the User's generic accessor (459 X.02gl.Bu2, 460 X.02hA.Bym, the only public
+ * {@code Object(int)}) switches on the JSON name's hashCode and, for "is_verified", returns its
+ * backing dict's Boolean (459 X.02fg.A4e, 460 X.02fu.A4e); Instagram itself reads it the same way
+ * ({@code Cn5(hash) == TRUE}). The tray's user dicts can come without that key, so the value is
+ * null there; then the reel's own story items' users are tried, then the last value seen for that
+ * user id. Unknown stays null so nobody is hidden by mistake.
  */
 public final class StoryTrayFilterHook {
 
@@ -69,6 +75,26 @@ public final class StoryTrayFilterHook {
     private static volatile Set<String> parsedTypes = java.util.Collections.emptySet();
     private static volatile Set<String> parsedUsers = java.util.Collections.emptySet();
     private static volatile boolean loggedDrop;
+    /** Last known verified state per user id (from any tray read), for users read without it. */
+    private static final Map<String, Boolean> KNOWN_VERIFIED = new ConcurrentHashMap<>();
+    private static final int KNOWN_MAX = 4000;
+    private static final Map<Class<?>, Object> ITEMS_GETTERS = new ConcurrentHashMap<>();
+    /** 0 = not logged, 1 = logged a batch with nothing known, 2 = logged a batch with values. */
+    private static volatile int loggedVerified;
+
+    /** Per-list tally of the verified reads, for the once-only log line. */
+    private static final class Tally {
+        int verified, unverified, unknown;
+        String how;
+        String userInfo;
+
+        void add(Boolean v, String via) {
+            if (v == null) { unknown++; return; }
+            if (v) verified++; else unverified++;
+            if (how == null) how = via;
+            else if (!how.contains(via)) how = how + "+" + via;
+        }
+    }
 
     public void install(DexKitBridge bridge, ClassLoader cl, Context context) {
         try {
@@ -101,10 +127,12 @@ public final class StoryTrayFilterHook {
                     String me = ownId(param.args[1]);
                     List<Object> kept = new ArrayList<>(items.size());
                     int dropped = 0;
+                    Tally tally = new Tally();
                     for (Object item : items) {
-                        if (hideItem(item, me)) dropped++;
+                        if (hideItem(item, me, tally)) dropped++;
                         else kept.add(item);
                     }
+                    logVerified("merge", tally);
                     if (dropped > 0) {
                         param.args[idx] = kept;
                         logDrop("merge", dropped);
@@ -235,30 +263,33 @@ public final class StoryTrayFilterHook {
         if (!gettersTried) resolveGetters(null);
         ArrayList<Object> out = new ArrayList<>(reels.size());
         int dropped = 0;
+        Tally tally = new Tally();
         for (Object reel : reels) {
             boolean hide = false;
             try {
                 if (reel != null && !isOwn.test(reel)) {
                     Object item = itemOf(reel);
-                    if (item != null) hide = hideItem(item, null);
+                    if (item != null) hide = hideItem(item, null, tally);
                 }
             } catch (Throwable ignored) {
             }
             if (hide) dropped++;
             else out.add(reel);
         }
+        logVerified("tray", tally);
         if (dropped == 0) return null;
         logDrop("tray", dropped);
         return out;
     }
 
-    private static boolean hideItem(Object item, String me) {
+    private static boolean hideItem(Object item, String me, Tally tally) {
         try {
             if (item == null || intf == null || !intf.isInstance(item)) return false;
             Object user = userOf(item);
-            if (me != null && me.equals(userId(user))) return false;
+            String id = userId(user);
+            if (me != null && me.equals(id)) return false;
             String type = reelType(item);
-            Boolean verified = parsedUsers.isEmpty() ? null : verified(user);
+            Boolean verified = parsedUsers.isEmpty() ? null : verified(item, user, id, tally);
             return StoryTrayFilter.hide(type, verified, parsedTypes, parsedUsers);
         } catch (Throwable t) {
             return false;
@@ -314,7 +345,34 @@ public final class StoryTrayFilterHook {
         return u;
     }
 
-    private static Boolean verified(Object user) {
+    /**
+     * The tray owner's verified state, or null when nothing says. In order: the user's own
+     * is_verified, the users of the reel's story items (full media users), the last value seen
+     * for this user id.
+     */
+    private static Boolean verified(Object item, Object user, String id, Tally tally) {
+        if (tally.userInfo == null && user != null) tally.userInfo = describeUser(user);
+        Boolean v = userVerified(user);
+        String via = "user";
+        if (v == null) {
+            v = storyItemsVerified(item, user);
+            via = "story items";
+        }
+        if (v != null) {
+            if (id != null) {
+                if (KNOWN_VERIFIED.size() > KNOWN_MAX) KNOWN_VERIFIED.clear();
+                KNOWN_VERIFIED.put(id, v);
+            }
+        } else if (id != null) {
+            v = KNOWN_VERIFIED.get(id);
+            via = "remembered";
+        }
+        tally.add(v, via);
+        return v;
+    }
+
+    /** is_verified on one User model: the generic accessor, else the (int) -> Boolean twin. */
+    private static Boolean userVerified(Object user) {
         if (user == null) return null;
         Boolean v = IgModels.readBoolean(user, "is_verified");
         if (v != null) return v;
@@ -326,6 +384,67 @@ public final class StoryTrayFilterHook {
         } catch (Throwable t) {
             return null;
         }
+    }
+
+    /** is_verified of the first story item users that carry it (tray items may embed media). */
+    private static Boolean storyItemsVerified(Object item, Object owner) {
+        List<?> media = IgModels.readList(item, "items");
+        if (media == null) {
+            Method g = itemsGetter(item.getClass());
+            if (g != null) {
+                try {
+                    if (g.invoke(item) instanceof List<?> l) media = l;
+                } catch (Throwable ignored) {
+                    // getter failed; treat as no items
+                }
+            }
+        }
+        if (media == null || media.isEmpty()) return null;
+        int n = Math.min(media.size(), 3);
+        for (int i = 0; i < n; i++) {
+            Object u = IgModels.read(media.get(i), "user");
+            if (u == null || u == owner) continue;
+            Boolean v = userVerified(u);
+            if (v != null) return v;
+        }
+        return null;
+    }
+
+    /** The item's no-arg {@code List getItems()} (kept unobfuscated on 459/460), cached per class. */
+    private static Method itemsGetter(Class<?> c) {
+        Object v = ITEMS_GETTERS.get(c);
+        if (v == null) {
+            Method m = null;
+            try {
+                m = c.getMethod("getItems");
+                if (!List.class.isAssignableFrom(m.getReturnType())) m = null;
+            } catch (Throwable ignored) {
+                // not on this build
+            }
+            v = m != null ? m : Boolean.FALSE;
+            ITEMS_GETTERS.put(c, v);
+        }
+        return v instanceof Method m ? m : null;
+    }
+
+    private static String describeUser(Object user) {
+        Method m = IgModels.accessor(user.getClass());
+        return user.getClass().getName() + "." + (m != null ? m.getName() : "(no accessor)");
+    }
+
+    /**
+     * Once-only proof of the verified reads: the first list read with the user filter on, and
+     * once more the first time a list has known values if the first one had none.
+     */
+    private static void logVerified(String where, Tally t) {
+        int m = t.verified + t.unverified + t.unknown;
+        if (m == 0 || loggedVerified == 2) return;
+        boolean known = t.verified + t.unverified > 0;
+        if (loggedVerified == 1 && !known) return;
+        loggedVerified = known ? 2 : 1;
+        ModuleLog.line(TAG + "tray verified via " + (t.how != null ? t.how : "nothing") + ": "
+                + t.verified + " verified of " + m + " (" + t.unverified + " not, " + t.unknown
+                + " unknown) at " + where + " user=" + t.userInfo + " filter=" + parsedUsers);
     }
 
     /** The user's only public (int) -> Boolean method: the Pando boolean field read by hash. */

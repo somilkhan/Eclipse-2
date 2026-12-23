@@ -189,7 +189,7 @@ final class JordanScene {
                     for (int i = 0; i < 8; i++) { float h = jorMap(pp + nn * 0.02 + L * st); sh = min(sh, 6.0 * h / st); st += clamp(h, 0.15, 0.8); }
                     sh = (0.25 + 0.75 * clamp(sh, 0.0, 1.0)) * sun;
                     float ao = clamp(0.45 + 0.55 * jorMap(pp + nn * 0.5) / 0.5, 0.0, 1.0) * (smoothstep(-1.5, -0.3, pp.z) * 0.6 + 0.4);
-                    float3 alb = pp.z < -0.05 ? float3(0.92, 0.63, 0.52) : jorStone(float2(pp.x * S, pp.y * S * 14.0), n0);
+                    float3 alb = pp.z < -0.05 ? float3(0.86, 0.52, 0.43) : jorStone(float2(pp.x * S, pp.y * S * 14.0), n0);
                     if (abs(pp.x) < 0.5 && pp.y < 3.1 && pp.z < -1.3) alb *= 0.3;
                     float dif = max(dot(nn, L), 0.0) * sh;
                     float3 col = alb * alb * (float3(2.3, 1.8, 1.3) * dif + float3(0.85, 0.62, 0.6) * (0.6 + 0.4 * nn.y) * ao)

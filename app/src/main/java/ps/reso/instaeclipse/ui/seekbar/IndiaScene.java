@@ -186,8 +186,11 @@ final class IndiaScene {
                 float b = max(tjBox(p - float3(0.0, 20.0, 0.0), float3(28.6, 14.0, 28.6)), (abs(p.x) + abs(p.z)) * 0.7071 - 33.0);
                 b = min(b, tjBox(p - float3(0.0, 22.0, 0.0), float3(10.5, 16.0, 29.3)));
                 b = max(b, -max(tjArch(float2(p.x, p.y - 7.0), 7.0, 14.5), 26.5 - p.z));
-                float2 s = float2(abs(p.x) - 19.5, p.y);
-                b = max(b, -max(min(tjArch(s - float2(0.0, 7.5), 4.2, 6.5), tjArch(s - float2(0.0, 21.0), 4.2, 6.5)), 27.0 - p.z));
+                // Two stacked niches on each wing face and on each chamfered corner face (u along it, w out of it).
+                float2 s = float2(abs(p.x) - 14.3, p.y), u = float2((abs(p.x) - abs(p.z)) * 0.7071, p.y);
+                float w = (abs(p.x) + abs(p.z)) * 0.7071;
+                b = max(b, -max(min(tjArch(s - float2(0.0, 7.5), 2.6, 6.5), tjArch(s - float2(0.0, 21.0), 2.6, 6.5)), 27.4 - p.z));
+                b = max(b, -max(min(tjArch(u - float2(0.0, 7.5), 3.6, 6.5), tjArch(u - float2(0.0, 21.0), 3.6, 6.5)), 31.6 - w));
                 d = min(d, b);
                 d = min(d, tjCyl(p - float3(0.0, 40.0, 0.0), 13.2, 6.0));
                 float rr = length(p.xz);
@@ -220,21 +223,22 @@ final class IndiaScene {
                 float t = 0.0, d = 1.0;
                 for (int i = 0; i < 40; i++) {
                     d = map(ro + rd * t);
-                    if (d < 0.05 || t > 130.0) break;
+                    if (d < 0.005 || t > 130.0) break;
                     t += d;
                 }
                 if (d > 0.3) return float4(0.0);
                 float3 p = ro + rd * t;
                 float2 e = float2(0.08, -0.08);
                 float3 n = normalize(e.xyy * map(p + e.xyy) + e.yyx * map(p + e.yyx) + e.yxy * map(p + e.yxy) + e.xxx * map(p + e.xxx));
-                float3 L = normalize(float3(0.68, 0.3, 0.68));
+                float3 L = normalize(float3(0.85, 0.35, 0.4));
                 float sh = 1.0, st = 0.6;
-                for (int i = 0; i < 10; i++) { float h = map(p + n * 0.15 + L * st); sh = min(sh, 8.0 * h / st); st += clamp(h, 0.6, 8.0); }
+                // Short shadow rays: the chhatris shade the drum, but the far minarets don't smear the wings.
+                for (int i = 0; i < 10; i++) { float h = map(p + n * 0.15 + L * st); sh = min(sh, 12.0 * h / st); st += clamp(h, 0.6, 3.0); if (st > 16.0) break; }
                 sh = clamp(sh, 0.0, 1.0);
                 float ao = clamp(0.35 + 0.65 * map(p + n * 2.5) / 2.5, 0.0, 1.0);
                 float3 alb = tjMat(p);
                 float dif = clamp(dot(n, L), 0.0, 1.0) * sh;
-                float3 col = alb * (float3(1.9, 1.3, 0.95) * dif + float3(0.36, 0.36, 0.55) * (0.55 + 0.45 * n.y) * ao + float3(0.25, 0.18, 0.15) * clamp(-n.y, 0.0, 1.0));
+                float3 col = alb * (float3(1.3, 0.92, 0.7) * dif + float3(0.3, 0.3, 0.46) * (0.55 + 0.45 * n.y) * ao + float3(0.25, 0.18, 0.15) * clamp(-n.y, 0.0, 1.0));
                 col += float3(1.0, 0.8, 0.6) * pow(clamp(dot(reflect(rd, n), L), 0.0, 1.0), 24.0) * 0.35 * sh * (p.y > 76.5 ? 2.0 : 0.4);
                 col = mix(sqrt(clamp(col, 0.0, 1.0)), float3(0.93, 0.76, 0.7), 0.16);
                 return float4(col, clamp(1.0 - d / 0.3, 0.0, 1.0));

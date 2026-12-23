@@ -5060,12 +5060,27 @@ public class DialogUtils {
     private static void showCosmeticsOptions(Context context) {
         LinearLayout layout = createSwitchLayout(context);
 
+        // The hosted catalog: wallpapers, rings, chat scenes and packs to download.
+        View getMore = createActionRow(context, R.drawable.ic_download, I18n.t(context, R.string.cos_get_more), A_THEME, null);
+        rowSubtitle(context, getMore, I18n.t(context, R.string.cos_get_more_sub));
+        // Use / Remove in the store can change the chat wallpaper: refresh its row when the store closes.
+        View[] wallRowRef = new View[1];
+        getMore.setOnClickListener(v -> {
+            Activity a = activityOf(context);
+            if (a != null) CosmeticsStorePage.show(a, CosmeticsStorePage.FILTER_ALL, () -> {
+                TextView t = wallRowRef[0] == null ? null : (TextView) findFirstText(wallRowRef[0]);
+                if (t != null) t.setText(wallpaperLabel(context));
+            });
+        });
+        layout.addView(cardOf(context, getMore));
+
         layout.addView(sectionHeader(context, I18n.t(context, R.string.cos_characters)));
         layout.addView(cardOf(context, animationsRow(context, A_THEME),
                 needsSdk(context, extraSwitch(context, A_THEME, "reelSeekBarTint"), 33, R.string.sb_needs_13)));
 
         layout.addView(sectionHeader(context, I18n.t(context, R.string.wp_title)));
         View wallRow = createActionRow(context, R.drawable.ic_ui_gallery, wallpaperLabel(context), A_THEME, null);
+        wallRowRef[0] = wallRow;
         wallRow.setOnClickListener(v -> {
             Activity a = activityOf(context);
             if (a == null) return;

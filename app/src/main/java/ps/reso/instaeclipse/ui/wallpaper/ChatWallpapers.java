@@ -117,6 +117,26 @@ public final class ChatWallpapers {
         WallpaperStore.prune(ctx, lib, own);
     }
 
+    /** Catalog ids of every saved chat wallpaper choice (all chats, light, per chat). */
+    public static Set<String> catalogIds() {
+        Set<String> ids = new HashSet<>();
+        java.util.List<String> all = new java.util.ArrayList<>();
+        all.add(FeatureFlags.chatWallpaper);
+        all.add(FeatureFlags.chatWallpaperLight);
+        JSONObject chats = chats();
+        for (Iterator<String> it = chats.keys(); it.hasNext(); ) {
+            JSONObject o = chats.optJSONObject(it.next());
+            if (o == null) continue;
+            all.add(o.optString("d", ""));
+            all.add(o.optString("l", ""));
+        }
+        for (String j : all) {
+            WallpaperSpec s = WallpaperSpec.fromJson(j);
+            if (s.kind == WallpaperSpec.CATALOG && !s.key.isEmpty()) ids.add(s.key);
+        }
+        return ids;
+    }
+
     private static void collect(String json, Set<String> lib, Set<String> own) {
         WallpaperSpec s = WallpaperSpec.fromJson(json);
         if (s.kind == WallpaperSpec.LIBRARY) lib.add(s.key);

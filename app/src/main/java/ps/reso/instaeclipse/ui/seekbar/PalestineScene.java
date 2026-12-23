@@ -113,7 +113,7 @@ final class PalestineScene {
             float4 palDome(float2 h) {
                 const float S = 9.5, PIV = 17.0;
                 float pm = S / uW;
-                float2 m = (h - float2(0.0, -0.58)) * S;
+                float2 m = (h - float2(0.0, -0.33)) * S;
                 float yaw = 0.3 + uT / 24.0 * 1.5707963, pit = -0.1;
                 float cy = cos(yaw), sy = sin(yaw), cp = cos(pit), sp = sin(pit);
                 float3 ro = palW(float3(m.x, m.y - PIV, 60.0), cy, sy, cp, sp) + float3(0.0, PIV, 0.0);
@@ -495,9 +495,9 @@ final class PalestineScene {
                 kc = kc * (0.88 + 0.12 * cos(turns(p) * TAU * 7.0 - uT * TAU / 3.0)) + 0.3 * exp(-gp * gp * 60.0) * palSat01(0.5 - v);
                 float4 c = over(over(float4(0.0), INK, fill(abs(v) - 0.72) * 0.9), clamp(kc, 0.0, 1.0), band(p));
                 float2 h = float2(p.x, uR - p.y) / uW;
-                if (abs(h.x) > 4.2 || h.y < -1.4 || h.y > 5.0) return c;
+                if (abs(h.x) > 4.2 || h.y < -1.4 || h.y > 5.4) return c;
                 float k = 2.0;
-                float2 q = (h - float2(0.0, 0.72)) / k;
+                float2 q = (h - float2(0.0, 0.98)) / k;
                 // Silhouette parts.
                 float plat = sdBox(q - float2(0.0, -0.62), float2(1.75, 0.1));
                 float2 o = q - float2(0.0, -0.05);

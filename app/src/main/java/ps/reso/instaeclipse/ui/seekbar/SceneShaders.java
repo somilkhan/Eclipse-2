@@ -133,6 +133,8 @@ public final class SceneShaders {
         if (s == null) s = ScenesB.ring(style);
         if (s == null) s = ScenesC.ring(style);
         if (s == null) s = ScenesD.ring(style);
+        if (s == null) s = ScenesE.ring(style);
+        if (s == null) s = ScenesF.ring(style);
         return s;
     }
 
@@ -142,6 +144,8 @@ public final class SceneShaders {
         if (s == null) s = ScenesB.chat(style);
         if (s == null) s = ScenesC.chat(style);
         if (s == null) s = ScenesD.chat(style);
+        if (s == null) s = ScenesE.chat(style);
+        if (s == null) s = ScenesF.chat(style);
         return s;
     }
 

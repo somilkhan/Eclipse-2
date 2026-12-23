@@ -16,6 +16,9 @@ public class SettingsManager {
     /** Application context, for pushing in-app changes to the companion (CompanionSync). */
     private static Context appContext;
 
+    /** The application context given to {@link #init} (Instagram's inside Instagram), or null before it. */
+    public static Context appContext() { return appContext; }
+
     public static void init(Context context) {
         hostProcess = context != null && CommonUtils.SUPPORTED_PACKAGES.contains(context.getPackageName());
         if (appContext == null && context != null) {
@@ -186,7 +189,6 @@ public class SettingsManager {
         editor.putBoolean("openLinksExternally", FeatureFlags.openLinksExternally);
 
         // Misc
-        editor.putBoolean("isMiscEnabled", FeatureFlags.isMiscEnabled);
         editor.putBoolean("disableStoryFlipping", FeatureFlags.disableStoryFlipping);
         editor.putBoolean("disableVideoAutoPlay", FeatureFlags.disableVideoAutoPlay);
         editor.putBoolean("spoofLastSeen", FeatureFlags.spoofLastSeen);
@@ -279,6 +281,7 @@ public class SettingsManager {
         editor.putBoolean("customEmojiEnabled", FeatureFlags.customEmojiEnabled);
         editor.putString("customEmojiPath", FeatureFlags.customEmojiPath);
         editor.putString("customFontCatalogId", FeatureFlags.customFontCatalogId);
+        editor.putString("cosmeticsInUse", FeatureFlags.cosmeticsInUse);
         editor.putString("customEmojiCatalogId", FeatureFlags.customEmojiCatalogId);
         editor.putString("chatWallpaper", FeatureFlags.chatWallpaper);
         editor.putString("chatWallpaperLight", FeatureFlags.chatWallpaperLight);
@@ -654,7 +657,6 @@ public class SettingsManager {
         FeatureFlags.openLinksExternally = prefs.getBoolean("openLinksExternally", false);
 
         // Misc
-        FeatureFlags.isMiscEnabled = prefs.getBoolean("isMiscEnabled", false);
         FeatureFlags.disableStoryFlipping = prefs.getBoolean("disableStoryFlipping", false);
         FeatureFlags.disableVideoAutoPlay = prefs.getBoolean("disableVideoAutoPlay", false);
         FeatureFlags.spoofLastSeen = prefs.getBoolean("spoofLastSeen", false);
@@ -828,6 +830,7 @@ public class SettingsManager {
         FeatureFlags.customEmojiEnabled       = prefs.getBoolean("customEmojiEnabled", false);
         FeatureFlags.customEmojiPath          = prefs.getString("customEmojiPath", "");
         FeatureFlags.customFontCatalogId      = prefs.getString("customFontCatalogId", "");
+        FeatureFlags.cosmeticsInUse           = prefs.getString("cosmeticsInUse", "");
         FeatureFlags.customEmojiCatalogId     = prefs.getString("customEmojiCatalogId", "");
         FeatureFlags.chatWallpaper            = prefs.getString("chatWallpaper", "");
         FeatureFlags.chatWallpaperLight       = prefs.getString("chatWallpaperLight", "");

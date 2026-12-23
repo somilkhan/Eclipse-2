@@ -18,6 +18,8 @@ final class ScenesSmall {
             default:
                 String r = ScenesSmallA.ring(style);
                 if (r == null) r = ScenesSmallB.ring(style);
+                if (r == null) r = ScenesSmallC.ring(style);
+                if (r == null) r = ScenesSmallD.ring(style);
                 return r;
         }
     }

@@ -192,7 +192,6 @@ public class FeatureFlags {
     public static volatile boolean openLinksExternally = false;
 
     // Misc Options
-    public static volatile boolean isMiscEnabled = false;
     public static volatile boolean disableStoryFlipping = false;
     public static volatile boolean disableVideoAutoPlay = false;
     public static volatile boolean spoofLastSeen = false;
@@ -354,6 +353,7 @@ public class FeatureFlags {
     public static volatile String  customFontPath = "";         // path to the user-picked font in the module's filesDir
     public static volatile boolean customEmojiEnabled = false;  // replace IG's emoji font (needs an EmojiCompat-format .ttf)
     public static volatile String  customEmojiPath = "";        // path to the user-picked EmojiCompat emoji font
+    public static volatile String  cosmeticsInUse = "";         // downloaded cosmetics per place, JSON {place: catalog id} (Cosmetics)
     public static volatile String  customFontCatalogId = "";    // id of the downloaded free font in use ("" = own file)
     // Chat wallpapers (WallpaperSpec JSON, "" = Instagram's own background)
     public static volatile String  chatWallpaper = "";          // all chats (dark mode, and light mode unless split)

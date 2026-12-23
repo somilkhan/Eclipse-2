@@ -333,7 +333,10 @@ final class RussiaScene {
             float4 ring(float2 p) {
                 float4 c = sBand(p, float3(0.08, 0.06, 0.05), float3(0.88, 0.62, 0.2), fit(3.0));
                 float k = 2.4;
-                float2 q = sAt(p, uT / 24.0, k) - float2(0.0, 0.22);
+                // The doll rocks along the bottom arc, 5 to 7 o'clock and back, always upright on screen.
+                float g = (0.5 + sin(uT * TAU / 24.0) / 12.0) * TAU;
+                float2 d0 = (p - float2(sin(g), -cos(g)) * uR) / uW;
+                float2 q = float2(d0.x, -d0.y) / k - float2(0.0, 0.22);
                 float r = 0.2 * sin(uT * TAU / 2.0), cr = cos(r), sr = sin(r);
                 q = float2(cr * q.x + sr * q.y, -sr * q.x + cr * q.y);
                 float bd = sdEllipse(q - float2(0.0, 0.38), float2(0.42, 0.4));

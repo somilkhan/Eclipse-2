@@ -720,4 +720,5 @@
     <string name="home_out_title">È uscito Instagram %1$s</string>
     <string name="home_out_body">Il supporto è ancora in verifica. Per ora resta su %1$s.</string>
     <string name="home_out_body_on">Hai %1$s. Il supporto è ancora in verifica, quindi alcune funzioni potrebbero non andare ancora. La versione supportata più recente è %2$s.</string>
+    <string name="feature_no_effect">Nessun effetto</string>
 </resources>

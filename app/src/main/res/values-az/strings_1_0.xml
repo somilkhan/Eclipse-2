@@ -710,4 +710,5 @@
     <string name="home_out_title">Instagram %1$s çıxdı</string>
     <string name="home_out_body">Onun dəstəyi hələ yoxlanılır. Hələlik %1$s versiyasında qalın.</string>
     <string name="home_out_body_on">Siz %1$s versiyasındasınız. Onun dəstəyi hələ yoxlanılır, ona görə bəzi funksiyalar hələ işləməyə bilər. Ən yeni dəstəklənən versiya %2$s-dir.</string>
+    <string name="feature_no_effect">Heç bir təsiri yoxdur</string>
 </resources>

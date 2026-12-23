@@ -44,10 +44,12 @@ lit (bevel, top-left key, specular on braid). The hero: a 3D raymarched Life Gua
 patrolling the bottom arc, 4 o'clock to 8 o'clock and back on a 24 s loop, always upright on screen
 (leaning only a little with the slope), slowing at each end and turning round in 3D through a
 front view; trot cycle 1 s while moving, plume swaying, soft ground shadow on the band. About 6.6
-strokes tall (hooves at rv +1.1, helmet at rv -5.5 over the photo edge). Thin ink outline.
+strokes tall (hooves at rv +1.1, helmet at rv -5.5 over the photo edge); on the slopes it is lifted
+so the downhill hoof stays on the band, and its shadow falls only on the band. Thin ink outline.
 
 ## Small ring
-Two-colour scarlet/gold band, a Foot Guard bust sticker riding round: black bearskin (shaded with a
+Two-colour scarlet/gold band, a Foot Guard bust sticker pacing the bottom arc (5 to 7 o'clock and back
+in 24 s, always upright on screen): black bearskin (shaded with a
 key-light gradient and one sheen), face, scarlet chest with white belt; thick ink outline.
 
 ## Chat

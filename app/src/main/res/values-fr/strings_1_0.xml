@@ -718,4 +718,5 @@
     <string name="home_out_title">Instagram %1$s est sorti</string>
     <string name="home_out_body">Sa prise en charge est encore en cours de vérification. Reste sur %1$s pour l\'instant.</string>
     <string name="home_out_body_on">Tu es sur %1$s. Sa prise en charge est encore en cours de vérification, certaines fonctions peuvent ne pas marcher. La dernière version prise en charge est %2$s.</string>
+    <string name="feature_no_effect">Aucun effet</string>
 </resources>

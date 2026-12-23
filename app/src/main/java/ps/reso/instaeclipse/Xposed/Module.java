@@ -563,6 +563,12 @@ public class Module {
                     } catch (Throwable t) {
                         ModuleLog.line("(InstaEclipse | Wallpaper): picker install failed: " + t);
                     }
+                    // Downloaded cosmetics: moved choices and chosen items that aren't downloaded yet.
+                    try {
+                        ps.reso.instaeclipse.ui.cosmetics.Cosmetics.start(context);
+                    } catch (Throwable t) {
+                        ModuleLog.line("(InstaEclipse | Cosmetics): start failed: " + t);
+                    }
                     // Allow screenshots: framework hooks only, no DexKit. In the background sweep it
                     // was lost whenever the startup guard paused the sweep, and windows made before
                     // the sweep got there kept FLAG_SECURE.

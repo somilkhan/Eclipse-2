@@ -62,6 +62,16 @@ public final class StoryRingHook {
     private static PowerManager pm;
     private static volatile boolean loggedDraw, loggedFailure;
 
+    /**
+     * The design that draws the rings. A downloaded ring (Cosmetics) also needs our ring hooks when no
+     * character is on: then the first design carries it (its look only shows if the download is broken).
+     */
+    static int ringStyle() {
+        int style = FeatureFlags.seekBarDesign(FeatureFlags.seekBarRing);
+        if (style <= 0 && ps.reso.instaeclipse.ui.cosmetics.Cosmetics.active(ps.reso.instaeclipse.ui.cosmetics.Cosmetics.P_RING)) return 1;
+        return style;
+    }
+
     public void install(ClassLoader cl) {
         try {
             Class<?> spinner = cl.loadClass(SPINNER);
@@ -94,7 +104,7 @@ public final class StoryRingHook {
             XposedBridge.hookMethod(onDraw, new XC_MethodHook() {
                 @Override
                 protected void beforeHookedMethod(MethodHookParam param) {
-                    int style = FeatureFlags.seekBarDesign(FeatureFlags.seekBarRing);
+                    int style = ringStyle();
                     if (style <= 0 || !(param.args[0] instanceof Canvas c)) return;
                     JitGuard.tick(param.method);
                     View v = (View) param.thisObject;
@@ -176,7 +186,7 @@ public final class StoryRingHook {
             XposedBridge.hookMethod(draw, new XC_MethodHook() {
                 @Override
                 protected void beforeHookedMethod(MethodHookParam param) {
-                    int style = FeatureFlags.seekBarDesign(FeatureFlags.seekBarRing);
+                    int style = ringStyle();
                     if (style <= 0 || param.args[0] == null) return;
                     JitGuard.tick(param.method);
                     try {
@@ -344,7 +354,7 @@ public final class StoryRingHook {
             XposedBridge.hookMethod(draw, new XC_MethodHook() {
                 @Override
                 protected void beforeHookedMethod(MethodHookParam param) {
-                    int style = FeatureFlags.seekBarDesign(FeatureFlags.seekBarRing);
+                    int style = ringStyle();
                     if (style <= 0 || param.args[0] == null) return;
                     Object border = BORDERS.get(param.thisObject);
                     if (border == null) return;
@@ -670,6 +680,7 @@ public final class StoryRingHook {
         final ViewGroup host;
         RingArt art;
         final RectF box = new RectF();
+        private final RectF fallback = new RectF();
         float stroke;
         boolean active;
 
@@ -692,7 +703,7 @@ public final class StoryRingHook {
         public void draw(@NonNull Canvas c) {
             View v = ring.get();
             if (!active || art == null || v == null || v.getParent() != host || !v.isShown() || v.getAlpha() <= 0f) return;
-            if (FeatureFlags.seekBarDesign(FeatureFlags.seekBarRing) != art.style()) return;
+            if (ringStyle() != art.style()) return;
             setBounds(0, 0, Math.max(1, host.getWidth()), Math.max(1, host.getHeight()));
             boolean moving = moving(v.getContext()) && RingArt.speed(art.style()) > 0f;
             boolean dark = (v.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
@@ -703,7 +714,12 @@ public final class StoryRingHook {
             float r = Math.min(box.width(), box.height()) / 2f;
             float outer = r + stroke / 2f;
             float avatar = outer - stroke * 2.25f;
-            art.drawScene(c, cx, cy, r, stroke, avatar, moving ? SystemClock.uptimeMillis() : 0L, dark);
+            long now = moving ? SystemClock.uptimeMillis() : 0L;
+            if (!art.drawScene(c, cx, cy, r, stroke, avatar, now, dark)) {
+                // a downloaded ring still compiling (or a shader that failed): the plain ring meanwhile
+                fallback.set(cx - r, cy - r, cx + r, cy + r);
+                art.draw(c, fallback, stroke, now, moving);
+            }
             c.restoreToCount(n);
         }
 

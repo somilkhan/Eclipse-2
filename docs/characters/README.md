@@ -11,49 +11,50 @@ Each character's own effect in every place (ring, chat, like, typing dots, story
 
 | id | name | pack | sheet | status |
 |---:|------|------|-------|--------|
-| 1 | Duck | Cartoons | [duck.md](duck.md) | 3D rebuild: pending |
-| 2 | Cat | Cartoons | [cat.md](cat.md) | 3D rebuild: pending |
-| 3 | Anime | Effects | [anime.md](anime.md) | 3D rebuild: pending |
-| 4 | Snail | Cartoons | [snail.md](snail.md) | 3D rebuild: pending |
-| 5 | Cute | Cartoons | [cute.md](cute.md) | 3D rebuild: pending |
-| 6 | Liquid glass | Effects | [glass.md](glass.md) | 3D rebuild: pending |
-| 7 | Arcade | Cartoons | [arcade.md](arcade.md) | 3D rebuild: pending |
-| 8 | Rocket | Cartoons | [rocket.md](rocket.md) | 3D rebuild: pending |
-| 9 | Fish (koi) | Cartoons | [koi.md](koi.md) | 3D rebuild: pending |
-| 10 | Aurora | Effects | [aurora.md](aurora.md) | 3D rebuild: pending |
-| 11 | Heartbeat | Effects | [heartbeat.md](heartbeat.md) | 3D rebuild: pending |
-| 12 | Comet | Effects | [comet.md](comet.md) | 3D rebuild: pending |
-| 13 | Needle and thread | Effects | [thread.md](thread.md) | 3D rebuild: pending |
-| 14 | Web | Cartoons | [web.md](web.md) | 3D rebuild: pending |
-| 15 | Black ooze | Cartoons | [ooze.md](ooze.md) | 3D rebuild: pending |
-| 16 | Katana | Effects | [katana.md](katana.md) | 3D rebuild: pending |
-| 17 | Reaper | Cartoons | [chase.md](chase.md) | 3D rebuild: pending |
-| 18 | Stretchy label | Effects | [stretch.md](stretch.md) | 3D rebuild: pending |
-| 19 | Charge | Effects | [charge.md](charge.md) | 3D rebuild: pending |
-| 21 | Jordan | Countries | [jordan.md](jordan.md) | rebuilt 2026-12-23 |
-| 22 | Palestine | Countries | [palestine.md](palestine.md) | rebuilt 2026-12-23 |
-| 23 | France | Countries | [france.md](france.md) | rebuilt 2026-12-23 |
-| 24 | United Kingdom | Countries | [uk.md](uk.md) | rebuilt 2026-12-23 |
-| 25 | England | Countries | [england.md](england.md) | rebuilt 2026-12-23 |
-| 26 | Russia | Countries | [russia.md](russia.md) | rebuilt 2026-12-23 |
-| 27 | India | Countries | [india.md](india.md) | rebuilt 2026-12-23 |
-| 28 | Ninja | Cartoons | [ninja.md](ninja.md) | 3D rebuild: pending |
-| 29 | Sea friend | Cartoons | [sea.md](sea.md) | 3D rebuild: pending |
-| 38 | Mic Drop | Music vibes | [mic-drop.md](mic-drop.md) | 3D rebuild: pending |
-| 39 | Storm Keys | Music vibes | [storm-keys.md](storm-keys.md) | 3D rebuild: pending |
-| 40 | Orbit | Music vibes | [orbit.md](orbit.md) | 3D rebuild: pending |
-| 41 | Paper Plane | Music vibes | [paper-plane.md](paper-plane.md) | 3D rebuild: pending |
-| 42 | Lowrider | Music vibes | [lowrider.md](lowrider.md) | 3D rebuild: pending |
-| 43 | Cairo Rock | Music vibes | [cairo-rock.md](cairo-rock.md) | 3D rebuild: pending |
-| 44 | Black Rose | Music vibes | [black-rose.md](black-rose.md) | 3D rebuild: pending |
-| 45 | Phoenix | Music vibes | [phoenix.md](phoenix.md) | 3D rebuild: pending |
+| 1 | Duck | Cartoons | [duck.md](duck.md) | 3D, see [STATUS.md](STATUS.md) |
+| 2 | Cat | Cartoons | [cat.md](cat.md) | 3D, see [STATUS.md](STATUS.md) |
+| 3 | Anime | Effects | [anime.md](anime.md) | 3D, see [STATUS.md](STATUS.md) |
+| 4 | Snail | Cartoons | [snail.md](snail.md) | 3D, see [STATUS.md](STATUS.md) |
+| 5 | Cute | Cartoons | [cute.md](cute.md) | 3D, see [STATUS.md](STATUS.md) |
+| 6 | Liquid glass | Effects | [glass.md](glass.md) | 3D, see [STATUS.md](STATUS.md) |
+| 7 | Arcade | Cartoons | [arcade.md](arcade.md) | 3D, see [STATUS.md](STATUS.md) |
+| 8 | Rocket | Cartoons | [rocket.md](rocket.md) | 3D, see [STATUS.md](STATUS.md) |
+| 9 | Fish (koi) | Cartoons | [koi.md](koi.md) | 3D, see [STATUS.md](STATUS.md) |
+| 10 | Aurora | Effects | [aurora.md](aurora.md) | 3D, see [STATUS.md](STATUS.md) |
+| 11 | Heartbeat | Effects | [heartbeat.md](heartbeat.md) | 3D, see [STATUS.md](STATUS.md) |
+| 12 | Comet | Effects | [comet.md](comet.md) | 3D, see [STATUS.md](STATUS.md) |
+| 13 | Needle and thread | Effects | [thread.md](thread.md) | 3D, see [STATUS.md](STATUS.md) |
+| 14 | Web | Cartoons | [web.md](web.md) | 3D, see [STATUS.md](STATUS.md) |
+| 15 | Black ooze | Cartoons | [ooze.md](ooze.md) | 3D, see [STATUS.md](STATUS.md) |
+| 16 | Katana | Effects | [katana.md](katana.md) | 3D, see [STATUS.md](STATUS.md) |
+| 17 | Reaper | Cartoons | [chase.md](chase.md) | 3D, see [STATUS.md](STATUS.md) |
+| 18 | Stretchy label | Effects | [stretch.md](stretch.md) | 3D, see [STATUS.md](STATUS.md) |
+| 19 | Charge | Effects | [charge.md](charge.md) | 3D, see [STATUS.md](STATUS.md) |
+| 21 | Jordan | Countries | [jordan.md](jordan.md) | 3D, see [STATUS.md](STATUS.md) |
+| 22 | Palestine | Countries | [palestine.md](palestine.md) | 3D, see [STATUS.md](STATUS.md) |
+| 23 | France | Countries | [france.md](france.md) | 3D, see [STATUS.md](STATUS.md) |
+| 24 | United Kingdom | Countries | [uk.md](uk.md) | 3D, see [STATUS.md](STATUS.md) |
+| 25 | England | Countries | [england.md](england.md) | 3D, see [STATUS.md](STATUS.md) |
+| 26 | Russia | Countries | [russia.md](russia.md) | 3D, see [STATUS.md](STATUS.md) |
+| 27 | India | Countries | [india.md](india.md) | 3D, see [STATUS.md](STATUS.md) |
+| 28 | Ninja | Cartoons | [ninja.md](ninja.md) | 3D, see [STATUS.md](STATUS.md) |
+| 29 | Sea friend | Cartoons | [sea.md](sea.md) | 3D, see [STATUS.md](STATUS.md) |
+| 38 | Mic Drop | Music vibes | [mic-drop.md](mic-drop.md) | 3D, see [STATUS.md](STATUS.md) |
+| 39 | Storm Keys | Music vibes | [storm-keys.md](storm-keys.md) | 3D, see [STATUS.md](STATUS.md) |
+| 40 | Orbit | Music vibes | [orbit.md](orbit.md) | 3D, see [STATUS.md](STATUS.md) |
+| 41 | Paper Plane | Music vibes | [paper-plane.md](paper-plane.md) | 3D, see [STATUS.md](STATUS.md) |
+| 42 | Lowrider | Music vibes | [lowrider.md](lowrider.md) | 3D, see [STATUS.md](STATUS.md) |
+| 43 | Cairo Rock | Music vibes | [cairo-rock.md](cairo-rock.md) | 3D, see [STATUS.md](STATUS.md) |
+| 44 | Black Rose | Music vibes | [black-rose.md](black-rose.md) | 3D, see [STATUS.md](STATUS.md) |
+| 45 | Phoenix | Music vibes | [phoenix.md](phoenix.md) | 3D, see [STATUS.md](STATUS.md) |
 
 Packs follow `SeekBarStudioActivity.PACKS`. Ids 30-37 are the removed artist pack and stay empty.
 
 Where the current art lives: rings and chats for 1-19 and 28-29 in `ScenesA/B/C.java` (`*_RING`, `*_CHAT`),
-small rings in `ScenesSmallA/B.java`, countries in `<Country>Scene.java`. The music vibes have no AGSL ring,
-small ring or chat yet: `MusicArt.java` draws them on a Canvas (mood-coloured tube with a dash motif, the
-mood's outline in the chat). The seek bar designs (the reference look for every character) are in
+small rings in `ScenesSmallA/B.java`, countries in `<Country>Scene.java`, music vibes 38-41 in `ScenesE.java` +
+`ScenesSmallC.java` and 42-45 in `ScenesF.java` + `ScenesSmallD.java` (since 2026-12-23 the vibes draw on the GPU
+like the others; `MusicArt` only stays as the Canvas fallback below Android 13). Where each one stands against the
+new standard: [STATUS.md](STATUS.md). The seek bar designs (the reference look for every character) are in
 `SeekBarShaders.java` (1-12), `SeekBarScenes.java` (13-19), `ExtraShaders.java` (28-29) and
 `VibeShaders.java` + `MoodShaders.java` (38-45).
 

@@ -717,4 +717,5 @@
     <string name="home_out_title">Instagram %1$s ist erschienen</string>
     <string name="home_out_body">Die Unterstützung wird noch geprüft. Bleib vorerst bei %1$s.</string>
     <string name="home_out_body_on">Du nutzt %1$s. Die Unterstützung wird noch geprüft, daher funktionieren manche Funktionen vielleicht noch nicht. Die neueste unterstützte Version ist %2$s.</string>
+    <string name="feature_no_effect">Keine Wirkung</string>
 </resources>

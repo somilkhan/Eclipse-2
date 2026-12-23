@@ -718,4 +718,5 @@
     <string name="home_out_title">Saiu o Instagram %1$s</string>
     <string name="home_out_body">O suporte ainda está sendo verificado. Fique na %1$s por enquanto.</string>
     <string name="home_out_body_on">Você está na %1$s. O suporte ainda está sendo verificado, então alguns recursos podem não funcionar ainda. A versão compatível mais recente é a %2$s.</string>
+    <string name="feature_no_effect">Sem efeito</string>
 </resources>

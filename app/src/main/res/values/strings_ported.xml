@@ -130,4 +130,5 @@
     <string name="ig_unsent_search_none">Nothing matches.</string>
     <string name="ig_data_backup">Back up data (deleted messages, analyzed profiles…)</string>
     <string name="ig_data_restore">Restore data</string>
+    <string name="feature_no_effect">No effect</string>
 </resources>

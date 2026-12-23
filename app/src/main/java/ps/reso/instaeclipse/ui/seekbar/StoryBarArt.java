@@ -159,6 +159,20 @@ public final class StoryBarArt {
      */
     public void draw(Canvas c, java.util.List<RectF> filled, float radius, float barL, float barR,
                      float headX, float headY, int dir, float dp, float tSec) {
+        if (!filled.isEmpty() && barR > barL && ps.reso.instaeclipse.ui.cosmetics.Cosmetics.on(ps.reso.instaeclipse.ui.cosmetics.Cosmetics.P_STORYBAR)) {
+            // A downloaded story bar: the program covers the whole bar, painted where it is filled.
+            float top = filled.get(0).top, bottom = filled.get(0).bottom;
+            float prog = Math.max(0f, Math.min(1f, (headX - barL) / (barR - barL)));
+            if (dir < 0) prog = 1f - prog;
+            int save = c.save();
+            android.graphics.Path clip = new android.graphics.Path();
+            for (RectF r : filled) if (r.width() > 0f) clip.addRoundRect(r, radius, radius, android.graphics.Path.Direction.CW);
+            c.clipPath(clip);
+            boolean drawn = ps.reso.instaeclipse.ui.cosmetics.Cosmetics.drawPlace(c, ps.reso.instaeclipse.ui.cosmetics.Cosmetics.P_STORYBAR,
+                    barL, top, barR, bottom, tSec % 3600f, prog);
+            c.restoreToCount(save);
+            if (drawn) return;
+        }
         if (mode != LOOK_FLAT) {
             solid(c, filled, barL, barR, headX, headY, dir, dp, tSec);
             return;

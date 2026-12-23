@@ -298,7 +298,8 @@ public final class RingArt {
 
     /** Whether this ring draws the character's own scene (Android 13+, see {@link SceneShaders}). */
     public boolean scene() {
-        return style == CustomCharacter.STYLE || SceneGpu.hasRing(style);
+        return style == CustomCharacter.STYLE || SceneGpu.hasRing(style)
+                || ps.reso.instaeclipse.ui.cosmetics.Cosmetics.active(ps.reso.instaeclipse.ui.cosmetics.Cosmetics.P_RING);
     }
 
     /**
@@ -307,6 +308,7 @@ public final class RingArt {
      * program is not there, so the caller can draw the shared ring instead.
      */
     public boolean drawScene(Canvas c, float cx, float cy, float r, float stroke, float avatar, long now, boolean dark) {
+        if (drawCosmetic(c, cx, cy, r, stroke, avatar, now, dark)) return true;
         if (style == CustomCharacter.STYLE) {
             // The picture's colours as the tube, and the picture itself riding round it, upright.
             rf.set(cx - r, cy - r, cx + r, cy + r);
@@ -348,6 +350,34 @@ public final class RingArt {
         p.setShader(s);
         float m = r + stroke * 1.7f;
         c.drawRect(cx - m, cy - m, cx + m, cy + m, p);
+        p.setShader(null);
+        return true;
+    }
+
+    /**
+     * A downloaded ring (Cosmetics, catalog shader contract) instead of the character's own: the
+     * program gets a square round the avatar, centre in the middle, {@code iInner} = the avatar
+     * edge and {@code iOuter} = the ring's outer edge. False while it is not chosen or not ready.
+     */
+    private boolean drawCosmetic(Canvas c, float cx, float cy, float r, float stroke, float avatar, long now, boolean dark) {
+        if (android.os.Build.VERSION.SDK_INT < 33 || !c.isHardwareAccelerated()) return false;
+        if (!ps.reso.instaeclipse.ui.cosmetics.Cosmetics.on(ps.reso.instaeclipse.ui.cosmetics.Cosmetics.P_RING)) return false;
+        boolean small = r + stroke / 2f < SMALL_RADIUS_DP * android.content.res.Resources.getSystem().getDisplayMetrics().density;
+        ps.reso.instaeclipse.ui.cosmetics.CosmeticShader.Program prog = ps.reso.instaeclipse.ui.cosmetics.Cosmetics.ring(
+                ps.reso.instaeclipse.utils.core.SettingsManager.appContext(), small);
+        if (prog == null || !(prog.shader instanceof android.graphics.RuntimeShader s)) return false;
+        now = advance(now, now > 0);
+        float t = ((now + (long) (seed * 3_600_000L)) % 3_600_000L) / 1000f;
+        float m = r + stroke * 1.7f;
+        ps.reso.instaeclipse.ui.cosmetics.CosmeticShader.bind(prog, 2f * m, 2f * m, t, dark,
+                ps.reso.instaeclipse.ui.cosmetics.Cosmetics.accent(), avatar, r + stroke / 2f, 1f);
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(0xFF000000);
+        p.setShader(s);
+        int save = c.save();
+        c.translate(cx - m, cy - m);
+        c.drawRect(0, 0, 2f * m, 2f * m, p);
+        c.restoreToCount(save);
         p.setShader(null);
         return true;
     }

@@ -186,8 +186,8 @@ final class FranceScene {
                 float3 alb = mix(float3(0.33, 0.22, 0.14), float3(0.58, 0.42, 0.28), clamp(p.y * 1.3, 0.0, 1.0));
                 float s2 = max(abs(p.x), abs(p.z)) > min(abs(p.x), abs(p.z)) ? p.z + p.x : p.x - p.z;
                 float lat = min(abs(fract((p.y + s2) * 20.0) - 0.5), abs(fract((p.y - s2) * 20.0) - 0.5));
-                float web = smoothstep(0.2, 0.04, lat);
                 float3 V = -rd;
+                float web = smoothstep(0.2, 0.04, lat) * smoothstep(0.15, 0.45, abs(dot(n, V)));
                 float dif = clamp(dot(n, L), 0.0, 1.0) * sh;
                 float3 col = alb * (float3(1.3, 0.85, 0.6) * dif + float3(0.28, 0.25, 0.42) * (0.5 + 0.5 * n.y) * ao);
                 col += alb * float3(1.0, 0.55, 0.18) * (0.3 + 0.75 * web) * (0.45 + 0.55 * ao);
@@ -222,6 +222,7 @@ final class FranceScene {
                 float bl = cos(ba) * 0.9;
                 float beam = exp(-abs(bq.y + bq.x * 0.03) * 160.0) * step(0.0, bq.x * bl) * clamp(1.0 - abs(bq.x) / max(abs(bl), 0.01), 0.0, 1.0);
                 c += float3(1.0, 0.9, 0.7) * beam * 0.35;
+                float3 sky = c;
                 float4 tw = frTower(tq, 1.0 / (uRes.x * S), spark);
                 c = mix(c, tw.rgb / max(tw.a, 0.001), tw.a);
                 // Haussmann blocks: a hazy far row, then the near row along the quay.
@@ -251,7 +252,8 @@ final class FranceScene {
                     zinc = mix(zinc, mix(float3(0.2, 0.2, 0.26), float3(1.0, 0.8, 0.5), step(0.6, hash(floor(bx / 0.04) + fr * 5.0))), fillp(dorm, 1.0));
                     float2 ch = float2(lx - cw * (0.2 + 0.6 * hash(ci * 5.1 + fr)), y - top);
                     float stack = sdBox(ch + float2(0.0, 0.012), float2(0.014 - 0.004 * fr, 0.014));
-                    float3 fog = mix(c, float3(0.6, 0.45, 0.5), 0.4);
+                    // Haze from the sky, not from what is behind, so the tower never shows through the roofs.
+                    float3 fog = mix(sky, float3(0.6, 0.45, 0.5), 0.4);
                     float3 bcol = mix(stone, fog, haze);
                     c = mix(c, mix(zinc, fog, haze), fillp(roof, 1.0));
                     c = mix(c, mix(float3(0.55, 0.36, 0.3), fog, haze), fillp(stack, 1.0));

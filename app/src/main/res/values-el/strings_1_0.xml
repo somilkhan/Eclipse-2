@@ -711,4 +711,5 @@
     <string name="home_out_title">Κυκλοφόρησε το Instagram %1$s</string>
     <string name="home_out_body">Η υποστήριξή του ελέγχεται ακόμα. Μείνε στην %1$s προς το παρόν.</string>
     <string name="home_out_body_on">Έχεις την %1$s. Η υποστήριξή της ελέγχεται ακόμα, οπότε κάποιες λειτουργίες μπορεί να μη δουλεύουν ακόμα. Η νεότερη υποστηριζόμενη έκδοση είναι η %2$s.</string>
+    <string name="feature_no_effect">Καμία επίδραση</string>
 </resources>

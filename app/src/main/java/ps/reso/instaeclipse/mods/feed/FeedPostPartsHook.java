@@ -9,6 +9,7 @@ import org.luckypray.dexkit.query.FindMethod;
 import org.luckypray.dexkit.query.matchers.ClassMatcher;
 import org.luckypray.dexkit.query.matchers.MethodMatcher;
 import org.luckypray.dexkit.result.ClassData;
+import org.luckypray.dexkit.result.ClassDataList;
 import org.luckypray.dexkit.result.MethodData;
 
 import java.lang.reflect.Field;
@@ -259,6 +260,7 @@ public final class FeedPostPartsHook {
     // ---- activity bubbles ---------------------------------------------------
 
     private void installBubbles(DexKitBridge bridge, ClassLoader cl) {
+        int media = installMediaBubbles(bridge, cl);
         int hooked = 0;
         try {
             for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
@@ -280,7 +282,7 @@ public final class FeedPostPartsHook {
         } catch (Throwable t) {
             ModuleLog.line(TAG + "⚠️ bubbles: " + t);
         }
-        if (hooked == 1) {
+        if (hooked == 1 || (hooked == 0 && media > 0)) {
             FeatureStatusTracker.setHooked("HideFeedActivityBubbles");
         } else if (hooked == 0) {
             FeatureStatusTracker.setMissing(KEY_BUBBLES, "the activity bubbles row was not found in this Instagram version");
@@ -288,6 +290,150 @@ public final class FeedPostPartsHook {
             FeatureStatusTracker.setHooked("HideFeedActivityBubbles");
             ModuleLog.line(TAG + "⚠️ bubbles: " + hooked + " use cases hooked");
         }
+    }
+
+    private static final String BUBBLE_STATE_MARKER_1 = "STAGGERED_HORIZONTAL_LAYOUT";
+    private static final String BUBBLE_STATE_MARKER_2 = "SHORT_POST_SINGLE_BUBBLE";
+    private static final String BUILDER_KEY = "FeedParts_bubbleBuilder";
+    private static final String NULL_KEY = "FeedParts_bubbleMediaNull";
+    private static final String STATE_KEY = "FeedParts_bubbleMediaState";
+
+    /**
+     * The friend bubbles drawn ON the post media (friends' round pictures with a small heart, bottom
+     * left of a photo/video): Instagram's "friendly bubbles" ({@code com.instagram.friendlysystem}).
+     * Every place builds its bubbles state (459 X.062d, 460 X.07KS; the class whose hashCode holds
+     * the enum names STAGGERED_HORIZONTAL_LAYOUT / SHORT_POST_SINGLE_BUBBLE) with one builder
+     * (459 X.04Il.A04, 460 X.00I4.A04: (?, ?, ?, ?, Function0, int, boolean, boolean, boolean)).
+     * Its callers:
+     * <ul>
+     *   <li>video posts: the feed item binder, 1 arg (media) -> state (459 X.04Ka.A03, 460 X.00J7.A03),
+     *   read by the video MediaComponent (460 X.00e7). Returning null is one of its own paths and
+     *   the component null-checks it: no bubbles.</li>
+     *   <li>photo / carousel posts: the static media-state factory (459 X.06m4.A01 -> X.06r3,
+     *   460 X.06Cg.A01 -> X.06Ie) stores the state in its one field of that type (A0G); the photo
+     *   component (460 X.07Dd) null-checks it everywhere, so clearing the field drops the bubbles.</li>
+     *   <li>the other callers (Reels viewer, stories: they take a clips config and a String) are left
+     *   alone, the option is for the feed.</li>
+     * </ul>
+     *
+     * @return number of methods hooked
+     */
+    private static int installMediaBubbles(DexKitBridge bridge, ClassLoader cl) {
+        Method builder = DexKitCache.loadMethod(BUILDER_KEY, cl);
+        List<Method> nullers = builder != null ? DexKitCache.loadMethods(NULL_KEY, cl) : null;
+        List<Method> states = builder != null ? DexKitCache.loadMethods(STATE_KEY, cl) : null;
+        if (builder == null || nullers == null || states == null) {
+            builder = null;
+            nullers = new ArrayList<>();
+            states = new ArrayList<>();
+            try {
+                ClassDataList stateCls = DexKitQueryCache.findClass(bridge, FindClass.create().matcher(ClassMatcher.create()
+                        .usingStrings(BUBBLE_STATE_MARKER_1, BUBBLE_STATE_MARKER_2)));
+                if (stateCls.size() != 1) {
+                    ModuleLog.line(TAG + "⚠️ media bubbles: " + stateCls.size() + " state classes");
+                    return 0;
+                }
+                String stateName = stateCls.get(0).getName();
+                List<MethodData> found = DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
+                        .returnType(stateName)
+                        .paramTypes(null, null, null, null, "kotlin.jvm.functions.Function0", "int", "boolean", "boolean", "boolean")));
+                if (found.size() != 1) {
+                    ModuleLog.line(TAG + "⚠️ media bubbles: " + found.size() + " builders");
+                    return 0;
+                }
+                MethodData builderData = found.get(0);
+                builder = builderData.getMethodInstance(cl);
+                Class<?> stateType = builder.getReturnType();
+                for (MethodData caller : DexKitQueryCache.callers(bridge, builderData)) {
+                    try {
+                        if (!caller.isMethod()) continue;
+                        Method m = caller.getMethodInstance(cl);
+                        boolean isStatic = Modifier.isStatic(m.getModifiers());
+                        if (!isStatic && m.getReturnType() == stateType && m.getParameterTypes().length == 1) {
+                            nullers.add(m);
+                        } else if (isStatic && m.getReturnType() != stateType && stateField(m.getReturnType(), stateType) != null) {
+                            states.add(m);
+                        } else {
+                            ModuleLog.line(TAG + "media bubbles: left alone " + m.getDeclaringClass().getName() + "." + m.getName());
+                        }
+                    } catch (Throwable t) {
+                        ModuleLog.line(TAG + "⚠️ media bubbles caller: " + t);
+                    }
+                }
+                // 459 and 460 have exactly one of each; more means the shape changed: hook nothing.
+                if (nullers.size() > 1 || states.size() > 1) {
+                    ModuleLog.line(TAG + "⚠️ media bubbles: " + nullers.size() + " binders, " + states.size() + " media states, none hooked");
+                    return 0;
+                }
+                DexKitCache.saveMethod(BUILDER_KEY, builder);
+                DexKitCache.saveMethods(NULL_KEY, nullers);
+                DexKitCache.saveMethods(STATE_KEY, states);
+            } catch (Throwable t) {
+                ModuleLog.line(TAG + "⚠️ media bubbles: " + t);
+                return 0;
+            }
+        }
+
+        int hooked = 0;
+        for (Method m : nullers) {
+            try {
+                XposedBridge.hookMethod(m, new XC_MethodHook() {
+                    @Override
+                    protected void beforeHookedMethod(MethodHookParam param) { JitGuard.tick(param.method);
+                        if (!FeatureFlags.hideFeedActivityBubbles) return;
+                        param.setResult(null);   // no bubbles state: the video post draws none
+                        logOnce("friend bubbles on video post hidden");
+                    }
+                });
+                hooked++;
+                ModuleLog.line(TAG + "bubbles (video binder) " + m.getDeclaringClass().getName() + "." + m.getName());
+            } catch (Throwable t) {
+                ModuleLog.line(TAG + "⚠️ bubbles video hook: " + t);
+            }
+        }
+        Class<?> stateType = builder.getReturnType();
+        for (Method m : states) {
+            Field f = stateField(m.getReturnType(), stateType);
+            if (f == null) continue;
+            try {
+                f.setAccessible(true);
+                XposedBridge.hookMethod(m, new XC_MethodHook() {
+                    @Override
+                    protected void afterHookedMethod(MethodHookParam param) { JitGuard.tick(param.method);
+                        if (!FeatureFlags.hideFeedActivityBubbles) return;
+                        Object out = param.getResult();
+                        if (out == null) return;
+                        try {
+                            if (f.get(out) == null) return;
+                            f.set(out, null);   // photo post state without bubbles
+                            logOnce("friend bubbles on photo post hidden");
+                        } catch (Throwable t) {
+                            logOnce("⚠️ bubbles photo clear: " + t);
+                        }
+                    }
+                });
+                hooked++;
+                ModuleLog.line(TAG + "bubbles (photo state) " + m.getDeclaringClass().getName() + "." + m.getName()
+                        + " field " + f.getName());
+            } catch (Throwable t) {
+                ModuleLog.line(TAG + "⚠️ bubbles photo hook: " + t);
+            }
+        }
+        ModuleLog.line(TAG + "media bubbles: builder " + builder.getDeclaringClass().getName() + "." + builder.getName()
+                + ", " + hooked + " hook(s)");
+        return hooked;
+    }
+
+    /** The one instance field of {@code type} in {@code c}, or null when there is none or several. */
+    private static Field stateField(Class<?> c, Class<?> type) {
+        if (c == null || c.isPrimitive() || c == void.class) return null;
+        Field out = null;
+        for (Field f : c.getDeclaredFields()) {
+            if (Modifier.isStatic(f.getModifiers()) || f.getType() != type) continue;
+            if (out != null) return null;
+            out = f;
+        }
+        return out;
     }
 
     // ---- shared -------------------------------------------------------------

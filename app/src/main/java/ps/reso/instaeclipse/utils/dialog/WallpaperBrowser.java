@@ -36,6 +36,8 @@ import ps.reso.instaeclipse.mods.ui.theme.IgColorRemapEngine;
 import ps.reso.instaeclipse.ui.wallpaper.ChatWallpapers;
 import ps.reso.instaeclipse.ui.wallpaper.MovingScenes;
 import ps.reso.instaeclipse.ui.wallpaper.OwnPicker;
+import ps.reso.instaeclipse.ui.cosmetics.CosmeticCatalog;
+import ps.reso.instaeclipse.ui.cosmetics.CosmeticStore;
 import ps.reso.instaeclipse.ui.wallpaper.WallShaders;
 import ps.reso.instaeclipse.ui.wallpaper.WallpaperCatalog;
 import ps.reso.instaeclipse.ui.wallpaper.WallpaperSpec;
@@ -225,7 +227,9 @@ public final class WallpaperBrowser {
                 List<View> list = new ArrayList<>();
                 for (int i = 0; i < WallShaders.count(); i++)
                     list.add(card(new WallpaperSpec(WallpaperSpec.LIVE, WallShaders.KEYS[i]), liveName(act, i)));
+                list.addAll(downloadedCards(CosmeticCatalog.WALL_LIVE));
                 addPairs(list);
+                grid.addView(getMoreRow());
                 if (android.os.Build.VERSION.SDK_INT < 33) grid.addView(note(t(R.string.wp_live_needs_13)));
                 break;
             }
@@ -240,13 +244,48 @@ public final class WallpaperBrowser {
                 grid.addView(note(t(R.string.wp_moving_note)));
                 break;
             }
-            case TAB_LIBRARY:
+            case TAB_LIBRARY: {
+                List<View> mine = downloadedCards(CosmeticCatalog.WALL_STATIC, CosmeticCatalog.WALL_MOVING);
+                if (!mine.isEmpty()) {
+                    grid.addView(label(t(R.string.cos_store_downloaded)));
+                    addPairs(mine);
+                }
+                grid.addView(getMoreRow());
                 buildLibrary();
                 break;
+            }
             default:
                 buildOwn();
         }
         grid.post(this::updateLive);
+    }
+
+    /** Cards for the downloaded catalog wallpapers of these kinds (Cosmetics > Get more). */
+    private List<View> downloadedCards(String... kinds) {
+        List<View> out = new ArrayList<>();
+        for (CosmeticCatalog.Item it : CosmeticStore.installedItems(act)) {
+            for (String k : kinds) {
+                if (k.equals(it.kind)) out.add(card(new WallpaperSpec(WallpaperSpec.CATALOG, it.id), it.title));
+            }
+        }
+        return out;
+    }
+
+    /** Opens the store on its wallpapers; coming back shows what was downloaded. */
+    private View getMoreRow() {
+        TextView b = note(t(R.string.wp_get_more));
+        b.setTextColor(sheet.accent);
+        b.setGravity(Gravity.CENTER);
+        b.setPadding(sheet.dp(12), sheet.dp(14), sheet.dp(12), sheet.dp(14));
+        b.setClickable(true);
+        b.setFocusable(true);
+        b.setOnClickListener(v -> CosmeticsStorePage.show(act, CosmeticsStorePage.FILTER_WALLPAPERS, () -> {
+            if (!sheet.isShowing()) return;
+            spec = currentSpec();
+            buildGrid();
+            buildOptions();
+        }));
+        return b;
     }
 
     /** Every character's and country's own living scene, under its pack heading. */
@@ -544,7 +583,7 @@ public final class WallpaperBrowser {
 
     /** Drag to move, pinch to zoom, on a phone-shaped preview. */
     private void editPosition() {
-        if (spec.kind != WallpaperSpec.LIBRARY && spec.kind != WallpaperSpec.OWN) return;
+        if (spec.kind != WallpaperSpec.LIBRARY && spec.kind != WallpaperSpec.OWN && spec.kind != WallpaperSpec.CATALOG) return;
         IeDialog ed = new IeDialog(act);
         WallpaperSpec work = spec.copy();
         WallpaperView v = new WallpaperView(ed.ctx);
@@ -602,10 +641,13 @@ public final class WallpaperBrowser {
         if (spec.isNone()) return;
         options.addView(section(t(R.string.wp_options)));
         options.addView(slider(R.string.wp_dim, 80, spec.dim, p -> spec.dim = p));
-        boolean image = spec.kind == WallpaperSpec.LIBRARY || spec.kind == WallpaperSpec.OWN;
+        CosmeticCatalog.Item cat = spec.kind == WallpaperSpec.CATALOG ? CosmeticStore.installed(act, spec.key) : null;
+        boolean catMedia = cat != null && (CosmeticCatalog.WALL_STATIC.equals(cat.kind) || CosmeticCatalog.WALL_MOVING.equals(cat.kind));
+        boolean image = spec.kind == WallpaperSpec.LIBRARY || spec.kind == WallpaperSpec.OWN || catMedia;
         if (image) {
             options.addView(slider(R.string.wp_blur, 100, spec.blur, p -> spec.blur = p));
-            boolean video = spec.kind == WallpaperSpec.OWN && WallpaperStore.ownType(spec.key) == WallpaperStore.TYPE_VIDEO;
+            boolean video = spec.kind == WallpaperSpec.OWN && WallpaperStore.ownType(spec.key) == WallpaperStore.TYPE_VIDEO
+                    || cat != null && CosmeticCatalog.WALL_MOVING.equals(cat.kind);
             if (!video) {
                 LinearLayout motion = row();
                 int[] labels = {R.string.wp_motion_still, R.string.wp_motion_tilt, R.string.wp_motion_pan};
@@ -717,6 +759,10 @@ public final class WallpaperBrowser {
                 return n.isEmpty() ? I18n.t(act, R.string.wp_tab_library) : Character.toUpperCase(n.charAt(0)) + n.substring(1);
             }
             case WallpaperSpec.OWN: return I18n.t(act, R.string.wp_tab_own);
+            case WallpaperSpec.CATALOG: {
+                CosmeticCatalog.Item it = CosmeticStore.installed(act, s.key);
+                return it != null ? it.title : s.key;
+            }
             case WallpaperSpec.CHARACTER: return I18n.t(act, R.string.wp_character_scene);
             default: return fallback != null ? fallback : I18n.t(act, R.string.wp_instagram);
         }

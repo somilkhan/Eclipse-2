@@ -709,4 +709,5 @@
     <string name="home_out_title">Instagram %1$s đã ra mắt</string>
     <string name="home_out_body">Việc hỗ trợ vẫn đang được kiểm tra. Hãy dùng %1$s lúc này.</string>
     <string name="home_out_body_on">Bạn đang dùng %1$s. Việc hỗ trợ vẫn đang được kiểm tra nên một số tính năng có thể chưa hoạt động. Phiên bản được hỗ trợ mới nhất là %2$s.</string>
+    <string name="feature_no_effect">Không có tác dụng</string>
 </resources>

@@ -52,7 +52,10 @@ public final class ChatBackdropHook {
     private ChatBackdropHook() {}
 
     private static int style() {
-        return FeatureFlags.seekBarDesign(FeatureFlags.seekBarChat);
+        int style = FeatureFlags.seekBarDesign(FeatureFlags.seekBarChat);
+        // A downloaded chat scene (Cosmetics) needs the backdrop even with no character on.
+        if (style <= 0 && ps.reso.instaeclipse.ui.cosmetics.Cosmetics.active(ps.reso.instaeclipse.ui.cosmetics.Cosmetics.P_CHAT)) return 1;
+        return style;
     }
 
     /** Called on every activity resume. */
@@ -211,7 +214,8 @@ public final class ChatBackdropHook {
         currentWall = new WeakReference<>(wv);
         // A Character scene follows the character, so a new character redraws it.
         String key = json + "|" + dark + "|" + FeatureFlags.chatWallpaperTilt
-                + (spec.kind == WallpaperSpec.CHARACTER ? "|" + WallpaperView.characterStyle(spec.key) : "");
+                + (spec.kind == WallpaperSpec.CHARACTER ? "|" + WallpaperView.characterStyle(spec.key) : "")
+                + (spec.kind == WallpaperSpec.CATALOG ? "|" + catalogVersion(ctx, spec.key) : "");
         if (!key.equals(wv.getTag())) {
             wv.setTag(key);
             wv.setDarkMode(dark);
@@ -220,6 +224,16 @@ public final class ChatBackdropHook {
             ModuleLog.line(TAG + "wallpaper in chat: kind " + spec.kind + " " + spec.key);
         }
         return true;
+    }
+
+    /** The downloaded version of a catalog wallpaper ("" while it isn't there), so a finished download or update redraws. */
+    private static String catalogVersion(Context ctx, String id) {
+        try {
+            ps.reso.instaeclipse.ui.cosmetics.CosmeticCatalog.Item it = ps.reso.instaeclipse.ui.cosmetics.CosmeticStore.installed(ctx, id);
+            return it == null ? "" : it.version();
+        } catch (Throwable t) {
+            return "";
+        }
     }
 
     /** The open chat's thread id, for "this chat only" in the Wallpapers page; null outside a chat. */
@@ -389,7 +403,7 @@ public final class ChatBackdropHook {
             }
             last = now;
 
-            if (scene != null && android.os.Build.VERSION.SDK_INT >= 33) {
+            if (android.os.Build.VERSION.SDK_INT >= 33 && (scene != null || cosmetic() != null)) {
                 drawScene(canvas, w, h, moving);
             } else {
                 float r = Math.max(w, h) * 0.6f;
@@ -424,7 +438,7 @@ public final class ChatBackdropHook {
             removeCallbacks(tick);
             if (!moving) return;
             if (waveAt >= 0) postInvalidateOnAnimation();
-            else postDelayed(tick, scene != null ? 50 : 66);
+            else postDelayed(tick, scene != null || cosmetic() != null ? 50 : 66);
         }
 
         /**
@@ -433,7 +447,11 @@ public final class ChatBackdropHook {
          */
         @androidx.annotation.RequiresApi(33)
         private void drawScene(Canvas canvas, int w, int h, boolean moving) {
-            android.graphics.RuntimeShader s = (android.graphics.RuntimeShader) scene;
+            ps.reso.instaeclipse.ui.cosmetics.CosmeticShader.Program cp = cosmetic();
+            if (cp != null && cp != lastCosmetic) dirty = true;
+            lastCosmetic = cp;
+            android.graphics.RuntimeShader s = cp != null ? (android.graphics.RuntimeShader) cp.shader : (android.graphics.RuntimeShader) scene;
+            if (s == null) return;
             if (renderer == null) renderer = new ps.reso.instaeclipse.ui.seekbar.SceneRenderer(this);
             if (direct) {
                 boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
@@ -454,9 +472,14 @@ public final class ChatBackdropHook {
                 sceneLast = moving ? now : 0;
                 dirty = false;
                 boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-                s.setFloatUniform("uRes", sr.width(w), sr.height(h));
-                s.setFloatUniform("uT", sceneMs / 1000f);
-                s.setFloatUniform("uDark", dark ? 1f : 0f);
+                if (cp != null) {
+                    ps.reso.instaeclipse.ui.cosmetics.CosmeticShader.bind(cp, sr.width(w), sr.height(h), sceneMs / 1000f, dark,
+                            ps.reso.instaeclipse.ui.cosmetics.Cosmetics.accent(), 0f, 0f, 1f);
+                } else {
+                    s.setFloatUniform("uRes", sr.width(w), sr.height(h));
+                    s.setFloatUniform("uT", sceneMs / 1000f);
+                    s.setFloatUniform("uDark", dark ? 1f : 0f);
+                }
                 try {
                     sr.render(s, w, h);
                 } catch (Throwable t) {
@@ -471,6 +494,16 @@ public final class ChatBackdropHook {
         }
 
         private long sceneLast;
+        private Object lastCosmetic;
+
+        /** A downloaded chat scene in use and compiled, else null (the character's own scene draws). */
+        @androidx.annotation.Nullable
+        private ps.reso.instaeclipse.ui.cosmetics.CosmeticShader.Program cosmetic() {
+            if (android.os.Build.VERSION.SDK_INT < 33) return null;
+            ps.reso.instaeclipse.ui.cosmetics.CosmeticShader.Program p = ps.reso.instaeclipse.ui.cosmetics.Cosmetics.part(
+                    getContext(), ps.reso.instaeclipse.ui.cosmetics.Cosmetics.P_CHAT);
+            return p != null && p.shader instanceof android.graphics.RuntimeShader ? p : null;
+        }
         private boolean dirty = true;
         private Object renderer;
         private final android.graphics.Rect dst = new android.graphics.Rect();
