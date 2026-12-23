@@ -31,7 +31,7 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 APP = os.path.normpath(os.path.join(REPO, "..", ".."))
-SEEKBAR = "app/src/main/java/ps/reso/instaeclipse/ui/seekbar"
+SEEKBAR = "app/src/main/java/io/github/somilkhan/instaeclipse2/ui/seekbar"
 
 # design id -> (catalog id, title, tags). Ids are fixed forever; the app has the same table
 # (ui/cosmetics/CharacterPacks.java).
@@ -118,7 +118,7 @@ def dump(ref):
     os.makedirs(raw)
     subprocess.check_call(["javac", "-nowarn", "--release", "17", "-cp", jars[-1], "-d", out] + files,
                           stderr=subprocess.DEVNULL)
-    subprocess.check_call(["java", "-cp", out + os.pathsep + jars[-1], "ps.reso.instaeclipse.ui.seekbar.DumpScenes", raw])
+    subprocess.check_call(["java", "-cp", out + os.pathsep + jars[-1], "io.github.somilkhan.instaeclipse2.ui.seekbar.DumpScenes", raw])
     return work, raw
 
 

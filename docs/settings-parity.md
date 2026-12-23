@@ -6,8 +6,8 @@ Instagram (`utils/dialog/DialogUtils.java` + helpers). Same page, same group, sa
 
 Print the full list (every key, label and default on both sides):
 
-    cd app && javac -d /tmp/p src/test/java/ps/reso/instaeclipse/utils/dialog/SettingsParitySource.java \
-      && java -cp /tmp/p ps.reso.instaeclipse.utils.dialog.SettingsParitySource
+    cd app && javac -d /tmp/p src/test/java/io/github/somilkhan/instaeclipse2/utils/dialog/SettingsParitySource.java \
+      && java -cp /tmp/p io.github.somilkhan.instaeclipse2.utils.dialog.SettingsParitySource
 
 ## Pages (2026-12-23)
 
