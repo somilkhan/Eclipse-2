@@ -13,9 +13,11 @@ final class UkScene {
     static final String RING = """
             // The bus patrols the bottom arc so it is never upside down: it comes in from the lower
             // left, waits at 6 o'clock, drives off to the lower right, then fades round for the next one.
-            float ukPos() { return 0.64 - 0.14 * smoothstep(0.0, 8.0, uT) - 0.14 * smoothstep(14.0, 22.0, uT); }
-            float ukFade() { return smoothstep(0.0, 1.5, uT) * (1.0 - smoothstep(20.5, 22.0, uT)); }
-            float ukMove() { return 1.0 - smoothstep(7.0, 8.0, uT) * (1.0 - smoothstep(14.0, 15.0, uT)); }
+            // Shifted so a still frame (uT = 0) shows the bus waiting at 6 o'clock.
+            float ukT() { return mod(uT + 11.0, 24.0); }
+            float ukPos() { float t = ukT(); return 0.64 - 0.14 * smoothstep(0.0, 8.0, t) - 0.14 * smoothstep(14.0, 22.0, t); }
+            float ukFade() { float t = ukT(); return smoothstep(0.0, 1.5, t) * (1.0 - smoothstep(20.5, 22.0, t)); }
+            float ukMove() { float t = ukT(); return 1.0 - smoothstep(7.0, 8.0, t) * (1.0 - smoothstep(14.0, 15.0, t)); }
             float ukBox(float3 p, float3 b, float r) {
                 float3 q = abs(p) - b + r;
                 return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - r;
@@ -302,9 +304,11 @@ final class UkScene {
     static final String SMALL = """
             // The bus patrols the bottom arc so it is never upside down: it comes in from the lower
             // left, waits at 6 o'clock, drives off to the lower right, then fades round for the next one.
-            float ukPos() { return 0.64 - 0.14 * smoothstep(0.0, 8.0, uT) - 0.14 * smoothstep(14.0, 22.0, uT); }
-            float ukFade() { return smoothstep(0.0, 1.5, uT) * (1.0 - smoothstep(20.5, 22.0, uT)); }
-            float ukMove() { return 1.0 - smoothstep(7.0, 8.0, uT) * (1.0 - smoothstep(14.0, 15.0, uT)); }
+            // Shifted so a still frame (uT = 0) shows the bus waiting at 6 o'clock.
+            float ukT() { return mod(uT + 11.0, 24.0); }
+            float ukPos() { float t = ukT(); return 0.64 - 0.14 * smoothstep(0.0, 8.0, t) - 0.14 * smoothstep(14.0, 22.0, t); }
+            float ukFade() { float t = ukT(); return smoothstep(0.0, 1.5, t) * (1.0 - smoothstep(20.5, 22.0, t)); }
+            float ukMove() { float t = ukT(); return 1.0 - smoothstep(7.0, 8.0, t) * (1.0 - smoothstep(14.0, 15.0, t)); }
             float4 ring(float2 p) {
                 float n = 2.0 * floor(fit(2.2) / 2.0);
                 float4 c = sBand(p, float3(0.86, 0.74, 0.52), float3(0.72, 0.6, 0.42), n);

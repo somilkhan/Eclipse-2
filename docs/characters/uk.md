@@ -45,7 +45,7 @@ Band = carved limestone with a run of narrow pointed (Perpendicular) blind panel
 from the top left, a thin gilt fillet on the outer edge. The hero is a raymarched red double-decker
 (about 4.5 strokes tall, 3/4 front view: grille, headlamps, glassy windows with a sheen, turning
 wheels, soft shadow on the stone, thin dark outline). It never goes upside down: it patrols the
-bottom arc, fading in at the lower left, driving to 6 o'clock, waiting there (wheels and bob stop),
+bottom arc, fading in at the lower left, driving to 6 o'clock, waiting there (wheels and bob stop; uT = 0 shows it waiting),
 then driving off to the lower right and fading out; one run per 24 s loop.
 
 ## Small ring
