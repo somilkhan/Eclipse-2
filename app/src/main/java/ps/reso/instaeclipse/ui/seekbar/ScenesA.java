@@ -38,48 +38,76 @@ final class ScenesA {
     // Duck: the ring is a strip of pond water with ripples running along it; three ducklings
     // paddle round it in a line, bobbing, each pushing a little V of a wake.
     static final String DUCK_RING = """
-            float4 duckling(float4 c, float2 q) {
-                // q: x forward, y up (towards the avatar), strokes.
+            // Lit ball: normal of an ellipsoid blob at q (centre c, radii r), z towards the viewer.
+            float3 duckN(float2 q, float2 c, float2 r) {
+                float2 e = (q - c) / r;
+                return normalize(float3(e, sqrt(max(1.0 - dot(e, e), 0.0)) * 1.1 + 0.05));
+            }
+            float3 duckLit(float3 alb, float3 n, float3 L, float sp) {
+                float dif = max(dot(n, L), 0.0);
+                float3 h = normalize(L + float3(0.0, 0.0, 1.0));
+                float s = pow(max(dot(n, h), 0.0), 28.0) * sp;
+                float rim = pow(1.0 - n.z, 3.0);
+                return alb * (0.52 + 0.62 * dif) + float3(1.0, 0.98, 0.9) * s + float3(1.0, 0.85, 0.5) * rim * 0.3;
+            }
+            float4 duckling(float4 c, float2 q, float3 L) {
+                // q: x forward, y up (towards the avatar), strokes. L: key light in this frame.
                 float body = sdEllipse(q - float2(-0.05, 0.22), float2(0.78, 0.46));
                 float head = sdCircle(q - float2(0.42, 0.88), 0.38);
-                float d = smin(body, head, 0.18);
-                float beak = sdEllipse(q - float2(0.88, 0.8), float2(0.26, 0.12));
-                float edge = min(d, beak) - 0.13;
-                c = over(c, float3(0.24, 0.16, 0.05), fill(edge) * 0.85);
-                float3 yel = mix(float3(0.96, 0.62, 0.12), float3(1.0, 0.9, 0.36), clamp(q.y * 0.8 + 0.35, 0.0, 1.0));
-                c = over(c, yel, fill(d));
-                float wing = sdEllipse(q - float2(-0.22, 0.3), float2(0.42, 0.2));
-                c = over(c, float3(0.93, 0.66, 0.16), fill(wing) * 0.8);
-                c = over(c, float3(1.0, 0.5, 0.1), fill(beak));
-                c = over(c, float3(0.1, 0.07, 0.05), fill(sdCircle(q - float2(0.55, 0.98), 0.085)));
-                c = over(c, float3(1.0), fill(sdCircle(q - float2(0.33, 1.06), 0.1)) * 0.7);
+                float tail = sdEllipse(rot(q - float2(-0.78, 0.42), -0.6), float2(0.2, 0.1));
+                float d = smin(smin(body, head, 0.18), tail, 0.1);
+                float beak = sdEllipse(q - float2(0.86, 0.8), float2(0.26, 0.11));
+                float edge = min(d, beak) - 0.12;
+                c = over(c, float3(0.24, 0.14, 0.04), fill(edge) * 0.85);
+                float hb = clamp((head - body) * 3.0 + 0.5, 0.0, 1.0);
+                float3 n = normalize(mix(duckN(q, float2(0.42, 0.88), float2(0.38)), duckN(q, float2(-0.05, 0.22), float2(0.78, 0.46)), hb));
+                float3 yel = mix(float3(1.0, 0.74, 0.12), float3(1.0, 0.9, 0.38), clamp(q.y * 0.6 + 0.3, 0.0, 1.0));
+                c = over(c, clamp(duckLit(yel, n, L, 0.55), 0.0, 1.0), fill(d));
+                // the wing: a raised feather patch with its own soft shadow
+                float wing = sdEllipse(rot(q - float2(-0.2, 0.32), 0.15), float2(0.44, 0.2));
+                c = over(c, float3(0.7, 0.42, 0.05), fill(wing - 0.04) * 0.2);
+                float3 wn = duckN(q, float2(-0.24, 0.36), float2(0.44, 0.2));
+                c = over(c, clamp(duckLit(float3(1.0, 0.74, 0.18), wn, L, 0.3), 0.0, 1.0), fill(wing) * 0.9);
+                float3 bn = duckN(q, float2(0.86, 0.8), float2(0.26, 0.11));
+                c = over(c, clamp(duckLit(float3(1.0, 0.42, 0.06), bn, L, 0.8), 0.0, 1.0), fill(beak));
+                c = over(c, float3(0.06, 0.04, 0.03), fill(sdCircle(q - float2(0.55, 0.98), 0.09)));
+                c = over(c, float3(1.0), fill(sdCircle(q - float2(0.58, 1.02), 0.035)));
                 return c;
             }
             float4 ring(float2 p) {
                 float v = rv(p), a = turns(p);
                 float4 c = float4(0.0);
-                // Pond water: deep at the inner edge, light at the outer, ripples running round.
+                // Pond water: deep at the inner edge, light at the outer, ripples running round and
+                // sun glints that twinkle on the crests.
                 float k = fit(2.2);
                 float rip = sin((a * k - uT / 3.0) * TAU + v * 2.0);
-                float3 water = mix(float3(0.13, 0.46, 0.55), float3(0.42, 0.78, 0.84), clamp(v + 0.5, 0.0, 1.0));
-                water += smoothstep(0.55, 1.0, rip) * 0.22;
+                float rip2 = sin((a * k * 1.7 + uT / 4.0) * TAU - v * 3.0);
+                float3 water = mix(float3(0.08, 0.36, 0.48), float3(0.4, 0.78, 0.86), clamp(v + 0.5, 0.0, 1.0));
+                water += smoothstep(0.55, 1.0, rip) * 0.18 + smoothstep(0.7, 1.0, rip * rip2) * 0.12;
+                float gl = vnoise(float2(a * ringLen() * 1.3 - uT * 0.8, v * 4.0 + uT * 0.6));
+                water += float3(1.0, 0.98, 0.9) * smoothstep(0.78, 0.92, gl) * smoothstep(0.1, -0.4, v) * 0.7;
                 c = over(c, water, band(p));
-                c = over(c, float3(1.0), fill(abs(v - 0.12 * rip) - 0.07) * band(p) * 0.35);
-                // Three ducklings in a line, one lap every 12 s.
+                c = over(c, float3(1.0), fill(abs(v - 0.12 * rip) - 0.06) * band(p) * 0.3);
+                // Three ducklings in a line, one lap every 12 s, lit from the top left of the screen.
                 float sp = 3.2 / ringLen();
                 for (int i = 0; i < 3; i++) {
                     float fi = float(i);
                     float pos = uT / 12.0 - fi * sp;
                     float2 q = at(p, pos);
+                    if (abs(q.x) > 3.0 || q.y > 1.2 || q.y < -2.6) continue;
                     q.y = -q.y;
+                    float g = pos * TAU;
+                    float2 tg = float2(cos(g), sin(g)), nr = float2(sin(g), -cos(g)), Ls = normalize(float2(-0.55, -0.83));
+                    float3 L = normalize(float3(dot(Ls, tg), -dot(Ls, nr), 0.75));
                     float bob = 0.07 * sin(uT * TAU / 1.5 + fi * 2.0);
                     float sc = fi == 0.0 ? 1.3 : 1.05;
                     q = (q - float2(0.0, bob)) / sc;
-                    // Wake: a soft V behind each one, on the water.
-                    float wk = abs(abs(q.y + 0.05) - (-q.x - 0.6) * 0.35) ;
+                    // Wake: a soft V behind each one, and its shadow on the water.
+                    float wk = abs(abs(q.y + 0.05) - (-q.x - 0.6) * 0.35);
                     float wm = step(q.x, -0.7) * smoothstep(-2.6, -0.8, q.x);
                     c = over(c, float3(1.0), fill(wk - 0.06) * wm * band(p) * 0.6);
-                    c = duckling(c, q);
+                    c = over(c, float3(0.0, 0.08, 0.12), fill(sdEllipse(q - float2(-L.x * 0.25, -0.1 - L.y * 0.1), float2(0.85, 0.16)) - 0.1) * band(p) * 0.35);
+                    c = duckling(c, q, L);
                 }
                 return c;
             }
