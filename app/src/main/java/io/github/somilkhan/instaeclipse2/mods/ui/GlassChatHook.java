@@ -1105,7 +1105,8 @@ public final class GlassChatHook {
         final WeakReference<View> headerRef, contentRef;
         final Drawable headerOriginal;
         final HeaderGlass glass;
-        int marginWas = -1, bottomWas;
+        int marginWas = -1, bottomWas, pullMisses;
+        boolean pullFailed;
         WeakReference<View> pillTargetRef = new WeakReference<>(null);
         Drawable pillOriginalBg;
         boolean pillIsImage;
@@ -1214,19 +1215,22 @@ public final class GlassChatHook {
                 // already runs under the header by itself (its host sits at minus the header
                 // height); older list chats are pulled up with a translation and a matching
                 // negative bottom margin instead.
-                if (listAlreadyUnderHeader(content)) {
+                if (listAlreadyUnderHeader(content) || pullFailed) {
                     unpull(content);
                 } else {
-                    if (lp.topMargin > 0 && (lp.topMargin != marginWas || lp.bottomMargin != bottomWas - lp.topMargin)) {
+                    // debug.instaeclipse.chatnogrow=1 skips the grow, to repeat the gap on a phone that doesn't show it
+                    int grow = noGrowDebug() ? 0 : lp.topMargin;
+                    if (lp.topMargin > 0 && (lp.topMargin != marginWas || lp.bottomMargin != bottomWas - grow)) {
                         if (marginWas <= 0) bottomWas = lp.bottomMargin;
                         marginWas = lp.topMargin;
-                        lp.bottomMargin = bottomWas - marginWas;
+                        lp.bottomMargin = bottomWas - grow;
                         content.setLayoutParams(lp);
                     }
                     if (marginWas > 0 && content.getTranslationY() != -marginWas) {
                         content.setTranslationY(-marginWas);
                         ModuleLog.line(TAG + "chat content pulled up under the header: " + marginWas + "px");
                     }
+                    checkPullGrew(frame, content);
                 }
             } else if (!logged) {
                 logged = true;
@@ -1412,6 +1416,36 @@ public final class GlassChatHook {
                 listPadApplied = extraTop;
                 list.setPadding(list.getPaddingLeft(), wantPad, list.getPaddingRight(), list.getPaddingBottom());
             }
+        }
+
+        /**
+         * The pull-up only works when the content also grows by the same amount at the bottom
+         * (negative bottom margin). On some phones Instagram sizes the content itself, so it kept
+         * its height, ended above the screen bottom and the inbox showed under the message bar.
+         * When that happens after two settled layouts, put the content back where Instagram had it.
+         */
+        private void checkPullGrew(ViewGroup frame, View content) {
+            if (marginWas <= 0 || frame.getHeight() <= 0 || content.getHeight() <= 0
+                    || frame.isLayoutRequested() || content.isLayoutRequested()) return;
+            int want = frame.getHeight() - frame.getPaddingBottom() - bottomWas;
+            int gap = want - Math.round(content.getBottom() + content.getTranslationY());
+            if (gap < marginWas / 2) {
+                pullMisses = 0;
+                return;
+            }
+            if (++pullMisses < 2) return;
+            pullFailed = true;
+            ModuleLog.line(TAG + "chat content didn't grow with the pull-up (" + gap + "px short, bottom margin "
+                    + ((ViewGroup.MarginLayoutParams) content.getLayoutParams()).bottomMargin + ", height "
+                    + content.getLayoutParams().height + "), left below the header");
+            unpull(content);
+        }
+
+        private Boolean noGrow;
+
+        private boolean noGrowDebug() {
+            if (noGrow == null) noGrow = "1".equals(io.github.somilkhan.instaeclipse2.Xposed.Module.debugProp("debug.instaeclipse.chatnogrow"));
+            return noGrow;
         }
 
         /** Undoes the pull-up of the chat content (translation and negative bottom margin). */

@@ -186,10 +186,10 @@ public final class GlassLook {
     /**
      * Smooth scrolling: while a page under the glass scrolls, each backdrop is recorded and
      * blurred again only 8 times a second instead of every frame (the recording walks and
-     * redraws the whole page behind the glass, the biggest cost of a scrolled frame). Under a
-     * wide blur the difference doesn't show; the last picture is redrawn in between and the
-     * glass catches up as soon as the page stops. {@code setprop debug.instaeclipse.glassscroll 0}
-     * turns it off for A/B checks.
+     * redraws the whole page behind the glass, the biggest cost of a scrolled frame). Off by
+     * default: on clear or light-blur glass the picture behind the bar visibly stutters while
+     * the feed scrolls, and it gave no measurable gain on the S20.
+     * {@code setprop debug.instaeclipse.glassscroll 1} turns it on for A/B checks.
      */
     static final long SCROLL_GAP_MS = 125;
     /** A page counts as scrolling until this long after its last moved frame. */
@@ -201,7 +201,7 @@ public final class GlassLook {
 
     /** Listens once per window for any scrolled view (RecyclerView reports each scrolled frame). */
     static void watchScroll(View host) {
-        if (smoothScroll == null) smoothScroll = !"0".equals(io.github.somilkhan.instaeclipse2.Xposed.Module.debugProp("debug.instaeclipse.glassscroll"));
+        if (smoothScroll == null) smoothScroll = "1".equals(io.github.somilkhan.instaeclipse2.Xposed.Module.debugProp("debug.instaeclipse.glassscroll"));
         if (!smoothScroll) return;
         android.view.ViewTreeObserver vto = host.getViewTreeObserver();
         if (!vto.isAlive() || !SCROLL_WATCHED.add(vto)) return;

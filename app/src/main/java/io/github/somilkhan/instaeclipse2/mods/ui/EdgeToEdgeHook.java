@@ -294,6 +294,8 @@ public final class EdgeToEdgeHook {
         final ColorDrawable sheetStrip = new ColorDrawable();
         boolean sheetStripOn;
         java.lang.ref.WeakReference<View> sheetInner;
+        /** The margin {@link #keyboardCheck} gave a sheet to keep it above the keyboard, 0 if none. */
+        int sheetKeyboard;
         boolean bottomScrimOn, whiteIcons, lightPage;
         int top, bottom, cutout;
         /** Behind the navigation buttons: see-through, or the colour of a bar that isn't floating. */
@@ -391,11 +393,105 @@ public final class EdgeToEdgeHook {
             View sheet = inner;
             sheetInner = inner == null ? null : new java.lang.ref.WeakReference<>(inner);
             while (sheet != null && sheet.getParent() != coordinator) sheet = sheet.getParent() instanceof View v ? v : null;
-            if (sheet == null || bottom == 0) return;
-            int now = margin(sheet).bottomMargin, want = margin(coordinator).bottomMargin == 0 ? bottom : 0;
-            if (now == want || (now != 0 && now != bottom)) return;
+            if (sheet == null) {
+                sheetKeyboard = 0;
+                return;
+            }
+            boolean typing = keyboardOpen();
+            if (typing) {
+                // Looked at once the keyboard and the sheet have stopped moving.
+                coordinator.removeCallbacks(keyboardCheck);
+                rowY = Integer.MIN_VALUE;
+                checks = 0;
+                coordinator.postDelayed(keyboardCheck, 350);
+            }
+            int now = margin(sheet).bottomMargin;
+            if (sheetKeyboard != 0) {
+                if (typing && now == sheetKeyboard) return;
+                boolean ours = now == sheetKeyboard;
+                sheetKeyboard = 0;
+                if (!ours) return;
+                now = -1;
+            }
+            if (bottom == 0) {
+                if (now == -1) {
+                    margin(sheet).bottomMargin = 0;
+                    move(sheet);
+                }
+                return;
+            }
+            int want = margin(coordinator).bottomMargin == 0 ? bottom : 0;
+            if (now == want || (now != 0 && now != bottom && now != -1)) return;
             margin(sheet).bottomMargin = want;
             move(sheet);
+        }
+
+        /** Keyboard up and taking space at the bottom (not floating). */
+        boolean keyboardOpen() {
+            if (Build.VERSION.SDK_INT < 30) return false;
+            WindowInsets in = window.getDecorView().getRootWindowInsets();
+            return in != null && in.isVisible(WindowInsets.Type.ime())
+                    && in.getInsets(WindowInsets.Type.ime()).bottom > 0;
+        }
+
+        final Runnable keyboardCheck = this::keyboardCheck;
+        int rowY = Integer.MIN_VALUE, checks;
+
+        /**
+         * Instagram slides the row with the message box and Send up by the keyboard height less
+         * the navigation bar. Some phones (Samsung keyboard on Android 17) leave that row partly
+         * under the keys; the sheet is then raised by what is still covered.
+         */
+        void keyboardCheck() {
+            try {
+                View inner = sheetInner == null ? null : sheetInner.get();
+                if (failed || inner == null || !inner.isShown() || !keyboardOpen()) return;
+                View sheet = inner;
+                while (sheet != null && sheet.getParent() != coordinator) sheet = sheet.getParent() instanceof View v ? v : null;
+                View focus = inner.findFocus();
+                if (sheet == null || focus == null) return;
+                // The row holding the focused box: its biggest ancestor that is still a small part of the sheet.
+                View row = focus;
+                for (View v = focus; v != null && v != inner; v = v.getParent() instanceof View p ? p : null) {
+                    if (v.getHeight() * 2 >= inner.getHeight()) break;
+                    row = v;
+                }
+                WindowInsets in = window.getDecorView().getRootWindowInsets();
+                int ime = in.getInsets(WindowInsets.Type.ime()).bottom;
+                int keysTop = window.getDecorView().getHeight() - ime;
+                row.getLocationInWindow(at);
+                // Still sliding (sheet opening, keyboard animating): look again once it stands still.
+                if (at[1] != rowY && checks++ < 20) {
+                    rowY = at[1];
+                    coordinator.postDelayed(keyboardCheck, 150);
+                    return;
+                }
+                checks = 0;
+                rowY = Integer.MIN_VALUE;
+                int covered = at[1] + row.getHeight() - keysTop;
+                int now = margin(sheet).bottomMargin;
+                int nav = in.getInsets(WindowInsets.Type.navigationBars()).bottom;
+                // The short slide is about one nav bar. A sheet that lifts its box some other way
+                // (comments) can look covered by almost the whole keyboard: leave that one alone.
+                float dp = inner.getResources().getDisplayMetrics().density;
+                int most = Math.max(Math.max(nav, bottom), (int) (48 * dp)) + (int) (32 * dp);
+                if (covered > most) {
+                    ModuleLog.line(TAG + "sheet row under the keyboard by " + covered + " px, more than " + most + ": left alone");
+                    return;
+                }
+                if (covered > 2 && covered < ime && sheetKeyboard == 0) {
+                    ModuleLog.line(TAG + "sheet row under the keyboard by " + covered + " px (keyboard " + ime
+                            + ", nav " + nav + ", stable " + bottom
+                            + ", sheet margin " + now + ", page margin " + margin(coordinator).bottomMargin + "): raised");
+                    // Once per keyboard opening, so it can never climb.
+                    margin(sheet).bottomMargin = now + covered;
+                    sheetKeyboard = now + covered;
+                    sheet.requestLayout();
+                }
+            } catch (Throwable t) {
+                failed = true;
+                ModuleLog.line(TAG + "❌ keyboard " + t);
+            }
         }
 
         /** Keeps the tab bar above the navigation buttons, and pages above a bar that isn't floating. */
@@ -535,6 +631,11 @@ public final class EdgeToEdgeHook {
         }
 
         void follow() {
+            // The keyboard went down without a new layout: put the raised sheet back.
+            if (sheetKeyboard != 0 && !keyboardOpen()) {
+                dirty = true;
+                coordinator.requestLayout();
+            }
             clearBars();
             for (Page p : pages.values()) p.follow(top);
             icons();
