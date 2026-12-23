@@ -3605,6 +3605,12 @@ public class DialogUtils {
         return I18n.t(context, R.string.ig_feed_video_skip_seconds) + "  ·  " + FeatureFlags.feedVideoSkipSeconds + "s";
     }
 
+    /** "Clear above  ·  100 MB": the same name and value as the app's Auto-clear row. */
+    private static String clearAboveLabel(Context context) {
+        return I18n.t(context, R.string.row_clear_above) + "  ·  "
+                + I18n.t(context, R.string.row_size_mb, FeatureFlags.autoClearCacheSizeMb);
+    }
+
     /** How far a feed-video double-tap seeks. */
     private static void showFeedSkipDialog(Context context, TextView label) {
         CharSequence[] rows = new CharSequence[FEED_SKIP_SECONDS.length];
@@ -3924,7 +3930,7 @@ public class DialogUtils {
 
         // 6. Lockable Saved collections (#219) - 🔒 button in a collection; uses the code above.
         ToggleRow lockColl = createSwitch(context, R.drawable.ic_shield, A_SOCIAL,
-                I18n.t(context, R.string.ig_locked_coll_setting_short), FeatureFlags.lockSavedCollections);
+                I18n.t(context, R.string.ig_locked_coll_setting), FeatureFlags.lockSavedCollections);
         lockColl.setOnCheckedChangeListener((b, checked) -> {
             FeatureFlags.lockSavedCollections = checked;
             SettingsManager.saveAllFlags();
@@ -4867,6 +4873,7 @@ public class DialogUtils {
         LinearLayout layout = createSwitchLayout(context);
 
         // ---- App icon (long-press the Instagram logo opens the free picker) ----
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_app_icon_title)));
         layout.addView(cardOf(context,
                 withSummary(context, flagSwitch(context, R.drawable.ic_palette, A_THEME, R.string.ig_free_app_icons, "freeAppIcons"), R.string.menu_sub_free_app_icons)));
 
@@ -5028,37 +5035,27 @@ public class DialogUtils {
         return ps.reso.instaeclipse.mods.ui.theme.ThemePresets.getDisplayName(context, value);
     }
 
-    // Curated accent colors for the "Recolor accent only" picker (localized names, parallel RGB).
-    private static final int[] ACCENT_NAME_RES = {
-            R.string.theme_accent_blue, R.string.theme_accent_purple, R.string.theme_accent_pink,
-            R.string.theme_accent_red, R.string.theme_accent_orange, R.string.theme_accent_green,
-            R.string.theme_accent_teal, R.string.theme_accent_indigo, R.string.theme_accent_magenta,
-            R.string.theme_accent_amber
-    };
-    private static final int[] ACCENT_COLORS = {0xFF3897F0, 0xFF7638FA, 0xFFD6005A, 0xFFE0010D,
-            0xFFD95700, 0xFF118841, 0xFF00838F, 0xFF5E5CE6, 0xFFFF2D92, 0xFFFFB300};
-
+    // Curated accent colors for the "Recolor accent only" picker: the same list as the app (ThemeAccents).
     private static CharSequence[] accentNames(Context context) {
-        CharSequence[] names = new CharSequence[ACCENT_NAME_RES.length];
-        for (int i = 0; i < ACCENT_NAME_RES.length; i++) names[i] = I18n.t(context, ACCENT_NAME_RES[i]);
+        int[] res = ps.reso.instaeclipse.utils.feature.ThemeAccents.NAMES;
+        CharSequence[] names = new CharSequence[res.length];
+        for (int i = 0; i < res.length; i++) names[i] = I18n.t(context, res[i]);
         return names;
     }
 
     private static String accentColorLabel(Context context, int color) {
-        int rgb = color | 0xFF000000;
-        for (int i = 0; i < ACCENT_COLORS.length; i++) if (ACCENT_COLORS[i] == rgb) return I18n.t(context, ACCENT_NAME_RES[i]);
-        return String.format("#%06X", rgb & 0xFFFFFF);
+        int i = ps.reso.instaeclipse.utils.feature.ThemeAccents.indexOf(color);
+        return i >= 0 ? I18n.t(context, ps.reso.instaeclipse.utils.feature.ThemeAccents.NAMES[i])
+                : ps.reso.instaeclipse.utils.feature.ThemeAccents.hex(color);
     }
 
     /** Accent color used by the "Recolor accent only" layer (also the dynamic-accent fallback). */
     private static void pickAccentColor(Context context) {
-        int sel = 0;
-        int current = FeatureFlags.themeAccentColor | 0xFF000000;
-        for (int i = 0; i < ACCENT_COLORS.length; i++) if (ACCENT_COLORS[i] == current) sel = i;
+        int sel = Math.max(0, ps.reso.instaeclipse.utils.feature.ThemeAccents.indexOf(FeatureFlags.themeAccentColor));
         new IeDialog(context)
                 .title(I18n.t(context, R.string.theme_accent_color))
                 .choices(accentNames(context), sel, which -> {
-                    FeatureFlags.themeAccentColor = ACCENT_COLORS[which];
+                    FeatureFlags.themeAccentColor = ps.reso.instaeclipse.utils.feature.ThemeAccents.COLORS[which];
                     SettingsManager.saveAllFlags();
                     if (currentDialog != null) {
                         try { currentDialog.dismiss(); } catch (Exception ignored) {}
@@ -5875,11 +5872,11 @@ public class DialogUtils {
         // fire, so the reachable options are low. The bulk of IG storage is *data*, not cache.
         final int[] presets = {50, 100, 200, 500};
         final View sizeRow = createActionRow(context, R.drawable.ic_folder,
-                I18n.t(context, R.string.ig_dialog_auto_clear_cache_size, FeatureFlags.autoClearCacheSizeMb), A_MEDIA, v -> {
+                clearAboveLabel(context), A_MEDIA, v -> {
                     int cur = FeatureFlags.autoClearCacheSizeMb, idx = 0;
                     for (int i = 0; i < presets.length; i++) if (presets[i] == cur) { idx = i; break; }
                     FeatureFlags.autoClearCacheSizeMb = presets[(idx + 1) % presets.length];
-                    saveRow(v, I18n.t(context, R.string.ig_dialog_auto_clear_cache_size, FeatureFlags.autoClearCacheSizeMb));
+                    saveRow(v, clearAboveLabel(context));
                 });
         layout.addView(cardOf(context,
                 flagSwitch(context, R.drawable.ic_timer, A_MEDIA, R.string.ig_dialog_auto_clear_cache, "autoClearCache"),

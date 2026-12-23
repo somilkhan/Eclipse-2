@@ -249,9 +249,13 @@ public class FeatureFlags {
 
     /** Boolean prefs whose default is ON (companion UI must show the same default the module uses). */
     public static boolean defaultOn(String key) {
-        return "markSeenReadLocally".equals(key) || "markReadEyeButton".equals(key)
+        if ("markSeenReadLocally".equals(key) || "markReadEyeButton".equals(key)
                 || "downloaderUseOriginal".equals(key) || "lockUseFingerprint".equals(key) || "safePacing".equals(key) || "autoFixes".equals(key)
-                || "crashReports".equals(key) || "mediaCenter".equals(key) || "likeFollowsCharacters".equals(key) || "glassCalls".equals(key);
+                || "crashReports".equals(key) || "mediaCenter".equals(key) || "likeFollowsCharacters".equals(key) || "glassCalls".equals(key)
+                || "ownAnalyzerProfileButton".equals(key) || "chatWallpaperTilt".equals(key) || "syncCharacters".equals(key)) return true;
+        // Catalog switches that start out on (unsent kinds, History parts) carry their own default.
+        FeatureCatalog.Entry e = FeatureCatalog.entry(key);
+        return e != null && e.type == FeatureCatalog.Type.BOOL && e.def == 1;
     }
     public static volatile boolean commentSearch = false; // search the loaded comments of a post (#230)
     public static volatile boolean storyInfo = false; // Story Info / Quiz Answer / Poll Results in the story menu

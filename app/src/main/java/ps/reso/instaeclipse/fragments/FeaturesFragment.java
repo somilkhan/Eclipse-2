@@ -2120,6 +2120,14 @@ public class FeaturesFragment extends Fragment {
     private List<Object> buildFeedDefs() {
         List<Object> defs = new ArrayList<>();
 
+        // Same sections and order as the Feed page inside Instagram.
+        defs.add(getString(R.string.ig_nav_name_home));
+        defs.add(Arrays.asList(
+                catalogSwitch("open_home_following"),
+                catalogSwitch("full_screen_home"),
+                catalogSwitch("disable_home_retap_refresh")
+        ));
+
         defs.add(getString(R.string.ig_dialog_menu_clean_feed));
         defs.add(Arrays.asList(
                 createSwitch(R.drawable.ic_ui_funnel, getString(R.string.ig_dialog_clean_feed_hide_suggested), "hideSuggestionsInFeed"),
@@ -2144,9 +2152,29 @@ public class FeaturesFragment extends Fragment {
                 createValue(R.drawable.ic_sparkle, getString(R.string.ig_feed_corner_radius), this::feedCornerText, this::chooseFeedCorner)
         ));
 
+        defs.add(getString(R.string.ig_post_counts_comments));
+        defs.add(Arrays.asList(
+                catalogSwitch("comments_without_keyboard"),
+                catalogSwitch("comment_gif_name"),
+                catalogSwitch("select_text")
+        ));
+
+        defs.add(getString(R.string.cat_section_gestures));
+        defs.add(Arrays.asList(
+                catalogSwitch("disable_pull_to_refresh"),
+                catalogSwitch("disable_swipe_to_navigate"),
+                catalogSwitch("disable_double_tap_comments"),
+                catalogSwitch("disable_pinch_zoom"),
+                catalogSwitch("disable_long_press_preview")
+        ));
+
         defs.add(getString(R.string.ig_dialog_feed_declutter));
         defs.add(Arrays.asList(
-                createSwitch(R.drawable.ic_eye_off, getString(R.string.ig_feat_hide_feed_follow), "hideFeedFollowButton")
+                createSwitch(R.drawable.ic_eye_off, getString(R.string.ig_feat_hide_feed_follow), "hideFeedFollowButton"),
+                catalogSwitch("hide_repost_home"),
+                catalogSwitch("hide_repost_other"),
+                catalogSwitch("hide_save_home"),
+                catalogSwitch("hide_save_other")
         ));
 
         defs.add(getString(R.string.ig_dialog_feed_video_controls));
@@ -2157,8 +2185,6 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_movie, getString(R.string.ig_dialog_feed_video_double_tap_skip), "feedVideoDoubleTapSkip"),
                 createValue(R.drawable.ic_timer, getString(R.string.ig_feed_video_skip_seconds), this::feedSkipText, this::chooseFeedSkip)
         ));
-
-        addCatalog(defs, ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_FEED);
 
         return defs;
     }
@@ -3244,15 +3270,41 @@ public class FeaturesFragment extends Fragment {
         ));
 
         // Theme extras: Material You accent + OLED surfaces layer on the custom theme; accent-only
-        // recolor works on its own. The accent color itself is picked inside Instagram.
+        // recolor works on its own, with the accent colour picked here or inside Instagram.
         defs.add(getString(R.string.theme_section_extras));
         defs.add(Arrays.asList(
                 createSwitch(R.drawable.ic_palette, getString(R.string.theme_dynamic_accent), "themeDynamicAccent"),
                 createSwitch(R.drawable.ic_palette, getString(R.string.theme_oled_surfaces), "themeOledSurfaces"),
-                createSwitch(R.drawable.ic_palette, getString(R.string.theme_accent_only), "themeAccentOnly")
+                createSwitch(R.drawable.ic_palette, getString(R.string.theme_accent_only), "themeAccentOnly"),
+                createValue(R.drawable.ic_palette, getString(R.string.theme_accent_color), this::accentColorText, this::pickAccentColor)
         ));
 
         return defs;
+    }
+
+    /** The accent used by "Recolor accent only": its name, or #RRGGBB for one not on the list. */
+    private String accentColorText() {
+        int color = localCache.getInt("themeAccentColor", 0xFF3897F0);
+        int i = ps.reso.instaeclipse.utils.feature.ThemeAccents.indexOf(color);
+        return i >= 0 ? getString(ps.reso.instaeclipse.utils.feature.ThemeAccents.NAMES[i])
+                : ps.reso.instaeclipse.utils.feature.ThemeAccents.hex(color);
+    }
+
+    /** Same colours as the picker inside Instagram (ThemeAccents). */
+    private void pickAccentColor() {
+        int[] names = ps.reso.instaeclipse.utils.feature.ThemeAccents.NAMES;
+        String[] labels = new String[names.length];
+        for (int i = 0; i < names.length; i++) labels[i] = getString(names[i]);
+        int sel = Math.max(0, ps.reso.instaeclipse.utils.feature.ThemeAccents.indexOf(localCache.getInt("themeAccentColor", 0xFF3897F0)));
+        GlassDialogs.builder(requireContext())
+                .setTitle(getString(R.string.theme_accent_color))
+                .setSingleChoiceItems(labels, sel, (dialog, which) -> {
+                    putIntPref("themeAccentColor", ps.reso.instaeclipse.utils.feature.ThemeAccents.COLORS[which]);
+                    dialog.dismiss();
+                    if (isAdded()) adapter.refreshValues();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     private void loadCosmeticsMenu() {
