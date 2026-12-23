@@ -139,14 +139,23 @@ public final class PatchedCopy {
     private static Result toDownloads(Context ctx, File patched, String name, BooleanSupplier stopped)
             throws IOException {
         ContentResolver cr = ctx.getContentResolver();
+        try {
+            return toDownloadsAs(cr, patched, name, stopped);
+        } catch (Stopped e) {
+            throw e;
+        } catch (RuntimeException e) {
+            // Android still says the name is taken: keep the copy under a new name instead.
+            ModuleLog.line("[patcher] saving as " + name + " failed, trying a new name", e);
+            return toDownloadsAs(cr, patched, numbered(name, 1), stopped);
+        }
+    }
+
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.Q)
+    private static Result toDownloadsAs(ContentResolver cr, File patched, String name, BooleanSupplier stopped)
+            throws IOException {
         dropUnfinished(cr, name);
-        ContentValues values = new ContentValues();
-        values.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
-        values.put(MediaStore.MediaColumns.MIME_TYPE, mimeFor(name));
-        values.put(MediaStore.MediaColumns.RELATIVE_PATH, RELATIVE_PATH);
-        values.put(MediaStore.MediaColumns.IS_PENDING, 1);
-        Uri uri = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
-        if (uri == null) throw new IOException("Android refused a new file in Download");
+        dropStale(cr, name);
+        Uri uri = insertRow(cr, name);
         boolean done = false;
         try {
             write(cr, patched, uri, stopped);
@@ -164,6 +173,70 @@ public final class PatchedCopy {
             if (!done) {
                 try { cr.delete(uri, null, null); } catch (RuntimeException ignored) { }
             }
+        }
+    }
+
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.Q)
+    private static Uri insertRow(ContentResolver cr, String name) throws IOException {
+        ContentValues values = new ContentValues();
+        values.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+        values.put(MediaStore.MediaColumns.MIME_TYPE, mimeFor(name));
+        values.put(MediaStore.MediaColumns.RELATIVE_PATH, RELATIVE_PATH);
+        values.put(MediaStore.MediaColumns.IS_PENDING, 1);
+        Uri uri = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+        if (uri == null) throw new IOException("Android refused a new file in Download");
+        return uri;
+    }
+
+    /**
+     * A saved copy deleted behind Android's back (some file managers, {@code rm}) leaves its row.
+     * Android then renames the new file into place but can't publish it: "UNIQUE constraint
+     * failed: files._data". Drop our rows for this name whose file is really gone.
+     */
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.Q)
+    private static void dropStale(ContentResolver cr, String name) {
+        String where = MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME + "=?";
+        String[] whereArgs = {RELATIVE_PATH + "/", name};
+        try (Cursor c = queryAll(cr, where, whereArgs)) {
+            while (c != null && c.moveToNext()) {
+                Uri row = android.content.ContentUris.withAppendedId(
+                        MediaStore.Downloads.EXTERNAL_CONTENT_URI, c.getLong(0));
+                if (!fileGone(cr, row)) continue;
+                try {
+                    cr.delete(row, null, null);
+                    ModuleLog.line("[patcher] dropped a stale Download entry for " + name);
+                } catch (RuntimeException e) {
+                    ModuleLog.line("[patcher] could not drop a stale Download row", e);
+                }
+            }
+        } catch (RuntimeException e) {
+            ModuleLog.line("[patcher] could not look for a stale Download row", e);
+        }
+    }
+
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.Q)
+    @Nullable
+    private static Cursor queryAll(ContentResolver cr, String where, String[] whereArgs) {
+        String[] cols = {MediaStore.MediaColumns._ID};
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            return cr.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cols, where, whereArgs, null);
+        }
+        android.os.Bundle args = new android.os.Bundle();
+        args.putInt(MediaStore.QUERY_ARG_MATCH_PENDING, MediaStore.MATCH_INCLUDE);
+        args.putInt(MediaStore.QUERY_ARG_MATCH_TRASHED, MediaStore.MATCH_INCLUDE);
+        args.putString(ContentResolver.QUERY_ARG_SQL_SELECTION, where);
+        args.putStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, whereArgs);
+        return cr.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cols, args, null);
+    }
+
+    /** True only when opening the row's file says it isn't there. */
+    private static boolean fileGone(ContentResolver cr, Uri row) {
+        try (ParcelFileDescriptor fd = cr.openFileDescriptor(row, "r")) {
+            return fd == null;
+        } catch (java.io.FileNotFoundException e) {
+            return true;
+        } catch (IOException | RuntimeException e) {
+            return false;
         }
     }
 
@@ -219,10 +292,16 @@ public final class PatchedCopy {
     /** A name in {@code dir} not used yet: name, name (1), name (2)... */
     static File free(File dir, String name) {
         File f = new File(dir, name);
+        for (int i = 1; f.exists() && i < 1000; i++) f = new File(dir, numbered(name, i));
+        return f;
+    }
+
+    /** "name (i).ext" */
+    @NonNull
+    static String numbered(@NonNull String name, int i) {
         int dot = name.lastIndexOf('.');
         String stem = dot > 0 ? name.substring(0, dot) : name, ext = dot > 0 ? name.substring(dot) : "";
-        for (int i = 1; f.exists() && i < 1000; i++) f = new File(dir, stem + " (" + i + ")" + ext);
-        return f;
+        return stem + " (" + i + ")" + ext;
     }
 
     private static Result toFolder(Context ctx, File patched, String name, @Nullable Uri folderUri,

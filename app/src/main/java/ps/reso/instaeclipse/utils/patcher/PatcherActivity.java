@@ -569,11 +569,14 @@ public final class PatcherActivity extends SubScreenActivity {
         barStatus.setEllipsize(android.text.TextUtils.TruncateAt.END);
 
         barButtons = new LinearLayout(this);
-        backButton = Ui.button(this, getString(R.string.ui_back), false, this::barBack);
-        nextButton = Ui.button(this, "", true, this::barNext);
+        // Labels wrap or shrink to show whole at any font size and in every language.
+        backButton = FitButton.of(this, getString(R.string.ui_back), false, this::barBack);
+        nextButton = FitButton.of(this, "", true, this::barNext);
+        // Large fonts: both buttons keep room for two lines, so the bar never jumps between pages.
+        boolean big = getResources().getConfiguration().fontScale >= 1.3f;
         for (MaterialButton b : new MaterialButton[]{backButton, nextButton}) {
             b.setMinHeight(Ui.dp(this, 52));
-            b.setMaxLines(2);
+            if (big) b.setMinLines(2);
         }
         // The log has a fixed place here, so a growing page never pushes it out of reach.
         logButton = ScreenHeader.iconButton(this, R.drawable.m3_log, R.string.patch_log, this::openLog);

@@ -40,4 +40,11 @@ public class PatchedCopyTest {
         assertTrue(new File(dir, "a (1).apk").createNewFile());
         assertEquals("a (2).apk", PatchedCopy.free(dir, "a.apk").getName());
     }
+
+    @Test
+    public void numberedKeepsTheExtension() {
+        assertEquals("ig-lspatch (1).apks", PatchedCopy.numbered("ig-lspatch.apks", 1));
+        assertEquals("a.b (3).apk", PatchedCopy.numbered("a.b.apk", 3));
+        assertEquals("noext (2)", PatchedCopy.numbered("noext", 2));
+    }
 }
