@@ -37,6 +37,45 @@ import ps.reso.instaeclipse.mods.ui.theme.IgThemeEngine;
  * hardware-safe outer floating shadows, and animated liquid selection lenses.
  */
 public final class GlassLook {
+
+    /** Shortest gap between two recordings of one glass backdrop: at most 60 a second. */
+    static final long BACKDROP_GAP_MS = 16;
+
+    /**
+     * Paces one glass surface's backdrop. Recording the backdrop walks and redraws every view
+     * behind the glass and blurs it again; at 120 Hz that was most of the lag while the feed
+     * scrolls. Between two recordings (under 16 ms apart, same place and size) the last blurred
+     * picture is drawn again, and one redraw is queued so the glass ends on the latest content.
+     */
+    static final class Pace {
+        private long at;
+        private long key = Long.MIN_VALUE;
+        private boolean queued;
+
+        /** True: record the backdrop now. False: keep the last one (a catch-up redraw is queued). */
+        boolean due(View host, long geometry, boolean hasPicture) {
+            long now = android.os.SystemClock.uptimeMillis();
+            if (geometry != key || !hasPicture || now - at >= BACKDROP_GAP_MS) {
+                key = geometry;
+                at = now;
+                return true;
+            }
+            if (!queued) {
+                queued = true;
+                host.postOnAnimationDelayed(() -> {
+                    queued = false;
+                    host.invalidate();
+                }, Math.max(1, BACKDROP_GAP_MS - (now - at)));
+            }
+            return false;
+        }
+
+        /** Mixes numbers that decide where and how the backdrop is drawn. */
+        static long mix(long h, float v) {
+            return h * 1_000_003L + Float.floatToIntBits(v);
+        }
+    }
+
     private GlassLook() {}
 
     /** Set once the AGSL shader fails on a device: liquid/clear draw cleanly without the lens. */

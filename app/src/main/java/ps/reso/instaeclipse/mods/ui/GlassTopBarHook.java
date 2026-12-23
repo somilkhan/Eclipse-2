@@ -975,6 +975,7 @@ public final class GlassTopBarHook {
         private final int[] loc = new int[2];
         private final int[] other = new int[2];
         private Object clipNode, blurNode, lensShader;
+        private final GlassLook.Pace pace = new GlassLook.Pace();
         private int effectKey = Integer.MIN_VALUE, fadeFrom = -1, fadeTo = -1;
         private boolean drawing, failedLogged;
         boolean heavy;
@@ -1136,6 +1137,13 @@ public final class GlassTopBarHook {
             v.getLocationInWindow(loc);
             float ox = loc[0] + g.left - m, oy = loc[1] + g.top - m;
 
+            long geo = GlassLook.Pace.mix(GlassLook.Pace.mix(GlassLook.Pace.mix(GlassLook.Pace.mix(GlassLook.Pace.mix(
+                    GlassLook.Pace.mix(key, g.left), g.top), g.right), g.bottom), ox), oy);
+            geo = GlassLook.Pace.mix(GlassLook.Pace.mix(geo, opaque), (backdropOwnRect ? 1 : 0) + (noPage ? 2 : 0));
+            if (!pace.due(v, geo, blur.hasDisplayList() && clip.hasDisplayList())) {
+                c.drawRenderNode(clip);                          // the last backdrop, still in place
+                return true;
+            }
             blur.setPosition(0, 0, bw, bh);
             RecordingCanvas rc = blur.beginRecording(bw, bh);
             recording++;

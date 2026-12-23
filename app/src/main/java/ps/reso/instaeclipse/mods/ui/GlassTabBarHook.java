@@ -1516,6 +1516,7 @@ public final class GlassTabBarHook {
         private Object clipNode, blurNode, lensShader;
         private int effectKey = Integer.MIN_VALUE;
         private boolean drawing;
+        private final GlassLook.Pace pace = new GlassLook.Pace();
 
         Glass(float density) {
             this.density = density;
@@ -1653,6 +1654,13 @@ public final class GlassTabBarHook {
             float visRight = barParentX + px + ((b.right + m) - px) * sx;
             float visBottom = barParentY + py + ((b.bottom + m) - py) * sy;
 
+            long geo = GlassLook.Pace.mix(GlassLook.Pace.mix(GlassLook.Pace.mix(GlassLook.Pace.mix(GlassLook.Pace.mix(
+                    GlassLook.Pace.mix(GlassLook.Pace.mix(key, b.left), b.top), b.right), b.bottom), visLeft), visTop), sx * 31f + sy);
+            geo = GlassLook.Pace.mix(GlassLook.Pace.mix(geo, opaque), radius);
+            if (!moved && !pace.due(bar, geo, blur.hasDisplayList() && clip.hasDisplayList())) {
+                c.drawRenderNode(clip);                          // the last backdrop, still in place
+                return true;
+            }
             blur.setPosition(0, 0, bw, bh);
             GlassLook.sawTextureVideo = false;
             RecordingCanvas rc = blur.beginRecording(bw, bh);

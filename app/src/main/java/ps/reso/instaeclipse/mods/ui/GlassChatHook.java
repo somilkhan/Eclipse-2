@@ -2194,6 +2194,7 @@ public final class GlassChatHook {
         private final RectF rect = new RectF();
         private final int[] loc = new int[2], other = new int[2];
         private Object clipNode, blurNode, lensShader;
+        private final GlassLook.Pace pace = new GlassLook.Pace();
         private int effectKey = Integer.MIN_VALUE;
         private boolean drawing, failedLogged;
 
@@ -2278,6 +2279,13 @@ public final class GlassChatHook {
             int bw = w + 2 * m, bh = h + 2 * m;
             v.getLocationInWindow(loc);
             float ox = loc[0] + b.left - m, oy = loc[1] + b.top - m;
+            long geo = GlassLook.Pace.mix(GlassLook.Pace.mix(GlassLook.Pace.mix(GlassLook.Pace.mix(GlassLook.Pace.mix(
+                    GlassLook.Pace.mix(GlassLook.Pace.mix(key, b.left), b.top), b.right), b.bottom), ox), oy), radius);
+            geo = GlassLook.Pace.mix(geo, color);
+            if (!moved && !pace.due(v, geo, blur.hasDisplayList() && clip.hasDisplayList())) {
+                c.drawRenderNode(clip);                          // the last backdrop, still in place
+                return true;
+            }
             blur.setPosition(0, 0, bw, bh);
             RecordingCanvas rc = blur.beginRecording(bw, bh);
             try {
