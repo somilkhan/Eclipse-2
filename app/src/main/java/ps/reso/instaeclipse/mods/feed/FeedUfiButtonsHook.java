@@ -99,9 +99,7 @@ public final class FeedUfiButtonsHook {
         if (renderMethod == null) {
             ModuleLog.line(TAG + "❌ action bar component not found");
             FeatureStatusTracker.setMissing("FeedUfiSave", "the post action bar was not found in this Instagram version");
-            FeatureStatusTracker.setMissing("HideFeedSaveButton", "the post action bar was not found in this Instagram version");
             FeatureStatusTracker.setMissing("FeedUfiRepost", "the post action bar was not found in this Instagram version");
-            FeatureStatusTracker.setMissing("HideFeedRepostButton", "the post action bar was not found in this Instagram version");
             return;
         }
         ModuleLog.line(TAG + "bar render " + renderMethod.getDeclaringClass().getName() + "." + renderMethod.getName());
@@ -194,7 +192,6 @@ public final class FeedUfiButtonsHook {
             if (installSaveHelper(bridge, cl, context, renderMethod)) return;
             ModuleLog.line(TAG + "⚠️ save flag and save helper not found");
             FeatureStatusTracker.setMissing("FeedUfiSave", "the save button switch was not found in this Instagram version");
-            FeatureStatusTracker.setMissing("HideFeedSaveButton", "the save button switch was not found in this Instagram version");
             return;
         }
         saveFlag.setAccessible(true);
@@ -212,12 +209,10 @@ public final class FeedUfiButtonsHook {
                 }
             });
             FeatureStatusTracker.setHooked("FeedUfiSave");
-            FeatureStatusTracker.setHooked("HideFeedSaveButton");
             ModuleLog.line(TAG + "✅ save: " + modelClass.getName() + "." + saveFlag.getName());
         } catch (Throwable t) {
             ModuleLog.line(TAG + "❌ save hook: " + t);
             FeatureStatusTracker.setMissing("FeedUfiSave", "the save button could not be hooked");
-            FeatureStatusTracker.setMissing("HideFeedSaveButton", "the save button could not be hooked");
         }
     }
 
@@ -324,7 +319,6 @@ public final class FeedUfiButtonsHook {
         }
         if (hooked > 0) {
             FeatureStatusTracker.setHooked("FeedUfiSave");
-            FeatureStatusTracker.setHooked("HideFeedSaveButton");
             return true;
         }
         return false;
@@ -344,7 +338,6 @@ public final class FeedUfiButtonsHook {
         if (iconId == 0) {
             ModuleLog.line(TAG + "❌ reposts_ufi_icon id not found");
             FeatureStatusTracker.setMissing("FeedUfiRepost", "the repost button was not found in this Instagram version");
-            FeatureStatusTracker.setMissing("HideFeedRepostButton", "the repost button was not found in this Instagram version");
             return;
         }
         Class<?> ctxType = barRender.getParameterTypes()[0];
@@ -384,12 +377,10 @@ public final class FeedUfiButtonsHook {
         }
         if (hooked > 0) {
             FeatureStatusTracker.setHooked("FeedUfiRepost");
-            FeatureStatusTracker.setHooked("HideFeedRepostButton");
             ModuleLog.line(TAG + "✅ repost: " + hooked + " component(s)");
         } else {
             ModuleLog.line(TAG + "❌ repost component not found");
             FeatureStatusTracker.setMissing("FeedUfiRepost", "the repost button was not found in this Instagram version");
-            FeatureStatusTracker.setMissing("HideFeedRepostButton", "the repost button was not found in this Instagram version");
         }
     }
 

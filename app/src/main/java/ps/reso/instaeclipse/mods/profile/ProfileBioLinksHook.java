@@ -92,7 +92,7 @@ public final class ProfileBioLinksHook {
                 FeatureStatusTracker.setMissing(STATUS, "the bio links state was not found in this Instagram version");
                 return;
             }
-            FeatureStatusTracker.setHooked(STATUS);
+            FeatureStatusTracker.setHooked("HideProfileBioLinks");
             ModuleLog.line(TAG + "✅ iface=" + iface.getName() + " links=" + names[1] + " none=" + names[2]
                     + " holders=" + (names.length - 3) + " ctors=" + hooked);
         } catch (Throwable t) {

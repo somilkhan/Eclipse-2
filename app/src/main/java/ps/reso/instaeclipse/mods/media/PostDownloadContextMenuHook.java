@@ -385,7 +385,7 @@ public class PostDownloadContextMenuHook {
 
         if (downloadOptionValue != null) FeatureStatusTracker.setHooked("PostDownload");
         if (copyLinkOptionValue != null) FeatureStatusTracker.setHooked("CopyMediaLink");
-        if (externalOptionValue != null) FeatureStatusTracker.setHooked(ExternalDownloader.STATUS);
+        if (externalOptionValue != null) FeatureStatusTracker.setHooked("ExternalDownloader");
         else FeatureStatusTracker.setMissing(ExternalDownloader.STATUS,
                 "MediaOption " + ExternalDownloader.CARRIER + " (row carrier) is gone on this Instagram");
         ModuleLog.line("(InstaEclipse | Post) ✅ Post menu inject hook installed");

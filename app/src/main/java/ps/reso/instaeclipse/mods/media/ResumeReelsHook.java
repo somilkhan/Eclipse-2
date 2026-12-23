@@ -125,7 +125,7 @@ public class ResumeReelsHook {
                     } catch (Throwable ignored) { }
                 }
             });
-            FeatureStatusTracker.setHooked(STATUS);
+            FeatureStatusTracker.setHooked("ResumeReels");
             ModuleLog.line(TAG + "✅ hooked " + player.getName() + "." + pause.getName() + " / " + prepare.getName());
         } catch (Throwable t) {
             FeatureStatusTracker.setBroken(STATUS, String.valueOf(t));

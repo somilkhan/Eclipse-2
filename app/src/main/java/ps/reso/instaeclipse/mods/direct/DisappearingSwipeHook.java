@@ -255,6 +255,6 @@ public final class DisappearingSwipeHook {
         }
         ModuleLog.line(TAG + "✅ setup " + setup.getDeclaringClass().getName() + "." + setup.getName()
                 + ", gate " + gate.getDeclaringClass().getName() + "." + gate.getName() + extra);
-        FeatureStatusTracker.setHooked(STATUS);
+        FeatureStatusTracker.setHooked("DisappearingSwipe");
     }
 }

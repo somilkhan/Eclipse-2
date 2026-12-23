@@ -76,7 +76,7 @@ public final class CopyProfileUsernameHook {
                 XposedBridge.hookMethod(m, after);
                 n++;
             }
-            FeatureStatusTracker.setHooked(STATUS);
+            FeatureStatusTracker.setHooked("CopyProfileUsername");
             ModuleLog.line(TAG + "✅ installed on " + BAR + " (" + n + " hooks)");
         } catch (Throwable t) {
             ModuleLog.line(TAG + "❌ " + t);

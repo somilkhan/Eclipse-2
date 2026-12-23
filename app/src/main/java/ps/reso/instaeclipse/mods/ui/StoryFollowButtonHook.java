@@ -77,7 +77,7 @@ public final class StoryFollowButtonHook {
                 hide(comp, param.args);
             }
         });
-        FeatureStatusTracker.setHooked(STATUS);
+        FeatureStatusTracker.setHooked("HideStoryFollowButton");
         ModuleLog.line(TAG + "✅ bind " + bind.getDeclaringClass().getName() + "." + bind.getName()
                 + " name " + name.getDeclaringClass().getName() + "." + name.getName());
     }

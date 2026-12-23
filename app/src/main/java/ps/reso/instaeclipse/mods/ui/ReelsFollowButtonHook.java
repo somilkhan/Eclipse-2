@@ -64,7 +64,7 @@ public class ReelsFollowButtonHook {
                 ModuleLog.line(TAG + "❌ no FollowButtonBase(Context, ...) constructor");
                 return;
             }
-            FeatureStatusTracker.setHooked(STATUS);
+            FeatureStatusTracker.setHooked("HideReelsFollowButton");
             // The Extras "Clean up Reels: no Follow button" switch shares this path: its Litho
             // render hook (ReelsCleanupHook) finds nothing on 460, where the marker moved into a
             // private two-argument helper.

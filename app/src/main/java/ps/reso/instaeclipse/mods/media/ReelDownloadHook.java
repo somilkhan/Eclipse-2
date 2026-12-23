@@ -440,7 +440,7 @@ public class ReelDownloadHook {
                 }
                 controllerClass = ctrl;
                 FeatureStatusTracker.setHooked("ReelDownload");
-                FeatureStatusTracker.setHooked(ExternalDownloader.STATUS);
+                FeatureStatusTracker.setHooked("ExternalDownloader");
                 ModuleLog.line("(InstaEclipse | Reel) ✅ sheet row injection: " + ctrlName + " builders=" + hooked
                         + " rowAdders=" + rowAdders.size());
                 return true;

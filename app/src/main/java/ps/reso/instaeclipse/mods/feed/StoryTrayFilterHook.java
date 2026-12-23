@@ -111,7 +111,7 @@ public final class StoryTrayFilterHook {
                     }
                 }
             });
-            FeatureStatusTracker.setHooked(STATUS);
+            FeatureStatusTracker.setHooked("StoryTrayFilter");
             ModuleLog.line(TAG + "✅ merge " + merge.getDeclaringClass().getName() + "." + merge.getName()
                     + " type=" + (reelTypeGetter != null ? reelTypeGetter.getName() : "accessor")
                     + " user=" + (userGetter != null ? userGetter.getName() : "accessor"));
@@ -122,7 +122,7 @@ public final class StoryTrayFilterHook {
 
     /** Called by StoryTrayOrderHook once its tray read hooks are in place. */
     public static void onTrayReadsHooked(ClassLoader cl) {
-        if (ensureIntf(cl)) FeatureStatusTracker.setHooked(STATUS);
+        if (ensureIntf(cl)) FeatureStatusTracker.setHooked("StoryTrayFilter");
     }
 
     private static List<Method> resolve(DexKitBridge bridge, ClassLoader cl) {

@@ -52,7 +52,7 @@ public final class HideHiddenRequestsHook {
                             collapse(row);
                         }
                     });
-            FeatureStatusTracker.setHooked(STATUS);
+            FeatureStatusTracker.setHooked("HideHiddenRequests");
             ModuleLog.line(TAG + "✅ Hooked LayoutInflater.inflate for " + LAYOUT);
         } catch (Throwable t) {
             ModuleLog.line(TAG + "❌ " + t);

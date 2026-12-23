@@ -188,7 +188,7 @@ public final class FeedPostPartsHook {
         if (likesLine != null && hookNoComponent(likesLine, flag, "likes line")) hooked++;
 
         if (hooked > 0) {
-            FeatureStatusTracker.setHooked(KEY_LIKE);
+            FeatureStatusTracker.setHooked("HideFeedLikeButton");
             ModuleLog.line(TAG + "✅ like: " + hooked + " component(s)");
         } else {
             FeatureStatusTracker.setMissing(KEY_LIKE, "the Like button component was not found in this Instagram version");
@@ -223,7 +223,7 @@ public final class FeedPostPartsHook {
             }
         }
         if (hooked > 0) {
-            FeatureStatusTracker.setHooked(KEY_CAPTIONS);
+            FeatureStatusTracker.setHooked("HideFeedCaptions");
             ModuleLog.line(TAG + "✅ caption: " + hooked + " component(s)");
         } else {
             FeatureStatusTracker.setMissing(KEY_CAPTIONS, "the caption component was not found in this Instagram version");
@@ -255,11 +255,11 @@ public final class FeedPostPartsHook {
             ModuleLog.line(TAG + "⚠️ bubbles: " + t);
         }
         if (hooked == 1) {
-            FeatureStatusTracker.setHooked(KEY_BUBBLES);
+            FeatureStatusTracker.setHooked("HideFeedActivityBubbles");
         } else if (hooked == 0) {
             FeatureStatusTracker.setMissing(KEY_BUBBLES, "the activity bubbles row was not found in this Instagram version");
         } else {
-            FeatureStatusTracker.setHooked(KEY_BUBBLES);
+            FeatureStatusTracker.setHooked("HideFeedActivityBubbles");
             ModuleLog.line(TAG + "⚠️ bubbles: " + hooked + " use cases hooked");
         }
     }
