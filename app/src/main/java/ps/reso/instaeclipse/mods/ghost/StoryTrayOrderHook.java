@@ -89,6 +89,7 @@ public final class StoryTrayOrderHook {
             });
             reads++;
         }
+        ps.reso.instaeclipse.mods.feed.StoryTrayFilterHook.onTrayReadsHooked(cl);
         ModuleLog.line(TAG + "✅ " + filter.getDeclaringClass().getName() + "." + filter.getName()
                 + " seen=" + isSeen.getDeclaringClass().getName() + "." + isSeen.getName()
                 + " reads=" + reads);
@@ -96,7 +97,31 @@ public final class StoryTrayOrderHook {
 
     private static List<Object> sort(Object result, Object session) {
         if (session == null) return null;
-        return order(result, session, isSeen, userId(session), SEEN_AT_FIRST);
+        String me = userId(session);
+        List<Object> ordered = order(result, session, isSeen, me, SEEN_AT_FIRST);
+        List<Object> filtered = filter(ordered != null ? ordered : result, me);
+        return filtered != null ? filtered : ordered;
+    }
+
+    /**
+     * Story tray filter (StoryTrayFilterHook): drops filtered reels from what ReelStore hands
+     * out; your own story is always kept. Null when the filter is off or drops nothing.
+     */
+    private static List<Object> filter(Object list, String me) {
+        if (!(list instanceof List<?> reels) || reels.isEmpty()) return null;
+        try {
+            Class<?> reelClass = isSeen.getDeclaringClass();
+            return ps.reso.instaeclipse.mods.feed.StoryTrayFilterHook.filterReels(reels, reel -> {
+                if (!reelClass.isInstance(reel)) return true; // unknown objects stay
+                try {
+                    return isOwn(reel, reelClass, me);
+                } catch (Throwable t) {
+                    return true;
+                }
+            });
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     static List<Object> order(Object result, Object session, Method seenCheck, String me) {

@@ -932,7 +932,7 @@ public final class StoryTrayHook {
     public static void watchActivity(Activity a) {
         if (a == null) return;
         try {
-            if (FeatureFlags.storyTrayScale >= 100 && scaledContainers.isEmpty()) return;
+            if (!sizeActive() && scaledContainers.isEmpty()) return;
             if (trayId == 0) {
                 @SuppressLint("DiscouragedApi")
                 int id = a.getResources().getIdentifier("reels_tray_container", "id", a.getPackageName());
@@ -944,7 +944,7 @@ public final class StoryTrayHook {
             apply(decor);
             if (!watched.add(decor)) return;
             decor.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
-                if (FeatureFlags.storyTrayScale >= 100 && scaledContainers.isEmpty()) return;
+                if (!sizeActive() && scaledContainers.isEmpty()) return;
                 if (!pending.add(decor)) return;
                 MAIN.postDelayed(() -> {
                     pending.remove(decor);
@@ -964,21 +964,97 @@ public final class StoryTrayHook {
         // Single-id lookup instead of a full-tree walk on every resume/layout.
         View tray = trayId != 0 ? decor.findViewById(trayId) : null;
         if (tray instanceof ViewGroup g) {
-            scale(g, FeatureFlags.storyTrayScale);
+            scale(g, targetPercent(g));
             return;
         }
         // Tray id changed / not in this window yet: restore anything we scaled before.
         for (View v : new ArrayList<>(scaledContainers)) {
-            if (v instanceof ViewGroup g && g.getRootView() == decor) scale(g, FeatureFlags.storyTrayScale);
+            if (v instanceof ViewGroup g && g.getRootView() == decor) scale(g, targetPercent(g));
         }
+    }
+
+    // ---- custom avatar size (StoryRingSize) ----
+    //
+    // Instagram sizes the tray avatar itself (459 X.01BB / 460 X.04nU constructor: the screen
+    // width split into slots, clamped to 66..100 dp). Instead of changing that math, the measured
+    // avatar is compared with the chosen size and the tray list is scaled by the ratio, with the
+    // same machinery as the tray size above, so it can also grow.
+
+    /** Tag on the tray list: the measured avatar (ring) size in px, at Instagram's own scale. */
+    private static final int AVATAR_PX_TAG = 0x7e1e0284;
+    /** Unknown target: leave the tray as it is for now (avatar not laid out yet). */
+    private static final int PERCENT_UNKNOWN = -1;
+    public static final int RING_MIN_DP = 40, RING_MAX_DP = 160;
+
+    /** Either size option wants the tray changed. */
+    private static boolean sizeActive() {
+        return FeatureFlags.customStoryRingSize || FeatureFlags.storyTrayScale < 100;
+    }
+
+    /**
+     * Percent to scale the tray list by: the custom avatar size over the measured one when
+     * customStoryRingSize is on, else storyTrayScale (which only shrinks).
+     */
+    private static int targetPercent(ViewGroup container) {
+        if (!FeatureFlags.customStoryRingSize) return FeatureFlags.storyTrayScale;
+        int dp = Math.max(RING_MIN_DP, Math.min(RING_MAX_DP, FeatureFlags.storyRingSizeDp));
+        int avatar = avatarPx(container);
+        if (avatar <= 0) return PERCENT_UNKNOWN;
+        float density = container.getResources().getDisplayMetrics().density;
+        int percent = Math.round(dp * density * 100f / avatar);
+        if (Math.abs(percent - 100) <= 2) return 100;
+        return Math.max(30, Math.min(300, percent));
+    }
+
+    /**
+     * Instagram's avatar size in the tray: the largest square view in the first laid-out tray
+     * item (the ring around the avatar). Unscaled layout size, so scaling never feeds back.
+     */
+    private static int avatarPx(ViewGroup container) {
+        if (container.getChildCount() == 0) return 0;
+        View list = container.getChildAt(0);
+        if (list.getTag(AVATAR_PX_TAG) instanceof Integer cached) return cached;
+        if (!(list instanceof ViewGroup lg)) return 0;
+        float density = container.getResources().getDisplayMetrics().density;
+        int min = Math.round(30 * density);
+        int best = 0;
+        for (int i = 0; i < lg.getChildCount() && best == 0; i++) {
+            View item = lg.getChildAt(i);
+            if (item.getWidth() <= 0 || item.getHeight() <= 0) continue;
+            best = largestSquare(item, min, item.getWidth());
+            if (best == 0 && i == lg.getChildCount() - 1) {
+                // Compose / custom-drawn item: no square child. Its width is the avatar plus
+                // Instagram's side padding (about 12%).
+                best = Math.round(item.getWidth() * 0.88f);
+            }
+        }
+        if (best > 0) {
+            list.setTag(AVATAR_PX_TAG, best);
+            ModuleLog.line(TAG + "tray avatar " + Math.round(best / density) + "dp");
+        }
+        return best;
+    }
+
+    private static int largestSquare(View v, int min, int max) {
+        int best = 0;
+        int w = v.getWidth(), h = v.getHeight();
+        if (w >= min && w <= max && Math.abs(w - h) <= 2 && v.getVisibility() == View.VISIBLE) best = w;
+        if (v instanceof ViewGroup g) {
+            for (int i = 0; i < g.getChildCount(); i++) {
+                best = Math.max(best, largestSquare(g.getChildAt(i), min, max));
+            }
+        }
+        return best;
     }
 
     /** Scales the tray's list to {@code percent} of its size; 100 puts Instagram's layout back. */
     private static void scale(ViewGroup container, int percent) {
         if (container.getChildCount() == 0) return;
         View list = container.getChildAt(0);
+        if (percent == PERCENT_UNKNOWN) return;
         Object saved = list.getTag(ORIGINAL_HEIGHT_TAG);
-        if (percent >= 100 || percent < 30) {
+        boolean custom = FeatureFlags.customStoryRingSize;
+        if (percent < 30 || (custom ? percent == 100 : percent >= 100)) {
             if (saved == null) return;
             list.setScaleX(1f);
             list.setScaleY(1f);
@@ -1013,6 +1089,6 @@ public final class StoryTrayHook {
         container.setLayoutParams(clp);
         container.setClipChildren(true);
         scaledContainers.add(container);
-        FeatureStatusTracker.setHooked("StoryTraySize");
+        FeatureStatusTracker.setHooked(custom ? "StoryRingSize" : "StoryTraySize");
     }
 }
