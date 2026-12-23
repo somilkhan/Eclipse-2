@@ -1661,14 +1661,57 @@ public final class GlassChatHook {
 
         private void clearCapsuleFill(View v) {
             Drawable d = v.getBackground();
-            if (d == null || d == pill) return;
+            if (d == null || d == pill || d instanceof StripFill) return;
             if (!capsuleCleared.containsKey(v)) capsuleCleared.put(v, d);
-            v.setBackground(null);
+            // A fill that reaches the screen bottom also paints the nav bar strip. On Android 15+
+            // the strip is transparent, so clearing the whole fill shows the inbox underneath.
+            // Keep only that strip.
+            int strip = navStripUnder(v);
+            if (strip > 0) {
+                v.setBackground(new StripFill(d, strip));
+                ModuleLog.line(TAG + "composer fill kept under the nav bar: " + strip + "px on " + viewName(v));
+            } else {
+                v.setBackground(null);
+            }
+        }
+
+        private int navStripUnder(View v) {
+            try {
+                android.view.WindowInsets wi = v.getRootWindowInsets();
+                if (wi == null) return 0;
+                int nav = wi.getSystemWindowInsetBottom();
+                if (nav <= 0) return 0;
+                int[] at = new int[2];
+                v.getLocationInWindow(at);
+                View root = v.getRootView();
+                int gap = root.getHeight() - (at[1] + v.getHeight());
+                return gap <= 2 && v.getHeight() > nav ? nav : 0;
+            } catch (Throwable t) {
+                return 0;
+            }
+        }
+
+        /** Draws the original fill only in the bottom strip of the view. */
+        private static final class StripFill extends Drawable {
+            private final Drawable orig;
+            private final int strip;
+            StripFill(Drawable orig, int strip) { this.orig = orig; this.strip = strip; }
+            @Override public void draw(android.graphics.Canvas c) {
+                Rect b = getBounds();
+                int save = c.save();
+                c.clipRect(b.left, Math.max(b.top, b.bottom - strip), b.right, b.bottom);
+                orig.setBounds(b);
+                orig.draw(c);
+                c.restoreToCount(save);
+            }
+            @Override public void setAlpha(int a) { orig.setAlpha(a); }
+            @Override public void setColorFilter(android.graphics.ColorFilter f) { orig.setColorFilter(f); }
+            @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
         }
 
         private void restoreCapsule() {
             for (Map.Entry<View, Drawable> e : new java.util.HashMap<>(capsuleCleared).entrySet()) {
-                if (e.getKey() != null && e.getKey().getBackground() == null) e.getKey().setBackground(e.getValue());
+                if (e.getKey() != null && (e.getKey().getBackground() == null || e.getKey().getBackground() instanceof StripFill)) e.getKey().setBackground(e.getValue());
             }
             capsuleCleared.clear();
             View target = pillTargetRef.get();
