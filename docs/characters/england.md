@@ -2,7 +2,7 @@
 
 Subjects
 - A Life Guards trooper of the Household Cavalry on a black horse (full ring hero, riding round).
-- A Foot Guards sentry in bearskin cap and scarlet tunic (small ring bust, chat sentry).
+- A Foot Guards sentry in bearskin cap and scarlet tunic (small ring bust).
 - Horse Guards, Whitehall: Palladian front, clock turret over the arch, mounted sentry boxes (chat).
 
 ## Reference notes
@@ -41,18 +41,19 @@ Subjects
 ## Full ring
 Band = scarlet cloth tube with raised gold braid at both edges and small enamelled Tudor roses,
 lit (bevel, top-left key, specular on braid). The hero: a 3D raymarched Life Guard on a black horse
-walking clockwise round the ring once per 24 s, legs in a walk cycle (period 1 s), plume swaying
-slightly, a soft ground shadow on the band. Outline ring of ink so it reads on any photo.
+walking clockwise round the ring once per 24 s, about 5.5 strokes tall (hooves on the band, helmet
+over the photo edge inside its own sector), legs in a trot cycle (period 1 s), plume swaying
+slightly, a soft ground shadow on the band. Thin ink outline so it reads on any photo.
 
 ## Small ring
 Two-colour scarlet/gold band, a Foot Guard bust sticker riding round: black bearskin (shaded with a
 key-light gradient and one sheen), face, scarlet chest with white belt; thick ink outline.
 
 ## Chat
-Grey-blue London sky with slow clouds; Horse Guards' stone front at the lower third with the clock
-turret and cupola (lit from the upper left, shadowed arches, depth haze); a mounted Life Guard in
-his sentry box modelled in 3D at the lower right, a Foot Guard sentry box at the lower left; quiet
-middle. One slow event: the clock hands move and the horse shifts its head now and then.
+Grey-blue London sky with slow clouds on a 120 s loop; Horse Guards' stone front at the bottom with
+the clock turret and cupola (sun from the left, cornice shadows, dark arches, depth haze); a
+mounted Life Guard in each stone sentry box either side of the arches, modelled in 3D (one march,
+mirrored), facing out. Quiet middle. Slow events: the minute hand turns, the horses nod (40 s).
 
 ## What NOT to do
 - No Union Jack, Big Ben, red buses or phone boxes (those belong to the UK character).

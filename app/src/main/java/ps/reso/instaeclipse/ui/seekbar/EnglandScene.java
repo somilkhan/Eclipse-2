@@ -8,8 +8,8 @@ final class EnglandScene {
 
     private EnglandScene() {}
 
-    // England: the band is navy cloth with gold braid and red-and-white Tudor roses; a guard
-    // in a scarlet tunic and tall bearskin cap marches round it, rifle at the shoulder.
+    // England: a scarlet cloth band with gold cord and enamelled Tudor roses; a Life Guard of the
+    // Household Cavalry on a black horse, modelled in 3D, walks round it.
     static final String RING = """
             // Life Guard on a black horse. Model units: ground y = 0, plume top ~18.4, horse faces +x.
             float enCap(float3 p, float3 a, float3 b, float ra, float rb) {
@@ -54,11 +54,11 @@ final class EnglandScene {
                     return p.y > 9.6 ? float4(0.95, 0.94, 0.9, 0.25) : float4(0.04, 0.04, 0.05, 1.0);  // breeches, jacked boots
                 if (p.y > 10.0 && p.y < 11.9 && p.x > -3.2 && p.x < 2.2) return float4(0.11, 0.14, 0.3, 0.3);  // saddle cloth
                 if (p.y < 1.1) return float4(0.05, 0.05, 0.05, 0.6);
-                return float4(0.15, 0.12, 0.12, 0.8);                                       // black horse
+                return float4(0.13, 0.1, 0.1, 0.5);                                       // black horse
             }
             float4 enHero(float2 q, float2 ls) {
                 // q in strokes (x forward, y towards the photo), ls = the screen light in that frame.
-                float s = 0.175;
+                float s = 0.3;
                 float2 m = float2(q.x / s, (q.y + 1.0) / s);
                 float3 piv = float3(1.0, 9.2, 0.0);
                 float rad = 11.0, r2 = dot(m - piv.xy, m - piv.xy);
@@ -141,14 +141,14 @@ final class EnglandScene {
                     c = over(c, sqrt(clamp(lc, 0.0, 1.0)), band(p));
                 }
                 // The rider and his shadow on the band.
-                float a = uT / 24.0;
+                float a = fract(uT / 24.0 + 0.5);
                 float2 q = at(p, a);
                 q.y = -q.y;
-                if (abs(q.x) < 2.4 && q.y > -1.3 && q.y < 2.6) {
+                if (abs(q.x) < 4.2 && q.y > -1.3 && q.y < 5.0) {
                     float gA = a * TAU;
                     float2 tq = float2(cos(gA), sin(gA)), nq = float2(sin(gA), -cos(gA));
                     float2 ls = float2(dot(lsc, tq), -dot(lsc, nq));
-                    c = over(c, float3(0.0), 0.45 * exp(-(q.x - 0.25) * (q.x - 0.25) / 1.21 - (q.y + 0.95) * (q.y + 0.95) / 0.05));
+                    c = over(c, float3(0.0), 0.45 * exp(-(q.x - 0.4) * (q.x - 0.4) / 3.5 - (q.y + 0.95) * (q.y + 0.95) / 0.08));
                     float4 h = enHero(q, ls);
                     c = h + c * (1.0 - h.a);
                 }
@@ -156,9 +156,8 @@ final class EnglandScene {
             }
             """;
 
-    // England: a palace forecourt on a soft grey day. Pale stone front with a columned centre,
-    // black railings with gilded tips, a sentry box with its guard; once a loop a mounted guard
-    // rides slowly past behind the railings.
+    // England: Horse Guards in Whitehall on a soft morning, the clock turret over the arches and a
+    // mounted Life Guard in each sentry box (3D); clouds drift, the clock turns, a horse nods.
     static final String CHAT = """
             // Horse Guards, Whitehall, on a soft London morning: pale stone front, the clock turret
             // and cupola over the arches, and two Life Guards in their sentry boxes, modelled in 3D.
@@ -337,7 +336,7 @@ final class EnglandScene {
             }
             """;
 
-    // England: navy and gold band, one Queen's Guard in a red tunic and a tall black bearskin.
+    // England: scarlet and gold band, one Foot Guard bust in a shaded bearskin and scarlet tunic.
     static final String SMALL = """
             // Shade a flat part like a rounded solid: o = offset from the part's centre / its size.
             float3 enLit(float3 c, float2 o, float2 ls) {
@@ -347,7 +346,7 @@ final class EnglandScene {
             }
             float4 ring(float2 p) {
                 float4 c = sBand(p, float3(0.74, 0.07, 0.1), float3(0.72, 0.54, 0.2), fit(4.0));
-                float k = 2.7, a = uT / 24.0;
+                float k = 2.7, a = fract(uT / 24.0 + 0.5);
                 float2 q = sAt(p, a, k);
                 if (abs(q.x) > 0.8 || q.y < -0.6 || q.y > 1.3) return c;
                 float g = a * TAU;
