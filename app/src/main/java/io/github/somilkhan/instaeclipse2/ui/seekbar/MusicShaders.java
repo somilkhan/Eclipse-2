@@ -1,13 +1,18 @@
 package io.github.somilkhan.instaeclipse2.ui.seekbar;
 
 /**
- * The eight music moods the {@link VibeShaders} characters live in: each mood's ribbon, backdrop and
- * like scene ({@code uScene} = 1, {@code uHold} = 0..1 through the like), with a {@code //@scene}
- * mark where the vibe puts its character. {@link #MLIB} is the shared chibi body the vibes are built on.
+ * The music pack: eight artists as our own stylised 3D chibi caricatures (fan art, drawn from their
+ * well known look only), each riding a ribbon in its own mood. The like plays a small scene
+ * ({@code uScene} = 1, {@code uHold} = 0..1 through the like) the same way the countries do.
+ * No logos, album covers, lyrics or brand marks anywhere.
+ *
+ * One program per artist: {@link SeekBarShaders#LIB} + {@link CountryShaders#LIB} + {@link #MLIB} +
+ * the artist (its {@code //@studio} replaced by {@link SeekBarShaders#STUDIO}) + {@link CountryShaders#MAIN}.
+ * Keep ONE model() call per program: Android 13 refuses larger programs.
  */
-final class MoodShaders {
+final class MusicShaders {
 
-    private MoodShaders() {}
+    private MusicShaders() {}
 
     /** A chibi body standing on y = 0, facing +x (the near side is +z), and its face. */
     static final String MLIB = """
@@ -67,6 +72,21 @@ final class MoodShaders {
             return float4(-1.0);
         }
         float3 shade(float3 c, float3 p, float n) { return c * (1.0 - n + n * noise(p.xy * 7.0 + p.z * 3.0)); }
+        float beardD(float3 p) { return ell(p - C - float3(0.9, -1.55, 0.0), float3(2.3, 1.85, 2.55)); }
+        // A short beard along the jaw, leaving the mouth; lo = how high it reaches on the cheeks.
+        bool beard(float3 p, float lo) {
+            float3 e = p - C;
+            return e.x > -0.6 && e.y < lo + 0.12 * abs(e.z) - 0.35 * max(e.x - 2.0, 0.0);
+        }
+        // The face with a beard over its lower half and the mouth drawn on top.
+        float4 bearded(float3 p, float3 skin, float smile, float3 brow, float3 bc, float lo) {
+            float3 e = p - C;
+            if (beard(p, lo)) {
+                if (e.x > 1.5 && abs(e.z) < 0.62 && abs(e.y + 1.3 + 0.25 * smile * (1.0 - sq(e.z / 0.62))) < 0.11) return float4(0.30, 0.10, 0.10, 0.3);
+                return float4(shade(bc, p, 0.4), 0.15);
+            }
+            return float4(face(p, skin, smile, brow), 0.2);
+        }
         float4 page(float2 p, float2 c, float a, float s) {   // a little notebook page, ruled, turned by a
             float2 q = rot(p - c, a) / s;
             float d = box2(q, float2(1.0, 1.3), 0.08) * s;
@@ -77,14 +97,67 @@ final class MoodShaders {
         }
         """;
 
-    // ---- 1. Mic: a ruled notebook ribbon; the like drops a mic and pages fly up -----------------
+    // ---- 1. Eminem: bleached buzz cut, grey hoodie, a mic; the like drops the mic -----------------
 
-    private static final String MIC = """
+    static final String EMINEM = """
         float3 ribbon(float x, float v) {                     // a ruled notebook page
             float3 c = float3(0.98, 0.97, 0.93);
             if (abs(fract(v * 3.0) - 0.5) < 0.06) c = float3(0.50, 0.65, 0.92);
             if (abs(fract(x / 24.0) - 0.1) < 0.012) c = float3(0.92, 0.32, 0.34);
             return c;
+        }
+        //@char
+        float3 gN = float3(0.0), gF = float3(0.0);
+        float gSw = 0.0;
+        float mic(float3 p) {                                  // in the near hand, held up to the mouth
+            float3 b = gN + float3(0.7, 1.7, -0.7);
+            return min(cap(p, gN, b, 0.32, 0.38), length(p - b - float3(0.15, 0.45, -0.1)) - 0.62);
+        }
+        float hood(float3 p) { return ell(p - float3(-1.5, 9.0, 0.0), float3(1.5, 1.4, 2.3)); }
+        float hair(float3 p) {                                  // a close buzz cut sitting on the head
+            float3 e = p - C;
+            return max(ell(e - float3(-0.1, 0.2, 0.0), float3(3.16, 3.2, 3.1)), 1.5 - e.y - 0.3 * e.x);
+        }
+        bool hasMic() { return uScene < 0.5 || uHold < 0.34; }
+        float map(float3 p, float id) {
+            float b = smin(person(p, gSw, gN, gF), hood(p), 0.5);
+            b = min(b, hair(p));
+            return hasMic() ? min(b, mic(p)) : b;
+        }
+        float4 mat(float3 p, float id) {
+            if (hasMic() && mic(p) < 0.12) {
+                float3 b = gN + float3(0.7, 1.7, -0.7);
+                if (length(p - b - float3(0.15, 0.45, -0.1)) < 0.75) {
+                    float g = step(0.5, fract((p.x + p.y) * 4.0)) * step(0.5, fract((p.x - p.y) * 4.0));
+                    return float4(mix(float3(0.55, 0.57, 0.60), float3(0.78, 0.80, 0.83), g), 1.0);   // the grille
+                }
+                return float4(0.10, 0.10, 0.11, 0.9);
+            }
+            float3 skin = float3(0.96, 0.78, 0.66);
+            if (hair(p) < 0.1 && head(p) > 0.02) return float4(float3(0.99, 0.93, 0.66) * (0.88 + 0.12 * noise(p.xz * 9.0)), 0.3);
+            float k = part(p, gSw, gN, gF);
+            if (k < 0.5) return float4(face(p, skin, 0.25, float3(0.80, 0.70, 0.52)), 0.25);
+            if (k > 3.5) return float4(skin, 0.25);
+            if (k > 1.5 && k < 2.5) return float4(0.96, 0.96, 0.95, 0.4);                      // white sneakers
+            if (k > 0.5 && k < 1.5) return float4(0.16, 0.20, 0.30, 0.15);                     // dark jeans
+            float3 q = float3(p.xy, abs(p.z));
+            if (p.x > 1.7 && q.z > 0.35 && q.z < 0.55 && p.y > 6.6 && p.y < 8.6) return float4(0.95, 0.95, 0.95, 0.2);  // drawstrings
+            return hoodie(p, float3(0.44, 0.45, 0.47));
+        }
+        //@studio
+        float4 hero(float2 p, float k) {
+            gSw = swing();
+            float rap = uTouch * sin(uT * 9.0);
+            gN = float3(2.4, 7.6 + 0.3 * rap, 1.5);                                 // the mic hand near the mouth
+            gF = float3(1.2 + 0.8 * uTouch, 5.6 + 2.2 * uTouch + 0.8 * rap, -2.4);    // the other hand keeps the beat
+            if (uScene > 0.5) {
+                float ou = span(k, 0.18, 0.32);
+                gN = mix(gN, float3(3.6, 8.2, 2.2), ou);                             // arm out to the side for the drop
+                gF = mix(gF, float3(0.5, 5.4, -2.3), ou);
+            }
+            float2 q = p / uPop - float2(0.0, 0.1);
+            float3x3 R = pose(-0.85 - (1.0 - uYaw) * 0.7, 0.12, uLean * 0.5);
+            return over(model(q - float2(0.0, 8.0), R, float3(0.0, 8.0, 0.0), 10.5, 0.0, float3(0.45, 0.42, 0.40)), ground(p, 0.0, 4.0));
         }
         //@scene
         float4 front(float2 p, float k) {
@@ -118,15 +191,49 @@ final class MoodShaders {
         float4 back(float2 p, float k) { return float4(0.0); }
         """;
 
-    // ---- 2. Keys: piano keys and a rain cloud ---------------------------------------------------
+    // ---- 2. NF: dark swept-up hair, a beard, all black; piano keys and a rain cloud --------------
 
-    private static final String KEYS = """
+    static final String NF = """
         float3 ribbon(float x, float v) {                     // piano keys
             float w = fract(x / 2.2), o = mod(floor(x / 2.2), 7.0);
             float3 c = float3(0.95, 0.94, 0.91) * (0.9 + 0.1 * v);
             if (w < 0.05) c = float3(0.35);
             if (v < 0.6 && (w > 0.7 && o != 2.0 && o != 6.0 || w < 0.3 && o != 0.0 && o != 3.0)) c = float3(0.07) + 0.12 * (1.0 - v / 0.6);
             return c;
+        }
+        //@char
+        float3 gN = float3(0.0), gF = float3(0.0);
+        float gSw = 0.0;
+        float hair(float3 p) {
+            float3 e = p - C;
+            float h = max(ell(e - float3(-0.25, 0.55, 0.0), float3(3.2, 3.0, 3.15)), 1.15 - e.y - 0.25 * e.x);
+            return smin(h, ell(e - float3(0.9, 2.75, 0.0), float3(2.1, 1.05, 2.2)), 0.6);             // swept up at the front
+        }
+        float hood(float3 p) { return ell(p - float3(-1.5, 9.0, 0.0), float3(1.5, 1.4, 2.3)); }
+        float map(float3 p, float id) {
+            float b = smin(person(p, gSw, gN, gF), hood(p), 0.5);
+            b = min(b, smin(head(p), beardD(p), 0.3));
+            return min(b, hair(p));
+        }
+        float4 mat(float3 p, float id) {
+            float3 skin = float3(0.93, 0.80, 0.72);
+            if (hair(p) < 0.1 && head(p) > 0.02) return float4(shade(float3(0.11, 0.10, 0.10), p, 0.3), 0.35);
+            float k = part(p, gSw, gN, gF);
+            if (k < 0.5 || beardD(p) < 0.1 && p.y > 8.6) {
+                return bearded(p, skin, 0.0, float3(0.12, 0.11, 0.10), float3(0.16, 0.14, 0.13), -0.95);
+            }
+            float4 l = limbs(k, skin, float3(0.09, 0.09, 0.10), float3(0.10, 0.10, 0.11));
+            if (l.a >= 0.0) return l;
+            return hoodie(p, float3(0.13, 0.13, 0.14));
+        }
+        //@studio
+        float4 hero(float2 p, float k) {
+            gSw = swing() * 0.8;
+            gN = mix(float3(1.9, 5.6, 1.4), float3(2.7, 8.3, 0.6), uTouch);       // hands in the pocket, one to the chest when held
+            gF = float3(1.9, 5.6, -1.4);
+            float2 q = p / uPop - float2(0.0, 0.1);
+            float3x3 R = pose(-0.85 - (1.0 - uYaw) * 0.7, 0.12 + 0.12 * uTouch, uLean * 0.5);
+            return over(model(q - float2(0.0, 8.0), R, float3(0.0, 8.0, 0.0), 10.5, 0.0, float3(0.30, 0.32, 0.36)), ground(p, 0.0, 4.0));
         }
         //@scene
         float cloud(float2 p) {
@@ -163,15 +270,63 @@ final class MoodShaders {
         float4 front(float2 p, float k) { return float4(0.0); }
         """;
 
-    // ---- 3. Space: a rocket and planets ---------------------------------------------------------
+    // ---- 3. Logic: a cap, glasses, a beard; space, a rocket and planets ---------------------------
 
-    private static final String SPACE = """
+    static final String LOGIC = """
         float3 ribbon(float x, float v) {                     // a starfield, deep blue into violet
             float3 c = mix(float3(0.05, 0.07, 0.22), float3(0.28, 0.10, 0.42), sat(0.5 + 0.5 * sin(x * 0.08)));
             float2 g = floor(float2(x * 1.4, v * 5.0)), f = fract(float2(x * 1.4, v * 5.0)) - 0.5;
             float h = h2(g);
             if (h > 0.82) c += float3(1.0, 0.95, 0.85) * smoothstep(0.22, 0.0, length(f * float2(1.0, 1.4))) * (0.6 + 0.4 * sin(uT * 3.0 + h * 40.0));
             return c;
+        }
+        //@char
+        float3 gN = float3(0.0), gF = float3(0.0);
+        float gSw = 0.0;
+        float capD(float3 p) {
+            float3 e = p - C;
+            float d = max(ell(e - float3(-0.1, 0.75, 0.0), float3(3.3, 3.0, 3.25)), 0.85 - e.y);
+            return min(d, box3(e - float3(3.1, 0.95, 0.0), float3(1.6, 0.14, 2.0), 0.12));       // the brim
+        }
+        float map(float3 p, float id) {
+            float b = person(p, gSw, gN, gF);
+            b = min(b, smin(head(p), beardD(p), 0.3));
+            return min(b, capD(p));
+        }
+        float4 mat(float3 p, float id) {
+            float3 skin = float3(0.90, 0.72, 0.58);
+            float3 e = p - C;
+            if (capD(p) < 0.1 && head(p) > 0.03) {
+                if (e.y > 3.65) return float4(0.30, 0.30, 0.32, 0.5);                                 // the button
+                return float4(shade(float3(0.10, 0.10, 0.12), p, 0.15), 0.25);
+            }
+            float k = part(p, gSw, gN, gF);
+            if (k < 0.5 || beardD(p) < 0.1 && p.y > 8.6) {
+                if (beard(p, -0.95)) return bearded(p, skin, 0.3, float3(0.25, 0.18, 0.12), float3(0.27, 0.19, 0.13), -0.95);
+                if (e.x > 1.5) {                                                                      // thick black glasses
+                    float2 f = float2(e.y - 0.2, abs(e.z) - 1.15);
+                    float rr = length(f / float2(0.85, 1.0));
+                    if (abs(rr - 0.95) < 0.17) return float4(0.05, 0.05, 0.06, 1.0);
+                    if (abs(e.z) < 0.25 && abs(e.y - 0.35) < 0.1) return float4(0.05, 0.05, 0.06, 1.0);
+                    if (rr < 0.95) return float4(mix(face(p, skin, 0.3, float3(0.25, 0.18, 0.12)), float3(0.85, 0.92, 1.0), 0.12), 1.0);
+                }
+                return float4(face(p, skin, 0.3, float3(0.25, 0.18, 0.12)), 0.2);
+            }
+            float4 l = limbs(k, skin, float3(0.12, 0.12, 0.14), float3(0.94, 0.94, 0.93));
+            if (l.a >= 0.0) return l;
+            float3 q = float3(p.xy, abs(p.z));
+            if (p.x > 1.4 && q.z < 0.9 && p.y > 4.0) return float4(0.93, 0.92, 0.90, 0.1);           // a white tee under the jacket
+            return float4(shade(float3(0.14, 0.18, 0.34), p, 0.1), 0.2);
+        }
+        //@studio
+        float4 hero(float2 p, float k) {
+            gSw = swing();
+            float up = max(uTouch, uScene * span(k, 0.1, 0.3));
+            gN = mix(float3(1.2, 5.4, 2.3), float3(2.6, 14.2, 1.6), up);        // points at the sky
+            gF = float3(1.0, 5.4, -2.3);
+            float2 q = p / uPop - float2(0.0, 0.1);
+            float3x3 R = pose(-0.85 - (1.0 - uYaw) * 0.7, 0.12, uLean * 0.5);
+            return over(model(q - float2(0.0, 8.5), R, float3(0.0, 8.5, 0.0), 11.0, 0.0, float3(0.30, 0.32, 0.55)), ground(p, 0.0, 4.0));
         }
         //@scene
         float4 planet(float2 p, float2 c, float r, float3 a, float3 b, float ring) {
@@ -199,7 +354,7 @@ final class MoodShaders {
             col = over(planet(p, float2(10.0, 8.0 + 15.0 * r2), 2.0, float3(0.45, 0.70, 0.95), float3(0.25, 0.40, 0.80), 0.0) * a, col);
             return col;
         }
-        float4 front(float2 p, float k) {                     // a little rocket takes off past the character
+        float4 front(float2 p, float k) {                     // a little rocket takes off past him
             if (uScene < 0.5) return float4(0.0);
             float t = span(k, 0.3, 0.95);
             if (t <= 0.0 || t >= 1.0) return float4(0.0);
@@ -219,16 +374,52 @@ final class MoodShaders {
         }
         """;
 
-    // ---- 4. Sun: sunshine and a paper plane -----------------------------------------------------
+    // ---- 4. Cordae: twists, a warm smile; sunshine and a paper plane -----------------------------
 
-    private static final String SUN = """
+    static final String CORDAE = """
         float3 ribbon(float x, float v) {                     // sunshine, with slow rays
             float3 c = mix(float3(1.0, 0.82, 0.30), float3(0.98, 0.55, 0.20), v);
             float r = sat(sin((x - v * 4.0) * 0.5 - uT * 1.5) * 2.0);
             return mix(c, float3(1.0, 0.95, 0.70), 0.35 * r);
         }
+        //@char
+        float3 gN = float3(0.0), gF = float3(0.0);
+        float gSw = 0.0;
+        float hair(float3 p) {                                 // short twists all round, the face left open
+            float3 e = p - C;
+            float a = atan(e.z, e.x), h = ell(e - float3(-0.3, 0.55, 0.0), float3(3.6, 3.55, 3.55));
+            h -= 0.32 * sat(sin(a * 9.0) * sin(e.y * 3.0 + a * 2.0) + 0.3);
+            h = max(h, -max(1.1 - e.x, e.y - 1.55));
+            return max(h, -1.6 - e.y + 0.6 * max(-e.x, 0.0));
+        }
+        float map(float3 p, float id) {
+            return min(person(p, gSw, gN, gF), hair(p));
+        }
+        float4 mat(float3 p, float id) {
+            float3 skin = float3(0.56, 0.37, 0.25);
+            float3 e = p - C;
+            if (hair(p) < 0.1 && head(p) > 0.03) return float4(mix(float3(0.09, 0.06, 0.05), float3(0.32, 0.20, 0.12), sat(noise(p.xy * 4.0 + p.z) * 1.4 - 0.4)), 0.35);
+            float k = part(p, gSw, gN, gF);
+            if (k < 0.5) {
+                if (e.x > 1.5 && abs(e.z) < 0.7 && e.y < -0.9 && e.y > -1.75 + 0.9 * sq(e.z / 0.7)) return float4(e.y > -1.25 ? float3(0.97, 0.96, 0.93) : float3(0.45, 0.14, 0.14), 0.5);
+                return float4(face(p, skin, 0.0, float3(0.10, 0.07, 0.06)), 0.25);
+            }
+            float4 l = limbs(k, skin, float3(0.40, 0.29, 0.20), float3(0.95, 0.95, 0.93));
+            if (l.a >= 0.0) return l;
+            return hoodie(p, float3(0.94, 0.80, 0.42));
+        }
+        //@studio
+        float4 hero(float2 p, float k) {
+            gSw = swing();
+            float wave = max(uTouch, uScene * span(k, 0.05, 0.2) * (1.0 - span(k, 0.8, 1.0)));
+            gN = mix(float3(0.8, 5.3, 2.4), float3(1.4, 13.0, 3.4) + float3(0.0, 0.0, 0.9 * sin(uT * 10.0)), wave);   // waves hello
+            gF = float3(0.8, 5.3, -2.4);
+            float2 q = p / uPop - float2(0.0, 0.1);
+            float3x3 R = pose(-0.85 - (1.0 - uYaw) * 0.7, 0.12, uLean * 0.5);
+            return over(model(q - float2(0.0, 8.5), R, float3(0.0, 8.5, 0.0), 11.0, 0.0, float3(0.60, 0.45, 0.30)), ground(p, 0.0, 4.0));
+        }
         //@scene
-        float4 back(float2 p, float k) {                       // the sun comes up behind the character
+        float4 back(float2 p, float k) {                       // the sun comes up behind him
             float a = smoothstep(0.0, 0.2, k) * (1.0 - span(k, 0.88, 1.0));
             float2 c = float2(-7.0, mix(2.0, 16.0, easeOut(span(k, 0.0, 0.45))));
             float2 q = p - c;
@@ -237,7 +428,7 @@ final class MoodShaders {
             col = over(ink(mix(float3(1.0, 0.93, 0.55), float3(1.0, 0.70, 0.25), sat(r / 6.0)), cov(r - 6.0) * a), col);
             return col;
         }
-        float4 front(float2 p, float k) {                      // a paper plane loops round the character
+        float4 front(float2 p, float k) {                      // a paper plane loops round him
             if (uScene < 0.5) return float4(0.0);
             float t = span(k, 0.15, 1.0);
             if (t <= 0.0 || t >= 1.0) return float4(0.0);
@@ -260,13 +451,62 @@ final class MoodShaders {
         }
         """;
 
-    // ---- 5. Sunset: a lowrider, palm trees, a sunset --------------------------------------------
+    // ---- 5. Snoop Dogg: long braids, round shades, laid back; a lowrider, palm trees, a sunset ---
 
-    private static final String SUNSET = """
+    static final String SNOOP = """
         float3 ribbon(float x, float v) {                     // a sunset sky in soft bands
             float3 c = mix(float3(0.98, 0.78, 0.35), float3(0.95, 0.42, 0.38), sat(v * 1.6));
             c = mix(c, float3(0.50, 0.25, 0.55), sat(v * 2.0 - 1.0));
             return c * (0.94 + 0.06 * step(0.5, fract(v * 6.0)));
+        }
+        //@char
+        float3 gN = float3(0.0), gF = float3(0.0);
+        float gSw = 0.0;
+        float braids(float3 p) {
+            float3 e = p - C, q = float3(e.x, e.y, abs(e.z));
+            float top = ell(e - float3(-0.2, 0.45, 0.0), float3(3.25, 3.15, 3.2));
+            top = max(top, 1.25 - e.y - 0.22 * e.x);
+            float sw = 0.25 * sin(uT * 1.5);
+            float b = cap(q, float3(-0.6, 0.0, 2.6), float3(-0.9 + sw, -5.2, 2.75), 0.55, 0.38);
+            b = min(b, cap(q, float3(-1.9, 0.0, 2.0), float3(-2.1 + sw, -5.6, 2.1), 0.55, 0.38));
+            b = min(b, cap(e, float3(-2.6, 0.2, 0.0), float3(-2.9 + sw, -5.8, 0.0), 0.6, 0.4));
+            return min(top, b);
+        }
+        float map(float3 p, float id) {
+            return min(person(p, gSw, gN, gF), braids(p));
+        }
+        float4 mat(float3 p, float id) {
+            float3 skin = float3(0.50, 0.33, 0.23);
+            float3 e = p - C;
+            if (braids(p) < 0.1 && head(p) > 0.03) {
+                float r = step(0.5, fract(e.y * 2.6 + (e.z > 0.0 ? 0.0 : 0.5) + e.x * 0.6));        // the plait
+                return float4(mix(float3(0.07, 0.05, 0.05), float3(0.16, 0.11, 0.09), r), 0.4);
+            }
+            float k = part(p, gSw, gN, gF);
+            if (k < 0.5) {
+                if (e.x > 1.5) {                                                                      // round dark shades
+                    float rr = length(float2(e.y - 0.25, abs(e.z) - 1.15));
+                    if (rr < 0.92) {
+                        float g = smoothstep(0.25, 0.0, length(float2(e.y - 0.55, abs(e.z) - 0.9)) - 0.05);
+                        return float4(mix(float3(0.06, 0.06, 0.08), float3(0.9), g), 1.0);
+                    }
+                    if (rr < 1.05 || abs(e.z) < 0.3 && abs(e.y - 0.45) < 0.08) return float4(0.85, 0.72, 0.40, 1.0);
+                }
+                return float4(face(p, skin, 0.45, float3(0.10, 0.07, 0.06)), 0.25);
+            }
+            float4 l = limbs(k, skin, float3(0.25, 0.32, 0.50), float3(0.96, 0.96, 0.95));
+            if (l.a >= 0.0) return l;
+            return hoodie(p, float3(0.45, 0.66, 0.92));
+        }
+        //@studio
+        float4 hero(float2 p, float k) {
+            gSw = swing() * 0.7;
+            float sway = sin(uT * 1.6);
+            gN = float3(1.0, 5.6 + 0.4 * sway + 1.5 * uTouch, 2.4);
+            gF = float3(1.0 + 1.6 * uTouch, 5.6 - 0.4 * sway + 3.5 * uTouch, -2.4);
+            float2 q = p / uPop - float2(0.0, 0.1);
+            float3x3 R = pose(-0.85 - (1.0 - uYaw) * 0.7, 0.10, uLean * 0.5 + 0.06 * sway - 0.06 - 0.08 * uTouch);   // leaning back, swaying
+            return over(model(q - float2(0.0, 8.5), R, float3(0.0, 8.5, 0.0), 11.0, 0.0, float3(0.70, 0.45, 0.40)), ground(p, 0.0, 4.0));
         }
         //@scene
         float palm(float2 p, float bend) {
@@ -317,13 +557,58 @@ final class MoodShaders {
         float4 front(float2 p, float k) { return float4(0.0); }
         """;
 
-    // ---- 6. Nile: Cairo and the Nile at dusk ----------------------------------------------------
+    // ---- 6. Cairokee: the singer with his guitar, the band behind; Cairo and the Nile at dusk ----
 
-    private static final String NILE = """
+    static final String CAIROKEE = """
         float3 ribbon(float x, float v) {                     // the Nile at dusk, gold on the water
             float3 c = mix(float3(0.18, 0.28, 0.52), float3(0.08, 0.12, 0.30), v);
             float s = noise(float2(x * 0.9 - uT * 1.2, v * 9.0));
             return c + float3(1.0, 0.70, 0.30) * smoothstep(0.62, 0.8, s) * (1.0 - v) * 0.9;
+        }
+        //@char
+        float3 gN = float3(0.0), gF = float3(0.0);
+        float gSw = 0.0;
+        float hair(float3 p) {                                 // dark curls
+            float3 e = p - C;
+            float h = ell(e - float3(-0.3, 0.6, 0.0), float3(3.3, 3.25, 3.25)) - 0.18 * noise(e.xy * 2.5 + e.z * 2.0);
+            return max(h, 1.3 - e.y - 0.3 * e.x);
+        }
+        float guitar(float3 p) {                               // held across him, the neck up to the far side
+            float3 b = p - float3(2.25, 5.6, 0.7);
+            float body = max(min(length(b.yz / float2(1.45, 1.55)) - 1.0, length((b.yz - float2(1.3, -1.0)) / float2(1.0, 1.05)) - 1.0), abs(b.x) - 0.38);
+            return min(body, cap(p, float3(2.3, 6.6, -0.5), float3(2.4, 9.0, -4.0), 0.28, 0.24));
+        }
+        float map(float3 p, float id) {
+            float b = person(p, gSw, gN, gF);
+            b = min(b, smin(head(p), beardD(p), 0.3));
+            return min(min(b, hair(p)), guitar(p));
+        }
+        float4 mat(float3 p, float id) {
+            float3 skin = float3(0.82, 0.62, 0.48);
+            float3 e = p - C;
+            if (guitar(p) < 0.1) {
+                float3 b = p - float3(2.25, 5.6, 0.7);
+                if (p.y > 6.9) return float4(0.22, 0.13, 0.08, 0.4);                                  // the neck
+                if (b.x > 0.3 && length(b.yz - float2(0.55, -0.5)) < 0.42) return float4(0.04, 0.03, 0.03, 0.2);   // sound hole
+                if (b.x < 0.3) return float4(0.35, 0.20, 0.10, 0.5);
+                return float4(mix(float3(0.92, 0.62, 0.28), float3(0.55, 0.28, 0.12), sat(length(b.yz) / 2.0)), 0.7);
+            }
+            if (hair(p) < 0.1 && head(p) > 0.03) return float4(shade(float3(0.10, 0.08, 0.07), p, 0.5), 0.3);
+            float k = part(p, gSw, gN, gF);
+            if (k < 0.5 || beardD(p) < 0.1 && p.y > 8.6) return bearded(p, skin, 0.4, float3(0.10, 0.08, 0.07), float3(0.20, 0.15, 0.12), -1.3);
+            float4 l = limbs(k, skin, float3(0.20, 0.26, 0.38), float3(0.25, 0.18, 0.14));
+            if (l.a >= 0.0) return l;
+            return hoodie(p, float3(0.16, 0.16, 0.18));
+        }
+        //@studio
+        float4 hero(float2 p, float k) {
+            gSw = swing() * 0.7;
+            float strum = sin(uT * (uTouch > 0.5 || uScene > 0.5 ? 16.0 : 6.0));
+            gN = float3(2.8, 5.9 + 0.5 * strum, 1.4);
+            gF = float3(2.6, 8.4, -3.2);
+            float2 q = p / uPop - float2(0.0, 0.1);
+            float3x3 R = pose(-0.95 - (1.0 - uYaw) * 0.6, 0.12, uLean * 0.5 + 0.04 * strum * uTouch);
+            return over(model(q - float2(0.0, 8.5), R, float3(0.0, 8.5, 0.0), 11.0, 0.0, float3(0.75, 0.45, 0.35)), ground(p, 0.0, 4.0));
         }
         //@scene
         float skyline(float2 p) {
@@ -340,7 +625,7 @@ final class MoodShaders {
             d = min(d, box2(p - float2(11.5, 1.2), float2(2.4, 1.3), 0.0));
             return d;
         }
-        float mate(float2 p, float kind) {                     // a band player in silhouette: one on bass, one at the drums
+        float mate(float2 p, float kind) {                     // a band mate in silhouette: one on bass, one at the drums
             float d = length(p - float2(0.0, 7.6)) - 1.2;
             d = min(d, box2(p - float2(0.0, 4.4), float2(1.2, 2.0), 0.8));
             d = min(d, seg2(p, float2(-0.5, 2.0), float2(-0.6, 0.0), 0.45));
@@ -376,9 +661,9 @@ final class MoodShaders {
         float4 front(float2 p, float k) { return float4(0.0); }
         """;
 
-    // ---- 7. Rose: a black rose and the moon -----------------------------------------------------
+    // ---- 7. Josh A: a black hood, a dark fringe, a black rose; the moon -----------------------------
 
-    private static final String ROSE = """
+    static final String JOSHA = """
         float3 ribbon(float x, float v) {                     // black, a thorned vine and dark roses
             float3 c = float3(0.07, 0.06, 0.07) + 0.05 * (1.0 - v);
             float y = 0.5 + 0.28 * sin(x * 0.45);
@@ -386,6 +671,48 @@ final class MoodShaders {
             float2 r = float2(fract(x / 7.0) - 0.5, (v - 0.5) / 0.55);
             if (length(r * float2(7.0, 1.6)) < 0.9) c = mix(float3(0.45, 0.04, 0.10), float3(0.22, 0.02, 0.05), step(0.5, fract(atan(r.y, r.x) * 1.6)));
             return c;
+        }
+        //@char
+        float3 gN = float3(0.0), gF = float3(0.0);
+        float gSw = 0.0;
+        float hood(float3 p) {                                 // the hood up, open at the face
+            float3 e = p - C;
+            float h = ell(e - float3(-0.35, 0.25, 0.0), float3(3.65, 3.75, 3.6));
+            h = max(h, -ell(e - float3(2.9, -0.4, 0.0), float3(2.0, 2.8, 2.5)));
+            return min(h, ell(p - float3(-0.6, 8.6, 0.0), float3(2.3, 1.2, 2.6)));
+        }
+        float fringe(float3 p) { return ell(p - C - float3(2.2, 1.55, 0.6), float3(1.1, 0.75, 2.0)); }
+        float rose(float3 p) {
+            float3 top = gN + float3(0.5, 2.4, -0.2);
+            return min(cap(p, gN, top, 0.12, 0.12), length(p - top - float3(0.0, 0.5, 0.0)) - 0.75 - 0.12 * sin(atan(p.z - top.z, p.x - top.x) * 5.0 + (p.y - top.y) * 6.0));
+        }
+        float map(float3 p, float id) {
+            float b = min(person(p, gSw, gN, gF), hood(p));
+            return min(min(b, fringe(p)), rose(p));
+        }
+        float4 mat(float3 p, float id) {
+            float3 skin = float3(0.95, 0.85, 0.80);
+            if (rose(p) < 0.1) {
+                if (p.y > gN.y + 2.5) return float4(mix(float3(0.10, 0.01, 0.03), float3(0.35, 0.03, 0.08), noise(p.xy * 6.0)), 0.8);
+                return float4(0.10, 0.18, 0.10, 0.3);
+            }
+            if (fringe(p) < 0.1 && head(p) > 0.02) return float4(shade(float3(0.06, 0.06, 0.07), p, 0.4), 0.5);
+            if (hood(p) < 0.1 && head(p) > 0.03) return hoodie(p, float3(0.09, 0.09, 0.10));
+            float k = part(p, gSw, gN, gF);
+            if (k < 0.5) return float4(face(p, skin, 0.0, float3(0.08, 0.08, 0.09)), 0.2);
+            float4 l = limbs(k, skin, float3(0.08, 0.08, 0.09), float3(0.06, 0.06, 0.07));
+            if (l.a >= 0.0) return l;
+            return hoodie(p, float3(0.09, 0.09, 0.10));
+        }
+        //@studio
+        float4 hero(float2 p, float k) {
+            gSw = swing() * 0.7;
+            float lift = max(uTouch, uScene * span(k, 0.1, 0.3));
+            gN = mix(float3(1.4, 5.6, 2.2), float3(3.0, 6.6, 1.8), lift);           // holds the rose out
+            gF = float3(0.9, 5.4, -2.4);
+            float2 q = p / uPop - float2(0.0, 0.1);
+            float3x3 R = pose(-0.85 - (1.0 - uYaw) * 0.7, 0.14 + 0.1 * lift, uLean * 0.5);
+            return over(model(q - float2(0.0, 8.5), R, float3(0.0, 8.5, 0.0), 11.0, 0.0, float3(0.30, 0.28, 0.40)), ground(p, 0.0, 4.0));
         }
         //@scene
         float4 back(float2 p, float k) {                       // the full moon rises behind, clouds drifting over
@@ -414,9 +741,9 @@ final class MoodShaders {
         }
         """;
 
-    // ---- 8. Fire: a phoenix and a heartbeat line ------------------------------------------------
+    // ---- 8. Lil Revive: red-tipped hair, black and red; a phoenix and a heartbeat line ------------
 
-    private static final String FIRE = """
+    static final String REVIVE = """
         float ecg(float x) {                                   // one heartbeat every 12 units
             float f = mod(x, 12.0) - 6.0;
             return 1.6 * exp(-sq(f / 0.35)) - 0.9 * exp(-sq((f - 0.6) / 0.3)) + 0.4 * exp(-sq((f + 2.5) / 0.8));
@@ -426,8 +753,41 @@ final class MoodShaders {
             float y = 0.5 - ecg(x - uT * 4.0) * 0.18;
             return c + float3(1.0, 0.40, 0.15) * (smoothstep(0.08, 0.0, abs(v - y)) + 0.3 * exp(-abs(v - y) * 8.0));
         }
+        //@char
+        float3 gN = float3(0.0), gF = float3(0.0);
+        float gSw = 0.0;
+        float hair(float3 p) {                                 // short twists, the tips dyed fire red
+            float3 e = p - C;
+            float a = atan(e.z, e.x), h = ell(e - float3(-0.25, 0.5, 0.0), float3(3.3, 3.25, 3.25));
+            h -= 0.35 * sat(sin(a * 7.0) * sin(e.x * 2.6) + 0.2) * smoothstep(1.0, 3.0, e.y);
+            return max(h, 1.25 - e.y - 0.25 * e.x);
+        }
+        float map(float3 p, float id) { return min(person(p, gSw, gN, gF), hair(p)); }
+        float4 mat(float3 p, float id) {
+            float3 skin = float3(0.74, 0.53, 0.40);
+            float3 e = p - C;
+            if (hair(p) < 0.1 && head(p) > 0.03) return float4(mix(float3(0.08, 0.06, 0.06), float3(0.95, 0.30, 0.10), smoothstep(2.6, 3.6, e.y)), 0.35);
+            float k = part(p, gSw, gN, gF);
+            if (k < 0.5) return float4(face(p, skin, 0.35, float3(0.08, 0.06, 0.06)), 0.25);
+            float4 l = limbs(k, skin, float3(0.10, 0.10, 0.11), float3(0.92, 0.20, 0.12));
+            if (l.a >= 0.0) return l;
+            float3 q = float3(p.xy, abs(p.z));
+            if (q.z > 1.95 && p.y < 7.4 && p.y > 4.6 && abs(p.x) < 0.5) return float4(0.85, 0.18, 0.10, 0.3);         // red side stripes
+            if (p.x > 1.7 && abs(p.y - 7.2 - ecg(p.z * 6.0 + 6.0) * 0.4) < 0.12 && q.z < 1.6) return float4(1.0, 0.45, 0.20, 0.6);   // a heartbeat across the chest
+            return hoodie(p, float3(0.10, 0.10, 0.11));
+        }
+        //@studio
+        float4 hero(float2 p, float k) {
+            gSw = swing();
+            float h = max(uTouch, uScene * span(k, 0.05, 0.2));
+            gN = mix(float3(1.0, 5.4, 2.4), float3(2.5, 7.8, 0.9), h);              // a hand over the heart
+            gF = mix(float3(1.0, 5.4, -2.4), float3(1.4, 11.5, -3.6), uScene * span(k, 0.35, 0.5));
+            float2 q = p / uPop - float2(0.0, 0.1);
+            float3x3 R = pose(-0.85 - (1.0 - uYaw) * 0.7, 0.12, uLean * 0.5);
+            return over(model(q - float2(0.0, 8.5), R, float3(0.0, 8.5, 0.0), 11.0, 0.0, float3(0.80, 0.35, 0.25)), ground(p, 0.0, 4.0));
+        }
         //@scene
-        float4 back(float2 p, float k) {                       // a phoenix opens its wings of fire behind the character
+        float4 back(float2 p, float k) {                       // a phoenix opens its wings of fire behind him
             float a = smoothstep(0.0, 0.2, k) * (1.0 - span(k, 0.88, 1.0));
             float open = easeOut(span(k, 0.1, 0.5));
             float4 col = float4(0.0);
@@ -456,10 +816,19 @@ final class MoodShaders {
         }
         """;
 
-    private static final String[] ALL = {MIC, KEYS, SPACE, SUN, SUNSET, NILE, ROSE, FIRE};
+    private static final String[] ALL = {EMINEM, NF, LOGIC, CORDAE, SNOOP, CAIROKEE, JOSHA, REVIVE};
 
-    /** Mood {@code i}: the ribbon, the backdrop and the like scene, the character goes at //@scene. */
+    /**
+     * Artist {@code i}'s scene without the artist: the ribbon, the backdrop and the like scene, for
+     * {@link VibeShaders} to put its own character in. The artist sits between //@char and //@scene.
+     */
     static String scene(int i) {
-        return ALL[i];
+        String s = ALL[i];
+        return s.substring(0, s.indexOf("//@char")) + s.substring(s.indexOf("//@scene"));
+    }
+
+    /** The bar program for artist {@code i} (0 = the first in the pack). */
+    static String source(int i) {
+        return SeekBarShaders.LIB + CountryShaders.LIB + MLIB + ALL[i].replace("//@studio", SeekBarShaders.STUDIO) + CountryShaders.MAIN;
     }
 }
