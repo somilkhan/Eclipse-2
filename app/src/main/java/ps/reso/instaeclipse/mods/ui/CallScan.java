@@ -62,6 +62,7 @@ final class CallScan {
                 View p = root.findViewById(id);
                 if (p != null && p.isShown() && p.getWidth() > 0) {
                     GlassCallHook.attach(p, GlassCallHook.Kind.PILL);
+                    GlassCallHook.pillText(p, GlassCallHook.darkUi(p.getContext()));
                     if (!loggedPill) {
                         loggedPill = true;
                         ModuleLog.line(GlassCallHook.TAG + "minimised call pill: " + GlassCallHook.name(p));
