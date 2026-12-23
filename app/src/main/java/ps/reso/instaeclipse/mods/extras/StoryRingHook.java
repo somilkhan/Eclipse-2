@@ -155,7 +155,7 @@ public final class StoryRingHook {
                 ModuleLog.line(TAG + "first ring: own scene " + style + ", size " + v.getWidth() + ", stroke " + w
                         + ", host " + parent.getClass().getSimpleName() + " " + parent.getWidth() + "x" + parent.getHeight());
             }
-            if (moving && LIVE.add(v)) startTicker();
+            if (LIVE.add(v)) startTicker();   // also when still: it starts once speed or battery saver allow
             return true;
         }
         if (over != null && over.active) {
@@ -167,7 +167,7 @@ public final class StoryRingHook {
             loggedDraw = true;
             ModuleLog.line(TAG + "first ring: design " + style + ", size " + v.getWidth() + ", stroke " + w + ", moving " + moving);
         }
-        if (moving && LIVE.add(v)) startTicker();
+        if (LIVE.add(v)) startTicker();   // also when still: it starts once speed or battery saver allow
         return true;
     }
 
@@ -244,6 +244,12 @@ public final class StoryRingHook {
         return pm == null || !pm.isPowerSaveMode();
     }
 
+    /** Whether this ring's design is set to move (its speed can change while Instagram runs). */
+    private static boolean speedOn(View v) {
+        RingArt a = ARTS.get(v);
+        return a != null && RingArt.speed(a.style()) > 0f;
+    }
+
     private static void startTicker() {
         if (ticking) return;
         ticking = true;
@@ -254,8 +260,8 @@ public final class StoryRingHook {
      * One frame for every ring that is on screen. A ring that scrolled away (detached), went behind
      * another screen or got seen drops out; it joins again the next time Instagram draws it. A ring
      * that is there but can't move yet stays and is checked again a little later: right after a cold
-     * start the window gets focus only after the first frames, and Instagram may not draw the tray
-     * again until the feed scrolls.
+     * start the window gets focus only after the first frames, the speed may be off and then turned
+     * on, or battery saver goes off, and Instagram may not draw the tray again until the feed scrolls.
      */
     private static final Runnable TICK = new Runnable() {
         @Override
@@ -272,7 +278,7 @@ public final class StoryRingHook {
                     synchronized (LIVE) {
                         LIVE.remove(v);
                     }
-                } else if (moving && v.isShown() && v.getGlobalVisibleRect(TMP) && v.hasWindowFocus()) {
+                } else if (moving && speedOn(v) && v.isShown() && v.getGlobalVisibleRect(TMP) && v.hasWindowFocus()) {
                     RingOverlay o = OVERLAYS.get(v);
                     if (o != null && o.active) o.invalidateSelf();
                     else v.invalidate();
