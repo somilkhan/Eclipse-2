@@ -1655,7 +1655,7 @@ public final class GlassTabBarHook {
             float visBottom = barParentY + py + ((b.bottom + m) - py) * sy;
 
             long geo = GlassLook.Pace.mix(GlassLook.Pace.mix(GlassLook.Pace.mix(GlassLook.Pace.mix(GlassLook.Pace.mix(
-                    GlassLook.Pace.mix(GlassLook.Pace.mix(key, b.left), b.top), b.right), b.bottom), visLeft), visTop), sx * 31f + sy);
+                    GlassLook.Pace.mix(GlassLook.Pace.mix(key, b.width()), b.height()), bw), bh), m), 0f), sx * 31f + sy);   // not its place: it slides as it hides
             geo = GlassLook.Pace.mix(GlassLook.Pace.mix(geo, opaque), radius);
             if (!moved && !pace.due(bar, geo, blur.hasDisplayList() && clip.hasDisplayList())) {
                 c.drawRenderNode(clip);                          // the last backdrop, still in place

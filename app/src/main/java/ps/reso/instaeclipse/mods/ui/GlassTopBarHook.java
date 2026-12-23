@@ -1138,7 +1138,7 @@ public final class GlassTopBarHook {
             float ox = loc[0] + g.left - m, oy = loc[1] + g.top - m;
 
             long geo = GlassLook.Pace.mix(GlassLook.Pace.mix(GlassLook.Pace.mix(GlassLook.Pace.mix(GlassLook.Pace.mix(
-                    GlassLook.Pace.mix(key, g.left), g.top), g.right), g.bottom), ox), oy);
+                    GlassLook.Pace.mix(key, g.width()), g.height()), bw), bh), 0f), 0f);   // not its place: the header slides every frame while the feed scrolls, a frame-old blur there looks the same
             geo = GlassLook.Pace.mix(GlassLook.Pace.mix(geo, opaque), (backdropOwnRect ? 1 : 0) + (noPage ? 2 : 0));
             if (!pace.due(v, geo, blur.hasDisplayList() && clip.hasDisplayList())) {
                 c.drawRenderNode(clip);                          // the last backdrop, still in place
