@@ -53,7 +53,7 @@ antenna; lattice shown by shading bands, Eiffel brown darker at the foot. A soft
 the roofs. The tower stands at the bottom of the ring in its own sector (about +-0.06 turns), allowed to
 reach over the photo to rv -5.5 so it reads at tray size; the band uses bigger, fewer seams and
 dormers at small sizes.
-It and sways its view a little (12 s), every
+It sways its view a little (12 s), every
 6 s a glint climbs it, and a warm light blinks at the tip every 2 s.
 
 ## Small ring
