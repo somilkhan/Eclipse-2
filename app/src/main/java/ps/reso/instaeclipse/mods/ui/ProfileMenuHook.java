@@ -248,6 +248,15 @@ public final class ProfileMenuHook {
                             .append(" tx=").append(row.getTranslationX()).append(" ty=").append(row.getTranslationY()).append(']')
                             .append(" bar[").append(bar.getWidth()).append('x').append(bar.getHeight())
                             .append(" a=").append(bar.getAlpha()).append(']');
+                    int[] loc = new int[2];
+                    tv.getLocationOnScreen(loc);
+                    sb.append(" titleOnScreen[").append(loc[0]).append(',').append(loc[1]).append(" clip=")
+                            .append(tv.getParent() instanceof ViewGroup pg && pg.getClipChildren()).append(']');
+                    // Everything is laid out and visible yet not drawn: force a redraw of the bar.
+                    bar.requestLayout();
+                    bar.invalidate();
+                    row.invalidate();
+                    tv.invalidate();
                 } else {
                     sb.append(" title view missing");
                 }
