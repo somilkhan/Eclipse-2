@@ -65,8 +65,6 @@ public final class DownloaderLayout {
                     new Row("downloaderAllowFallback", R.string.dl_lower, R.string.dl_lower_sub, R.drawable.ic_download),
                     new Row("offerAudioDownload", R.string.dl_audio, R.string.dl_audio_sub, R.drawable.ic_download),
                     new Row("quick_carousel_download", R.string.dl_quick_carousel, R.string.dl_quick_carousel_sub, R.drawable.ic_download),
-                    new Row("hold_reels_quality", R.string.dl_hold_reels, R.string.dl_hold_reels_sub, R.drawable.ic_movie),
-                    new Row("data_saver_mobile", R.string.dl_data_saver, R.string.dl_data_saver_sub, R.drawable.ic_tune),
                     new Row("normal_hdr_brightness", R.string.dl_hdr, R.string.dl_hdr_sub, R.drawable.ic_eye)),
             new Section(R.string.dl_files,
                     new Row("downloaderUsernameFolder", R.string.dl_folder_each, 0, R.drawable.ic_folder),

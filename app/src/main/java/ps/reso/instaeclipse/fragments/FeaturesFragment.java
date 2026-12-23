@@ -343,6 +343,9 @@ public class FeaturesFragment extends Fragment {
         fragmentView = inflater.inflate(R.layout.fragment_features, container, false);
         localCache = ps.reso.instaeclipse.utils.core.CommonUtils.companionCache(requireContext());
         ps.reso.instaeclipse.utils.core.SettingsManager.migrateInstantsHistory(localCache);
+        ps.reso.instaeclipse.utils.core.SettingsManager.dropDeadPrefs(localCache);
+        ps.reso.instaeclipse.utils.core.SettingsManager.dropDeadPrefs(
+                requireContext().getSharedPreferences("instagram_copies", android.content.Context.MODE_PRIVATE));
         readSupport();
         if (ps.reso.instaeclipse.utils.core.BackgroundAccess.needsStoragePermission()
                 && ContextCompat.checkSelfPermission(requireContext(), android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
@@ -2505,6 +2508,17 @@ public class FeaturesFragment extends Fragment {
     }
 
 
+    /** The switch of one catalog entry, placed by hand on a page (same row as under "More"). */
+    private FeatureItem catalogSwitch(String key) {
+        ps.reso.instaeclipse.utils.feature.FeatureCatalog.Entry e = ps.reso.instaeclipse.utils.feature.FeatureCatalog.entry(key);
+        FeatureItem item = e.parent == null
+                ? createSwitch(e.icon, getString(e.label), e.key)
+                : createSwitchWithDependency(e.icon, getString(e.label), e.key, e.parent);
+        if (e.summary != 0) item.subtitle = getString(e.summary);
+        item.isNew = e.isNew();
+        return item;
+    }
+
     /** Catalog switches of {@code section} under a "More" header; same entries as the in-Instagram menu. */
     private void addCatalog(List<Object> defs, String section) {
         List<FeatureItem> items = new ArrayList<>();
@@ -3348,6 +3362,8 @@ public class FeaturesFragment extends Fragment {
         int quality = localCache.getInt("forceReelQuality", 0);
         defs.add(Arrays.asList(
                 createValue(R.drawable.ic_movie, getString(R.string.ig_dialog_quality_force_reels), () -> qualityLabel(quality), () -> pickQuality(quality)),
+                catalogSwitch("hold_reels_quality"),
+                catalogSwitch("data_saver_mobile"),
                 createExtrasSwitch("reelsAutoScroll"),
                 createExtrasSwitch("reelsLockScroll"),
                 createSwitch(R.drawable.ic_movie, getString(R.string.ig_dialog_downloader_reel_scrubber), "forceReelScrubber"),
