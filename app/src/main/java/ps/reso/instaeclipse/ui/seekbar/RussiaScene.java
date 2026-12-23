@@ -25,10 +25,11 @@ final class RussiaScene {
                     float2 ef = float2(p.x, p.y - 10.9);
                     float fo = length(ef / float2(1.75, 1.95));
                     if (p.z > 0.5 && fo < 1.0) {
-                        if (ef.y > 1.05) return float4(0.32, 0.16, 0.07, 0.5);
-                        if (length(float2(abs(ef.x) - 0.6, ef.y - 0.2)) < 0.24) return float4(0.12, 0.08, 0.1, 1.0);
-                        if (length(float2(abs(ef.x) - 0.95, ef.y + 0.45)) < 0.36) return float4(0.98, 0.5, 0.48, 0.6);
-                        if (length((ef - float2(0.0, -0.9)) / float2(0.32, 0.16)) < 1.0) return float4(0.82, 0.1, 0.14, 1.0);
+                        // hair parted in the middle under the scarf, dark eyes, rosy cheeks, a small closed smile
+                        if (ef.y > 1.22 - 0.4 * ef.x * ef.x && abs(ef.x) > 0.07) return float4(0.3, 0.15, 0.07, 0.5);
+                        if (length((float2(abs(ef.x) - 0.55, ef.y - 0.12)) / float2(0.15, 0.2)) < 1.0) return float4(0.1, 0.07, 0.09, 1.0);
+                        if (length(float2(abs(ef.x) - 0.95, ef.y + 0.42)) < 0.34) return float4(0.97, 0.52, 0.5, 0.6);
+                        if (abs(length(ef - float2(0.0, -0.5)) - 0.36) < 0.055 && ef.y < -0.74 && abs(ef.x) < 0.24) return float4(0.78, 0.16, 0.2, 0.8);
                         return float4(0.98, 0.87, 0.77, 0.6);
                     }
                     if (p.z > 0.3 && fo < 1.22) return float4(gold, 0.8);
@@ -130,7 +131,7 @@ final class RussiaScene {
                 col += alb * 0.25 * clamp(-nv, 0.0, 1.0) * gm;
                 c = over(c, col, band(p));
                 // The dolls: big, middle, small, one behind the other.
-                float a0 = uT / 24.0;
+                float a0 = 0.5 + 0.012 * sin(uT * TAU / 12.0);   // they stay at the bottom, heads up, swaying a little
                 float2 L2 = float2(-0.45, -0.75);
                 float hit = -1.0;
                 float2 hq = float2(0.0);

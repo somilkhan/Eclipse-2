@@ -43,10 +43,12 @@ Red Square, Moscow) on a snowy winter evening.
 The band is a turned and lacquered wooden hoop: black lacquer lit like a rounded tube (key
 light top-left, a long specular streak), gold rims at both edges, and Khokhloma painting on
 it: a gold wavy stem with travka curls and red berry clusters. Three nesting dolls (big,
-middle, small) travel one lap in 24 s, each rocking gently (period 1.5 s), standing on the
-band with their heads towards the photo; the big doll is about 5.5 strokes tall and leans over the photo edge inside its own sector. They are raymarched 3D SDFs (body + head, flat
-base), lacquered red / green / blue with a cream face, rosy cheeks, gold trim, apron with a
-red flower, specular highlight, AO and a thin dark outline.
+middle, small) stand on the band at the bottom of the ring (6 o'clock), always upright with
+heads up towards the photo, rocking gently (period 1.5 s) and swaying a little along the band
+(period 12 s); the big doll is about 5.5 strokes tall and leans over the photo edge inside its
+own sector. They are raymarched 3D SDFs (body + head, flat base), lacquered red / green /
+blue with a calm face (hair parted under the scarf, dark eyes, rosy cheeks, a small closed
+smile), gold trim, apron with a red flower, specular highlight, AO and a thin dark outline.
 
 ## Small ring
 Black and gold two-colour band; one red matryoshka sticker with a thick outline, a key light
