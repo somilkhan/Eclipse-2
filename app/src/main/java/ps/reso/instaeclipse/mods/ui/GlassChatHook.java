@@ -41,10 +41,17 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.Map;
 
+import org.luckypray.dexkit.query.FindMethod;
+import org.luckypray.dexkit.query.matchers.MethodMatcher;
+import org.luckypray.dexkit.result.MethodData;
+import org.luckypray.dexkit.result.UsingFieldData;
+
 import ps.reso.instaeclipse.compat.XC_MethodHook;
 import ps.reso.instaeclipse.compat.XposedBridge;
 import ps.reso.instaeclipse.mods.ui.theme.IgColorRemapEngine;
 import ps.reso.instaeclipse.mods.ui.theme.IgThemeEngine;
+import ps.reso.instaeclipse.utils.core.DexKitCache;
+import ps.reso.instaeclipse.utils.core.DexKitQueryCache;
 import ps.reso.instaeclipse.utils.core.JitGuard;
 import ps.reso.instaeclipse.utils.feature.FeatureFlags;
 import ps.reso.instaeclipse.utils.log.ModuleLog;
@@ -356,11 +363,239 @@ public final class GlassChatHook {
             return n;
         }
         private static volatile boolean tried;
-        private static boolean logged;
+        private static boolean logged, waitLogged;
+        /** Cache: method = the colour helper, string = "colours|shadow field|drawer[,drawer]". */
+        private static final String CACHE_KEY = "GlassChat_HeaderTint_v2";
+        /** The helper's own alpha constants (fill/rim mix), the same in IG 459 and 460. */
+        private static final float[] HELPER_NUMBERS = {0.14f, 0.54f, 0.8f};
 
+        /** What the hooks need: helper, its result's fill/rim fields, and the shadow drawers. */
+        private static final class Spots {
+            Method helper;
+            java.lang.reflect.Field fill, rim;
+            String colours, shadow;
+            String[] drawers = new String[0];
+        }
+
+        /**
+         * Called on every activity resume (main thread). A warm cache hooks inline; a cold one
+         * runs the DexKit lookup once on its own thread so Instagram's UI never waits for a scan.
+         */
         static void install(ClassLoader cl) {
             if (tried || cl == null) return;
-            tried = true;
+            try {
+                Spots cached = fromCache(cl);
+                if (cached != null) {
+                    tried = true;
+                    ModuleLog.line(TAG + "compose header tint: found in cache ("
+                            + cached.helper.getDeclaringClass().getName() + "." + cached.helper.getName() + ")");
+                    hook(cl, cached);
+                    return;
+                }
+                final org.luckypray.dexkit.DexKitBridge bridge = ps.reso.instaeclipse.Xposed.Module.dexKitBridge;
+                if (bridge == null) {
+                    // DexKit not ready yet (cold start sweep still loading it): the checked 459 row
+                    // is safe to try now; otherwise retry on the next resume.
+                    Spots legacy = legacy(cl);
+                    if (legacy != null) {
+                        tried = true;
+                        hook(cl, legacy);
+                    } else if (!waitLogged) {
+                        waitLogged = true;
+                        ModuleLog.line(TAG + "compose header tint: DexKit not ready and IG 459 names not found, will look again on the next screen");
+                    }
+                    return;
+                }
+                tried = true;
+                Thread t = new Thread(() -> {
+                    try {
+                        Spots found = null;
+                        try {
+                            found = resolve(bridge, cl);
+                        } catch (Throwable e) {
+                            ModuleLog.line(TAG + "compose header tint: lookup failed: " + e);
+                        }
+                        if (found != null) {
+                            save(found);
+                        } else {
+                            found = legacy(cl);
+                        }
+                        if (found != null) hook(cl, found);
+                        else ModuleLog.line(TAG + "compose header tint: IG 459 names not found either, no colour helper on this Instagram");
+                    } catch (Throwable e) {
+                        ModuleLog.line(TAG + "compose header tint: " + e);
+                    }
+                }, "InstaEclipse-HeaderTint");
+                t.setPriority(Thread.NORM_PRIORITY - 1);
+                t.start();
+            } catch (Throwable e) {
+                ModuleLog.line(TAG + "compose header tint: " + e);
+            }
+        }
+
+        /** The cached names, checked again by shape; null on a miss or anything stale. */
+        private static Spots fromCache(ClassLoader cl) {
+            if (!DexKitCache.isCacheValid()) return null;
+            try {
+                String rest = DexKitCache.loadString(CACHE_KEY);
+                if (rest == null) return null;
+                Method helper = DexKitCache.loadMethod(CACHE_KEY, cl);
+                if (helper == null) return null;
+                Spots s = withHelper(helper);
+                if (s == null) return null;
+                String[] parts = rest.split("\\|", -1);
+                if (parts.length != 3) return null;
+                s.colours = parts[0].isEmpty() ? null : parts[0];
+                s.shadow = parts[1].isEmpty() ? null : parts[1];
+                s.drawers = parts[2].isEmpty() ? new String[0] : parts[2].split(",");
+                return s;
+            } catch (Throwable e) {
+                return null;
+            }
+        }
+
+        private static void save(Spots s) {
+            try {
+                DexKitCache.saveMethod(CACHE_KEY, s.helper);
+                DexKitCache.saveString(CACHE_KEY, (s.colours == null ? "" : s.colours) + "|"
+                        + (s.shadow == null ? "" : s.shadow) + "|" + String.join(",", s.drawers));
+            } catch (Throwable ignored) {}
+        }
+
+        /**
+         * Checks the helper's shape (static, (any, long, long), result with exactly two instance
+         * long fields) and picks fill / rim: A01 = fill and A00 = rim when those names exist
+         * (IG 459 and 460), else the two long fields in declaration order (rim, fill).
+         */
+        private static Spots withHelper(Method m) {
+            if (m == null || !Modifier.isStatic(m.getModifiers())) return null;
+            Class<?>[] p = m.getParameterTypes();
+            if (p.length != 3 || p[1] != long.class || p[2] != long.class) return null;
+            java.util.List<java.lang.reflect.Field> longs = longFields(m.getReturnType());
+            if (longs.size() != 2) return null;
+            java.lang.reflect.Field fill = null, rim = null;
+            for (java.lang.reflect.Field f : longs) {
+                if (f.getName().equals("A01")) fill = f;
+                else if (f.getName().equals("A00")) rim = f;
+            }
+            if (fill == null || rim == null) {
+                rim = longs.get(0);
+                fill = longs.get(1);
+            }
+            fill.setAccessible(true);
+            rim.setAccessible(true);
+            Spots s = new Spots();
+            s.helper = m;
+            s.fill = fill;
+            s.rim = rim;
+            return s;
+        }
+
+        /** Instance long fields of {@code c}, in declaration order (empty for primitives/none). */
+        private static java.util.List<java.lang.reflect.Field> longFields(Class<?> c) {
+            java.util.List<java.lang.reflect.Field> out = new java.util.ArrayList<>();
+            if (c == null || c.isPrimitive() || c.isArray()) return out;
+            for (java.lang.reflect.Field f : c.getDeclaredFields()) {
+                if (f.getType() == long.class && !Modifier.isStatic(f.getModifiers())) out.add(f);
+            }
+            return out;
+        }
+
+        /** DexKit lookup by shape (verified unique in IG 459 and 460). Runs off the main thread. */
+        private static Spots resolve(org.luckypray.dexkit.DexKitBridge bridge, ClassLoader cl) throws Throwable {
+            // 1. Helper: static (any, long, long) holding at least two of its three alpha constants.
+            Map<String, Integer> hits = new java.util.HashMap<>();
+            Map<String, MethodData> byDesc = new java.util.HashMap<>();
+            for (float n : HELPER_NUMBERS) {
+                for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
+                        .modifiers(Modifier.STATIC)
+                        .paramCount(3)
+                        .paramTypes(null, "long", "long")
+                        .usingNumbers(n)))) {
+                    hits.merge(md.getDescriptor(), 1, Integer::sum);
+                    byDesc.put(md.getDescriptor(), md);
+                }
+            }
+            MethodData helperData = null;
+            Spots s = null;
+            int matches = 0;
+            for (Map.Entry<String, Integer> e : hits.entrySet()) {
+                if (e.getValue() < 2) continue;
+                MethodData md = byDesc.get(e.getKey());
+                Spots c;
+                try { c = withHelper(md.getMethodInstance(cl)); } catch (Throwable t) { c = null; }
+                if (c == null) continue;
+                matches++;
+                helperData = md;
+                s = c;
+            }
+            if (matches != 1) {
+                ModuleLog.line(TAG + "compose header tint: colour helper not found by DexKit (" + matches + " matches)");
+                return null;
+            }
+            ModuleLog.line(TAG + "compose header tint: found helper " + helperData.getDeclaredClassName() + "."
+                    + helperData.getName() + ", fill " + s.fill.getName() + ", rim " + s.rim.getName());
+
+            // 2. Header colours: the class with 9 instance long fields its caller builds
+            //    (a 9-long constructor on 460, nine iput-wide writes on 459).
+            java.util.Set<String> colours = new java.util.LinkedHashSet<>();
+            for (MethodData caller : DexKitQueryCache.callers(bridge, helperData)) {
+                java.util.Set<String> seen = new java.util.HashSet<>();
+                for (MethodData inv : caller.getInvokes()) {
+                    if (inv.isConstructor() && seen.add(inv.getDeclaredClassName())) {
+                        if (nineLongs(inv.getDeclaredClassName(), cl)) colours.add(inv.getDeclaredClassName());
+                    }
+                }
+                for (UsingFieldData uf : caller.getUsingFields()) {
+                    if (!uf.getUsingType().isWrite()) continue;
+                    String owner = uf.getField().getDeclaredClassName();
+                    if (seen.add(owner) && nineLongs(owner, cl)) colours.add(owner);
+                }
+            }
+            if (colours.size() != 1) {
+                ModuleLog.line(TAG + "compose header tint: header colours class not found (" + colours.size()
+                        + " candidates), shadow stays");
+                return s;
+            }
+            s.colours = colours.iterator().next();
+            ModuleLog.line(TAG + "compose header tint: found header colours " + s.colours);
+
+            // 3. Shadow colour field: A05 when it is one of the long fields.
+            try {
+                java.lang.reflect.Field f = Class.forName(s.colours, false, cl).getDeclaredField("A05");
+                if (f.getType() == long.class && !Modifier.isStatic(f.getModifiers())) s.shadow = "A05";
+            } catch (Throwable ignored) {}
+            if (s.shadow == null) {
+                ModuleLog.line(TAG + "compose header tint: shadow field A05 not found in " + s.colours + ", shadow stays");
+                return s;
+            }
+
+            // 4. Drawers: static (?, ?, Colours, String, ?, int, int, int, boolean, boolean)V.
+            java.util.Set<String> drawers = new java.util.LinkedHashSet<>();
+            for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
+                    .modifiers(Modifier.STATIC)
+                    .returnType("void")
+                    .paramCount(10)
+                    .paramTypes(null, null, s.colours, "java.lang.String", null,
+                            "int", "int", "int", "boolean", "boolean")))) {
+                drawers.add(md.getDeclaredClassName());
+            }
+            s.drawers = drawers.toArray(new String[0]);
+            ModuleLog.line(TAG + "compose header tint: " + (drawers.isEmpty()
+                    ? "no header drawer found, shadow stays" : "found drawer " + String.join(",", drawers)));
+            return s;
+        }
+
+        private static boolean nineLongs(String name, ClassLoader cl) {
+            try {
+                return longFields(Class.forName(name, false, cl)).size() == 9;
+            } catch (Throwable t) {
+                return false;
+            }
+        }
+
+        /** Last resort: the IG 459 names, with their old type checks. */
+        private static Spots legacy(ClassLoader cl) {
             for (String[] s : SPOTS) {
                 try {
                     Class<?> owner = Class.forName(s[0], false, cl);
@@ -372,29 +607,49 @@ public final class GlassChatHook {
                     if (fill.getType() != long.class || rim.getType() != long.class) continue;
                     fill.setAccessible(true);
                     rim.setAccessible(true);
-                    XposedBridge.hookMethod(m, new XC_MethodHook() {
-                        @Override
-                        protected void afterHookedMethod(MethodHookParam param) {
-                            JitGuard.tick(param.method);
-                            if (!on() || param.getResult() == null) return;
-                            try {
-                                int text = argb((Long) param.args[2]);
-                                boolean dark = GlassLook.luminance(text) >= 0.5f;
-                                fill.setLong(param.getResult(), packed(fillColour(dark)));
-                                rim.setLong(param.getResult(), packed(rimColour(dark)));
-                                if (!logged) {
-                                    logged = true;
-                                    ModuleLog.line(TAG + "compose header buttons on glass (" + (dark ? "dark" : "light") + ")");
-                                }
-                            } catch (Throwable ignored) {}
-                        }
-                    });
-                    ModuleLog.line(TAG + "compose header tint hook on " + s[0] + "." + s[1]
-                            + ", shadow off in " + hookShadow(cl, s[4], s[5], s[6]) + " drawers");
-                    return;
+                    Spots out = new Spots();
+                    out.helper = m;
+                    out.fill = fill;
+                    out.rim = rim;
+                    out.colours = s[4];
+                    out.shadow = s[5];
+                    out.drawers = new String[]{s[6]};
+                    ModuleLog.line(TAG + "compose header tint: found by the IG 459 names " + s[0] + "." + s[1]);
+                    return out;
                 } catch (Throwable ignored) {}
             }
-            ModuleLog.line(TAG + "compose header tint: no colour helper on this Instagram");
+            return null;
+        }
+
+        private static void hook(ClassLoader cl, Spots s) {
+            try {
+                final java.lang.reflect.Field fill = s.fill, rim = s.rim;
+                XposedBridge.hookMethod(s.helper, new XC_MethodHook() {
+                    @Override
+                    protected void afterHookedMethod(MethodHookParam param) {
+                        JitGuard.tick(param.method);
+                        if (!on() || param.getResult() == null) return;
+                        try {
+                            int text = argb((Long) param.args[2]);
+                            boolean dark = GlassLook.luminance(text) >= 0.5f;
+                            fill.setLong(param.getResult(), packed(fillColour(dark)));
+                            rim.setLong(param.getResult(), packed(rimColour(dark)));
+                            if (!logged) {
+                                logged = true;
+                                ModuleLog.line(TAG + "compose header buttons on glass (" + (dark ? "dark" : "light") + ")");
+                            }
+                        } catch (Throwable ignored) {}
+                    }
+                });
+                int shadows = 0;
+                if (s.colours != null && s.shadow != null) {
+                    for (String d : s.drawers) shadows += hookShadow(cl, s.colours, s.shadow, d);
+                }
+                ModuleLog.line(TAG + "compose header tint hook on " + s.helper.getDeclaringClass().getName()
+                        + "." + s.helper.getName() + ", shadow off in " + shadows + " drawers");
+            } catch (Throwable e) {
+                ModuleLog.line(TAG + "compose header tint: hook failed: " + e);
+            }
         }
 
         /** Same fill as {@link GlassLook#chatDrop} for the active chat glass style. */
