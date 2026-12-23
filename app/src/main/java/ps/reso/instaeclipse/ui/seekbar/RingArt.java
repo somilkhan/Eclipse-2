@@ -324,6 +324,8 @@ public final class RingArt {
             return true;
         }
         if (android.os.Build.VERSION.SDK_INT < 33) return false;
+        // a software canvas (a drag shadow or snapshot of the row) can't run shaders and would crash
+        if (!c.isHardwareAccelerated()) return false;
         android.graphics.RuntimeShader s = null;
         // Feed-size avatars get the simplified ring: the full heroes only read as shapes there.
         if (r + stroke / 2f < SMALL_RADIUS_DP * android.content.res.Resources.getSystem().getDisplayMetrics().density) {
