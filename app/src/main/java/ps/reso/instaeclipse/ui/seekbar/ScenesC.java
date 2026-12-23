@@ -656,7 +656,12 @@ final class ScenesC {
                 float head = sdEllipse(rot(o - float2(0.25, 0.75), -0.35), float2(0.68, 0.55));
                 float d = smin(head, dA, 0.12);
                 c = over(c, float3(0.22, 0.06, 0.05), fill(d - 0.13) * 0.95);
-                c = over(c, mix(float3(0.9, 0.36, 0.3), float3(1.0, 0.55, 0.45), clamp(o.y - 0.4, 0.0, 1.0)), fill(d));
+                float2 he = rot(o - float2(0.25, 0.75), -0.35) / float2(0.68, 0.55);
+                float3 hn = normalize(float3(he, sqrt(max(1.0 - dot(he, he), 0.0)) + 0.1));      // the mantle lit as a soft ball
+                float hdl = max(dot(hn, normalize(float3(-0.35, 0.6, 0.72))), 0.0) * step(head, dA + 0.05) + step(dA + 0.05, head) * 0.6;
+                float3 oc = mix(float3(0.9, 0.36, 0.3), float3(1.0, 0.55, 0.45), clamp(o.y - 0.4, 0.0, 1.0));
+                oc = oc * (0.55 + 0.6 * hdl) + float3(1.0, 0.92, 0.88) * pow(hdl, 16.0) * 0.5;
+                c = over(c, oc, fill(d));
                 c = over(c, float3(1.0, 0.75, 0.65), fill(sdCircle(o - float2(0.05, 1.05), 0.1)) * 0.8);
                 c = over(c, float3(1.0), fill(sdCircle(o - float2(0.58, 0.72), 0.17)));
                 c = over(c, float3(0.06, 0.05, 0.08), fill(sdCircle(o - float2(0.63, 0.7), 0.09)));
