@@ -832,25 +832,42 @@ public final class PatcherActivity extends SubScreenActivity {
         Ui.start(this, Intent.createChooser(send, getString(R.string.patch_share)));
     }
 
-    /** Opens where the copy is: the picked folder in the Files app, or the Downloads list. */
+    /** Opens the folder the copy is in (the picked one or Download/InstaEclipse), else the Downloads list. */
     private void openCopyFolder() {
         PatchedCopy.Result c = flow.copy;
         if (c == null || !c.ok) return;
-        if (c.folder != null) {
-            try {
+        try {
+            Intent open = new Intent(Intent.ACTION_VIEW);
+            if (c.folder != null) {
                 Uri doc = android.provider.DocumentsContract.buildDocumentUriUsingTree(c.folder,
                         android.provider.DocumentsContract.getTreeDocumentId(c.folder));
-                Intent open = new Intent(Intent.ACTION_VIEW).setDataAndType(doc,
-                        android.provider.DocumentsContract.Document.MIME_TYPE_DIR)
+                open.setDataAndType(doc, android.provider.DocumentsContract.Document.MIME_TYPE_DIR)
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                startActivity(open);
-                return;
-            } catch (RuntimeException ignored) {
-                // No app shows folders that way: the Downloads list is the next best.
+            } else {
+                // Not ours to grant: the Files app reads the phone's storage itself.
+                open.setDataAndType(PatchedCopy.downloadsFolderDocument(),
+                        android.provider.DocumentsContract.Document.MIME_TYPE_DIR);
             }
+            if (folderViewOffForTest()) throw new android.content.ActivityNotFoundException("debug.ie.nofolderview");
+            startActivity(open);
+            return;
+        } catch (RuntimeException e) {
+            // No app shows folders that way: the Downloads list is the next best.
+            ModuleLog.line("[patcher] could not open the copy's folder", e);
         }
         Ui.start(this, new Intent(android.app.DownloadManager.ACTION_VIEW_DOWNLOADS)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    }
+
+    /** Test builds only: "adb shell setprop debug.ie.nofolderview 1" acts as if no app opens folders. */
+    private static boolean folderViewOffForTest() {
+        if (!ps.reso.instaeclipse.BuildConfig.VERBOSE_LOG) return false;
+        try {
+            return "1".equals(Class.forName("android.os.SystemProperties")
+                    .getMethod("get", String.class).invoke(null, "debug.ie.nofolderview"));
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     // ------------------------------------------------------------------ reading the phone

@@ -50,6 +50,12 @@ public final class PatchedCopy {
         }
     }
 
+    /** Download/InstaEclipse as a document of the phone's own storage, for the Files app. */
+    public static Uri downloadsFolderDocument() {
+        return android.provider.DocumentsContract.buildDocumentUri(
+                "com.android.externalstorage.documents", "primary:" + RELATIVE_PATH);
+    }
+
     /** How saving went; {@link #ok} only when the whole file is there. */
     public static final class Result {
         public final boolean ok;
