@@ -572,4 +572,7 @@ Resta su questa schermata fino al termine.</string>
     <string name="sb_look_3d">3D</string>
     <string name="sb_look_flat">Piatto</string>
     <string name="sb_look_plain">Semplice (di Instagram)</string>
+    <string name="sb_look_plain_note">Questo lo disegna Instagram, quindi qui non gira nessun personaggio. Scegli 3D o Piatto per sceglierne uno.</string>
+    <string name="sb_pack_open">Aperto</string>
+    <string name="sb_pack_closed">Chiuso</string>
 </resources>

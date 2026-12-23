@@ -9,8 +9,6 @@ import android.graphics.PixelFormat;
 import android.graphics.drawable.Drawable;
 import android.graphics.Rect;
 import android.graphics.RectF;
-import android.os.Handler;
-import android.os.Looper;
 import android.os.PowerManager;
 import android.os.SystemClock;
 import android.view.View;
@@ -58,7 +56,6 @@ public final class StoryRingHook {
     private static Method strokeWidth;
     private static final Map<View, RingArt> ARTS = Collections.synchronizedMap(new WeakHashMap<>());
     private static final Set<View> LIVE = Collections.newSetFromMap(new WeakHashMap<>());
-    private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final Rect TMP = new Rect();
     private static final RectF RING = new RectF();
     private static boolean ticking;
@@ -632,7 +629,7 @@ public final class StoryRingHook {
                 ModuleLog.line(TAG + "first ring: own scene " + style + ", size " + v.getWidth() + ", stroke " + w
                         + ", host " + parent.getClass().getSimpleName() + " " + parent.getWidth() + "x" + parent.getHeight());
             }
-            if (LIVE.add(v)) startTicker();   // also when still: it starts once speed or battery saver allow
+            join(v);   // also when still: it starts once speed or battery saver allow
             return true;
         }
         if (over != null && over.active) {
@@ -644,7 +641,7 @@ public final class StoryRingHook {
             loggedDraw = true;
             ModuleLog.line(TAG + "first ring: design " + style + ", size " + v.getWidth() + ", stroke " + w + ", moving " + moving);
         }
-        if (LIVE.add(v)) startTicker();   // also when still: it starts once speed or battery saver allow
+        join(v);   // also when still: it starts once speed or battery saver allow
         return true;
     }
 
@@ -727,24 +724,79 @@ public final class StoryRingHook {
         return a != null && RingArt.speed(a.style()) > 0f;
     }
 
-    private static void startTicker() {
-        if (ticking) return;
-        ticking = true;
-        MAIN.postDelayed(TICK, FRAME_MS);
+    /** Ring views seen drawing a character: they rejoin the tick when they come back on screen. */
+    private static final Set<View> KNOWN = Collections.newSetFromMap(new WeakHashMap<>());
+    /** Window trees that already tell us when Instagram comes back to the front. */
+    private static final Set<android.view.ViewTreeObserver> FOCUS_WATCHED = Collections.newSetFromMap(new WeakHashMap<>());
+
+    /** A ring that drew a character: on the tick from now on, and woken again after a scroll or a trip to the background. */
+    private static void join(View v) {
+        if (LIVE.add(v)) startTicker();
+        if (KNOWN.add(v)) {
+            v.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                @Override public void onViewAttachedToWindow(@NonNull View view) {
+                    watchFocus(view);
+                    wake(view);
+                }
+                @Override public void onViewDetachedFromWindow(@NonNull View view) {}
+            });
+        }
+        watchFocus(v);
     }
 
     /**
-     * One frame for every ring that is on screen. A ring that scrolled away (detached), went behind
-     * another screen or got seen drops out; it joins again the next time Instagram draws it. A ring
-     * that is there but can't move yet stays and is checked again a little later: right after a cold
-     * start the window gets focus only after the first frames, the speed may be off and then turned
-     * on, or battery saver goes off, and Instagram may not draw the tray again until the feed scrolls.
+     * Instagram's display lists are replayed without calling onDraw again, so a ring that left the
+     * tick (scrolled away, app in the background) would stay frozen: a ring coming back is put on
+     * the tick and redrawn here instead of waiting for Instagram to draw it again.
      */
-    private static final Runnable TICK = new Runnable() {
+    private static void wake(View v) {
+        RingOverlay o = OVERLAYS.get(v);
+        if (o != null && o.active) o.invalidateSelf();
+        else v.invalidate();
+        if (LIVE.add(v)) startTicker();
+    }
+
+    private static void watchFocus(View v) {
+        if (!v.isAttachedToWindow()) return;
+        android.view.ViewTreeObserver vto = v.getViewTreeObserver();
+        if (!vto.isAlive() || !FOCUS_WATCHED.add(vto)) return;
+        vto.addOnWindowFocusChangeListener(has -> {
+            if (!has) return;
+            View[] all;
+            synchronized (KNOWN) {
+                all = KNOWN.toArray(new View[0]);
+            }
+            for (View k : all) if (k != null && k.isAttachedToWindow()) wake(k);
+        });
+    }
+
+    private static void startTicker() {
+        if (ticking) return;
+        ticking = true;
+        android.view.Choreographer.getInstance().postFrameCallback(TICK);
+    }
+
+    private static long lastFrame;
+
+    /**
+     * One frame for every ring that is on screen, from the display's own frame clock (a frame
+     * callback runs before Instagram's layout, so a busy scroll can't starve it like a posted
+     * message). A ring that scrolled away or went to the background drops out and is woken again
+     * by its attach / window focus listener. A ring that is there but can't move yet (speed still,
+     * battery saver, animations off) is checked again a little later.
+     */
+    private static final android.view.Choreographer.FrameCallback TICK = new android.view.Choreographer.FrameCallback() {
         @Override
-        public void run() {
+        public void doFrame(long frameNanos) {
+            long ms = frameNanos / 1_000_000L;
+            if (ms - lastFrame < FRAME_MS - 4) {
+                android.view.Choreographer.getInstance().postFrameCallback(this);
+                return;
+            }
+            lastFrame = ms;
             View[] rings;
             synchronized (LIVE) {
+                if (FeatureFlags.seekBarDesign(FeatureFlags.seekBarRing) <= 0) LIVE.clear();   // design turned off
                 rings = LIVE.toArray(new View[0]);
             }
             boolean any = false, waiting = false;
@@ -755,7 +807,7 @@ public final class StoryRingHook {
                     synchronized (LIVE) {
                         LIVE.remove(v);
                     }
-                } else if (moving && speedOn(v) && v.isShown() && v.getGlobalVisibleRect(TMP) && v.hasWindowFocus()) {
+                } else if (moving && speedOn(v) && v.isShown() && v.getGlobalVisibleRect(TMP)) {
                     RingOverlay o = OVERLAYS.get(v);
                     if (o != null && o.active) o.invalidateSelf();
                     else v.invalidate();
@@ -764,8 +816,8 @@ public final class StoryRingHook {
                     waiting = true;
                 }
             }
-            if (any) MAIN.postDelayed(this, FRAME_MS);
-            else if (waiting) MAIN.postDelayed(this, WAIT_MS);
+            if (any) android.view.Choreographer.getInstance().postFrameCallback(this);
+            else if (waiting) android.view.Choreographer.getInstance().postFrameCallbackDelayed(this, WAIT_MS);
             else ticking = false;
         }
     };

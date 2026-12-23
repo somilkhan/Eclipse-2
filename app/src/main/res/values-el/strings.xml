@@ -662,4 +662,7 @@
     <string name="sb_look_3d">3D</string>
     <string name="sb_look_flat">Επίπεδο</string>
     <string name="sb_look_plain">Απλό (του Instagram)</string>
+    <string name="sb_look_plain_note">Αυτό το σχεδιάζει το Instagram, οπότε δεν τρέχει κανένας χαρακτήρας εδώ. Διάλεξε 3D ή Επίπεδο για να επιλέξεις έναν.</string>
+    <string name="sb_pack_open">Ανοιχτό</string>
+    <string name="sb_pack_closed">Κλειστό</string>
 </resources>

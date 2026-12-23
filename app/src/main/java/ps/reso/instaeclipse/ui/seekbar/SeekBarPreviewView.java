@@ -25,6 +25,12 @@ public final class SeekBarPreviewView extends View {
     private LikeBurst burst;
     private float burstX, burstY;
     private long lastTap;
+    /** A still picture's moment (ms into the loop), or -1 to run live. */
+    private long frozen = -1;
+
+    void freeze(long atMs) {
+        frozen = atMs;
+    }
     /** Stand-ins for the colours of a few reels, one after another. */
     private static final float[][] REELS = {{0.25f, 0.62f, 1f}, {1f, 0.48f, 0.30f}, {0.35f, 0.85f, 0.50f}};
 
@@ -43,7 +49,7 @@ public final class SeekBarPreviewView extends View {
 
     @Override
     protected void onDraw(Canvas c) {
-        long now = SystemClock.uptimeMillis();
+        long now = frozen >= 0 ? frozen : SystemClock.uptimeMillis();
         float pad = 18f * dp;
         float prog;
         boolean touching;
@@ -62,7 +68,7 @@ public final class SeekBarPreviewView extends View {
         art.tint(tinted ? REELS[(int) (now / 3000L % REELS.length)] : null);
         art.draw(c, pad, getWidth() - pad, getHeight() * 0.70f, prog, touching, dp * 2f, now);
         if (burst != null && !burst.draw(c, burstX, burstY, Math.min(getHeight() * 0.45f, 64f * dp), now)) burst = null;
-        if (PlacePreviewView.live(this)) PlacePreviewView.next(this);
+        if (frozen < 0 && PlacePreviewView.live(this)) PlacePreviewView.next(this);
     }
 
     @Override

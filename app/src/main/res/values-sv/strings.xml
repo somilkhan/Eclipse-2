@@ -638,4 +638,7 @@ Stanna på den här skärmen tills det är klart.</string>
     <string name="sb_look_3d">3D</string>
     <string name="sb_look_flat">Platt</string>
     <string name="sb_look_plain">Enkel (Instagrams)</string>
+    <string name="sb_look_plain_note">Instagram ritar den här själv, så ingen figur körs här. Välj 3D eller Platt för att välja en.</string>
+    <string name="sb_pack_open">Öppen</string>
+    <string name="sb_pack_closed">Stängd</string>
 </resources>

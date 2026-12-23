@@ -664,4 +664,7 @@ Restez sur cet écran jusqu\'à la fin.</string>
     <string name="sb_look_3d">3D</string>
     <string name="sb_look_flat">Plat</string>
     <string name="sb_look_plain">Simple (celle d\'Instagram)</string>
+    <string name="sb_look_plain_note">Instagram dessine celui-ci, donc aucun personnage ne tourne ici. Choisissez 3D ou Plat pour en choisir un.</string>
+    <string name="sb_pack_open">Ouvert</string>
+    <string name="sb_pack_closed">Fermé</string>
 </resources>

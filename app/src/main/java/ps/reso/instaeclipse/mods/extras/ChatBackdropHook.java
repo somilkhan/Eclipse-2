@@ -261,8 +261,14 @@ public final class ChatBackdropHook {
             invalidate();
         }
 
+        /** A card's still picture: one frame, drawn straight onto the canvas (the off-screen picture has no next frame to wait for). */
+        public void stillFrame() {
+            setStill(true);
+            direct = true;
+        }
+
         private static final long STILL_MS = 40000;
-        private boolean still;
+        private boolean still, direct;
 
         public void restyle(int s) {
             if (s <= 0) {
@@ -403,6 +409,17 @@ public final class ChatBackdropHook {
         private void drawScene(Canvas canvas, int w, int h, boolean moving) {
             android.graphics.RuntimeShader s = (android.graphics.RuntimeShader) scene;
             if (renderer == null) renderer = new ps.reso.instaeclipse.ui.seekbar.SceneRenderer(this);
+            if (direct) {
+                boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+                s.setFloatUniform("uRes", w, h);
+                s.setFloatUniform("uT", sceneMs / 1000f);
+                s.setFloatUniform("uDark", dark ? 1f : 0f);
+                paint.setShader(s);
+                paint.setAlpha(255);
+                canvas.drawRect(0, 0, w, h, paint);
+                paint.setShader(null);
+                return;
+            }
             ps.reso.instaeclipse.ui.seekbar.SceneRenderer sr = (ps.reso.instaeclipse.ui.seekbar.SceneRenderer) renderer;
             long now = SystemClock.uptimeMillis();
             android.graphics.Bitmap f = sr.frame();

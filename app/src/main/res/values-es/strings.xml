@@ -641,4 +641,7 @@
     <string name="sb_look_3d">3D</string>
     <string name="sb_look_flat">Plano</string>
     <string name="sb_look_plain">Sencillo (de Instagram)</string>
+    <string name="sb_look_plain_note">Esto lo dibuja Instagram, así que aquí no se ejecuta ningún personaje. Elige 3D o Plano para escoger uno.</string>
+    <string name="sb_pack_open">Abierto</string>
+    <string name="sb_pack_closed">Cerrado</string>
 </resources>

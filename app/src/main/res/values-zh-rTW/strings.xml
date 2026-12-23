@@ -637,4 +637,7 @@
     <string name="sb_look_3d">3D</string>
     <string name="sb_look_flat">平面</string>
     <string name="sb_look_plain">樸素（Instagram 原樣）</string>
+    <string name="sb_look_plain_note">這裡由 Instagram 自己繪製，所以不會執行任何角色。選擇 3D 或平面即可挑選角色。</string>
+    <string name="sb_pack_open">已展開</string>
+    <string name="sb_pack_closed">已收合</string>
 </resources>

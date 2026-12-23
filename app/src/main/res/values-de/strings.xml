@@ -640,4 +640,7 @@ Bleibe auf diesem Bildschirm, bis es fertig ist.</string>
     <string name="sb_look_3d">3D</string>
     <string name="sb_look_flat">Flach</string>
     <string name="sb_look_plain">Schlicht (Instagram)</string>
+    <string name="sb_look_plain_note">Das zeichnet Instagram selbst, hier läuft also keine Figur. Wähle 3D oder Flach, um eine auszusuchen.</string>
+    <string name="sb_pack_open">Geöffnet</string>
+    <string name="sb_pack_closed">Geschlossen</string>
 </resources>

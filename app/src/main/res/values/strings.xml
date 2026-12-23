@@ -955,4 +955,7 @@ Stay on this screen until it finishes.</string>
     <string name="home_out_title">Instagram %1$s is out</string>
     <string name="home_out_body">Support for it is still being checked. Stay on %1$s for now.</string>
     <string name="home_out_body_on">You\'re on %1$s. Support for it is still being checked, so some features may not work yet. The newest supported version is %2$s.</string>
+    <string name="sb_look_plain_note">Instagram draws this one, so no characters run here. Choose 3D or Flat to pick one.</string>
+    <string name="sb_pack_open">Open</string>
+    <string name="sb_pack_closed">Closed</string>
 </resources>

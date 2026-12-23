@@ -413,4 +413,7 @@
     <string name="sb_look_3d">3D</string>
     <string name="sb_look_flat">Phẳng</string>
     <string name="sb_look_plain">Đơn giản (của Instagram)</string>
+    <string name="sb_look_plain_note">Instagram tự vẽ phần này, nên không có nhân vật nào chạy ở đây. Chọn 3D hoặc Phẳng để chọn một nhân vật.</string>
+    <string name="sb_pack_open">Đang mở</string>
+    <string name="sb_pack_closed">Đã đóng</string>
 </resources>

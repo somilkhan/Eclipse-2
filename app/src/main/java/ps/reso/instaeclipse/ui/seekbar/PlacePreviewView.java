@@ -140,9 +140,22 @@ public final class PlacePreviewView extends View {
         }
     }
 
+    /** For a still picture: the moment of the loop to draw (ms after the start), or -1 to run live. */
+    private long frozen = -1;
+
+    /** Draws this one moment from now on and never asks for a next frame (a card's still picture). */
+    public static void freeze(View preview, long atMs) {
+        if (preview instanceof PlacePreviewView p) p.frozen = atMs;
+        else if (preview instanceof SeekBarPreviewView b) b.freeze(atMs);
+        else if (preview instanceof android.view.ViewGroup g) {
+            for (int i = 0; i < g.getChildCount(); i++) freeze(g.getChildAt(i), atMs);
+        }
+        if (preview instanceof PlacePreviewView p && p.backdrop != null) p.backdrop.stillFrame();
+    }
+
     @Override
     protected void onDraw(Canvas c) {
-        long now = SystemClock.uptimeMillis();
+        long now = frozen >= 0 ? born + frozen : SystemClock.uptimeMillis();
         int w = getWidth(), h = getHeight();
         if (w <= 0 || h <= 0) return;
         switch (place) {
@@ -157,7 +170,7 @@ public final class PlacePreviewView extends View {
             case TYPING: drawTyping(c, w, h, now); break;
             default: break;
         }
-        if (live(this)) next(this);
+        if (frozen < 0 && live(this)) next(this);
     }
 
     private static final android.graphics.Rect SEEN = new android.graphics.Rect();
