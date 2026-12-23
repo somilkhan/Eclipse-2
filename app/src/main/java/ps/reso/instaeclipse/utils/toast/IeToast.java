@@ -70,9 +70,11 @@ public final class IeToast {
     /** Removes a card with a button shown by {@link #withAction} from the screen, if it is there. */
     public static void hideAction(android.app.Activity screen) {
         try {
-            android.view.ViewGroup decor = (android.view.ViewGroup) screen.getWindow().getDecorView();
-            android.view.View old = decor.findViewWithTag(ACTION_TAG);
-            if (old != null) decor.removeView(old);
+            for (android.view.ViewGroup decor : new android.view.ViewGroup[]{
+                    (android.view.ViewGroup) screen.getWindow().getDecorView(), topDecor(screen)}) {
+                android.view.View old = decor.findViewWithTag(ACTION_TAG);
+                if (old != null) decor.removeView(old);
+            }
         } catch (Throwable ignored) {}
     }
 
@@ -313,10 +315,10 @@ public final class IeToast {
             accent = ui.accent;
         }
 
-        // Over the InstaEclipse menu when it is open on this screen, so the menu doesn't hide it.
-        android.view.Window menu = "ps.reso.instaeclipse".equals(app.getPackageName()) ? null
-                : ps.reso.instaeclipse.utils.dialog.DialogUtils.menuWindowOver(screen);
-        android.view.ViewGroup decor = (android.view.ViewGroup) (menu != null ? menu : screen.getWindow()).getDecorView();
+        // Over the InstaEclipse menu, or a store/sheet opened from it, when one is open on this
+        // screen, so it doesn't hide the message. Our own app keeps the screen's window.
+        android.view.ViewGroup decor = "ps.reso.instaeclipse".equals(app.getPackageName())
+                ? (android.view.ViewGroup) screen.getWindow().getDecorView() : topDecor(screen);
         String tag = action != null ? ACTION_TAG : TAG;
         android.view.View old = decor.findViewWithTag(tag);
         if (old != null) decor.removeView(old);
@@ -374,6 +376,38 @@ public final class IeToast {
         }
         card.setOnClickListener(v -> gone.run());
         card.postDelayed(gone, duration == Toast.LENGTH_LONG ? 4000 : 2500);
+    }
+
+    /**
+     * The window on top of {@code screen}: a dialog of it (the InstaEclipse menu in Instagram, a
+     * sheet) when one is open, else the screen itself. A toast on the screen's own window was hidden
+     * under the menu, so its messages (a refused download, a saved font) were never seen.
+     */
+    @SuppressWarnings("unchecked")
+    private static android.view.ViewGroup topDecor(android.app.Activity screen) {
+        android.view.ViewGroup own = (android.view.ViewGroup) screen.getWindow().getDecorView();
+        try {
+            Class<?> wmg = Class.forName("android.view.WindowManagerGlobal");
+            Object inst = wmg.getMethod("getInstance").invoke(null);
+            java.lang.reflect.Field f = wmg.getDeclaredField("mViews");
+            f.setAccessible(true);
+            java.util.List<android.view.View> roots;
+            synchronized (inst) {
+                roots = new java.util.ArrayList<>((java.util.List<android.view.View>) f.get(inst));
+            }
+            for (int i = roots.size() - 1; i >= 0; i--) {
+                android.view.View r = roots.get(i);
+                if (r == own) break;
+                if (!(r instanceof android.widget.FrameLayout g) || !r.isShown() || r.getWindowToken() == null
+                        || !r.getClass().getName().endsWith("DecorView") || r.getHeight() < 200 * r.getResources().getDisplayMetrics().density) continue;
+                Context c = r.getContext();
+                while (c instanceof android.content.ContextWrapper && !(c instanceof android.app.Activity))
+                    c = ((android.content.ContextWrapper) c).getBaseContext();
+                if (c == screen) return g;
+            }
+        } catch (Throwable ignored) {
+        }
+        return own;
     }
 
     /** Navigation bar or keyboard, whichever is taller. */
