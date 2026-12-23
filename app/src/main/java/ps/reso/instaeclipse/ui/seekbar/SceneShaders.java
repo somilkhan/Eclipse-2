@@ -119,9 +119,14 @@ public final class SceneShaders {
                 float3 c = clamp(scene(uv), 0.0, 1.0);
                 // Auto scrim: the scene steps back so messages and dates stay easy to read.
                 float l = dot(c, float3(0.299, 0.587, 0.114));
-                float3 g = mix(float3(l), c, 0.8);
-                float3 base = uDark > 0.5 ? float3(0.035, 0.035, 0.045) : float3(0.975, 0.97, 0.965);
-                c = mix(g, base, uDark > 0.5 ? 0.36 : 0.48);
+                if (uDark > 0.5) {
+                    c = mix(mix(float3(l), c, 0.8), float3(0.035, 0.035, 0.045), 0.36);
+                } else {
+                    // Light pages: lift the brightness into a pale range but keep the scene's own colour, more
+                    // of it the darker the scene, so a night sky becomes a soft dusk blue instead of grey.
+                    float k = 1.0 - l;
+                    c = float3(0.55 + 0.4 * l) + (c - l) * (0.42 + 1.4 * k * k * k * k);
+                }
                 c += (hash2(xy) - 0.5) / 255.0;
                 return half4(c, 1.0);
             }
