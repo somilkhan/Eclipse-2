@@ -443,8 +443,6 @@
     <string name="patch_no_file">ليس لديك ملف بعد؟</string>
     <string name="patch_no_file_sub">احصل على الإصدار المختبَر</string>
     <string name="patch_get">احصل عليه</string>
-    <string name="patch_keep">حفظ الملف المرقّع بدل تثبيته</string>
-    <string name="patch_only">ترقيع وحفظ</string>
     <string name="patch_keep_in">في %1$s</string>
     <string name="patch_install_again">تثبيت</string>
     <string name="patch_idle">لا شيء قيد التشغيل. تظهر كل خطوة هنا.</string>

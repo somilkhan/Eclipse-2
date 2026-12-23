@@ -469,8 +469,6 @@
     <string name="patch_no_file">Belum punya file?</string>
     <string name="patch_no_file_sub">Dapatkan versi yang diuji</string>
     <string name="patch_get">Dapatkan</string>
-    <string name="patch_keep">Simpan file yang di-patch tanpa menginstal</string>
-    <string name="patch_only">Patch dan simpan</string>
     <string name="patch_keep_in">Di %1$s</string>
     <string name="patch_install_again">Instal</string>
     <string name="patch_idle">Tidak ada yang berjalan. Setiap langkah muncul di sini.</string>

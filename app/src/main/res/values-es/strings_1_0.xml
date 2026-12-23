@@ -468,8 +468,6 @@
     <string name="patch_no_file">¿Aún sin archivo?</string>
     <string name="patch_no_file_sub">Obtén la versión probada</string>
     <string name="patch_get">Obtener</string>
-    <string name="patch_keep">Guardar el archivo parcheado en lugar de instalarlo</string>
-    <string name="patch_only">Parchear y guardar</string>
     <string name="patch_keep_in">En %1$s</string>
     <string name="patch_install_again">Instalar</string>
     <string name="patch_idle">Nada en ejecución. Cada paso aparece aquí.</string>

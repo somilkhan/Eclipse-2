@@ -473,8 +473,6 @@
     <string name="patch_no_file">Noch keine Datei?</string>
     <string name="patch_no_file_sub">Hol dir die getestete Version</string>
     <string name="patch_get">Holen</string>
-    <string name="patch_keep">Gepatchte Datei speichern, statt zu installieren</string>
-    <string name="patch_only">Patchen und speichern</string>
     <string name="patch_keep_in">In %1$s</string>
     <string name="patch_install_again">Installieren</string>
     <string name="patch_idle">Es läuft nichts. Jeder Schritt erscheint hier.</string>

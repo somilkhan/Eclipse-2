@@ -675,8 +675,6 @@
     <string name="patch_no_file">Ingen fil än?</string>
     <string name="patch_no_file_sub">Hämta den testade versionen</string>
     <string name="patch_get">Hämta</string>
-    <string name="patch_keep">Spara den patchade filen i stället för att installera</string>
-    <string name="patch_only">Patcha och spara</string>
     <string name="patch_keep_in">I %1$s</string>
     <string name="patch_go">Patcha och installera</string>
     <string name="patch_install_again">Installera</string>

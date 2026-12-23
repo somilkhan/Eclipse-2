@@ -468,8 +468,6 @@
     <string name="patch_no_file">還沒有檔案？</string>
     <string name="patch_no_file_sub">取得已測試的版本</string>
     <string name="patch_get">取得</string>
-    <string name="patch_keep">儲存已修補的檔案而不安裝</string>
-    <string name="patch_only">修補並儲存</string>
     <string name="patch_keep_in">位於 %1$s</string>
     <string name="patch_install_again">安裝</string>
     <string name="patch_idle">目前沒有執行中的工作。每個步驟都會顯示在這裡。</string>

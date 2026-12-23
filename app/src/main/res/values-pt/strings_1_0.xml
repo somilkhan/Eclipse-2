@@ -471,8 +471,6 @@
     <string name="patch_no_file">Ainda sem ficheiro?</string>
     <string name="patch_no_file_sub">Obtenha a versão testada</string>
     <string name="patch_get">Obter</string>
-    <string name="patch_keep">Guardar o ficheiro com patch em vez de instalar</string>
-    <string name="patch_only">Aplicar patch e guardar</string>
     <string name="patch_keep_in">Em %1$s</string>
     <string name="patch_install_again">Instalar</string>
     <string name="patch_idle">Nada em execução. Cada passo aparece aqui.</string>

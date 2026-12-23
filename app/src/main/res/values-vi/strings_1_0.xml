@@ -468,8 +468,6 @@
     <string name="patch_no_file">Chưa có tệp?</string>
     <string name="patch_no_file_sub">Tải phiên bản đã thử nghiệm</string>
     <string name="patch_get">Tải</string>
-    <string name="patch_keep">Lưu tệp đã vá thay vì cài đặt</string>
-    <string name="patch_only">Vá và lưu</string>
     <string name="patch_keep_in">Trong %1$s</string>
     <string name="patch_install_again">Cài đặt</string>
     <string name="patch_idle">Chưa có gì đang chạy. Mỗi bước sẽ hiện ở đây.</string>

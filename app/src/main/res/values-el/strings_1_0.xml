@@ -470,8 +470,6 @@
     <string name="patch_no_file">Δεν έχετε αρχείο ακόμα;</string>
     <string name="patch_no_file_sub">Κατεβάστε τη δοκιμασμένη έκδοση</string>
     <string name="patch_get">Λήψη</string>
-    <string name="patch_keep">Αποθήκευση του αρχείου με patch αντί για εγκατάσταση</string>
-    <string name="patch_only">Patch και αποθήκευση</string>
     <string name="patch_keep_in">Στο %1$s</string>
     <string name="patch_install_again">Εγκατάσταση</string>
     <string name="patch_idle">Δεν εκτελείται τίποτα. Κάθε βήμα εμφανίζεται εδώ.</string>

@@ -468,8 +468,6 @@
     <string name="patch_no_file">Ещё нет файла?</string>
     <string name="patch_no_file_sub">Получите протестированную версию</string>
     <string name="patch_get">Получить</string>
-    <string name="patch_keep">Сохранить пропатченный файл вместо установки</string>
-    <string name="patch_only">Пропатчить и сохранить</string>
     <string name="patch_keep_in">В %1$s</string>
     <string name="patch_install_again">Установить</string>
     <string name="patch_idle">Ничего не запущено. Каждый шаг появится здесь.</string>

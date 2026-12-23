@@ -456,8 +456,6 @@
     <string name="patch_no_file">אין עדיין קובץ?</string>
     <string name="patch_no_file_sub">קבל את הגרסה שנבדקה</string>
     <string name="patch_get">קבל</string>
-    <string name="patch_keep">שמור את הקובץ המתוקן במקום להתקין</string>
-    <string name="patch_only">תקן ושמור</string>
     <string name="patch_keep_in">ב-%1$s</string>
     <string name="patch_install_again">התקן</string>
     <string name="patch_idle">דבר לא רץ. כל שלב יופיע כאן.</string>

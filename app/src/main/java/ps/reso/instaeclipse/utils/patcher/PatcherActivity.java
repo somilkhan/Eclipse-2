@@ -60,9 +60,30 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
     public static final String EXTRA_PACKAGE = "package";
     private static final String PREFS = "instaeclipse_patcher";
     private static final String KEY_BACKED_UP = "keyBackedUp";
+    /** After install: delete the work files and the patched file. */
+    private static final String KEY_CLEAN = "cleanAfterInstall";
+    /** After install: delete the Instagram file the user picked. */
+    private static final String KEY_DELETE_ORIGINAL = "deleteOriginal";
+    /** The folder a copy of the patched file goes to; none means no copy. */
+    private static final String KEY_KEEP_FOLDER = "keepFolder";
+    private static final long PILL_RESULT_MS = 6000;
 
     private Row fileRow, phoneRow, keepRow, problemRow, saveRow, allowRow, keyRow, restoreRow;
+    private Row cleanRow, originalRow, clearRow;
     private MaterialButton pickButton, phoneButton, goButton, problemButton, saveButton, keyButton, restoreButton;
+    private MaterialButton clearButton;
+    private RowGroup progressGroup;
+    /** Floats at the bottom while the progress is scrolled away; a tap scrolls back to it. */
+    private MaterialButton pill;
+    /** The page keeps the progress in view until the user scrolls it away. */
+    private boolean following;
+    private int lastPercent = -1;
+    /** The pill shows how it ended, not the progress. */
+    private boolean pillResult;
+    private final Runnable hidePill = () -> { if (pill != null) pill.setVisibility(View.GONE); };
+    /** Bytes the patcher files take; -1 until read. */
+    private long filesSize = -1;
+    private boolean clearing;
     private LinearProgressIndicator bar;
     private TextView steps;
 
@@ -127,6 +148,7 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
                                 Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
                     } catch (RuntimeException ignored) { }
                     outputFolder = uri;
+                    prefs().edit().putString(KEY_KEEP_FOLDER, uri.toString()).apply();
                 }
                 refresh();
             });
@@ -149,8 +171,7 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
             if (!saved) step(getString(R.string.patch_not_saved));
             readPhone(null);
             refresh();
-            // With a folder chosen, the file is in it; installing is then the user's next tap.
-            if (outputFolder == null) installPatched();
+            installPatched();
         }
 
         @Override public void onFailure(int statusRes, String detail) {
@@ -166,6 +187,7 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
                             : statusRes == R.string.patcher_status_module_missing ? InstallProblem.Next.NONE
                             : InstallProblem.Next.OTHER_FILE);
             refresh();
+            showResult(getString(R.string.patch_stopped));
         }
 
         @Override public void onMod(String packageName, String signer) {
@@ -182,6 +204,7 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
             worker = null;
             step(getString(R.string.patcher_status_cancelled));
             refresh();
+            showResult(getString(R.string.patcher_status_cancelled));
         }
     };
 
@@ -208,9 +231,26 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
         get.button(getString(R.string.patch_get), false,
                 () -> startActivity(new Intent(this, GetInstagramActivity.class)));
         top.addView(get);
-        keepRow = new Row(this).title(R.string.patch_keep).toggle(outputFolder != null, on -> {
+
+        if (state == null) outputFolder = savedFolder();
+        // Read before patching: what changes the first time (sign-in, links).
+        RowGroup before = Ui.section(screen, getString(R.string.patch_before));
+        Ui.note(before, getString(R.string.patch_before_body));
+        before.addView(new Row(this).title(R.string.links_title)
+                .opens(() -> startActivity(new Intent(this, DefaultLinksActivity.class))));
+
+        RowGroup after = Ui.section(screen, getString(R.string.patch_after));
+        cleanRow = new Row(this).title(R.string.patch_clean).support(R.string.patch_clean_sub)
+                .toggle(prefs().getBoolean(KEY_CLEAN, true), on -> prefs().edit().putBoolean(KEY_CLEAN, on).apply());
+        after.addView(cleanRow);
+        originalRow = new Row(this).title(R.string.patch_delete_original).support(R.string.patch_delete_original_sub)
+                .toggle(prefs().getBoolean(KEY_DELETE_ORIGINAL, true),
+                        on -> prefs().edit().putBoolean(KEY_DELETE_ORIGINAL, on).apply());
+        after.addView(originalRow);
+        keepRow = new Row(this).title(R.string.patch_keep_copy).toggle(outputFolder != null, on -> {
             if (!on) {
                 outputFolder = null;
+                prefs().edit().remove(KEY_KEEP_FOLDER).apply();
                 refresh();
             } else {
                 try {
@@ -221,17 +261,15 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
                 }
             }
         });
-        top.addView(keepRow);
-
-        // Read before patching: what changes the first time (sign-in, links).
-        RowGroup before = Ui.section(screen, getString(R.string.patch_before));
-        Ui.note(before, getString(R.string.patch_before_body));
-        before.addView(new Row(this).title(R.string.links_title)
-                .opens(() -> startActivity(new Intent(this, DefaultLinksActivity.class))));
+        after.addView(keepRow);
+        clearRow = new Row(this).title(R.string.patch_clear_files);
+        clearButton = clearRow.button(getString(R.string.patch_clear), false, this::clearFiles);
+        after.addView(clearRow);
 
         goButton = Ui.mainAction(screen, "", this::go);
 
         RowGroup progress = Ui.section(screen, getString(R.string.patch_progress));
+        progressGroup = progress;
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         int p = Ui.dp(this, 16);
@@ -274,7 +312,25 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
 
         if (state == null) fromPhone = getIntent().getBooleanExtra(EXTRA_USE_INSTALLED, false);
         if (patchedApk != null) say(getString(R.string.patch_ready_earlier));
+        buildPill();
         refresh();
+    }
+
+    private android.content.SharedPreferences prefs() {
+        return getSharedPreferences(PREFS, MODE_PRIVATE);
+    }
+
+    /** The folder chosen on an earlier run, while Android still lets us write there. */
+    @Nullable
+    private Uri savedFolder() {
+        String saved = prefs().getString(KEY_KEEP_FOLDER, null);
+        if (saved == null) return null;
+        Uri uri = Uri.parse(saved);
+        for (android.content.UriPermission p : getContentResolver().getPersistedUriPermissions()) {
+            if (p.getUri().equals(uri) && p.isWritePermission()) return uri;
+        }
+        prefs().edit().remove(KEY_KEEP_FOLDER).apply();
+        return null;
     }
 
     private void restore(Bundle state) {
@@ -307,6 +363,7 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
     protected void onResume() {
         super.onResume();
         refresh();
+        readFilesSize();
         boolean removed = waitingForRemoval;
         waitingForRemoval = false;
         readPhone(null);
@@ -379,7 +436,8 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
     @Override
     protected void onDestroy() {
         // Leaving the patcher: the patched file (several hundred MB) isn't needed any more.
-        if (isFinishing() && !installing && !saving && worker == null && patchedApk != null) {
+        if (isFinishing() && !installing && !saving && worker == null && patchedApk != null
+                && prefs().getBoolean(KEY_CLEAN, true)) {
             //noinspection ResultOfMethodCallIgnored
             patchedApk.delete();
         }
@@ -400,6 +458,7 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
             Intent launch = getPackageManager().getLaunchIntentForPackage(patchedPackage);
             if (launch != null) Ui.start(this, launch);
         } else if (patchedApk != null) {
+            followProgress();
             installPatched();
         } else if (sourceUri != null || fromPhone) {
             startPatching(null);
@@ -416,6 +475,8 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
         worker = new ApkPatchWorker(this, patching).allow(allowed);
         refresh();
         showBar(-1);
+        followProgress();
+        scroller().announceForAccessibility(getString(R.string.patch_started));
         if (fromPhone && phone != null) worker.startInstalled(phone.pkg, phone.version, outputFolder);
         else worker.start(sourceUri, sourceName, outputFolder);
     }
@@ -496,6 +557,7 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
         runOnUiThread(() -> {
             showBar(percent);
             step(getString(R.string.patch_installing, percent));
+            updatePill();
         });
     }
 
@@ -505,10 +567,14 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
         installing = false;
         installed = problem == null;
         if (problem == null) {
-            step(getString(wasPatched ? R.string.patch_updated : R.string.patch_installed));
+            String done = getString(wasPatched ? R.string.patch_updated : R.string.patch_installed);
+            step(done);
+            showResult(done);
+            afterInstall();
         } else {
             step(getString(R.string.patch_not_installed));
             problem(R.string.patch_not_installed, problem.text(this), problem.kind.next);
+            showResult(getString(R.string.patch_not_installed));
         }
         readPhone(() -> {
             // Only this phone has the key it is signed with, so there is nothing to ask.
@@ -561,10 +627,21 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
             boolean ok = false;
             try (java.io.InputStream in = new java.io.FileInputStream(from);
                  java.io.OutputStream out = getContentResolver().openOutputStream(to)) {
+                if (out == null) throw new IOException("no output");
                 PatchInputInspector.copyStream(in, out);
+                out.flush();
                 ok = true;
             } catch (IOException | RuntimeException e) {
                 ModuleLog.line("[patcher] could not save a copy", e);
+            }
+            if (ok) {
+                // Never say saved for an empty or cut copy.
+                DocumentFile saved = DocumentFile.fromSingleUri(this, to);
+                long size = saved == null ? -1 : saved.length();
+                if (size != from.length()) {
+                    ModuleLog.line("[patcher] saved copy has " + size + " of " + from.length() + " bytes");
+                    ok = false;
+                }
             }
             boolean done = ok;
             runOnUiThread(() -> {
@@ -711,6 +788,8 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
         }
         if (percent >= 0) bar.setProgressCompat(percent, true);
         bar.setVisibility(View.VISIBLE);
+        lastPercent = percent;
+        updatePill();
     }
 
     private void refresh() {
@@ -744,11 +823,15 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
         keepRow.setChecked(outputFolder != null);
         keepRow.setEnabled(!busy);
         String folder = folderName();
-        keepRow.support(folder == null ? null : getString(R.string.patch_keep_in, folder));
+        keepRow.support(folder == null ? getString(R.string.patch_keep_copy_sub) : getString(R.string.patch_keep_in, folder));
+        cleanRow.setEnabled(!busy);
+        originalRow.setEnabled(!busy);
+        clearRow.support(filesSize < 0 ? null : filesSize == 0 ? getString(R.string.patch_clear_none)
+                : getString(R.string.patch_clear_size, android.text.format.Formatter.formatShortFileSize(this, filesSize)));
+        clearButton.setEnabled(!busy && !saving && !clearing && filesSize > 0);
         goButton.setText(running ? R.string.patch_cancel
                 : installed ? R.string.home_open_instagram
-                : patchedApk != null ? R.string.patch_install_again
-                : outputFolder != null ? R.string.patch_only : R.string.patch_go);
+                : patchedApk != null ? R.string.patch_install_again : R.string.patch_go);
         goButton.setEnabled(!installing && !saving && (running || sourceUri != null || patchedApk != null
                 || fromPhone && phone != null));
         if (!busy) bar.setVisibility(View.GONE);
@@ -758,6 +841,196 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
         if (busy) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         showSteps();
+        updatePill();
+    }
+
+    // ------------------------------------------------------------------ clean-up
+
+    /** Installed: removes what the user asked to remove, then says how much room it gave back. */
+    private void afterInstall() {
+        boolean clean = prefs().getBoolean(KEY_CLEAN, true);
+        Uri original = prefs().getBoolean(KEY_DELETE_ORIGINAL, true) && !fromPhone ? sourceUri : null;
+        if (!clean && original == null) {
+            readFilesSize();
+            return;
+        }
+        if (clean) patchedApk = null;
+        clearing = true;
+        refresh();
+        android.content.Context app = getApplicationContext();
+        new Thread(() -> {
+            long freed = clean ? PatcherFiles.clear(app, null) : 0;
+            long gone = original == null ? 0 : PatcherFiles.deleteOriginal(app, original);
+            if (gone > 0) freed += gone;
+            long total = freed;
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                clearing = false;
+                if (original != null && gone >= 0 && original.equals(sourceUri)) {
+                    sourceUri = null;
+                    sourceName = null;
+                }
+                if (original != null && gone < 0) step(getString(R.string.patch_original_kept));
+                if (total > 0) {
+                    String cleared = getString(R.string.patch_cleared,
+                            android.text.format.Formatter.formatShortFileSize(this, total));
+                    step(cleared);
+                    if (pill.getVisibility() == View.VISIBLE) showResult(pill.getText() + "\n" + cleared);
+                }
+                readFilesSize();
+            });
+        }, "ie-patch-clean").start();
+    }
+
+    /** The manual button: deletes every patcher file now. */
+    private void clearFiles() {
+        if (worker != null || installing || saving || clearing) return;
+        clearing = true;
+        refresh();
+        android.content.Context app = getApplicationContext();
+        new Thread(() -> {
+            long freed = PatcherFiles.clear(app, null);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                clearing = false;
+                if (patchedApk != null && !patchedApk.isFile()) patchedApk = null;
+                ps.reso.instaeclipse.utils.toast.IeToast.makeText(this, freed > 0
+                        ? getString(R.string.patch_cleared, android.text.format.Formatter.formatShortFileSize(this, freed))
+                        : getString(R.string.patch_clear_none), android.widget.Toast.LENGTH_LONG).show();
+                readFilesSize();
+            });
+        }, "ie-patch-clear").start();
+    }
+
+    private void readFilesSize() {
+        android.content.Context app = getApplicationContext();
+        new Thread(() -> {
+            long size = PatcherFiles.size(app);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                filesSize = size;
+                refresh();
+            });
+        }, "ie-patch-size").start();
+    }
+
+    // ------------------------------------------------------------------ following the progress
+
+    private void buildPill() {
+        pill = Ui.button(this, "", true, () -> {
+            pill.removeCallbacks(hidePill);
+            following = worker != null || installing;
+            if (!following) pill.setVisibility(View.GONE);
+            scrollToProgress(true);
+        });
+        pill.setCornerRadius(Ui.dp(this, 24));
+        pill.setElevation(Ui.dp(this, 6));
+        pill.setMinHeight(Ui.dp(this, 48));
+        int side = Ui.dp(this, 20);
+        pill.setPadding(side, pill.getPaddingTop(), side, pill.getPaddingBottom());
+        pill.setVisibility(View.GONE);
+        android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL);
+        lp.bottomMargin = Ui.dp(this, 16);
+        lp.leftMargin = lp.rightMargin = Ui.dp(this, 24);
+        overlay().addView(pill, lp);
+
+        int slop = android.view.ViewConfiguration.get(this).getScaledTouchSlop();
+        float[] down = new float[1];
+        // A drag by the user ends the following; taps on buttons don't.
+        scroller().setOnTouchListener((v, e) -> {
+            if (e.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) down[0] = e.getY();
+            else if (e.getActionMasked() == android.view.MotionEvent.ACTION_MOVE
+                    && Math.abs(e.getY() - down[0]) > slop) following = false;
+            return false;
+        });
+        scroller().setOnScrollChangeListener((androidx.core.widget.NestedScrollView.OnScrollChangeListener)
+                (v, x, y, ox, oy) -> updatePill());
+        progressGroup.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (following && (worker != null || installing) && b - t != ob - ot) scrollToProgress(true);
+        });
+    }
+
+    /** Patch was tapped: bring the progress into view and keep it there. */
+    private void followProgress() {
+        following = true;
+        pill.removeCallbacks(hidePill);
+        pill.setVisibility(View.GONE);
+        scroller().post(() -> scrollToProgress(true));
+    }
+
+    /** Shows the whole progress card, or its newest lines when it is taller than the screen. */
+    private void scrollToProgress(boolean smooth) {
+        androidx.core.widget.NestedScrollView scroll = scroller();
+        int top = offsetIn(progressLabel(), scroll), bottom = offsetIn(progressGroup, scroll) + progressGroup.getHeight();
+        int view = scroll.getHeight() - scroll.getPaddingTop() - scroll.getPaddingBottom();
+        int gap = Ui.dp(this, 16);
+        int y = Math.max(0, Math.max(top - gap, bottom + gap - view));
+        if (smooth) scroll.smoothScrollTo(0, y);
+        else scroll.scrollTo(0, y);
+    }
+
+    private View progressLabel() {
+        android.view.ViewGroup parent = (android.view.ViewGroup) progressGroup.getParent();
+        int i = parent.indexOfChild(progressGroup);
+        return i > 0 ? parent.getChildAt(i - 1) : progressGroup;
+    }
+
+    private static int offsetIn(View child, View ancestor) {
+        int y = 0;
+        View v = child;
+        while (v != null && v != ancestor) {
+            y += v.getTop();
+            v = v.getParent() instanceof View p ? p : null;
+        }
+        return y;
+    }
+
+    /** True while some of the bar and steps are on screen. */
+    private boolean progressOnScreen() {
+        androidx.core.widget.NestedScrollView scroll = scroller();
+        if (progressGroup.getHeight() == 0) return true;
+        int top = offsetIn(progressGroup, scroll), bottom = top + Math.max(bar.getBottom(), steps.getBottom());
+        int y = scroll.getScrollY(), view = scroll.getHeight() - scroll.getPaddingTop() - scroll.getPaddingBottom();
+        return bottom > y && top < y + view;
+    }
+
+    private void updatePill() {
+        if (pill == null) return;
+        boolean busy = worker != null || installing;
+        if (!busy) {
+            // A result stays until it times out; a progress pill goes with the work.
+            if (!pillResult) pill.setVisibility(View.GONE);
+            return;
+        }
+        if (progressOnScreen()) {
+            pill.setVisibility(View.GONE);
+            return;
+        }
+        pill.removeCallbacks(hidePill);
+        pillResult = false;
+        pill.setText(installing
+                ? lastPercent < 0 ? getString(R.string.patch_pill_installing_wait) : getString(R.string.patch_pill_installing, lastPercent)
+                : lastPercent < 0 ? getString(R.string.patch_pill_wait) : getString(R.string.patch_pill, lastPercent));
+        pill.setVisibility(View.VISIBLE);
+    }
+
+    /** Finished or stopped: says so where the user is, when the progress is scrolled away. */
+    private void showResult(String text) {
+        if (pill == null) return;
+        boolean followed = following;
+        following = false;
+        pill.removeCallbacks(hidePill);
+        if (followed || progressOnScreen() && pill.getVisibility() != View.VISIBLE) {
+            pill.setVisibility(View.GONE);
+            if (followed) scroller().post(() -> scrollToProgress(true));
+            return;
+        }
+        pillResult = true;
+        pill.setText(text);
+        pill.setVisibility(View.VISIBLE);
+        pill.postDelayed(hidePill, PILL_RESULT_MS);
     }
 
     @Nullable

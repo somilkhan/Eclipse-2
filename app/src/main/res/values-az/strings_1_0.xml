@@ -469,8 +469,6 @@
     <string name="patch_no_file">Hələ fayl yoxdur?</string>
     <string name="patch_no_file_sub">Sınaqdan keçmiş versiyanı əldə edin</string>
     <string name="patch_get">Əldə et</string>
-    <string name="patch_keep">Quraşdırmaq əvəzinə patch edilmiş faylı saxla</string>
-    <string name="patch_only">Patch et və saxla</string>
     <string name="patch_keep_in">%1$s qovluğunda</string>
     <string name="patch_install_again">Quraşdır</string>
     <string name="patch_idle">Heç nə işləmir. Hər addım burada görünəcək.</string>

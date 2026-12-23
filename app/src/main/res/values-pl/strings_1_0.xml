@@ -470,8 +470,6 @@
     <string name="patch_no_file">Nie masz jeszcze pliku?</string>
     <string name="patch_no_file_sub">Pobierz przetestowaną wersję</string>
     <string name="patch_get">Pobierz</string>
-    <string name="patch_keep">Zapisz załatany plik zamiast instalować</string>
-    <string name="patch_only">Załataj i zapisz</string>
     <string name="patch_keep_in">W %1$s</string>
     <string name="patch_install_again">Zainstaluj</string>
     <string name="patch_idle">Nic nie działa. Każdy krok pojawi się tutaj.</string>

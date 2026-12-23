@@ -468,8 +468,6 @@
     <string name="patch_no_file">Dosya yok mu?</string>
     <string name="patch_no_file_sub">Test edilmiş sürümü indirin</string>
     <string name="patch_get">İndir</string>
-    <string name="patch_keep">Yüklemek yerine yamalı dosyayı kaydet</string>
-    <string name="patch_only">Yamala ve kaydet</string>
     <string name="patch_keep_in">%1$s içinde</string>
     <string name="patch_install_again">Yükle</string>
     <string name="patch_idle">Çalışan bir şey yok. Her adım burada görünür.</string>

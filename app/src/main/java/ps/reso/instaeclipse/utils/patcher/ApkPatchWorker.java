@@ -788,6 +788,14 @@ public final class ApkPatchWorker {
                     if (cancelled.get()) throw new PatchCancelled();
                     out.write(buffer, 0, read);
                 }
+                out.flush();
+            }
+            // Some storage apps report success but keep an empty or cut file: never call that saved.
+            long written = target.length();
+            if (written != patched.length()) {
+                ModuleLog.line("[patcher] folder copy has " + written + " of " + patched.length() + " bytes");
+                target.delete();
+                return false;
             }
             return true;
         } catch (PatchCancelled e) {
