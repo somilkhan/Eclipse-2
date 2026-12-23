@@ -316,6 +316,11 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
     private static final int[] PACK_NAMES = {R.string.sb_pack_yours, 0, R.string.sb_pack_cartoons, R.string.sb_pack_effects,
             R.string.sb_pack_countries, R.string.sb_pack_vibes};
 
+    /** The packs and their headings, for other grids (chat wallpapers). Don't change the arrays. */
+    public static int[][] packs() { return PACKS; }
+
+    public static int[] packNames() { return PACK_NAMES; }
+
     /** Keeps the last cards of a row the same width as the others. */
     private void padRow(LinearLayout row, int count, int columns, int gap) {
         if (row != null) for (int k = count % columns; k > 0 && k < columns; k++) {

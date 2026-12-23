@@ -57,7 +57,7 @@ import ps.reso.instaeclipse.utils.toast.IeToast;
  */
 public final class WallpaperBrowser {
 
-    private static final int TAB_LIVE = 0, TAB_MOVING = 1, TAB_LIBRARY = 2, TAB_OWN = 3;
+    private static final int TAB_LIVE = 0, TAB_MOVING = 1, TAB_LIBRARY = 2, TAB_OWN = 3, TAB_CHARS = 4;
     private static int lastTab = TAB_LIVE;
 
     private final Activity act;
@@ -192,8 +192,8 @@ public final class WallpaperBrowser {
     private void buildTabs() {
         tabRow.removeAllViews();
         // "Your own" comes first, like in every Cosmetics grid.
-        int[] order = {TAB_OWN, TAB_LIVE, TAB_MOVING, TAB_LIBRARY};
-        int[] labels = {R.string.wp_tab_own, R.string.wp_tab_live, R.string.wp_tab_moving, R.string.wp_tab_library};
+        int[] order = {TAB_OWN, TAB_LIVE, TAB_CHARS, TAB_MOVING, TAB_LIBRARY};
+        int[] labels = {R.string.wp_tab_own, R.string.wp_tab_live, R.string.wp_characters, R.string.wp_tab_moving, R.string.wp_tab_library};
         for (int i = 0; i < labels.length; i++) {
             final int k = order[i];
             tabRow.addView(chip(t(labels[i]), tab == k, () -> {
@@ -223,6 +223,9 @@ public final class WallpaperBrowser {
                 if (android.os.Build.VERSION.SDK_INT < 33) grid.addView(note(t(R.string.wp_live_needs_13)));
                 break;
             }
+            case TAB_CHARS:
+                buildCharacters();
+                break;
             case TAB_MOVING: {
                 List<View> list = new ArrayList<>();
                 for (int i = 0; i < MovingScenes.count(); i++)
@@ -238,6 +241,26 @@ public final class WallpaperBrowser {
                 buildOwn();
         }
         grid.post(this::updateLive);
+    }
+
+    /** Every character's and country's own living scene, under its pack heading. */
+    private void buildCharacters() {
+        int[][] packs = ps.reso.instaeclipse.ui.seekbar.SeekBarStudioActivity.packs();
+        int[] names = ps.reso.instaeclipse.ui.seekbar.SeekBarStudioActivity.packNames();
+        for (int g = 0; g < packs.length; g++) {
+            List<View> list = new ArrayList<>();
+            for (int id : packs[g]) {
+                if (id <= 0 || id == ps.reso.instaeclipse.ui.seekbar.CustomCharacter.STYLE
+                        || ps.reso.instaeclipse.ui.seekbar.SeekBarArt.gone(id)
+                        || id >= ps.reso.instaeclipse.ui.seekbar.SeekBarArt.NAMES.length) continue;
+                list.add(card(new WallpaperSpec(WallpaperSpec.CHARACTER, String.valueOf(id)),
+                        t(ps.reso.instaeclipse.ui.seekbar.SeekBarArt.NAMES[id])));
+            }
+            if (list.isEmpty()) continue;
+            if (names[g] != 0) grid.addView(label(t(names[g])));
+            addPairs(list);
+        }
+        if (android.os.Build.VERSION.SDK_INT < 33) grid.addView(note(t(R.string.wp_live_needs_13)));
     }
 
     /** Character scene and Instagram's own, above the tabs so they are there on every tab. */
@@ -312,6 +335,7 @@ public final class WallpaperBrowser {
      * is on (else Instagram's own); any Character scene pick rings the one card.
      */
     private String selKey() {
+        if (spec.kind == WallpaperSpec.CHARACTER && !spec.key.isEmpty()) return WallpaperSpec.CHARACTER + ":" + spec.key;
         if (spec.kind == WallpaperSpec.CHARACTER
                 || spec.isNone() && ChatWallpapers.isDefault(thread, dark) && characterOn())
             return WallpaperSpec.CHARACTER + ":";
@@ -592,6 +616,21 @@ public final class WallpaperBrowser {
             }
             options.addView(action(t(R.string.wp_position), this::editPosition));
         }
+        if (spec.kind == WallpaperSpec.CHARACTER) {
+            // A character scene runs live, live with tilt, or holds one frame (no battery use).
+            LinearLayout motion = row();
+            int[] labels = {R.string.wp_tab_live, R.string.wp_motion_tilt, R.string.wp_motion_still};
+            for (int i = 0; i < 3; i++) {
+                final int m = i;
+                motion.addView(chip(t(labels[i]), spec.motion == i, () -> {
+                    spec.motion = m;
+                    save();
+                    buildOptions();
+                }));
+            }
+            options.addView(label(t(R.string.wp_motion)));
+            options.addView(motion);
+        }
         options.addView(toggle(t(R.string.wp_readable), t(R.string.wp_readable_note), spec.scrim, on -> {
             spec.scrim = on;
             save();
@@ -634,6 +673,7 @@ public final class WallpaperBrowser {
             if (!spec.isNone()) {
                 next.dim = spec.dim;
                 next.scrim = spec.scrim;
+                if (next.kind == WallpaperSpec.CHARACTER && spec.kind == WallpaperSpec.CHARACTER) next.motion = spec.motion;
                 if (next.kind == spec.kind && next.key.equals(spec.key)) next = spec.copy();
             }
         }

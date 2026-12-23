@@ -252,6 +252,18 @@ public final class ChatBackdropHook {
             setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         }
 
+        /** Holds one frame of the scene (a still wallpaper): nothing ticks, no battery use. */
+        public void setStill(boolean on) {
+            if (still == on) return;
+            still = on;
+            if (on) sceneMs = STILL_MS;
+            dirty = true;
+            invalidate();
+        }
+
+        private static final long STILL_MS = 40000;
+        private boolean still;
+
         public void restyle(int s) {
             if (s <= 0) {
                 if (getVisibility() != GONE) setVisibility(GONE);
@@ -321,6 +333,7 @@ public final class ChatBackdropHook {
         }
 
         private boolean moving() {
+            if (still) return false;
             if (!visible || !isAttachedToWindow() || !ValueAnimator.areAnimatorsEnabled()) return false;
             if (pm == null) pm = (PowerManager) getContext().getSystemService(Context.POWER_SERVICE);
             return pm == null || !pm.isPowerSaveMode();

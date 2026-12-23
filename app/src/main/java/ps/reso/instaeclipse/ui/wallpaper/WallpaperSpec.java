@@ -23,6 +23,8 @@ public final class WallpaperSpec {
     public static final String NONE_JSON = "{\"k\":0}";
 
     public static final int MOTION_STILL = 0, MOTION_TILT = 1, MOTION_PAN = 2;
+    /** For CHARACTER the motion means: live scene (the old default), live with tilt, one still frame. */
+    public static final int CHAR_LIVE = 0, CHAR_TILT = 1, CHAR_STILL = 2;
 
     public int kind = NONE;
     @NonNull public String key = "";

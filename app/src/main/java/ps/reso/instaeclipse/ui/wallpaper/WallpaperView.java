@@ -270,6 +270,7 @@ public final class WallpaperView extends FrameLayout {
                     mode = M_CHAR;
                     backdrop = new ChatBackdropHook.Backdrop(getContext());
                     addView(backdrop, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+                    backdrop.setStill(spec.motion == WallpaperSpec.CHAR_STILL);
                     backdrop.restyle(characterStyle(spec.key));
                     break;
                 }
@@ -286,7 +287,24 @@ public final class WallpaperView extends FrameLayout {
     /** Options that need no reload: focus, zoom, dim, scrim, motion. */
     private void applyCheap() {
         if (mode == M_VIDEO) applyVideoTransform();
-        if (mode == M_CHAR && backdrop != null) backdrop.restyle(characterStyle(spec.key));
+        if (mode == M_CHAR && backdrop != null) {
+            backdrop.setStill(spec.motion == WallpaperSpec.CHAR_STILL);
+            backdrop.restyle(characterStyle(spec.key));
+            charTilt();
+        }
+    }
+
+    /** A character scene with Tilt moves as one layer, a little over-sized so no edge shows. */
+    private void charTilt() {
+        if (backdrop == null) return;
+        boolean on = mode == M_CHAR && usesTilt();
+        float s = on ? 1.06f : 1f;
+        if (backdrop.getScaleX() != s) {
+            backdrop.setScaleX(s);
+            backdrop.setScaleY(s);
+        }
+        backdrop.setTranslationX(on ? -tiltX * getWidth() * 0.03f : 0f);
+        backdrop.setTranslationY(on ? -tiltY * getHeight() * 0.02f : 0f);
     }
 
     private void teardown() {
@@ -471,6 +489,8 @@ public final class WallpaperView extends FrameLayout {
             case M_IMAGE:
             case M_GIF:
                 return spec.motion == WallpaperSpec.MOTION_TILT;
+            case M_CHAR:
+                return spec.motion == WallpaperSpec.CHAR_TILT;
             default:
                 return false;
         }
@@ -1076,6 +1096,7 @@ public final class WallpaperView extends FrameLayout {
         float k = sensorRot ? 0.12f : 0.06f;
         tiltX += (rx - tiltX) * k;
         tiltY += (ry - tiltY) * k;
+        if (mode == M_CHAR) charTilt();
         if (!continuous() && (Math.abs(tiltX - drawnX) + Math.abs(tiltY - drawnY) > 0.004f) && shown()) scheduleFrame();
     }
 
