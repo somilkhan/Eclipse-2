@@ -29,12 +29,12 @@ final class SolidShaders {
             float3 env = mix(float3(0.12, 0.12, 0.14), sky, smoothstep(-0.35, 0.55, n.y));
             float3 col = mix(alb * (0.26 + 0.92 * dif), alb * env * 1.3 + 0.05, metal);
             col += spec * mix(float3(1.0), clamp(alb + 0.45, 0.0, 1.0), metal * 0.6);
-            col += fr * gloss * 0.22 * sky * (1.0 - metal);
+            col += fr * gloss * 0.34 * sky * (1.0 - metal);
             return clamp(col, 0.0, 1.0);
         }
         // Wet ink: dark and glossy, with a coloured rim so it still shows on a dark story.
         float3 ink(float3 n, float3 a, float3 b) {
-            return clamp(lit(n, mix(b, a, 0.6), 1.0, 0.15) + pow(1.0 - sat(n.z), 2.0) * 0.55 * (b + 0.22), 0.0, 1.0);
+            return clamp(lit(n, mix(b, a, 0.6), 1.0, 0.15) + pow(1.0 - sat(n.z), 2.0) * 0.8 * (b + 0.25), 0.0, 1.0);
         }
         """;
 

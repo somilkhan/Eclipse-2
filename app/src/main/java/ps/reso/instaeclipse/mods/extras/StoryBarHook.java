@@ -37,6 +37,8 @@ public final class StoryBarHook {
 
     private static final Map<View, StoryBarArt> ARTS = Collections.synchronizedMap(new WeakHashMap<>());
     private static final Recorder REC = new Recorder();
+    /** The played parts of this frame (the recorder's own rectangles), reused. */
+    private static final List<RectF> FILLED = new ArrayList<>();
     private static final Map<View, Boolean> ROOMY = Collections.synchronizedMap(new WeakHashMap<>());
     private static volatile boolean loggedDraw, loggedFailure, loggedRoom;
 
@@ -83,7 +85,8 @@ public final class StoryBarHook {
             for (Op o : ops) o.replay(c);
             return;
         }
-        List<RectF> filled = new ArrayList<>();
+        List<RectF> filled = FILLED;
+        filled.clear();
         float barL = Float.MAX_VALUE, barR = -Float.MAX_VALUE, radius = 0f;
         float headX = Float.NaN, headY = 0f;
         int dir = 1;
@@ -167,18 +170,30 @@ public final class StoryBarHook {
         });
     }
 
-    /** One draw call Instagram made: a rounded rectangle or a bitmap. */
+    /** One draw call Instagram made: a rounded rectangle or a bitmap. Kept in a pool, reused every frame. */
     private static final class Op {
-        RectF rect;
+        final RectF rect = new RectF();
+        boolean hasRect;
         float rx, ry;
+        final Paint copy = new Paint();
         Paint paint;
         Bitmap bitmap;
+        final Rect srcRect = new Rect();
         Rect src;
         float bx, by;
 
+        void paint(Paint p) {
+            if (p == null) {
+                paint = null;
+                return;
+            }
+            copy.set(p);
+            paint = copy;
+        }
+
         void replay(Canvas c) {
             if (bitmap == null) c.drawRoundRect(rect, rx, ry, paint);
-            else if (rect == null) c.drawBitmap(bitmap, bx, by, paint);
+            else if (!hasRect) c.drawBitmap(bitmap, bx, by, paint);
             else c.drawBitmap(bitmap, src, rect, paint);
         }
     }
@@ -186,6 +201,7 @@ public final class StoryBarHook {
     /** A canvas that writes down the bar's draw calls instead of drawing them. */
     private static final class Recorder extends Canvas {
         final List<Op> ops = new ArrayList<>();
+        private final List<Op> pool = new ArrayList<>();
         private Canvas real;
 
         void begin(Canvas c) {
@@ -197,8 +213,15 @@ public final class StoryBarHook {
             real = null;
         }
 
-        private Paint copy(Paint p) {
-            return p == null ? null : new Paint(p);
+        private Op next() {
+            Op o;
+            if (ops.size() < pool.size()) o = pool.get(ops.size());
+            else pool.add(o = new Op());
+            o.bitmap = null;
+            o.src = null;
+            o.hasRect = false;
+            ops.add(o);
+            return o;
         }
 
         @Override
@@ -218,42 +241,52 @@ public final class StoryBarHook {
 
         @Override
         public void drawRoundRect(RectF r, float rx, float ry, Paint p) {
-            Op o = new Op();
-            o.rect = new RectF(r);
-            o.rx = rx;
-            o.ry = ry;
-            o.paint = copy(p);
-            ops.add(o);
+            drawRoundRect(r.left, r.top, r.right, r.bottom, rx, ry, p);
         }
 
         @Override
         public void drawRoundRect(float l, float t, float r, float b, float rx, float ry, Paint p) {
-            drawRoundRect(new RectF(l, t, r, b), rx, ry, p);
+            Op o = next();
+            o.rect.set(l, t, r, b);
+            o.hasRect = true;
+            o.rx = rx;
+            o.ry = ry;
+            o.paint(p);
         }
 
         @Override
         public void drawBitmap(Bitmap bm, float x, float y, Paint p) {
-            Op o = new Op();
+            Op o = next();
             o.bitmap = bm;
             o.bx = x;
             o.by = y;
-            o.paint = copy(p);
-            ops.add(o);
+            o.paint(p);
         }
 
         @Override
         public void drawBitmap(Bitmap bm, Rect src, RectF dst, Paint p) {
-            Op o = new Op();
+            Op o = next();
             o.bitmap = bm;
-            o.src = src == null ? null : new Rect(src);
-            o.rect = new RectF(dst);
-            o.paint = copy(p);
-            ops.add(o);
+            if (src != null) {
+                o.srcRect.set(src);
+                o.src = o.srcRect;
+            }
+            o.rect.set(dst);
+            o.hasRect = true;
+            o.paint(p);
         }
 
         @Override
         public void drawBitmap(Bitmap bm, Rect src, Rect dst, Paint p) {
-            drawBitmap(bm, src, new RectF(dst), p);
+            Op o = next();
+            o.bitmap = bm;
+            if (src != null) {
+                o.srcRect.set(src);
+                o.src = o.srcRect;
+            }
+            o.rect.set(dst);
+            o.hasRect = true;
+            o.paint(p);
         }
     }
 }
