@@ -189,6 +189,7 @@ On top of those, DexKit's native library now comes from the update, which matter
 | In-Instagram settings menu and entry points | showFeatureToasts | Classes, view ids, DexKit | `InstagramMainActivity`, `search_tab` long press, `"BottomSheetConstants"` | OTA |
 | Custom theme (CustomTheme) | customThemeEnabled, theme* | Framework hooks + Instagram colour names | `TypedArray.getColor`, `igds_color_*` | OTA |
 | Glass tab bar (GlassTabBar) | glassTabBar, liquidGlass | DexKit, classes, view ids | `"MainTabUtil.applyTabBarStyle"`, `tab_bar` | OTA |
+| Glass messages (GlassBubbleHook) | glassChatBubbles, glassChatBlur, glassChatTint | Framework Canvas hooks + view id (no Instagram classes) | `direct_thread_lazy_column_host`, `AndroidComposeView.dispatchDraw`, BaseCanvas `drawRoundRect`/`drawPath`/`drawRect`/`drawTextRun` | OTA |
 | Edge to edge (EdgeToEdge) | edgeToEdge | View ids | `layout_container_main*`, `reel_viewer_root` | OTA |
 | Custom font / emoji (CustomFont, CustomEmoji) | customFont*, customEmoji* | Framework, DexKit | `Typeface.createFromAsset`, `"EmojiCompat.MetadataRepo.create"` | OTA |
 | Free app icons (FreeAppIcons) | freeAppIcons | Class, drawable/alias names | `aura_*_icon` | OTA |

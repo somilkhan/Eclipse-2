@@ -174,6 +174,7 @@ the install (fixed in the runner, those installs now run).
 | FancyBioFontHook | FancyBioFont | rt ids form_field_second_right_add_on_button_* | no | n/a | yes | n/a | SILENT | SILENT | runtime-only |
 | FeedDeclutterHook | HideFeed* (7) | Activity.onResume + rt view ids | no | n/a | yes | yes | OK | OK | |
 | FullScreenHomeHook | FullScreenHome | Instrumentation.callActivityOnResume/Pause + class-name match | MainTabActivity alias | n/a | yes | partial | OK | OK | |
+| GlassBubbleHook | (glassChatBubbles) | rt id direct_thread_lazy_column_host + Framework AndroidComposeView.dispatchDraw and BaseCanvas drawRoundRect/drawPath/drawRect/drawTextRun (shared comment footers are layer-filling rects) | no Instagram classes | n/a | yes | yes | OK | OK | installed from GlassLive.watchActivity, so not a Module skip key and not in the gate checker |
 | GlassCallHook | (glassCalls) | rt call view ids via CallScan | no | n/a | partial | yes | n/a | n/a | called from UIHookManager/GlassLive |
 | GlassChatHook | (glassChats) | rt ids + RecyclerView/AndroidComposeView; **HeaderTint: HARD-CODED X.0awq/X.04pZ/X.0YYd/X.0tP0/X.15cz** | none for HeaderTint | none | "no colour helper" line | yes | runtime | **HeaderTint dead** | see Fragile #1 |
 | GlassMenuHook | (glass menus) | Framework PopupWindow.showAsDropDown/showAtLocation | n/a | n/a | yes | yes | n/a | n/a | |
