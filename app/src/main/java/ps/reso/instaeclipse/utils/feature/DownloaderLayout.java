@@ -64,6 +64,7 @@ public final class DownloaderLayout {
                     new Row("downloaderCompatibility", R.string.dl_compat, R.string.dl_compat_sub, R.drawable.ic_tune),
                     new Row("downloaderAllowFallback", R.string.dl_lower, R.string.dl_lower_sub, R.drawable.ic_download),
                     new Row("offerAudioDownload", R.string.dl_audio, R.string.dl_audio_sub, R.drawable.ic_download),
+                    new Row("externalDownloader", R.string.ig_external_downloader_title, 0, R.drawable.ic_link),
                     new Row("quick_carousel_download", R.string.dl_quick_carousel, R.string.dl_quick_carousel_sub, R.drawable.ic_download),
                     new Row("normal_hdr_brightness", R.string.dl_hdr, R.string.dl_hdr_sub, R.drawable.ic_eye)),
             new Section(R.string.dl_files,

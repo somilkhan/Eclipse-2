@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate MenuSearchIndex.java (in-Instagram menu search) from DialogUtils.java.
+"""Generate MenuSearchIndex.java (in-Instagram menu search) from DialogUtils.java and DownloaderLayout.java.
 
 Each flagSwitch/extraSwitch row becomes (label, flag, section). The section is the show*Options
 method that builds it; its title and icon come from the main-menu row that opens it.
@@ -11,6 +11,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 PKG = "app/src/main/java/ps/reso/instaeclipse/utils/dialog"
 SRC = os.path.join(ROOT, PKG, "DialogUtils.java")
 OUT = os.path.join(ROOT, PKG, "MenuSearchIndex.java")
+FEATURE = os.path.join(ROOT, "app/src/main/java/ps/reso/instaeclipse/utils/feature")
+FLAGS = os.path.join(FEATURE, "FeatureFlags.java")
+LAYOUT = os.path.join(FEATURE, "DownloaderLayout.java")
 
 
 def build():
@@ -49,6 +52,15 @@ def build():
             continue  # a switch that sits in two menus is found once
         seen.add(flag)
         entries.append((label, flag, sec))
+    # The Downloader page builds its rows from the shared DownloaderLayout table, not from flagSwitch
+    # calls: its FeatureFlags switches are listed under showDownloaderOptions with the table's names.
+    flags = set(re.findall(r"public static volatile boolean (\w+)", open(FLAGS, encoding="utf-8").read()))
+    if "showDownloaderOptions" in sections:
+        for m in re.finditer(r'new Row\("(\w+)", R\.string\.(\w+)', open(LAYOUT, encoding="utf-8").read()):
+            flag = m.group(1)
+            if flag in flags and flag not in seen:
+                seen.add(flag)
+                entries.append(("R.string." + m.group(2), flag, "showDownloaderOptions"))
     if not sections or not entries:
         sys.exit("MENU-INDEX: found no menu rows in DialogUtils.java, the menu code changed. Update this script")
     lines = [

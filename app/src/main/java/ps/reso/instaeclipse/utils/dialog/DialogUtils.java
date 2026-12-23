@@ -1294,27 +1294,27 @@ public class DialogUtils {
 
         LinearLayout browsing = card(context);
         browsing.addView(withNew(context, menuRow(context, R.drawable.m3_feed, R.string.menu_feed, "feed", () -> showFeedOptions(context),
-                sectionCount(context, "feed", "hideSuggestionsInFeed", "hideThreadsSuggestions", "hideLikedPosts", "hideCommunityNotes", "hidePlusUpsells", "followingOnlyFeed", "disableDiscoverPeople", "expandCaptions", "exactTimestamps", "highResolutionImages", "enablePhotoZoom", "disableVideoAutoPlay", "confirmFeedRefresh", "hidePaidPartnerships", "hideFeedFollowButton", "feedVideoSeekBar", "feedVideoHold2x", "feedVideoDoubleTapSkip", "feedVideoTapPause", "open_home_following", "full_screen_home", "comments_without_keyboard", "comment_gif_name", "select_text", "hide_repost_home", "hide_repost_other", "hide_save_home", "hide_save_other", "disable_home_retap_refresh", "disable_pull_to_refresh", "disable_swipe_to_navigate", "disable_double_tap_comments", "disable_pinch_zoom", "disable_long_press_preview")),
+                sectionCount(context, "feed", "hideSuggestionsInFeed", "hideThreadsSuggestions", "hideLikedPosts", "hideCommunityNotes", "hidePlusUpsells", "followingOnlyFeed", "disableDiscoverPeople", "expandCaptions", "exactTimestamps", "highResolutionImages", "enablePhotoZoom", "disableVideoAutoPlay", "confirmFeedRefresh", "hidePaidPartnerships", "hideFeedFollowButton", "hideFeedLikeButton", "hideFeedCaptions", "hideFeedActivityBubbles", "feedVideoSeekBar", "feedVideoHold2x", "feedVideoDoubleTapSkip", "feedVideoTapPause", "open_home_following", "full_screen_home", "comments_without_keyboard", "comment_gif_name", "select_text", "hide_repost_home", "hide_repost_other", "hide_save_home", "hide_save_other", "disable_home_retap_refresh", "disable_pull_to_refresh", "disable_swipe_to_navigate", "disable_double_tap_comments", "disable_pinch_zoom", "disable_long_press_preview")),
                 sectionHasNew(ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_FEED)));
         browsing.addView(withNew(context, menuRow(context, R.drawable.m3_reel, R.string.menu_reels, "reels", () -> showReelsOptions(context),
-                sectionCount(context, "reels", catalogOn(ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_REELS), "reelsLimitByCount", "reelsLimitByTime", "reelsAutoScroll", "reelsLockScroll", "forceReelScrubber", "holdLeftSlowMotion", "disableRepost", "keepVideoPlayingBackground", "videoPictureInPicture", "reelsBlurBars", "roundReelCorners", "hideSuggestionsInReels", "reelsHideFollow", "reelsHideMetaAi", "reelsHidePills", "reelsHideCommentBar", "hideReelsByCaption", "hideReelsByLanguage", "hideLowViewReels")),
+                sectionCount(context, "reels", catalogOn(ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_REELS), "reelsLimitByCount", "reelsLimitByTime", "reelsAutoScroll", "reelsLockScroll", "forceReelScrubber", "holdLeftSlowMotion", "disableRepost", "keepVideoPlayingBackground", "videoPictureInPicture", "reelsBlurBars", "roundReelCorners", "resumeReels", "hideSuggestionsInReels", "reelsHideFollow", "hideReelsFollowButton", "reelsHideMetaAi", "reelsHidePills", "reelsHideCommentBar", "hideReelsByCaption", "hideReelsByLanguage", "hideLowViewReels")),
                 sectionHasNew(ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_REELS)));
         browsing.addView(menuRow(context, R.drawable.m3_story, R.string.menu_stories, "stories", () -> showStoriesOptions(context),
-                sectionCount(context, "stories", "disableStoryFlipping", "enableStoryMentions", "storyLinks", "storyInfo", "storyViewerSearch", "hideStorySuggestions", "hideStoriesTray")));
+                sectionCount(context, "stories", "disableStoryFlipping", "enableStoryMentions", "storyLinks", "storyInfo", "storyViewerSearch", "hideStorySuggestions", "hideStoryFollowButton", "hideStoriesTray", "filterStoryTray", "customStoryRingSize")));
         browsing.addView(menuRow(context, R.drawable.m3_home, R.string.menu_navigation, "navigation", () -> showNavigationOptions(context),
                 navCount(context)));
         browsing.addView(withNew(context, menuRow(context, R.drawable.m3_heart, R.string.menu_likes_comments, "interactions", () -> showLikesCommentsOptions(context),
                 sectionCount(context, "interactions", "disableDoubleTapLike", "likeUndo", "enableCopyComment", "commentSearch", "enableCaptionCopy", "confirmLikes")),
                 sectionHasNew(ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_LIKES)));
         browsing.addView(withNew(context, menuRow(context, R.drawable.m3_user, R.string.menu_profiles, "profiles", () -> showProfilesOptions(context),
-                sectionCount(context, "profiles", "confirmFollows", "profileFollowsYouLabel", "fancyBioFont", "showFollowerToast", "followListExport", "followersHistory", "savedOnProfile", "hideThreadsButton", "profileSpoofer", "profileMenuTools", "postCountSpoof", "ownAnalyzer", "ownAnalyzerFullUpdate", "profileAnalyzer", "hideProfileHighlights", "hideProfileBanners")),
+                sectionCount(context, "profiles", "confirmFollows", "profileFollowsYouLabel", "fancyBioFont", "showFollowerToast", "followListExport", "followersHistory", "savedOnProfile", "hideThreadsButton", "profileSpoofer", "profileMenuTools", "postCountSpoof", "ownAnalyzer", "ownAnalyzerFullUpdate", "profileAnalyzer", "hideProfileHighlights", "hideProfileBioLinks", "copyProfileUsername", "hideProfileBanners")),
                 sectionHasNew(ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_PROFILES)));
         list.addView(sectionHeader(context, I18n.t(context, R.string.feat_group_browsing)));
         list.addView(browsing);
 
         LinearLayout messages = card(context);
         messages.addView(withNew(context, menuRow(context, R.drawable.m3_chat, R.string.menu_messages, "messages", () -> showMessagesOptions(context),
-                sectionCount(context, "messages", catalogOn(ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_MESSAGES), "keepEphemeralMessages", "keepEditHistory", "jumpToFirstMessage", "translateMessages", "bulkUnsend", "chatExport", "hideNotesTray", "hideDmBlend", "hideShareCreateGroup", "confirmCalls", "hideDmSuggestions", "voiceMessagesList")),
+                sectionCount(context, "messages", catalogOn(ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_MESSAGES), "keepEphemeralMessages", "disableDisappearingSwipe", "keepEditHistory", "jumpToFirstMessage", "translateMessages", "bulkUnsend", "chatExport", "hideNotesTray", "hideDmBlend", "hideShareCreateGroup", "confirmCalls", "hideDmSuggestions", "hideHiddenRequests", "voiceMessagesList")),
                 sectionHasNew(ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_MESSAGES)));
         messages.addView(withNew(context, menuRow(context, R.drawable.m3_undo, R.string.ig_dialog_unsent_title, "unsent", () -> showUnsentOptions(context),
                 sectionCount(context, "unsent", catalogOn(ps.reso.instaeclipse.utils.feature.FeatureCatalog.S_UNSENT), "keepUnsentMessages", "keepUnsentInChat", "hideUnsentLabel", "showDeletedMessagesButton")),
@@ -2621,6 +2621,85 @@ public class DialogUtils {
                 .show();
     }
 
+    private static String storyFilterTypesLabel(Context context) {
+        java.util.List<Integer> on = ps.reso.instaeclipse.utils.feature.StoryTrayChoices.typesOn(FeatureFlags.storyFilterTypes);
+        StringBuilder names = new StringBuilder();
+        for (int i : on) {
+            if (names.length() > 0) names.append(", ");
+            names.append(I18n.t(context, ps.reso.instaeclipse.utils.feature.StoryTrayChoices.TYPE_LABELS[i]));
+        }
+        return I18n.t(context, R.string.ig_story_filter_types) + "  \u00b7  "
+                + (on.isEmpty() ? I18n.t(context, R.string.ig_story_filter_none) : names);
+    }
+
+    /** Story tray filter: which kinds of tray items to hide, several at once. */
+    private static void showStoryFilterTypesDialog(Context context, TextView label) {
+        try {
+            IeDialog dlg = new IeDialog(context).title(I18n.t(context, R.string.ig_story_filter_types));
+            int[] labels = ps.reso.instaeclipse.utils.feature.StoryTrayChoices.TYPE_LABELS;
+            String[] csv = {FeatureFlags.storyFilterTypes};
+            for (int i = 0; i < labels.length; i++) {
+                final int idx = i;
+                ToggleRow row = createSwitch(context, I18n.t(context, labels[i]),
+                        ps.reso.instaeclipse.utils.feature.StoryTrayChoices.typeOn(csv[0], i));
+                row.setOnCheckedChangeListener((b, checked) ->
+                        csv[0] = ps.reso.instaeclipse.utils.feature.StoryTrayChoices.setType(csv[0], idx, checked));
+                dlg.grouped(row);
+            }
+            dlg.secondary(context.getString(android.R.string.cancel), null);
+            dlg.primary(context.getString(android.R.string.ok), () -> {
+                FeatureFlags.storyFilterTypes = csv[0];
+                SettingsManager.saveAllFlags();
+                if (label != null) label.setText(storyFilterTypesLabel(context));
+            });
+            dlg.show();
+        } catch (Throwable ignored) {}
+    }
+
+    private static String storyFilterUsersLabel(Context context) {
+        int i = ps.reso.instaeclipse.utils.feature.StoryTrayChoices.userIndex(FeatureFlags.storyFilterUsers);
+        return I18n.t(context, R.string.ig_story_filter_users) + "  \u00b7  "
+                + I18n.t(context, ps.reso.instaeclipse.utils.feature.StoryTrayChoices.USER_LABELS[i]);
+    }
+
+    /** Story tray filter: everyone, or hide verified / unverified accounts. */
+    private static void showStoryFilterUsersDialog(Context context, TextView label) {
+        int[] labels = ps.reso.instaeclipse.utils.feature.StoryTrayChoices.USER_LABELS;
+        CharSequence[] rows = new CharSequence[labels.length];
+        for (int i = 0; i < rows.length; i++) rows[i] = I18n.t(context, labels[i]);
+        new IeDialog(context)
+                .title(I18n.t(context, R.string.ig_story_filter_users))
+                .choices(rows, ps.reso.instaeclipse.utils.feature.StoryTrayChoices.userIndex(FeatureFlags.storyFilterUsers), which -> {
+                    FeatureFlags.storyFilterUsers = ps.reso.instaeclipse.utils.feature.StoryTrayChoices.USER_VALUES[which];
+                    SettingsManager.saveAllFlags();
+                    if (label != null) label.setText(storyFilterUsersLabel(context));
+                })
+                .show();
+    }
+
+    private static String storyRingSizeLabel(Context context) {
+        return I18n.t(context, R.string.ig_story_ring_size) + "  \u00b7  " + FeatureFlags.storyRingSizeDp + " dp";
+    }
+
+    /** Custom story ring size, in dp. */
+    private static void showStoryRingSizeDialog(Context context, TextView label) {
+        int[] sizes = ps.reso.instaeclipse.utils.feature.StoryTrayChoices.RING_SIZES;
+        CharSequence[] rows = new CharSequence[sizes.length];
+        int checked = -1;
+        for (int i = 0; i < rows.length; i++) {
+            rows[i] = sizes[i] + " dp";
+            if (sizes[i] == FeatureFlags.storyRingSizeDp) checked = i;
+        }
+        new IeDialog(context)
+                .title(I18n.t(context, R.string.ig_story_ring_size))
+                .choices(rows, checked, which -> {
+                    FeatureFlags.storyRingSizeDp = sizes[which];
+                    SettingsManager.saveAllFlags();
+                    if (label != null) label.setText(storyRingSizeLabel(context));
+                })
+                .show();
+    }
+
     /** A color value shown as swatch(es) and its hex. */
     public static CharSequence storyRingSwatch(String value) {
         int[] colors = ps.reso.instaeclipse.mods.ui.StoryTrayHook.parseColors(value);
@@ -2909,7 +2988,8 @@ public class DialogUtils {
         // Same groups as the companion app's Messages page.
         layout.addView(sectionHeader(context, I18n.t(context, R.string.ie_msg_group_vanish)));
         layout.addView(cardOf(context,
-                flagSwitch(context, R.drawable.ic_timer, A_PRIVACY, R.string.ig_dialog_ghost_keep_disappearing, "keepEphemeralMessages")));
+                flagSwitch(context, R.drawable.ic_timer, A_PRIVACY, R.string.ig_dialog_ghost_keep_disappearing, "keepEphemeralMessages"),
+                flagSwitch(context, R.drawable.ic_block, A_PRIVACY, R.string.ig_feat_disappearing_swipe, "disableDisappearingSwipe")));
         layout.addView(sectionHeader(context, I18n.t(context, R.string.ie_msg_group_edits)));
         layout.addView(cardOf(context,
                 flagSwitch(context, R.drawable.ic_chat, A_PRIVACY, R.string.ig_dialog_ghost_edit_history, "keepEditHistory")));
@@ -2929,6 +3009,7 @@ public class DialogUtils {
         layout.addView(cardOf(context,
                 flagSwitch(context, R.drawable.ic_block, A_PRIVACY, R.string.ig_dialog_distraction_hide_notes_tray, "hideNotesTray"),
                 flagSwitch(context, R.drawable.ic_block, A_PRIVACY, R.string.ig_hide_dm_suggestions, "hideDmSuggestions"),
+                flagSwitch(context, R.drawable.ic_block, A_PRIVACY, R.string.ig_feat_hide_hidden_requests, "hideHiddenRequests"),
                 flagSwitch(context, R.drawable.ic_block, A_PRIVACY, R.string.ig_dialog_hide_dm_blend, "hideDmBlend"),
                 flagSwitch(context, R.drawable.ic_block, A_PRIVACY, R.string.ig_dialog_misc_hide_share_create_group, "hideShareCreateGroup")));
         layout.addView(sectionHeader(context, I18n.t(context, R.string.cat_more_options)));
@@ -3566,6 +3647,9 @@ public class DialogUtils {
         layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_dialog_feed_declutter)));
         java.util.List<View> declutter = new java.util.ArrayList<>();
         declutter.add(flagSwitch(context, R.drawable.ic_eye_off, A_FEED, R.string.ig_feat_hide_feed_follow, "hideFeedFollowButton"));
+        declutter.add(flagSwitch(context, R.drawable.ic_eye_off, A_FEED, R.string.ig_feat_hide_feed_like, "hideFeedLikeButton"));
+        declutter.add(flagSwitch(context, R.drawable.ic_eye_off, A_FEED, R.string.ig_feat_hide_feed_captions, "hideFeedCaptions"));
+        declutter.add(flagSwitch(context, R.drawable.ic_eye_off, A_FEED, R.string.ig_feat_hide_feed_activity_bubbles, "hideFeedActivityBubbles"));
         java.util.Collections.addAll(declutter, feedCatalogRows(context, "hide_repost_home", "hide_repost_other", "hide_save_home", "hide_save_other"));
         layout.addView(cardOf(context, declutter.toArray(new View[0])));
 
@@ -3696,7 +3780,8 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_movie, A_APPEARANCE, R.string.ig_background_play_title, "keepVideoPlayingBackground"),
                 needsSdk(context, flagSwitch(context, R.drawable.ic_movie, A_APPEARANCE, R.string.ig_video_pip_title, "videoPictureInPicture"), 35, R.string.requires_android_15),
                 extraSwitch(context, A_APPEARANCE, "reelsBlurBars"),
-                extraSwitch(context, A_APPEARANCE, "roundReelCorners")));
+                extraSwitch(context, A_APPEARANCE, "roundReelCorners"),
+                flagSwitch(context, R.drawable.ic_restart, A_APPEARANCE, R.string.ig_feat_resume_reels, "resumeReels")));
 
         Runnable[] limitChanged = {null};
         Runnable onLimit = () -> {
@@ -3711,6 +3796,7 @@ public class DialogUtils {
         layout.addView(cardOf(context,
                 flagSwitch(context, R.drawable.ic_sparkle, A_APPEARANCE, R.string.ig_dialog_clean_feed_hide_suggested_reels, "hideSuggestionsInReels"),
                 extraSwitch(context, A_APPEARANCE, "reelsHideFollow"),
+                flagSwitch(context, R.drawable.ic_eye_off, A_APPEARANCE, R.string.ig_feat_hide_reels_follow, "hideReelsFollowButton"),
                 extraSwitch(context, A_APPEARANCE, "reelsHideMetaAi"),
                 extraSwitch(context, A_APPEARANCE, "reelsHidePills"),
                 extraSwitch(context, A_APPEARANCE, "reelsHideCommentBar"),
@@ -3855,13 +3941,31 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_link, A_APPEARANCE, R.string.ig_dialog_misc_story_links, "storyLinks"),
                 flagSwitch(context, R.drawable.ic_info, A_APPEARANCE, R.string.ig_dialog_misc_story_info, "storyInfo"),
                 flagSwitch(context, R.drawable.ic_search, A_APPEARANCE, R.string.ig_dialog_misc_viewer_search, "storyViewerSearch"),
-                flagSwitch(context, R.drawable.ic_ui_person, A_APPEARANCE, R.string.ig_dialog_clean_feed_hide_suggested_stories, "hideStorySuggestions")));
+                flagSwitch(context, R.drawable.ic_ui_person, A_APPEARANCE, R.string.ig_dialog_clean_feed_hide_suggested_stories, "hideStorySuggestions"),
+                flagSwitch(context, R.drawable.ic_eye_off, A_APPEARANCE, R.string.ig_feat_hide_story_follow, "hideStoryFollowButton")));
 
-        // The story tray on Home.
+        // The story tray on Home: its filter's two choices and the ring size only work while their switch is on.
+        View filterTypes = createActionRow(context, R.drawable.ic_block, storyFilterTypesLabel(context), A_APPEARANCE,
+                v -> showStoryFilterTypesDialog(context, (TextView) findFirstText(v)));
+        View filterUsers = createActionRow(context, R.drawable.ic_ui_person, storyFilterUsersLabel(context), A_APPEARANCE,
+                v -> showStoryFilterUsersDialog(context, (TextView) findFirstText(v)));
+        View ringSize = createActionRow(context, R.drawable.ic_story_ring, storyRingSizeLabel(context), A_APPEARANCE,
+                v -> showStoryRingSizeDialog(context, (TextView) findFirstText(v)));
+        Runnable syncTray = () -> {
+            setRowEnabled(filterTypes, FeatureFlags.filterStoryTray);
+            setRowEnabled(filterUsers, FeatureFlags.filterStoryTray);
+            setRowEnabled(ringSize, FeatureFlags.customStoryRingSize);
+        };
         layout.addView(cardOf(context,
                 extraSwitch(context, A_APPEARANCE, "hideStoriesTray"),
                 createActionRow(context, R.drawable.ic_ui_layers_tray, storyTraySizeLabel(context), A_APPEARANCE,
-                        v -> showStoryTraySizeDialog(context, (TextView) findFirstText(v)))));
+                        v -> showStoryTraySizeDialog(context, (TextView) findFirstText(v))),
+                flagSwitch(context, R.drawable.ic_ui_layers_tray, A_APPEARANCE, R.string.ig_feat_filter_story_tray, "filterStoryTray", syncTray),
+                filterTypes,
+                filterUsers,
+                flagSwitch(context, R.drawable.ic_story_ring, A_APPEARANCE, R.string.ig_feat_story_ring_size, "customStoryRingSize", syncTray),
+                ringSize));
+        syncTray.run();
 
         registerSectionToggleRows("stories", layout);
         showSectionDialog(context, I18n.t(context, R.string.menu_stories), layout, () -> {});
@@ -3974,7 +4078,9 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_eye, A_SOCIAL, R.string.ig_feat_followers_history, "followersHistory"),
                 flagSwitch(context, R.drawable.ic_save, A_SOCIAL, R.string.ig_saved_on_profile, "savedOnProfile"),
                 flagSwitch(context, R.drawable.ic_story_ring, A_SOCIAL, R.string.ig_dialog_hide_profile_highlights, "hideProfileHighlights"),
-                // Song, bio links and interests have no row: Instagram draws them in Compose, so they can't be hidden by view id.
+                flagSwitch(context, R.drawable.ic_link, A_SOCIAL, R.string.ig_feat_hide_profile_bio_links, "hideProfileBioLinks"),
+                flagSwitch(context, R.drawable.ic_content_copy, A_SOCIAL, R.string.ig_feat_copy_profile_username, "copyProfileUsername"),
+                // Song and interests have no row: Instagram draws them in Compose, so they can't be hidden by view id.
                 flagSwitch(context, R.drawable.ic_block, A_SOCIAL, R.string.ig_dialog_hide_profile_banners, "hideProfileBanners"),
                 flagSwitch(context, R.drawable.ic_content_copy, A_SOCIAL, R.string.ig_profile_menu_tools, "profileMenuTools"),
                 flagSwitch(context, R.drawable.ic_heart, A_SOCIAL, R.string.ig_post_counts_feature, "postCountSpoof"),
@@ -4634,10 +4740,6 @@ public class DialogUtils {
         }
         return null;
     }
-
-    // ── Piko ports (batch 2): pickers ──────────────────────────────────────────
-
-    /** Multi-select over {@code choices}, saved as CSV in storyFilterTypes or storyFilterUsers. */
 
     /** Custom share domain: replaces instagram.com in links Instagram copies or shares. */
     private static void showShareDomainDialog(Context context, TextView label) {

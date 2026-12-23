@@ -1966,7 +1966,8 @@ public class FeaturesFragment extends Fragment {
 
         defs.add(getString(R.string.ie_msg_group_vanish));
         defs.add(Arrays.asList(
-                withInfo(createSwitch(R.drawable.ic_timer, getString(R.string.ig_dialog_ghost_keep_disappearing), "keepEphemeralMessages"), R.string.ie_info_keep_disappearing)
+                withInfo(createSwitch(R.drawable.ic_timer, getString(R.string.ig_dialog_ghost_keep_disappearing), "keepEphemeralMessages"), R.string.ie_info_keep_disappearing),
+                createSwitch(R.drawable.ic_block, getString(R.string.ig_feat_disappearing_swipe), "disableDisappearingSwipe")
         ));
 
         defs.add(getString(R.string.ie_msg_group_edits));
@@ -1991,6 +1992,7 @@ public class FeaturesFragment extends Fragment {
         defs.add(Arrays.asList(
                 createSwitch(R.drawable.ic_ui_eye_off, getString(R.string.ig_dialog_distraction_hide_notes_tray), "hideNotesTray"),
                 withInfo(createSwitch(R.drawable.ic_ui_person, getString(R.string.ig_hide_dm_suggestions), "hideDmSuggestions"), R.string.ie_info_hide_dm_suggestions),
+                createSwitch(R.drawable.ic_block, getString(R.string.ig_feat_hide_hidden_requests), "hideHiddenRequests"),
                 createSwitch(R.drawable.ic_ui_chat, getString(R.string.ig_dialog_hide_dm_blend), "hideDmBlend"),
                 createSwitch(R.drawable.ic_block, getString(R.string.ig_dialog_misc_hide_share_create_group), "hideShareCreateGroup")
         ));
@@ -2171,7 +2173,10 @@ public class FeaturesFragment extends Fragment {
                 catalogSwitch("hide_repost_home"),
                 catalogSwitch("hide_repost_other"),
                 catalogSwitch("hide_save_home"),
-                catalogSwitch("hide_save_other")
+                catalogSwitch("hide_save_other"),
+                createSwitch(R.drawable.ic_eye_off, getString(R.string.ig_feat_hide_feed_like), "hideFeedLikeButton"),
+                createSwitch(R.drawable.ic_eye_off, getString(R.string.ig_feat_hide_feed_captions), "hideFeedCaptions"),
+                createSwitch(R.drawable.ic_eye_off, getString(R.string.ig_feat_hide_feed_activity_bubbles), "hideFeedActivityBubbles")
         ));
 
         defs.add(getString(R.string.ig_dialog_feed_video_controls));
@@ -2636,6 +2641,8 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_eye, getString(R.string.ig_feat_followers_history), "followersHistory"),
                 createSwitch(R.drawable.ic_save, getString(R.string.ig_saved_on_profile), "savedOnProfile"),
                 createSwitch(R.drawable.ic_story_ring, getString(R.string.ig_dialog_hide_profile_highlights), "hideProfileHighlights"),
+                createSwitch(R.drawable.ic_link, getString(R.string.ig_feat_hide_profile_bio_links), "hideProfileBioLinks"),
+                createSwitch(R.drawable.ic_content_copy, getString(R.string.ig_feat_copy_profile_username), "copyProfileUsername"),
                 createSwitch(R.drawable.ic_block, getString(R.string.ig_dialog_hide_profile_banners), "hideProfileBanners")
         ));
 
@@ -3474,7 +3481,8 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_movie, getString(R.string.ig_background_play_title), "keepVideoPlayingBackground"),
                 pipItem(),
                 createExtrasSwitch("reelsBlurBars"),
-                createExtrasSwitch("roundReelCorners")
+                createExtrasSwitch("roundReelCorners"),
+                createSwitch(R.drawable.ic_restart, getString(R.string.ig_feat_resume_reels), "resumeReels")
         ));
 
         defs.add(getString(R.string.ig_reels_limit));
@@ -3484,6 +3492,7 @@ public class FeaturesFragment extends Fragment {
         defs.add(Arrays.asList(
                 createSwitch(R.drawable.ic_sparkle, getString(R.string.ig_dialog_clean_feed_hide_suggested_reels), "hideSuggestionsInReels"),
                 createExtrasSwitch("reelsHideFollow"),
+                createSwitch(R.drawable.ic_eye_off, getString(R.string.ig_feat_hide_reels_follow), "hideReelsFollowButton"),
                 createExtrasSwitch("reelsHideMetaAi"),
                 createExtrasSwitch("reelsHidePills"),
                 createExtrasSwitch("reelsHideCommentBar"),
@@ -3576,11 +3585,27 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_info, getString(R.string.ig_dialog_misc_story_info), "storyInfo"),
                 createSwitch(R.drawable.ic_ui_person, getString(R.string.ig_dialog_misc_viewer_search), "storyViewerSearch"),
                 createSwitch(R.drawable.ic_ui_person, getString(R.string.ig_dialog_clean_feed_hide_suggested_stories), "hideStorySuggestions"),
+                createSwitch(R.drawable.ic_eye_off, getString(R.string.ig_feat_hide_story_follow), "hideStoryFollowButton"),
                 createExtrasSwitch("hideStoriesTray")
         ));
+        // The filter's two choices and the ring size only work while their switch is on.
+        FeatureItem filterTypes = createValue(R.drawable.ic_block, getString(R.string.ig_story_filter_types),
+                this::storyFilterTypesText, this::chooseStoryFilterTypes);
+        filterTypes.requiresAnyOf = Arrays.asList("filterStoryTray");
+        FeatureItem filterUsers = createValue(R.drawable.ic_ui_person, getString(R.string.ig_story_filter_users),
+                this::storyFilterUsersText, this::chooseStoryFilterUsers);
+        filterUsers.requiresAnyOf = Arrays.asList("filterStoryTray");
+        FeatureItem ringSize = createValue(R.drawable.ic_story_ring, getString(R.string.ig_story_ring_size),
+                () -> localCache.getInt("storyRingSizeDp", 100) + " dp", this::chooseStoryRingSize);
+        ringSize.requiresAnyOf = Arrays.asList("customStoryRingSize");
         defs.add(Arrays.asList(
                 createValue(R.drawable.ic_story_ring, getString(R.string.ig_story_tray_size),
-                        () -> localCache.getInt("storyTrayScale", 100) + "%", this::chooseStoryTraySize)
+                        () -> localCache.getInt("storyTrayScale", 100) + "%", this::chooseStoryTraySize),
+                createSwitch(R.drawable.ic_ui_layers_tray, getString(R.string.ig_feat_filter_story_tray), "filterStoryTray"),
+                filterTypes,
+                filterUsers,
+                createSwitch(R.drawable.ic_story_ring, getString(R.string.ig_feat_story_ring_size), "customStoryRingSize"),
+                ringSize
         ));
 
         return defs;
@@ -3797,6 +3822,64 @@ public class FeaturesFragment extends Fragment {
                     dialog.dismiss(); loadStoriesMenu();
                 }).setNegativeButton(android.R.string.cancel, null).show();
     }
+    private String storyFilterTypesText() {
+        java.util.List<Integer> on = ps.reso.instaeclipse.utils.feature.StoryTrayChoices.typesOn(
+                localCache.getString("storyFilterTypes", ""));
+        if (on.isEmpty()) return getString(R.string.ig_story_filter_none);
+        StringBuilder names = new StringBuilder();
+        for (int i : on) {
+            if (names.length() > 0) names.append(", ");
+            names.append(getString(ps.reso.instaeclipse.utils.feature.StoryTrayChoices.TYPE_LABELS[i]));
+        }
+        return names.toString();
+    }
+    private void chooseStoryFilterTypes() {
+        int[] labels = ps.reso.instaeclipse.utils.feature.StoryTrayChoices.TYPE_LABELS;
+        String[] names = new String[labels.length];
+        boolean[] on = new boolean[labels.length];
+        String[] csv = {localCache.getString("storyFilterTypes", "")};
+        for (int i = 0; i < labels.length; i++) {
+            names[i] = getString(labels[i]);
+            on[i] = ps.reso.instaeclipse.utils.feature.StoryTrayChoices.typeOn(csv[0], i);
+        }
+        GlassDialogs.builder(requireContext()).setTitle(R.string.ig_story_filter_types)
+                .setMultiChoiceItems(names, on, (dialog, which, checked) ->
+                        csv[0] = ps.reso.instaeclipse.utils.feature.StoryTrayChoices.setType(csv[0], which, checked))
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    putStringPref("storyFilterTypes", csv[0]);
+                    loadStoriesMenu();
+                })
+                .setNegativeButton(android.R.string.cancel, null).show();
+    }
+    private String storyFilterUsersText() {
+        return getString(ps.reso.instaeclipse.utils.feature.StoryTrayChoices.USER_LABELS[
+                ps.reso.instaeclipse.utils.feature.StoryTrayChoices.userIndex(localCache.getString("storyFilterUsers", ""))]);
+    }
+    private void chooseStoryFilterUsers() {
+        int[] labels = ps.reso.instaeclipse.utils.feature.StoryTrayChoices.USER_LABELS;
+        String[] names = new String[labels.length];
+        for (int i = 0; i < labels.length; i++) names[i] = getString(labels[i]);
+        int selected = ps.reso.instaeclipse.utils.feature.StoryTrayChoices.userIndex(localCache.getString("storyFilterUsers", ""));
+        GlassDialogs.builder(requireContext()).setTitle(R.string.ig_story_filter_users)
+                .setSingleChoiceItems(names, selected, (dialog, which) -> {
+                    putStringPref("storyFilterUsers", ps.reso.instaeclipse.utils.feature.StoryTrayChoices.USER_VALUES[which]);
+                    dialog.dismiss(); loadStoriesMenu();
+                }).setNegativeButton(android.R.string.cancel, null).show();
+    }
+    private void chooseStoryRingSize() {
+        int[] sizes = ps.reso.instaeclipse.utils.feature.StoryTrayChoices.RING_SIZES;
+        String[] labels = new String[sizes.length];
+        int current = localCache.getInt("storyRingSizeDp", 100), selected = -1;
+        for (int i = 0; i < sizes.length; i++) {
+            labels[i] = sizes[i] + " dp";
+            if (sizes[i] == current) selected = i;
+        }
+        GlassDialogs.builder(requireContext()).setTitle(R.string.ig_story_ring_size)
+                .setSingleChoiceItems(labels, selected, (dialog, which) -> {
+                    putIntPref("storyRingSizeDp", sizes[which]);
+                    dialog.dismiss(); loadStoriesMenu();
+                }).setNegativeButton(android.R.string.cancel, null).show();
+    }
     private String storyRingColorText() {
         String v = localCache.getString("storyRingColor", "");
         return (v.isEmpty() ? getString(R.string.ig_story_ring_default) : v.replace(",", " → "));
@@ -3885,6 +3968,7 @@ public class FeaturesFragment extends Fragment {
                                 ps.reso.instaeclipse.ui.mediacenter.MediaCenterActivity.class))));
         rows.put("mediaCenter", createSwitch(R.drawable.ic_ui_save, getString(R.string.mc_keep), "mediaCenter"));
         rows.put("mediaCenterByAccount", createSwitch(R.drawable.ic_ui_person, getString(R.string.mc_by_account), "mediaCenterByAccount"));
+        rows.put("externalDownloader", createSwitch(R.drawable.ic_link, getString(R.string.ig_external_downloader_title), "externalDownloader"));
 
         List<Object> out = new ArrayList<>();
         FeatureItem folder = new FeatureItem();
