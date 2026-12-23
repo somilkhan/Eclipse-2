@@ -17,23 +17,24 @@ public class MediaMenuFeaturesTest {
     public void setUp() {
         saved = new boolean[] {FeatureFlags.enablePostDownload, FeatureFlags.enableReelDownload,
                 FeatureFlags.copyMediaLink, FeatureFlags.offerCopyImage, FeatureFlags.offerMediaInfo,
-                FeatureFlags.offerPlaybackSpeed};
-        set(false, false, false, false, false, false);
+                FeatureFlags.offerPlaybackSpeed, FeatureFlags.externalDownloader};
+        set(false, false, false, false, false, false, false);
     }
 
     @After
     public void tearDown() {
-        set(saved[0], saved[1], saved[2], saved[3], saved[4], saved[5]);
+        set(saved[0], saved[1], saved[2], saved[3], saved[4], saved[5], saved[6]);
     }
 
     private static void set(boolean post, boolean reel, boolean link, boolean image, boolean info,
-                            boolean speed) {
+                            boolean speed, boolean external) {
         FeatureFlags.enablePostDownload = post;
         FeatureFlags.enableReelDownload = reel;
         FeatureFlags.copyMediaLink = link;
         FeatureFlags.offerCopyImage = image;
         FeatureFlags.offerMediaInfo = info;
         FeatureFlags.offerPlaybackSpeed = speed;
+        FeatureFlags.externalDownloader = external;
     }
 
     @Test
@@ -44,11 +45,19 @@ public class MediaMenuFeaturesTest {
     }
 
     @Test
+    public void externalDownloaderAloneOpensTheClickGate() {
+        FeatureFlags.externalDownloader = true;
+        assertTrue(MediaMenuFeatures.anyPostMenuFeature());
+        assertTrue(MediaMenuFeatures.anyReelMenuFeature());
+        assertTrue(MediaMenuFeatures.anyMenuFeature());
+    }
+
+    @Test
     public void eachFeatureAloneOpensTheClickGate() {
-        for (int i = 0; i < 6; i++) {
-            boolean[] b = new boolean[6];
+        for (int i = 0; i < 7; i++) {
+            boolean[] b = new boolean[7];
             b[i] = true;
-            set(b[0], b[1], b[2], b[3], b[4], b[5]);
+            set(b[0], b[1], b[2], b[3], b[4], b[5], b[6]);
             assertTrue("flag " + i, MediaMenuFeatures.anyMenuFeature());
         }
     }

@@ -15,14 +15,15 @@ public final class MediaMenuFeatures {
     public static boolean anyPostMenuFeature() {
         return FeatureFlags.enablePostDownload || FeatureFlags.copyMediaLink
                 || FeatureFlags.offerCopyImage || FeatureFlags.offerMediaInfo
-                || FeatureFlags.offerPlaybackSpeed
+                || FeatureFlags.offerPlaybackSpeed || FeatureFlags.externalDownloader
                 || FeatureFlags.postCountSpoof;
     }
 
     /** Features that add rows to the reel menu. */
     public static boolean anyReelMenuFeature() {
         return FeatureFlags.enableReelDownload || FeatureFlags.copyMediaLink
-                || FeatureFlags.offerMediaInfo || FeatureFlags.offerPlaybackSpeed;
+                || FeatureFlags.offerMediaInfo || FeatureFlags.offerPlaybackSpeed
+                || FeatureFlags.externalDownloader;
     }
 
     /** Gate for the shared option-click handler, which serves both menus. */

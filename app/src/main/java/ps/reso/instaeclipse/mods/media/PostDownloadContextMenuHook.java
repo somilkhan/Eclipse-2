@@ -72,6 +72,8 @@ public class PostDownloadContextMenuHook {
     // "Edit counts" (likes / comments / reposts / shares on your own posts, this phone only).
     static final String COUNTS_CARRIER = "DEBUG_STICKER_TRANSLATION";
     private static Object   countsOptionValue;
+    // "Open in external downloader": one more debug-only value (ExternalDownloader.CARRIER).
+    private static Object   externalOptionValue;
 
     // Obfuscated creator class found via "MediaOptionsOverflowMenuCreator" string
     private static Class<?> menuCreatorClass;
@@ -130,10 +132,14 @@ public class PostDownloadContextMenuHook {
                     speedOptionValue = v;
                 } else if (countsOptionValue == null && name.equals(COUNTS_CARRIER)) {
                     countsOptionValue = v;
+                } else if (externalOptionValue == null && name.equals(ExternalDownloader.CARRIER)) {
+                    externalOptionValue = v;
                 }
             }
             ps.reso.instaeclipse.mods.misc.CaptionCopyContextMenuHook.EXTRA_REEL_LABELS.put(MEDIA_INFO_CARRIER, R.string.ig_media_info_title);
             ps.reso.instaeclipse.mods.misc.CaptionCopyContextMenuHook.EXTRA_REEL_LABELS.put(SPEED_CARRIER, R.string.ig_playback_speed_title);
+            if (externalOptionValue != null)
+                ps.reso.instaeclipse.mods.misc.CaptionCopyContextMenuHook.EXTRA_REEL_LABELS.put(ExternalDownloader.CARRIER, R.string.ig_external_downloader_title);
             for (Object v : values) {
                 if (v == null) continue;
             }
@@ -286,6 +292,7 @@ public class PostDownloadContextMenuHook {
         if (addButtonMethod == null || enumNormalValue == null
                 || (downloadOptionValue == null && copyLinkOptionValue == null)) {
             ModuleLog.line("(InstaEclipse | Post) ❌ Cannot install addButton hook: prerequisites missing");
+            FeatureStatusTracker.setMissing(ExternalDownloader.STATUS, "post menu builder not found");
             return;
         }
 
@@ -321,6 +328,8 @@ public class PostDownloadContextMenuHook {
                     param.setResult(null);
                 } else if (FeatureFlags.postCountSpoof && opt != null && opt == countsOptionValue) {
                     param.setResult(null);
+                } else if (FeatureFlags.externalDownloader && opt != null && opt == externalOptionValue) {
+                    param.setResult(null);
                 }
             }
 
@@ -335,13 +344,14 @@ public class PostDownloadContextMenuHook {
                 boolean wantInfo = FeatureFlags.offerMediaInfo && mediaInfoOptionValue != null;
                 boolean wantSpeed = FeatureFlags.offerPlaybackSpeed && speedOptionValue != null;
                 boolean wantCounts = FeatureFlags.postCountSpoof && countsOptionValue != null;
-                if (!wantDownload && !wantCopyLink && !wantCopyImage && !wantInfo && !wantSpeed && !wantCounts) return;
+                boolean wantExternal = FeatureFlags.externalDownloader && externalOptionValue != null;
+                if (!wantDownload && !wantCopyLink && !wantCopyImage && !wantInfo && !wantSpeed && !wantCounts && !wantExternal) return;
 
                 // Don't react to our own target option types (suppressed in beforeHook)
                 Object opt = param.args[idxOption];
                 if (opt == downloadOptionValue || opt == copyLinkOptionValue
                         || (opt != null && (opt == copyImageOptionValue || opt == mediaInfoOptionValue
-                                || opt == speedOptionValue || opt == countsOptionValue))) return;
+                                || opt == speedOptionValue || opt == countsOptionValue || opt == externalOptionValue))) return;
 
                 Object self = param.args[idxSelf];
                 // 459 builds the menu without the post at hand: an owner-only row says whose post it is
@@ -362,18 +372,22 @@ public class PostDownloadContextMenuHook {
                 if (wantCopyImage) injectRow(param, copyImageOptionValue, R.string.ig_download_choice_copy_image);
                 if (wantInfo) injectRow(param, mediaInfoOptionValue, R.string.ig_media_info_title);
                 if (wantSpeed) injectRow(param, speedOptionValue, R.string.ig_playback_speed_title);
+                if (wantExternal) injectRow(param, externalOptionValue, R.string.ig_external_downloader_title);
                 if (wantCounts && isOwnPost(self)) {
                     boolean first;
                     synchronized (countsCreators) { first = countsCreators.add(self); }
                     if (first) injectRow(param, countsOptionValue, R.string.ig_post_counts_title);
                 }
                 // Our carriers are debug options Instagram draws with the Meta logo; give them real icons.
-                if (wantDownload || wantCopyLink || wantCopyImage || wantInfo || wantSpeed || wantCounts) ps.reso.instaeclipse.mods.ui.MenuIcons.fixSoon();
+                if (wantDownload || wantCopyLink || wantCopyImage || wantInfo || wantSpeed || wantCounts || wantExternal) ps.reso.instaeclipse.mods.ui.MenuIcons.fixSoon();
             }
         });
 
         if (downloadOptionValue != null) FeatureStatusTracker.setHooked("PostDownload");
         if (copyLinkOptionValue != null) FeatureStatusTracker.setHooked("CopyMediaLink");
+        if (externalOptionValue != null) FeatureStatusTracker.setHooked(ExternalDownloader.STATUS);
+        else FeatureStatusTracker.setMissing(ExternalDownloader.STATUS,
+                "MediaOption " + ExternalDownloader.CARRIER + " (row carrier) is gone on this Instagram");
         ModuleLog.line("(InstaEclipse | Post) ✅ Post menu inject hook installed");
     }
 
@@ -536,7 +550,9 @@ public class PostDownloadContextMenuHook {
                             && !original.contains(speedOptionValue);
                     boolean addCounts = FeatureFlags.postCountSpoof && countsOptionValue != null
                             && !original.contains(countsOptionValue);
-                    if (!addDownload && !addCopyLink && !addCopyImage && !addInfo && !addSpeed && !addCounts) return;
+                    boolean addExternal = FeatureFlags.externalDownloader && externalOptionValue != null
+                            && !original.contains(externalOptionValue);
+                    if (!addDownload && !addCopyLink && !addCopyImage && !addInfo && !addSpeed && !addCounts && !addExternal) return;
 
                     List<Object> patched = new ArrayList<>(original);
                     if (addDownload) patched.add(downloadOptionValue);
@@ -545,6 +561,7 @@ public class PostDownloadContextMenuHook {
                     if (addInfo) patched.add(mediaInfoOptionValue);
                     if (addSpeed) patched.add(speedOptionValue);
                     if (addCounts) patched.add(countsOptionValue);
+                    if (addExternal) patched.add(externalOptionValue);
                     param.setResult(patched);
                 } catch (Throwable t) {
                     ModuleLog.line("(InstaEclipse | Post) ❌ allowlist patch failed: " + t);
@@ -629,7 +646,8 @@ public class PostDownloadContextMenuHook {
             boolean isInfo = option.equals(MEDIA_INFO_CARRIER) && FeatureFlags.offerMediaInfo;
             boolean isSpeed = option.equals(SPEED_CARRIER) && FeatureFlags.offerPlaybackSpeed;
             boolean isCounts = option.equals(COUNTS_CARRIER) && FeatureFlags.postCountSpoof;
-            if (!isDownload && !isCopyLink && !isCopyImage && !isInfo && !isSpeed && !isCounts) return;
+            boolean isExternal = option.equals(ExternalDownloader.CARRIER) && FeatureFlags.externalDownloader;
+            if (!isDownload && !isCopyLink && !isCopyImage && !isInfo && !isSpeed && !isCounts && !isExternal) return;
 
             param.setResult(null); // consume the event
 
@@ -643,7 +661,8 @@ public class PostDownloadContextMenuHook {
 
             if (isSpeed) { PlaybackSpeedHook.showChooser(ctx); return; }
             Object media;
-            if (isDownload) {
+            if (isDownload || isExternal) {
+                // The link must point at exactly this post, so it gets Download's strict lookup.
                 media = SelectedMediaAdapter.findPostMenuMedia(thisObj, menuCreatorClass);
                 if (media == null && reelClickDispatcher != null && param.method.equals(reelClickDispatcher))
                     media = SelectedMediaAdapter.findReelMenuMedia(thisObj, reelClickDispatcher.getDeclaringClass());
@@ -670,6 +689,7 @@ public class PostDownloadContextMenuHook {
             }
 
             if (isInfo) { MediaInfo.show(ctx, media, thisObj); return; }
+            if (isExternal) { ExternalDownloader.open(ctx, media, reelMenu); return; }
             if (isCounts) { ps.reso.instaeclipse.mods.feed.PostCountSpoof.edit(ctx, media); return; }
             if (isCopyLink)       triggerCopyLink(ctx, media, thisObj);
             else if (isCopyImage) triggerCopyImage(ctx, media, thisObj);
