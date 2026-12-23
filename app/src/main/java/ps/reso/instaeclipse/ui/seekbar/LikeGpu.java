@@ -75,7 +75,7 @@ final class LikeGpu {
         int n = 7;
         for (int i = 0; i < n; i++) {
             float ang = (float) Math.toRadians(-90f + (i - (n - 1) / 2f) * 34f + 9f * (float) Math.sin(phase + i * 2.3f));
-            float sp = size * (0.34f + 0.1f * ((i * 37) % 5) / 4f);
+            float sp = size * (0.28f + 0.08f * ((i * 37) % 5) / 4f);
             float d = sp * out(k);
             float x = hx + (float) Math.cos(ang) * d * 1.15f;
             float y = hy + (float) Math.sin(ang) * d * 0.85f + size * 0.22f * k * k;
@@ -154,7 +154,7 @@ final class LikeGpu {
         float alpha = 1f - span(t, 0.80f, 1f);
         float r = size * 0.75f;
 
-        int outer = c.saveLayerAlpha(cx - r, cy - r, cx + r, cy + r, Math.round(255 * alpha));
+        int outer = c.saveLayerAlpha(cx - r, cy - r * 1.5f, cx + r, cy + r, Math.round(255 * alpha));   // room above for the burst
         if (!OWN_GROUND[style]) {                                     // the shadow stays on the ground
             float sw = 1f / (1f + h * 0.12f);
             shadow.setShader(new RadialGradient(0f, 0f, 1f, new int[]{Math.round(0x55 * sw) << 24, 0},

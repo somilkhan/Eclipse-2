@@ -117,7 +117,7 @@ public final class StoryBarHook {
         art.look(FeatureFlags.storyBarLook);
         float dp = v.getResources().getDisplayMetrics().density;
         makeRoom(v, dp);
-        float t = ValueAnimator.areAnimatorsEnabled() ? SystemClock.uptimeMillis() / 1000f : 0f;
+        float t = ValueAnimator.areAnimatorsEnabled() ? (SystemClock.uptimeMillis() % 2_100_000L) / 1000f : 0f;   // wrapped so the float stays exact
         art.draw(c, filled, radius, barL, barR, headX, headY, dir, dp, t);
         for (Op o : ops) if (o.bitmap != null) o.replay(c);
         if (!loggedDraw) {

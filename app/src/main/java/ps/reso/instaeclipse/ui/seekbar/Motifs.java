@@ -480,9 +480,13 @@ public final class Motifs {
         p.setStyle(Paint.Style.FILL);
     }
 
-    private static final Path SPINE = new Path(), PULSE_P = new Path(), WEB_P = new Path();
+    private static final Path SPINE = new Path(), PULSE_P = new Path(), WEB_P = new Path(), HOIST = new Path();
 
     static {
+        HOIST.moveTo(-1.05f, -1f);
+        HOIST.lineTo(-0.15f, -0.05f);
+        HOIST.lineTo(-1.05f, 0.9f);
+        HOIST.close();
         SPINE.moveTo(0.1f, -0.95f);
         SPINE.quadTo(0.1f, 0.2f, -0.3f, 1.15f);
         for (int k = 0; k < 2; k++) {
@@ -730,13 +734,8 @@ public final class Motifs {
                 c.drawRect(-1.1f, -0.9f + i * 0.5f, 1.1f, -0.9f + (i + 1) * 0.5f + 0.01f, p);
             }
             if (style == 21 || style == 22) {                    // the red triangle at the hoist
-                Path t = new Path();
-                t.moveTo(-1.05f, -1f);
-                t.lineTo(-0.15f, -0.05f);
-                t.lineTo(-1.05f, 0.9f);
-                t.close();
                 p.setColor((a << 24) | 0xCE1126);
-                c.drawPath(t, p);
+                c.drawPath(HOIST, p);
                 if (style == 21) {
                     p.setColor((a << 24) | 0xFFFFFF);
                     c.drawCircle(-0.7f, -0.05f, 0.1f, p);
