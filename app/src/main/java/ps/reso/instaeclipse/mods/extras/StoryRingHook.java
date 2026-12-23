@@ -50,6 +50,8 @@ public final class StoryRingHook {
     private static final String TAG = "(InstaEclipse | StoryRing): ";
     private static final String SPINNER = "com.instagram.ui.widget.gradientspinner.GradientSpinner";
     private static final long FRAME_MS = 50;
+    /** How often rings that can't move right now are checked again (no focus yet, battery saver). */
+    private static final long WAIT_MS = 400;
 
     private static Field stateField, modeField, rectField, gradientField;
     private static Field[] colorFields;
@@ -119,6 +121,9 @@ public final class StoryRingHook {
         boolean ok = ownRing(v);
         RingOverlay over = OVERLAYS.get(v);
         if (!ok) {
+            synchronized (LIVE) {
+                LIVE.remove(v);
+            }
             if (over != null && over.active) {
                 over.active = false;
                 over.invalidateSelf();
@@ -246,8 +251,11 @@ public final class StoryRingHook {
     }
 
     /**
-     * One frame for every ring that is still on screen. A ring that scrolled away, went behind
-     * another screen or got seen drops out; it joins again the next time Instagram draws it.
+     * One frame for every ring that is on screen. A ring that scrolled away (detached), went behind
+     * another screen or got seen drops out; it joins again the next time Instagram draws it. A ring
+     * that is there but can't move yet stays and is checked again a little later: right after a cold
+     * start the window gets focus only after the first frames, and Instagram may not draw the tray
+     * again until the feed scrolls.
      */
     private static final Runnable TICK = new Runnable() {
         @Override
@@ -256,23 +264,25 @@ public final class StoryRingHook {
             synchronized (LIVE) {
                 rings = LIVE.toArray(new View[0]);
             }
-            boolean any = false;
+            boolean any = false, waiting = false;
             boolean moving = rings.length > 0 && moving(rings[0].getContext());
             for (View v : rings) {
                 if (v == null) continue;
-                if (moving && v.isAttachedToWindow() && v.getWindowVisibility() == View.VISIBLE
-                        && v.isShown() && v.getGlobalVisibleRect(TMP) && v.hasWindowFocus()) {
+                if (!v.isAttachedToWindow() || v.getWindowVisibility() != View.VISIBLE) {
+                    synchronized (LIVE) {
+                        LIVE.remove(v);
+                    }
+                } else if (moving && v.isShown() && v.getGlobalVisibleRect(TMP) && v.hasWindowFocus()) {
                     RingOverlay o = OVERLAYS.get(v);
                     if (o != null && o.active) o.invalidateSelf();
                     else v.invalidate();
                     any = true;
                 } else {
-                    synchronized (LIVE) {
-                        LIVE.remove(v);
-                    }
+                    waiting = true;
                 }
             }
             if (any) MAIN.postDelayed(this, FRAME_MS);
+            else if (waiting) MAIN.postDelayed(this, WAIT_MS);
             else ticking = false;
         }
     };
