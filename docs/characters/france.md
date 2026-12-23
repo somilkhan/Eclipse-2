@@ -50,7 +50,10 @@ bevel-lit (light top-left), a cream stone edge on the outer side. Small dormers 
 (cells fitted to a whole number). The 3D tower stands on the band at the bottom (it does not
 travel), raymarched in its own box: four splayed legs, the base arch, two platforms, top cabin,
 antenna; lattice shown by shading bands, Eiffel brown darker at the foot. A soft contact shadow on
-the roofs. The tower stands at the bottom of the ring and sways its view a little (12 s), every
+the roofs. The tower stands at the bottom of the ring in its own sector (about +-0.06 turns), allowed to
+reach over the photo to rv -5.5 so it reads at tray size; the band uses bigger, fewer seams and
+dormers at small sizes.
+It and sways its view a little (12 s), every
 6 s a glint climbs it, and a warm light blinks at the tip every 2 s.
 
 ## Small ring

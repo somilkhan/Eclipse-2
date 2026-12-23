@@ -77,8 +77,19 @@ final class FranceScene {
             }
             float4 ring(float2 p) {
                 float v = rv(p);
-                if (v < -2.4 || v > 1.3) return float4(0.0);
+                if (v > 1.3) return float4(0.0);
+                // The tower's own sector at the bottom: it may reach over the photo to rv -5.5.
+                float S = 5.7;
+                float2 tq = float2(p.x / uW, (uR + 0.85 * uW - p.y) / uW);
+                float bl = smoothstep(0.85, 1.0, sin(uT * TAU / 2.0));
+                float tipd = length(tq - float2(0.0, 1.1 * S));
+                if (v < -2.4) {
+                    if (p.y < 0.0) return float4(0.0);
+                    float4 t0 = frTower(tq / S, 1.0 / (uW * S));
+                    return over(t0, float3(1.0, 0.85, 0.55), bl * clamp(1.0 - tipd / 0.45, 0.0, 1.0) * 0.9);
+                }
                 float4 c = float4(0.0);
+                float sm = clamp((uW - 8.0) / 6.0, 0.0, 1.0);
                 float2 r = p / max(length(p), 1e-3);
                 // Dark rim and the cream stone cornice on the outer edge.
                 c = over(c, float3(0.07, 0.07, 0.09), fill(abs(v) - 0.72) * 0.9);
@@ -86,9 +97,10 @@ final class FranceScene {
                 // Zinc mansard: steep sides, a flatter top, seen from above and lit from the top left.
                 float slope = v < -0.22 ? -2.2 : (v > 0.22 ? 2.6 : 0.35 * v / 0.22);
                 float id, id2;
-                float2 g = cells(p, fit(0.62), 0.0, id);
-                float seam = smoothstep(0.07, 0.0, abs(g.x));
-                float side = smoothstep(0.12, 0.02, abs(g.x - 0.07)) - smoothstep(0.12, 0.02, abs(g.x + 0.07));
+                float2 g = cells(p, fit(mix(1.4, 0.62, sm)), 0.0, id);
+                float sw = mix(1.8, 1.0, sm);
+                float seam = smoothstep(0.07 * sw, 0.0, abs(g.x));
+                float side = smoothstep(0.12 * sw, 0.02, abs(g.x - 0.07 * sw)) - smoothstep(0.12 * sw, 0.02, abs(g.x + 0.07 * sw));
                 float2 tg = float2(-r.y, r.x);
                 float3 n = normalize(float3(r * slope * 0.55 + tg * side * 0.35, 1.0));
                 float3 L = normalize(float3(-0.45, -0.6, 0.65));
@@ -98,7 +110,9 @@ final class FranceScene {
                 zc += float3(0.08) * seam * dif;
                 c = over(c, zc, band(p));
                 // Dormers on the outer slope and clay chimney pots on the inner side.
-                float2 h = cells(p, fit(4.0), 0.0, id2);
+                float2 h = cells(p, fit(mix(9.0, 4.0, sm)), 0.0, id2);
+                float ds = mix(1.45, 1.0, sm);
+                h.x /= ds;
                 float2 dq = float2(h.x, v - 0.28);
                 float dor = sdBox(dq, float2(0.15, 0.13));
                 c = over(c, float3(0.1, 0.1, 0.12), fill(dor - 0.07) * 0.8);
@@ -112,15 +126,11 @@ final class FranceScene {
                 float3 clay = float3(0.72, 0.42, 0.3) * (0.85 + 0.3 * clamp(-cq.y * 4.0, -1.0, 1.0));
                 c = over(c, clay, fill(pots) * step(0.4, hash(id2 * 5.3)));
                 // The tower stands on the roofs at the bottom, with a soft contact shadow.
-                float S = 2.6;
-                float2 tq = float2(p.x / uW, (uR + 0.6 * uW - p.y) / uW);
-                c = over(c, float3(0.0), 0.45 * exp(-tq.x * tq.x * 2.2 - (tq.y - 0.1) * (tq.y - 0.1) * 9.0) * band(p));
+                c = over(c, float3(0.0), 0.5 * exp(-tq.x * tq.x * 0.5 - (tq.y - 0.35) * (tq.y - 0.35) * 2.5) * band(p));
                 float4 tw = frTower(tq / S, 1.0 / (uW * S));
                 c = tw + c * (1.0 - tw.a);
                 // Tip light: a warm blink every 2 s.
-                float bl = smoothstep(0.85, 1.0, sin(uT * TAU / 2.0));
-                float tipd = length(tq - float2(0.0, 1.1 * S));
-                c = over(c, float3(1.0, 0.85, 0.55), bl * clamp(1.0 - tipd / 0.35, 0.0, 1.0) * 0.9);
+                c = over(c, float3(1.0, 0.85, 0.55), bl * clamp(1.0 - tipd / 0.45, 0.0, 1.0) * 0.9);
                 return c;
             }
             """;
