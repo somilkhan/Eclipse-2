@@ -251,6 +251,9 @@ public final class LikeAnimationPicker {
             }, 600);
         }
 
+        /** How long a card's animation plays when it moves it through its frames itself. */
+        static final long PLAY_MS = 1400;
+
         /** Plays the animation once, then goes back to the still frame; {@code loop} plays it again while on screen. */
         void play(Handler main, boolean loop) {
             if (loop && !onScreen()) {                             // scrolled away: look again in a moment
@@ -262,6 +265,38 @@ public final class LikeAnimationPicker {
             if (which == null) return;
             LikeAnimationHook.Player pl = playerOf(which);
             if (pl == null) return;
+            if (LikeAnimationHook.seek(pl, 0f)) {
+                // Moves the kept player through its frames: Instagram's own play didn't move a
+                // player that isn't on screen, so the cards stayed on their still frame.
+                show(pl.drawable);
+                final int id = ++playId;
+                android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(0f, 1f);
+                a.setDuration(PLAY_MS);
+                a.setInterpolator(new android.view.animation.LinearInterpolator());
+                a.addUpdateListener(an -> {
+                    if (id != playId || !image.isAttachedToWindow()) {
+                        an.cancel();
+                        return;
+                    }
+                    LikeAnimationHook.seek(pl, (Float) an.getAnimatedValue());
+                    pl.drawable.invalidateSelf();
+                });
+                a.addListener(new android.animation.AnimatorListenerAdapter() {
+                    @Override
+                    public void onAnimationEnd(android.animation.Animator an) {
+                        if (id != playId || !image.isAttachedToWindow()) return;
+                        try {
+                            if (style == null) icon(R.drawable.ic_ui_sparkle);
+                            else if (!still()) icon(R.drawable.ic_ui_heart);
+                        } catch (Throwable t) {
+                            ModuleLog.line(TAG + "picker: " + t);
+                        }
+                        if (loop) main.postDelayed(() -> play(main, true), 900);
+                    }
+                });
+                a.start();
+                return;
+            }
             Drawable d = pl.drawable;
             LikeAnimationHook.play(pl);
             show(d);

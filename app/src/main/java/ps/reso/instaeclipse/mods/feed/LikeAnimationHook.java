@@ -318,6 +318,14 @@ public final class LikeAnimationHook {
         }
     }
 
+    /**
+     * Moves a kept player to {@code fraction} (0..1) of its animation; false when the drawable can't.
+     * The picker plays its cards this way: Instagram's own play doesn't move a player that isn't on screen.
+     */
+    public static boolean seek(Player pl, float fraction) {
+        return pl != null && setProgress(pl.drawable, fraction);
+    }
+
     /** Holds a kept player on its still frame; false when the drawable can't hold one. */
     public static boolean hold(Player pl) {
         return pl != null && setProgress(pl.drawable, STILL_PROGRESS);
