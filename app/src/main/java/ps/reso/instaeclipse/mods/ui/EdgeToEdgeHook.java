@@ -393,7 +393,10 @@ public final class EdgeToEdgeHook {
             View sheet = inner;
             sheetInner = inner == null ? null : new java.lang.ref.WeakReference<>(inner);
             while (sheet != null && sheet.getParent() != coordinator) sheet = sheet.getParent() instanceof View v ? v : null;
-            if (sheet == null) return;
+            if (sheet == null) {
+                sheetKeyboard = 0;
+                return;
+            }
             boolean typing = keyboardOpen();
             if (typing) {
                 // Looked at once the keyboard and the sheet have stopped moving.
@@ -467,10 +470,11 @@ public final class EdgeToEdgeHook {
                 rowY = Integer.MIN_VALUE;
                 int covered = at[1] + row.getHeight() - keysTop;
                 int now = margin(sheet).bottomMargin;
-                if (covered > 2 && covered < ime && (sheetKeyboard == 0 || now == sheetKeyboard)) {
+                if (covered > 2 && covered < ime && sheetKeyboard == 0) {
                     ModuleLog.line(TAG + "sheet row under the keyboard by " + covered + " px (keyboard " + ime
                             + ", nav " + in.getInsets(WindowInsets.Type.navigationBars()).bottom + ", stable " + bottom
                             + ", sheet margin " + now + ", page margin " + margin(coordinator).bottomMargin + "): raised");
+                    // Once per keyboard opening, so it can never climb.
                     margin(sheet).bottomMargin = now + covered;
                     sheetKeyboard = now + covered;
                     sheet.requestLayout();
@@ -618,6 +622,11 @@ public final class EdgeToEdgeHook {
         }
 
         void follow() {
+            // The keyboard went down without a new layout: put the raised sheet back.
+            if (sheetKeyboard != 0 && !keyboardOpen()) {
+                dirty = true;
+                coordinator.requestLayout();
+            }
             clearBars();
             for (Page p : pages.values()) p.follow(top);
             icons();
