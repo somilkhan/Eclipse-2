@@ -17,7 +17,14 @@ final class IndiaScene {
                 float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
                 return length(pa - ba * h) - mix(ra, rb, h);
             }
-            float tgW() { return uT * TAU; }
+            // The tiger patrols the bottom arc (always upright): there and back in 24 s, turning to face
+            // the viewer at each end. tgW is the stride phase, from the distance walked.
+            float tgU() { return uT * TAU / 24.0; }
+            float tgPos() { return 0.5 + 0.11 * sin(tgU()); }
+            float tgW() {
+                float u = tgU(), s = sin(u);
+                return (u < 1.5708 ? s : (u < 4.7124 ? 2.0 - s : 4.0 + s)) * 3.0 * TAU;
+            }
             float3 tgHead() { return float3(1.95, 1.62 + 0.035 * sin(tgW() * 2.0), 0.0); }
             float tgLeg(float3 p, float3 hip, float ph) {
                 float3 ft = float3(hip.x + 0.34 * sin(ph), 0.1 + 0.2 * max(0.0, cos(ph)), hip.z);
@@ -29,53 +36,56 @@ final class IndiaScene {
                 float b = tgEll(p - float3(-0.1, 1.33, 0.0), float3(1.55, 0.46, 0.44));
                 b = smin(b, tgEll(p - float3(0.95, 1.38, 0.0), float3(0.68, 0.55, 0.46)), 0.3);
                 b = smin(b, tgEll(p - float3(-1.05, 1.36, 0.0), float3(0.62, 0.5, 0.46)), 0.3);
-                float3 h = p - tgHead();
+                float3 h = (p - tgHead()) / 1.12;
                 float hd = tgEll(h, float3(0.48, 0.44, 0.46));
                 hd = smin(hd, tgEll(h - float3(0.36, -0.14, 0.0), float3(0.3, 0.22, 0.26)), 0.12);
                 hd = smin(hd, tgEll(h - float3(0.02, -0.12, 0.0), float3(0.38, 0.36, 0.56)), 0.12);
                 hd = min(hd, tgEll(float3(h.x + 0.1, h.y - 0.4, abs(h.z) - 0.3), float3(0.1, 0.15, 0.12)));
-                b = smin(b, hd, 0.2);
+                b = smin(b, hd * 1.12, 0.2);
                 b = smin(b, tgLeg(p, float3(1.05, 1.05, 0.27), w + 1.5708), 0.12);
                 b = smin(b, tgLeg(p, float3(0.95, 1.05, -0.27), w + 4.7124), 0.12);
                 b = smin(b, tgLeg(p, float3(-1.05, 1.1, 0.27), w), 0.12);
                 b = smin(b, tgLeg(p, float3(-1.15, 1.1, -0.27), w + 3.1416), 0.12);
                 float sw = 0.18 * sin(w * 0.5);
-                float3 t1 = float3(-2.25, 0.95, sw), t2 = float3(-2.85, 1.2 + 0.1 * sin(w * 0.5 + 1.0), sw * 1.8);
-                float tl = min(tgCap(p, float3(-1.6, 1.45, 0.0), t1, 0.13, 0.1), tgCap(p, t1, t2, 0.1, 0.1));
+                float3 t1 = float3(-2.0, 0.75, sw), t2 = float3(-2.35, 0.3 + 0.08 * sin(w * 0.5 + 1.0), sw * 1.8 + 0.1);
+                float tl = min(tgCap(p, float3(-1.6, 1.4, 0.0), t1, 0.14, 0.11), tgCap(p, t1, t2, 0.11, 0.11));
                 return min(b, tl);
             }
             float3 tgMat(float3 p) {
                 float3 org = float3(0.9, 0.38, 0.05), wht = float3(0.97, 0.95, 0.9), blk = float3(0.09, 0.07, 0.06);
-                float3 h = p - tgHead();
+                float3 h = (p - tgHead()) / 1.12;
                 float n = vnoise(p.xy * 3.0 + p.z);
                 if (length(h - float3(0.05, 0.0, 0.0)) < 0.62 && p.x > 1.45) {
                     float3 e = float3(h.x - 0.33, h.y - 0.08, abs(h.z) - 0.2);
                     if (length(e) < 0.075) return float3(0.85, 0.62, 0.12) * step(0.03, abs(e.y + e.z * 0.3)) + blk * 0.3;
-                    if (h.x > 0.6 && h.y > -0.12) return float3(0.55, 0.22, 0.22);
+                    if (h.x > 0.6 && h.y > -0.1 && abs(h.z) < 0.12) return float3(0.62, 0.3, 0.3);
                     if (h.y > 0.3 && abs(h.z) > 0.18) return abs(h.z) > 0.3 && h.x > -0.05 ? wht : blk;
-                    if (h.x > 0.2 && h.y < -0.02 || abs(h.z) > 0.36 && h.y < 0.0) return wht;
+                    if (h.x > 0.45 && h.y < -0.06 || abs(h.z) > 0.4 && h.y < -0.12 || h.y < -0.3) return wht;
                     if (abs(h.y - 0.18) < 0.06 && abs(abs(h.z) - 0.2) < 0.1 && h.x > 0.25) return wht;
                     if (h.y > 0.18 && abs(fract(h.z * 4.0 + 0.5) - 0.5) < 0.14 && h.x < 0.35 && abs(h.z) < 0.3) return blk;
                     if (abs(h.z) > 0.3 && abs(sin(h.y * 14.0 + n)) < 0.22) return blk;
                     return org;
                 }
-                if (p.x < -1.6 && p.y > 0.7) {
-                    float al = length(p.xy - float2(-1.6, 1.45));
-                    return al > 1.3 ? blk : (abs(sin(al * 9.0)) < 0.35 ? blk : org);
+                if (p.x < -1.62 && p.y < 1.45) {
+                    float al = length(p.xy - float2(-1.6, 1.4));
+                    return al > 1.25 ? blk : (abs(sin(al * 8.0)) < 0.35 ? blk : org);
                 }
                 if (p.y < 0.98 + 0.08 * n && p.y > 0.8 && abs(p.z) < 0.3 || p.x > 1.3 && p.y < 1.32 && p.y > 0.85 && abs(p.z) < 0.32 || p.y < 0.2) return wht;
-                float st = abs(sin(p.x * 6.5 + 0.9 * sin(p.y * 3.5 + p.z * 2.0) + n * 1.6));
-                if (p.y < 1.0) st = abs(sin(p.y * 9.0 + n * 1.5));
-                if (st < (0.26 * smoothstep(0.85, 1.4, p.y) + (p.y < 1.0 ? 0.18 : 0.0)) * (0.55 + 0.45 * smoothstep(5.0, 11.0, uW))) return blk;
+                float sf = mix(0.6, 1.0, smoothstep(5.0, 11.0, uW));
+                float st = abs(sin(p.x * 6.5 * sf + 0.9 * sin(p.y * 3.5 + p.z * 2.0) + n * 1.6 * sf));
+                if (p.y < 1.0) st = abs(sin(p.y * 9.0 * sf + n * 1.5));
+                if (st < (0.26 * smoothstep(0.85, 1.4, p.y) + (p.y < 1.0 ? 0.18 : 0.0)) * (0.8 + 0.2 * smoothstep(5.0, 11.0, uW))) return blk;
                 return mix(org, float3(0.96, 0.62, 0.25), smoothstep(1.2, 0.85, p.y) * 0.6);
             }
             float4 tiger(float2 p) {
-                float a = uT / 24.0;
+                float a = tgPos();
                 float2 q = at(p, a);
-                float2 v = float2(q.x, -q.y);
-                if (v.x < -3.4 || v.x > 3.0 || v.y < -0.4 || v.y > 2.5) return float4(0.0);
+                const float K = 1.9;
+                float2 v = float2(q.x, -q.y - 0.15) / K;
+                if (abs(v.x) > 2.7 || v.y < -0.6 || v.y > 2.9) return float4(0.0);
                 // Ray in the view frame: x forward, y up, z to the viewer; then into the model frame.
-                float cy = cos(0.42), sy = sin(0.42), cp = cos(0.22), sp = sin(0.22);
+                float yaw = mix(2.29, 0.85, smoothstep(-0.35, 0.35, cos(tgU())));
+                float cy = cos(yaw), sy = sin(yaw), cp = cos(0.22), sp = sin(0.22);
                 float3 ro = float3(v, 3.0), rd = float3(0.0, 0.0, -1.0);
                 ro.yz = float2(cp * ro.y - sp * ro.z, sp * ro.y + cp * ro.z);
                 rd.yz = float2(cp * rd.y - sp * rd.z, sp * rd.y + cp * rd.z);
@@ -88,7 +98,7 @@ final class IndiaScene {
                     if (d < 0.004 || t > 6.0) break;
                     t += d * 0.9;
                 }
-                float4 c = over(float4(0.0), float3(0.06, 0.04, 0.03), clamp(1.6 - md * uW, 0.0, 1.0) * 0.9);
+                float4 c = over(float4(0.0), float3(0.06, 0.04, 0.03), clamp(0.6 + 0.07 * uW - md * K * uW, 0.0, 1.0) * 0.9);
                 if (md > 0.02) return c;
                 float3 pp = ro + rd * t;
                 float2 e = float2(0.02, -0.02);
@@ -115,12 +125,12 @@ final class IndiaScene {
                 col += (alb * 0.6 + 0.25) * float3(1.0, 0.92, 0.8) * fr * 0.7 * ao;
                 col = col * (2.2 * col + 0.05) / (col * (2.1 * col + 0.62) + 0.14);
                 col = sqrt(clamp(col, 0.0, 1.0));
-                return over(c, col, clamp((0.02 - md) * uW * 2.0, 0.0, 1.0));
+                return over(c, col, clamp(1.0 - (md - 0.004) * K * uW * 1.5, 0.0, 1.0));
             }
             float4 ring(float2 p) {
                 float v = rv(p);
                 float4 c = float4(0.0);
-                if (v > 1.2 || v < -2.6) return c;
+                if (v > 1.2 || v < -5.8) return c;
                 c = over(c, float3(0.07, 0.06, 0.07), fill(abs(v) - 0.64) * 0.85);
                 // Marble tube lit from the top left.
                 float2 rn = normalize(p);
@@ -149,8 +159,8 @@ final class IndiaScene {
                 col *= 1.0 - 0.25 * smoothstep(0.35, 0.5, abs(v));
                 c = over(c, col, band(p));
                 // Soft contact shadow of the tiger on the marble.
-                float2 q = at(p, uT / 24.0);
-                c = over(c, float3(0.0), 0.35 * exp(-dot((q + float2(0.1, 0.05)) / float2(2.2, 0.45), (q + float2(0.1, 0.05)) / float2(2.2, 0.45))) * band(p));
+                float2 q = at(p, tgPos());
+                c = over(c, float3(0.0), 0.35 * exp(-dot((q + float2(0.2, 0.0)) / float2(2.6, 0.5), (q + float2(0.2, 0.0)) / float2(2.6, 0.5))) * band(p));
                 float4 tg = tiger(p);
                 return tg + c * (1.0 - tg.a);
             }
