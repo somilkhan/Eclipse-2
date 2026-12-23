@@ -54,4 +54,50 @@ public class GlassBubbleContrastTest {
         int black = Math.round(l[4]);
         assertTrue(GlassBubbleHook.luminance(Color.rgb(black, black, black)) >= GlassBubbleHook.LIGHT_LO - 0.01);
     }
+
+    /** A shared comment's footer fills its own clipped layer with a plain rect: that rect turns to glass. */
+    @Test public void layerFillingRectIsGlass() {
+        float d = 2.625f;
+        android.graphics.Paint p = new android.graphics.Paint();
+        p.setColor(0xFF2C2029);
+        assertTrue(GlassBubbleHook.Fills.fillsLayer(0, 0, 576, 156, 576, 156, 0, 0));
+        assertTrue(GlassBubbleHook.Fills.isGlassFill(p, 576, 156, 0, GlassBubbleHook.Fills.SHAPE_RECT, 1080, d));
+    }
+
+    /** 459 draws the comment footer at 60%; it is glass, a small translucent button over media is not. */
+    @Test public void translucentCardRectIsGlassButNotSmallButtons() {
+        float d = 2.625f;
+        android.graphics.Paint p = new android.graphics.Paint();
+        p.setColor(0x99191B1E);
+        assertTrue(GlassBubbleHook.Fills.isGlassFill(p, 587, 156, 0, GlassBubbleHook.Fills.SHAPE_RECT, 1080, d));
+        assertTrue(!GlassBubbleHook.Fills.isGlassFill(p, 114, 114, 0, GlassBubbleHook.Fills.SHAPE_RECT, 1080, d));
+        assertTrue(!GlassBubbleHook.Fills.isGlassFill(p, 587, 156, 40, GlassBubbleHook.Fills.SHAPE_RRECT, 1080, d));
+    }
+
+    /** Rects that are only part of their layer, gradient scrims and full-width rows stay as they are. */
+    @Test public void otherRectsStayOpaque() {
+        float d = 2.625f;
+        // a grid cell inside a profile card's layer
+        assertTrue(!GlassBubbleHook.Fills.fillsLayer(0, 0, 240, 240, 720, 636, 240, 156));
+        assertTrue(!GlassBubbleHook.Fills.fillsLayer(0, 0, 240, 240, 720, 636, 0, 0));
+        android.graphics.Paint scrim = new android.graphics.Paint();
+        scrim.setShader(new android.graphics.LinearGradient(0, 0, 0, 10, 0x00000000, 0xFF000000, android.graphics.Shader.TileMode.CLAMP));
+        assertTrue(!GlassBubbleHook.Fills.isGlassFill(scrim, 480, 852, 0, GlassBubbleHook.Fills.SHAPE_RECT, 1080, d));
+        android.graphics.Paint row = new android.graphics.Paint();
+        row.setColor(0xFF2C2029);
+        assertTrue(!GlassBubbleHook.Fills.isGlassFill(row, 1080, 300, 0, GlassBubbleHook.Fills.SHAPE_RECT, 1080, d));
+        // a hairline divider
+        assertTrue(!GlassBubbleHook.Fills.isGlassFill(row, 576, 3, 0, GlassBubbleHook.Fills.SHAPE_RECT, 1080, d));
+    }
+
+    /** A card part over its own picture keeps AA text over anything, still see-through. */
+    @Test public void cardPartOverPictureStaysReadableAndGlassy() {
+        for (int t : TINTS) {
+            int tint = GlassBubbleHook.readableTintAny(t);
+            int text = GlassBubbleHook.textFor(tint, true);
+            float a = GlassBubbleHook.alphaOverAny(tint, text);
+            assertTrue("alpha " + a + " for " + Integer.toHexString(t), a <= GlassBubbleHook.TARGET_ALPHA + 0.03f);
+            assertTrue(GlassBubbleHook.worstContrastAny(text, tint, a) >= GlassBubbleHook.AA);
+        }
+    }
 }

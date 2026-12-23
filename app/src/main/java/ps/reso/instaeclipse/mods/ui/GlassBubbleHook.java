@@ -254,6 +254,34 @@ public final class GlassBubbleHook {
         return 1f;
     }
 
+    /** Worst-case contrast of {@code text} on {@code tint} at {@code alpha} over anything from black to white. */
+    static double worstContrastAny(int text, int tint, float alpha) {
+        return Math.min(contrast(text, over(tint, alpha, Color.BLACK)), contrast(text, over(tint, alpha, Color.WHITE)));
+    }
+
+    /**
+     * Lowest opacity that keeps AA text on {@code tint} over any backdrop: for card parts that lie
+     * over the card's own picture (a shared comment's footer over the reel thumbnail), not over the
+     * clamped blur. The picture shows through a little and the text stays readable.
+     */
+    static float alphaOverAny(int tint, int text) {
+        for (float a = BASE_ALPHA; a < 1f; a += 0.02f) {
+            if (worstContrastAny(text, tint, a) >= AA) return a;
+        }
+        return 1f;
+    }
+
+    /** Like {@link #readableTint}, for a card part over the card's own picture (any backdrop). */
+    static int readableTintAny(int tint) {
+        int t = tint | 0xFF000000;
+        int text = textFor(t, false);
+        int toward = text == Color.WHITE ? Color.BLACK : Color.WHITE;
+        for (int i = 0; i <= 30 && worstContrastAny(text, t, TARGET_ALPHA) < AA; i++) {
+            t = over(toward, 0.08f, t);
+        }
+        return t;
+    }
+
     /** Colour matrix clamping the backdrop into the band of {@link #backdropRange}. */
     static ColorMatrix clampMatrix(boolean dark) {
         // out = lo + in * (hi - lo), in sRGB: dark 0..DARK_HI, light LIGHT_LO..LIGHT_HI in luminance
@@ -593,9 +621,10 @@ public final class GlassBubbleHook {
         private static final Matrix glassMatrix = new Matrix(), probe = new Matrix();
         private static int glassText, glassTint;
         private static float glassAlpha;
+        private static boolean glassOverAny;
         private static Paint textPaint;
         private static int textWas;
-        private static final float[] pt = new float[2];
+        private static final float[] pt = new float[2], mv = new float[9];
 
         private static final Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
         private static final Map<Shader, int[]> gradientColors = new WeakHashMap<>();
@@ -666,6 +695,9 @@ public final class GlassBubbleHook {
             int n = 0;
             n += hookFill(base, "drawRoundRect", SHAPE_RRECT, float.class, float.class, float.class, float.class, float.class, float.class, Paint.class);
             n += hookFill(base, "drawPath", SHAPE_PATH, Path.class, Paint.class);
+            // a card part clipped by its own layer (the footer of a shared comment) fills it with a plain rect
+            n += hookFill(base, "drawRect", SHAPE_RECT, float.class, float.class, float.class, float.class, Paint.class);
+            n += hookFill(base, "drawRect", SHAPE_RECT_F, RectF.class, Paint.class);
             // Compose draws bubble text as text runs (android.text.TextLine)
             for (Method m : base.getDeclaredMethods()) {
                 if (!m.getName().equals("drawTextRun")) continue;
@@ -768,20 +800,35 @@ public final class GlassBubbleHook {
             }
         }
 
-        /** Is this fill a bubble, a quoted reply or a reaction pill? */
+        /**
+         * Is this plain rect the whole background of its own layer? Compose clips a card part (the
+         * footer of a shared comment) by its layer's outline and fills it with a rect from 0,0 to the
+         * layer's size; anything else drawn as a rect (dividers, grid cells, scrims) is left alone.
+         */
+        static boolean fillsLayer(float l, float t, float r, float b, int cw, int ch, float tx, float ty) {
+            return Math.abs(tx) < 0.5f && Math.abs(ty) < 0.5f && Math.abs(l) < 1f && Math.abs(t) < 1f
+                    && Math.abs(r - cw) < 1f && Math.abs(b - ch) < 1f;
+        }
+
+        /** Is this fill a bubble, a quoted reply, a reaction pill or a card part filling its layer? */
         static boolean isGlassFill(Paint paint, float w, float h, float rx, int kind, float rowW, float d) {
             if (paint.getStyle() != Paint.Style.FILL) return false;
             BlendMode bm = paint.getBlendMode();
             if (bm != null && bm != BlendMode.SRC_OVER) return false;
             Shader s = paint.getShader();
             if (s != null && !(s instanceof LinearGradient)) return false;
-            if (s == null && Color.alpha(paint.getColor()) < 0xE0) return false;
-            if (paint.getAlpha() < 0xE0) return false;
+            boolean rect = kind == SHAPE_RECT || kind == SHAPE_RECT_F;
+            // 459 draws the shared comment footer at 60% (#99191B1E); small round buttons over
+            // media use that too, so a translucent rect must be card sized
+            int minA = rect && w >= 80 * d ? 0x99 : 0xE0;
+            if (s == null && Color.alpha(paint.getColor()) < minA) return false;
+            if (paint.getAlpha() < minA) return false;
             if (h < 18 * d || w < 22 * d) return false;
             if (rowW > 0 && w > rowW * 0.93f) return false;
             if (kind == SHAPE_PATH) return true;
             if (kind == SHAPE_RRECT || kind == SHAPE_RRECT_F) return rx >= 6 * d;
-            return false;
+            // a rect only when it fills its layer (checked by the caller); never a gradient scrim
+            return rect && s == null;
         }
 
         private static void fillBefore(XC_MethodHook.MethodHookParam p, int kind) {
@@ -789,8 +836,19 @@ public final class GlassBubbleHook {
                 Object[] a = p.args;
                 Paint paint = (Paint) a[a.length - 1];
                 if (paint == null || !geometry(a, kind)) return;
-                float rowW = hostW > 0 ? hostW : ((Canvas) p.thisObject).getWidth();
-                if (!isGlassFill(paint, box.width(), box.height(), Math.min(rx, ry), kind, rowW, density)) {
+                Canvas cv = (Canvas) p.thisObject;
+                float rowW = hostW > 0 ? hostW : cv.getWidth();
+                boolean rect = kind == SHAPE_RECT || kind == SHAPE_RECT_F;
+                if (rect) {
+                    if (paint.getStyle() != Paint.Style.FILL) return;
+                    cv.getMatrix(probe);
+                    probe.getValues(mv);
+                    // other rects never end the text check: they were never looked at before
+                    if (mv[Matrix.MSCALE_X] != 1f || mv[Matrix.MSCALE_Y] != 1f
+                            || !fillsLayer(box.left, box.top, box.right, box.bottom, cv.getWidth(), cv.getHeight(),
+                            mv[Matrix.MTRANS_X], mv[Matrix.MTRANS_Y])) return;
+                    if (!isGlassFill(paint, box.width(), box.height(), 0, kind, rowW, density)) return;
+                } else if (!isGlassFill(paint, box.width(), box.height(), Math.min(rx, ry), kind, rowW, density)) {
                     // another fill (a card, a link preview) on the glass canvas ends the text check
                     if (p.thisObject == glassCanvas && paint.getStyle() != Paint.Style.STROKE) glassCanvas = null;
                     return;
@@ -805,9 +863,9 @@ public final class GlassBubbleHook {
                 }
                 boolean custom = "custom".equals(FeatureFlags.glassChatTint);
                 int tint = custom ? customTint(base) : base;
-                tint = readableTint(tint, dark);
+                tint = rect ? readableTintAny(tint) : readableTint(tint, dark);
                 int text = textFor(tint, dark);
-                float alpha = alphaFor(tint, text, dark);
+                float alpha = rect ? alphaOverAny(tint, text) : alphaFor(tint, text, dark);
                 pending = paint;
                 pendingColor = original;
                 pendingShader = shader;
@@ -825,6 +883,7 @@ public final class GlassBubbleHook {
                 glassText = text;
                 glassTint = tint;
                 glassAlpha = alpha;
+                glassOverAny = rect;
                 if (!loggedFill) {
                     loggedFill = true;
                     ModuleLog.line(TAG + String.format("first glass fill %dx%d base #%08X tint #%08X a=%.2f",
@@ -864,7 +923,8 @@ public final class GlassBubbleHook {
             if (paint != p.args[p.args.length - 1]) return;
             inOwn = true;
             try {
-                drawRim(c, p.args, kind);
+                // a layer-filling rect is shaped by the layer's clip: a rim there would be cut at the corners
+                if (kind != SHAPE_RECT && kind != SHAPE_RECT_F) drawRim(c, p.args, kind);
             } catch (Throwable ignored) {
             } finally {
                 inOwn = false;
@@ -921,7 +981,9 @@ public final class GlassBubbleHook {
                 if (!glassBox.contains(pt[0], pt[1])) return;
                 int cur = paint.getColor();
                 if (Color.alpha(cur) < 0x40) return;
-                if (worstContrast(cur | 0xFF000000, glassTint, glassAlpha, dark) >= AA) return;
+                double worst = glassOverAny ? worstContrastAny(cur | 0xFF000000, glassTint, glassAlpha)
+                        : worstContrast(cur | 0xFF000000, glassTint, glassAlpha, dark);
+                if (worst >= AA) return;
                 int want = 0xFF000000 | (glassText & 0xFFFFFF);
                 Paint tp = paint;
                 textPaint = tp;
