@@ -513,6 +513,9 @@ public class HomeFragment extends Fragment {
         igRow = new Row(ctx).icon(R.drawable.ic_ui_instagram).title(R.string.home_ig_row)
                 .opens(this::showCompat);
         group.addView(igRow);
+        // How Instagram is installed or upgraded, so it sits with the first actions.
+        group.addView(new Row(ctx).icon(R.drawable.m3_phone).title(R.string.get_title).support(R.string.home_get_sub)
+                .opens(() -> startActivity(new Intent(ctx, GetInstagramActivity.class))));
         if (UpdateSource.available()) {
             updates = new Row(ctx).icon(R.drawable.m3_down).title(R.string.update_title)
                     .opens(() -> startActivity(new Intent(ctx, UpdateManagerActivity.class)));
@@ -584,8 +587,6 @@ public class HomeFragment extends Fragment {
         trust = new Row(ctx).icon(R.drawable.m3_shield).title(R.string.clone_home).opens(() -> { }); // see showTrust()
         trust.setVisibility(View.GONE);
         setup.addView(trust);
-        setup.addView(new Row(ctx).icon(R.drawable.m3_phone).title(R.string.get_title).support(R.string.home_get_sub)
-                .opens(() -> startActivity(new Intent(ctx, GetInstagramActivity.class))));
         links = new Row(ctx).icon(R.drawable.m3_link).title(R.string.links_title).support(R.string.get_links_sub)
                 .opens(() -> startActivity(new Intent(ctx, DefaultLinksActivity.class)));
         setup.addView(links);
