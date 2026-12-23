@@ -269,13 +269,21 @@ public final class LikeAnimationHook {
     }
 
     /**
-     * A new drawable of Instagram's animation {@code style} for the picker, or null (hook not
-     * installed, unknown style, or any failure). {@code play}: started once, like a double-tap;
-     * otherwise held still on a frame from the middle of the animation. Instagram loads the
-     * animation itself the first time the drawable is drawn, so it appears a moment later.
-     * Must be called on the main thread.
+     * One of Instagram's like players kept for a picker card, so a card that loops builds (and
+     * loads) the animation once instead of on every play and every still frame.
      */
-    public static android.graphics.drawable.Drawable preview(android.content.Context ctx, String style, boolean play) {
+    public static final class Player {
+        final View view;
+        public final android.graphics.drawable.Drawable drawable;
+
+        Player(View view, android.graphics.drawable.Drawable drawable) {
+            this.view = view;
+            this.drawable = drawable;
+        }
+    }
+
+    /** A player for {@code style}, held still, or null when it can't be made. */
+    public static Player player(android.content.Context ctx, String style) {
         Class<?> view = viewClass;
         Method setUp = setUpMethod;
         Enum<?>[] s = styles;
@@ -284,22 +292,35 @@ public final class LikeAnimationHook {
         for (Enum<?> e : s) if (e.name().equals(style)) chosen = e;
         if (chosen == null) return null;
         try {
-            View player = (View) view.getConstructor(android.content.Context.class).newInstance(ctx);
-            setUp.invoke(player, chosen);
-            android.graphics.drawable.Drawable anim = ((android.widget.ImageView) player).getDrawable();
+            View v = (View) view.getConstructor(android.content.Context.class).newInstance(ctx);
+            setUp.invoke(v, chosen);
+            android.graphics.drawable.Drawable anim = ((android.widget.ImageView) v).getDrawable();
             if (anim == null) return null;
-            Method p = playMethod;
-            if (play && p != null) {
-                p.invoke(player, 1f, true);
-            } else if (!setProgress(anim, STILL_PROGRESS) && p != null) {
-                // No way to hold a frame: play it once so the cell isn't blank.
-                p.invoke(player, 1f, true);
-            }
-            return anim;
+            Player pl = new Player(v, anim);
+            if (!hold(pl) && playMethod != null) playMethod.invoke(v, 1f, true);   // no way to hold a frame: play it so it isn't blank
+            return pl;
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "preview " + style + ": " + t);
+            ModuleLog.line(TAG + "player " + style + ": " + t);
             return null;
         }
+    }
+
+    /** Plays a kept player once from the start; false when it can't. */
+    public static boolean play(Player pl) {
+        Method p = playMethod;
+        if (pl == null || p == null) return false;
+        try {
+            p.invoke(pl.view, 1f, true);
+            return true;
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "replay: " + t);
+            return false;
+        }
+    }
+
+    /** Holds a kept player on its still frame; false when the drawable can't hold one. */
+    public static boolean hold(Player pl) {
+        return pl != null && setProgress(pl.drawable, STILL_PROGRESS);
     }
 
     /** Whether an animation from {@link #preview} is still running, or null when unknown. */

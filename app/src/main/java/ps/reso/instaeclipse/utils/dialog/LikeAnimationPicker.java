@@ -202,13 +202,30 @@ public final class LikeAnimationPicker {
             image.setImageTintList(null);
         }
 
-        /** Instagram's animation, held still; false when it can't be made. */
-        boolean still() {
-            Drawable d = LikeAnimationHook.preview(dlg.ctx, style, false);
-            if (d == null) return false;
+        /** Instagram's players this card has shown, made once each (Random's card shows several). */
+        final java.util.Map<String, LikeAnimationHook.Player> players = new java.util.HashMap<>();
+
+        LikeAnimationHook.Player playerOf(String which) {
+            LikeAnimationHook.Player pl = players.get(which);
+            if (pl == null && !players.containsKey(which)) {
+                pl = LikeAnimationHook.player(dlg.ctx, which);
+                players.put(which, pl);
+            }
+            return pl;
+        }
+
+        void show(Drawable d) {
             image.setScaleType(ImageView.ScaleType.FIT_CENTER);
             image.setPadding(0, 0, 0, 0);
-            image.setImageDrawable(d);
+            if (image.getDrawable() != d) image.setImageDrawable(d);
+        }
+
+        /** Instagram's animation, held still; false when it can't be made. */
+        boolean still() {
+            LikeAnimationHook.Player pl = playerOf(style);
+            if (pl == null) return false;
+            LikeAnimationHook.hold(pl);
+            show(pl.drawable);
             return true;
         }
 
@@ -242,11 +259,11 @@ public final class LikeAnimationPicker {
             String which = style != null ? style : pool != null && pool.length > 0
                     ? pool[(int) (Math.random() * pool.length)] : null;
             if (which == null) return;
-            Drawable d = LikeAnimationHook.preview(dlg.ctx, which, true);
-            if (d == null) return;
-            image.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            image.setPadding(0, 0, 0, 0);
-            image.setImageDrawable(d);
+            LikeAnimationHook.Player pl = playerOf(which);
+            if (pl == null) return;
+            Drawable d = pl.drawable;
+            show(d);
+            LikeAnimationHook.play(pl);
             final int id = ++playId;
             final long started = SystemClock.uptimeMillis();
             final boolean[] seenPlaying = {false};
