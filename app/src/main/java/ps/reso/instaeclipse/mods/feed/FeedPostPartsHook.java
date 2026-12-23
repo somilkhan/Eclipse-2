@@ -118,9 +118,10 @@ public final class FeedPostPartsHook {
                         .paramTypes(null, null, ufiState.getName(), null, null, "int", "int", "boolean")));
                 if (found.size() == 1) {
                     // It builds one button model per action and hands them to the row composable
-                    // (Composer, ?, like, comment, share, ?, save, int, int, boolean) -> void (X.05Fe.A03 on 460),
+                    // (Composer, ?, like, comment, share, repost, save, int, int, boolean) -> void (X.05Fe.A03 on 460),
                     // whose four other buttons are optional (null = not drawn). The like is passed as null.
                     Method row = null;
+                    MethodData rowData = null;
                     for (MethodData inv : found.get(0).getInvokes()) {
                         if (!"void".equals(inv.getReturnTypeName()) || inv.getParamCount() != 10) continue;
                         List<String> pt = inv.getParamTypeNames();
@@ -128,6 +129,7 @@ public final class FeedPostPartsHook {
                         String b = pt.get(2);
                         if (b.equals(pt.get(3)) && b.equals(pt.get(4)) && b.equals(pt.get(5)) && b.equals(pt.get(6))) {
                             row = inv.getMethodInstance(cl);
+                            rowData = inv;
                             break;
                         }
                     }
@@ -135,22 +137,6 @@ public final class FeedPostPartsHook {
                         XposedBridge.hookMethod(row, new XC_MethodHook() {
                             @Override
                             protected void beforeHookedMethod(MethodHookParam param) { JitGuard.tick(param.method);
-                                if (LOGGED.add("dbgrow")) {
-                                    for (int i = 2; i <= 6; i++) {
-                                        Object a = param.args[i];
-                                        StringBuilder sb = new StringBuilder("DBG arg" + i + "=");
-                                        if (a != null) {
-                                            sb.append(a.getClass().getName());
-                                            for (java.lang.reflect.Field f : a.getClass().getDeclaredFields()) {
-                                                try { f.setAccessible(true); Object v = f.get(a);
-                                                    sb.append(' ').append(f.getName()).append('=').append(v == null ? "null" : (v.getClass().getName() + ":" + String.valueOf(v)).replace('\n', ' '));
-                                                } catch (Throwable ignored) { }
-                                            }
-                                        }
-                                        String s = sb.toString();
-                                        ModuleLog.line(TAG + (s.length() > 900 ? s.substring(0, 900) : s));
-                                    }
-                                }
                                 if (flag.on()) {
                                     param.args[2] = null;
                                     logOnce("like button (compose) hidden");
@@ -163,9 +149,28 @@ public final class FeedPostPartsHook {
                                     param.args[6] = null;
                                     logOnce("save button (compose) hidden");
                                 }
+                                // Repost (instagram_reshare_outline_24) sits after share; the old Hide repost
+                                // switch or both catalog options drop it like the Litho bar does.
+                                if (FeatureFlags.hideFeedRepostButton
+                                        || (ps.reso.instaeclipse.utils.feature.FeatureCatalog.on(FeedUfiButtonsHook.REPOST_HOME)
+                                        && ps.reso.instaeclipse.utils.feature.FeatureCatalog.on(FeedUfiButtonsHook.REPOST_OTHER))) {
+                                    param.args[5] = null;
+                                    logOnce("repost button (compose) hidden");
+                                }
                             }
                         });
                         ModuleLog.line(TAG + "like button (compose) row " + row.getDeclaringClass().getName() + "." + row.getName());
+                        // Instagram's ahead-of-time code can have the row inlined into the bar (and its
+                        // restart lambdas), which then skip the hook after the first frames: run them unoptimised.
+                        int deopt = XposedBridge.deoptimizeMethod(found.get(0).getMethodInstance(cl)) ? 1 : 0;
+                        try {
+                            for (MethodData caller : rowData.getCallers()) {
+                                try { if (XposedBridge.deoptimizeMethod(caller.getMethodInstance(cl))) deopt++; } catch (Throwable ignored) { }
+                            }
+                        } catch (Throwable t) {
+                            ModuleLog.line(TAG + "compose row callers: " + t);
+                        }
+                        ModuleLog.line(TAG + "compose row callers deoptimised: " + deopt);
                         hooked++;
                     } else {
                         ModuleLog.line(TAG + "⚠️ compose like button: action row not found");

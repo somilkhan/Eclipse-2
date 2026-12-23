@@ -34,6 +34,7 @@ import ps.reso.instaeclipse.utils.log.ModuleLog;
  * <p>Install: {@code new ResumeReelsHook().install(bridge, classLoader)}; status "ResumeReels".
  */
 public class ResumeReelsHook {
+    private static volatile boolean loggedSave, loggedStart;
 
     private static final String TAG = "(InstaEclipse | ResumeReels) ";
     private static final String STATUS = "ResumeReels";
@@ -102,7 +103,10 @@ public class ResumeReelsHook {
                     if (!(r instanceof Integer pos)) return;
                     try {
                         Object reel = itemField.get(param.thisObject);
-                        if (reel != null) STORE.save((String) getId.invoke(reel), pos);
+                        if (reel != null) {
+                            STORE.save((String) getId.invoke(reel), pos);
+                            if (pos >= 1000 && !loggedSave) { loggedSave = true; ModuleLog.line(TAG + "saved a reel position " + pos + " ms"); }
+                        }
                     } catch (Throwable ignored) { }
                 }
             });
@@ -114,7 +118,10 @@ public class ResumeReelsHook {
                     if (reel == null) return;
                     try {
                         int pos = STORE.get((String) getId.invoke(reel));
-                        if (pos > 0) param.args[6] = pos;
+                        if (pos > 0) {
+                            param.args[6] = pos;
+                            if (!loggedStart) { loggedStart = true; ModuleLog.line(TAG + "reel resumed at " + pos + " ms"); }
+                        }
                     } catch (Throwable ignored) { }
                 }
             });
