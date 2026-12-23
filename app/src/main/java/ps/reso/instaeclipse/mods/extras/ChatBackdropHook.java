@@ -392,11 +392,11 @@ public final class ChatBackdropHook {
             removeCallbacks(tick);
             if (!moving) return;
             if (waveAt >= 0) postInvalidateOnAnimation();
-            else postDelayed(tick, scene != null ? 33 : 66);
+            else postDelayed(tick, scene != null ? 50 : 66);
         }
 
         /**
-         * The scene at about 30 frames a second, drawn small off the UI thread and stretched over the
+         * The scene at about 20 frames a second (its motions are slow drifts), drawn small off the UI thread and stretched over the
          * chat (SceneRenderer). Its clock only runs while it moves, so a pause keeps the frame.
          */
         @androidx.annotation.RequiresApi(33)
@@ -406,7 +406,7 @@ public final class ChatBackdropHook {
             ps.reso.instaeclipse.ui.seekbar.SceneRenderer sr = (ps.reso.instaeclipse.ui.seekbar.SceneRenderer) renderer;
             long now = SystemClock.uptimeMillis();
             android.graphics.Bitmap f = sr.frame();
-            if (f == null || dirty || moving && now - sceneLast >= 30) {
+            if (f == null || dirty || moving && now - sceneLast >= 45) {
                 if (moving && sceneLast != 0) sceneMs = (sceneMs + Math.min(100, now - sceneLast)) % ps.reso.instaeclipse.ui.seekbar.SceneShaders.CHAT_LOOP;
                 sceneLast = moving ? now : 0;
                 dirty = false;
