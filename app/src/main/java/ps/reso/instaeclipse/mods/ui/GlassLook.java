@@ -1012,7 +1012,7 @@ public final class GlassLook {
         if (v instanceof android.view.SurfaceView) return;
         if (v instanceof android.view.TextureView) sawTextureVideo = true;
         if (!(v instanceof ViewGroup g) || depth > 24 || isComposeCanvas(v)) {
-            v.draw(rc);
+            drawLeaf(rc, v);
             return;
         }
         Drawable bg = g.getBackground();
@@ -1064,6 +1064,45 @@ public final class GlassLook {
                 drawBgSafe(rc, fg);
                 rc.restoreToCount(save);
             }
+        }
+    }
+
+    private static java.lang.reflect.Method onDraw;
+    private static boolean onDrawLooked;
+
+    /**
+     * {@link View#draw} records a view's background as its own RenderNode. A borderless ripple
+     * background (like, comment, share, a row's close button...) is marked to project backwards onto
+     * an ancestor; recorded into a blur that node can outlive the recycled row it came from and
+     * crashes hwui in drawBackwardsProjectedNodes (RenderThread SIGSEGV). Such views get their
+     * background drawn straight onto the canvas, then onDraw and the foreground, so no projecting
+     * node ever enters a glass recording. Every glass surface draws its backdrop through here.
+     */
+    private static void drawLeaf(Canvas rc, View v) {
+        Drawable bg = v.getBackground();
+        if (bg == null || !bg.isProjected() || v instanceof ViewGroup) {
+            v.draw(rc);
+            return;
+        }
+        if (!onDrawLooked) {
+            onDrawLooked = true;
+            try {
+                onDraw = View.class.getDeclaredMethod("onDraw", Canvas.class);
+                onDraw.setAccessible(true);
+            } catch (Throwable ignored) {
+                onDraw = null;
+            }
+        }
+        int save = rc.save();
+        rc.translate(v.getScrollX(), v.getScrollY());
+        drawBgSafe(rc, bg);
+        rc.restoreToCount(save);
+        if (onDraw == null) return;
+        try {
+            onDraw.invoke(v, rc);
+            if (Build.VERSION.SDK_INT >= 23) v.onDrawForeground(rc);
+        } catch (Throwable ignored) {
+            // Leave the view out of the blur rather than risk the projecting node.
         }
     }
 
