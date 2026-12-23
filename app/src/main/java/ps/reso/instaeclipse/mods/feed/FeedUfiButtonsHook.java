@@ -100,12 +100,23 @@ public final class FeedUfiButtonsHook {
             ModuleLog.line(TAG + "❌ action bar component not found");
             FeatureStatusTracker.setMissing("FeedUfiSave", "the post action bar was not found in this Instagram version");
             FeatureStatusTracker.setMissing("FeedUfiRepost", "the post action bar was not found in this Instagram version");
+            composeRow(bridge, cl);
             return;
         }
         ModuleLog.line(TAG + "bar render " + renderMethod.getDeclaringClass().getName() + "." + renderMethod.getName());
 
         installSave(bridge, render, renderMethod, cl, context);
         installRepost(bridge, cl, context, renderMethod);
+        composeRow(bridge, cl);
+    }
+
+    /** The Compose action row (like/repost/save on the 460 feed), last because its first lookup is slow. */
+    private static void composeRow(DexKitBridge bridge, ClassLoader cl) {
+        try {
+            FeedPostPartsHook.installComposeRow(bridge, cl);
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "⚠️ compose row: " + t);
+        }
     }
 
     // ---- discovery ----------------------------------------------------------

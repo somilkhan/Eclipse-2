@@ -15,6 +15,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
+import ps.reso.instaeclipse.utils.core.DexKitCache;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -107,82 +108,6 @@ public final class FeedPostPartsHook {
             ModuleLog.line(TAG + "⚠️ row_feed_button_like id not found");
         }
 
-        // Compose feed (460): the heart is a static composable (Composer, ?, MediaUfiUiState, ?, ?, int, int,
-        // boolean) -> void, X.05Ey.A01 on 460; the only static void method with that shape. Not calling it
-        // leaves the heart and its count out of the bar.
-        Class<?> ufiState = findUfiState(bridge, cl);
-        if (ufiState != null) {
-            try {
-                List<MethodData> found = DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
-                        .modifiers(Modifier.STATIC).returnType("void")
-                        .paramTypes(null, null, ufiState.getName(), null, null, "int", "int", "boolean")));
-                if (found.size() == 1) {
-                    // It builds one button model per action and hands them to the row composable
-                    // (Composer, ?, like, comment, share, repost, save, int, int, boolean) -> void (X.05Fe.A03 on 460),
-                    // whose four other buttons are optional (null = not drawn). The like is passed as null.
-                    Method row = null;
-                    MethodData rowData = null;
-                    for (MethodData inv : found.get(0).getInvokes()) {
-                        if (!"void".equals(inv.getReturnTypeName()) || inv.getParamCount() != 10) continue;
-                        List<String> pt = inv.getParamTypeNames();
-                        if (!"int".equals(pt.get(7)) || !"int".equals(pt.get(8)) || !"boolean".equals(pt.get(9))) continue;
-                        String b = pt.get(2);
-                        if (b.equals(pt.get(3)) && b.equals(pt.get(4)) && b.equals(pt.get(5)) && b.equals(pt.get(6))) {
-                            row = inv.getMethodInstance(cl);
-                            rowData = inv;
-                            break;
-                        }
-                    }
-                    if (row != null) {
-                        XposedBridge.hookMethod(row, new XC_MethodHook() {
-                            @Override
-                            protected void beforeHookedMethod(MethodHookParam param) { JitGuard.tick(param.method);
-                                if (flag.on()) {
-                                    param.args[2] = null;
-                                    logOnce("like button (compose) hidden");
-                                }
-                                // Save is the last button; the old Hide save switch (or both catalog
-                                // options) hides it here, where Home and other lists can't be told apart.
-                                if (FeatureFlags.hideFeedSaveButton
-                                        || (ps.reso.instaeclipse.utils.feature.FeatureCatalog.on(FeedUfiButtonsHook.SAVE_HOME)
-                                        && ps.reso.instaeclipse.utils.feature.FeatureCatalog.on(FeedUfiButtonsHook.SAVE_OTHER))) {
-                                    param.args[6] = null;
-                                    logOnce("save button (compose) hidden");
-                                }
-                                // Repost (instagram_reshare_outline_24) sits after share; the old Hide repost
-                                // switch or both catalog options drop it like the Litho bar does.
-                                if (FeatureFlags.hideFeedRepostButton
-                                        || (ps.reso.instaeclipse.utils.feature.FeatureCatalog.on(FeedUfiButtonsHook.REPOST_HOME)
-                                        && ps.reso.instaeclipse.utils.feature.FeatureCatalog.on(FeedUfiButtonsHook.REPOST_OTHER))) {
-                                    param.args[5] = null;
-                                    logOnce("repost button (compose) hidden");
-                                }
-                            }
-                        });
-                        ModuleLog.line(TAG + "like button (compose) row " + row.getDeclaringClass().getName() + "." + row.getName());
-                        // Instagram's ahead-of-time code can have the row inlined into the bar (and its
-                        // restart lambdas), which then skip the hook after the first frames: run them unoptimised.
-                        int deopt = XposedBridge.deoptimizeMethod(found.get(0).getMethodInstance(cl)) ? 1 : 0;
-                        try {
-                            for (MethodData caller : rowData.getCallers()) {
-                                try { if (XposedBridge.deoptimizeMethod(caller.getMethodInstance(cl))) deopt++; } catch (Throwable ignored) { }
-                            }
-                        } catch (Throwable t) {
-                            ModuleLog.line(TAG + "compose row callers: " + t);
-                        }
-                        ModuleLog.line(TAG + "compose row callers deoptimised: " + deopt);
-                        hooked++;
-                    } else {
-                        ModuleLog.line(TAG + "⚠️ compose like button: action row not found");
-                    }
-                } else {
-                    ModuleLog.line(TAG + "⚠️ compose like button: " + found.size() + " candidates");
-                }
-            } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ compose like button: " + t);
-            }
-        }
-
         // "Liked by ... and N others" line under the bar.
         Method likesLine = renderOfClassUsingString(bridge, cl, LIKES_LINE_STRING, ctxType, outType);
         if (likesLine != null && hookNoComponent(likesLine, flag, "likes line")) hooked++;
@@ -205,6 +130,107 @@ public final class FeedPostPartsHook {
             ModuleLog.line(TAG + "⚠️ ufi state: " + t);
         }
         return null;
+    }
+
+    // ---- Compose action row (460 feed) ------------------------------------------
+
+    private static final String ROW_KEY = "FeedParts_composeRow";
+    private static final String ROW_CALLERS_KEY = "FeedParts_composeRowCallers";
+
+    /**
+     * Like, repost and save on the Compose feed. Run last by {@link FeedUfiButtonsHook}: its first
+     * lookup is slow (seconds), and the Litho hooks must be in place before the feed's first posts draw.
+     */
+    public static boolean installComposeRow(DexKitBridge bridge, ClassLoader cl) {
+        // Compose feed (460): the heart is a static composable (Composer, ?, MediaUfiUiState, ?, ?, int, int,
+        // boolean) -> void, X.05Ey.A01 on 460; the only static void method with that shape. Not calling it
+        // leaves the heart and its count out of the bar.
+        Method row = DexKitCache.loadMethod(ROW_KEY, cl);
+        List<Method> callers = row != null ? DexKitCache.loadMethods(ROW_CALLERS_KEY, cl) : null;
+        Class<?> ufiState = row != null ? null : findUfiState(bridge, cl);
+        if (row == null && ufiState != null) {
+            try {
+                List<MethodData> found = DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
+                        .modifiers(Modifier.STATIC).returnType("void")
+                        .paramTypes(null, null, ufiState.getName(), null, null, "int", "int", "boolean")));
+                if (found.size() == 1) {
+                    // It builds one button model per action and hands them to the row composable
+                    // (Composer, ?, like, comment, share, repost, save, int, int, boolean) -> void (X.05Fe.A03 on 460),
+                    // whose four other buttons are optional (null = not drawn). The like is passed as null.
+                    MethodData rowData = null;
+                    for (MethodData inv : found.get(0).getInvokes()) {
+                        if (!"void".equals(inv.getReturnTypeName()) || inv.getParamCount() != 10) continue;
+                        List<String> pt = inv.getParamTypeNames();
+                        if (!"int".equals(pt.get(7)) || !"int".equals(pt.get(8)) || !"boolean".equals(pt.get(9))) continue;
+                        String b = pt.get(2);
+                        if (b.equals(pt.get(3)) && b.equals(pt.get(4)) && b.equals(pt.get(5)) && b.equals(pt.get(6))) {
+                            row = inv.getMethodInstance(cl);
+                            rowData = inv;
+                            break;
+                        }
+                    }
+                    if (row != null) {
+                        // Instagram's ahead-of-time code can have the row inlined into the bar and its
+                        // restart lambdas: those run unoptimised so every call goes through the hook.
+                        callers = new ArrayList<>();
+                        callers.add(found.get(0).getMethodInstance(cl));
+                        try {
+                            for (MethodData caller : rowData.getCallers()) {
+                                try { callers.add(caller.getMethodInstance(cl)); } catch (Throwable ignored) { }
+                            }
+                        } catch (Throwable t) {
+                            ModuleLog.line(TAG + "compose row callers: " + t);
+                        }
+                        DexKitCache.saveMethod(ROW_KEY, row);
+                        DexKitCache.saveMethods(ROW_CALLERS_KEY, callers);
+                    } else {
+                        ModuleLog.line(TAG + "⚠️ compose like button: action row not found");
+                    }
+                } else {
+                    ModuleLog.line(TAG + "⚠️ compose like button: " + found.size() + " candidates");
+                }
+            } catch (Throwable t) {
+                ModuleLog.line(TAG + "⚠️ compose like button: " + t);
+            }
+        }
+
+        if (row == null) return false;
+        try {
+            XposedBridge.hookMethod(row, new XC_MethodHook() {
+                @Override
+                protected void beforeHookedMethod(MethodHookParam param) { JitGuard.tick(param.method);
+                    if (FeatureFlags.hideFeedLikeButton) {
+                        param.args[2] = null;
+                        logOnce("like button (compose) hidden");
+                    }
+                    // Save is the last button; the old Hide save switch (or both catalog
+                    // options) hides it here, where Home and other lists can't be told apart.
+                    if (FeatureFlags.hideFeedSaveButton
+                            || (ps.reso.instaeclipse.utils.feature.FeatureCatalog.on(FeedUfiButtonsHook.SAVE_HOME)
+                            && ps.reso.instaeclipse.utils.feature.FeatureCatalog.on(FeedUfiButtonsHook.SAVE_OTHER))) {
+                        param.args[6] = null;
+                        logOnce("save button (compose) hidden");
+                    }
+                    // Repost (instagram_reshare_outline_24) sits after share; the old Hide repost
+                    // switch or both catalog options drop it like the Litho bar does.
+                    if (FeatureFlags.hideFeedRepostButton
+                            || (ps.reso.instaeclipse.utils.feature.FeatureCatalog.on(FeedUfiButtonsHook.REPOST_HOME)
+                            && ps.reso.instaeclipse.utils.feature.FeatureCatalog.on(FeedUfiButtonsHook.REPOST_OTHER))) {
+                        param.args[5] = null;
+                        logOnce("repost button (compose) hidden");
+                    }
+                }
+            });
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "⚠️ compose row hook: " + t);
+            return false;
+        }
+        int deopt = 0;
+        if (callers != null) for (Method c : callers) {
+            try { if (XposedBridge.deoptimizeMethod(c)) deopt++; } catch (Throwable ignored) { }
+        }
+        ModuleLog.line(TAG + "like button (compose) row " + row.getDeclaringClass().getName() + "." + row.getName() + ", callers deoptimised: " + deopt);
+        return true;
     }
 
     // ---- captions -----------------------------------------------------------
