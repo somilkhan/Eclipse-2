@@ -135,9 +135,18 @@ public final class FeedPostPartsHook {
                         XposedBridge.hookMethod(row, new XC_MethodHook() {
                             @Override
                             protected void beforeHookedMethod(MethodHookParam param) { JitGuard.tick(param.method);
-                                if (!flag.on()) return;
-                                param.args[2] = null;
-                                logOnce("like button (compose) hidden");
+                                if (flag.on()) {
+                                    param.args[2] = null;
+                                    logOnce("like button (compose) hidden");
+                                }
+                                // Save is the last button; the old Hide save switch (or both catalog
+                                // options) hides it here, where Home and other lists can't be told apart.
+                                if (FeatureFlags.hideFeedSaveButton
+                                        || (ps.reso.instaeclipse.utils.feature.FeatureCatalog.on(FeedUfiButtonsHook.SAVE_HOME)
+                                        && ps.reso.instaeclipse.utils.feature.FeatureCatalog.on(FeedUfiButtonsHook.SAVE_OTHER))) {
+                                    param.args[6] = null;
+                                    logOnce("save button (compose) hidden");
+                                }
                             }
                         });
                         ModuleLog.line(TAG + "like button (compose) row " + row.getDeclaringClass().getName() + "." + row.getName());
