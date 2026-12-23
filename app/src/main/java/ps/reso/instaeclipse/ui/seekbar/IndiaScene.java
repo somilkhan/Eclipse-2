@@ -285,7 +285,7 @@ final class IndiaScene {
                 float3 c = sky(uv);
                 if (uv.y > base) {
                     float d = uv.y - base;
-                    float w = 0.02 + d * 0.085, dx = abs(x - 0.5);
+                    float w = 0.03 + d * 0.13, dx = abs(x - 0.5);
                     // Lawns, then sandstone walks either side of the pool.
                     float3 g = mix(float3(0.42, 0.46, 0.38), float3(0.13, 0.25, 0.16), smoothstep(0.0, 0.5, d));
                     g *= 0.85 + 0.3 * vnoise(float2(x * 30.0, d * 200.0 / (0.15 + d)));
@@ -305,7 +305,7 @@ final class IndiaScene {
                     for (int i = 0; i < 6; i++) {
                         float z = 0.035 * pow(1.75, float(i));
                         float hh = 0.05 + z * 0.4, wy = base + z;
-                        float cx = 0.5 + (0.02 + z * 0.085) * 1.3 + 0.03 + z * 0.12;
+                        float cx = 0.5 + (0.03 + z * 0.13) * 1.3 + 0.03 + z * 0.12;
                         float2 q = float2(abs(x - 0.5) - (cx - 0.5), uv.y - wy + hh * 0.5);
                         float cd = max(sdEllipse(q, float2(hh * 0.12, hh * 0.5)), q.y - hh * 0.45);
                         float3 tc = mix(float3(0.06, 0.16, 0.1), float3(0.25, 0.34, 0.2), clamp(q.x / (hh * 0.12) * 0.5 + 0.5, 0.0, 1.0) * step(0.5, x) + 0.15);

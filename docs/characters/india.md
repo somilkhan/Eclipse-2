@@ -41,14 +41,16 @@ pietra dura flowers; the Taj Mahal at dawn reflected in its long pool; pink lotu
 
 ## Ring (full)
 The band is a rounded tube of white marble, lit from the top left, with a thin black inlaid
-border line and small carnelian flowers on a jade vine (pietra dura). A 3D Bengal tiger, marched
-as an SDF inside its own small box, walks clockwise round the band once every 24 s with a four
-beat walk (1 s stride), head bobbing, tail swaying. Furry shading (wrap light, warm bleed, rim),
-dark outline, soft contact shadow on the marble.
+border line and small carnelian flowers on a jade vine (pietra dura). A 3D Bengal tiger about
+4-5 strokes tall (leaning over the photo edge), marched as an SDF inside its own small box, patrols
+the bottom arc so it is never upside down: there and back once per 24 s in a 3/4 view, turning to
+face the viewer at each end, four beat walk with the stride driven by the distance walked, head
+bobbing, tail swaying. Furry shading (wrap light, warm bleed, rim, fur grain), dark outline, soft
+contact shadow on the marble.
 
 ## Small ring
-Two colour band (marble white and jade green), one tiger head sticker riding round the ring,
-kept upright: wide face with cheek ruffs, black-backed ears, white muzzle and eye patches,
+Two colour band (marble white and jade green), one tiger head sticker that sways along the
+bottom arc, always upright: wide face with cheek ruffs, black-backed ears, white muzzle and eye patches,
 forehead stripes, key light gradient and one highlight, thick dark outline.
 
 ## Chat
