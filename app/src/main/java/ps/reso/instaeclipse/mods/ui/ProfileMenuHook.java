@@ -190,6 +190,7 @@ public final class ProfileMenuHook {
         XposedBridge.hookMethod(binderFinal, new XC_MethodHook() {
             @Override protected void afterHookedMethod(MethodHookParam param) { ps.reso.instaeclipse.utils.core.JitGuard.tick(param.method);
                 try {
+                    logBind(param);
                     if (param.thisObject instanceof View bar) {
                         Object session = param.args != null && param.args.length > 0 ? param.args[0] : null;
                         bound(bar, session);
@@ -219,6 +220,42 @@ public final class ProfileMenuHook {
         }
         ModuleLog.line(TAG + "✅ bar binder=" + binderFinal.getName() + " callers=" + n);
         return n > 0;
+    }
+
+    private static volatile int bindLogs;
+
+    /** First few binds: whether Instagram bound the bar without its data (blank title) or threw. */
+    private static void logBind(XC_MethodHook.MethodHookParam param) {
+        if (bindLogs >= 12) return;
+        bindLogs++;
+        Object data = param.args != null && param.args.length > 2 ? param.args[2] : null;
+        Throwable t = param.getThrowable();
+        ModuleLog.line(TAG + "bar bind: data=" + (data != null) + (t != null ? " threw " + t : ""));
+        // After layout: is the title there and shown, and how many buttons each side got.
+        if (param.thisObject instanceof View bar) bar.postDelayed(() -> {
+            try {
+                StringBuilder sb = new StringBuilder(TAG + "bar after bind:");
+                int titleId = resolveId(bar.getResources(), bar.getContext().getPackageName(), "action_bar_title");
+                if (titleId != 0 && bar.findViewById(titleId) instanceof TextView tv) {
+                    View row = tv.getParent() instanceof View p ? p : tv;
+                    sb.append(" title=").append(tv.getText() != null ? tv.getText().length() : -1).append(" chars")
+                            .append(" shown=").append(tv.isShown())
+                            .append(" rowVis=").append(row.getVisibility()).append(" rowAlpha=").append(row.getAlpha());
+                } else {
+                    sb.append(" title view missing");
+                }
+                for (Field f : SafeReflect.fields(bar.getClass())) {
+                    if (!IG_LINEAR_LAYOUT.equals(f.getType().getName())) continue;
+                    try {
+                        f.setAccessible(true);
+                        if (f.get(bar) instanceof ViewGroup g) sb.append(' ').append(f.getName()).append('=').append(g.getChildCount());
+                    } catch (Throwable ignored) { }
+                }
+                ModuleLog.line(sb.toString());
+            } catch (Throwable e) {
+                ModuleLog.line(TAG + "bar after bind: " + e);
+            }
+        }, 600);
     }
 
     private static void bound(View bar, Object session) {
