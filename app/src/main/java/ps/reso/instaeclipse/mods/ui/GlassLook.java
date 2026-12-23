@@ -61,7 +61,10 @@ public final class GlassLook {
         /** True: record the backdrop now. False: keep the last one (a catch-up redraw is queued). */
         boolean due(View host, long geometry, boolean hasPicture) {
             long now = android.os.SystemClock.uptimeMillis();
-            if (geometry != key || !hasPicture || now - at >= gap) {
+            watchScroll(host);
+            long g = gap;
+            if (scrolling(now)) g = Math.max(g, SCROLL_GAP_MS);   // smooth scrolling: the glass catches up when the page settles
+            if (geometry != key || !hasPicture || now - at >= g) {
                 key = geometry;
                 at = now;
                 return true;
@@ -71,7 +74,7 @@ public final class GlassLook {
                 host.postOnAnimationDelayed(() -> {
                     queued = false;
                     host.invalidate();
-                }, Math.max(1, gap - (now - at)));
+                }, Math.max(1, g - (now - at)));
             }
             return false;
         }
@@ -80,6 +83,35 @@ public final class GlassLook {
         static long mix(long h, float v) {
             return h * 1_000_003L + Float.floatToIntBits(v);
         }
+    }
+
+    /**
+     * Smooth scrolling: while a page under the glass scrolls, each backdrop is recorded and
+     * blurred again only 8 times a second instead of every frame (the recording walks and
+     * redraws the whole page behind the glass, the biggest cost of a scrolled frame). Under a
+     * wide blur the difference doesn't show; the last picture is redrawn in between and the
+     * glass catches up as soon as the page stops. {@code setprop debug.instaeclipse.glassscroll 0}
+     * turns it off for A/B checks.
+     */
+    static final long SCROLL_GAP_MS = 125;
+    /** A page counts as scrolling until this long after its last moved frame. */
+    static final long SETTLE_MS = 150;
+    private static volatile long scrolledAt;
+    private static Boolean smoothScroll;
+    private static final java.util.Set<android.view.ViewTreeObserver> SCROLL_WATCHED =
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
+    /** Listens once per window for any scrolled view (RecyclerView reports each scrolled frame). */
+    static void watchScroll(View host) {
+        if (smoothScroll == null) smoothScroll = !"0".equals(ps.reso.instaeclipse.Xposed.Module.debugProp("debug.instaeclipse.glassscroll"));
+        if (!smoothScroll) return;
+        android.view.ViewTreeObserver vto = host.getViewTreeObserver();
+        if (!vto.isAlive() || !SCROLL_WATCHED.add(vto)) return;
+        vto.addOnScrollChangedListener(() -> scrolledAt = android.os.SystemClock.uptimeMillis());
+    }
+
+    static boolean scrolling(long now) {
+        return now - scrolledAt < SETTLE_MS;
     }
 
     private GlassLook() {}

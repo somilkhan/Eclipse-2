@@ -451,7 +451,7 @@ public class Module {
     }
 
     /** Reads a system property (debug switches); empty string when unavailable. */
-    static String debugProp(String key) {
+    public static String debugProp(String key) {
         try {
             Object v = Class.forName("android.os.SystemProperties").getMethod("get", String.class).invoke(null, key);
             return v instanceof String ? (String) v : "";
