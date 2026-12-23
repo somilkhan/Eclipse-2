@@ -135,10 +135,29 @@ final class FranceScene {
             }
             """;
 
-    // France: two-tone zinc band, the Eiffel Tower as a bold sticker riding slowly round it.
+    // France: two-tone zinc band, the Eiffel Tower as a bold sticker standing on it at the bottom,
+    // lit from the left with one gold highlight; a glint climbs it every 4 s.
     static final String SMALL = """
+            float frSW(float y) { return 0.05 + 0.42 * pow(clamp(1.0 - (y + 0.2) / 1.2, 0.0, 1.0), 2.4); }
             float4 ring(float2 p) {
-                float4 c = sBand(p, float3(0.42, 0.47, 0.54), float3(0.3, 0.34, 0.4), fit(3.0));
+                float4 c = sBand(p, float3(0.44, 0.5, 0.58), float3(0.32, 0.36, 0.43), fit(2.4));
+                float k = 2.9;
+                float2 q = sAt(p, 0.5, k) + float2(0.0, 0.05);
+                q.x = -q.x;
+                // The A: legs curving in to the needle, the arch cut under the first floor.
+                float y = q.y;
+                float d = max(abs(q.x) - frSW(y), max(-0.2 - y, y - 1.0));
+                d = max(d, -sdEllipse(q - float2(0.0, -0.2), float2(frSW(-0.2) - 0.16, 0.24)));
+                d = min(d, sdBox(q - float2(0.0, 0.1), float2(frSW(0.1) + 0.06, 0.045)));
+                d = min(d, sdBox(q - float2(0.0, 0.36), float2(frSW(0.36) + 0.05, 0.035)));
+                d = min(d, sdBox(q - float2(0.0, 1.07), float2(0.025, 0.12)));
+                c = sInk(c, d, k);
+                float3 br = mix(float3(0.42, 0.28, 0.17), float3(0.7, 0.52, 0.34), clamp(y + 0.3, 0.0, 1.0));
+                br *= 0.72 + 0.5 * clamp(0.5 - q.x / (frSW(y) * 2.0 + 0.01), 0.0, 1.0);
+                float hl = smoothstep(0.06, 0.0, abs(q.x + frSW(y) * 0.45)) * 0.5;
+                float gl = smoothstep(0.08, 0.0, abs(y - (fract(uT / 4.0) * 1.5 - 0.25)));
+                br = mix(br, float3(1.0, 0.86, 0.55), max(hl * 0.6, gl * 0.8));
+                c = sCol(c, d, k, br);
                 return c;
             }
             """;
