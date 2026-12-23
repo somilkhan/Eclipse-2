@@ -437,7 +437,7 @@ public class Module {
         }
     }
 
-    private static java.util.Set<String> skipped;
+    private static java.util.Set<String> skipped, kept;
 
     /** Debug bisect switch: `setprop debug.instaeclipse.skip A,B` skips those hook installs. */
     public static boolean skip(String name) {
@@ -446,7 +446,15 @@ public class Module {
             for (String prop : new String[]{"skip", "skip2", "skip3", "skip4", "skip5", "skip6"}) // props max 91 chars each
                 for (String k : debugProp("debug.instaeclipse." + prop).split(",")) if (!k.trim().isEmpty()) skipped.add(k.trim());
             if (!skipped.isEmpty()) ModuleLog.line("(InstaEclipse) debug skip: " + skipped);
+            // `setprop debug.instaeclipse.only A,B` (and only2..only6) installs only those hooks; "-" = none.
+            for (String prop : new String[]{"only", "only2", "only3", "only4", "only5", "only6"})
+                for (String k : debugProp("debug.instaeclipse." + prop).split(",")) if (!k.trim().isEmpty()) {
+                    if (kept == null) kept = new java.util.HashSet<>();
+                    kept.add(k.trim());
+                }
+            if (kept != null) ModuleLog.line("(InstaEclipse) debug only: " + kept);
         }
+        if (kept != null && !kept.contains(name)) return true;
         return skipped.contains(name);
     }
 
