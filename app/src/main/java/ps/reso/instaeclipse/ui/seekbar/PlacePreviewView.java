@@ -181,9 +181,22 @@ public final class PlacePreviewView extends View {
      * A preview scrolled out of sight stops; the screen holding it invalidates it when it scrolls back.
      */
     public static boolean live(View v) {
+        if (resting(v)) return false;
         if (!v.isShown() || !v.getGlobalVisibleRect(SEEN) || !android.animation.ValueAnimator.areAnimatorsEnabled()) return false;
         if (power == null) power = (android.os.PowerManager) v.getContext().getApplicationContext().getSystemService(Context.POWER_SERVICE);
         return power == null || !power.isPowerSaveMode();
+    }
+
+    /** Tag of a picker card: only the selected card's preview animates, the others hold one still frame. */
+    public static final Object PICKER_CARD = new Object();
+
+    /** Whether a preview sits in a picker card that isn't the selected one. */
+    public static boolean resting(View v) {
+        android.view.ViewParent p = v.getParent();
+        for (int i = 0; i < 4 && p instanceof View pv; i++, p = pv.getParent()) {
+            if (pv.getTag() == PICKER_CARD) return !pv.isSelected();
+        }
+        return false;
     }
 
     /** Previews waiting for the shared tick: they drew a frame and want the next one. */

@@ -366,6 +366,7 @@ public final class ChatBackdropHook {
         private boolean moving() {
             if (still) return false;
             if (!visible || !isAttachedToWindow() || !ValueAnimator.areAnimatorsEnabled()) return false;
+            if (ps.reso.instaeclipse.ui.seekbar.PlacePreviewView.resting(this)) return false;   // a picker card not chosen
             if (pm == null) pm = (PowerManager) getContext().getSystemService(Context.POWER_SERVICE);
             return pm == null || !pm.isPowerSaveMode();
         }
