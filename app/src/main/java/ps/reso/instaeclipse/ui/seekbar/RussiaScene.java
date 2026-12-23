@@ -160,65 +160,163 @@ final class RussiaScene {
             }
             """;
 
-    // Russia: a winter evening. Onion domes, gold, green and striped, stand over a snowy town at
-    // the bottom, birches at the edge, slow snow falling and window light on the snow.
+    // Russia: a snowy winter evening on Red Square. St Basil's, modelled in 3D low in the frame:
+    // brick base, the tall tented spire with its small gold onion, and painted onion domes, each
+    // with its own pattern. Snow on the ledges and the square; slow snow falls in two depths.
     static final String CHAT = """
-            float ruOnion(float2 q, float r) {
-                // Onion bulb with a drawn-out tip, base at q.y = 0, y up.
-                float b = sdCircle(q - float2(0.0, r), r);
-                float tip = abs(q.x) - r * 0.95 * clamp(1.0 - (q.y - r) / (r * 1.5), 0.0, 1.0) * smoothstep(r * 3.0, r, q.y);
-                tip = max(tip, r - q.y);
-                return min(b, max(tip, q.y - r * 2.6));
+            float ruOct(float2 p) { p = abs(p); return max(max(p.x, p.y), (p.x + p.y) * 0.70711); }
+            float ruBox(float3 p, float3 b) { float3 q = abs(p) - b; return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0); }
+            // An onion dome of radius r whose bulb sits on the origin; tip at about 2.6 r.
+            float ruOnion(float3 p, float r) {
+                float2 q = float2(length(p.xz), p.y - r);
+                float b = length(q) - r;
+                float t = max(dot(float2(q.x, q.y - 1.95 * r), float2(0.9417, 0.3363)), -q.y);
+                return smin(b, t, 0.42 * r);
+            }
+            // A tower: an eight-sided drum from y = 0.1 up to h, a neck and an onion of radius r.
+            float ruTower(float3 p, float h, float r) {
+                float d = max(ruOct(p.xz) - r * 0.78, abs(p.y - (h + 0.1) * 0.5) - (h - 0.1) * 0.5);
+                d = min(d, max(ruOct(p.xz) - r * 0.88, abs(p.y - h + 0.008) - 0.008));
+                d = min(d, max(length(p.xz) - r * 0.45, abs(p.y - h - 0.012) - 0.014));
+                return min(d, ruOnion(p - float3(0.0, h + 0.02, 0.0), r));
+            }
+            float ruMap(float3 p) {
+                float3 s = float3(abs(p.x), p.y, p.z);
+                float d = ruBox(p - float3(0.0, 0.05, 0.0), float3(0.34, 0.05, 0.19)) - 0.006;
+                // the central chapel: drum, tent roof, small gold onion
+                float o = ruOct(p.xz);
+                d = min(d, max(o - 0.085, abs(p.y - 0.27) - 0.17));
+                d = min(d, max(o - 0.098, abs(p.y - 0.445) - 0.012));
+                float ty = clamp((p.y - 0.457) / 0.22, 0.0, 1.0);
+                d = min(d, max((o - mix(0.08, 0.012, ty)) * 0.92, abs(p.y - 0.567) - 0.11));
+                d = min(d, ruOnion(p - float3(0.0, 0.675, 0.0), 0.024));
+                // the big side chapels, the front one, the small diagonal ones
+                d = min(d, ruTower(s - float3(0.21, 0.0, -0.02), 0.35, 0.07));
+                d = min(d, ruTower(p - float3(0.0, 0.0, 0.17), 0.27, 0.072));
+                d = min(d, ruTower(s - float3(0.125, 0.0, 0.125), 0.22, 0.052));
+                return d;
+            }
+            // Paint: rgb, gloss.
+            float4 ruMat(float3 p, float3 n) {
+                float3 s = float3(abs(p.x), p.y, p.z);
+                float3 brick = float3(0.62, 0.24, 0.17), stone = float3(0.93, 0.88, 0.8);
+                if (n.y > 0.72 && p.y < 0.46) return float4(0.93, 0.95, 1.0, 0.25);
+                float sd = ruOnion(s - float3(0.21, 0.37, -0.02), 0.07);
+                float fd = ruOnion(p - float3(0.0, 0.29, 0.17), 0.072);
+                float dd = ruOnion(s - float3(0.125, 0.24, 0.125), 0.052);
+                float gd = ruOnion(p - float3(0.0, 0.675, 0.0), 0.024);
+                float m = min(min(sd, fd), min(dd, gd));
+                if (m < 0.004) {
+                    float3 c0, c1;
+                    float3 q;
+                    float pat;
+                    if (gd == m) return float4(0.95, 0.72, 0.28, 1.0);
+                    if (sd == m) {
+                        q = s - float3(0.21, 0.37, -0.02);
+                        pat = step(0.5, fract(atan(q.z, q.x) / TAU * 7.0 * sign(p.x) + q.y * 22.0));
+                        c0 = p.x < 0.0 ? float3(0.2, 0.55, 0.32) : float3(0.2, 0.36, 0.75);
+                        c1 = p.x < 0.0 ? float3(0.96, 0.8, 0.3) : float3(0.95, 0.95, 0.92);
+                    } else if (fd == m) {
+                        q = p - float3(0.0, 0.29, 0.17);
+                        float a = fract(atan(q.z, q.x) / TAU * 12.0);
+                        pat = step(0.5, fract(q.y * 24.0 + abs(a - 0.5) * 1.4));
+                        c0 = float3(0.78, 0.14, 0.12); c1 = float3(0.2, 0.56, 0.36);
+                    } else {
+                        q = s - float3(0.125, 0.24, 0.125);
+                        float a = atan(q.z, q.x) / TAU * 8.0;
+                        float2 f = fract(float2(a + q.y * 18.0, a - q.y * 18.0)) - 0.5;
+                        pat = p.x < 0.0 ? step(abs(f.x) + abs(f.y), 0.35) : step(0.5, fract(a * 0.7 - q.y * 24.0));
+                        c0 = p.x < 0.0 ? float3(0.2, 0.5, 0.3) : float3(0.8, 0.16, 0.14);
+                        c1 = p.x < 0.0 ? float3(0.95, 0.76, 0.3) : float3(0.96, 0.93, 0.88);
+                    }
+                    return float4(mix(c0, c1, pat), 0.9);
+                }
+                // tent roof: brick with pale lozenges
+                if (p.y > 0.458 && p.y < 0.68) {
+                    float a = atan(p.z, p.x) / TAU * 8.0;
+                    float2 f = fract(float2(a + p.y * 22.0, a - p.y * 22.0)) - 0.5;
+                    return float4(mix(brick, stone, step(0.32, abs(f.x) + abs(f.y)) * 0.85), 0.3);
+                }
+                // brick walls with white stone bands and dark arched windows
+                float band = step(0.86, fract(p.y * 18.0 + 0.3));
+                float wd = step(0.72, fract((p.x + p.z) * 22.0)) * step(0.3, fract(p.y * 9.0 + 0.1)) * step(fract(p.y * 9.0 + 0.1), 0.7);
+                float3 c = mix(brick, stone, band);
+                // the gallery round the base: a row of dark arches
+                float2 ga = float2((fract((abs(n.z) > 0.5 ? p.x : p.z) * 16.0) - 0.5) / 16.0, p.y - 0.05);
+                if (p.y < 0.1 && n.y < 0.5 && (abs(ga.x) < 0.017 && ga.y < 0.0 && ga.y > -0.036 || length(ga) < 0.017)) return float4(0.2, 0.12, 0.12, 0.1);
+                c = mix(c, float3(0.18, 0.12, 0.12), wd * (1.0 - band) * step(0.12, p.y) * 0.8);
+                return float4(c, 0.15);
             }
             float3 scene(float2 uv) {
                 float H = uH(), t = uT, x = uv.x;
                 float y = uv.y / H;
-                float3 c = mix(float3(0.3, 0.38, 0.52), float3(0.92, 0.78, 0.66), smoothstep(0.2, 0.85, y));
-                // Snowy roofs and the church: drums with onion domes.
-                float gy = H * 0.86;
-                float town = gy - 0.03 - 0.02 * step(0.5, fract(x * 7.0)) - uv.y;
-                c = mix(c, float3(0.5, 0.48, 0.55), fillp(town, 1.5));
-                float3 cols = float3(0.0);
-                for (int i = 0; i < 4; i++) {
-                    float fi = float(i);
-                    float cx = 0.5 + fi * 0.14 - (fi == 3.0 ? 0.28 : 0.0);
-                    float h = fi == 3.0 ? 0.24 : 0.11 + 0.035 * fi;
-                    float r = fi == 3.0 ? 0.06 : 0.044;
-                    float2 q = float2(x - cx, gy - h - uv.y);
-                    float drum = sdBox(float2(q.x, q.y + h * 0.5), float2(r * 0.8, h * 0.5));
-                    c = mix(c, float3(0.86, 0.82, 0.78), fillp(drum, 1.5));
-                    float2 wq = float2(fract(q.x / (r * 0.5)) - 0.5, q.y + h * 0.3);
-                    c = mix(c, float3(0.98, 0.8, 0.5), step(abs(wq.x), 0.18) * step(abs(wq.y), h * 0.12) * fillp(drum + 0.004, 1.0) * 0.8);
-                    float on = ruOnion(q, r);
-                    float3 dc = fi == 3.0 ? float3(0.92, 0.72, 0.3) : (fi == 1.0 ? float3(0.2, 0.5, 0.45) : float3(0.3, 0.42, 0.7));
-                    dc = mix(dc, float3(0.95, 0.95, 0.92), fi == 0.0 ? step(0.5, fract((q.x + q.y) * 40.0)) * 0.8 : 0.0);
-                    c = mix(c, dc * (0.85 + 0.3 * smoothstep(r, -r, q.x)), fillp(on, 1.5));
-                    c = mix(c, float3(0.95, 0.97, 1.0), fillp(max(on, r * 1.15 - q.y), 1.0) * 0.6);
-                    c = mix(c, float3(0.9, 0.72, 0.32), fillp(sdSeg(q, float2(0.0, r * 2.4), float2(0.0, r * 3.3)) - 0.0018, 1.0));
+                float gy = H * 0.9;
+                // Twilight sky: deep blue above, warm towards the horizon.
+                float3 c = mix(float3(0.13, 0.18, 0.34), float3(0.42, 0.44, 0.6), smoothstep(0.0, 0.6, y));
+                c = mix(c, float3(0.93, 0.68, 0.52), smoothstep(0.55, 0.9, y));
+                c += float3(0.08, 0.04, 0.0) * exp(-length(float2(x - 0.85, uv.y - gy * 0.86) * float2(2.0, 4.0)));
+                // Distant snowy town in the haze, left and right.
+                float hz = gy - 0.03 - 0.025 * step(0.5, fract(x * 9.0)) - 0.03 * vnoise(float2(x * 14.0, 1.0));
+                c = mix(c, float3(0.6, 0.55, 0.65), smoothstep(0.0, 0.002, uv.y - hz) * 0.7);
+                // Snow on the square.
+                float sg = gy + 0.008 * sin(x * 7.0);
+                float g = smoothstep(0.0, 0.002, uv.y - sg);
+                float3 snow = mix(float3(0.86, 0.88, 0.96), float3(0.72, 0.76, 0.9), smoothstep(sg, H, uv.y));
+                snow += 0.05 * vnoise(float2(x * 60.0, uv.y * 120.0)) - 0.025;
+                snow += float3(0.1, 0.05, 0.0) * exp(-abs(x - 0.6) * 4.0) * (1.0 - smoothstep(sg, sg + 0.15, uv.y));
+                // soft shadow of the cathedral on the snow
+                snow *= 1.0 - 0.28 * exp(-pow((x - 0.45) / 0.36, 2.0) - pow((uv.y - sg - 0.04) / 0.05, 2.0));
+                c = mix(c, snow, g);
+                // St Basil's, raymarched only inside its box.
+                float2 w = float2(x - 0.5, gy + 0.01 - uv.y);
+                if (abs(w.x) < 0.42 && w.y > -0.08 && w.y < 0.76) {
+                    float yw = 0.32, cy = cos(yw), sy = sin(yw), pt = -0.1, cp = cos(pt), sp = sin(pt);
+                    float3x3 R = float3x3(cy, 0.0, -sy, 0.0, 1.0, 0.0, sy, 0.0, cy) * float3x3(1.0, 0.0, 0.0, 0.0, cp, sp, 0.0, -sp, cp);
+                    float3 ro = R * float3(w.x, w.y - 0.3, 1.0) + float3(0.0, 0.3, 0.0);
+                    float3 rd = R * float3(0.0, 0.0, -1.0);
+                    float tt = 0.0, md = 1e3, mt = 0.0;
+                    for (int i = 0; i < 40; i++) {
+                        float3 pp = ro + rd * tt;
+                        float d = pp.y < -0.004 ? 1.0 : ruMap(pp);
+                        if (d < md) { md = d; mt = tt; }
+                        if (d < 0.0012 || tt > 2.0) break;
+                        tt += d * 0.9;
+                    }
+                    float a = 1.0 - smoothstep(0.0, 0.0028, md - 0.0012);
+                    if (a > 0.0) {
+                        float3 p = ro + rd * mt;
+                        float2 e = float2(0.0015, -0.0015);
+                        float3 n = normalize(e.xyy * ruMap(p + e.xyy) + e.yyx * ruMap(p + e.yyx) + e.yxy * ruMap(p + e.yxy) + e.xxx * ruMap(p + e.xxx));
+                        float4 m = ruMat(p, n);
+                        float3 alb = m.rgb * m.rgb;
+                        float3 L = normalize(float3(0.75, 0.35, 0.55));
+                        float ao = clamp(0.45 + 0.55 * ruMap(p + n * 0.03) / 0.03, 0.0, 1.0);
+                        float sh = clamp(0.4 + 0.6 * ruMap(p + L * 0.05) / 0.05, 0.25, 1.0);
+                        float dif = clamp(dot(n, L), 0.0, 1.0) * sh;
+                        float3 col = alb * (float3(1.9, 1.35, 0.95) * dif + float3(0.42, 0.5, 0.78) * (0.6 + 0.4 * n.y) * ao);
+                        float3 hv = normalize(L - rd);
+                        col += m.a * pow(clamp(dot(n, hv), 0.0, 1.0), 40.0) * float3(1.0, 0.8, 0.6) * 0.9 * sh;
+                        col += m.a * pow(1.0 - clamp(dot(n, -rd), 0.0, 1.0), 3.0) * float3(0.4, 0.45, 0.7) * 0.4;
+                        col = col * (2.2 * col + 0.05) / (col * (2.1 * col + 0.62) + 0.14);
+                        col = sqrt(clamp(col, 0.0, 1.0));
+                        col = mix(col, float3(0.62, 0.6, 0.72), 0.12);
+                        c = mix(c, col, a);
+                    }
                 }
-                // Snow ground with soft drifts and warm window light.
-                float sg = gy + 0.012 * sin(x * 9.0);
-                c = mix(c, float3(0.93, 0.94, 0.98), fillp(sg - uv.y, 2.0));
-                c = mix(c, float3(0.78, 0.82, 0.92), smoothstep(0.0, 0.08, uv.y - sg) * 0.4 * step(sg, uv.y));
-                c += float3(0.12, 0.08, 0.0) * exp(-length((uv - float2(0.74, sg + 0.02)) * float2(4.0, 12.0))) * step(sg, uv.y);
-                // Birches at the left edge, white with black marks.
+                // Slow snow, two depths; each falls a whole number of cells per 120 s.
                 for (int i = 0; i < 2; i++) {
                     float fi = float(i);
-                    float bx = 0.05 + fi * 0.09;
-                    float w = 0.02 - fi * 0.005;
-                    float tr = abs(x - bx - 0.008 * sin(uv.y * 6.0 + fi)) - w;
-                    tr = max(tr, H * (0.62 + fi * 0.1) - uv.y);
-                    float mk = step(0.8, hash(floor(uv.y / 0.01) + fi * 50.0)) * step(abs(x - bx - w * 0.3), w * 0.6);
-                    c = mix(c, mix(float3(0.92, 0.9, 0.86), float3(0.15, 0.14, 0.14), mk), fillp(tr, 1.5));
+                    float sc = 11.0 + fi * 9.0;
+                    float n = 30.0 + fi * 30.0;
+                    float2 sp = float2(x * sc + fi * 3.7, uv.y * sc - t / 120.0 * n);
+                    float2 si = floor(sp);
+                    float2 sf = fract(sp) - 0.5;
+                    float hs = hash2(float2(si.x, mod(si.y, n)) + fi * 17.0);
+                    sf.x += 0.22 * sin(t * TAU / 15.0 + hs * 6.28) + (hs - 0.5) * 0.4;
+                    sf.y += (fract(hs * 7.3) - 0.5) * 0.5;
+                    float r = (0.09 - fi * 0.03);
+                    c = mix(c, float3(1.0), smoothstep(r, r * 0.4, length(sf)) * step(0.62, hs) * (0.7 - fi * 0.25));
                 }
-                // Slow snow: one layer of flakes on a grid, each drifting side to side.
-                float2 s = float2(x * 14.0, uv.y * 14.0 - t / 120.0 * 28.0);
-                float2 si = floor(s);
-                float2 sf = fract(s) - 0.5;
-                float hs = hash2(float2(si.x, mod(si.y, 28.0)));
-                sf.x += 0.25 * sin(t * TAU / 10.0 + hs * 6.0);
-                float flake = smoothstep(0.08, 0.03, length(sf + float2(hs - 0.5, 0.0) * 0.4)) * step(0.5, hs);
-                c = mix(c, float3(1.0), flake * 0.35);
                 return c;
             }
             """;
