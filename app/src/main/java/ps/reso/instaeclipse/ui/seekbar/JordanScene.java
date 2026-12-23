@@ -197,22 +197,44 @@ final class JordanScene {
             }
             """;
 
-    // Jordan: one big camel on a rose sandstone band.
+    // Jordan, small: the Treasury as a bold sticker standing on the two-tone rose band at 6 o'clock
+    // (so it stands upright over the photo's edge); a warm glint slides across it in 24 s.
     static final String SMALL = """
+            float jorSTri(float2 p, float hw, float h) { float2 q = float2(abs(p.x), p.y); return max(dot(q - float2(0.0, h), normalize(float2(h, hw))), -q.y); }
+            float4 jorSLit(float4 c, float d, float k, float2 q, float3 col, float g) {
+                // Flat part lit by a key from the top left, and a warm glint sliding across.
+                float l = clamp(0.45 - 0.09 * q.x + 0.05 * (q.y - 5.0), 0.0, 1.0);
+                float3 lc = col * (0.66 + 0.5 * l) + float3(0.4, 0.26, 0.16) * exp(-(q.x - g) * (q.x - g) * 0.5) * 0.55;
+                return sCol(c, d, k, lc);
+            }
             float4 ring(float2 p) {
-                float4 c = sBand(p, float3(0.86, 0.5, 0.4), float3(0.72, 0.36, 0.3), fit(3.0));
-                float k = 2.5;
-                float2 q = sAt(p, uT / 24.0, k);
-                float s = sin(uT * TAU * 0.5);
-                float d = smin(sdEllipse(q - float2(-0.05, 0.62), float2(0.62, 0.26)),
-                        sdEllipse(q - float2(-0.12, 0.84), float2(0.32, 0.26)), 0.12);
-                d = smin(d, sdSeg(q, float2(0.45, 0.66), float2(0.72, 1.08)) - 0.12, 0.08);
-                d = min(d, sdEllipse(q - float2(0.84, 1.1), float2(0.22, 0.12)));
-                d = min(d, sdSeg(q, float2(0.36, 0.6), float2(0.36 + 0.1 * s, 0.22)) - 0.09);
-                d = min(d, sdSeg(q, float2(-0.44, 0.6), float2(-0.44 - 0.1 * s, 0.22)) - 0.09);
-                c = sPart(c, d, k, float3(0.8, 0.56, 0.32));
-                // Red saddle cloth, the one detail kept.
-                c = sCol(c, sdBox(q - float2(-0.1, 0.7), float2(0.2, 0.13)), k, float3(0.8, 0.12, 0.14));
+                float4 c = sBand(p, float3(0.86, 0.5, 0.4), float3(0.7, 0.34, 0.29), fit(3.0));
+                float k = 0.4;
+                float2 q = sAt(p, 0.5, k) + float2(0.0, 1.5);
+                if (abs(q.x) > 5.0 || q.y < -1.5 || q.y > 11.5) return c;
+                float g = mix(-6.0, 6.0, smoothstep(0.0, 1.0, fract(uT / 24.0) * 3.0 - 1.0));
+                float ax = abs(q.x);
+                // Lower storey with its pediment; the upper storey's pavilions with half pediments
+                // rising to the tholos; the tholos with its cone and urn.
+                float low = sdBox(q - float2(0.0, 2.1), float2(3.3, 2.1));
+                low = min(low, jorSTri(q - float2(0.0, 4.15), 2.35, 1.0));
+                float pav = sdBox(float2(ax - 2.45, q.y - 6.75), float2(0.85, 1.25));
+                pav = min(pav, max(jorSTri(q - float2(0.0, 8.0), 3.4, 1.55), 1.6 - ax));
+                float tho = sdBox(q - float2(0.0, 6.75), float2(0.85, 1.3));
+                tho = min(tho, jorSTri(q - float2(0.0, 8.05), 1.0, 1.0));
+                tho = min(tho, sdEllipse(q - float2(0.0, 9.45), float2(0.42, 0.5)));
+                float3 st = float3(0.96, 0.66, 0.54);
+                c = sInk(c, low, k);
+                c = jorSLit(c, low, k, q, st, g);
+                c = sInk(c, min(pav, tho), k);
+                c = jorSLit(c, pav, k, q, st * 0.88, g);
+                c = jorSLit(c, tho, k, q, st, g);
+                // The doorway and the columns' shadow lines, the only details kept.
+                float col = abs(fract(q.x / 1.1) - 0.5) * 1.1;
+                c = over(c, float3(0.55, 0.24, 0.21), fill((max(col - 0.13, abs(q.y - 2.0) - 1.65)) * k) * 0.85);
+                c = over(c, float3(0.3, 0.09, 0.08), fill(sdBox(q - float2(0.0, 1.3), float2(0.45, 1.3)) * k));
+                // One specular highlight on the urn.
+                c = over(c, float3(1.0, 0.95, 0.85), fill((length(q - float2(-0.14, 9.6)) - 0.14) * k) * 0.9);
                 return c;
             }
             """;
