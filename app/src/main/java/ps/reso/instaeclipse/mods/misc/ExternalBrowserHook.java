@@ -40,10 +40,12 @@ public class ExternalBrowserHook {
                     }
                 }
             }).size();
-            FeatureStatusTracker.setHooked("OpenLinksExternally");
-            ModuleLog.line("(InstaEclipse | ExtBrowser) ✅ hooked execStartActivity x" + n);
+            if (n > 0) FeatureStatusTracker.setHooked("OpenLinksExternally");
+            else FeatureStatusTracker.setBroken("OpenLinksExternally", "execStartActivity not found");
+            ModuleLog.line("(InstaEclipse | ExtBrowser) " + (n > 0 ? "✅" : "❌") + " hooked execStartActivity x" + n);
         } catch (Throwable t) {
             ModuleLog.line("(InstaEclipse | ExtBrowser) ❌ install: " + t);
+            FeatureStatusTracker.setBroken("OpenLinksExternally", "install failed");
         }
     }
 

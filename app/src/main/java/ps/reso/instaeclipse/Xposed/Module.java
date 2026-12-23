@@ -1134,8 +1134,8 @@ public class Module {
                     }
                     try {
                         if (!skip("ReadReceiptChatHook")) new ps.reso.instaeclipse.mods.ghost.ReadReceiptChatHook().install(hostClassLoader);
-                    } catch (Throwable ignored) {
-                        ModuleLog.line("(InstaEclipse | JumpFirst) ❌ Failed to hook");
+                    } catch (Throwable t) {
+                        ModuleLog.line("(InstaEclipse | ReadReceiptChat) ❌ Failed to hook: " + t);
                     }
 
                     // Per-chat call block in the chat menu
@@ -1247,13 +1247,13 @@ public class Module {
                     }
                     try {
                         if (!skip("StoryLinksHook")) new ps.reso.instaeclipse.mods.misc.StoryLinksHook().install(dexKitBridge, lpparam.classLoader);
-                    } catch (Throwable ignored) {
-                        ModuleLog.line("(InstaEclipse | StoryMentions): ❌ Failed to hook");
+                    } catch (Throwable t) {
+                        ModuleLog.line("(InstaEclipse | StoryLinks): ❌ Failed to hook: " + t);
                     }
                     try {
                         if (!skip("StoryInfoHook")) new ps.reso.instaeclipse.mods.misc.StoryInfoHook().install(dexKitBridge, lpparam.classLoader);
-                    } catch (Throwable ignored) {
-                        ModuleLog.line("(InstaEclipse | StoryMentions): ❌ Failed to hook");
+                    } catch (Throwable t) {
+                        ModuleLog.line("(InstaEclipse | StoryInfo): ❌ Failed to hook: " + t);
                     }
 
                     // Comment Copy

@@ -52,6 +52,7 @@ public class HideCommunityNotesHook {
                 DexKitCache.saveString(CACHE_KEY, name);
             } catch (Throwable t) {
                 ModuleLog.line(TAG + "❌ " + t);
+                FeatureStatusTracker.setBroken("HideCommunityNotes", "lookup failed");
                 return;
             }
         }
