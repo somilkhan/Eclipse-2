@@ -91,8 +91,10 @@ public final class RefreshCharacterHook {
                     if (style <= 0 || !SeekBarArt.available(style)) return;
                     JitGuard.tick(param.method);
                     try {
-                        if (draw(param.thisObject, (Canvas) param.args[0], (View) param.args[1], (View) param.args[2],
-                                (float) param.args[3], (int) param.args[4], style)) param.setResult(null);
+                        View list = (View) param.args[1];
+                        if (draw(state(param.thisObject), (Canvas) param.args[0], (View) param.args[2],
+                                list.getTop() + list.getPaddingTop(), (float) param.args[3], (int) param.args[4], style))
+                            param.setResult(null);
                     } catch (Throwable t) {
                         if (!loggedFailure) {
                             loggedFailure = true;
@@ -125,9 +127,8 @@ public final class RefreshCharacterHook {
         }
     }
 
-    private static boolean draw(Object renderer, Canvas c, View list, View parent, float pull, int distance, int style) {
+    private static boolean draw(State s, Canvas c, View parent, float top, float pull, int distance, int style) {
         if (pull <= 0f || distance <= 0) return false;
-        State s = state(renderer);
         if (s.art == null || s.art.style() != style) s.art = new SeekBarArt(style);
         SeekBarArt art = s.art;
         float dp = parent.getResources().getDisplayMetrics().density;
@@ -147,7 +148,7 @@ public final class RefreshCharacterHook {
         int n = c.save();
         boolean drawn;
         try {
-            c.translate(0f, list.getTop() + list.getPaddingTop());
+            c.translate(0f, top);
             c.clipRect(0f, 0f, parent.getWidth(), open + 1f);
             c.scale(1f, sy, mid, cy);
             art.tint(null);
@@ -174,5 +175,146 @@ public final class RefreshCharacterHook {
         }
         parent.postInvalidateOnAnimation();
         return true;
+    }
+
+    // ---- Profiles: their pull to refresh is a separate spinner view, not the renderer above ----
+
+    private static int profileSpinnerId, profileContentId;
+    private static volatile boolean loggedProfile;
+
+    /**
+     * Profiles (yours and other people's, also opened from a chat) pull with their own spinner view
+     * (swipe_refresh_animated_progressbar_container) while the header is pushed down. A drawable in
+     * the parent's overlay draws the character over the gap the push opens and hides the spinner.
+     */
+    public static void attachProfile(View anyInScreen) {
+        try {
+            if (anyInScreen == null || FeatureFlags.seekBarDesign(FeatureFlags.seekBarRefresh) <= 0) return;
+            View root = anyInScreen.getRootView();
+            if (profileSpinnerId == 0) {
+                profileSpinnerId = idOf(root, "swipe_refresh_animated_progressbar_container");
+                profileContentId = idOf(root, "tab_appbar");
+            }
+            if (profileSpinnerId == 0) return;
+            attachUnder(root, 0);
+        } catch (Throwable t) {
+            if (!loggedProfile) {
+                loggedProfile = true;
+                ModuleLog.line(TAG + "profile attach failed: " + t);
+            }
+        }
+    }
+
+    private static int idOf(View root, String name) {
+        android.content.res.Resources r = root.getResources();
+        int id = r.getIdentifier(name, "id", root.getContext().getPackageName());
+        return id != 0 ? id : r.getIdentifier(name, "id", "com.instagram.android");
+    }
+
+    private static void attachUnder(View v, int depth) {
+        if (depth > 40) return;
+        if (v.getId() == profileSpinnerId && v.getParent() instanceof android.view.ViewGroup p) {
+            if (p.getTag(profileSpinnerId) == null) {
+                View content = profileContentId != 0 ? p.findViewById(profileContentId) : null;
+                if (content != null && content.getParent() == p) {
+                    ProfileDrawable d = new ProfileDrawable(v, content, p);
+                    d.setBounds(0, 0, 1 << 14, 1 << 14);
+                    p.getOverlay().add(d);
+                    p.setTag(profileSpinnerId, d);
+                    // The header moves by its translation alone, which doesn't redraw the parent or
+                    // its overlay: redraw it whenever the push changes.
+                    d.watch(p);
+                    if (!loggedProfile) {
+                        loggedProfile = true;
+                        ModuleLog.line(TAG + "profile spinner found, content at " + content.getTop() + " spinner at " + v.getTop());
+                    }
+                }
+            }
+            return;
+        }
+        if (v instanceof android.view.ViewGroup g) {
+            for (int i = 0; i < g.getChildCount(); i++) attachUnder(g.getChildAt(i), depth + 1);
+        }
+    }
+
+    private static final class ProfileDrawable extends android.graphics.drawable.Drawable {
+        final java.lang.ref.WeakReference<View> spinner, content, parent;
+        final State s = new State();
+        float lastPush;
+        long changedAt;
+        boolean hid;
+
+        ProfileDrawable(View spinner, View content, View parent) {
+            this.spinner = new java.lang.ref.WeakReference<>(spinner);
+            this.content = new java.lang.ref.WeakReference<>(content);
+            this.parent = new java.lang.ref.WeakReference<>(parent);
+        }
+
+        private float seenY = Float.NaN;
+
+        void watch(View p) {
+            android.view.ViewTreeObserver.OnPreDrawListener l = new android.view.ViewTreeObserver.OnPreDrawListener() {
+                @Override
+                public boolean onPreDraw() {
+                    View ct = content.get(), pv = parent.get();
+                    if (ct == null || pv == null || !pv.isAttachedToWindow()) {
+                        if (pv != null) pv.getViewTreeObserver().removeOnPreDrawListener(this);
+                        return true;
+                    }
+                    float y = ct.getY();
+                    if (y != seenY) {
+                        seenY = y;
+                        pv.invalidate();
+                    }
+                    return true;
+                }
+            };
+            p.getViewTreeObserver().addOnPreDrawListener(l);
+        }
+
+        @Override
+        public void draw(Canvas c) {
+            View sp = spinner.get(), ct = content.get(), p = parent.get();
+            if (sp == null || ct == null || p == null) return;
+            // Instagram's spinner stays hidden for the whole pull, also while the gap is still too
+            // small for the character, so the two never swap back and forth.
+            boolean drawn = false, hide = false;
+            try {
+                int style = FeatureFlags.seekBarDesign(FeatureFlags.seekBarRefresh);
+                // At rest the header starts where the spinner does; a pull pushes it down.
+                float push = ct.getY() - sp.getTop();
+                if (style > 0 && SeekBarArt.available(style) && push >= 1f && sp.getHeight() > 0) {
+                    hide = true;
+                    long now = SystemClock.uptimeMillis();
+                    if (Math.abs(push - lastPush) > 0.5f) {
+                        lastPush = push;
+                        changedAt = now;
+                        s.refreshing = false;
+                    } else if (!s.refreshing && now - changedAt > 180) {
+                        // The header holds still away from the top: the profile is loading.
+                        s.refreshing = true;
+                        s.since = now;
+                    }
+                    drawn = RefreshCharacterHook.draw(s, c, p, sp.getTop(), push / sp.getHeight(), sp.getHeight(), style);
+                } else {
+                    lastPush = 0f;
+                    s.refreshing = false;
+                }
+            } catch (Throwable t) {
+                if (!loggedFailure) {
+                    loggedFailure = true;
+                    ModuleLog.line(TAG + "profile draw failed, using Instagram's spinner: " + t);
+                }
+            }
+            if (android.os.Build.VERSION.SDK_INT >= 29 && hide != hid) {
+                hid = hide;
+                sp.setTransitionAlpha(hide ? 0f : 1f);
+            }
+            if (hide && !drawn) p.postInvalidateOnAnimation();
+        }
+
+        @Override public void setAlpha(int alpha) { }
+        @Override public void setColorFilter(android.graphics.ColorFilter cf) { }
+        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
     }
 }

@@ -489,6 +489,7 @@ public final class ProfileMenuHook {
      * click, so the button shows on every profile screen, own profile included.
      */
     private static void placeNow(View bar, BarState s, ViewGroup row) {
+        if (bar.isAttachedToWindow()) ps.reso.instaeclipse.mods.extras.RefreshCharacterHook.attachProfile(bar);
         try {
             if (!wantedNow() || !bar.isAttachedToWindow()) return;
             ViewGroup target = row;
