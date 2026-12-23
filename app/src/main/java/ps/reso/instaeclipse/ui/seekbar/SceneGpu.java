@@ -18,7 +18,7 @@ public final class SceneGpu {
 
     private static final String TAG = "(InstaEclipse | Scenes): ";
     private static final android.util.SparseArray<Object> RINGS = new android.util.SparseArray<>();
-    private static final Set<String> FAILED = new HashSet<>();
+    private static final Set<String> FAILED = java.util.Collections.synchronizedSet(new HashSet<>());
 
     private SceneGpu() {}
 
@@ -38,15 +38,30 @@ public final class SceneGpu {
      * new native shader, so draws already recorded keep their own values.
      */
     @Nullable
-    static synchronized RuntimeShader ring(int style) {
+    static RuntimeShader ring(int style) {
         if (!hasRing(style)) return null;
-        Object s = RINGS.get(style);
-        if (s == null) {
-            s = make("r" + style, SceneShaders.ring(style));
-            if (s == null) return null;
-            RINGS.put(style, s);
+        return cached(RINGS, style, "r" + style, () -> SceneShaders.ring(style));
+    }
+
+    /**
+     * The program for {@code style} from {@code cache}, compiled on first use. The compile runs
+     * outside any lock: a background warm-up of other designs never holds up the UI thread.
+     */
+    @Nullable
+    private static RuntimeShader cached(android.util.SparseArray<Object> cache, int style, String key,
+                                        java.util.function.Supplier<String> src) {
+        synchronized (cache) {
+            Object s = cache.get(style);
+            if (s != null) return (RuntimeShader) s;
         }
-        return (RuntimeShader) s;
+        String code = src.get();
+        RuntimeShader made = code == null ? null : make(key, code);
+        synchronized (cache) {
+            Object s = cache.get(style);
+            if (s != null) return (RuntimeShader) s;     // another thread finished first: share its program
+            if (made != null) cache.put(style, made);
+        }
+        return made;
     }
 
     private static final android.util.SparseArray<Object> SMALL = new android.util.SparseArray<>();
@@ -57,17 +72,9 @@ public final class SceneGpu {
      * then uses the full ring.
      */
     @Nullable
-    static synchronized RuntimeShader ringSmall(int style) {
+    static RuntimeShader ringSmall(int style) {
         if (!hasRing(style) || FAILED.contains("s" + style)) return null;
-        Object s = SMALL.get(style);
-        if (s == null) {
-            String src = SceneShaders.ringSmall(style);
-            if (src == null) return null;
-            s = make("s" + style, src);
-            if (s == null) return null;
-            SMALL.put(style, s);
-        }
-        return (RuntimeShader) s;
+        return cached(SMALL, style, "s" + style, () -> SceneShaders.ringSmall(style));
     }
 
     private static final android.util.SparseArray<Object> CHATS = new android.util.SparseArray<>();
@@ -77,15 +84,39 @@ public final class SceneGpu {
      * makes a new native shader, so each scene keeps its own values), or null.
      */
     @Nullable
-    public static synchronized RuntimeShader chat(int style) {
+    public static RuntimeShader chat(int style) {
         if (!hasChat(style)) return null;
-        Object s = CHATS.get(style);
-        if (s == null) {
-            s = make("c" + style, SceneShaders.chat(style));
-            if (s == null) return null;
-            CHATS.put(style, s);
+        return cached(CHATS, style, "c" + style, () -> SceneShaders.chat(style));
+    }
+
+    private static java.util.concurrent.ExecutorService compiler;
+
+    /**
+     * Compiles a chat program on its own background thread (not the stills' thread: a still
+     * waiting for this compile would otherwise wait for itself), then runs {@code done} there.
+     */
+    public static synchronized void compileChat(int style, Runnable done) {
+        if (compiler == null) compiler = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+            Thread t = new Thread(r, "IE-scene-compile");
+            t.setPriority(Thread.NORM_PRIORITY - 1);
+            t.setDaemon(true);
+            return t;
+        });
+        compiler.execute(() -> {
+            try {
+                chat(style);
+            } catch (Throwable ignored) {
+            }
+            done.run();
+        });
+    }
+
+    /** The chat program if it is already compiled, else null (never compiles on the caller's thread). */
+    @Nullable
+    public static RuntimeShader chatIfReady(int style) {
+        synchronized (CHATS) {
+            return (RuntimeShader) CHATS.get(style);
         }
-        return (RuntimeShader) s;
     }
 
     /**

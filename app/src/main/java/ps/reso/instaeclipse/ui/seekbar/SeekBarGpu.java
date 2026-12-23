@@ -101,6 +101,22 @@ final class SeekBarGpu {
         });
     }
 
+    /**
+     * A card was touched: its design compiles now on a thread of its own, not behind the rest of
+     * the grid's queue (the card shows its still picture until then, the UI never waits).
+     */
+    static void urgent(int style) {
+        if (ready(style)) return;
+        Thread t = new Thread(() -> {
+            try {
+                program(style);
+            } catch (Throwable ignored) {
+            }
+        }, "IE-shader-now");
+        t.setDaemon(true);
+        t.start();
+    }
+
     /** Compiles these designs on a background thread, in this order, so a screen full of cards opens without a freeze. */
     static void warm(int[] styles, @Nullable Runnable eachDone) {
         java.util.List<Integer> todo = new java.util.ArrayList<>();

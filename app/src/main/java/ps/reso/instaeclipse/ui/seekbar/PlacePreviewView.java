@@ -114,8 +114,33 @@ public final class PlacePreviewView extends View {
                     }
                 });
                 break;
+            case CHAT:
+                for (int st : styles) {
+                    if (st > 0 && SceneGpu.hasChat(st)) SceneGpu.compileChat(st, () -> {});
+                }
+                break;
             default:
                 break;
+        }
+    }
+
+    /**
+     * Whether a live preview of {@code style} in {@code place} can draw at once; if not, its
+     * program is compiled now, ahead of the grid's queue, and the card keeps its still meanwhile.
+     */
+    public static boolean readyOrHurry(int place, int style) {
+        if (android.os.Build.VERSION.SDK_INT < 33 || style <= 0) return true;
+        switch (place) {
+            case REELS: case FEED: case REFRESH: case TYPING:
+                if (style == CustomCharacter.STYLE || style > SeekBarArt.COUNT || SeekBarArt.gone(style) || SeekBarGpu.ready(style)) return true;
+                SeekBarArt.urgent(style);
+                return false;
+            case CHAT:
+                if (!SceneGpu.hasChat(style) || SceneGpu.chatIfReady(style) != null) return true;
+                SceneGpu.compileChat(style, () -> {});
+                return false;
+            default:
+                return true;
         }
     }
 

@@ -261,7 +261,7 @@ public final class ChatBackdropHook {
         }
     }
 
-    public static final class Backdrop extends View {
+    public static final class Backdrop extends View implements ps.reso.instaeclipse.ui.seekbar.CardStills.Pending {
         private static final float R0 = 1000f;          // shaders are made at this radius and scaled
         private static final long WAVE_MS = 1400;
         private static final float[] SX = {0.19f, 0.13f, 0.16f}, SY = {0.15f, 0.21f, 0.11f};
@@ -309,6 +309,14 @@ public final class ChatBackdropHook {
 
         private static final long STILL_MS = 40000;
         private boolean still, direct;
+        /** The scene's program is being compiled in the background; a still picture waits for it. */
+        private volatile boolean compiling;
+        private static final android.os.Handler BACKDROP_MAIN = new android.os.Handler(android.os.Looper.getMainLooper());
+
+        @Override
+        public boolean stillPending() {
+            return compiling;
+        }
 
         public void restyle(int s) {
             if (s <= 0) {
@@ -325,7 +333,22 @@ public final class ChatBackdropHook {
         private void build() {
             sky = null;
             builtColours = ps.reso.instaeclipse.ui.seekbar.CustomCharacter.coloursVersion;
-            scene = android.os.Build.VERSION.SDK_INT >= 33 ? ps.reso.instaeclipse.ui.seekbar.SceneGpu.chat(style) : null;
+            scene = android.os.Build.VERSION.SDK_INT >= 33 ? ps.reso.instaeclipse.ui.seekbar.SceneGpu.chatIfReady(style) : null;
+            compiling = scene == null && ps.reso.instaeclipse.ui.seekbar.SceneGpu.hasChat(style);
+            if (compiling) {
+                // Never compile on the UI thread: the blobs show until the scene is ready (a moment).
+                int want = style;
+                ps.reso.instaeclipse.ui.seekbar.SceneGpu.compileChat(want, () -> BACKDROP_MAIN.post(() -> {
+                    // not View.post: a detached still preview would never run it
+                    if (style != want) return;
+                    compiling = false;
+                    Object made = ps.reso.instaeclipse.ui.seekbar.SceneGpu.chatIfReady(want);
+                    if (made == null) return;
+                    scene = made;
+                    dirty = true;
+                    invalidate();
+                }));
+            }
             dirty = true;
             int[] p = StoryBarArt.palette(style);
             float[] hsv = new float[3];

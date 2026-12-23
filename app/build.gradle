@@ -15,6 +15,19 @@ def gitShortSha = {
     }
 }()
 
+// The last commit that changed how previews draw: card still pictures drawn by an older build stay
+// valid until then, so a new test build doesn't redraw every card (and stall the UI while it does).
+def artSha = {
+    try {
+        def paths = ['app/src/main/java/ps/reso/instaeclipse/ui', 'app/src/main/java/ps/reso/instaeclipse/mods/extras']
+        def p = (['git', 'log', '-1', '--format=%h', '--'] + paths).execute(null, rootDir); def t = p.text.trim()
+        def d = (['git', 'status', '--porcelain', '--'] + paths).execute(null, rootDir); def dirty = d.text.trim()
+        (p.waitFor() == 0 && t) ? t + (dirty ? '-edited' : '') : 'unknown'
+    } catch (ignored) {
+        'unknown'
+    }
+}()
+
 android {
     namespace 'ps.reso.instaeclipse'
     compileSdk 35
@@ -48,6 +61,7 @@ android {
         // Also writes ModuleLog.probe lines to the log. On in debug and preview builds; they also have "Send log" on Home.
         buildConfigField "boolean", "VERBOSE_LOG", "false"
         buildConfigField "String", "GIT_SHA", "\"${gitShortSha}\""
+        buildConfigField "String", "ART_SHA", "\"${artSha}\""
         // Same stamp in code and texts, so code never reads the texts of another build (see I18n).
         def buildStamp = "${versionCode}.${project.findProperty('ie.ota') ?: '0'}.${gitShortSha}"
         buildConfigField "String", "STAMP", "\"${buildStamp}\""

@@ -60,7 +60,7 @@ import ps.reso.instaeclipse.utils.log.ModuleLog;
  * backdrop, with a dim / readability scrim on top. Animates only while shown, at 60 fps at most
  * (30 in previews), and holds one still frame in battery saver or with animations off.
  */
-public final class WallpaperView extends FrameLayout {
+public final class WallpaperView extends FrameLayout implements ps.reso.instaeclipse.ui.seekbar.CardStills.Pending {
     private static final String TAG = "(InstaEclipse | Wallpaper) ";
     private static final float TWO_PI = (float) (Math.PI * 2);
     private static final int PREVIEW_MAX = 480;      // longest side of a preview decode
@@ -221,6 +221,29 @@ public final class WallpaperView extends FrameLayout {
         live = on;
         updateRunning();
         invalidate();
+    }
+
+    /**
+     * A grid card's still picture: one frame of the wallpaper, drawn off screen once and kept as a
+     * bitmap (see CardStills). Nothing ticks, no sensors, no player.
+     */
+    public void stillPicture() {
+        live = false;
+        if (backdrop != null) backdrop.stillFrame();
+        updateRunning();
+    }
+
+    /** Whether the kind of wallpaper {@code s} is can be shown as a still picture in a grid card. */
+    public static boolean stillable(WallpaperSpec s) {
+        return s.kind == WallpaperSpec.LIVE || s.kind == WallpaperSpec.MOVING
+                || s.kind == WallpaperSpec.CHARACTER && characterStyle(s.key) > 0
+                && characterStyle(s.key) != ps.reso.instaeclipse.ui.seekbar.CustomCharacter.STYLE;   // your picture changes: drawn live
+    }
+
+    @Override
+    public boolean stillPending() {
+        // The live program is still compiling: the still waits instead of keeping the blob stand-in.
+        return mode == M_LIVE && Build.VERSION.SDK_INT >= 33 && gpu instanceof LiveGpu g && g.program == null && !g.failed;
     }
 
     /** Frees the picture, player, sensors and children. The view shows nothing until the next setSpec. */
@@ -1187,7 +1210,8 @@ public final class WallpaperView extends FrameLayout {
         private static final ConcurrentHashMap<String, CosmeticShader.Program> CACHE = new ConcurrentHashMap<>();
 
         final String key;
-        CosmeticShader.Program program;
+        volatile CosmeticShader.Program program;
+        volatile boolean failed;
         final Paint paint = new Paint();
         RenderNode node;
 
@@ -1217,7 +1241,10 @@ public final class WallpaperView extends FrameLayout {
                     } catch (Throwable t) {
                         ModuleLog.line(TAG + "shader " + key + " failed: " + t);
                     }
-                    if (made == null || made.shader == null) return;
+                    if (made == null || made.shader == null) {
+                        g.failed = true;                 // the blob stand-in stays; a still doesn't wait for it
+                        return;
+                    }
                     CACHE.put(key, made);
                 }
                 final CosmeticShader.Program done = made;

@@ -146,6 +146,7 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
      */
     private void wake() {
         PlacePreviewView.scrolled();
+        CardStills.scrolling();
         if (pressed >= 0 && !(pressed < options.size() && options.get(pressed) == chosen())) {
             int k = pressed;                                     // the finger became a scroll: that card goes still again
             pressed = -1;
@@ -392,6 +393,8 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
     private final java.util.List<View> lives = new java.util.ArrayList<>();
     /** The card under the finger, or -1. */
     private int pressed = -1;
+    /** Bumped when a card waits to go live, so only the newest wait goes on. */
+    private int liveWait, liveFor = -1, liveTries;
 
     /** Whether the pack that starts at option k holds the chosen option (it opens by itself). */
     private static boolean packHas(java.util.List<Integer> options, java.util.Map<Integer, Integer> heads, int k, int now) {
@@ -544,6 +547,19 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
     /** Puts the live preview on card k (chosen, or under the finger). */
     private void showLive(int k) {
         if (k < 0 || k >= cards.size() || lives.get(k) != null) return;
+        if (liveFor != k) {
+            liveFor = k;
+            liveTries = 0;
+        }
+        if (liveTries++ < 40 && !PlacePreviewView.readyOrHurry(place, styleOf(options.get(k)))) {   // at most ~5 s
+            // Still compiling: the card keeps its still picture and goes live once the program is there.
+            int at = place, gen = ++liveWait;
+            placeBox.postDelayed(() -> {
+                if (at != place || gen != liveWait || isDestroyed() || k >= options.size()) return;
+                if (pressed == k || options.get(k) == chosen()) showLive(k);
+            }, 120);
+            return;
+        }
         boolean night = Appearance.isNight(this);
         View preview = PlacePreviewView.make(this, place, styleOf(options.get(k)), night);
         if (preview instanceof SeekBarPreviewView bar) {

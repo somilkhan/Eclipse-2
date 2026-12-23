@@ -123,6 +123,12 @@ public final class SeekBarArt {
         SeekBarGpu.warm(java.util.Arrays.copyOf(gpu, n), eachDone);
     }
 
+    /** A card of this design was touched: compile it ahead of the grid's queue. */
+    public static void urgent(int style) {
+        if (android.os.Build.VERSION.SDK_INT >= 33 && style > 0 && style <= COUNT && style != CustomCharacter.STYLE && !gone(style))
+            SeekBarGpu.urgent(style);
+    }
+
     /** The colour for the played part (red, green, blue, 0..1), or null for the design's own. */
     public void tint(float[] rgb) {
         tint = rgb;

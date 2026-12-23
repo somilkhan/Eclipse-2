@@ -54,7 +54,7 @@ import ps.reso.instaeclipse.utils.toast.IeToast;
  * living background, what a chat shows while nothing is picked) and Instagram's own. Under them
  * the tabs Live (shaders), Moving (tilt scenes),
  * Library (hosted images, downloaded when chosen) and Your own (photo, GIF or video from the
- * gallery). Every card plays its wallpaper live while it is on screen. The choice applies to all
+ * gallery). Cards show a still picture; only the chosen one plays, while on screen. The choice applies to all
  * chats or only the open one, per light / dark mode, with dim, blur, motion and readability options.
  */
 public final class WallpaperBrowser {
@@ -134,6 +134,8 @@ public final class WallpaperBrowser {
         sheet.onDismiss(() -> {
             for (WallpaperView v : cards) v.release();
             cards.clear();
+            livesOn.clear();
+            ps.reso.instaeclipse.ui.seekbar.CardStills.cancelPending();
         });
         buildScope();
         buildTabs();
@@ -144,13 +146,17 @@ public final class WallpaperBrowser {
         sheet.show();
     }
 
-    private final ViewTreeObserver.OnScrollChangedListener scrollWatch = this::updateLive;
+    private final ViewTreeObserver.OnScrollChangedListener scrollWatch = () -> {
+        ps.reso.instaeclipse.ui.seekbar.CardStills.scrolling();
+        updateLive();
+    };
     private final ViewTreeObserver.OnGlobalLayoutListener layoutWatch = this::updateLive;
 
-    /** Only cards on screen play. */
+    /** Only the chosen card plays, and only while it is on screen; the others hold their first frame. */
     private void updateLive() {
         for (WallpaperView v : cards) {
-            boolean on = v.isShown() && v.getGlobalVisibleRect(tmp) && tmp.height() > 0;
+            boolean chosen = v.getParent() instanceof View p && p.isSelected();
+            boolean on = chosen && v.isShown() && v.getGlobalVisibleRect(tmp) && tmp.height() > 0;
             v.setLive(on);
         }
     }
@@ -218,6 +224,9 @@ public final class WallpaperBrowser {
     private void buildGrid() {
         for (WallpaperView v : cards) v.release();
         cards.clear();
+        stillSpecs.clear();
+        livesOn.clear();
+        ps.reso.instaeclipse.ui.seekbar.CardStills.cancelPending();
         cardFrames.clear();
         cardKeys.clear();
         grid.removeAllViews();
@@ -353,6 +362,18 @@ public final class WallpaperBrowser {
             off.setGravity(Gravity.CENTER);
             off.setPadding(sheet.dp(12), sheet.dp(8), sheet.dp(12), sheet.dp(36));
             f.addView(off, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        } else if (stillable(s)) {
+            // A still picture of the wallpaper (drawn once off screen, kept); only the chosen card runs live.
+            ImageView still = new ImageView(sheet.ctx);
+            still.setScaleType(ImageView.ScaleType.FIT_XY);
+            still.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            String sk = stillKey(s);
+            still.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                if (r - l > 0 && (r - l != or - ol || b - t != ob - ot))
+                    ps.reso.instaeclipse.ui.seekbar.CardStills.show(still, sk, r - l, b - t, () -> stillView(s));
+            });
+            f.addView(still, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            stillSpecs.put(f, s);
         } else {
             WallpaperView v = new WallpaperView(sheet.ctx);
             v.setDarkMode(dark);
@@ -387,7 +408,66 @@ public final class WallpaperBrowser {
         return spec.kind + ":" + spec.key;
     }
 
+    /** Cards that show a still picture, with the wallpaper each stands for. */
+    private final java.util.Map<View, WallpaperSpec> stillSpecs = new java.util.HashMap<>();
+    /** The live wallpaper over the chosen still card, by card. */
+    private final java.util.Map<View, WallpaperView> livesOn = new java.util.HashMap<>();
+
+    /** Whether a card shows a still picture: built-in live and moving looks, character scenes, downloaded live ones. */
+    private boolean stillable(WallpaperSpec s) {
+        if (android.os.Build.VERSION.SDK_INT < 29) return false;
+        if (WallpaperView.stillable(s)) return true;
+        if (s.kind != WallpaperSpec.CATALOG) return false;
+        CosmeticCatalog.Item it = CosmeticStore.installed(act, s.key);
+        return it != null && CosmeticCatalog.WALL_LIVE.equals(it.kind) && android.os.Build.VERSION.SDK_INT >= 33;
+    }
+
+    /** What a card's still depends on: the look, its version (downloads), light or dark. */
+    private String stillKey(WallpaperSpec s) {
+        String v = "";
+        if (s.kind == WallpaperSpec.CATALOG) {
+            CosmeticCatalog.Item it = CosmeticStore.installed(act, s.key);
+            v = it == null ? "" : "_v" + it.version();
+        }
+        if (s.kind == WallpaperSpec.CHARACTER) v = "_c" + WallpaperView.characterStyle(s.key);
+        return "wp" + s.kind + "_" + s.key.replaceAll("[^A-Za-z0-9]", "") + v + (dark ? "_n" : "_d");
+    }
+
+    /** A detached wallpaper held at one moment, for a card's still picture. */
+    private View stillView(WallpaperSpec s) {
+        if (!sheet.isShowing()) return null;
+        WallpaperView v = new WallpaperView(sheet.ctx);
+        v.setDarkMode(dark);
+        v.setTiltEnabled(false);
+        v.setSpec(s, true);
+        v.stillPicture();
+        return v;
+    }
+
+    /** The chosen still card runs its wallpaper live on top of the picture; the others stop and free it. */
+    private void setLive(View f, boolean on) {
+        WallpaperSpec s = stillSpecs.get(f);
+        if (s == null || !(f instanceof FrameLayout frame)) return;
+        WallpaperView live = livesOn.get(f);
+        if (on && live == null) {
+            WallpaperView v = new WallpaperView(sheet.ctx);
+            v.setDarkMode(dark);
+            v.setTiltEnabled(false);
+            v.setSpec(s, true);
+            frame.addView(v, 1, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            livesOn.put(f, v);
+            cards.add(v);
+            frame.post(this::updateLive);
+        } else if (!on && live != null) {
+            live.release();
+            cards.remove(live);
+            livesOn.remove(f);
+            frame.removeView(live);
+        }
+    }
+
     private void mark(View f, boolean selected) {
+        setLive(f, selected);
         GradientDrawable ring = new GradientDrawable();
         ring.setCornerRadius(sheet.dp(20));
         ring.setColor(Color.TRANSPARENT);
@@ -399,6 +479,7 @@ public final class WallpaperBrowser {
     private void remark() {
         String now = selKey();
         for (int i = 0; i < cardFrames.size(); i++) mark(cardFrames.get(i), cardKeys.get(i).equals(now));
+        updateLive();
     }
 
     private FrameLayout frame() {
