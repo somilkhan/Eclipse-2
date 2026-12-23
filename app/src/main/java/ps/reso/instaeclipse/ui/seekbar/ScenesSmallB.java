@@ -15,12 +15,12 @@ final class ScenesSmallB {
             case 17: return REAPER;
             case 18: return STRETCH;
             case 19: return CHARGE;
-            case 22: return PALESTINE;
-            case 23: return FRANCE;
-            case 24: return UK;
-            case 25: return ENGLAND;
-            case 26: return RUSSIA;
-            case 27: return INDIA;
+            case 22: return PalestineScene.SMALL;
+            case 23: return FranceScene.SMALL;
+            case 24: return UkScene.SMALL;
+            case 25: return EnglandScene.SMALL;
+            case 26: return RussiaScene.SMALL;
+            case 27: return IndiaScene.SMALL;
             case 28: return NINJA;
             case 29: return SEA;
             default: return null;
@@ -137,123 +137,11 @@ final class ScenesSmallB {
             }
             """;
 
-    // Palestine: keffiyeh band, one big watermelon slice rocking round it.
-    static final String PALESTINE = """
-            float4 ring(float2 p) {
-                float4 c = sBand(p, float3(0.97, 0.96, 0.93), float3(0.12, 0.12, 0.12), fit(2.0));
-                float k = 2.5;
-                float2 q = sAt(p, uT / 24.0, k) - float2(0.0, 0.25);
-                float r = 0.18 * sin(uT * TAU / 4.0), cr = cos(r), sr = sin(r);
-                q = float2(cr * q.x + sr * q.y, -sr * q.x + cr * q.y);
-                float2 m = q - float2(0.0, 0.7);
-                float disc = max(sdCircle(m, 0.68), m.y);
-                c = sPart(c, disc, k, float3(0.13, 0.48, 0.2));
-                c = sCol(c, max(sdCircle(m, 0.55), m.y), k, float3(0.95, 0.96, 0.86));
-                c = sCol(c, max(sdCircle(m, 0.47), m.y), k, float3(0.86, 0.15, 0.17));
-                c = sCol(c, sdEllipse(float2(abs(m.x) - 0.2, m.y + 0.2), float2(0.06, 0.09)), k, float3(0.08, 0.05, 0.05));
-                return c;
-            }
-            """;
 
-    // France: iron rail band, one big gilded fleur-de-lis riding round it.
-    static final String FRANCE = """
-            float4 ring(float2 p) {
-                float4 c = sBand(p, float3(0.16, 0.17, 0.21), float3(0.5, 0.52, 0.58), fit(3.0));
-                float k = 2.6;
-                float2 q = sAt(p, uT / 24.0, k);
-                q.y -= 0.05 * sin(uT * TAU / 3.0);
-                float2 s = float2(abs(q.x), q.y);
-                float d = min(sdEllipse(q - float2(0.0, 0.88), float2(0.17, 0.46)),
-                        max(sdCircle(s - float2(0.3, 0.74), 0.27), -sdCircle(s - float2(0.47, 0.9), 0.24)));
-                d = min(d, sdBox(q - float2(0.0, 0.52), float2(0.4, 0.08)));
-                d = min(d, sdEllipse(q - float2(0.0, 0.3), float2(0.13, 0.13)));
-                float gl = fract(uT / 4.0);
-                float3 gold = mix(float3(0.85, 0.64, 0.26), float3(1.0, 0.92, 0.65), exp(-pow((q.x + q.y - 3.0 * gl * 2.0 + 1.0) * 3.0, 2.0)));
-                c = sPart(c, d, k, gold);
-                return c;
-            }
-            """;
 
-    // UK: dark wet road with a dashed white line, one big red double-decker driving round.
-    static final String UK = """
-            float4 ring(float2 p) {
-                float4 c = sBand(p, float3(0.22, 0.23, 0.26), float3(0.22, 0.23, 0.26), 1.0);
-                float id;
-                float2 g = cells(p, fit(3.0), 0.0, id);
-                c = over(c, float3(0.92, 0.92, 0.88), fill(max(abs(g.x) - 0.7, abs(g.y) - 0.15)));
-                float k = 2.4;
-                float2 q = sAt(p, uT / 24.0, k);
-                float body = sdBox(q - float2(0.0, 0.78), float2(0.72, 0.46)) - 0.06;
-                float wh = min(sdCircle(q - float2(-0.42, 0.3), 0.15), sdCircle(q - float2(0.42, 0.3), 0.15));
-                c = sInk(c, min(body, wh), k);
-                c = sCol(c, body, k, float3(0.82, 0.1, 0.1));
-                float win = max(abs(q.x) - 0.6, min(abs(q.y - 1.0) - 0.09, abs(q.y - 0.64) - 0.08));
-                c = sCol(c, win, k, float3(0.98, 0.9, 0.62));
-                c = sCol(c, wh, k, float3(0.08));
-                return c;
-            }
-            """;
 
-    // England: navy and gold band, one Queen's Guard in a red tunic and a tall black bearskin.
-    static final String ENGLAND = """
-            float4 ring(float2 p) {
-                float4 c = sBand(p, float3(0.1, 0.14, 0.34), float3(0.9, 0.72, 0.3), fit(3.0));
-                float k = 2.4;
-                float2 q = sAt(p, uT / 24.0, k);
-                float s = sin(uT * TAU);
-                float legs = min(sdSeg(q, float2(-0.1, 0.45), float2(-0.1 - 0.1 * s, 0.2)),
-                        sdSeg(q, float2(0.1, 0.45), float2(0.1 + 0.1 * s, 0.2))) - 0.09;
-                float tunic = sdBox(q - float2(0.0, 0.66), float2(0.25, 0.22)) - 0.05;
-                float gun = sdSeg(q, float2(0.28, 0.6), float2(0.28, 1.25)) - 0.06;
-                float head = sdCircle(q - float2(0.05, 1.0), 0.17);
-                float cap = sdEllipse(q - float2(-0.02, 1.3), float2(0.22, 0.28));
-                c = sInk(c, min(min(legs, min(tunic, gun)), min(head, cap)), k);
-                c = sCol(c, legs, k, float3(0.22, 0.24, 0.34));
-                c = sCol(c, gun, k, float3(0.7, 0.72, 0.76));
-                c = sCol(c, tunic, k, float3(0.9, 0.1, 0.12));
-                c = sCol(c, max(tunic, abs(q.y - 0.55) - 0.06), k, float3(0.97, 0.96, 0.94));
-                c = sCol(c, head, k, float3(0.95, 0.76, 0.62));
-                c = sCol(c, cap, k, float3(0.07, 0.07, 0.08));
-                return c;
-            }
-            """;
 
-    // Russia: black and gold khokhloma band, one big red matryoshka rocking round it.
-    static final String RUSSIA = """
-            float4 ring(float2 p) {
-                float4 c = sBand(p, float3(0.08, 0.06, 0.05), float3(0.92, 0.7, 0.24), fit(3.0));
-                float k = 2.4;
-                float2 q = sAt(p, uT / 24.0, k) - float2(0.0, 0.22);
-                float r = 0.2 * sin(uT * TAU / 2.0), cr = cos(r), sr = sin(r);
-                q = float2(cr * q.x + sr * q.y, -sr * q.x + cr * q.y);
-                float d = smin(sdEllipse(q - float2(0.0, 0.38), float2(0.42, 0.4)), sdCircle(q - float2(0.0, 0.88), 0.28), 0.1);
-                c = sPart(c, d, k, float3(0.84, 0.12, 0.1));
-                c = sCol(c, sdEllipse(q - float2(0.0, 0.32), float2(0.24, 0.24)), k, float3(0.98, 0.84, 0.5));
-                c = sCol(c, sdCircle(q - float2(0.0, 0.88), 0.17), k, float3(0.98, 0.88, 0.76));
-                return c;
-            }
-            """;
 
-    // India: marigold garland band, one big clay diya with a flame bending as it rides.
-    static final String INDIA = """
-            float4 ring(float2 p) {
-                float4 c = sBand(p, float3(1.0, 0.55, 0.08), float3(1.0, 0.78, 0.16), fit(2.0));
-                float k = 2.5;
-                float2 q = sAt(p, uT / 24.0, k);
-                float bowl = max(sdEllipse(q - float2(-0.05, 0.62), float2(0.5, 0.42)), q.y - 0.62);
-                bowl = smin(bowl, sdSeg(q, float2(0.2, 0.55), float2(0.6, 0.66)) - 0.08, 0.08);
-                float w = 0.08 * sin(uT * TAU * 2.0);
-                float2 f = q - float2(0.52, 0.7);
-                f.x += f.y * f.y * (0.35 + w * 2.0);
-                float flame = sdEllipse(f - float2(0.0, 0.34), float2(0.2, 0.34 + w));
-                c = sInk(c, min(bowl, flame), k);
-                c = sCol(c, bowl, k, float3(0.72, 0.34, 0.16));
-                c = sCol(c, max(bowl, abs(q.y - 0.5) - 0.05), k, float3(0.95, 0.72, 0.3));
-                c = sCol(c, flame, k, float3(1.0, 0.78, 0.18));
-                c = sCol(c, sdEllipse(f - float2(0.0, 0.26), float2(0.09, 0.16)), k, float3(1.0, 0.95, 0.7));
-                return c;
-            }
-            """;
 
     // Ninja: indigo cloth band, one dashing ninja with the eye slit and red headband tails flying.
     static final String NINJA = """
