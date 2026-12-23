@@ -107,6 +107,26 @@ public final class FeedPostPartsHook {
             ModuleLog.line(TAG + "⚠️ row_feed_button_like id not found");
         }
 
+        // Compose feed (460): the heart is a static composable (Composer, ?, MediaUfiUiState, ?, ?, int, int,
+        // boolean) -> void, X.05Ey.A01 on 460; the only static void method with that shape. Not calling it
+        // leaves the heart and its count out of the bar.
+        Class<?> ufiState = findUfiState(bridge, cl);
+        if (ufiState != null) {
+            try {
+                List<MethodData> found = DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
+                        .modifiers(Modifier.STATIC).returnType("void")
+                        .paramTypes(null, null, ufiState.getName(), null, null, "int", "int", "boolean")));
+                if (found.size() == 1) {
+                    Method m = found.get(0).getMethodInstance(cl);
+                    if (hookNoCall(m, flag, "like button (compose)")) hooked++;
+                } else {
+                    ModuleLog.line(TAG + "⚠️ compose like button: " + found.size() + " candidates");
+                }
+            } catch (Throwable t) {
+                ModuleLog.line(TAG + "⚠️ compose like button: " + t);
+            }
+        }
+
         // "Liked by ... and N others" line under the bar.
         Method likesLine = renderOfClassUsingString(bridge, cl, LIKES_LINE_STRING, ctxType, outType);
         if (likesLine != null && hookNoComponent(likesLine, flag, "likes line")) hooked++;
@@ -266,6 +286,25 @@ public final class FeedPostPartsHook {
                 }
             });
             ModuleLog.line(TAG + what + " component " + m.getDeclaringClass().getName() + "." + m.getName());
+            return true;
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "⚠️ " + what + " hook: " + t);
+            return false;
+        }
+    }
+
+    /** Skips a void composable / method entirely while the flag is on. */
+    private static boolean hookNoCall(Method m, Flag flag, String what) {
+        try {
+            XposedBridge.hookMethod(m, new XC_MethodHook() {
+                @Override
+                protected void beforeHookedMethod(MethodHookParam param) { JitGuard.tick(param.method);
+                    if (!flag.on()) return;
+                    param.setResult(null);
+                    logOnce(what + " hidden");
+                }
+            });
+            ModuleLog.line(TAG + what + " " + m.getDeclaringClass().getName() + "." + m.getName());
             return true;
         } catch (Throwable t) {
             ModuleLog.line(TAG + "⚠️ " + what + " hook: " + t);
