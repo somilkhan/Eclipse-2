@@ -1503,8 +1503,11 @@ public final class PatcherActivity extends SubScreenActivity {
         android.content.ClipboardManager cm = getSystemService(android.content.ClipboardManager.class);
         if (cm == null) return;
         cm.setPrimaryClip(android.content.ClipData.newPlainText("InstaEclipse", String.join("\n", flow.log)));
-        ps.reso.instaeclipse.utils.toast.IeToast.makeText(this, getString(R.string.ig_si_copied),
-                android.widget.Toast.LENGTH_SHORT).show();
+        // Android 13+ shows its own copied preview; say it only on older ones.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            ps.reso.instaeclipse.utils.toast.IeToast.makeText(this, getString(R.string.ig_si_copied),
+                    android.widget.Toast.LENGTH_SHORT).show();
+        }
     }
 
     // ------------------------------------------------------------------ clean-up
