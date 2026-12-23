@@ -62,10 +62,27 @@ public final class MusicArt {
     private static float dashW = -1f;
     private static int dashKind = -1;
 
+    /** A vibe's own things riding round its ring (drawn over the shaded tube), turning with {@code deg}. */
+    static void vibeMotifs(Canvas c, int style, float cx, float cy, float r, float w, float deg, Paint p) {
+        float circ = (float) (Math.PI * 2 * r);
+        int n = Math.max(6, Math.round(circ / (w * 2.4f)));
+        boolean flat = w < 4f;
+        for (int i = 0; i < n; i++) {
+            double a = Math.toRadians(deg + i * 360f / n);
+            float x = cx + (float) Math.sin(a) * r, y = cy - (float) Math.cos(a) * r;
+            float bob = 1f + 0.12f * (float) Math.sin(a * 3 + deg * 0.05f);
+            Motifs.draw(c, p, style, i, x, y, w * 0.62f * bob, (float) Math.toDegrees(a), 1f, flat);
+        }
+        p.setShader(null);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(w);
+    }
+
     /** The pattern on a vibe's ring, turning with {@code deg}. Leaves the paint stroking without a shader. */
     static void ringMotif(Canvas c, int style, float cx, float cy, float r, float w, float deg, Paint p) {
         int k = mood(style);
         float circ = (float) (Math.PI * 2 * r);
+        if (style >= 38 && Motifs.has(style)) return;   // a vibe draws its own things on top, see vibeMotifs
         if (dash == null || dashW != w || dashKind != k) {
             float[] iv;
             switch (k) {

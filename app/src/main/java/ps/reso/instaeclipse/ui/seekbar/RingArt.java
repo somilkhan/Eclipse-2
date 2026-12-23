@@ -167,6 +167,7 @@ public final class RingArt {
         light.setLocalMatrix(m);
         shade(light);
         c.drawCircle(cx, cy, r, p);
+        if (style >= 38 && Motifs.has(style)) MusicArt.vibeMotifs(c, style, cx, cy, r, w, -t * 70f, p);
 
         if (look == THREAD) {                    // stitches running along the tube
             p.setShader(null);
