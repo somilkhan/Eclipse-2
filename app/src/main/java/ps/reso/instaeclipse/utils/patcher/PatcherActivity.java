@@ -378,6 +378,11 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
 
     @Override
     protected void onDestroy() {
+        // Leaving the patcher: the patched file (several hundred MB) isn't needed any more.
+        if (isFinishing() && !installing && !saving && worker == null && patchedApk != null) {
+            //noinspection ResultOfMethodCallIgnored
+            patchedApk.delete();
+        }
         SessionInstaller.forget(this);
         if (worker != null) worker.shutdown();
         worker = null;
@@ -710,6 +715,8 @@ public final class PatcherActivity extends SubScreenActivity implements SessionI
 
     private void refresh() {
         if (fileRow == null) return;
+        // Android may have removed it to make room (it used to live in the cache): never offer a missing file.
+        if (patchedApk != null && worker == null && !installing && !saving && !patchedApk.isFile()) patchedApk = null;
         boolean running = worker != null, busy = running || installing;
         fileRow.support(fromPhone && phone != null ? getString(R.string.patch_file_phone, phone.version)
                 : sourceUri == null ? getString(phone != null && phone.maker == InstalledInstagram.Maker.SHARED_KEY

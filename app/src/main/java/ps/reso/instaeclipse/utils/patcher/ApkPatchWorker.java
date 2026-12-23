@@ -138,6 +138,8 @@ public final class ApkPatchWorker {
             File workDir = new File(context.getCacheDir(), "patcher");
             //noinspection ResultOfMethodCallIgnored
             workDir.mkdirs();
+            // The last patched file is no longer needed once a new patch starts.
+            InstagramFile.clear(keptDir(context));
             clean(workDir, null);
             File input = new File(workDir, "patch-input.apk");
 
@@ -363,6 +365,7 @@ public final class ApkPatchWorker {
             boolean saved = outputFolder == null || cancelled.get() || copyToFolder(successFile, outputFolder);
             if (cancelled.get()) { postCancelled(); return; }
             clean(workDir, successFile);
+            successFile = keep(context, successFile);
             String version = parsed.versionName == null ? "" : parsed.versionName;
             File success = successFile;
             long code = parsed.getLongVersionCode();
@@ -410,6 +413,22 @@ public final class ApkPatchWorker {
     /** The picked file, its parts, the patched parts and the new bundle, with room for what is added. */
     static long spaceNeeded(long input, boolean bundle) {
         return (bundle ? 4 : 2) * input + 150L * 1024 * 1024;
+    }
+
+    /** Where the patched file waits to be installed or saved: not the cache, which Android empties when it needs room. */
+    static File keptDir(Context context) {
+        return new File(context.getNoBackupFilesDir(), "patched");
+    }
+
+    /** Moves the patched file out of the cache; the cache copy stays when it can't be moved. */
+    private static File keep(Context context, File patched) {
+        File dir = keptDir(context);
+        InstagramFile.clear(dir);
+        if (!dir.isDirectory() && !dir.mkdirs()) return patched;
+        File kept = new File(dir, patched.getName());
+        if (patched.renameTo(kept)) return kept;
+        ModuleLog.line("[patcher] could not move the patched file out of the cache");
+        return patched;
     }
 
     /** Deletes what earlier runs left behind, except {@code keep} and the small loader files. */
