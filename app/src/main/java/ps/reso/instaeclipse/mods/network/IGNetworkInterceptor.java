@@ -206,7 +206,14 @@ public class IGNetworkInterceptor {
             hookActiveStatus(classLoader);
 
             // Locate the TigonServiceLayer class dynamically
-            Class<?> tigonClass = classLoader.loadClass("com.instagram.api.tigon.TigonServiceLayer");
+            Class<?> tigonClass;
+            try {
+                tigonClass = classLoader.loadClass("com.instagram.api.tigon.TigonServiceLayer");
+            } catch (Throwable t) {
+                ModuleLog.line("(InstaEclipse | Interceptor): ❌ TigonServiceLayer not found, network hook not attached: " + t);
+                markRequestFeaturesBroken("Instagram's network layer (TigonServiceLayer) was not found");
+                return;
+            }
             Method[] methods = tigonClass.getDeclaredMethods();
 
             Class<?> random_param_1 = null;
@@ -434,11 +441,22 @@ public class IGNetworkInterceptor {
                 FeatureStatusTracker.setHooked("HideSearchSuggestions");
                 hookChainEntry(classLoader, random_param_1, random_param_2, random_param_3, dropHook);
             } else {
-                ModuleLog.line("(InstaEclipse | Interceptor): Could not resolve required classes or fields.");
+                ModuleLog.line("(InstaEclipse | Interceptor): ❌ network hook not attached: could not resolve"
+                        + " startRequest's classes or the request URI field");
+                markRequestFeaturesBroken("Instagram's network request shape was not recognised");
             }
 
-        } catch (Exception e) {
-            ModuleLog.line("(InstaEclipse | Interceptor): ❌ " + e.getMessage());
+        } catch (Throwable e) {
+            ModuleLog.line("(InstaEclipse | Interceptor): ❌ network hook not attached: " + e);
+            markRequestFeaturesBroken("The network hook could not attach: " + e.getClass().getSimpleName());
+        }
+    }
+
+    /** The features the request drop hook serves (the same list it reports hooked on success). */
+    private static void markRequestFeaturesBroken(String reason) {
+        for (String name : new String[]{"GhostLive", "HideDmSuggestions", "SpoofLastSeen",
+                "DisableDiscoverPeople", "FollowerToast", "HideExploreGrid", "HideSearchSuggestions"}) {
+            FeatureStatusTracker.setBroken(name, reason);
         }
     }
 
