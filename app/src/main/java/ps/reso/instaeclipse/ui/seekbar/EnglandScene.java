@@ -223,24 +223,33 @@ final class EnglandScene {
 
     // England: navy and gold band, one Queen's Guard in a red tunic and a tall black bearskin.
     static final String SMALL = """
+            // Shade a flat part like a rounded solid: o = offset from the part's centre / its size.
+            float3 enLit(float3 c, float2 o, float2 ls) {
+                float l = clamp(dot(o, ls), -1.0, 1.0);
+                float sp = exp(-dot(o - ls * 0.45, o - ls * 0.45) * 14.0);
+                return c * (0.78 + 0.42 * l) + sp * 0.35;
+            }
             float4 ring(float2 p) {
-                float4 c = sBand(p, float3(0.1, 0.14, 0.34), float3(0.9, 0.72, 0.3), fit(3.0));
-                float k = 2.4;
-                float2 q = sAt(p, uT / 24.0, k);
-                float s = sin(uT * TAU);
-                float legs = min(sdSeg(q, float2(-0.1, 0.45), float2(-0.1 - 0.1 * s, 0.2)),
-                        sdSeg(q, float2(0.1, 0.45), float2(0.1 + 0.1 * s, 0.2))) - 0.09;
-                float tunic = sdBox(q - float2(0.0, 0.66), float2(0.25, 0.22)) - 0.05;
-                float gun = sdSeg(q, float2(0.28, 0.6), float2(0.28, 1.25)) - 0.06;
-                float head = sdCircle(q - float2(0.05, 1.0), 0.17);
-                float cap = sdEllipse(q - float2(-0.02, 1.3), float2(0.22, 0.28));
-                c = sInk(c, min(min(legs, min(tunic, gun)), min(head, cap)), k);
-                c = sCol(c, legs, k, float3(0.22, 0.24, 0.34));
-                c = sCol(c, gun, k, float3(0.7, 0.72, 0.76));
-                c = sCol(c, tunic, k, float3(0.9, 0.1, 0.12));
-                c = sCol(c, max(tunic, abs(q.y - 0.55) - 0.06), k, float3(0.97, 0.96, 0.94));
-                c = sCol(c, head, k, float3(0.95, 0.76, 0.62));
-                c = sCol(c, cap, k, float3(0.07, 0.07, 0.08));
+                float4 c = sBand(p, float3(0.74, 0.07, 0.1), float3(0.72, 0.54, 0.2), fit(4.0));
+                float k = 2.7, a = uT / 24.0;
+                float2 q = sAt(p, a, k);
+                if (abs(q.x) > 0.8 || q.y < -0.6 || q.y > 1.3) return c;
+                float g = a * TAU;
+                float2 lsc = normalize(float2(-0.5, -0.8));
+                float2 ls = float2(dot(lsc, float2(cos(g), sin(g))), -dot(lsc, float2(sin(g), -cos(g))));
+                q.y -= 0.03 * abs(sin(uT * TAU / 1.5));
+                float tunic = sdBox(q - float2(0.0, 0.04), float2(0.3, 0.16)) - 0.1;
+                float head = sdCircle(q - float2(0.0, 0.4), 0.15);
+                float cap = sdEllipse(q - float2(0.0, 0.82), float2(0.23, 0.33));
+                c = sInk(c, min(min(tunic, head), cap), k);
+                c = sCol(c, tunic, k, enLit(float3(0.82, 0.08, 0.11), (q - float2(0.0, 0.06)) / 0.4, ls));
+                c = sCol(c, max(tunic, abs(q.y + 0.07) - 0.05), k, enLit(float3(0.97, 0.96, 0.93), float2(q.x / 0.4, 0.0), ls));
+                c = sCol(c, max(tunic, abs(q.y - 0.27) - 0.04), k, float3(0.1, 0.12, 0.3));
+                c = sCol(c, head, k, enLit(float3(0.95, 0.76, 0.62), (q - float2(0.0, 0.4)) / 0.15, ls));
+                float2 cq = (q - float2(0.0, 0.82)) / float2(0.23, 0.33);
+                float fur = 0.9 + 0.1 * sin(q.x * 70.0 + q.y * 40.0);
+                c = sCol(c, cap, k, enLit(float3(0.11, 0.1, 0.12) * fur, cq, ls));
+                c = sCol(c, max(abs(length(q - float2(0.0, 0.43)) - 0.15) - 0.022, q.y - 0.36), k, float3(0.95, 0.75, 0.3));
                 return c;
             }
             """;
