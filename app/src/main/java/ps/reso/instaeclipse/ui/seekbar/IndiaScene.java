@@ -348,23 +348,39 @@ final class IndiaScene {
             }
             """;
 
-    // India: marigold garland band, one big clay diya with a flame bending as it rides.
     static final String SMALL = """
+            // India: marble and jade band; a tiger's head sticker patrols the bottom arc, always upright.
             float4 ring(float2 p) {
-                float4 c = sBand(p, float3(1.0, 0.55, 0.08), float3(1.0, 0.78, 0.16), fit(2.0));
-                float k = 2.5;
-                float2 q = sAt(p, uT / 24.0, k);
-                float bowl = max(sdEllipse(q - float2(-0.05, 0.62), float2(0.5, 0.42)), q.y - 0.62);
-                bowl = smin(bowl, sdSeg(q, float2(0.2, 0.55), float2(0.6, 0.66)) - 0.08, 0.08);
-                float w = 0.08 * sin(uT * TAU * 2.0);
-                float2 f = q - float2(0.52, 0.7);
-                f.x += f.y * f.y * (0.35 + w * 2.0);
-                float flame = sdEllipse(f - float2(0.0, 0.34), float2(0.2, 0.34 + w));
-                c = sInk(c, min(bowl, flame), k);
-                c = sCol(c, bowl, k, float3(0.72, 0.34, 0.16));
-                c = sCol(c, max(bowl, abs(q.y - 0.5) - 0.05), k, float3(0.95, 0.72, 0.3));
-                c = sCol(c, flame, k, float3(1.0, 0.78, 0.18));
-                c = sCol(c, sdEllipse(f - float2(0.0, 0.26), float2(0.09, 0.16)), k, float3(1.0, 0.95, 0.7));
+                float4 c = sBand(p, float3(0.94, 0.92, 0.88), float3(0.2, 0.5, 0.33), fit(2.0));
+                float k = 4.2;
+                float g = (0.5 + 0.08 * sin(uT * TAU / 24.0)) * TAU;
+                float2 ctr = float2(sin(g), -cos(g)) * (uR - 1.6 * uW);
+                float2 q = (p - ctr) / (k * uW);
+                q.y = -q.y;
+                q = rot(q, 0.12 * sin(uT * TAU / 6.0));
+                float2 m = float2(abs(q.x), q.y);
+                float head = smin(sdEllipse(q - float2(0.0, 0.05), float2(0.5, 0.44)), sdEllipse(m - float2(0.3, -0.12), float2(0.32, 0.26)), 0.1);
+                float ear = sdCircle(m - float2(0.34, 0.38), 0.15);
+                c = sInk(c, min(head, ear), k);
+                c = sCol(c, ear, k, float3(0.1, 0.08, 0.07));
+                c = sCol(c, sdCircle(m - float2(0.35, 0.37), 0.06), k, float3(0.97, 0.95, 0.9));
+                // Shaded like a ball: key light from the top left, one highlight.
+                float3 nn = normalize(float3(q / 0.55, sqrt(max(1.0 - dot(q, q) / 0.3, 0.05))));
+                float lit = clamp(dot(nn, normalize(float3(-0.5, 0.6, 0.65))), 0.0, 1.0);
+                float3 org = float3(0.95, 0.47, 0.08) * (0.62 + 0.5 * lit);
+                float3 wht = float3(0.98, 0.96, 0.92) * (0.75 + 0.3 * lit);
+                c = sCol(c, head, k, org);
+                c = sCol(c, max(head, sdEllipse(m - float2(0.26, -0.14), float2(0.28, 0.2))), k, wht);
+                c = sCol(c, max(head, sdEllipse(m - float2(0.17, 0.12), float2(0.1, 0.05))), k, wht);
+                // Stripes: forehead bars and cheek strokes.
+                float fs = min(sdBox(q - float2(0.0, 0.33), float2(0.035, 0.08)), sdBox(m - float2(0.11, 0.3), float2(0.03, 0.06)));
+                fs = min(fs, sdSeg(m, float2(0.52, 0.06), float2(0.36, 0.0)) - 0.03);
+                fs = min(fs, sdSeg(m, float2(0.5, -0.12), float2(0.38, -0.1)) - 0.03);
+                c = sCol(c, max(fs, head), k, float3(0.1, 0.08, 0.07));
+                c = sCol(c, sdEllipse(m - float2(0.16, 0.05), float2(0.065, 0.05)), k, float3(0.1, 0.08, 0.07));
+                c = sCol(c, sdEllipse(m - float2(0.17, 0.065), float2(0.03, 0.022)), k, float3(0.95, 0.75, 0.2));
+                c = sCol(c, sdEllipse(q - float2(0.0, -0.08), float2(0.09, 0.06)), k, float3(0.85, 0.45, 0.48));
+                c = over(c, float3(1.0), fill((length((q - float2(-0.22, 0.24)) / float2(1.4, 1.0)) - 0.06) * k) * 0.7);
                 return c;
             }
             """;
