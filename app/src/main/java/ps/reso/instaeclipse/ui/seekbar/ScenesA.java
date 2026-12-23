@@ -207,71 +207,113 @@ final class ScenesA {
             """;
 
     // ART-BEGIN
-    // Cat: the ring is a ginger tabby chasing its own tail round the photo. The striped body is the
-    // band, the head with pointed ears stands on it and the white-tipped tail flicks just ahead of it.
-    static final String CAT_RING = """
-            float catTri(float2 p, float2 q) {
-                p.x = abs(p.x);
-                float2 a = p - q * clamp(dot(p, q) / dot(q, q), 0.0, 1.0);
-                float2 b = p - q * float2(clamp(p.x / q.x, 0.0, 1.0), 1.0);
-                float s = -sign(q.y);
-                float2 d = min(float2(dot(a, a), s * (p.x * q.y - p.y * q.x)), float2(dot(b, b), s * (p.y - q.y)));
-                return -sqrt(d.x) * sign(d.y);
+    // Cat: the same black cat as the reels seek bar (SeekBarShaders.CAT: same model, same walk cycle,
+    // same paper cut-out edge), walking round the inside of the ring with its paws on the band.
+    // It stays a rigid model in its own frame on the ring, never bent along the path. The band is the
+    // seek bar's paper line, with paw prints pressed into it that fade behind the cat.
+    // Shared by the full ring and the small one (ScenesSmallA.CAT). Units: K per stroke, y up from the band.
+    static final String CAT_WALK = """
+            const float3 FUR = float3(0.085, 0.08, 0.10);
+            const float3 PAPER = float3(1.0, 0.94, 0.85);
+            float sat1(float x) { return clamp(x, 0.0, 1.0); }
+            float c2(float2 p, float2 a, float2 b, float ra, float rb) { float2 pa = p - a, ba = b - a; float h = sat1(dot(pa, ba) / dot(ba, ba)); return length(pa - ba * h) - mix(ra, rb, h); }
+            // One leg, as on the seek bar at a walk: planted while it carries weight, lifted and folded while it swings.
+            float catLeg(float2 p, float2 hip, float ph, float fr) {
+                float sw = sat1((ph - 0.62) / 0.38), e = sw * sw * (3.0 - 2.0 * sw);
+                float x = ph < 0.62 ? mix(2.9, -2.9, ph / 0.62) : mix(-2.9, 2.9, e), up = sin(sw * 3.1416) * 1.9;
+                float2 f = float2(hip.x + fr * 0.5 + x, 1.0 + up);
+                float2 k = mix(hip, f, 0.52) + float2((1.0 - 2.0 * fr) * -0.5 + (fr * 1.6 - 0.3) * sin(sw * 3.1416), 0.2);
+                float d = smin(c2(p, hip, k, 2.3, 1.65), c2(p, k, f, 1.6, 1.05), 0.5);
+                return smin(d, c2(p, f - float2(0.1, 0.05), f + float2(0.75, -0.1), 0.95, 0.85), 0.4);
             }
-            float4 ring(float2 p) {
-                float v = rv(p), a = turns(p);
-                float L = ringLen();
-                float hd = fract(uT / 12.0);
-                // s: strokes behind the head along the ring.
-                float s = fract(hd - a) * L;
-                float tl = 3.6;
-                float tb = L - 1.3 - tl;
-                float u = clamp((s - tb) / tl, 0.0, 1.0);
-                float wag = sin(uT * TAU / 1.5 - u * 2.0) * u * u * 0.45;
-                float yc = mix(-0.25, 0.1, u * u) + wag;
-                float hw = mix(0.6, 0.2, smoothstep(0.0, 0.45, u)) - 0.06 * smoothstep(0.8, 1.0, u);
-                float body = max(abs(v - yc) - hw, max(0.2 - s, s - (L - 1.3)));
-                // Head in profile, ears up (outwards), muzzle forwards.
-                float2 q = at(p, hd) + float2(0.0, 0.22);
-                float head = sdCircle(q - float2(0.1, -0.55), 1.12);
-                float muz = sdEllipse(q - float2(1.0, -0.88), float2(0.46, 0.36));
-                head = smin(head, muz, 0.2);
-                float earA = catTri(float2(q.x + 0.42, 1.08 - q.y), float2(0.42, 0.9));
-                float earB = catTri(float2(q.x - 0.5, 1.04 - q.y), float2(0.4, 0.86));
-                float hshape = min(head, min(earA, earB));
-                float all = min(body, hshape);
-                float4 c = float4(0.0);
-                float3 ink = float3(0.2, 0.1, 0.04);
-                c = over(c, ink, fill(all - 0.13) * 0.92);
-                // Fur: ginger with darker tabby stripes, cream belly on the inner side, white tail tip.
-                float st = sin(TAU * s / 1.15 + abs(v - yc) * 2.2);
-                float3 fur = mix(float3(0.95, 0.58, 0.22), float3(0.74, 0.35, 0.1), smoothstep(0.2, 0.6, st) * (1.0 - u * 0.3));
-                fur = mix(fur, float3(1.0, 0.88, 0.72), smoothstep(-0.15, -0.45, (v - yc) / hw) * (1.0 - u));
-                fur = mix(fur, float3(1.0, 0.97, 0.92), smoothstep(0.82, 0.9, u));
-                // 3D: the body is a lit furry tube, the head a lit ball, key light top left of the screen.
-                float2 Ls = normalize(float2(-0.55, -0.83));
-                float eb = clamp((v - yc) / max(hw, 0.05), -1.0, 1.0), nzb = sqrt(1.0 - eb * eb);
-                float db = eb * dot(Ls, normalize(p)) * 0.8 + nzb * 0.7;
-                fur = fur * (0.5 + 0.62 * max(db, 0.0)) + float3(1.0, 0.94, 0.82) * pow(max(db, 0.0), 10.0) * 0.3;
-                c = over(c, fur, fill(body));
-                float g = hd * TAU;
-                float2 hn = (q - float2(0.1, -0.55)) / 1.12;
-                float hz = sqrt(max(1.0 - dot(hn, hn), 0.0));
-                float dh = hn.x * dot(Ls, float2(cos(g), sin(g))) + hn.y * dot(Ls, float2(sin(g), -cos(g))) + hz * 0.7;
-                float3 hc = mix(float3(0.95, 0.6, 0.24), float3(1.0, 0.72, 0.36), clamp(q.y + 0.6, 0.0, 1.0));
-                hc = hc * (0.5 + 0.62 * max(dh, 0.0)) + float3(1.0, 0.94, 0.82) * pow(max(dh, 0.0), 14.0) * 0.35;
-                c = over(c, hc, fill(hshape));
-                c = over(c, float3(0.98, 0.62, 0.62), fill(catTri(float2(q.x + 0.4, 0.86 - q.y), float2(0.2, 0.48))));
-                c = over(c, float3(0.98, 0.62, 0.62), fill(catTri(float2(q.x - 0.5, 0.82 - q.y), float2(0.19, 0.46))));
-                // Forehead stripes, cream muzzle, eye, nose.
-                c = over(c, float3(0.74, 0.35, 0.1), fill(abs(abs(q.x - 0.05) - 0.18) - 0.07) * fill(-q.y - 0.05) * fill(head));
-                c = over(c, float3(1.0, 0.9, 0.76), fill(sdEllipse(q - float2(1.08, -0.98), float2(0.36, 0.26))));
-                c = over(c, float3(0.1, 0.06, 0.03), fill(sdEllipse(q - float2(0.55, -0.4), float2(0.14, 0.2))));
-                c = over(c, float3(1.0), fill(sdCircle(q - float2(0.5, -0.32), 0.05)));
-                c = over(c, float3(0.85, 0.35, 0.4), fill(sdCircle(q - float2(1.42, -0.75), 0.13)));
-                return c;
+            // The tail: a chain of links that swings from the root out (8 swings a loop).
+            float catTail(float2 p) {
+                float w = sin(uT * TAU / 3.0);
+                float2 a = float2(-6.6, 10.4);
+                float r = 1e3; float ang = 2.45 + 0.12 * w;
+                for (int i = 0; i < 7; i++) {
+                    float f = float(i);
+                    float2 b = a + 1.95 * float2(cos(ang), sin(ang));
+                    r = min(r, c2(p, a, b, 1.12 - 0.03 * f, 1.09 - 0.03 * f));
+                    a = b;
+                    ang += (f < 2.5 ? -0.36 : 0.30) + 0.17 * sin(uT * TAU / 3.0 - 0.8 * f - 0.6);
+                }
+                return r;
+            }
+            // The cat at q (seek bar units: y up, paws on y = 0, facing +x), cyc = steps walked.
+            // pu = units per pixel, so the paper edge and the eye stay readable at ring size.
+            float4 catDraw(float4 col, float2 q, float cyc, float pu) {
+                q.x += 1.2;
+                if (q.x < -26.0 || q.x > 17.0 || q.y < -4.0 || q.y > 22.0) return col;
+                float bob = 0.32 * sin(cyc * 12.566);
+                float2 b = q - float2(0.0, bob);
+                float nh = catLeg(q, float2(-4.6, 7.4), fract(cyc), 0.0), nf = catLeg(q, float2(4.4, 7.4), fract(cyc + 0.25), 1.0);
+                float fh = catLeg(q, float2(-3.9, 7.4), fract(cyc + 0.5), 0.0), ff = catLeg(q, float2(5.1, 7.4), fract(cyc + 0.75), 1.0);
+                float body = c2(b, float2(-4.4, 8.5), float2(4.6, 8.7), 3.75, 3.55);
+                body = max(body, b.y - 12.0 - 0.02 * (b.x + 0.5) * (b.x + 0.5));
+                float2 hp = rot(b - float2(7.6, 14.0 + 0.25 * sin(cyc * 12.566 + 1.2)), -0.10);
+                body = smin(body, c2(b, float2(4.6, 9.2), float2(7.2, 13.0), 3.3, 2.5), 1.6);
+                float head = smin(length(hp * float2(0.95, 1.0)) - 3.25, c2(hp, float2(1.0, -0.5), float2(3.6, -0.75), 2.0, 0.85), 1.1);
+                float e1 = c2(hp, float2(0.75, 2.0), float2(0.7, 5.4), 1.65, 0.12), e2 = c2(hp, float2(-1.7, 1.9), float2(-2.3, 5.1), 1.6, 0.12);
+                head = smin(head, min(e1, e2), 0.25);
+                body = smin(body, head, 0.7);
+                body = smin(body, catTail(b), 1.1);
+                float far = min(fh, ff), near = min(nh, nf);
+                float al = min(min(body, far), near);
+                float aa = 1.0 / pu;
+                float2 g = float2(q.x, q.y + 0.6) * float2(0.10, 0.9);
+                col = over(col, float3(0.0), clamp(0.35 * exp(-dot(g, g)), 0.0, 1.0));
+                col = over(col, PAPER, clamp(0.5 - (al - max(0.45, 1.1 * pu)) * aa, 0.0, 1.0));   // cut-out paper edge
+                float3 fur = FUR + float3(0.05, 0.045, 0.06) * smoothstep(7.0, 16.0, q.y);
+                col = over(col, fur, clamp(0.5 - al * aa, 0.0, 1.0));
+                float lw = max(0.24, 0.8 * pu), below = smoothstep(8.2, 6.4, q.y);
+                float ln = max(smoothstep(lw, lw * 0.4, abs(near - 0.12)) * step(min(body, far), 0.0) * below,
+                               smoothstep(lw, lw * 0.4, abs(body - 0.05)) * step(far, 0.0) * step(0.15, near));
+                col = over(col, PAPER, ln * 0.85);
+                float bl = smoothstep(0.93, 0.95, fract(uT / 4.0 + 0.3)) * smoothstep(0.99, 0.97, fract(uT / 4.0 + 0.3));
+                float es = max(1.0, 1.1 * pu / 0.5);                                              // the eye never shrinks under a pixel and a half
+                float ey = length((hp - float2(1.75, 0.45)) / (float2(0.50, mix(0.52, 0.10, bl)) * es)) - 1.0;
+                col = over(col, PAPER, clamp(0.5 - ey * 0.5 * es * aa, 0.0, 1.0));
+                col = over(col, FUR, clamp(0.5 - (length(hp - float2(1.9, 0.42)) - 0.20 * es) * aa, 0.0, 1.0) * step(ey, 0.0));
+                float ns = length((hp - float2(4.35, -0.45)) / float2(0.42, 0.34)) - 1.0;
+                col = over(col, float3(0.93, 0.62, 0.55), clamp(0.5 - ns * 0.4 * aa, 0.0, 1.0));
+                return col;
+            }
+            // The paper band, with paw prints the cat at turn hd pressed into it (fading over a third of a lap).
+            float4 catBand(float2 p, float hd, float gapS, float k) {
+                float v = rv(p);
+                float4 c = over(float4(0.0), float3(0.0), clamp(0.30 * exp(-max(abs(v) - 0.5, 0.0) * 3.0), 0.0, 1.0) * step(0.5, abs(v)));
+                float rough = 0.06 * (vnoise(float2(turns(p) * ringLen() * 1.6, 3.0)) - 0.5);
+                c = over(c, uDark > 0.5 ? PAPER * 0.55 : float3(0.36, 0.3, 0.27), fill(abs(v + rough) - 0.62) * 0.9);   // a thin rim so the paper holds on white pages
+                c = over(c, PAPER * mix(0.86, 1.0, clamp(0.5 - v, 0.0, 1.0)), fill(abs(v + rough) - 0.46));
+                float id;
+                float n = fit(gapS);
+                float2 g = cells(p, n, 0.0, id);
+                float age = fract(hd - (id + 0.5) / n);                                          // turns since the cat passed
+                float a = (1.0 - smoothstep(0.02, 0.33, age)) * step(0.012, age);
+                float2 q = float2(g.x, g.y + 0.12 + 0.13 * (mod(id, 2.0) * 2.0 - 1.0)) * k;      // left and right paws, on the inner half where it walks
+                float pd = length((q + float2(0.3, 0.0)) * float2(1.05, 0.9)) - 0.72;
+                float2 qa = float2(q.x, abs(q.y));
+                pd = min(pd, length(qa - float2(0.85, 0.36)) - 0.33);
+                pd = min(pd, length(qa - float2(0.38, 0.98)) - 0.31);
+                return over(c, float3(0.32, 0.27, 0.24), fill(pd / k) * a * 0.6);
             }
             """;
+
+    static final String CAT_RING_BODY = """
+            float4 ring(float2 p) {
+                // One lap a loop, and a whole number of steps a lap so the paws land the same way each time.
+                float hd = fract(uT / 24.0 + 0.5);                                              // starts (and rests) upright at the bottom
+                const float K = 5.6;
+                float steps = max(4.0, floor(ringLen() * K / 10.5 + 0.5));
+                float4 c = catBand(p, hd, 7.2 / K, K);
+                float2 a = at(p, hd);
+                float2 q = float2(a.x, -(a.y + 0.3)) * K;                                       // inside the ring, paws on the band
+                return catDraw(c, q, hd * steps, K / uW);
+            }
+            """;
+
+    static final String CAT_RING = CAT_WALK + CAT_RING_BODY;
 
     // Cat: a cosy window at night. Moonlight and a few stars over the rooftops, a black cat sits on the
     // sill looking out and swishes its tail now and then, a red yarn ball rolls to and fro beside it.

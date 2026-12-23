@@ -74,46 +74,23 @@ final class ScenesSmallA {
             }
             """;
 
-    // Cat: a ginger cat's head with pointed ears, on a ginger tabby band.
-    static final String CAT = """
-            // Cat: a ginger tabby's head sticker sitting on the bottom arc, always upright, on a striped fur band.
-            float catEar(float2 p, float w, float h) {
-                p.x = abs(p.x);
-                return max(-p.y, (p.x * h + p.y * w - w * h) / length(float2(h, w)));
-            }
+    // Cat: the seek bar's black cat (ScenesA.CAT_WALK), a little bigger against the stroke so it reads at feed size.
+    static final String CAT_BODY = """
             float4 ring(float2 p) {
-                float v = rv(p);
-                float4 c = sBand(p, float3(0.95, 0.58, 0.22), float3(0.74, 0.35, 0.1), fit(2.0));
-                c = over(c, float3(1.0, 0.9, 0.7), fill(abs(v + 0.24) - 0.09) * band(p) * 0.5);
-                float k = 4.0;
-                float g = (0.5 + 0.06 * sin(uT * TAU / 12.0)) * TAU;
-                float2 ctr = float2(sin(g), -cos(g)) * (uR - 1.25 * uW);
-                float2 q = (p - ctr) / (k * uW);
-                q.y = -q.y;
-                q = rot(q, 0.1 * sin(uT * TAU / 6.0));
-                float2 m = float2(abs(q.x), q.y);
-                float head = sdEllipse(q, float2(0.46, 0.38));
-                float ear = catEar(rot(m - float2(0.26, 0.18), 0.35), 0.19, 0.44);
-                float d = min(head, ear);
-                c = sInk(c, d, k);
-                // Ball shading: key light from the top left, darker ginger away from it.
-                float3 nn = normalize(float3(q / float2(0.46, 0.4), sqrt(max(1.0 - dot(q / float2(0.46, 0.4), q / float2(0.46, 0.4)), 0.05))));
-                float lit = clamp(dot(nn, normalize(float3(-0.5, 0.6, 0.65))), 0.0, 1.0);
-                float3 gin = mix(float3(0.78, 0.36, 0.1), float3(1.0, 0.74, 0.36), lit);
-                c = sCol(c, d, k, gin);
-                c = sCol(c, catEar(rot(m - float2(0.26, 0.2), 0.35), 0.09, 0.26), k, float3(0.95, 0.56, 0.56));
-                // Tabby marks: three bars on the forehead, cheek strokes.
-                float st = min(sdBox(q - float2(0.0, 0.25), float2(0.035, 0.09)), sdBox(rot(m - float2(0.12, 0.24), 0.25), float2(0.03, 0.07)));
-                st = min(st, sdSeg(m, float2(0.46, 0.02), float2(0.33, -0.02)) - 0.025);
-                c = sCol(c, max(st, head), k, float3(0.6, 0.26, 0.06));
-                c = sCol(c, sdEllipse(m - float2(0.1, -0.17), float2(0.13, 0.1)), k, float3(1.0, 0.93, 0.82) * (0.85 + 0.2 * lit));
-                c = sCol(c, sdEllipse(m - float2(0.17, 0.04), float2(0.06, 0.08)), k, INK);
-                c = sCol(c, sdCircle(m - float2(0.15, 0.07), 0.022), k, float3(1.0));
-                c = sCol(c, sdEllipse(q - float2(0.0, -0.1), float2(0.05, 0.035)), k, float3(0.85, 0.35, 0.4));
-                c = over(c, float3(1.0), fill((length((q - float2(-0.2, 0.22)) / float2(1.5, 1.0)) - 0.055) * k) * 0.75);
-                return c;
+                // At feed size it stays upright: it walks to and fro along the bottom arc and turns round
+                // at each end, a whole number of steps each way so the loop has no seam.
+                const float K = 4.6;
+                float leg = uT / 6.0, ph = fract(leg), dir = mod(floor(leg), 2.0) < 0.5 ? 1.0 : -1.0;
+                float hd = 0.5 + 0.09 * dir * (2.0 * ph - 1.0);
+                float steps = max(2.0, floor(0.18 * ringLen() * K / 10.5 + 0.5));
+                float4 c = catBand(p, hd, 7.2 / K, K);
+                float2 a = at(p, hd);
+                float2 q = float2(a.x * dir, -(a.y + 0.3)) * K;
+                return catDraw(c, q, leg * steps, K / uW);
             }
             """;
+
+    static final String CAT = ScenesA.CAT_WALK + CAT_BODY;
 
     // Anime: one big sakura petal tumbling round a manga paper band.
     static final String ANIME = """
