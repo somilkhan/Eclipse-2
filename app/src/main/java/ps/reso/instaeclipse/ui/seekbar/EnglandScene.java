@@ -9,7 +9,7 @@ final class EnglandScene {
     private EnglandScene() {}
 
     // England: a scarlet cloth band with gold cord and enamelled Tudor roses; a Life Guard of the
-    // Household Cavalry on a black horse, modelled in 3D, walks round it.
+    // Household Cavalry on a black horse, modelled in 3D, patrols the bottom arc and turns at each end.
     static final String RING = """
             // Life Guard on a black horse. Model units: ground y = 0, plume top ~18.4, horse faces +x.
             float enCap(float3 p, float3 a, float3 b, float ra, float rb) {
@@ -18,8 +18,9 @@ final class EnglandScene {
                 return length(pa - ba * h) - mix(ra, rb, h);
             }
             float enEll(float3 p, float3 r) { float k = length(p / r); return k * (k - 1.0) / max(length(p / (r * r)), 1e-4); }
+            float enGait = 1.0;
             float map(float3 p) {
-                float side = p.z > 0.0 ? 1.0 : -1.0, s = sin(uT * TAU) * side;
+                float side = p.z > 0.0 ? 1.0 : -1.0, s = sin(uT * TAU) * side * enGait;
                 float3 q = float3(p.xy, abs(p.z));
                 float b = enEll(p - float3(0.0, 9.0, 0.0), float3(5.3, 2.9, 2.3));
                 b = smin(b, enCap(p, float3(4.0, 10.2, 0.0), float3(6.0, 13.9, 0.0), 1.8, 1.15), 1.0);
@@ -56,14 +57,14 @@ final class EnglandScene {
                 if (p.y < 1.1) return float4(0.05, 0.05, 0.05, 0.6);
                 return float4(0.13, 0.1, 0.1, 0.5);                                       // black horse
             }
-            float4 enHero(float2 q, float2 ls) {
+            float4 enHero(float2 q, float2 ls, float yaw) {
                 // q in strokes (x forward, y towards the photo), ls = the screen light in that frame.
-                float s = 0.3;
-                float2 m = float2(q.x / s, (q.y + 1.0) / s);
+                float s = 0.36;
+                float2 m = float2(q.x / s, (q.y + 1.1) / s);
                 float3 piv = float3(1.0, 9.2, 0.0);
                 float rad = 11.0, r2 = dot(m - piv.xy, m - piv.xy);
                 if (r2 > rad * rad) return float4(0.0);
-                float cy = cos(-0.5), sy = sin(-0.5), cp = cos(0.2), sp = sin(0.2);
+                float cy = cos(yaw), sy = sin(yaw), cp = cos(0.2), sp = sin(0.2);
                 float3x3 R = float3x3(cy, 0.0, sy, 0.0, 1.0, 0.0, -sy, 0.0, cy) * float3x3(1.0, 0.0, 0.0, 0.0, cp, -sp, 0.0, sp, cp);
                 float3 rd = R * float3(0.0, 0.0, -1.0), ro = R * float3(m - piv.xy, 0.0) + piv;
                 float t = -sqrt(rad * rad - r2), md = 1e3, mt = t;
@@ -140,16 +141,20 @@ final class EnglandScene {
                     lc = lc * (2.2 * lc + 0.05) / (lc * (2.1 * lc + 0.62) + 0.14);
                     c = over(c, sqrt(clamp(lc, 0.0, 1.0)), band(p));
                 }
-                // The rider and his shadow on the band.
-                float a = fract(uT / 24.0 + 0.5);
-                float2 q = at(p, a);
-                q.y = -q.y;
-                if (abs(q.x) < 4.2 && q.y > -1.3 && q.y < 5.0) {
-                    float gA = a * TAU;
-                    float2 tq = float2(cos(gA), sin(gA)), nq = float2(sin(gA), -cos(gA));
-                    float2 ls = float2(dot(lsc, tq), -dot(lsc, nq));
-                    c = over(c, float3(0.0), 0.45 * exp(-(q.x - 0.4) * (q.x - 0.4) / 3.5 - (q.y + 0.95) * (q.y + 0.95) / 0.08));
-                    float4 h = enHero(q, ls);
+                // The rider patrols the bottom arc, 4 to 8 o'clock and back, always upright on screen,
+                // turning round in 3D at each end.
+                float ph = uT * TAU / 24.0, vel = cos(ph);
+                float a = 0.5 + sin(ph) / 6.0, g = a * TAU;
+                float2 n = float2(sin(g), -cos(g));
+                float2 up = normalize(float2(0.0, -1.0) * 0.65 - n * 0.35), F = float2(-up.y, up.x);
+                float2 d = (p - n * uR) / uW;
+                float2 q = float2(dot(d, F), dot(d, up));
+                if (abs(q.x) < 5.5 && q.y > -1.8 && q.y < 6.0) {
+                    float2 ls = float2(dot(lsc, F), dot(lsc, up));
+                    enGait = smoothstep(0.1, 0.5, abs(vel));
+                    float yaw = -0.5 - (PI - 1.0) * smoothstep(-0.2, 0.2, vel);
+                    c = over(c, float3(0.0), 0.45 * exp(-(q.x * q.x) / 5.0 - (q.y + 1.1) * (q.y + 1.1) / 0.1));
+                    float4 h = enHero(q, ls, yaw);
                     c = h + c * (1.0 - h.a);
                 }
                 return c;
@@ -189,9 +194,9 @@ final class EnglandScene {
                 if (length((p - float3(-0.35, 17.4, 0.0)) / float3(1.05, 0.95, 1.0)) < 1.12 && p.y > 16.95) return float3(0.86, 0.88, 0.92);
                 if (length(p - float3(-0.2, 16.9, 0.0)) < 1.0) return float3(0.96, 0.77, 0.63);
                 if (length((p - float3(-0.4, 14.0, 0.0)) / float3(1.3, 2.3, 1.25)) < 1.08)
-                    return p.y > 13.3 ? float3(0.88, 0.9, 0.94) : float3(0.74, 0.07, 0.11);
+                    return p.y > 13.3 ? float3(0.88, 0.9, 0.94) : float3(0.88, 0.05, 0.08);
                 if (enCap(q, float3(-0.3, 15.4, 1.15), float3(1.9, 12.6, 0.8), 0.45, 0.36) < 0.15)
-                    return p.x > 1.35 ? float3(0.96, 0.96, 0.94) : float3(0.74, 0.07, 0.11);
+                    return p.x > 1.35 ? float3(0.96, 0.96, 0.94) : float3(0.88, 0.05, 0.08);
                 if (q.z > 1.45 && p.y > 7.6 && p.y < 11.8 && p.x > -1.4 && p.x < 1.4)
                     return p.y > 9.6 ? float3(0.95, 0.94, 0.9) : float3(0.04, 0.04, 0.05);
                 if (p.y > 10.0 && p.y < 11.9 && p.x > -3.2 && p.x < 2.2) return float3(0.11, 0.14, 0.3);
@@ -245,7 +250,7 @@ final class EnglandScene {
                 c = mix(c, float3(0.95, 0.95, 0.94), smoothstep(0.48, 0.78, cl) * (1.0 - smoothstep(H * 0.3, H * 0.75, y)) * 0.65);
                 float gy = H * 0.955;
                 float3 haze = mix(c, float3(0.8, 0.84, 0.9), 0.4);
-                float3 st = float3(0.93, 0.86, 0.72), stS = float3(0.62, 0.6, 0.58), slate = float3(0.42, 0.45, 0.5);
+                float3 st = float3(0.9, 0.82, 0.66), stS = float3(0.62, 0.6, 0.58), slate = float3(0.3, 0.33, 0.38);
                 float ax = abs(x - 0.5);
                 // Wings, corner pavilions and the centre block.
                 float wingT = gy - 0.27, pavT = gy - 0.33, cenT = gy - 0.37;
@@ -262,15 +267,15 @@ final class EnglandScene {
                 bmask = max(bmask, ped);
                 // Cornice and string course: a bright lip with a shadow under it.
                 float lip = abs(y - top - 0.006);
-                bc *= 1.0 - 0.28 * smoothstep(0.014, 0.004, y - top) * step(top + 0.006, y);
+                bc *= 1.0 - 0.45 * smoothstep(0.014, 0.004, y - top) * step(top + 0.006, y);
                 bc = mix(bc, st * 1.1, smoothstep(0.004, 0.001, lip));
                 float sc2 = gy - 0.12;
-                bc *= 1.0 - 0.2 * smoothstep(0.012, 0.002, y - sc2) * step(sc2, y);
+                bc *= 1.0 - 0.35 * smoothstep(0.012, 0.002, y - sc2) * step(sc2, y);
                 // Projecting blocks cast a shadow to their right (sun from the left).
                 float edge = x < 0.5 ? x - 0.37 : x - 0.63;
-                bc *= 1.0 - 0.22 * step(0.0, edge) * step(edge, 0.02) * step(top, y) * step(x, 0.65);
+                bc *= 1.0 - 0.4 * step(0.0, edge) * step(edge, 0.02) * step(top, y) * step(x, 0.65);
                 float pedge = x - (x < 0.5 ? 0.17 : 0.97);
-                bc *= 1.0 - 0.18 * step(0.0, pedge) * step(pedge, 0.015) * step(pavT, y) * step(abs(abs(x - 0.5) - 0.4), 0.09);
+                bc *= 1.0 - 0.35 * step(0.0, pedge) * step(pedge, 0.015) * step(pavT, y) * step(abs(abs(x - 0.5) - 0.4), 0.09);
                 // Windows: two floors of tall sashes, arched on the ground floor.
                 float wx = fract(x / 0.05) - 0.5;
                 float2 w1 = float2(wx * 0.05, y - (gy - 0.19));
@@ -278,29 +283,31 @@ final class EnglandScene {
                 float2 w2 = float2(wx * 0.05, y - (gy - 0.07));
                 float win2 = min(sdBox(w2, float2(0.012, 0.035)), sdCircle(w2 + float2(0.0, 0.035), 0.012));
                 float wins = min(win, win2) * step(0.135, ax) + step(ax, 0.135) * 1.0;
-                bc = mix(bc, float3(0.3, 0.33, 0.38), fillp(wins, 1.0) * 0.85);
+                bc = mix(bc, float3(0.17, 0.19, 0.24), fillp(wins, 1.0) * 0.9);
                 bc = mix(bc, st * 1.12, fillp(abs(w1.y - 0.034) - 0.003, 1.0) * step(abs(w1.x), 0.015) * step(0.135, ax));
                 // The three arches under the clock (the way through to the parade ground).
                 float axx = abs(x - 0.5);
                 float2 aq = float2(axx < 0.035 ? axx : axx - 0.08, y - (gy - 0.07));
                 float arch = min(sdBox(aq - float2(0.0, 0.035), float2(0.026, 0.035)), sdCircle(aq, 0.026));
                 arch = max(arch, axx - 0.11);
-                bc = mix(bc, float3(0.17, 0.17, 0.2), fillp(arch, 1.0));
+                bc = mix(bc, float3(0.08, 0.08, 0.1), fillp(arch, 1.0));
                 // Venetian window and columns on the centre block.
                 float2 vq = float2(axx, y - (gy - 0.22));
                 float ven = min(min(sdBox(vq - float2(0.0, 0.02), float2(0.018, 0.04)), sdCircle(vq + float2(0.0, 0.02), 0.018)), sdBox(vq - float2(0.035, 0.03), float2(0.009, 0.03)));
-                bc = mix(bc, float3(0.3, 0.33, 0.38), fillp(ven, 1.0) * step(axx, 0.13));
+                bc = mix(bc, float3(0.17, 0.19, 0.24), fillp(ven, 1.0) * step(axx, 0.13));
                 float col = step(abs(fract((x - 0.5) / 0.06 + 0.5) - 0.5), 0.12) * step(axx, 0.12) * step(cenT + 0.01, y) * step(y, gy - 0.12);
                 bc = mix(bc, st * 1.08, col * 0.6);
                 bc = mix(bc, slate, roof);
                 bc *= 0.9 + 0.16 * smoothstep(0.9, 0.0, x);
-                bc = mix(bc, haze, 0.18);
-                c = mix(c, bc, max(bmask, roof));
+                bc = mix(bc, haze, 0.1);
+                float bm = max(bmask, roof);
+                c = mix(c, bc, bm);
                 // Clock turret, clock face and cupola.
                 float tt = cenT - 0.05;
                 float tur = sdBox(float2(x - 0.5, y - (tt - 0.06)), float2(0.045, 0.06));
                 float3 tc = st * (x < 0.5 ? 1.02 : 0.86);
                 c = mix(c, mix(tc, haze, 0.2), fillp(tur, 1.0));
+                bm = max(bm, fillp(tur, 1.0));
                 float2 cq = float2(x - 0.5, y - (tt - 0.065));
                 float face = sdCircle(cq, 0.027);
                 c = mix(c, float3(0.15, 0.17, 0.22), fillp(face, 1.0));
@@ -316,6 +323,7 @@ final class EnglandScene {
                 c = mix(c, mix(st * (x < 0.5 ? 1.0 : 0.82), haze, 0.2), fillp(drum, 1.0));
                 c = mix(c, float3(0.22, 0.24, 0.3), fillp(max(drum, abs(fract((x - 0.5) / 0.015) - 0.5) - 0.22), 1.0) * step(abs(y - (ct2 - 0.03)), 0.018));
                 c = mix(c, mix(cupC, haze, 0.2), fillp(min(dome, lant), 1.0));
+                bm = max(bm, fillp(min(min(dome, lant), drum), 1.0));
                 // Pavement and kerb.
                 float pv = step(gy, y);
                 c = mix(c, mix(float3(0.58, 0.57, 0.55), float3(0.46, 0.45, 0.44), smoothstep(gy, H, y)), pv);
@@ -324,14 +332,18 @@ final class EnglandScene {
                 float2 bq = float2(ax - 0.285, y - gy);
                 float box = min(sdBox(bq + float2(0.0, 0.1), float2(0.075, 0.1)), sdCircle(bq + float2(0.0, 0.2), 0.075));
                 float inner = min(sdBox(bq + float2(0.0, 0.09), float2(0.06, 0.09)), sdCircle(bq + float2(0.0, 0.18), 0.06));
-                c = mix(c, st * 0.95, fillp(box, 1.0));
+                c = mix(c, float3(0.12, 0.1, 0.1), fillp(box - 0.004, 1.0));
+                bm = max(bm, max(fillp(box, 1.0), step(gy, y) * 0.5));
+                c = mix(c, st * 0.92, fillp(box, 1.0));
                 float shade = smoothstep(0.06, -0.06, bq.x * sign(x - 0.5) * -1.0);
-                c = mix(c, mix(float3(0.34, 0.33, 0.33), float3(0.22, 0.22, 0.24), shade), fillp(inner, 1.0));
+                c = mix(c, mix(float3(0.24, 0.23, 0.23), float3(0.1, 0.1, 0.12), shade), fillp(inner, 1.0));
                 c *= 1.0 - 0.35 * exp(-(bq.x - 0.01) * (bq.x - 0.01) / 0.003 - (bq.y + 0.004) * (bq.y + 0.004) / 0.00005) * step(y, gy + 0.02);
                 if (ax > 0.17 && ax < 0.4 && y > gy - 0.27 && y < gy + 0.01) {
                     float4 g = enSentry(uv, gy);
                     c = mix(c, g.rgb, g.a);
                 }
+                // Light mode: the scrim lifts everything towards white, so the stone gets deeper shadows first.
+                if (uDark < 0.5) c = mix(c, c * c * float3(0.92, 0.88, 0.84), bm);
                 return c;
             }
             """;
