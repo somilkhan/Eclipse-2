@@ -807,7 +807,7 @@ public final class StoryRingHook {
                     synchronized (LIVE) {
                         LIVE.remove(v);
                     }
-                } else if (moving && speedOn(v) && v.isShown() && v.getGlobalVisibleRect(TMP)) {
+                } else if (moving && speedOn(v) && v.hasWindowFocus() && v.isShown() && v.getGlobalVisibleRect(TMP)) {   // a menu or sheet window over the feed: wait, focus coming back wakes it
                     RingOverlay o = OVERLAYS.get(v);
                     if (o != null && o.active) o.invalidateSelf();
                     else v.invalidate();
