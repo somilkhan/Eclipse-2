@@ -9,8 +9,8 @@ final class JordanScene {
     private JordanScene() {}
 
     // Jordan: Al-Khazneh, Petra's Treasury, carved into a cliff where the rose sandstone band swells at
-    // 12 o'clock (raymarched, real shadows), the band a rounded moulding with swirling strata, and a
-    // small camel in a shemagh saddle cloth walking a lap behind the cliff.
+    // 6 o'clock and rises over the photo's edge (raymarched, real shadows); the band a rounded
+    // moulding with swirling strata and a glint of sun running round it.
     static final String RING = """
             float jorBox(float3 p, float3 b) { float3 q = abs(p) - b; return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0); }
             float jorTri(float2 p, float hw, float h) { float2 q = float2(abs(p.x), p.y); return max(dot(q - float2(0.0, h), normalize(float2(h, hw))), -q.y); }
@@ -40,19 +40,20 @@ final class JordanScene {
                 return min(rock, d);
             }
             float4 jorHero(float2 q) {
-                // q: strokes, x right, y outwards (up at 12 o'clock); the cliff block.
-                float top = 0.95 - 0.35 * abs(q.x) * abs(q.x) + 0.18 * (vnoise(float2(q.x * 3.0, 2.0)) - 0.5);
-                float blk = max(sdBox(q - float2(0.0, -0.65), float2(1.45, 1.6)) - 0.1, q.y - top);
+                // q: strokes, x right, y up on screen; the hero stands at 6 o'clock with its base on
+                // the band's outer edge and rises over the photo: a cliff block with the facade in it.
+                float top = 5.3 - 0.22 * q.x * q.x + 0.3 * (vnoise(float2(q.x * 2.0, 2.0)) - 0.5);
+                float blk = max(sdBox(float2(q.x * (1.0 + 0.07 * (q.y - 1.0)), q.y - 2.1), float2(2.3, 3.2)) - 0.25 + 0.15 * vnoise(q * 2.5), q.y - top);
                 float R = uR / uW;
-                float bd = abs(length(float2(q.x, q.y + R)) - R) - 0.5;
+                float bd = abs(length(q - float2(0.0, R)) - R) - 0.5;
                 float sm = smin(blk, bd, 0.45);
-                if (sm > 0.4 || abs(q.x) > 2.6) return float4(0.0);
+                if (sm > 0.4 || abs(q.x) > 3.4) return float4(0.0);
                 float keep = 1.0 - smoothstep(-0.05, 0.2, blk) * fill(bd);
                 float4 c = over(float4(0.0), float3(0.09, 0.03, 0.03), fill(sm - 0.12) * 0.92 * keep);
                 float a = fill(sm) * keep;
                 if (a <= 0.0) return c;
-                float S = 0.315;
-                float2 u = (q - float2(0.0, -2.12)) / S;
+                float S = 0.5;
+                float2 u = (q - float2(0.0, -0.75)) / S;
                 float yaw = 0.32;
                 float3 ro = float3(u, 4.0), rd = float3(0.0, 0.0, -1.0);
                 ro.xz = rot(ro.xz, yaw); rd.xz = rot(rd.xz, yaw);
@@ -87,24 +88,10 @@ final class JordanScene {
                 col = col * (2.2 * col + 0.05) / (col * (2.1 * col + 0.62) + 0.14);
                 return over(c, sqrt(clamp(col, 0.0, 1.0)), a);
             }
-            float4 jorCamel(float4 c, float2 q) {
-                // q: x forward, y up (towards the avatar), strokes; feet on the band's inner edge.
-                float s = sin(uT * TAU * 2.0);
-                float d = smin(sdEllipse(q - float2(-0.05, 1.05), float2(0.74, 0.3)), sdEllipse(q - float2(-0.14, 1.3), float2(0.4, 0.34)), 0.15);
-                d = smin(d, min(sdSeg(q, float2(0.55, 1.08), float2(0.9, 1.6)) - 0.14, sdEllipse(q - float2(1.06, 1.64), float2(0.26, 0.13))), 0.1);
-                d = min(d, min(min(sdSeg(q, float2(0.45, 1.0), float2(0.45 + 0.16 * s, 0.52)), sdSeg(q, float2(-0.5, 1.0), float2(-0.5 - 0.16 * s, 0.52))),
-                        min(sdSeg(q, float2(0.3, 1.0), float2(0.3 - 0.16 * s, 0.52)), sdSeg(q, float2(-0.62, 1.0), float2(-0.62 + 0.16 * s, 0.52)))) - 0.08);
-                c = over(c, float3(0.12, 0.05, 0.03), fill(d - 0.13) * 0.9);
-                float3 fur = mix(float3(0.5, 0.3, 0.16), float3(0.9, 0.68, 0.42), clamp(q.y - 0.75, 0.0, 1.0));
-                c = over(c, fur, fill(d));
-                float2 sb = q - float2(-0.12, 1.14);
-                float chk = abs(step(0.5, fract(sb.x * 3.0)) - step(0.5, fract(sb.y * 3.0 + 0.25)));
-                c = over(c, mix(float3(0.98, 0.95, 0.9), float3(0.78, 0.1, 0.12), chk) * (0.85 + 0.3 * clamp(sb.y * 3.0 + 0.5, 0.0, 1.0)), fill(sdBox(sb, float2(0.26, 0.17))));
-                return c;
-            }
             float4 ring(float2 p) {
                 float v = rv(p);
-                if (v < -2.3 || v > 1.2) return float4(0.0);
+                float tu = turns(p);
+                if (v > 1.2 || v < (abs(tu - 0.5) < 0.07 ? -5.8 : -2.3)) return float4(0.0);
                 float4 c = float4(0.0);
                 // The band: a rounded sandstone moulding, lit from the top left.
                 float2 rh = p / max(length(p), 1.0);
@@ -120,79 +107,114 @@ final class JordanScene {
                 float3 col = alb * (0.38 + 0.8 * dif) + float3(1.0, 0.88, 0.75) * pow(max(dot(n, normalize(L + float3(0.0, 0.0, 1.0))), 0.0), 24.0) * 0.3;
                 c = over(c, float3(0.12, 0.04, 0.04), fill(abs(v) - 0.66) * 0.9);
                 c = over(c, col, band(p));
-                // The camel walks a lap in 24 s and passes behind the cliff.
-                float2 q = at(p, uT / 24.0 + 0.5);
-                q.y = -q.y;
-                c = jorCamel(c, (q - float2(0.0, 0.5)) / 0.95 + float2(0.0, 0.5));
-                c = over(c, float3(0.0), 0.0);
-                float2 h = at(p, 0.0);
-                float4 hero = jorHero(h);
+                // A warm glint of sun runs round the moulding once in 24 s.
+                float gl = fract(tu - uT / 24.0 + 0.5) - 0.5;
+                c = over(c, float3(1.0, 0.9, 0.72), exp(-gl * gl * ringLen() * ringLen() * 0.05) * fill(abs(v + 0.18) - 0.2) * 0.8);
+                float4 hero = jorHero(-at(p, 0.5));
                 return hero + c * (1.0 - hero.a);
             }
             """;
 
-    // Jordan: Wadi Rum at sunset. Flat-topped red mesas, two dune ridges with sand blowing off
-    // their crests, the Treasury carved into a rose cliff at the right, and once a loop a small
-    // caravan walks the far ridge.
+    // Jordan: the Siq. Dark curving canyon walls down both edges, a sliver of sky above, and where the
+    // gorge opens at the bottom the Treasury stands in sunlight (raymarched). The sunlit patch on it
+    // slides slowly and dust drifts through the light.
     static final String CHAT = """
-            float3 jorTreasury(float3 c, float2 q) {
-                // q: facade base centre, y up, width units.
-                float3 lit = float3(0.93, 0.62, 0.5), dk = float3(0.45, 0.18, 0.16);
-                c = mix(c, dk, fillp(sdBox(q - float2(0.0, 0.11), float2(0.075, 0.115)), 2.0) * 0.7);
-                float lower = sdBox(q - float2(0.0, 0.04), float2(0.062, 0.04));
-                float ped = max(sdBox(q - float2(0.0, 0.092), float2(0.05, 0.014)), (q.y - 0.08) * 0.9 + abs(q.x) * 0.5 - 0.026);
-                float side = sdBox(float2(abs(q.x) - 0.048, q.y - 0.145), float2(0.016, 0.035));
-                float thol = sdBox(q - float2(0.0, 0.145), float2(0.02, 0.035));
-                float roof = max(abs(q.x) * 1.4 + (q.y - 0.2), -(q.y - 0.18));
-                float f = min(min(lower, ped), min(min(side, thol), roof));
-                c = mix(c, lit, fillp(f, 1.5));
-                float col = abs(fract((q.x + 0.062) / 0.0207) - 0.5) * 0.0207;
-                c = mix(c, dk * 1.2, fillp(col - 0.0025, 1.0) * fillp(lower, 1.0) * step(q.y, 0.07) * 0.8);
-                c = mix(c, dk, fillp(sdBox(q - float2(0.0, 0.03), float2(0.009, 0.03)), 1.0) * 0.8);
-                return c;
+            float jorBox(float3 p, float3 b) { float3 q = abs(p) - b; return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0); }
+            float jorTri(float2 p, float hw, float h) { float2 q = float2(abs(p.x), p.y); return max(dot(q - float2(0.0, h), normalize(float2(h, hw))), -q.y); }
+            // The facade, 10 units tall, base at y = 0, cliff face at z = 0, recess back wall at z = -1.4.
+            float jorMap(float3 p) {
+                float ax = abs(p.x);
+                float rock = max(p.z, -max(sdBox(p.xy - float2(0.0, 5.3), float2(3.45, 5.6)), -p.z - 1.4));
+                float d = jorBox(p - float3(0.0, 0.18, -1.0), float3(3.35, 0.18, 0.45));
+                float cx = 0.55 + 1.1 * clamp(floor(ax / 1.1), 0.0, 2.0);
+                float3 c = float3(ax - cx, p.y, p.z + 0.62);
+                d = min(d, max(length(c.xz) - 0.21, abs(p.y - 2.0) - 1.65));
+                d = min(d, jorBox(c - float3(0.0, 3.72, 0.0), float3(0.28, 0.14, 0.28)));
+                d = min(d, jorBox(p - float3(0.0, 4.12, -0.9), float3(3.35, 0.26, 0.55)));
+                d = min(d, max(jorTri(p.xy - float2(0.0, 4.38), 2.25, 0.95), abs(p.z + 0.95) - 0.5));
+                d = min(d, jorBox(p - float3(0.0, 5.1, -1.15), float3(3.35, 0.3, 0.27)));
+                float r = length(float2(p.x, p.z + 0.8));
+                d = min(d, max(r - 0.78, abs(p.y - 6.65) - 1.25));
+                d = min(d, max(r - 0.92, abs(p.y - 8.0) - 0.13));
+                d = min(d, max(r - 0.92 * clamp((9.05 - p.y) / 0.92, 0.0, 1.0), abs(p.y - 8.6) - 0.46) * 0.7);
+                d = min(d, sdEllipse(float2(r, p.y - 9.48), float2(0.3, 0.38)));
+                float px = ax < 2.4 ? 1.78 : 3.02;
+                d = min(d, max(length(float2(ax - px, p.z + 0.85)) - 0.16, abs(p.y - 6.65) - 1.25));
+                d = min(d, jorBox(p - float3(0.0, 8.05, -0.95), float3(3.35, 0.16, 0.42)) + step(ax, 1.45) * 9.0);
+                d = min(d, max(max(jorTri(p.xy - float2(0.0, 8.2), 3.4, 1.45), abs(p.z + 1.0) - 0.42), 1.5 - ax));
+                return min(rock, d);
+            }
+            // Rose sandstone with its strata, by height and a wobble.
+            float3 jorStone(float2 w, float n) {
+                float sb = sin(w.y * 2.2 + 1.8 * n);
+                float3 a = mix(float3(0.72, 0.36, 0.3), float3(0.88, 0.58, 0.45), 0.5 + 0.5 * sb);
+                a = mix(a, float3(0.93, 0.78, 0.6), smoothstep(0.8, 1.0, sb) * 0.6);
+                return mix(a, float3(0.46, 0.21, 0.24), smoothstep(0.75, 1.0, -sb) * 0.6);
+            }
+            // The light: the sun's patch slides across the cliff and the facade in 120 s.
+            float jorSun(float2 uv) {
+                float e = 0.3 + 0.14 * sin(uT * TAU / 120.0);
+                return smoothstep(-0.02, 0.02, (uv.x - e) * 0.85 + (uv.y - uH() * 0.75) * 0.5);
             }
             float3 scene(float2 uv) {
-                float H = uH(), t = uT, x = uv.x;
-                float y = uv.y / H;
-                float3 c = mix(float3(0.36, 0.4, 0.52), float3(0.96, 0.66, 0.46), smoothstep(0.05, 0.72, y));
-                // The low sun, breathing a little.
-                float2 sp = float2(0.3, H * 0.69);
-                float sd = length(uv - sp);
-                c += float3(0.3, 0.16, 0.06) * exp(-sd * 5.0) * (0.85 + 0.15 * sin(t * TAU / 30.0));
-                c = mix(c, float3(1.0, 0.88, 0.66), fillp(sd - 0.06, 3.0) * 0.9);
-                // Mesas: flat tops, steep sides.
-                float r = vnoise(float2(x * 40.0, 0.5)) * 0.008;
-                float m = H * 0.73 - 0.1 * smoothstep(0.02, 0.07, x) * (1.0 - smoothstep(0.36, 0.42, x))
-                        - 0.06 * smoothstep(0.52, 0.56, x) * (1.0 - smoothstep(0.7, 0.75, x)) - r;
-                c = mix(c, mix(float3(0.62, 0.32, 0.3), float3(0.78, 0.42, 0.34), smoothstep(m, m + 0.12, uv.y)), fillp(m - uv.y, 2.0));
-                // Far dune ridge and the caravan on it.
-                float d1 = H * 0.79 + 0.025 * sin(x * 6.0 + 1.0) + 0.012 * sin(x * 13.0);
-                float3 sand1 = float3(0.86, 0.5, 0.34);
-                c = mix(c, sand1, fillp(d1 - uv.y, 2.0));
-                float k = fract(t / 120.0);
-                for (int i = 0; i < 3; i++) {
-                    float cx = -0.15 + k * 1.3 - float(i) * 0.035;
-                    float gy = H * 0.79 + 0.025 * sin(cx * 6.0 + 1.0) + 0.012 * sin(cx * 13.0);
-                    float2 q = uv - float2(cx, gy);
-                    float cam = min(sdEllipse(q - float2(0.0, -0.012), float2(0.011, 0.006)), sdSeg(q, float2(0.008, -0.013), float2(0.014, -0.02)) - 0.002);
-                    cam = min(cam, abs(q.x) < 0.009 ? max(q.y - 0.0, -q.y - 0.012) * 1.0 + 0.0 * q.x : 1.0);
-                    cam = min(cam, sdBox(float2(abs(abs(q.x) - 0.006), q.y + 0.004), float2(0.0012, 0.005)));
-                    c = mix(c, float3(0.38, 0.17, 0.14), fillp(cam, 1.2) * 0.8);
+                float H = uH(), x = uv.x, y = uv.y;
+                // Far cliff in the gorge, lit warm where the sun reaches.
+                float n0 = vnoise(uv * float2(6.0, 3.0));
+                float sun = jorSun(uv);
+                float3 far = mix(float3(0.8, 0.47, 0.4), jorStone(uv * float2(1.0, 5.0), n0), 0.45);
+                float deep = smoothstep(H * 0.25, H * 0.9, y);
+                float3 c = far * far * (float3(0.35, 0.27, 0.3) + float3(0.25, 0.2, 0.18) * deep + float3(1.4, 1.1, 0.8) * sun * deep);
+                // A sliver of evening sky at the top.
+                c = mix(c, mix(float3(0.98, 0.83, 0.62), float3(0.55, 0.68, 0.86), smoothstep(0.2, 0.0, y)), smoothstep(0.32, 0.18, y + 0.1 * n0));
+                // The Treasury, marched only inside its box.
+                float2 bc = float2(0.5, H * 0.95);
+                float S = 0.05;
+                float2 u = float2(x - bc.x, bc.y - y) / S;
+                if (abs(u.x) < 4.6 && u.y > -0.5 && u.y < 11.4) {
+                    float yaw = -0.2;
+                    float3 ro = float3(u, 4.0), rd = float3(0.0, 0.0, -1.0);
+                    ro.xz = rot(ro.xz, yaw); rd.xz = rot(rd.xz, yaw);
+                    float t = 0.0;
+                    for (int i = 0; i < 40; i++) {
+                        float d = jorMap(ro + rd * t);
+                        if (d < 0.008 || t > 8.0) break;
+                        t += d;
+                    }
+                    float3 pp = ro + rd * t;
+                    float2 e = float2(0.03, -0.03);
+                    float3 nn = normalize(e.xyy * jorMap(pp + e.xyy) + e.yyx * jorMap(pp + e.yyx) + e.yxy * jorMap(pp + e.yxy) + e.xxx * jorMap(pp + e.xxx));
+                    float3 L = normalize(float3(-0.5, 0.6, 0.6));
+                    L.xz = rot(L.xz, yaw);
+                    float sh = 1.0, st = 0.08;
+                    for (int i = 0; i < 8; i++) { float h = jorMap(pp + nn * 0.02 + L * st); sh = min(sh, 6.0 * h / st); st += clamp(h, 0.15, 0.8); }
+                    sh = (0.25 + 0.75 * clamp(sh, 0.0, 1.0)) * sun;
+                    float ao = clamp(0.45 + 0.55 * jorMap(pp + nn * 0.5) / 0.5, 0.0, 1.0) * (smoothstep(-1.5, -0.3, pp.z) * 0.6 + 0.4);
+                    float3 alb = pp.z < -0.05 ? float3(0.92, 0.63, 0.52) : jorStone(float2(pp.x * S, pp.y * S * 14.0), n0);
+                    if (abs(pp.x) < 0.5 && pp.y < 3.1 && pp.z < -1.3) alb *= 0.3;
+                    float dif = max(dot(nn, L), 0.0) * sh;
+                    float3 col = alb * alb * (float3(2.3, 1.8, 1.3) * dif + float3(0.85, 0.62, 0.6) * (0.6 + 0.4 * nn.y) * ao)
+                            + float3(1.0, 0.85, 0.7) * pow(max(dot(nn, normalize(L - rd)), 0.0), 30.0) * 0.3 * sh;
+                    float m = smoothstep(4.6, 3.6, abs(u.x)) * smoothstep(11.4, 10.6, u.y);
+                    c = mix(c, col, m);
                 }
-                // Near dune with a lit face and a shadow face, sand streaming off the crest.
-                float d2 = H * 0.88 + 0.035 * sin(x * 4.0 - 2.0) + 0.015 * sin(x * 9.0 + 1.0);
-                float slope = cos(x * 4.0 - 2.0) * 0.14 + cos(x * 9.0 + 1.0) * 0.135;
-                float3 sand2 = mix(float3(0.95, 0.62, 0.4), float3(0.72, 0.36, 0.26), smoothstep(-0.05, 0.1, slope));
-                c = mix(c, sand2, fillp(d2 - uv.y, 2.0));
-                float drift = fbm(float2(x * 3.0 + sin(t * TAU / 120.0) * 2.0, (uv.y - d2) * 60.0));
-                c = mix(c, float3(1.0, 0.8, 0.6), smoothstep(0.55, 0.8, drift) * fillp(abs(uv.y - d2 + 0.012) - 0.014, 10.0) * 0.35);
-                // Rose cliff with the Treasury.
-                float cl = 0.8 + 0.015 * sin(uv.y * 14.0) + 0.01 * vnoise(float2(0.5, uv.y * 30.0)) - 0.12 * smoothstep(H * 0.6, H * 0.56, uv.y) * 0.0;
-                float top = H * 0.6 + (x - 0.8) * 0.25;
-                float cliff = max(cl - x, top - uv.y);
-                float3 rock = mix(float3(0.7, 0.32, 0.28), float3(0.82, 0.46, 0.38), 0.5 + 0.5 * sin(uv.y * 40.0 + sin(x * 20.0) * 2.0));
-                c = mix(c, rock, fillp(cliff, 2.0));
-                c = jorTreasury(c, float2(uv.x - 0.905, H * 0.9 - uv.y));
+                // Sand floor of the gorge, and the Treasury's shadow on it.
+                float fl = H * 0.95 + 0.004 * sin(x * 9.0);
+                float3 sand = mix(float3(0.86, 0.6, 0.44), float3(0.6, 0.36, 0.3), smoothstep(0.0, 0.12, y - fl));
+                c = mix(c, sand * (0.6 + 0.5 * sun), fillp(fl - y, 2.0));
+                // The Siq walls in front: dark, curving, a warm bounce on their lips.
+                float n1 = vnoise(float2(y * 3.0, 1.7)), n2 = vnoise(float2(y * 3.0, 8.3));
+                float open = smoothstep(H * 0.35, H * 0.72, y);
+                float xl = 0.37 - 0.33 * open + 0.1 * sin(y * 2.6) * (1.0 - open) + 0.05 * (n1 - 0.5);
+                float xr = 0.63 + 0.33 * open + 0.09 * sin(y * 2.2 + 1.3) * (1.0 - open) + 0.05 * (n2 - 0.5);
+                float wd = max(xl - x, x - xr);
+                float lip = max(wd, 0.0);
+                float3 wall = jorStone(float2(lip * 3.0, y * 7.0 + 2.0 * fbm(float2(lip * 4.0, y * 1.5))), n1);
+                float3 wc = wall * wall * (0.16 + 0.55 * exp(-lip * 18.0) * (0.4 + 0.6 * smoothstep(0.2, H, y))) * float3(1.0, 0.82, 0.8);
+                c = mix(c, wc, fillp(-wd, 2.0));
+                // Dust drifting through the light.
+                float2 dq = float2(x * 40.0 + uT * TAU / 120.0 * 6.0, y * 40.0 - uT * TAU / 120.0 * 3.0);
+                float dust = smoothstep(0.92, 1.0, hash2(floor(dq))) * smoothstep(0.35, 0.05, length(fract(dq) - 0.5));
+                c += float3(1.0, 0.85, 0.6) * dust * sun * smoothstep(H * 0.5, H * 0.8, y) * 0.35 * step(wd, 0.0);
                 return c;
             }
             """;
