@@ -274,6 +274,8 @@
         <package android:name="com.instaclone.android" />
     </queries>
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Reads whether the network is metered before downloading cosmetics or an update. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Update manager: lets Android show its own install confirmation for a verified update
          (A11 §5). Nothing installs silently; the user is asked first and can refuse. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
