@@ -135,6 +135,22 @@ public final class FeedPostPartsHook {
                         XposedBridge.hookMethod(row, new XC_MethodHook() {
                             @Override
                             protected void beforeHookedMethod(MethodHookParam param) { JitGuard.tick(param.method);
+                                if (LOGGED.add("dbgrow")) {
+                                    for (int i = 2; i <= 6; i++) {
+                                        Object a = param.args[i];
+                                        StringBuilder sb = new StringBuilder("DBG arg" + i + "=");
+                                        if (a != null) {
+                                            sb.append(a.getClass().getName());
+                                            for (java.lang.reflect.Field f : a.getClass().getDeclaredFields()) {
+                                                try { f.setAccessible(true); Object v = f.get(a);
+                                                    sb.append(' ').append(f.getName()).append('=').append(v == null ? "null" : (v.getClass().getName() + ":" + String.valueOf(v)).replace('\n', ' '));
+                                                } catch (Throwable ignored) { }
+                                            }
+                                        }
+                                        String s = sb.toString();
+                                        ModuleLog.line(TAG + (s.length() > 900 ? s.substring(0, 900) : s));
+                                    }
+                                }
                                 if (flag.on()) {
                                     param.args[2] = null;
                                     logOnce("like button (compose) hidden");
