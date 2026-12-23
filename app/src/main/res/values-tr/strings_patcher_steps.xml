@@ -67,4 +67,6 @@
     <string name="patch_state_done">Bitti</string>
     <string name="patch_note_new_title">Yeni bir uygulama olarak yüklenir</string>
     <string name="patch_note_new">Yüklemeden sonra açıp giriş yap.</string>
+    <string name="patch_log_title">Yama günlüğü</string>
+    <string name="patch_bar_stage">%1$s %2$d%%</string>
 </resources>

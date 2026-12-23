@@ -67,4 +67,6 @@
     <string name="patch_state_done">Τέλος</string>
     <string name="patch_note_new_title">Εγκαθίσταται ως νέα εφαρμογή</string>
     <string name="patch_note_new">Άνοιξέ την μετά την εγκατάσταση και συνδέσου.</string>
+    <string name="patch_log_title">Αρχείο καταγραφής patch</string>
+    <string name="patch_bar_stage">%1$s %2$d%%</string>
 </resources>

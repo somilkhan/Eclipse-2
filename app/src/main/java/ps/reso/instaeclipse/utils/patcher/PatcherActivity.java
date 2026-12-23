@@ -25,6 +25,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.documentfile.provider.DocumentFile;
 
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
@@ -46,6 +47,7 @@ import ps.reso.instaeclipse.R;
 import ps.reso.instaeclipse.ui.glass.GlassDialogs;
 import ps.reso.instaeclipse.ui.kit.Row;
 import ps.reso.instaeclipse.ui.kit.RowGroup;
+import ps.reso.instaeclipse.ui.kit.ScreenHeader;
 import ps.reso.instaeclipse.ui.kit.SubScreenActivity;
 import ps.reso.instaeclipse.ui.kit.Ui;
 import ps.reso.instaeclipse.ui.screens.DefaultLinksActivity;
@@ -106,9 +108,13 @@ public final class PatcherActivity extends SubScreenActivity {
     private Row whatRow, cleanRow, originalRow, keepRow, whereRow, clearRow, keyRow, restoreRow;
     private MaterialButton clearButton, keyButton, restoreButton;
     // Patch
-    private TextView steps, logView;
-    private LinearProgressIndicator pageBar;
-    private Row patchProblemRow, logRow;
+    private TextView steps;
+    private Row patchProblemRow;
+    // Log: a fixed button in the bottom bar opens it in a sheet
+    private android.widget.ImageButton logButton;
+    @Nullable private BottomSheetDialog logSheet;
+    private TextView sheetLog;
+    private androidx.core.widget.NestedScrollView sheetScroll;
     private MaterialButton patchProblemButton;
     // Install
     private Row readyRow, copyRow, removeNote, installProblemRow;
@@ -281,6 +287,7 @@ public final class PatcherActivity extends SubScreenActivity {
             @Override public void handleOnBackPressed() { back(); }
         });
         refresh();
+        if (flow.showLog) openLog();
     }
 
     private android.content.SharedPreferences prefs() {
@@ -349,6 +356,12 @@ public final class PatcherActivity extends SubScreenActivity {
 
     @Override
     protected void onDestroy() {
+        if (logSheet != null) {
+            // Gone with the screen, not closed by the user: it opens again after a rotation.
+            BottomSheetDialog sheet = logSheet;
+            logSheet = null;
+            sheet.dismiss();
+        }
         flow.detach(patching);
         if (isFinishing() && !PatchFlow.busy()) {
             // Leaving the patcher: the patched file (several hundred MB) isn't needed any more.
@@ -475,11 +488,6 @@ public final class PatcherActivity extends SubScreenActivity {
         box.setOrientation(LinearLayout.VERTICAL);
         int p = Ui.dp(this, 16);
         box.setPadding(p, p, p, p);
-        pageBar = new LinearProgressIndicator(this);
-        pageBar.setVisibility(View.GONE);
-        LinearLayout.LayoutParams blp = Ui.matchWrap();
-        blp.bottomMargin = Ui.dp(this, 12);
-        box.addView(pageBar, blp);
         steps = Ui.text(this, R.style.TextAppearance_IE_M3_Note, "");
         steps.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         box.addView(steps, Ui.matchWrap());
@@ -490,18 +498,6 @@ public final class PatcherActivity extends SubScreenActivity {
         patchProblemRow.setVisibility(View.GONE);
         progress.addView(patchProblemRow);
 
-        RowGroup logs = Ui.section(page, null);
-        logRow = new Row(this).title(R.string.patch_log).support(R.string.patch_log_sub)
-                .toggle(flow.showLog, on -> {
-                    flow.showLog = on;
-                    refresh();
-                });
-        logs.addView(logRow);
-        logView = Ui.text(this, R.style.TextAppearance_IE_M3_Support, "");
-        logView.setTypeface(Typeface.MONOSPACE);
-        logView.setTextIsSelectable(true);
-        logView.setPadding(p, 0, p, p);
-        logs.addView(logView, Ui.matchWrap());
     }
 
     private void buildInstall(LinearLayout page) {
@@ -576,6 +572,8 @@ public final class PatcherActivity extends SubScreenActivity {
             b.setMinHeight(Ui.dp(this, 52));
             b.setMaxLines(2);
         }
+        // The log has a fixed place here, so a growing page never pushes it out of reach.
+        logButton = ScreenHeader.iconButton(this, R.drawable.m3_log, R.string.patch_log, this::openLog);
         layoutBar();
 
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
@@ -607,6 +605,9 @@ public final class PatcherActivity extends SubScreenActivity {
         if (wide) {
             barStatus.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
             barButtons.addView(barStatus, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            LinearLayout.LayoutParams log = new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48));
+            log.setMarginStart(gap);
+            barButtons.addView(logButton, log);
             LinearLayout.LayoutParams back = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT);
             back.setMarginStart(gap);
@@ -622,6 +623,9 @@ public final class PatcherActivity extends SubScreenActivity {
             slp.leftMargin = slp.rightMargin = side;
             slp.topMargin = Ui.dp(this, 6);
             barView.addView(barStatus, slp);
+            LinearLayout.LayoutParams log = new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48));
+            log.setMarginEnd(Ui.dp(this, 4));
+            barButtons.addView(logButton, log);
             barButtons.addView(backButton, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             LinearLayout.LayoutParams next = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
             next.setMarginStart(gap);
@@ -1264,11 +1268,8 @@ public final class PatcherActivity extends SubScreenActivity {
 
         // Patch
         steps.setText(flow.steps.isEmpty() ? getString(R.string.patch_idle) : String.join("\n", flow.steps));
-        showBar(pageBar, running && stage == Stage.PATCH);
         showProblem(patchProblemRow, patchProblemButton, stage == Stage.PATCH && !running);
-        logRow.setChecked(flow.showLog);
-        logView.setVisibility(flow.showLog ? View.VISIBLE : View.GONE);
-        if (flow.showLog) logView.setText(flow.log.isEmpty() ? getString(R.string.patch_idle) : String.join("\n", flow.log));
+        refreshLog();
 
         // Install
         if (flow.patchedApk != null) {
@@ -1281,6 +1282,9 @@ public final class PatcherActivity extends SubScreenActivity {
         boolean removes = phone != null && flow.patchedApk != null
                 && phone.fit(flow.patchedCode) != InstalledInstagram.Fit.OK;
         boolean fresh = phone != null && phone.maker == InstalledInstagram.Maker.NONE;
+        // Patched again over our own patched Instagram: same signature, nothing to warn about.
+        boolean again = phone != null && phone.patched() && !removes;
+        removeNote.setVisibility(again ? View.GONE : View.VISIBLE);
         removeNote.title(removes ? R.string.patch_note_remove_title : fresh ? R.string.patch_note_new_title
                         : R.string.patch_note_update_title)
                 .support(removes ? R.string.patch_note_remove : fresh ? R.string.patch_note_new
@@ -1380,9 +1384,11 @@ public final class PatcherActivity extends SubScreenActivity {
                 if (running) {
                     nextButton.setText(R.string.patch_cancel);
                     nextButton.setEnabled(!flow.stopping);
+                    // One bar for the whole run; the stage it is in shows under it.
+                    String now = flow.steps.isEmpty() ? getString(R.string.patch_pill_wait)
+                            : flow.steps.get(flow.steps.size() - 1);
                     status = flow.stopping ? getString(R.string.patcher_status_cancelling)
-                            : flow.percent < 0 ? getString(R.string.patch_pill_wait)
-                            : getString(R.string.patch_pill, flow.percent);
+                            : flow.percent < 0 ? now : getString(R.string.patch_bar_stage, now, flow.percent);
                 } else if (flow.patchedApk != null) {
                     nextButton.setText(R.string.patch_next);
                     status = getString(R.string.patch_state_install);
@@ -1406,6 +1412,86 @@ public final class PatcherActivity extends SubScreenActivity {
                 status = flow.clearing ? getString(R.string.patch_clearing) : getString(R.string.patch_state_done);
         }
         barStatus.setText(status);
+        logButton.setVisibility(stage.ordinal() >= Stage.PATCH.ordinal() || !flow.log.isEmpty()
+                ? View.VISIBLE : View.GONE);
+    }
+
+    // ------------------------------------------------------------------ log sheet
+
+    /** The live log in a sheet: follows new lines while it is at the end, Copy takes all of it. */
+    private void openLog() {
+        if (logSheet != null && logSheet.isShowing()) return;
+        flow.showLog = true;
+        BottomSheetDialog sheet = new BottomSheetDialog(this);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.addView(new com.google.android.material.bottomsheet.BottomSheetDragHandleView(this), Ui.matchWrap());
+
+        LinearLayout head = new LinearLayout(this);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.setPaddingRelative(Ui.dp(this, 24), 0, Ui.dp(this, 8), Ui.dp(this, 8));
+        TextView title = Ui.text(this, R.style.TextAppearance_IE_M3_AppName, getString(R.string.patch_log_title));
+        title.setAccessibilityHeading(true);
+        head.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48));
+        head.addView(ScreenHeader.iconButton(this, R.drawable.m3_copy, R.string.logs_copy, this::copyLog), ilp);
+        head.addView(ScreenHeader.iconButton(this, R.drawable.m3_close, R.string.cos_store_close, sheet::dismiss),
+                new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48)));
+        box.addView(head, Ui.matchWrap());
+
+        sheetLog = Ui.text(this, R.style.TextAppearance_IE_M3_Support, "");
+        sheetLog.setTypeface(Typeface.MONOSPACE);
+        sheetLog.setTextIsSelectable(true);
+        int p = Ui.dp(this, 24);
+        sheetLog.setPadding(p, 0, p, p);
+        sheetScroll = new androidx.core.widget.NestedScrollView(this);
+        sheetScroll.addView(sheetLog, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        // A fixed height, so the sheet doesn't grow under the finger as lines come in.
+        int height = Math.round(getResources().getDisplayMetrics().heightPixels * 0.6f);
+        box.addView(sheetScroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height));
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(box, (v, insets) -> {
+            int bottom = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars()).bottom;
+            v.setPadding(0, 0, 0, bottom);
+            return insets;
+        });
+
+        sheet.setContentView(box);
+        sheet.getBehavior().setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED);
+        sheet.getBehavior().setSkipCollapsed(true);
+        sheet.setOnDismissListener(d -> {
+            if (logSheet == d) {
+                logSheet = null;
+                flow.showLog = false;
+            }
+        });
+        logSheet = sheet;
+        refreshLog();
+        sheetScroll.post(this::scrollLogToEnd);
+        sheet.show();
+    }
+
+    private void refreshLog() {
+        if (logSheet == null || sheetLog == null) return;
+        boolean atEnd = !sheetScroll.canScrollVertically(1);
+        String text = flow.log.isEmpty() ? getString(R.string.patch_idle) : String.join("\n", flow.log);
+        if (text.contentEquals(sheetLog.getText())) return;
+        sheetLog.setText(text);
+        // Follow new lines, unless the user scrolled up to read.
+        if (atEnd) sheetScroll.post(this::scrollLogToEnd);
+    }
+
+    private void scrollLogToEnd() {
+        if (sheetScroll == null || sheetLog == null) return;
+        sheetScroll.scrollTo(0, Math.max(0, sheetLog.getHeight() - sheetScroll.getHeight()));
+    }
+
+    private void copyLog() {
+        android.content.ClipboardManager cm = getSystemService(android.content.ClipboardManager.class);
+        if (cm == null) return;
+        cm.setPrimaryClip(android.content.ClipData.newPlainText("InstaEclipse", String.join("\n", flow.log)));
+        ps.reso.instaeclipse.utils.toast.IeToast.makeText(this, getString(R.string.ig_si_copied),
+                android.widget.Toast.LENGTH_SHORT).show();
     }
 
     // ------------------------------------------------------------------ clean-up

@@ -67,4 +67,6 @@
     <string name="patch_state_done">تم</string>
     <string name="patch_note_new_title">يُثبَّت كتطبيق جديد</string>
     <string name="patch_note_new">افتحه بعد التثبيت وسجّل الدخول.</string>
+    <string name="patch_log_title">سجل الترقيع</string>
+    <string name="patch_bar_stage">%1$s %2$d%%</string>
 </resources>

@@ -67,4 +67,6 @@
     <string name="patch_state_done">סיום</string>
     <string name="patch_note_new_title">מותקנת כאפליקציה חדשה</string>
     <string name="patch_note_new">פתח אותה אחרי ההתקנה והתחבר.</string>
+    <string name="patch_log_title">יומן התיקון</string>
+    <string name="patch_bar_stage">%1$s %2$d%%</string>
 </resources>

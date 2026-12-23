@@ -67,4 +67,6 @@
     <string name="patch_state_done">Xong</string>
     <string name="patch_note_new_title">Được cài như một ứng dụng mới</string>
     <string name="patch_note_new">Mở ứng dụng sau khi cài và đăng nhập.</string>
+    <string name="patch_log_title">Nhật ký vá</string>
+    <string name="patch_bar_stage">%1$s %2$d%%</string>
 </resources>

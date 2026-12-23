@@ -67,4 +67,6 @@
     <string name="patch_state_done">Gotowe</string>
     <string name="patch_note_new_title">Instaluje się jako nowa aplikacja</string>
     <string name="patch_note_new">Otwórz ją po instalacji i zaloguj się.</string>
+    <string name="patch_log_title">Log patchowania</string>
+    <string name="patch_bar_stage">%1$s %2$d%%</string>
 </resources>

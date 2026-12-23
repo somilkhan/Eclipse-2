@@ -54,6 +54,7 @@ final class PatchFlow implements ApkPatchWorker.Listener, SessionInstaller.Liste
     int problemTitle;
     @Nullable String problemText;
     @Nullable InstallProblem.Next problemNext;
+    /** The log sheet is open; it opens again after a rotation. */
     boolean showLog;
     /** Finished steps, then the current one on the last line. */
     final List<String> steps = new ArrayList<>();

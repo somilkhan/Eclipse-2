@@ -67,4 +67,6 @@
     <string name="patch_state_done">Terminé</string>
     <string name="patch_note_new_title">Elle s\'installe comme une nouvelle app</string>
     <string name="patch_note_new">Ouvre-la après l\'installation et connecte-toi.</string>
+    <string name="patch_log_title">Journal du patch</string>
+    <string name="patch_bar_stage">%1$s %2$d%%</string>
 </resources>
