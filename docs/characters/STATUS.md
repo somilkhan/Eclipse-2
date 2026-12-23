@@ -48,6 +48,11 @@ typing dots also have the 3D look (`SolidShaders`, Look row in the studio).
 | 44 | [Black Rose](black-rose.md) | 3D | 3D | 3D | 3D | 3D | 3D | 3D | 8b04fd (first GPU ring/small/chat) |
 | 45 | [Phoenix](phoenix.md) | 3D | 3D | 3D | 3D | 3D | 3D | 3D | 8b04fd (first GPU ring/small/chat) |
 
+Since 2026-12-23 only Duck (1), Cat (2), Koi (9), Reaper (17) and the countries (21-27) have their ring, small ring
+and chat scene built in. The others are hosted catalog packs (see docs/COSMETICS-APP.md, "Hosted character packs"):
+to change one, edit its program in the pack sources made by `tools/cosmetics-repo/tools/convert_characters.py`
+(or restore it from commit cb3e9a27), then publish a new pack.
+
 Id 20 (Your picture) uses the shared ring and the companion picture, it has no scene of its own. Ids 30-37 are the
 removed artist pack and stay empty.
 

@@ -480,9 +480,14 @@ public final class ChatBackdropHook {
             if (renderer == null) renderer = new ps.reso.instaeclipse.ui.seekbar.SceneRenderer(this);
             if (direct) {
                 boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-                s.setFloatUniform("uRes", w, h);
-                s.setFloatUniform("uT", sceneMs / 1000f);
-                s.setFloatUniform("uDark", dark ? 1f : 0f);
+                if (cp != null) {
+                    ps.reso.instaeclipse.ui.cosmetics.CosmeticShader.bind(cp, w, h, sceneMs / 1000f, dark,
+                            ps.reso.instaeclipse.ui.cosmetics.Cosmetics.accent(), 0f, 0f, 1f);
+                } else {
+                    s.setFloatUniform("uRes", w, h);
+                    s.setFloatUniform("uT", sceneMs / 1000f);
+                    s.setFloatUniform("uDark", dark ? 1f : 0f);
+                }
                 paint.setShader(s);
                 paint.setAlpha(255);
                 canvas.drawRect(0, 0, w, h, paint);
@@ -527,6 +532,11 @@ public final class ChatBackdropHook {
             if (android.os.Build.VERSION.SDK_INT < 33) return null;
             ps.reso.instaeclipse.ui.cosmetics.CosmeticShader.Program p = ps.reso.instaeclipse.ui.cosmetics.Cosmetics.part(
                     getContext(), ps.reso.instaeclipse.ui.cosmetics.Cosmetics.P_CHAT);
+            // a character whose chat scene is a downloaded pack (the plain sky until it is here)
+            if (p == null && !ps.reso.instaeclipse.ui.cosmetics.Cosmetics.active(ps.reso.instaeclipse.ui.cosmetics.Cosmetics.P_CHAT)
+                    && ps.reso.instaeclipse.ui.cosmetics.CharacterPacks.hosted(style)) {
+                p = ps.reso.instaeclipse.ui.cosmetics.CharacterPacks.chat(getContext(), style);
+            }
             return p != null && p.shader instanceof android.graphics.RuntimeShader ? p : null;
         }
         private boolean dirty = true;

@@ -129,6 +129,13 @@ public final class SceneGpu {
             for (int st : styles) {
                 if (st <= 0) continue;
                 try {
+                    if (ps.reso.instaeclipse.ui.cosmetics.CharacterPacks.hosted(st)) {
+                        // a downloaded pack: these start its compile (nothing yet while it isn't here)
+                        android.content.Context ctx = ps.reso.instaeclipse.ui.cosmetics.CharacterPacks.context();
+                        ps.reso.instaeclipse.ui.cosmetics.CharacterPacks.ring(ctx, st, true);
+                        ps.reso.instaeclipse.ui.cosmetics.CharacterPacks.chat(ctx, st);
+                        continue;
+                    }
                     ring(st);
                     ringSmall(st);
                     chat(st);

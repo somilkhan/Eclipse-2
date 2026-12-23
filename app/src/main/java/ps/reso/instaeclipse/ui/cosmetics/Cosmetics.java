@@ -170,6 +170,7 @@ public final class Cosmetics {
             if (!v.isEmpty()) ids.add(v);
         }
         ids.addAll(ChatWallpapers.catalogIds());
+        ids.addAll(CharacterPacks.idsInUse());
         return ids;
     }
 
@@ -250,6 +251,50 @@ public final class Cosmetics {
             PARTS.replace(key, BUSY, p != null ? p : NONE);
         });
         return null;
+    }
+
+    /**
+     * A program of a hosted character's pack ({@link CharacterPacks}) for {@code place} (ring,
+     * ring_small or chatscene), or null while it isn't downloaded, is compiling or is broken: the
+     * place then shows its shared look. Compiles in the background on first ask; a download
+     * clears the cache ({@link #changed()}).
+     */
+    @Nullable
+    public static CosmeticShader.Program character(@Nullable Context ctx, int style, String place) {
+        String id = CharacterPacks.id(style);
+        if (ctx == null || id == null || Build.VERSION.SDK_INT < 33) return null;
+        String key = "char\n" + place + "\n" + id;
+        Object o = PARTS.get(key);
+        if (o instanceof CosmeticShader.Program p) return p;
+        if (o != null) return null;
+        Context app = ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx;
+        PARTS.put(key, BUSY);
+        BG.execute(() -> {
+            CosmeticShader.Program p = null;
+            try {
+                p = make(app, id, place);
+            } catch (Throwable t) {
+                ModuleLog.line(TAG + place + " " + id + ": " + t);
+            }
+            PARTS.replace(key, BUSY, p != null ? p : NONE);
+        });
+        return null;
+    }
+
+    /**
+     * Fetches the packs and items the current choices need and aren't here (after the user picks
+     * a character, or settings arrive from the companion app). Same network rules as at start-up.
+     */
+    public static void ensureChosen(@Nullable Context ctx) {
+        if (ctx == null) return;
+        Context app = ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx;
+        BG.execute(() -> {
+            try {
+                fetchMissing(app, false);
+            } catch (Throwable t) {
+                ModuleLog.line(TAG + "fetch: " + t);
+            }
+        });
     }
 
     @Nullable
@@ -407,7 +452,10 @@ public final class Cosmetics {
             return;
         }
         CosmeticCatalog.Catalog c = CosmeticCatalog.load(ctx, false);
+        // a catalog cached before these items were published (it is kept a day): ask for a fresh one
+        if (c == null || !hasAll(c, want)) c = CosmeticCatalog.load(ctx, true);
         if (c == null) return;
+        if (!hasAll(c, want)) ModuleLog.line(TAG + "not in the catalog yet: " + want);
         boolean any = false;
         for (CosmeticCatalog.Item it : c.items) {
             if (!want.contains(it.id)) continue;
@@ -423,6 +471,12 @@ public final class Cosmetics {
             changed();
             MAIN.post(ps.reso.instaeclipse.mods.extras.ChatBackdropHook::refresh);
         }
+    }
+
+    private static boolean hasAll(CosmeticCatalog.Catalog c, Set<String> ids) {
+        Set<String> left = new HashSet<>(ids);
+        for (CosmeticCatalog.Item it : c.items) left.remove(it.id);
+        return left.isEmpty();
     }
 
     private static boolean metered(Context ctx) {

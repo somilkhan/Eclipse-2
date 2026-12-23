@@ -299,7 +299,10 @@ public final class RingArt {
     /** Whether this ring draws the character's own scene (Android 13+, see {@link SceneShaders}). */
     public boolean scene() {
         return style == CustomCharacter.STYLE || SceneGpu.hasRing(style)
-                || ps.reso.instaeclipse.ui.cosmetics.Cosmetics.active(ps.reso.instaeclipse.ui.cosmetics.Cosmetics.P_RING);
+                || ps.reso.instaeclipse.ui.cosmetics.Cosmetics.active(ps.reso.instaeclipse.ui.cosmetics.Cosmetics.P_RING)
+                || android.os.Build.VERSION.SDK_INT >= 33 && ps.reso.instaeclipse.ui.cosmetics.CharacterPacks.hosted(style)
+                && ps.reso.instaeclipse.ui.cosmetics.CharacterPacks.ring(
+                        ps.reso.instaeclipse.ui.cosmetics.CharacterPacks.context(), style, false) != null;
     }
 
     /**
@@ -361,10 +364,17 @@ public final class RingArt {
      */
     private boolean drawCosmetic(Canvas c, float cx, float cy, float r, float stroke, float avatar, long now, boolean dark) {
         if (android.os.Build.VERSION.SDK_INT < 33 || !c.isHardwareAccelerated()) return false;
-        if (!ps.reso.instaeclipse.ui.cosmetics.Cosmetics.on(ps.reso.instaeclipse.ui.cosmetics.Cosmetics.P_RING)) return false;
         boolean small = r + stroke / 2f < SMALL_RADIUS_DP * android.content.res.Resources.getSystem().getDisplayMetrics().density;
-        ps.reso.instaeclipse.ui.cosmetics.CosmeticShader.Program prog = ps.reso.instaeclipse.ui.cosmetics.Cosmetics.ring(
-                ps.reso.instaeclipse.utils.core.SettingsManager.appContext(), small);
+        android.content.Context ctx = ps.reso.instaeclipse.ui.cosmetics.CharacterPacks.context();
+        ps.reso.instaeclipse.ui.cosmetics.CosmeticShader.Program prog = null;
+        if (ps.reso.instaeclipse.ui.cosmetics.Cosmetics.on(ps.reso.instaeclipse.ui.cosmetics.Cosmetics.P_RING)) {
+            prog = ps.reso.instaeclipse.ui.cosmetics.Cosmetics.ring(ctx, small);
+        }
+        if (prog == null && !ps.reso.instaeclipse.ui.cosmetics.Cosmetics.active(ps.reso.instaeclipse.ui.cosmetics.Cosmetics.P_RING)
+                && ps.reso.instaeclipse.ui.cosmetics.CharacterPacks.hosted(style)) {
+            // a character whose ring is a downloaded pack: the shared ring until it is here
+            prog = ps.reso.instaeclipse.ui.cosmetics.CharacterPacks.ring(ctx, style, small);
+        }
         if (prog == null || !(prog.shader instanceof android.graphics.RuntimeShader s)) return false;
         now = advance(now, now > 0);
         float t = ((now + (long) (seed * 3_600_000L)) % 3_600_000L) / 1000f;

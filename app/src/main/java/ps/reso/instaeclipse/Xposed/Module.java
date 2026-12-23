@@ -1927,6 +1927,10 @@ public class Module {
                     IgThemeHook.ensureInstalled();
                     IgThemeEngine.invalidate();
                     IgThemeHook.refreshCurrentActivity();
+                    // a character whose ring and chat are a downloaded pack: fetch it now, not on the next start
+                    if (key != null && (key.startsWith("seekBar") || "reelSeekBarStyle".equals(key))) {
+                        ps.reso.instaeclipse.ui.cosmetics.Cosmetics.ensureChosen(ctx);
+                    }
 
                 } else if (CommonUtils.ACTION_REQUEST_LOGS.equals(action)) {
                     // Re-attach/rewrite the companion-side mirror file first (covers the companion

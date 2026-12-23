@@ -86,6 +86,7 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
 
     @Override
     protected void build(@NonNull LinearLayout screen, @Nullable Bundle state) {
+        ps.reso.instaeclipse.ui.cosmetics.CharacterPacks.attach(this);
         SharedPreferences prefs = CompanionPrefs.get(this);
         selected = SeekBarArt.clean(prefs.getInt(PREF, 0), 0);
         // Settings from before Sync: a place with its own design keeps it, with Sync off.
@@ -486,11 +487,20 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
         int h = Ui.dp(this, CARD_DP[place]);
         String key = stillKey(style, night);
         int at = place;
-        still.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            if (r - l > 0 && (r - l != or - ol || b - t != ob - ot))
-                CardStills.show(still, key, r - l, b - t, () -> stillPreview(at, style, night));
-        });
+        boolean hosted = packPlace(style);
+        if (hosted) {
+            // its ring and chat are a pack: the card's picture is the catalog one (a saved still could be
+            // drawn before the pack compiles); the chosen or pressed card shows it live
+            still.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+            loadPackPreview(still, style);
+        } else {
+            still.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                if (r - l > 0 && (r - l != or - ol || b - t != ob - ot))
+                    CardStills.show(still, key, r - l, b - t, () -> stillPreview(at, style, night));
+            });
+        }
         frame.addView(still, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, h));
+        if (waitsForPack(style)) frame.addView(packBadge(style), new FrameLayout.LayoutParams(Ui.dp(this, 30), Ui.dp(this, 30), Gravity.TOP | Gravity.END));
         stills.add(still);
         lives.add(null);
         frame.setClickable(!dim);
@@ -547,6 +557,7 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
     /** Puts the live preview on card k (chosen, or under the finger). */
     private void showLive(int k) {
         if (k < 0 || k >= cards.size() || lives.get(k) != null) return;
+        if (waitsForPack(styleOf(options.get(k)))) return;      // the catalog picture stays until the pack is here
         if (liveFor != k) {
             liveFor = k;
             liveTries = 0;
@@ -680,6 +691,7 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
             pickPicture();
             return;
         }
+        if (option > 0 && waitsForPack(option)) fetchPack(option);
         if (sync) {
             choose(option);
             return;
@@ -783,6 +795,101 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
                         .show();
             });
         }, "IE-character-edit").start();
+    }
+
+    // ---- characters whose ring and chat scene are a hosted pack (CharacterPacks) ----
+
+    /** True when this place draws a hosted pack of the design (Android 13+, Ring and Chat). */
+    private boolean packPlace(int style) {
+        return Build.VERSION.SDK_INT >= 33 && (place == RING || place == PlacePreviewView.CHAT)
+                && ps.reso.instaeclipse.ui.cosmetics.CharacterPacks.hosted(style);
+    }
+
+    /** {@link #packPlace} and the pack isn't downloaded yet. */
+    private boolean waitsForPack(int style) {
+        return packPlace(style) && !ps.reso.instaeclipse.ui.cosmetics.CharacterPacks.ready(this, style);
+    }
+
+    private final java.util.Set<Integer> fetching = new java.util.HashSet<>();
+    private static final android.util.SparseArray<android.graphics.Bitmap> PACK_PREVIEWS = new android.util.SparseArray<>();
+    private static final java.util.concurrent.ExecutorService PACK_BG = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "ie-pack-studio");
+        t.setDaemon(true);
+        return t;
+    });
+
+    private void loadPackPreview(ImageView still, int style) {
+        android.graphics.Bitmap have;
+        synchronized (PACK_PREVIEWS) {
+            have = PACK_PREVIEWS.get(style);
+        }
+        if (have != null) {
+            still.setImageBitmap(have);
+            return;
+        }
+        android.content.Context app = getApplicationContext();
+        PACK_BG.execute(() -> {
+            android.graphics.Bitmap b;
+            synchronized (PACK_PREVIEWS) {
+                b = PACK_PREVIEWS.get(style);
+            }
+            if (b == null) {
+                try {
+                    b = ps.reso.instaeclipse.ui.cosmetics.CharacterPacks.preview(app, style);
+                } catch (Throwable ignored) {
+                }
+                if (b != null) synchronized (PACK_PREVIEWS) {
+                    PACK_PREVIEWS.put(style, b);
+                }
+            }
+            android.graphics.Bitmap done = b;
+            if (done != null) runOnUiThread(() -> {
+                if (!isDestroyed()) still.setImageBitmap(done);
+            });
+        });
+    }
+
+    /** A round download mark in the card's corner; it spins while the pack downloads. */
+    private View packBadge(int style) {
+        ImageView b = new ImageView(this);
+        b.setImageResource(R.drawable.ic_download);
+        int pad = Ui.dp(this, 6);
+        b.setPadding(pad, pad, pad, pad);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setShape(GradientDrawable.OVAL);
+        bg.setColor(Appearance.color(this, com.google.android.material.R.attr.colorSurfaceContainerHighest));
+        b.setBackground(bg);
+        b.setImageTintList(ColorStateList.valueOf(Appearance.color(this, androidx.appcompat.R.attr.colorPrimary)));
+        b.setContentDescription(getString(R.string.cos_get_download));
+        if (fetching.contains(style)) b.setAlpha(0.5f);
+        return b;
+    }
+
+    /** Downloads a design's pack (the user picked it: no metered-network question), then redraws the cards. */
+    private void fetchPack(int style) {
+        if (!fetching.add(style)) return;
+        android.content.Context app = getApplicationContext();
+        PACK_BG.execute(() -> {
+            boolean ok = false;
+            try {
+                ok = ps.reso.instaeclipse.ui.cosmetics.CharacterPacks.download(app, style);
+            } catch (Throwable t) {
+                ps.reso.instaeclipse.utils.log.ModuleLog.line("(InstaEclipse | Studio) pack " + style + ": " + t);
+            }
+            boolean done = ok;
+            runOnUiThread(() -> {
+                fetching.remove(style);
+                if (isDestroyed()) return;
+                if (!done) {
+                    ps.reso.instaeclipse.utils.toast.IeToast.makeText(this, getString(R.string.cos_store_failed),
+                            android.widget.Toast.LENGTH_LONG).show();
+                }
+                fillPlace();
+                mark();
+            });
+        });
+        fillPlace();
+        mark();
     }
 
     private void choose(int style) {

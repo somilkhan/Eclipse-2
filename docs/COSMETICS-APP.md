@@ -99,7 +99,7 @@ Live wallpapers get tilt from the view (the drawn layer moves a few %), not from
 - Wallpapers are used from the store or from Chat wallpaper (Live tab: built-in Aurora + downloaded live ones;
   Library tab: downloaded static and moving ones). Saved as `WallpaperSpec` kind 6 (CATALOG), key = id.
 - Rings, chat scenes, story bars, typing dots and packs: "Use" sets the pref of that place
-  (`cosRing`, `cosChat`, `cosStoryBar`, `cosTyping`, `cosLike`, a pack sets all it has). They draw instead of the
+  (one JSON pref, `cosmeticsInUse`: place -> id; a pack sets all it has). They draw instead of the
   character's own look while a character is on in that place; "Stop using" clears it.
 - A missing or broken download never clears a choice: the built-in default shows until the file is there.
 
@@ -110,9 +110,29 @@ Live wallpapers get tilt from the view (the drawn layer moves a few %), not from
 | wallpaper.live | Aurora (`WallShaders`) |
 | wallpaper.moving | the 6 Canvas scenes (`MovingScenes`, Java, stay in the APK) |
 | wallpaper.static | none needed: Instagram's own background |
-| ring / chatscene / storybar / typingdots / like | the Characters (Java + shaders, stay in the APK for now) |
+| ring / chatscene / storybar / typingdots / like | the built-in Characters: Duck (1), Cat (2), Koi (9), Reaper (17) and the 7 countries (21-27) |
 
 The other 23 live wallpapers moved to the catalog (ids = the old key, capitalised: `Liquid`, `Starfield`, ...).
+
+## Hosted character packs (2026-12-23)
+
+The other 25 characters keep everything in the app (name, seek bar, like, story bar, typing dots, pull to refresh,
+the Canvas looks below Android 13) except their three GPU programs: big ring, small ring and chat scene. Those are
+catalog `pack` items, `CharXxx` / `VibeXxx` (table in `ui/cosmetics/CharacterPacks.java`, the same in
+`tools/cosmetics-repo/tools/convert_characters.py`).
+
+- Made by `convert_characters.py` from the app's sources (`--ref <commit>` before the programs were removed:
+  `cb3e9a27`), moved onto the contract: ring `uC/uR/uW/uA/uT/uDark` become expressions of `iResolution`,
+  `iInner`, `iOuter`, `iTime` (the ring square is `2 * (r + 1.7 * stroke)` wide, so the stroke is
+  `(iResolution.x - 2 * iOuter) / 2.4`), chat `uRes/uT/uDark` become `iResolution`, `mod(iTime, 120)`, `iDark`.
+  Checked pixel for pixel against the built-in programs with skia. Previews: `render_character_preview.py`.
+- The character's own ring and chat use the pack when it is downloaded (`Cosmetics.character`), without
+  touching `cosmeticsInUse`; until then the shared ring and the plain chat sky draw. A pack chosen in the store
+  still works like any pack (it overrides every character's ring and chat).
+- Choosing such a character (studio pick, a synced pref arriving, a Character chat wallpaper) fetches its pack
+  (`Cosmetics.ensureChosen`), and every Instagram start fetches the packs of the designs in use
+  (`idsInUse` includes them, so they are never pruned). The Characters studio shows the catalog preview and a
+  download mark on Ring and Chat cards until the pack is in the companion app's own copy; a tap downloads it.
 
 ## Migration
 
