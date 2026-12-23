@@ -59,7 +59,23 @@ public final class GlassLook {
         Pace(long gapMs) { gap = gapMs; }
 
         /** True: record the backdrop now. False: keep the last one (a catch-up redraw is queued). */
+        private ps.reso.instaeclipse.utils.pacing.FrameTrace drawn, recorded;
+
         boolean due(View host, long geometry, boolean hasPicture) {
+            boolean d = dueNow(host, geometry, hasPicture);
+            if (ps.reso.instaeclipse.utils.pacing.FrameTrace.on()) {
+                if (drawn == null) {
+                    String n = GlassTopBarHook.name(host);
+                    drawn = new ps.reso.instaeclipse.utils.pacing.FrameTrace("glass drawn " + n);
+                    recorded = new ps.reso.instaeclipse.utils.pacing.FrameTrace("glass recorded " + n);
+                }
+                drawn.frame();
+                if (d) recorded.frame();
+            }
+            return d;
+        }
+
+        private boolean dueNow(View host, long geometry, boolean hasPicture) {
             long now = android.os.SystemClock.uptimeMillis();
             watchScroll(host);
             long g = gap;
