@@ -440,7 +440,7 @@ public class Module {
     private static java.util.Set<String> skipped;
 
     /** Debug bisect switch: `setprop debug.instaeclipse.skip A,B` skips those hook installs. */
-    static boolean skip(String name) {
+    public static boolean skip(String name) {
         if (skipped == null) {
             skipped = new java.util.HashSet<>();
             for (String prop : new String[]{"skip", "skip2", "skip3", "skip4", "skip5", "skip6"}) // props max 91 chars each

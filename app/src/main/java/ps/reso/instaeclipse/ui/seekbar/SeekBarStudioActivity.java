@@ -456,6 +456,10 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
 
         FrameLayout frame = new FrameLayout(this) {
             @Override public boolean onInterceptTouchEvent(android.view.MotionEvent e) {
+                return true;                                     // the whole card is one button
+            }
+
+            @Override public boolean dispatchTouchEvent(android.view.MotionEvent e) {
                 int a = e.getActionMasked();
                 if (a == android.view.MotionEvent.ACTION_DOWN && isClickable()) {
                     pressed = index;
@@ -466,7 +470,7 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
                         if (index < options.size() && options.get(index) != chosen() && pressed != index) showStill(index);
                     }, 900);
                 }
-                return true;                                     // the whole card is one button
+                return super.dispatchTouchEvent(e);
             }
         };
         int ring = Ui.dp(this, 3);
