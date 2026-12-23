@@ -111,7 +111,7 @@ final class PalestineScene {
             }
             // The hero, h in strokes from the band's bottom centre (y up). Premultiplied.
             float4 palDome(float2 h) {
-                const float S = 7.0, PIV = 17.0;
+                const float S = 9.5, PIV = 17.0;
                 float pm = S / uW;
                 float2 m = (h - float2(0.0, -0.58)) * S;
                 float yaw = 0.3 + uT / 24.0 * 1.5707963, pit = -0.1;
@@ -175,42 +175,79 @@ final class PalestineScene {
                 c = over(c, float3(0.75, 0.7, 0.8), fill(length(q - float2(1.1, 0.27)) - 0.035) + fill(length(q - float2(1.9, -0.17)) - 0.035));
                 return c;
             }
+            // A watermelon slice standing on the band, rind down: q in strokes, x forward, y up.
+            float4 palMelon(float4 c, float2 q) {
+                float2 m = q - float2(0.0, 1.2);
+                float disc = sdCircle(m, 0.95);
+                float hs = max(disc, m.y);
+                c = over(c, float3(0.05, 0.04, 0.04), fill(hs - 0.12) * 0.9);
+                float lit = palSat(0.55 - 0.45 * (m.x * 0.7 + m.y * 0.7) / 0.95);
+                c = over(c, mix(float3(0.06, 0.3, 0.12), float3(0.22, 0.62, 0.28), lit), fill(hs));
+                c = over(c, float3(0.95, 0.96, 0.86), fill(max(disc + 0.17, m.y)));
+                float3 fl = mix(float3(0.7, 0.08, 0.12), float3(1.0, 0.3, 0.32), palSat(0.4 - m.x * 0.5 - m.y * 0.8));
+                c = over(c, fl, fill(max(disc + 0.27, m.y)));
+                float2 s = float2(fract(m.x / 0.38 + 0.5) - 0.5, m.y + 0.36) * float2(0.38, 1.0);
+                c = over(c, float3(0.07, 0.04, 0.04), fill(sdEllipse(s, float2(0.05, 0.09))) * step(abs(m.x), 0.5));
+                c = over(c, float3(1.0), 0.55 * fill(sdEllipse(m - float2(-0.38, -0.2), float2(0.18, 0.05))) * step(m.y, 0.0));
+                return c;
+            }
+            // Keffiyeh cloth: white cotton, the black fishnet woven over and under in the middle, bold
+            // edge lines, the olive-leaf zigzag inside and thin green and red lines outside. The cloth
+            // ripples round the ring and a sheen of light runs along it.
             float4 ring(float2 p) {
                 float v = rv(p);
                 float4 c = float4(0.0);
-                // Tile band: each cell a cobalt tile with a white arch-shaped panel and a turquoise heart.
                 float id;
-                float n = fit(1.5);
+                float n = fit(1.15);
                 float2 g = cells(p, n, 0.0, id);
                 float cl = ringLen() / n;
-                float s = clamp(v / 0.5, -1.0, 1.0);
+                float tu = turns(p);
+                float fw = sin(tu * TAU * 7.0 - uT * TAU / 3.0), fw2 = cos(tu * TAU * 7.0 - uT * TAU / 3.0);
+                float s = clamp(v / 0.5 + 0.08 * fw, -1.0, 1.0);
                 float2 rd = normalize(p);
-                float lam = 0.62 + 0.38 * (dot(rd, normalize(float2(-0.55, -0.83))) * s * 0.85 + sqrt(1.0 - s * s) * 0.5);
-                float3 t = float3(0.12, 0.3, 0.66);
-                float2 q = float2(g.x, -v);
-                float lz = abs(q.x) / (0.32 * cl) + abs(q.y) / 0.3 - 1.0;
-                t = mix(t, float3(0.94, 0.95, 0.96), fill(lz * 0.25));
-                t = mix(t, float3(0.25, 0.66, 0.78), fill(lz * 0.25 + 0.06));
-                t = mix(t, float3(0.94, 0.95, 0.96), fill(length(q) - 0.07));
-                float2 cn = float2(abs(g.x) - 0.5 * cl, abs(v) - 0.27);
-                t = mix(t, float3(0.94, 0.95, 0.96), fill(length(cn) - 0.08));
-                t = mix(t, float3(0.06, 0.12, 0.3), fill(abs(abs(g.x) - 0.5 * cl) - 0.03) * step(abs(v), 0.36));
-                t = mix(t, float3(0.9, 0.86, 0.78), smoothstep(0.34, 0.37, abs(v)));
+                float lam = 0.86 + 0.16 * (dot(rd, normalize(float2(-0.55, -0.83))) * s * 0.85 + sqrt(1.0 - s * s) * 0.5);
+                lam *= 0.93 + 0.09 * fw2;
+                lam *= 1.0 - 0.18 * pow(abs(s), 6.0);
+                float u = g.x / cl;
+                float a1 = u + v / cl, a2 = u - v / cl;
+                float d1 = abs(fract(a1 + 0.5) - 0.5) * cl, d2 = abs(fract(a2 + 0.5) - 0.5) * cl;
+                float top = mod(floor(a1 + 0.5) + floor(a2 + 0.5), 2.0);
+                float dt = top > 0.5 ? d1 : d2, db = top > 0.5 ? d2 : d1;
+                float inNet = fill(abs(v) - 0.29);
+                float3 t = float3(0.97, 0.96, 0.92) * (1.0 - 0.07 * vnoise(float2(g.x * 7.0 + id * 3.1, v * 9.0)));
+                t *= 1.0 - 0.3 * fill(dt - 0.1) * (1.0 - fill(dt - 0.045)) * inNet;              // shadow of the top thread
+                t = mix(t, float3(0.08), fill(db - 0.045) * inNet * (1.0 - 0.85 * fill(dt - 0.085)));
+                t = mix(t, float3(0.05) + 0.28 * palSat(1.0 - dt / 0.05), fill(dt - 0.045) * inNet);
+                t = mix(t, float3(0.05), fill(abs(abs(v) - 0.35) - 0.035));                    // bold edge lines
+                float zz = abs(fract(g.x / 0.34 + 0.5) - 0.5) * 0.34;
+                t = mix(t, float3(0.06), fill(abs(-v - 0.445 + (zz - 0.085) * 0.55) - 0.02));    // olive-leaf zigzag
+                t = mix(t, float3(0.0, 0.52, 0.26), fill(abs(v - 0.42) - 0.028));
+                t = mix(t, float3(0.86, 0.08, 0.16), fill(abs(v - 0.475) - 0.025));
                 float3 col = t * lam;
-                float gp = fract(turns(p) - uT / 24.0 + 0.5) - 0.5;
-                col += float3(1.0, 0.97, 0.9) * (pow(palSat(1.0 - abs(s + 0.45) * 1.6), 3.0) * (0.25 + 0.6 * exp(-gp * gp * 90.0)));
-                c = over(c, float3(0.04, 0.04, 0.07), fill(abs(v) - 0.62) * 0.9);
+                float gp = fract(tu - uT / 6.0 + 0.5) - 0.5, gp2 = fract(tu + uT / 8.0) - 0.5;
+                float rim = pow(palSat(1.0 - abs(s + 0.4) * 1.5), 2.0);
+                col += float3(1.0, 0.95, 0.85) * rim * (0.05 + 0.3 * exp(-gp * gp * 60.0) + 0.12 * exp(-gp2 * gp2 * 150.0));
+                c = over(c, float3(0.03, 0.03, 0.04), fill(abs(v) - 0.6) * 0.9);
                 c = over(c, clamp(col, 0.0, 1.0), band(p));
+                // A watermelon slice walks round the cloth, rocking.
+                float pos = uT / 24.0 + 0.25;
+                float2 q = at(p, pos);
+                if (abs(q.x) < 2.0 && q.y < 1.0 && q.y > -3.6) {
+                    q.y = -q.y;
+                    float rk = 0.14 * sin(uT * TAU / 1.5);
+                    q = rot(q - float2(0.0, 0.5), rk) + float2(0.0, 0.5);
+                    c = palMelon(c, (q - float2(0.0, 0.5)) / 1.3 + float2(0.0, 0.5));
+                }
                 // Olive sprigs on the band each side of the hero, swaying a little.
                 float2 h = float2(p.x, uR - p.y) / uW;
-                if (abs(h.x) > 3.4 && abs(h.x) < 8.0 && p.y > 0.0) {
+                if (abs(h.x) > 2.6 && abs(h.x) < 7.2 && p.y > 0.0) {
                     float sd = sign(h.x);
-                    float2 o = at(p, 0.5 - sd * 3.8 / ringLen());
-                    c = palSprig(c, float2(-o.x * sd, o.y), 0.06 * sin(uT * TAU / 4.0 + sd));
+                    float2 o = at(p, 0.5 - sd * 3.0 / ringLen());
+                    c = palSprig(c, float2(-o.x * sd, o.y), 0.08 * sin(uT * TAU / 4.0 + sd));
                 }
-                // The hero at 6 o'clock with a soft shadow on the band.
-                if (abs(h.x) < 4.4 && h.y > -1.3 && h.y < 5.8) {
-                    c = over(c, float3(0.0), 0.35 * exp(-h.x * h.x * 0.12 - (h.y - 0.05) * (h.y - 0.05) * 18.0) * band(p));
+                // The Dome of the Rock, small, at 6 o'clock with a soft shadow on the cloth.
+                if (abs(h.x) < 3.4 && h.y > -1.3 && h.y < 4.6) {
+                    c = over(c, float3(0.0), 0.35 * exp(-h.x * h.x * 0.2 - (h.y - 0.05) * (h.y - 0.05) * 18.0) * band(p));
                     float4 d = palDome(h);
                     c = d + c * (1.0 - d.a);
                 }
@@ -441,12 +478,22 @@ final class PalestineScene {
     // stone platform, blue octagon on a marble base, tiled drum, gold dome with a glint that slides
     // across it, finial. Lit from the top left.
     static final String SMALL = """
+            float palSat01(float x) { return clamp(x, 0.0, 1.0); }
             float4 palShade(float4 c, float d, float k, float3 col, float2 q, float2 cen, float w) {
                 float g = clamp((q.x - cen.x) / w * 0.5 - (q.y - cen.y) / w * 0.3, -1.0, 1.0);
                 return sCol(c, d, k, col * (1.0 - 0.32 * g));
             }
             float4 ring(float2 p) {
-                float4 c = sBand(p, float3(0.13, 0.32, 0.68), float3(0.93, 0.95, 0.97), fit(1.6));
+                // Keffiyeh band: white cloth, a bold black net, a sheen running round.
+                float id, v = rv(p), n = fit(1.3);
+                float2 g = cells(p, n, 0.0, id);
+                float cl = ringLen() / n, u = g.x / cl;
+                float d1 = abs(fract(u + v / cl + 0.5) - 0.5) * cl, d2 = abs(fract(u - v / cl + 0.5) - 0.5) * cl;
+                float3 kc = mix(float3(0.97, 0.96, 0.92), INK, fill(min(d1, d2) - 0.1) * fill(abs(v) - 0.3));
+                kc = mix(kc, INK, fill(abs(abs(v) - 0.4) - 0.06));
+                float gp = fract(turns(p) - uT / 6.0 + 0.5) - 0.5;
+                kc = kc * (0.88 + 0.12 * cos(turns(p) * TAU * 7.0 - uT * TAU / 3.0)) + 0.3 * exp(-gp * gp * 60.0) * palSat01(0.5 - v);
+                float4 c = over(over(float4(0.0), INK, fill(abs(v) - 0.72) * 0.9), clamp(kc, 0.0, 1.0), band(p));
                 float2 h = float2(p.x, uR - p.y) / uW;
                 if (abs(h.x) > 4.2 || h.y < -1.4 || h.y > 5.0) return c;
                 float k = 2.0;
