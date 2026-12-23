@@ -479,6 +479,11 @@ public final class EdgeToEdgeHook {
                     ModuleLog.line(TAG + "sheet row under the keyboard by " + covered + " px, more than " + most + ": left alone");
                     return;
                 }
+                if (covered <= 2 && sheetKeyboard == 0) {
+                    ModuleLog.line(TAG + "sheet row clear of the keyboard (row bottom " + (at[1] + row.getHeight())
+                            + ", keys top " + keysTop + ", keyboard " + ime + ", nav " + nav + ", stable " + bottom
+                            + ", sheet margin " + now + ", page margin " + margin(coordinator).bottomMargin + ")");
+                }
                 if (covered > 2 && covered < ime && sheetKeyboard == 0) {
                     ModuleLog.line(TAG + "sheet row under the keyboard by " + covered + " px (keyboard " + ime
                             + ", nav " + nav + ", stable " + bottom
