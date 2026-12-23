@@ -314,9 +314,13 @@
     <string name="ig_explore_hide_grid">Keşfet ızgarasını gizle</string>
     <string name="ig_explore_hide_search_suggestions">Arama önerilerini gizle</string>
     <string name="ig_explore_no_personalization">Kişiselleştirmesiz Keşfet</string>
+    <string name="ig_feat_hide_feed_activity_bubbles">Etkinlik balonlarını gizle</string>
     <string name="ig_feat_hide_feed_audio_icon">Ses simgesini gizle</string>
+    <string name="ig_feat_hide_feed_captions">Açıklamaları gizle</string>
+    <string name="ig_feat_hide_feed_like">Beğen düğmesini gizle</string>
     <string name="ig_feat_hide_feed_made_with_edits">\"Edits ile yapıldı\" etiketini gizle</string>
     <string name="ig_feat_hide_profile_banners">Bannerları gizle</string>
+    <string name="ig_feat_hide_profile_bio_links">Biyografi bağlantılarını gizle</string>
     <string name="ig_feat_hide_profile_highlights">Öne çıkanları gizle</string>
     <string name="ig_feat_hide_profile_interests">İlgi alanlarını gizle</string>
     <string name="ig_feat_hide_profile_song">Şarkıyı gizle</string>

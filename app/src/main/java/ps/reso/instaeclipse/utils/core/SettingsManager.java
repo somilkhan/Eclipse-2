@@ -184,6 +184,7 @@ public class SettingsManager {
         editor.putBoolean("openLinksExternally", FeatureFlags.openLinksExternally);
 
         // Misc
+        editor.putBoolean("isMiscEnabled", FeatureFlags.isMiscEnabled);
         editor.putBoolean("disableStoryFlipping", FeatureFlags.disableStoryFlipping);
         editor.putBoolean("disableVideoAutoPlay", FeatureFlags.disableVideoAutoPlay);
         editor.putBoolean("spoofLastSeen", FeatureFlags.spoofLastSeen);
@@ -196,13 +197,26 @@ public class SettingsManager {
         editor.putBoolean("disableRepost", FeatureFlags.disableRepost);
         editor.putBoolean("hideShareCreateGroup", FeatureFlags.hideShareCreateGroup);
         editor.putBoolean("hideFeedShareButton", FeatureFlags.hideFeedShareButton);
+        editor.putBoolean("hideFeedSaveButton", FeatureFlags.hideFeedSaveButton);
+        editor.putBoolean("hideFeedRepostButton", FeatureFlags.hideFeedRepostButton);
         editor.putBoolean("hideFeedLikeCount", FeatureFlags.hideFeedLikeCount);
+        editor.putBoolean("disableHighlights", FeatureFlags.disableHighlights);
+        editor.putBoolean("hideHiddenRequests", FeatureFlags.hideHiddenRequests);
         editor.putBoolean("removeEmptyBottomSpace", FeatureFlags.removeEmptyBottomSpace);
+        editor.putBoolean("hideStoryFollowButton", FeatureFlags.hideStoryFollowButton);
+        editor.putBoolean("hideReelsFollowButton", FeatureFlags.hideReelsFollowButton);
+        editor.putBoolean("disableDisappearingSwipe", FeatureFlags.disableDisappearingSwipe);
+        editor.putBoolean("hideChatCallButtons", FeatureFlags.hideChatCallButtons);
+        editor.putBoolean("filterStoryTray", FeatureFlags.filterStoryTray);
         editor.putBoolean("customLikeAnimation", FeatureFlags.customLikeAnimation);
+        editor.putBoolean("customStoryRingSize", FeatureFlags.customStoryRingSize);
+        editor.putBoolean("resumeReels", FeatureFlags.resumeReels);
+        editor.putBoolean("externalDownloader", FeatureFlags.externalDownloader);
         editor.putBoolean("markReadAfterReply", FeatureFlags.markReadAfterReply);
         editor.putString("storyFilterTypes", FeatureFlags.storyFilterTypes);
         editor.putString("storyFilterUsers", FeatureFlags.storyFilterUsers);
         editor.putString("likeAnimation", FeatureFlags.likeAnimation);
+        editor.putString("externalDownloaderPackage", FeatureFlags.externalDownloaderPackage);
         editor.putString("focusLockUntil", FeatureFlags.focusLockUntil);
         editor.putString("focusSchedule", FeatureFlags.focusSchedule);
         editor.putBoolean("reelsLimitByCount", FeatureFlags.reelsLimitByCount);
@@ -215,6 +229,7 @@ public class SettingsManager {
         editor.putBoolean("likeUndo", FeatureFlags.likeUndo);
         editor.putBoolean("profileFollowsYouLabel", FeatureFlags.profileFollowsYouLabel);
         editor.putBoolean("fancyBioFont", FeatureFlags.fancyBioFont);
+        editor.putBoolean("copyProfileUsername", FeatureFlags.copyProfileUsername);
         editor.putBoolean("confirmFollow", FeatureFlags.confirmFollow);
         editor.putBoolean("confirmUnfollow", FeatureFlags.confirmUnfollow);
         editor.putBoolean("savedOnProfile", FeatureFlags.savedOnProfile);
@@ -300,8 +315,11 @@ public class SettingsManager {
         editor.putBoolean("hideStorySuggestions", FeatureFlags.hideStorySuggestions);
         editor.putBoolean("hidePaidPartnerships", FeatureFlags.hidePaidPartnerships);
         editor.putBoolean("hideFeedFollowButton", FeatureFlags.hideFeedFollowButton);
+        editor.putBoolean("hideFeedLikeButton", FeatureFlags.hideFeedLikeButton);
+        editor.putBoolean("hideFeedActivityBubbles", FeatureFlags.hideFeedActivityBubbles);
         editor.putBoolean("hideFeedAudioIcon", FeatureFlags.hideFeedAudioIcon);
         editor.putBoolean("hideFeedMadeWithEdits", FeatureFlags.hideFeedMadeWithEdits);
+        editor.putBoolean("hideFeedCaptions", FeatureFlags.hideFeedCaptions);
         editor.putBoolean("feedVideoTapPause", FeatureFlags.feedVideoTapPause);
         editor.putBoolean("feedVideoSeekBar", FeatureFlags.feedVideoSeekBar);
         editor.putBoolean("feedVideoHold2x", FeatureFlags.feedVideoHold2x);
@@ -324,6 +342,7 @@ public class SettingsManager {
         editor.putString("mutedNotificationChannels", FeatureFlags.mutedNotificationChannels);
         editor.putBoolean("hideProfileHighlights", FeatureFlags.hideProfileHighlights);
         editor.putBoolean("hideProfileSong", FeatureFlags.hideProfileSong);
+        editor.putBoolean("hideProfileBioLinks", FeatureFlags.hideProfileBioLinks);
         editor.putBoolean("hideProfileInterests", FeatureFlags.hideProfileInterests);
         editor.putBoolean("hideProfileBanners", FeatureFlags.hideProfileBanners);
         editor.putBoolean("freeAppIcons", FeatureFlags.freeAppIcons);
@@ -631,6 +650,7 @@ public class SettingsManager {
         FeatureFlags.openLinksExternally = prefs.getBoolean("openLinksExternally", false);
 
         // Misc
+        FeatureFlags.isMiscEnabled = prefs.getBoolean("isMiscEnabled", false);
         FeatureFlags.disableStoryFlipping = prefs.getBoolean("disableStoryFlipping", false);
         FeatureFlags.disableVideoAutoPlay = prefs.getBoolean("disableVideoAutoPlay", false);
         FeatureFlags.spoofLastSeen = prefs.getBoolean("spoofLastSeen", false);
@@ -643,8 +663,14 @@ public class SettingsManager {
         FeatureFlags.disableRepost = prefs.getBoolean("disableRepost", false);
         FeatureFlags.hideShareCreateGroup = prefs.getBoolean("hideShareCreateGroup", false);
         FeatureFlags.hideFeedShareButton = prefs.getBoolean("hideFeedShareButton", false);
+        FeatureFlags.hideFeedSaveButton = prefs.getBoolean("hideFeedSaveButton", false);
+        FeatureFlags.hideFeedRepostButton = prefs.getBoolean("hideFeedRepostButton", false);
         FeatureFlags.hideFeedLikeCount = prefs.getBoolean("hideFeedLikeCount", false);
+        FeatureFlags.disableHighlights = prefs.getBoolean("disableHighlights", false);
+        FeatureFlags.hideHiddenRequests = prefs.getBoolean("hideHiddenRequests", false);
         FeatureFlags.removeEmptyBottomSpace = prefs.getBoolean("removeEmptyBottomSpace", false);
+        FeatureFlags.hideStoryFollowButton = prefs.getBoolean("hideStoryFollowButton", false);
+        FeatureFlags.hideReelsFollowButton = prefs.getBoolean("hideReelsFollowButton", false);
         FeatureFlags.roundReelCorners = prefs.getBoolean("roundReelCorners", false);
         FeatureFlags.keepVideoPlayingBackground = prefs.getBoolean("keepVideoPlayingBackground", false);
         FeatureFlags.videoPictureInPicture = prefs.getBoolean("videoPictureInPicture", false);
@@ -665,8 +691,11 @@ public class SettingsManager {
         FeatureFlags.hideStorySuggestions = prefs.getBoolean("hideStorySuggestions", false);
         FeatureFlags.hidePaidPartnerships = prefs.getBoolean("hidePaidPartnerships", false);
         FeatureFlags.hideFeedFollowButton = prefs.getBoolean("hideFeedFollowButton", false);
+        FeatureFlags.hideFeedLikeButton = prefs.getBoolean("hideFeedLikeButton", false);
+        FeatureFlags.hideFeedActivityBubbles = prefs.getBoolean("hideFeedActivityBubbles", false);
         FeatureFlags.hideFeedAudioIcon = prefs.getBoolean("hideFeedAudioIcon", false);
         FeatureFlags.hideFeedMadeWithEdits = prefs.getBoolean("hideFeedMadeWithEdits", false);
+        FeatureFlags.hideFeedCaptions = prefs.getBoolean("hideFeedCaptions", false);
         FeatureFlags.feedVideoTapPause = prefs.getBoolean("feedVideoTapPause", false);
         FeatureFlags.feedVideoSeekBar = prefs.getBoolean("feedVideoSeekBar", false);
         FeatureFlags.feedVideoHold2x = prefs.getBoolean("feedVideoHold2x", false);
@@ -689,6 +718,7 @@ public class SettingsManager {
         FeatureFlags.mutedNotificationChannels = prefs.getString("mutedNotificationChannels", "");
         FeatureFlags.hideProfileHighlights = prefs.getBoolean("hideProfileHighlights", false);
         FeatureFlags.hideProfileSong = prefs.getBoolean("hideProfileSong", false);
+        FeatureFlags.hideProfileBioLinks = prefs.getBoolean("hideProfileBioLinks", false);
         FeatureFlags.hideProfileInterests = prefs.getBoolean("hideProfileInterests", false);
         FeatureFlags.hideProfileBanners = prefs.getBoolean("hideProfileBanners", false);
         FeatureFlags.freeAppIcons = prefs.getBoolean("freeAppIcons", false);
@@ -722,11 +752,18 @@ public class SettingsManager {
         FeatureFlags.pinnedStoryLimit = prefs.getInt("pinnedStoryLimit", 30);
         FeatureFlags.spoofPrivate = prefs.getBoolean("spoofPrivate", false);
         FeatureFlags.spoofTargetId = prefs.getString("spoofTargetId", "");
+        FeatureFlags.disableDisappearingSwipe = prefs.getBoolean("disableDisappearingSwipe", false);
+        FeatureFlags.hideChatCallButtons = prefs.getBoolean("hideChatCallButtons", false);
+        FeatureFlags.filterStoryTray = prefs.getBoolean("filterStoryTray", false);
         FeatureFlags.customLikeAnimation = prefs.getBoolean("customLikeAnimation", false);
+        FeatureFlags.customStoryRingSize = prefs.getBoolean("customStoryRingSize", false);
+        FeatureFlags.resumeReels = prefs.getBoolean("resumeReels", false);
+        FeatureFlags.externalDownloader = prefs.getBoolean("externalDownloader", false);
         FeatureFlags.markReadAfterReply = prefs.getBoolean("markReadAfterReply", false);
         FeatureFlags.storyFilterTypes = prefs.getString("storyFilterTypes", "");
         FeatureFlags.storyFilterUsers = prefs.getString("storyFilterUsers", "");
         FeatureFlags.likeAnimation = prefs.getString("likeAnimation", "RANDOM");
+        FeatureFlags.externalDownloaderPackage = prefs.getString("externalDownloaderPackage", "");
         FeatureFlags.focusLockUntil = prefs.getString("focusLockUntil", "");
         FeatureFlags.focusSchedule = prefs.getString("focusSchedule", "");
         FeatureFlags.reelsLimitByCount = prefs.getBoolean("reelsLimitByCount", false);
@@ -739,6 +776,7 @@ public class SettingsManager {
         FeatureFlags.likeUndo = prefs.getBoolean("likeUndo", false);
         FeatureFlags.profileFollowsYouLabel = prefs.getBoolean("profileFollowsYouLabel", false);
         FeatureFlags.fancyBioFont = prefs.getBoolean("fancyBioFont", false);
+        FeatureFlags.copyProfileUsername = prefs.getBoolean("copyProfileUsername", false);
         FeatureFlags.confirmFollow = prefs.getBoolean("confirmFollow", false);
         FeatureFlags.confirmUnfollow = prefs.getBoolean("confirmUnfollow", false);
         FeatureFlags.savedOnProfile = prefs.getBoolean("savedOnProfile", false);

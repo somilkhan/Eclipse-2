@@ -316,9 +316,13 @@
     <string name="ig_explore_hide_grid">Απόκρυψη πλέγματος Εξερεύνησης</string>
     <string name="ig_explore_hide_search_suggestions">Απόκρυψη προτάσεων αναζήτησης</string>
     <string name="ig_explore_no_personalization">Εξερεύνηση χωρίς εξατομίκευση</string>
+    <string name="ig_feat_hide_feed_activity_bubbles">Απόκρυψη φυσαλίδων δραστηριότητας</string>
     <string name="ig_feat_hide_feed_audio_icon">Απόκρυψη εικονιδίου ήχου</string>
+    <string name="ig_feat_hide_feed_captions">Απόκρυψη λεζαντών</string>
+    <string name="ig_feat_hide_feed_like">Απόκρυψη κουμπιού Μου αρέσει</string>
     <string name="ig_feat_hide_feed_made_with_edits">Απόκρυψη του «Δημιουργήθηκε με Edits»</string>
     <string name="ig_feat_hide_profile_banners">Απόκρυψη banner</string>
+    <string name="ig_feat_hide_profile_bio_links">Απόκρυψη συνδέσμων βιογραφικού</string>
     <string name="ig_feat_hide_profile_highlights">Απόκρυψη σημαντικών</string>
     <string name="ig_feat_hide_profile_interests">Απόκρυψη ενδιαφερόντων</string>
     <string name="ig_feat_hide_profile_song">Απόκρυψη τραγουδιού</string>

@@ -314,9 +314,13 @@
     <string name="ig_explore_hide_grid">Ocultar grelha do Explorar</string>
     <string name="ig_explore_hide_search_suggestions">Ocultar sugestões de pesquisa</string>
     <string name="ig_explore_no_personalization">Explorar sem personalização</string>
+    <string name="ig_feat_hide_feed_activity_bubbles">Ocultar bolhas de atividade</string>
     <string name="ig_feat_hide_feed_audio_icon">Ocultar ícone de áudio</string>
+    <string name="ig_feat_hide_feed_captions">Ocultar legendas</string>
+    <string name="ig_feat_hide_feed_like">Ocultar botão Gosto</string>
     <string name="ig_feat_hide_feed_made_with_edits">Ocultar \"Feito com Edits\"</string>
     <string name="ig_feat_hide_profile_banners">Ocultar faixas</string>
+    <string name="ig_feat_hide_profile_bio_links">Ocultar ligações da bio</string>
     <string name="ig_feat_hide_profile_highlights">Ocultar destaques</string>
     <string name="ig_feat_hide_profile_interests">Ocultar interesses</string>
     <string name="ig_feat_hide_profile_song">Ocultar música</string>

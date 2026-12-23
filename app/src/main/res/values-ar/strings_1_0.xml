@@ -289,9 +289,13 @@
     <string name="ig_explore_hide_grid">إخفاء شبكة استكشاف</string>
     <string name="ig_explore_hide_search_suggestions">إخفاء اقتراحات البحث</string>
     <string name="ig_explore_no_personalization">استكشاف دون تخصيص</string>
+    <string name="ig_feat_hide_feed_activity_bubbles">إخفاء فقاعات النشاط</string>
     <string name="ig_feat_hide_feed_audio_icon">إخفاء أيقونة الصوت</string>
+    <string name="ig_feat_hide_feed_captions">إخفاء الأوصاف</string>
+    <string name="ig_feat_hide_feed_like">إخفاء زر الإعجاب</string>
     <string name="ig_feat_hide_feed_made_with_edits">إخفاء «تم الإنشاء باستخدام Edits»</string>
     <string name="ig_feat_hide_profile_banners">إخفاء اللافتات</string>
+    <string name="ig_feat_hide_profile_bio_links">إخفاء روابط السيرة</string>
     <string name="ig_feat_hide_profile_highlights">إخفاء المميزة</string>
     <string name="ig_feat_hide_profile_interests">إخفاء الاهتمامات</string>
     <string name="ig_feat_hide_profile_song">إخفاء الأغنية</string>

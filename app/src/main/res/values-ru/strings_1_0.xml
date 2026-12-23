@@ -314,9 +314,13 @@
     <string name="ig_explore_hide_grid">Скрыть сетку «Интересного»</string>
     <string name="ig_explore_hide_search_suggestions">Скрыть поисковые подсказки</string>
     <string name="ig_explore_no_personalization">«Интересное» без персонализации</string>
+    <string name="ig_feat_hide_feed_activity_bubbles">Скрыть пузырьки активности</string>
     <string name="ig_feat_hide_feed_audio_icon">Скрыть значок аудио</string>
+    <string name="ig_feat_hide_feed_captions">Скрыть подписи</string>
+    <string name="ig_feat_hide_feed_like">Скрыть кнопку «Нравится»</string>
     <string name="ig_feat_hide_feed_made_with_edits">Скрыть «Создано в Edits»</string>
     <string name="ig_feat_hide_profile_banners">Скрыть баннеры</string>
+    <string name="ig_feat_hide_profile_bio_links">Скрыть ссылки в описании</string>
     <string name="ig_feat_hide_profile_highlights">Скрыть актуальное</string>
     <string name="ig_feat_hide_profile_interests">Скрыть интересы</string>
     <string name="ig_feat_hide_profile_song">Скрыть песню</string>

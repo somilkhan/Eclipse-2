@@ -315,9 +315,13 @@
     <string name="ig_explore_hide_grid">Kəşf şəbəkəsini gizlət</string>
     <string name="ig_explore_hide_search_suggestions">Axtarış təkliflərini gizlət</string>
     <string name="ig_explore_no_personalization">Fərdiləşdirmə olmadan Kəşf</string>
+    <string name="ig_feat_hide_feed_activity_bubbles">Fəaliyyət baloncuqlarını gizlət</string>
     <string name="ig_feat_hide_feed_audio_icon">Səs işarəsini gizlət</string>
+    <string name="ig_feat_hide_feed_captions">Təsvirləri gizlət</string>
+    <string name="ig_feat_hide_feed_like">Bəyən düyməsini gizlət</string>
     <string name="ig_feat_hide_feed_made_with_edits">\"Made with Edits\" gizlət</string>
     <string name="ig_feat_hide_profile_banners">Bannerləri gizlət</string>
+    <string name="ig_feat_hide_profile_bio_links">Bio bağlantılarını gizlət</string>
     <string name="ig_feat_hide_profile_highlights">Seçilmişləri gizlət</string>
     <string name="ig_feat_hide_profile_interests">Maraqları gizlət</string>
     <string name="ig_feat_hide_profile_song">Mahnını gizlət</string>

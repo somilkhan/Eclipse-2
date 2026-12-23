@@ -17,6 +17,7 @@ public final class RestartRequired {
             "customFontEnabled",    // CustomFontHook.install: typeface hooks only when on
             "customEmojiEnabled",   // CustomFontHook.install: typeface hooks only when on
             "disableVideoAutoPlay", // DisableVideoAutoPlayHook: overlay lifecycle hooks only when on
+            "customStoryRingSize",  // StoryRingSizeHook.install returns when off
             "glassTabBar",          // GlassTabBarHook: installed at startup only
             "floatingTabBar",       // GlassTabBarHook: the bar style is chosen at startup
             "edgeToEdge",           // EdgeToEdgeHook: installed at startup only

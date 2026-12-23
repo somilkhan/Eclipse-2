@@ -315,9 +315,13 @@
     <string name="ig_explore_hide_grid">Sembunyikan kisi Explore</string>
     <string name="ig_explore_hide_search_suggestions">Sembunyikan saran pencarian</string>
     <string name="ig_explore_no_personalization">Explore tanpa personalisasi</string>
+    <string name="ig_feat_hide_feed_activity_bubbles">Sembunyikan gelembung aktivitas</string>
     <string name="ig_feat_hide_feed_audio_icon">Sembunyikan ikon audio</string>
+    <string name="ig_feat_hide_feed_captions">Sembunyikan keterangan</string>
+    <string name="ig_feat_hide_feed_like">Sembunyikan tombol Suka</string>
     <string name="ig_feat_hide_feed_made_with_edits">Sembunyikan \"Dibuat dengan Edits\"</string>
     <string name="ig_feat_hide_profile_banners">Sembunyikan banner</string>
+    <string name="ig_feat_hide_profile_bio_links">Sembunyikan tautan bio</string>
     <string name="ig_feat_hide_profile_highlights">Sembunyikan sorotan</string>
     <string name="ig_feat_hide_profile_interests">Sembunyikan minat</string>
     <string name="ig_feat_hide_profile_song">Sembunyikan lagu</string>

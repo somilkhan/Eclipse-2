@@ -317,9 +317,13 @@
     <string name="ig_explore_hide_grid">Nascondi la griglia di Esplora</string>
     <string name="ig_explore_hide_search_suggestions">Nascondi i suggerimenti di ricerca</string>
     <string name="ig_explore_no_personalization">Esplora senza personalizzazione</string>
+    <string name="ig_feat_hide_feed_activity_bubbles">Nascondi bolle di attività</string>
     <string name="ig_feat_hide_feed_audio_icon">Nascondi icona audio</string>
+    <string name="ig_feat_hide_feed_captions">Nascondi didascalie</string>
+    <string name="ig_feat_hide_feed_like">Nascondi pulsante Mi piace</string>
     <string name="ig_feat_hide_feed_made_with_edits">Nascondi \"Realizzato con Edits\"</string>
     <string name="ig_feat_hide_profile_banners">Nascondi banner</string>
+    <string name="ig_feat_hide_profile_bio_links">Nascondi link nella bio</string>
     <string name="ig_feat_hide_profile_highlights">Nascondi storie in evidenza</string>
     <string name="ig_feat_hide_profile_interests">Nascondi interessi</string>
     <string name="ig_feat_hide_profile_song">Nascondi brano</string>

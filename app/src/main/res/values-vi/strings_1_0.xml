@@ -314,9 +314,13 @@
     <string name="ig_explore_hide_grid">Ẩn lưới Khám phá</string>
     <string name="ig_explore_hide_search_suggestions">Ẩn gợi ý tìm kiếm</string>
     <string name="ig_explore_no_personalization">Khám phá không cá nhân hóa</string>
+    <string name="ig_feat_hide_feed_activity_bubbles">Ẩn bong bóng hoạt động</string>
     <string name="ig_feat_hide_feed_audio_icon">Ẩn biểu tượng âm thanh</string>
+    <string name="ig_feat_hide_feed_captions">Ẩn chú thích</string>
+    <string name="ig_feat_hide_feed_like">Ẩn nút Thích</string>
     <string name="ig_feat_hide_feed_made_with_edits">Ẩn \"Tạo bằng Edits\"</string>
     <string name="ig_feat_hide_profile_banners">Ẩn biểu ngữ</string>
+    <string name="ig_feat_hide_profile_bio_links">Ẩn liên kết trong tiểu sử</string>
     <string name="ig_feat_hide_profile_highlights">Ẩn tin nổi bật</string>
     <string name="ig_feat_hide_profile_interests">Ẩn sở thích</string>
     <string name="ig_feat_hide_profile_song">Ẩn bài hát</string>
