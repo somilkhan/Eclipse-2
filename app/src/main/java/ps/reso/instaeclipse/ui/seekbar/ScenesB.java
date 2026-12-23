@@ -168,6 +168,7 @@ final class ScenesB {
                 float2 fq = float2(q.x - 0.18, abs(q.y) - 0.3);
                 float fins = sdEllipse(rot(fq, -0.5), float2(0.2, 0.09));
                 float d = min(min(b, tail), fins);
+                c = over(c, float3(0.0, 0.05, 0.06), fill(sdEllipse(q - float2(-0.15, -0.22), float2(0.95, 0.3)) - 0.12) * 0.32);   // shadow on the pond floor
                 c = over(c, float3(0.04, 0.1, 0.1), fill(d - 0.12) * 0.85);
                 c = over(c, float3(0.97, 0.96, 0.92), fill(min(tail, fins)) * 0.85);
                 float3 base = kind > 1.5 ? float3(0.98, 0.74, 0.22) : float3(0.98, 0.97, 0.93);
@@ -179,6 +180,13 @@ final class ScenesB {
                 c = over(c, pc, pm);
                 // Eyes on the sides of the head.
                 c = over(c, float3(0.06), fill(sdCircle(float2(q.x - 0.6, abs(q.y) - 0.17), 0.06)));
+                // 3D: the body is lit as a rounded back with a wet highlight along the spine.
+                float2 e = (q - float2(0.0, 0.0)) / float2(1.0, 0.3);
+                float nz = sqrt(max(1.0 - dot(e, e), 0.0));
+                float dl = max(dot(normalize(float3(e.x * 0.6, e.y, nz)), normalize(float3(0.35, 0.45, 0.82))), 0.0);
+                float m = fill(b);
+                c.rgb = mix(c.rgb, c.rgb * (0.55 + 0.6 * dl), m);
+                c.rgb += float3(1.0) * pow(dl, 18.0) * 0.55 * m;
                 return c;
             }
             float4 ring(float2 p) {
