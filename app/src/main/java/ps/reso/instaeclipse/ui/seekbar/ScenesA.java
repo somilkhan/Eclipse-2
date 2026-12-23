@@ -474,6 +474,10 @@ final class ScenesA {
                 float sp = fract(r * 2.4 - an / TAU);
                 float3 sh3 = mix(float3(0.62, 0.34, 0.14), float3(0.9, 0.62, 0.32), clamp(0.6 - dot(sc, float2(0.5, 0.6)), 0.0, 1.0));
                 sh3 = mix(sh3, float3(0.32, 0.16, 0.06), smoothstep(0.16, 0.06, abs(sp - 0.5) - 0.26) * step(0.12, r));
+                float2 se = sc / 0.86;
+                float3 sn3 = normalize(float3(se.x, -se.y, sqrt(max(1.0 - dot(se, se), 0.0)) + 0.05));   // a lit 3D shell
+                float sdl = max(dot(sn3, normalize(float3(-0.4, 0.55, 0.75))), 0.0);
+                sh3 = sh3 * (0.5 + 0.65 * sdl) + float3(1.0, 0.95, 0.85) * pow(sdl, 20.0) * 0.5;
                 c = over(c, sh3, fill(shell));
                 c = over(c, float3(1.0, 0.95, 0.85), fill(sdCircle(sc - float2(-0.3, -0.35), 0.13) * 1.35) * 0.7);
                 return c;
