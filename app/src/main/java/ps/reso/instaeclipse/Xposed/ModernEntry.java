@@ -33,6 +33,7 @@ public class ModernEntry extends XposedModule {
     public void onModuleLoaded(@NonNull ModuleLoadedParam param) {
         processName = param.getProcessName();
         BackgroundVerifier.turnOff(this);
+        PatchedAppInfoGuard.install(this);
     }
 
     @Override
