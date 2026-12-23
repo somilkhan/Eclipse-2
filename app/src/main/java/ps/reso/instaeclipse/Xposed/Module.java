@@ -461,6 +461,11 @@ public class Module {
     }
 
     private void hookInstagram(XC_LoadPackage.LoadPackageParam lpparam) {
+        // Debug A/B switch for perf baselines: `setprop debug.instaeclipse.off 1` installs nothing.
+        if ("1".equals(debugProp("debug.instaeclipse.off"))) {
+            ModuleLog.line("(InstaEclipse) debug off: no hooks installed");
+            return;
+        }
 
         try {
 
