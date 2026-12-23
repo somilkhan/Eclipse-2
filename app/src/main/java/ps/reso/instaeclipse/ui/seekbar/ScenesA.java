@@ -215,8 +215,18 @@ final class ScenesA {
                 float3 fur = mix(float3(0.95, 0.58, 0.22), float3(0.74, 0.35, 0.1), smoothstep(0.2, 0.6, st) * (1.0 - u * 0.3));
                 fur = mix(fur, float3(1.0, 0.88, 0.72), smoothstep(-0.15, -0.45, (v - yc) / hw) * (1.0 - u));
                 fur = mix(fur, float3(1.0, 0.97, 0.92), smoothstep(0.82, 0.9, u));
+                // 3D: the body is a lit furry tube, the head a lit ball, key light top left of the screen.
+                float2 Ls = normalize(float2(-0.55, -0.83));
+                float eb = clamp((v - yc) / max(hw, 0.05), -1.0, 1.0), nzb = sqrt(1.0 - eb * eb);
+                float db = eb * dot(Ls, normalize(p)) * 0.8 + nzb * 0.7;
+                fur = fur * (0.5 + 0.62 * max(db, 0.0)) + float3(1.0, 0.94, 0.82) * pow(max(db, 0.0), 10.0) * 0.3;
                 c = over(c, fur, fill(body));
+                float g = hd * TAU;
+                float2 hn = (q - float2(0.1, -0.55)) / 1.12;
+                float hz = sqrt(max(1.0 - dot(hn, hn), 0.0));
+                float dh = hn.x * dot(Ls, float2(cos(g), sin(g))) + hn.y * dot(Ls, float2(sin(g), -cos(g))) + hz * 0.7;
                 float3 hc = mix(float3(0.95, 0.6, 0.24), float3(1.0, 0.72, 0.36), clamp(q.y + 0.6, 0.0, 1.0));
+                hc = hc * (0.5 + 0.62 * max(dh, 0.0)) + float3(1.0, 0.94, 0.82) * pow(max(dh, 0.0), 14.0) * 0.35;
                 c = over(c, hc, fill(hshape));
                 c = over(c, float3(0.98, 0.62, 0.62), fill(catTri(float2(q.x + 0.4, 0.86 - q.y), float2(0.2, 0.48))));
                 c = over(c, float3(0.98, 0.62, 0.62), fill(catTri(float2(q.x - 0.5, 0.82 - q.y), float2(0.19, 0.46))));
@@ -224,6 +234,7 @@ final class ScenesA {
                 c = over(c, float3(0.74, 0.35, 0.1), fill(abs(abs(q.x - 0.05) - 0.18) - 0.07) * fill(-q.y - 0.05) * fill(head));
                 c = over(c, float3(1.0, 0.9, 0.76), fill(sdEllipse(q - float2(1.08, -0.98), float2(0.36, 0.26))));
                 c = over(c, float3(0.1, 0.06, 0.03), fill(sdEllipse(q - float2(0.55, -0.4), float2(0.14, 0.2))));
+                c = over(c, float3(1.0), fill(sdCircle(q - float2(0.5, -0.32), 0.05)));
                 c = over(c, float3(0.85, 0.35, 0.4), fill(sdCircle(q - float2(1.42, -0.75), 0.13)));
                 return c;
             }
