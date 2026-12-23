@@ -1258,7 +1258,8 @@ public final class PatcherActivity extends SubScreenActivity {
                         : flow.sourceName != null ? flow.sourceName : getString(R.string.patch_what_file))
                 .support(getString(R.string.patch_what_sub, BuildConfig.VERSION_NAME));
         // "The first time, it is removed" is only for a first patch, not for patching our own again.
-        boolean first = phone == null || !phone.patched();
+        // Nothing to remove when that Instagram isn't installed at all.
+        boolean first = phone == null || (phone.maker != InstalledInstagram.Maker.NONE && !phone.patched());
         beforeNote.setVisibility(first ? View.VISIBLE : View.GONE);
         boolean keep = keepCopy();
         keepRow.setChecked(keep);
