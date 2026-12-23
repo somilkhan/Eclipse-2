@@ -259,6 +259,33 @@ the install (fixed in the runner, those installs now run).
 | ConversationMenuHook.install | framework Activity.onPostResume/onPause/onDestroy + View.performLongClick |
 | registerLegacyFrameworkSignal | framework Application.attach on the legacy backend |
 
+## Restored settings (2026-12-23)
+Settings removed by 7b46a7bb are back, each with a hook that reaches the Litho / Compose code of 459 and 460.
+All installs have their own `try/catch`, report through `FeatureStatusTracker` (the menus grey a row out with
+"Not working on this Instagram yet" when its key is MISSING) and ship in the update APK like every other hook.
+
+| Hook (class) | Feature key | Lookup (fingerprint summary) | Fallback | Cache | 459 | 460 |
+|---|---|---|---|---|---|---|
+| feed/FeedPostPartsHook (like) | HideFeedLikeButton | Litho renders using id `row_feed_button_like` + likes line string `row_feed_textview_likes`; Compose: static void (Composer,?,MediaUfiUiState,?,?,I,I,Z) -> row composable with 5 same-type buttons, arg 2 | model-less render (no MediaUfiUiState field) | DQC | Litho | Compose row (05Fe.A03) |
+| feed/FeedPostPartsHook (save, repost) | HideFeedSaveButton, HideFeedRepostButton | same Compose row, args 6 (save) and 5 (repost, `instagram_reshare_outline_24`); Litho bar via FeedUfiButtonsHook | FeedUfiButtonsHook save helper / repost id | DQC + DKC | Litho | Compose + Litho |
+| feed/FeedPostPartsHook (caption) | HideFeedCaptions | render using id `media_caption_component` | none | DQC | X.05Gf | X.01Lg |
+| feed/FeedPostPartsHook (bubbles) | HideFeedActivityBubbles | `SocialContextBubblesRowUseCase#getUiState` returns null | none | DQC | X.04vF.A00 | X.019c.A00 |
+| profile/ProfileBioLinksHook | HideProfileBioLinks | `ProfileLinksViewBinder.bindLinksButton` -> static hasLinks(iface); holder ctor gets the "no links" singleton | iface impl scan | DKC + DQC | X.0Bi9 | X.0BN1 |
+| ui/ProfileDeclutterHook (highlights) | HideProfileHighlights | `ProfileHeaderBinderGroup.bindView` collector proxied, drops ITEM_TYPE_REEL_TRAY | findViewById(highlights_tray) | DKC + DQC | X.0Aoq | X.0AgA |
+| profile/CopyProfileUsernameHook | CopyProfileUsername | kept class `com.instagram.profile.actionbar.ProfileActionBar`, its one IgTextView title | none needed | none | yes | yes |
+| media/ExternalDownloader + PostLinks | ExternalDownloader | post menu carrier MediaOption `SHOP_LANE_DEBUG`, Reels sheet row | system chooser | via PostDownloadContextMenuHook | yes | yes |
+| ui/StoryTrayHook (ring size) | StoryRingSize | existing tray scale; percent = size / measured avatar | none | DQC | yes | yes |
+| feed/StoryTrayFilterHook | StoryTrayFilter | `ReelStore.maybeAddNewTrayReelResponseItemIntfs` merge + every tray read in StoryTrayOrderHook | reel type enum toString / user is_verified | DKC + DQC | X.04qd.A0M | X.04sg.A0H |
+| ui/StoryFollowButtonHook | HideStoryFollowButton | story view component base bind using `StoryLegacyViewComponent.`, component named `StoryFollowButtonViewComponent` | instance-method rehide | DKC + DQC | X.04WX | X.028G |
+| ui/ReelsFollowButtonHook | HideReelsFollowButton, reelsHideFollow | kept `FollowButtonBase` ctors, hidden under a `clips_*` ancestor | none needed | none | yes | yes |
+| media/ResumeReelsHook | ResumeReels | prepare method using `ClipsVideoPlayer.prepareVideo autoPlayEnabled=`, pause = only int(String) | none | DKC + DQC | X.0S71 | X.0T8P |
+| direct/DisappearingSwipeHook | DisappearingSwipe | controller using `disappearing_messages` with setRefreshingDistance; gate scanned in setup + same-class ()Z helpers | old 458 direct gate | DKC + DQC | X.04Tt | X.04WY |
+| direct/HideHiddenRequestsHook | HideHiddenRequests | LayoutInflater.inflate of layout `pending_threads_spam_folder_row` | none | none (framework hook) | yes | yes |
+| direct/ComposerButtonsHook (calls) | ChatCallButtons | header enum COMBINED_CALL_V1 + COLLAPSED_CALL, action/state classes by field shape | none | DKC + DQC | X.0Eff | X.04MN |
+
+Offline (`tools/hook-verify`) cannot resolve resource ids, so the id-anchored ones (like, caption, highlights,
+hidden requests, bio-links singleton) show MISSING/FAIL there and were checked on the phone instead.
+
 ## Payload vs loader
 An update is the whole module APK built with `-Pie.ota=N` (minus the patcher). Every hook, DexKit query, class
 name, view id, text and picture comes from it, and DexKit's native library too. What always runs from the
