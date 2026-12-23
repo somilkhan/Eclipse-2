@@ -69,12 +69,37 @@ public final class ChatBackdropHook {
             }
             if (containerId == 0) return;
             View root = a.getWindow().getDecorView();
-            if (watched.add(root)) root.getViewTreeObserver().addOnGlobalLayoutListener(() -> find(root));
+            if (watched.add(root)) root.getViewTreeObserver().addOnGlobalLayoutListener(() -> findSoon(root));
             find(root);
         } catch (Throwable t) {
             ModuleLog.line(TAG + "⚠️ watch: " + t);
         }
     }
+
+    private static long lastFind;
+    private static boolean findQueued;
+
+    /**
+     * A layout happened: look for the chat at most every 200 ms. The look walks the whole window,
+     * and a scrolling feed lays out many times a second; the first layout after a quiet moment
+     * (a chat opening) still looks right away.
+     */
+    private static void findSoon(View root) {
+        long now = SystemClock.uptimeMillis();
+        if (now - lastFind >= FIND_GAP_MS) {
+            lastFind = now;
+            find(root);
+        } else if (!findQueued) {
+            findQueued = true;
+            root.postDelayed(() -> {
+                findQueued = false;
+                lastFind = SystemClock.uptimeMillis();
+                if (root.isAttachedToWindow()) find(root);
+            }, FIND_GAP_MS - (now - lastFind));
+        }
+    }
+
+    private static final long FIND_GAP_MS = 200;
 
     private static void find(View root) {
         try {

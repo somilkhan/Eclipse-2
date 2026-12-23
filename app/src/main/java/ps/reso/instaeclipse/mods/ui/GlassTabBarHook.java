@@ -121,8 +121,9 @@ public final class GlassTabBarHook {
         if (!FeatureFlags.glassTabBar || !FeatureFlags.glassReelsBehind) return;
         textureHooked = true;
         int n = 0;
-        for (String name : new String[]{"com.instagram.ui.simplevideolayout.SimpleVideoLayout",
-                "com.instagram.ui.widget.framelayout.MediaFrameLayout"}) {
+        // Reels only (SimpleVideoLayout). Feed videos (MediaFrameLayout) keep Instagram's SurfaceView:
+        // a TextureView there made every video frame redraw the bar's blur and the feed lagged.
+        for (String name : new String[]{"com.instagram.ui.simplevideolayout.SimpleVideoLayout"}) {
             try {
                 Method m = Class.forName(name, false, cl).getDeclaredMethod("getEnforceTextureView");
                 if (m.getReturnType() != boolean.class) continue;
@@ -1694,7 +1695,10 @@ public final class GlassTabBarHook {
             // redraws, so keep redrawing while the video is there or the bar shows a frozen frame.
             if (GlassLook.sawTextureVideo) {
                 GlassLook.sawTextureVideo = false;
-                bar.postInvalidateOnAnimation();
+                // About 30 times a second: the video under a blur can't show more, and each redraw
+                // walks the views behind the bar and blurs them again (every frame at 120 Hz was
+                // most of the lag over a playing video).
+                bar.postInvalidateDelayed(VIDEO_BLUR_MS);
                 if (!loggedLiveVideo) {
                     loggedLiveVideo = true;
                     ModuleLog.line(TAG + "reel video behind the bar: redrawing the blur every frame");
@@ -1705,4 +1709,5 @@ public final class GlassTabBarHook {
     }
 
     private static boolean loggedLiveVideo;
+    private static final long VIDEO_BLUR_MS = 33;
 }

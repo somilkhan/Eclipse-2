@@ -157,7 +157,7 @@ public final class StoryTrayHook {
      * every skip logs one first-hit diagnostic.
      */
     private static void applyLegacyRingColors(XC_MethodHook.MethodHookParam param, int arg, String label) {
-        int[] custom = parseColors(FeatureFlags.storyRingColor);
+        int[] custom = customColors();
         if (custom == null) {
             if (trayWasApplied) {
                 trayWasApplied = false;
@@ -220,9 +220,10 @@ public final class StoryTrayHook {
 
     private static volatile boolean composeFailureLogged;
     private static volatile boolean composeReplacementLogged;
-    private static final Set<String> factoryDiagSeen = Collections.synchronizedSet(new HashSet<String>());
+    private static final Set<String> factoryDiagSeen = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static volatile String cachedRingValue;
     private static volatile int[] cachedRingColors;
+    private static volatile boolean cachedRingParsed;
 
     private static void installCompose(DexKitBridge bridge, ClassLoader cl) {
         try {
@@ -291,7 +292,7 @@ public final class StoryTrayHook {
      * colour-element shape, or Close Friends greens are left as they were.
      */
     private static void applyComposeColors(XC_MethodHook.MethodHookParam param, String label) {
-        if (label != null && factoryDiagSeen.add(label)) {
+        if (label != null && !factoryDiagSeen.contains(label) && factoryDiagSeen.add(label)) {
             Object c0 = param.args.length > 0 ? param.args[0] : null;
             Object c1 = param.args.length > 1 ? param.args[1] : null;
             ModuleLog.line(TAG + "compose ring brush factory call " + label
@@ -407,7 +408,7 @@ public final class StoryTrayHook {
     private static volatile boolean nodeRestoreLogged;
     private static volatile boolean nodeShapeLogged;
     /** One diagnostic line per skip reason per process, so a device retest shows why the node path was skipped instead of passing silently. */
-    private static final Set<String> nodeDiagSeen = Collections.synchronizedSet(new HashSet<String>());
+    private static final Set<String> nodeDiagSeen = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static volatile Class<?> nodeBrushClass;
     private static volatile Field nodeBrushField;
     private static volatile Field brushSpecField;
@@ -420,10 +421,11 @@ public final class StoryTrayHook {
     private static int[] customColors() {
         String value = FeatureFlags.storyRingColor;
         int[] cached = cachedRingColors;
-        if (value != null && cached != null && value.equals(cachedRingValue)) return cached;
+        if (java.util.Objects.equals(value, cachedRingValue) && cachedRingParsed) return cached;   // also "no colours"
         int[] parsed = parseColors(value);
         cachedRingValue = value;
         cachedRingColors = parsed;
+        cachedRingParsed = true;
         return parsed;
     }
 
@@ -648,7 +650,7 @@ public final class StoryTrayHook {
         // The brush class is Compose's shared linear gradient brush, also used by chat theme
         // headers; only shaders built during a story ring node draw are touched.
         if (!inRingDraw()) return;
-        logNodeDiag("shader-entry", "brush=" + (brush == null ? "null" : brush.getClass().getSimpleName()));
+        if (!nodeDiagSeen.contains("shader-entry")) logNodeDiag("shader-entry", "brush=" + (brush == null ? "null" : brush.getClass().getSimpleName()));
         Field specField = brushSpecField;
         Class<?> brushClass = nodeBrushClass;
         if (brush == null || specField == null || brushClass == null) {
@@ -686,7 +688,9 @@ public final class StoryTrayHook {
      * first-hit {@code compose ring node diag ...} line so a device retest shows the reason.
      */
     private static void applyNodeColors(Object node) {
-        logNodeDiag("avb-entry", "node=" + (node == null ? "null" : node.getClass().getSimpleName()));
+        // Runs on every ring draw: nothing to do without own colours unless old ones need putting back.
+        if (customColors() == null && nodeOriginals.isEmpty()) return;
+        if (!nodeDiagSeen.contains("avb-entry")) logNodeDiag("avb-entry", "node=" + (node == null ? "null" : node.getClass().getSimpleName()));
         Field brushField = nodeBrushField;
         Field specField = brushSpecField;
         if (node == null || brushField == null || specField == null) {
