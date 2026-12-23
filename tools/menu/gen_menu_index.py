@@ -11,7 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 PKG = "app/src/main/java/io/github/somilkhan/instaeclipse2/utils/dialog"
 SRC = os.path.join(ROOT, PKG, "DialogUtils.java")
 OUT = os.path.join(ROOT, PKG, "MenuSearchIndex.java")
-FEATURE = os.path.join(ROOT, "app/src/main/java/ps/reso/instaeclipse/utils/feature")
+FEATURE = os.path.join(ROOT, "app/src/main/java/io/github/somilkhan/instaeclipse2/utils/feature")
 FLAGS = os.path.join(FEATURE, "FeatureFlags.java")
 LAYOUT = os.path.join(FEATURE, "DownloaderLayout.java")
 
