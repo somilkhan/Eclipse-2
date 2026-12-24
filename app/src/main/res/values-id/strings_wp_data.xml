@@ -2,7 +2,6 @@
 <resources>
     <string name="wp_pick_title">Pilih foto, GIF, atau video pendek</string>
     <string name="wp_picker_failed">Tidak dapat membuka galeri</string>
-    <string name="wp_importing">Menambahkan wallpaper…</string>
     <string name="wp_too_big_image">Gambar itu terlalu besar (lebih dari %1$d MB)</string>
     <string name="wp_too_big_gif">GIF itu terlalu besar (lebih dari %1$d MB)</string>
     <string name="wp_too_big_video">Video itu terlalu besar (lebih dari %1$d MB)</string>

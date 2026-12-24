@@ -25,7 +25,6 @@
     <string name="feat_features">תכונות:</string>
     <string name="feat_config">הגדרות:</string>
     <string name="feat_options">אפשרויות:</string>
-    <string name="feat_quick_toggle">החלפה מהירה:</string>
     <string name="feat_danger_zone">אזור מסוכן:</string>
     <string name="feat_download_folder">תיקיית הורדות:</string>
     <string name="feat_downloader_set_folder">הגדר מיקום תיקיית הורדות</string>
@@ -79,7 +78,6 @@
     <string name="ig_dialog_section_ghost_mode">מצב רפאים</string>
     <string name="ig_dialog_section_distraction_free">אינסטגרם ללא הסחות דעת</string>
     <string name="ig_dialog_section_downloader">הורדה</string>
-    <string name="ig_dialog_section_downloader_settings">הגדרות הורדה</string>
     <string name="ig_dialog_section_backup_restore">גיבוי &amp; שחזור</string>
     <string name="ig_dialog_section_about">אודות</string>
     <string name="ig_dialog_section_restart">הפעל מחדש את Instagram</string>
@@ -109,7 +107,6 @@
     <string name="json_target_not_specified">חבילת יעד לא צוינה.</string>
     <string name="json_sent">נשלח לאינסטגרם.</string>
     <string name="json_not_valid">קובץ JSON לא תקין.</string>
-    <string name="json_read_failed">נכשל בקריאת קובץ: %1$s</string>
     <string name="json_cancelled">בוטל או לא נבחר קובץ.</string>
 
     <!-- Ghost Mode options -->
@@ -197,7 +194,6 @@
     <string name="ig_dialog_misc_viewer_search">חפש בצופי הסטורי שלך</string>
     <string name="ig_viewer_search_hint">חפש צופים</string>
     <string name="ig_dialog_misc_like_undo">חלון ביטול ללייקים (4 שנ׳)</string>
-    <string name="ig_like_undo_bar">אהבת · בטל</string>
     <string name="ig_like_undo_cancelled">הלייק בוטל: רענן כדי לעדכן את הלב</string>
     <string name="ig_dialog_misc_exact_timestamps">הצג תאריכים מדויקים במקום \"לפני שעתיים\"</string>
     <string name="ig_timestamp_format">תבנית תאריך</string>
@@ -240,7 +236,6 @@
 
     <!-- Restart -->
     <string name="ig_dialog_restart_message">נקה cache ואתחל?</string>
-    <string name="ig_dialog_clear_cache">נקה מטמון Hooks</string>
     <string name="ig_dialog_section_clear_cache">נקה מטמון Hooks</string>
     <string name="ig_dialog_clear_cache_message">פעולה זו תאלץ את InstaEclipse לסרוק מחדש את אינסטגרם בהפעלה הבאה. האפליקציה תופעל מחדש.</string>
     <string name="ig_dialog_clear_cache_now">נקה מטמון &amp; הפעל מחדש</string>
@@ -249,7 +244,6 @@
     <string name="ig_dialog_restart_failed">האתחול נכשל: %1$s</string>
 
     <!-- Toast: Ghost mode quick toggle -->
-    <string name="ig_toast_ghost_no_options">לא נבחרו אפשרויות מצב רפאים!</string>
     <string name="ig_toast_ghost_pick">בחרו מה מצב רוח רפאים מכסה, ואז לחצו לחיצה ארוכה שוב על כפתור ההודעות כדי להפעיל או לכבות אותו.</string>
     <string name="ig_toast_ghost_enabled">מצב רפאים הופעל</string>
     <string name="ig_toast_ghost_disabled">מצב רפאים הושבת</string>
@@ -337,7 +331,6 @@
     <string name="theme_section_presets">תבניות מוכנות</string>
     <string name="theme_section_custom">צבעים מותאמים אישית</string>
     <string name="theme_reset_custom">אפס לברירת מחדל</string>
-    <string name="theme_saved">ערכת הנושא נשמרה</string>
     <string name="theme_pick_color">בחר צבע</string>
     <string name="theme_apply_color">החל</string>
     <string name="theme_rgba_format">R %1$d  G %2$d  B %3$d  A %4$d</string>
@@ -397,7 +390,6 @@
     <string name="ig_dialog_unsent_export">ייצא כ-JSON</string>
     <string name="ig_dialog_unsent_exported">נשמר אל %1$s</string>
     <string name="ig_dialog_auto_clear_cache">נקה מטמון אוטומטית כשהוא גדול</string>
-    <string name="ig_dialog_auto_clear_cache_size">נקה מעל: %1$d MB (הקש לשינוי)</string>
     <string name="ig_dialog_section_auto_clear_cache">ניקוי מטמון אוטומטי</string>
     <string name="ig_dialog_auto_clear_cache_desc">מנקה את מטמון המדיה של Instagram כשאתה יוצא מהאפליקציה, אם הוא גדול מהגודל שנבחר. רק המטמון נמחק (Instagram בונה אותו מחדש): הנתונים, ההתחברויות וההורדות שלך לא נפגעים.</string>
     <string name="ig_dialog_misc_remove_meta_ai">הסר את Meta AI</string>
@@ -411,7 +403,6 @@
     <string name="ig_dialog_misc_lock_dms_disable">הזן קוד לביטול הנעילה</string>
     <string name="ig_dialog_misc_lock_dms_always">נעל מחדש בכל יציאה</string>
     <string name="ig_dialog_misc_lock_whole_app">נעל את כל האפליקציה</string>
-    <string name="ig_dialog_misc_lock_section">נעילה</string>
     <string name="ig_dialog_misc_lock_fingerprint">השתמש בטביעת אצבע לביטול הנעילה</string>
     <string name="ig_hide_chats_title">הסתר צ\'אטים מסוימים</string>
     <string name="ig_translate_text">תרגם</string>
@@ -566,7 +557,6 @@
     <string name="ig_locked_coll_need_passcode">הגדר קודם קוד גישה: הגדרות InstaEclipse באינסטגרם, נעילה</string>
     <string name="ig_locked_coll_open">פתח</string>
     <string name="ig_locked_coll_setting">אוספים שמורים ניתנים לנעילה</string>
-    <string name="ig_locked_coll_setting_short">אוספים שמורים ניתנים לנעילה (🔒 באוסף)</string>
     <string name="ig_locked_coll_title">אוסף נעול</string>
     <string name="ig_locked_coll_unlock">בטל נעילה של האוסף הזה</string>
     <string name="ig_locked_coll_unlocked">נעילת האוסף בוטלה</string>
@@ -591,8 +581,6 @@
     <string name="ie_pacing_stop">עצור</string>
     <string name="ie_pacing_hide">הסתר</string>
     <string name="ie_pacing_stopped">נעצר אחרי %1$d מתוך %2$d</string>
-    <string name="ig_dialog_confirm_follow">לשאול לפני מעקב</string>
-    <string name="ig_dialog_confirm_unfollow">לשאול לפני ביטול מעקב או ביטול בקשה</string>
     <string name="ig_confirm_follow_title">לעקוב אחרי הפרופיל הזה?</string>
     <string name="mc_menu_people_all">הצג את כל האנשים (%1$d)</string>
     <string name="mc_menu_people_fewer">הצג פחות</string>

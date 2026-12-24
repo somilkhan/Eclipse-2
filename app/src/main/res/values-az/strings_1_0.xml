@@ -68,7 +68,6 @@
     <string name="theme_section_collapsed">Yığılmış</string>
     <string name="theme_alpha_label">Alfa</string>
     <string name="theme_hex_invalid">Düzgün hex rəngi daxil edin (#RRGGBB və ya #AARRGGBB).</string>
-    <string name="ig_dialog_safety_pause">Dayandırılmış funksiyaları sıfırla</string>
     <string name="ig_dialog_section_safety_pause">Dayandırılmış funksiyaları sıfırla</string>
     <string name="ig_dialog_safety_pause_message">Instagram-ın normal açılmasını qorumaq üçün InstaEclipse bu Instagram versiyasında təkrarlanan qəzalardan sonra başlanğıcının bir hissəsini dayandırdı. Sıfırlama dayandırmanı ləğv edir; Instagram yenidən başlayıb təkrar cəhd edəcək. Instagram və ya InstaEclipse-in yenilənməsi də dayandırmanı avtomatik ləğv edir.</string>
     <string name="ig_dialog_safety_pause_now">Sıfırla və yenidən başlat</string>
@@ -166,8 +165,6 @@
     <string name="menu_desc_auto_clear_cache">Keş çox böyüyəndə təmizlə</string>
     <string name="ig_story_ring_color">Hekayə halqasının rəngi</string>
     <string name="ig_profile_spoofer_bio">Bio</string>
-    <string name="ie_info_allow_screenshots">Instagram bəzi söhbətlərdə və bir dəfəlik medialar üçün ekran görüntüsünü və ekran yazısını bloklayır. Bu, həmin bloku cihazınızda aradan qaldırır. Qarşı tərəfə bildiriş getməməsi üçün həmçinin Kölgə Rejimi › Ekran Görüntüsü Aşkarlanmasını Atla seçimini aktiv edin.</string>
-    <string name="ie_info_bypass_screenshot">Söhbətin və ya bir dəfəlik medianın ekran görüntüsünü çəkdikdə Instagram-ın qarşı tərəfə bildiriş göndərməsinin qarşısını alır. Ekran görüntüsü çəkə bilmək üçün həmçinin Mesajlar › DM-lərdə Ekran Görüntüsünə İcazə Ver seçimini aktiv edin.</string>
     <string name="ie_info_edit_history">Kimsə mesajı redaktə etdikdə əvvəlki versiyalar saxlanılır, beləcə əvvəl nə yazıldığını görə bilərsiniz.</string>
     <string name="ie_info_hide_view_once">Adətən Instagram bir dəfəlik foto və ya videonu açdığınız zaman göndərənə bildirir. Bu aktiv olduqda həmin “açıldı” bildirişi göndərilmir. Media yenə də normal şəkildə istifadə edilmiş sayılır; onu söhbətdə saxlamaq üçün Müvəqqəti Medianı Daimi Et (Qeyri-sabit) seçimindən istifadə edin (o, bildirişi özü bloklayır).</string>
     <string name="ie_info_keep_disappearing">Yox olan rejimdən olan mesajlar gördükdən sonra söhbətinizdən silinmir. Siz özünüz silənə qədər görünməyə davam edir.</string>
@@ -176,10 +173,7 @@
     <string name="ie_msg_group_chat_tools">Söhbət alətləri</string>
     <string name="ie_msg_group_edits">Redaktələr</string>
     <string name="ie_msg_group_inbox">Gələnlər qutusunun təmizlənməsi</string>
-    <string name="ie_msg_group_screenshots">Ekran görüntüləri</string>
     <string name="ie_msg_group_vanish">Yox olan mesajlar</string>
-    <string name="ie_msg_group_view_once">Bir dəfəlik media</string>
-    <string name="ie_msg_screenshots_hint">DM-lərdə ekran görüntüləri üçün həmçinin Kölgə Rejimi › Ekran Görüntüsü Aşkarlanmasını Atla lazımdır, əks halda qarşı tərəfə bildiriş gedə bilər.</string>
     <string name="ig_pa_actions">Profil əməliyyatları</string>
     <string name="ig_pa_nothing">Bu profil üçün heç nə yoxdur</string>
     <string name="info">Ətraflı</string>
@@ -279,9 +273,6 @@
     <string name="patch_diagnostics_copied">Diaqnostika hesabatı kopyalandı</string>
     <string name="patcher_trust_done">Ayarların sinxronlaşdırılması üçün təsdiqləndi</string>
     <string name="patcher_trust_failed">Bu tətbiqi hələ təsdiq etmək mümkün olmadı. Əvvəlcə patch edilmiş tətbiqi quraşdırın, sonra yenidən cəhd edin.</string>
-    <string name="patcher_status_copying">Fayl kopyalanır…</string>
-    <string name="patcher_status_checking">Kimin hazırladığı yoxlanılır…</string>
-    <string name="patcher_status_patching">Patch edilir…</string>
     <string name="patcher_status_verifying">Patch edilmiş apk yoxlanılır…</string>
     <string name="patcher_status_cancelled">Patch etmə ləğv edildi. Heç nə quraşdırılmadı.</string>
     <string name="patcher_status_cancelling">Ləğv edilir…</string>
@@ -351,7 +342,6 @@
     <string name="ig_dialog_ghost_mark_read_local_hint">DM Oxundu Bildirişini Gizlət aktiv olduqda söhbəti açmaq qarşı tərəfə bildirmədən telefonunuzda onun “yeni mesajlar” vurğusunu silir. Söhbətlərin siyahıda oxunmamış göstərilməsi üçün bunu söndürün.</string>
     <string name="ig_dialog_hide_profile_banners">Profil bannerlərini gizlət</string>
     <string name="ig_dialog_hide_profile_highlights">Seçilmişlər lentini gizlət</string>
-    <string name="ig_dialog_menu_explore">Kəşf</string>
     <string name="ig_feed_video_skip_seconds">Keçid müddəti</string>
     <string name="ig_notif_group_by_type">Növə görə qruplaşdır</string>
     <string name="ig_notif_group_sub">Instagram bildirişlərini sayını göstərən bir qrupa yığır, beləcə bildiriş pərdəsini doldurmur. Toxunduqda yenə də açılır.</string>
@@ -380,7 +370,6 @@
     <string name="home_working">İşləyir</string>
     <string name="home_some_working">%2$d-dən %1$d işləyir</string>
     <string name="home_not_seen">Yoxlamaq üçün Instagram-ı açın</string>
-    <string name="home_not_working">İşləmir</string>
     <string name="home_no_instagram">Instagram quraşdırılmayıb</string>
     <string name="home_no_instagram_sub">Sınaqdan keçmiş versiyanı aşağıdan əldə edin</string>
     <string name="home_needs_framework">InstaEclipse-ə Vector 2.2 və ya daha yenisi lazımdır. Onu yeniləyin, sonra telefonu yenidən başladın.</string>
@@ -465,12 +454,9 @@
     <string name="links_outside_sub">Instagram daxilində deyil</string>
     <string name="patch_title">Instagram-ı patch et</string>
     <string name="patch_note">InstaEclipse-i Instagram-a yerləşdirir, beləcə root olmadan işləyir.</string>
-    <string name="patch_file">Instagram faylı</string>
     <string name="patch_file_none">.apk, .apkm və ya .apks</string>
-    <string name="patch_no_file">Hələ fayl yoxdur?</string>
     <string name="patch_no_file_sub">Sınaqdan keçmiş versiyanı əldə edin</string>
     <string name="patch_get">Əldə et</string>
-    <string name="patch_keep_in">%1$s qovluğunda</string>
     <string name="patch_install_again">Quraşdır</string>
     <string name="patch_idle">Heç nə işləmir. Hər addım burada görünəcək.</string>
     <string name="patch_ready">Instagram %1$s patch edildi</string>
@@ -493,13 +479,10 @@
     <string name="install_allow">Növbəti ekranda \"Bu mənbədən icazə ver\" seçimini aktiv edin, sonra qayıdın.</string>
     <string name="install_allow_open">Ayarları aç</string>
     <string name="patch_use">İstifadə et</string>
-    <string name="patch_file_phone">Bu telefondan Instagram %1$s</string>
     <string name="patch_confirm">Android soruşanda quraşdırmanı təsdiq edin</string>
     <string name="patch_installing_now">Quraşdırılır…</string>
     <string name="patch_not_saved">Patch edilmiş fayl ora saxlanıla bilmədi. Nüsxəni saxla seçimini sınayın.</string>
-    <string name="patch_saved">Saxlanıldı</string>
     <string name="patch_save_copy">Nüsxəni saxla</string>
-    <string name="patch_save_copy_sub">Patch edilmiş faylı saxlayır, təxminən %1$s</string>
     <string name="patch_save">Saxla</string>
     <string name="patch_stopped">Patch etmə dayandırıldı</string>
     <string name="patch_not_installed">Quraşdırılmayıb</string>
@@ -555,7 +538,6 @@
     <string name="setup_allow">İcazə ver</string>
     <string name="setup_framework_other_sub">Patch etmək əvəzinə Vector istifadə edin</string>
     <string name="setup_patch_other_sub">Framework olmadan işləyir</string>
-    <string name="patch_before">Başlamazdan əvvəl</string>
     <string name="patch_before_body">İlk dəfə sizdəki Instagram silinməlidir, çünki patch edilmişin imzası fərqlidir. Sonra yenidən daxil olursunuz. Sonrakı patch-lər girişinizi saxlayır. Sonda Standart bağlantılar seçimini aktiv edin.</string>
     <string name="help_wrong">Nəsə səhvdir?</string>
     <string name="help_crash">Instagram qəzaya uğrayır və ya açılmır</string>
@@ -632,10 +614,6 @@
     <string name="dl_folder_each">Hər şəxs üçün qovluq</string>
     <string name="dl_date">Fayl adında tarix</string>
     <string name="dl_keep">Avtomatik saxla</string>
-    <string name="dl_instants">Instants</string>
-    <string name="dl_instants_sub">Açdıqda saxlanılır</string>
-    <string name="dl_instants_history">Instants tarixçəsi</string>
-    <string name="dl_instants_history_sub">Gördüyünüzlərə geri baxın</string>
     <string name="dl_stories_kept">İzlədiyiniz hekayələr</string>
     <string name="dl_stories_kept_sub">24 saatdan sonra da qalır</string>
     <string name="dl_more">Daha çox</string>
@@ -711,5 +689,4 @@
     <string name="home_out_title">Instagram %1$s çıxdı</string>
     <string name="home_out_body">Onun dəstəyi hələ yoxlanılır. Hələlik %1$s versiyasında qalın.</string>
     <string name="home_out_body_on">Siz %1$s versiyasındasınız. Onun dəstəyi hələ yoxlanılır, ona görə bəzi funksiyalar hələ işləməyə bilər. Ən yeni dəstəklənən versiya %2$s-dir.</string>
-    <string name="feature_no_effect">Heç bir təsiri yoxdur</string>
 </resources>

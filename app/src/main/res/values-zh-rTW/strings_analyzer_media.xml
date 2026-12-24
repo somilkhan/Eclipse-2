@@ -37,7 +37,6 @@
     <string name="mc_rescan">重新尋找檔案</string>
     <string name="mc_scanning">正在尋找檔案…</string>
     <string name="mc_found">找到 %d 個檔案</string>
-    <string name="mc_select">選取</string>
     <string name="mc_select_all">全選</string>
     <string name="mc_selected">已選取 %d 個</string>
     <string name="mc_delete">刪除</string>
@@ -56,7 +55,6 @@
     <string name="mc_open_post">在 Instagram 中開啟</string>
     <string name="mc_posted">發布於 %s</string>
     <string name="mc_saved_on">儲存於 %s</string>
-    <string name="mc_by">\@%s</string>
     <string name="mc_downloaded_on">用 \@%s 下載</string>
     <string name="mc_album">第 %1$d 個，共 %2$d 個</string>
     <string name="mc_retry">再試一次</string>
@@ -65,8 +63,6 @@
     <string name="mc_retrying">正在重新下載…</string>
     <string name="mc_failed_because">失敗：%s</string>
     <string name="mc_all_accounts">所有帳號</string>
-    <string name="mc_clear_failed">清除失敗清單</string>
-    <string name="mc_info">詳細資訊</string>
     <string name="mc_no_player">這支手機上沒有能播放此檔案的應用程式。</string>
     <string name="an_title">分析器</string>
     <string name="an_open">開啟分析器</string>
@@ -80,7 +76,6 @@
     <string name="an_full_update_start">開始</string>
     <string name="an_full_update_cap">今天的完整更新次數已用完，請明天再試。</string>
     <string name="an_full_update_locked">完整更新已暫停：上次 Instagram 沒有傳來頁面。請明天再試。</string>
-    <string name="an_full_update_done">已讀取整份名單：%d 人</string>
     <string name="an_full_update_partial">已讀取 %d 人，不是整份名單。不會因此把任何人算作流失。</string>
     <string name="an_counts">%1$s 位粉絲 · 追蹤 %2$s 人</string>
     <string name="an_counts_from">記錄於 %s</string>
@@ -126,7 +121,6 @@
     <string name="an_note">人數是 Instagram 在你的個人檔案或名單分頁上顯示的確切數字。名單是 Instagram 在這支手機上顯示過的內容。新增和流失的人以這支手機發現他們的時間顯示；你自己的追蹤動作則有確切時間。所有資料都不會離開手機。</string>
     <string name="an_last_whole">已讀取整份名單：粉絲 %1$s，追蹤中 %2$s</string>
     <string name="an_never">從未</string>
-    <string name="an_forget">在這裡忘記這個帳號</string>
     <string name="an_forget_text">要移除分析器在這支手機上為 \@%s 記錄的所有資料嗎？</string>
     <string name="an_list_empty">這裡沒有人。</string>
     <string name="an_account">帳號 %s</string>
@@ -205,7 +199,6 @@
     <string name="an_log_complete">完成</string>
     <string name="an_log_partial">未讀到最後</string>
     <string name="an_log_stopped">為安全而停止</string>
-    <string name="an_log_limit">未執行：已達上限</string>
     <string name="an_log_failed">無法執行</string>
     <string name="an_log_detail">%1$s · %2$d 人 · %3$d 頁</string>
     <string name="an_keep_add">加入保留名單</string>
@@ -213,7 +206,6 @@
     <string name="an_keep_added">\@%s 已在你的保留名單中</string>
     <string name="an_keep_empty">還沒有人。在「沒有回追你」中點一下某人即可加入。</string>
     <string name="an_locked">分析器已鎖定</string>
-    <string name="an_unlock">解鎖</string>
     <string name="an_notify_channel">分析器</string>
     <string name="an_notify_full">可以進行完整更新了</string>
     <string name="an_notify_reminder">該更新分析器了</string>

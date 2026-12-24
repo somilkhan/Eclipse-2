@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ig_glass_customize">Personalizza aspetto</string>
-    <string name="ig_glass_customize_sub">Anteprima live, stile, sfocatura, tinta e layout</string>
     <string name="ig_glass_menu_desc">Barra di navigazione, barre superiori, pannelli, menu, chat e storie</string>
     <string name="ig_glass_studio_title">Vetro liquido</string>
-    <string name="ig_glass_studio_note">Le modifiche si applicano in tempo reale su Instagram</string>
     <string name="ig_glass_reset">Ripristina</string>
     <string name="ig_glass_reset_confirm_title">Ripristinare Liquid glass?</string>
     <string name="ig_glass_reset_confirm_body">Ripristina stile, cursori e impostazioni per schermata ai valori predefiniti.</string>
@@ -35,7 +33,6 @@
     <string name="ig_glass_turn_on_hint">Attiva le schermate in vetro nel menu precedente per usarle su Instagram.</string>
     <string name="ig_glass_section_style">Stile vetro</string>
     <string name="ig_glass_section_nav">Barra di navigazione</string>
-    <string name="ig_glass_section_surfaces">Altre schermate</string>
     <string name="ig_glass_section_basics">Sfocatura e tinta</string>
     <string name="ig_glass_section_advanced">Regola vetro e animazioni</string>
     <string name="ig_glass_section_advanced_sub">Rifrazione, bagliore, bordo e lente di selezione</string>
@@ -83,7 +80,6 @@
     <string name="ig_glass_tint_custom">Personalizzato</string>
     <string name="ig_glass_tint_pick_desc">Scegli colore tinta personalizzato</string>
     <string name="ig_glass_override_toggle">Personalizza %1$s separatamente</string>
-    <string name="ig_glass_override_following">Usa impostazioni condivise. Attiva per personalizzare solo questa schermata.</string>
     <string name="ig_glass_override_reset">Usa impostazioni condivise</string>
     <string name="ig_glass_lens_api_note">Rifrazione ottica e aberrazione cromatica funzionano su Android 13 o successivo. Sfocatura, tinta, bagliore, ombre e animazioni funzionano anche qui.</string>
     <string name="ig_glass_percent">%1$d%%</string>

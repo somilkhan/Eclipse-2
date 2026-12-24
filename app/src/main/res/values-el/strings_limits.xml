@@ -28,7 +28,6 @@
     <string name="ig_glass_floating">Σελίδες πίσω από τη γυάλινη μπάρα (αιωρούμενη)</string>
     <string name="ig_glass_reels_behind">Reels πίσω από τη γυάλινη μπάρα</string>
     <string name="ig_glass_liquid">Υγρό γυαλί</string>
-    <string name="ig_glass_frosted">Θαμπό γυαλί</string>
     <string name="ig_glass_style_note">Πατήστε ένα για να το χρησιμοποιήσετε. Η μπάρα αλλάζει αμέσως.</string>
     <string name="ig_glass_style_note_old">Πατήστε ένα για να το χρησιμοποιήσετε. Η κάμψη στις άκρες θέλει Android 13 ή νεότερο, οπότε εδώ το υγρό γυαλί είναι διάφανο χωρίς αυτήν.</string>
 </resources>

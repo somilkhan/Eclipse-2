@@ -68,7 +68,6 @@
     <string name="theme_section_collapsed">Diciutkan</string>
     <string name="theme_alpha_label">Alfa</string>
     <string name="theme_hex_invalid">Masukkan warna hex yang valid (#RRGGBB atau #AARRGGBB).</string>
-    <string name="ig_dialog_safety_pause">Reset fitur yang dijeda</string>
     <string name="ig_dialog_section_safety_pause">Reset fitur yang dijeda</string>
     <string name="ig_dialog_safety_pause_message">InstaEclipse menjeda sebagian proses awalnya setelah crash berulang di versi Instagram ini, agar Instagram tetap terbuka normal. Reset menghapus jeda; Instagram akan dimulai ulang dan mencoba lagi. Memperbarui Instagram atau InstaEclipse juga menghapus jeda secara otomatis.</string>
     <string name="ig_dialog_safety_pause_now">Reset &amp; mulai ulang</string>
@@ -166,8 +165,6 @@
     <string name="menu_desc_auto_clear_cache">Bersihkan cache saat terlalu besar</string>
     <string name="ig_story_ring_color">Warna cincin Story</string>
     <string name="ig_profile_spoofer_bio">Bio</string>
-    <string name="ie_info_allow_screenshots">Instagram memblokir tangkapan layar dan perekaman layar di beberapa obrolan dan untuk media sekali lihat. Ini mencabut blokir tersebut di perangkat Anda. Agar lawan bicara juga tidak diberi tahu, aktifkan Mode Hantu › Lewati Deteksi Tangkapan Layar.</string>
-    <string name="ie_info_bypass_screenshot">Mencegah Instagram memberi tahu lawan bicara saat Anda mengambil tangkapan layar obrolan atau media sekali lihat. Agar bisa mengambil tangkapan layar sama sekali, aktifkan juga Pesan › Izinkan Tangkapan Layar di DM.</string>
     <string name="ie_info_edit_history">Saat seseorang mengedit pesan, versi sebelumnya disimpan agar Anda bisa melihat isinya dulu.</string>
     <string name="ie_info_hide_view_once">Biasanya Instagram memberi tahu pengirim saat Anda membuka foto atau video sekali lihat miliknya. Saat ini aktif, pemberitahuan \"dibuka\" itu tidak dikirim. Media tetap terpakai seperti biasa; untuk menyimpannya di obrolan, gunakan Media Sekali Lihat Permanen (Tidak Stabil) (ini memblokir pemberitahuan dengan sendirinya).</string>
     <string name="ie_info_keep_disappearing">Pesan dari Mode Menghilang tidak lagi dihapus dari obrolan setelah Anda melihatnya. Pesan tetap terlihat sampai Anda menghapusnya sendiri.</string>
@@ -176,10 +173,7 @@
     <string name="ie_msg_group_chat_tools">Alat obrolan</string>
     <string name="ie_msg_group_edits">Edit</string>
     <string name="ie_msg_group_inbox">Pembersihan kotak masuk</string>
-    <string name="ie_msg_group_screenshots">Tangkapan Layar</string>
     <string name="ie_msg_group_vanish">Pesan yang Menghilang</string>
-    <string name="ie_msg_group_view_once">Media sekali lihat</string>
-    <string name="ie_msg_screenshots_hint">Tangkapan Layar di DM juga memerlukan Mode Hantu › Lewati Deteksi Tangkapan Layar, jika tidak lawan bicara mungkin diberi tahu.</string>
     <string name="ig_pa_actions">Tindakan profil</string>
     <string name="ig_pa_nothing">Tidak ada yang perlu dilakukan untuk profil ini</string>
     <string name="info">Info lainnya</string>
@@ -279,9 +273,6 @@
     <string name="patch_diagnostics_copied">Laporan diagnostik disalin</string>
     <string name="patcher_trust_done">Disetujui untuk sinkronisasi pengaturan</string>
     <string name="patcher_trust_failed">Aplikasi ini belum dapat disetujui. Instal aplikasi yang sudah di-patch dulu, lalu coba lagi.</string>
-    <string name="patcher_status_copying">Menyalin file…</string>
-    <string name="patcher_status_checking">Memeriksa pembuatnya…</string>
-    <string name="patcher_status_patching">Mem-patch…</string>
     <string name="patcher_status_verifying">Memeriksa APK yang sudah di-patch…</string>
     <string name="patcher_status_cancelled">Patch dibatalkan. Tidak ada yang diinstal.</string>
     <string name="patcher_status_cancelling">Membatalkan…</string>
@@ -351,7 +342,6 @@
     <string name="ig_dialog_ghost_mark_read_local_hint">Saat Sembunyikan Tanda Baca DM aktif, membuka obrolan menghapus sorotan \"pesan baru\" di ponsel Anda tanpa memberi tahu lawan bicara bahwa Anda sudah melihatnya. Matikan ini agar obrolan tetap tampak belum dibaca di daftar.</string>
     <string name="ig_dialog_hide_profile_banners">Sembunyikan banner profil</string>
     <string name="ig_dialog_hide_profile_highlights">Sembunyikan baki sorotan</string>
-    <string name="ig_dialog_menu_explore">Explore</string>
     <string name="ig_feed_video_skip_seconds">Lama lompat</string>
     <string name="ig_notif_group_by_type">Kelompokkan menurut jenis</string>
     <string name="ig_notif_group_sub">Menaruh notifikasi Instagram dalam satu grup yang menunjukkan jumlahnya, agar tidak memenuhi bilah notifikasi. Mengetuk salah satunya tetap membukanya.</string>
@@ -380,7 +370,6 @@
     <string name="home_working">Berfungsi</string>
     <string name="home_some_working">%1$d dari %2$d berfungsi</string>
     <string name="home_not_seen">Buka Instagram untuk memeriksa</string>
-    <string name="home_not_working">Tidak berfungsi</string>
     <string name="home_no_instagram">Instagram belum terpasang</string>
     <string name="home_no_instagram_sub">Dapatkan versi yang diuji di bawah</string>
     <string name="home_needs_framework">InstaEclipse memerlukan Vector 2.2 atau yang lebih baru. Perbarui, lalu mulai ulang ponsel Anda.</string>
@@ -465,12 +454,9 @@
     <string name="links_outside_sub">Bukan di dalam Instagram</string>
     <string name="patch_title">Patch Instagram</string>
     <string name="patch_note">Menanamkan InstaEclipse ke Instagram, jadi berfungsi tanpa root.</string>
-    <string name="patch_file">File Instagram</string>
     <string name="patch_file_none">.apk, .apkm, atau .apks</string>
-    <string name="patch_no_file">Belum punya file?</string>
     <string name="patch_no_file_sub">Dapatkan versi yang diuji</string>
     <string name="patch_get">Dapatkan</string>
-    <string name="patch_keep_in">Di %1$s</string>
     <string name="patch_install_again">Instal</string>
     <string name="patch_idle">Tidak ada yang berjalan. Setiap langkah muncul di sini.</string>
     <string name="patch_ready">Instagram %1$s sudah di-patch</string>
@@ -493,13 +479,10 @@
     <string name="install_allow">Aktifkan \"Izinkan dari sumber ini\" di layar berikutnya, lalu kembali.</string>
     <string name="install_allow_open">Buka pengaturan</string>
     <string name="patch_use">Pakai</string>
-    <string name="patch_file_phone">Instagram %1$s dari ponsel ini</string>
     <string name="patch_confirm">Konfirmasi instalasi saat Android meminta</string>
     <string name="patch_installing_now">Menginstal…</string>
     <string name="patch_not_saved">File yang di-patch tidak dapat disimpan di sana. Coba Simpan salinan.</string>
-    <string name="patch_saved">Disimpan</string>
     <string name="patch_save_copy">Simpan salinan</string>
-    <string name="patch_save_copy_sub">Menyimpan file yang di-patch, sekitar %1$s</string>
     <string name="patch_save">Simpan</string>
     <string name="patch_stopped">Patch dihentikan</string>
     <string name="patch_not_installed">Belum terpasang</string>
@@ -555,7 +538,6 @@
     <string name="setup_allow">Izinkan</string>
     <string name="setup_framework_other_sub">Pakai Vector alih-alih patch</string>
     <string name="setup_patch_other_sub">Berfungsi tanpa framework</string>
-    <string name="patch_before">Sebelum Anda mulai</string>
     <string name="patch_before_body">Pertama kali, Instagram yang Anda miliki harus dihapus, karena yang di-patch memiliki tanda tangan berbeda. Setelah itu Anda masuk lagi. Patch berikutnya mempertahankan login Anda. Aktifkan tautan default setelahnya.</string>
     <string name="help_wrong">Ada masalah?</string>
     <string name="help_crash">Instagram crash atau tidak mau terbuka</string>
@@ -632,10 +614,6 @@
     <string name="dl_folder_each">Satu folder untuk setiap orang</string>
     <string name="dl_date">Tanggal di nama file</string>
     <string name="dl_keep">Simpan otomatis</string>
-    <string name="dl_instants">Instants</string>
-    <string name="dl_instants_sub">Disimpan saat Anda membukanya</string>
-    <string name="dl_instants_history">Riwayat Instants</string>
-    <string name="dl_instants_history_sub">Lihat kembali yang pernah Anda lihat</string>
     <string name="dl_stories_kept">Story yang Anda tonton</string>
     <string name="dl_stories_kept_sub">Masih ada setelah 24 jam</string>
     <string name="dl_more">Lainnya</string>
@@ -712,5 +690,4 @@
     <string name="home_out_title">Instagram %1$s sudah rilis</string>
     <string name="home_out_body">Dukungannya masih diperiksa. Tetap di %1$s untuk sekarang.</string>
     <string name="home_out_body_on">Kamu memakai %1$s. Dukungannya masih diperiksa, jadi beberapa fitur mungkin belum berfungsi. Versi terbaru yang didukung adalah %2$s.</string>
-    <string name="feature_no_effect">Tidak berpengaruh</string>
 </resources>

@@ -2,9 +2,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="patcher_trust_done">Approved for settings sync</string>
     <string name="patcher_trust_failed">Could not approve this app yet. Install the patched app first, then try again.</string>
-    <string name="patcher_status_copying">Copying the file…</string>
-    <string name="patcher_status_checking" tools:ignore="MissingTranslation">Checking who made it…</string>
-    <string name="patcher_status_patching">Patching…</string>
     <string name="patcher_status_verifying">Checking the patched apk…</string>
     <string name="patcher_status_cancelled">Patching cancelled. Nothing was installed.</string>
     <string name="patcher_status_cancelling">Cancelling…</string>

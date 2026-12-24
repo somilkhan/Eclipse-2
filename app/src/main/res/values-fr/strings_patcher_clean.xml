@@ -6,7 +6,6 @@
     <string name="patch_delete_original">Supprimer le fichier Instagram d\'origine</string>
     <string name="patch_delete_original_sub">Le fichier choisi, une fois Instagram installé</string>
     <string name="patch_keep_copy">Garder une copie du fichier patché</string>
-    <string name="patch_keep_copy_sub">L\'enregistre dans un dossier de ton choix</string>
     <string name="patch_clear_files">Effacer les fichiers du patcheur</string>
     <string name="patch_clear_size">%1$s utilisés</string>
     <string name="patch_clear_none">Rien à effacer</string>
@@ -14,7 +13,6 @@
     <string name="patch_cleared">%1$s libérés</string>
     <string name="patch_original_kept">Le fichier d\'origine n\'a pas pu être supprimé. Tu peux le supprimer toi-même.</string>
     <string name="patch_started">Patch lancé</string>
-    <string name="patch_pill">Patch %1$d%%</string>
     <string name="patch_pill_wait">Patch…</string>
     <string name="patch_pill_installing">Installation %1$d%%</string>
     <string name="patch_pill_installing_wait">Installation…</string>

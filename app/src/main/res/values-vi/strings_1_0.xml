@@ -68,7 +68,6 @@
     <string name="theme_section_collapsed">Đã thu gọn</string>
     <string name="theme_alpha_label">Độ trong suốt</string>
     <string name="theme_hex_invalid">Nhập mã màu hex hợp lệ (#RRGGBB hoặc #AARRGGBB).</string>
-    <string name="ig_dialog_safety_pause">Đặt lại tính năng bị tạm dừng</string>
     <string name="ig_dialog_section_safety_pause">Đặt lại tính năng bị tạm dừng</string>
     <string name="ig_dialog_safety_pause_message">InstaEclipse đã tạm dừng một phần quá trình khởi động sau nhiều lần lỗi trên phiên bản Instagram này, để Instagram vẫn mở bình thường. Đặt lại sẽ bỏ tạm dừng; Instagram sẽ khởi động lại và thử lại. Cập nhật Instagram hoặc InstaEclipse cũng tự bỏ tạm dừng.</string>
     <string name="ig_dialog_safety_pause_now">Đặt lại &amp; khởi động lại</string>
@@ -165,8 +164,6 @@
     <string name="menu_desc_clear_cache">Giải phóng dung lượng bộ nhớ đệm của Instagram</string>
     <string name="menu_desc_auto_clear_cache">Xóa bộ nhớ đệm khi quá lớn</string>
     <string name="ig_story_ring_color">Màu vòng tin</string>
-    <string name="ie_info_allow_screenshots">Instagram chặn chụp ảnh màn hình và quay màn hình trong một số đoạn chat và với nội dung Xem 1 lần. Tùy chọn này gỡ chặn đó trên thiết bị của bạn. Để người kia cũng không bị báo, hãy bật Chế độ Ẩn danh › Bỏ qua phát hiện chụp ảnh màn hình.</string>
-    <string name="ie_info_bypass_screenshot">Ngăn Instagram báo cho người kia khi bạn chụp ảnh màn hình đoạn chat hoặc nội dung Xem 1 lần. Để chụp được màn hình, hãy bật thêm Tin nhắn › Cho phép chụp ảnh màn hình trong DM.</string>
     <string name="ie_info_edit_history">Khi ai đó sửa tin nhắn, các phiên bản trước được giữ lại để bạn xem nội dung cũ.</string>
     <string name="ie_info_hide_view_once">Thông thường Instagram báo cho người gửi khi bạn mở ảnh hoặc video Xem 1 lần của họ. Khi bật, thông báo \"đã mở\" đó không được gửi. Nội dung vẫn bị dùng hết như bình thường; để giữ nó trong đoạn chat, hãy dùng Lưu vĩnh viễn media Xem 1 lần (thử nghiệm) (tự chặn thông báo).</string>
     <string name="ie_info_keep_disappearing">Tin nhắn từ Chế độ Biến mất không còn bị xóa khỏi đoạn chat sau khi bạn đã xem. Chúng vẫn hiển thị cho đến khi bạn tự xóa.</string>
@@ -175,10 +172,7 @@
     <string name="ie_msg_group_chat_tools">Công cụ chat</string>
     <string name="ie_msg_group_edits">Chỉnh sửa</string>
     <string name="ie_msg_group_inbox">Dọn hộp thư</string>
-    <string name="ie_msg_group_screenshots">Chụp ảnh màn hình</string>
     <string name="ie_msg_group_vanish">Tin nhắn tự biến mất</string>
-    <string name="ie_msg_group_view_once">Nội dung Xem 1 lần</string>
-    <string name="ie_msg_screenshots_hint">Chụp ảnh màn hình trong DM cũng cần bật Chế độ Ẩn danh › Bỏ qua phát hiện chụp ảnh màn hình, nếu không người kia có thể bị báo.</string>
     <string name="ig_pa_actions">Thao tác hồ sơ</string>
     <string name="ig_pa_nothing">Không có gì để làm với hồ sơ này</string>
     <string name="info">Thông tin thêm</string>
@@ -278,9 +272,6 @@
     <string name="patch_diagnostics_copied">Đã sao chép báo cáo chẩn đoán</string>
     <string name="patcher_trust_done">Đã duyệt cho đồng bộ cài đặt</string>
     <string name="patcher_trust_failed">Chưa thể duyệt ứng dụng này. Hãy cài ứng dụng đã vá trước, rồi thử lại.</string>
-    <string name="patcher_status_copying">Đang sao chép tệp…</string>
-    <string name="patcher_status_checking">Đang kiểm tra nguồn gốc…</string>
-    <string name="patcher_status_patching">Đang vá…</string>
     <string name="patcher_status_verifying">Đang kiểm tra APK đã vá…</string>
     <string name="patcher_status_cancelled">Đã hủy vá. Không có gì được cài.</string>
     <string name="patcher_status_cancelling">Đang hủy…</string>
@@ -350,7 +341,6 @@
     <string name="ig_dialog_ghost_mark_read_local_hint">Khi Ẩn trạng thái Đã xem trong DM đang bật, mở đoạn chat sẽ xóa dấu \"tin nhắn mới\" trên điện thoại mà không cho người kia biết bạn đã xem. Hãy tắt mục này để đoạn chat vẫn hiện là chưa đọc trong danh sách.</string>
     <string name="ig_dialog_hide_profile_banners">Ẩn biểu ngữ hồ sơ</string>
     <string name="ig_dialog_hide_profile_highlights">Ẩn khay tin nổi bật</string>
-    <string name="ig_dialog_menu_explore">Khám phá</string>
     <string name="ig_feed_video_skip_seconds">Độ dài tua</string>
     <string name="ig_notif_group_by_type">Nhóm theo loại</string>
     <string name="ig_notif_group_sub">Đưa thông báo của Instagram vào một nhóm hiển thị số lượng, để không làm đầy thanh thông báo. Chạm vào một thông báo vẫn mở nó.</string>
@@ -379,7 +369,6 @@
     <string name="home_working">Hoạt động</string>
     <string name="home_some_working">%1$d/%2$d hoạt động</string>
     <string name="home_not_seen">Mở Instagram để kiểm tra</string>
-    <string name="home_not_working">Không hoạt động</string>
     <string name="home_no_instagram">Chưa cài Instagram</string>
     <string name="home_no_instagram_sub">Tải phiên bản đã thử nghiệm bên dưới</string>
     <string name="home_needs_framework">InstaEclipse cần Vector 2.2 trở lên. Hãy cập nhật nó, rồi khởi động lại điện thoại.</string>
@@ -464,12 +453,9 @@
     <string name="links_outside_sub">Không mở trong Instagram</string>
     <string name="patch_title">Vá Instagram</string>
     <string name="patch_note">Tích hợp InstaEclipse vào Instagram, để chạy mà không cần root.</string>
-    <string name="patch_file">Tệp Instagram</string>
     <string name="patch_file_none">.apk, .apkm hoặc .apks</string>
-    <string name="patch_no_file">Chưa có tệp?</string>
     <string name="patch_no_file_sub">Tải phiên bản đã thử nghiệm</string>
     <string name="patch_get">Tải</string>
-    <string name="patch_keep_in">Trong %1$s</string>
     <string name="patch_install_again">Cài đặt</string>
     <string name="patch_idle">Chưa có gì đang chạy. Mỗi bước sẽ hiện ở đây.</string>
     <string name="patch_ready">Instagram %1$s đã được vá</string>
@@ -492,13 +478,10 @@
     <string name="install_allow">Hãy bật \"Cho phép từ nguồn này\" ở màn hình tiếp theo, rồi quay lại.</string>
     <string name="install_allow_open">Mở cài đặt</string>
     <string name="patch_use">Dùng</string>
-    <string name="patch_file_phone">Instagram %1$s từ điện thoại này</string>
     <string name="patch_confirm">Hãy xác nhận cài đặt khi Android hỏi</string>
     <string name="patch_installing_now">Đang cài…</string>
     <string name="patch_not_saved">Không thể lưu tệp đã vá ở đó. Hãy thử Lưu bản sao.</string>
-    <string name="patch_saved">Đã lưu</string>
     <string name="patch_save_copy">Lưu bản sao</string>
-    <string name="patch_save_copy_sub">Giữ tệp đã vá, khoảng %1$s</string>
     <string name="patch_save">Lưu</string>
     <string name="patch_stopped">Đã dừng vá</string>
     <string name="patch_not_installed">Chưa cài</string>
@@ -554,7 +537,6 @@
     <string name="setup_allow">Cho phép</string>
     <string name="setup_framework_other_sub">Dùng Vector thay vì vá</string>
     <string name="setup_patch_other_sub">Hoạt động mà không cần framework</string>
-    <string name="patch_before">Trước khi bắt đầu</string>
     <string name="patch_before_body">Lần đầu, Instagram bạn đang có phải được gỡ, vì bản đã vá có chữ ký khác. Sau đó bạn đăng nhập lại. Các lần vá sau giữ đăng nhập của bạn. Hãy bật liên kết mặc định sau đó.</string>
     <string name="help_wrong">Có vấn đề?</string>
     <string name="help_crash">Instagram bị lỗi hoặc không mở được</string>
@@ -631,10 +613,6 @@
     <string name="dl_folder_each">Mỗi người một thư mục</string>
     <string name="dl_date">Ngày trong tên tệp</string>
     <string name="dl_keep">Tự động giữ lại</string>
-    <string name="dl_instants">Instants</string>
-    <string name="dl_instants_sub">Được lưu khi bạn mở</string>
-    <string name="dl_instants_history">Lịch sử Instants</string>
-    <string name="dl_instants_history_sub">Xem lại những cái bạn đã xem</string>
     <string name="dl_stories_kept">Tin bạn xem</string>
     <string name="dl_stories_kept_sub">Vẫn còn sau 24 giờ</string>
     <string name="dl_more">Thêm</string>
@@ -710,5 +688,4 @@
     <string name="home_out_title">Instagram %1$s đã ra mắt</string>
     <string name="home_out_body">Việc hỗ trợ vẫn đang được kiểm tra. Hãy dùng %1$s lúc này.</string>
     <string name="home_out_body_on">Bạn đang dùng %1$s. Việc hỗ trợ vẫn đang được kiểm tra nên một số tính năng có thể chưa hoạt động. Phiên bản được hỗ trợ mới nhất là %2$s.</string>
-    <string name="feature_no_effect">Không có tác dụng</string>
 </resources>

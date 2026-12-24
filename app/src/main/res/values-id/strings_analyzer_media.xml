@@ -37,7 +37,6 @@
     <string name="mc_rescan">Cari file lagi</string>
     <string name="mc_scanning">Mencari file…</string>
     <string name="mc_found">%d file ditemukan</string>
-    <string name="mc_select">Pilih</string>
     <string name="mc_select_all">Pilih semua</string>
     <string name="mc_selected">%d dipilih</string>
     <string name="mc_delete">Hapus</string>
@@ -56,7 +55,6 @@
     <string name="mc_open_post">Buka di Instagram</string>
     <string name="mc_posted">Diposting %s</string>
     <string name="mc_saved_on">Disimpan %s</string>
-    <string name="mc_by">\@%s</string>
     <string name="mc_downloaded_on">Diunduh di \@%s</string>
     <string name="mc_album">%1$d dari %2$d</string>
     <string name="mc_retry">Coba lagi</string>
@@ -65,8 +63,6 @@
     <string name="mc_retrying">Mengunduh lagi…</string>
     <string name="mc_failed_because">Gagal: %s</string>
     <string name="mc_all_accounts">Semua akun</string>
-    <string name="mc_clear_failed">Kosongkan daftar gagal</string>
-    <string name="mc_info">Detail</string>
     <string name="mc_no_player">Tidak ada aplikasi yang bisa memutar file ini.</string>
     <string name="an_title">Analyzer</string>
     <string name="an_open">Buka Analyzer</string>
@@ -80,7 +76,6 @@
     <string name="an_full_update_start">Mulai</string>
     <string name="an_full_update_cap">Jatah pembaruan penuh hari ini sudah habis. Coba lagi besok.</string>
     <string name="an_full_update_locked">Pembaruan penuh dijeda: Instagram tidak mengirim halaman terakhir kali. Coba lagi besok.</string>
-    <string name="an_full_update_done">Seluruh daftar terbaca: %d orang</string>
     <string name="an_full_update_partial">Terbaca %d orang, bukan seluruh daftar. Tidak ada yang dihitung hilang dari sini.</string>
     <string name="an_counts">%1$s pengikut · %2$s diikuti</string>
     <string name="an_counts_from">Dicatat %s</string>
@@ -126,7 +121,6 @@
     <string name="an_note">Jumlah adalah angka persis yang ditampilkan Instagram di profil atau tab daftarmu. Daftar adalah yang ditampilkan Instagram di ponsel ini. Orang baru dan yang hilang muncul saat ponsel ini melihatnya; follow milikmu sendiri punya waktu yang tepat. Tidak ada yang keluar dari ponsel.</string>
     <string name="an_last_whole">Seluruh daftar terbaca: pengikut %1$s, diikuti %2$s</string>
     <string name="an_never">tidak pernah</string>
-    <string name="an_forget">Lupakan akun ini di sini</string>
     <string name="an_forget_text">Hapus semua yang dicatat Analyzer untuk \@%s di ponsel ini?</string>
     <string name="an_list_empty">Tidak ada siapa-siapa.</string>
     <string name="an_account">Akun %s</string>
@@ -205,7 +199,6 @@
     <string name="an_log_complete">selesai</string>
     <string name="an_log_partial">tidak sampai habis</string>
     <string name="an_log_stopped">dihentikan demi keamanan</string>
-    <string name="an_log_limit">tidak dijalankan: batas</string>
     <string name="an_log_failed">tidak bisa berjalan</string>
     <string name="an_log_detail">%1$s · %2$d orang · %3$d halaman</string>
     <string name="an_keep_add">Tambahkan ke daftar simpan</string>
@@ -213,7 +206,6 @@
     <string name="an_keep_added">\@%s ada di daftar simpanmu</string>
     <string name="an_keep_empty">Belum ada siapa-siapa. Di Tidak mengikutimu balik, ketuk seseorang lalu tambahkan.</string>
     <string name="an_locked">Analyzer terkunci</string>
-    <string name="an_unlock">Buka kunci</string>
     <string name="an_notify_channel">Analyzer</string>
     <string name="an_notify_full">Pembaruan penuh tersedia</string>
     <string name="an_notify_reminder">Saatnya memperbarui Analyzer</string>

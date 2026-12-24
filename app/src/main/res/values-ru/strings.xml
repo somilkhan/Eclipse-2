@@ -66,7 +66,6 @@
     <string name="ig_dialog_section_ghost_mode">Режим призрака</string>
     <string name="ig_dialog_section_distraction_free">Instagram без отвлечений</string>
     <string name="ig_dialog_section_downloader">Загрузчик</string>
-    <string name="ig_dialog_section_downloader_settings">Настройки загрузчика</string>
     <string name="ig_dialog_section_backup_restore">Резервное копирование</string>
     <string name="ig_dialog_section_about">О приложении</string>
     <string name="ig_dialog_section_restart">Перезапустить Instagram</string>
@@ -94,7 +93,6 @@
     <string name="json_target_not_specified">Целевой пакет не указан.</string>
     <string name="json_sent">Отправлено в Instagram.</string>
     <string name="json_not_valid">Неверный формат JSON.</string>
-    <string name="json_read_failed">Не удалось прочитать файл: %1$s</string>
     <string name="json_cancelled">Отменено или файл не выбран.</string>
     <string name="ig_dialog_ghost_hide_dm_seen">Скрыть прочтение в личных сообщениях</string>
     <string name="ig_dialog_ghost_hide_typing">Скрыть индикатор набора текста</string>
@@ -172,7 +170,6 @@
     <string name="ig_dialog_misc_viewer_search">Поиск по зрителям вашей истории</string>
     <string name="ig_viewer_search_hint">Поиск зрителей</string>
     <string name="ig_dialog_misc_like_undo">Окно отмены лайков (4 с)</string>
-    <string name="ig_like_undo_bar">Нравится · ОТМЕНИТЬ</string>
     <string name="ig_like_undo_cancelled">Лайк отменён: обновите, чтобы обновить сердечко</string>
     <string name="ig_dialog_misc_exact_timestamps">Показывать точные даты вместо «2 ч назад»</string>
     <string name="ig_timestamp_format">Формат даты</string>
@@ -207,7 +204,6 @@
     <string name="ig_dialog_restore_settings">Восстановить настройки</string>
     <string name="ig_dialog_backup_failed">Не удалось создать резервную копию: %1$s</string>
     <string name="ig_dialog_restart_message">Очистить кэш приложения и перезапустить?</string>
-    <string name="ig_dialog_clear_cache">Очистить кэш хуков</string>
     <string name="ig_dialog_section_clear_cache">Очистить кэш хуков</string>
     <string name="ig_dialog_clear_cache_message">InstaEclipse повторно просканирует Instagram при следующем запуске. Приложение перезапустится.</string>
     <string name="ig_dialog_clear_cache_now">Очистить кэш и перезапустить</string>
@@ -216,7 +212,6 @@
     <string name="ig_dialog_restart_failed">Перезапуск не удался: %1$s</string>
 
     <!-- Toast: Ghost mode -->
-    <string name="ig_toast_ghost_no_options">Опции режима призрака не выбраны!</string>
     <string name="ig_toast_ghost_pick">Выберите, что охватывает режим призрака, затем снова удерживайте кнопку сообщений, чтобы включить или выключить его.</string>
     <string name="ig_toast_ghost_enabled">Режим призрака включён</string>
     <string name="ig_toast_ghost_disabled">Режим призрака отключён</string>
@@ -281,7 +276,6 @@
     <string name="feat_features">Функции:</string>
     <string name="feat_config">Конфигурация:</string>
     <string name="feat_options">Параметры:</string>
-    <string name="feat_quick_toggle">Быстрое переключение:</string>
     <string name="feat_danger_zone">Опасная зона:</string>
     <string name="feat_download_folder">Папка загрузки:</string>
     <string name="feat_downloader_set_folder">Выбрать папку загрузки</string>
@@ -314,7 +308,6 @@
     <string name="theme_section_presets">Пресеты</string>
     <string name="theme_section_custom">Свои Цвета</string>
     <string name="theme_reset_custom">Сбросить по Умолчанию</string>
-    <string name="theme_saved">Тема сохранена</string>
     <string name="theme_pick_color">Выберите цвет</string>
     <string name="theme_apply_color">Применить</string>
     <string name="theme_rgba_format">R %1$d  G %2$d  B %3$d  A %4$d</string>
@@ -374,7 +367,6 @@
     <string name="ig_dialog_unsent_export">Экспорт в JSON</string>
     <string name="ig_dialog_unsent_exported">Сохранено в %1$s</string>
     <string name="ig_dialog_auto_clear_cache">Автоочистка кэша при переполнении</string>
-    <string name="ig_dialog_auto_clear_cache_size">Очищать свыше: %1$d MB (нажмите, чтобы изменить)</string>
     <string name="ig_dialog_section_auto_clear_cache">Автоочистка кэша</string>
     <string name="ig_dialog_auto_clear_cache_desc">Очищает медиакэш Instagram при выходе из приложения, если он превышает выбранный размер. Удаляется только кэш (Instagram создаёт его заново): ваши данные, входы и загрузки не затрагиваются.</string>
     <string name="ig_dialog_misc_remove_meta_ai">Убрать Meta AI</string>
@@ -388,7 +380,6 @@
     <string name="ig_dialog_misc_lock_dms_disable">Введите код, чтобы отключить блокировку</string>
     <string name="ig_dialog_misc_lock_dms_always">Блокировать заново при каждом выходе</string>
     <string name="ig_dialog_misc_lock_whole_app">Блокировать всё приложение</string>
-    <string name="ig_dialog_misc_lock_section">Блокировка</string>
     <string name="ig_dialog_misc_lock_fingerprint">Разблокировка по отпечатку пальца</string>
     <string name="ig_hide_chats_title">Скрыть определённые чаты</string>
     <string name="ig_translate_text">Перевести</string>
@@ -483,7 +474,6 @@
     <string name="ig_dialog_ghost_chat_export">Кнопка экспорта чата в чатах</string>
     <string name="ig_chat_export">Экспорт чата</string>
     <string name="ig_locked_coll_setting">Блокируемые коллекции Сохранённого</string>
-    <string name="ig_locked_coll_setting_short">Блокируемые коллекции Сохранённого (🔒 в коллекции)</string>
     <string name="ig_locked_coll_title">Заблокированная коллекция</string>
     <string name="ig_locked_coll_open">Открыть</string>
     <string name="ig_locked_coll_hint">Код-пароль</string>
@@ -569,8 +559,6 @@
     <string name="ie_pacing_stop">Стоп</string>
     <string name="ie_pacing_hide">Скрыть</string>
     <string name="ie_pacing_stopped">Остановлено после %1$d из %2$d</string>
-    <string name="ig_dialog_confirm_follow">Спрашивать перед подпиской</string>
-    <string name="ig_dialog_confirm_unfollow">Спрашивать перед отпиской или отменой запроса</string>
     <string name="ig_confirm_follow_title">Подписаться на этот профиль?</string>
     <string name="mc_menu_people_all">Показать всех (%1$d)</string>
     <string name="mc_menu_people_fewer">Свернуть</string>

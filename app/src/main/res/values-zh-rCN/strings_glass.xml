@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ig_glass_customize">自定义外观</string>
-    <string name="ig_glass_customize_sub">实时预览、样式、模糊、色调与布局</string>
     <string name="ig_glass_menu_desc">导航栏、顶栏、面板、菜单、聊天和快拍</string>
     <string name="ig_glass_studio_title">液态玻璃</string>
-    <string name="ig_glass_studio_note">修改会在 Instagram 中实时生效</string>
     <string name="ig_glass_reset">重置</string>
     <string name="ig_glass_reset_confirm_title">重置液态玻璃？</string>
     <string name="ig_glass_reset_confirm_body">将玻璃样式、滑块和各界面单独设置恢复为默认。</string>
@@ -35,7 +33,6 @@
     <string name="ig_glass_turn_on_hint">请先在上一级菜单开启玻璃界面，才能在 Instagram 中看到效果。</string>
     <string name="ig_glass_section_style">玻璃风格</string>
     <string name="ig_glass_section_nav">导航栏</string>
-    <string name="ig_glass_section_surfaces">其他界面</string>
     <string name="ig_glass_section_basics">模糊与色调</string>
     <string name="ig_glass_section_advanced">精细调整玻璃与动效</string>
     <string name="ig_glass_section_advanced_sub">折射、辉光、高光边与选中透镜</string>
@@ -83,7 +80,6 @@
     <string name="ig_glass_tint_custom">自定义</string>
     <string name="ig_glass_tint_pick_desc">选择自定义色调颜色</string>
     <string name="ig_glass_override_toggle">单独自定义%1$s</string>
-    <string name="ig_glass_override_following">正在使用共享设置。开启后可单独调整此界面。</string>
     <string name="ig_glass_override_reset">恢复共享设置</string>
     <string name="ig_glass_lens_api_note">光学折射与色散需要 Android 13 及以上版本。模糊、着色、辉光、阴影和动画在当前版本仍可正常使用。</string>
     <string name="ig_glass_percent">%1$d%%</string>

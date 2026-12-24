@@ -2,7 +2,6 @@
 <resources>
     <string name="wp_pick_title">Chọn ảnh, GIF hoặc video ngắn</string>
     <string name="wp_picker_failed">Không mở được thư viện ảnh</string>
-    <string name="wp_importing">Đang thêm hình nền…</string>
     <string name="wp_too_big_image">Ảnh quá lớn (trên %1$d MB)</string>
     <string name="wp_too_big_gif">GIF quá lớn (trên %1$d MB)</string>
     <string name="wp_too_big_video">Video quá lớn (trên %1$d MB)</string>

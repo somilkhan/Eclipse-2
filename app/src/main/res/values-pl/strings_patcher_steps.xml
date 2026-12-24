@@ -34,12 +34,10 @@
     <string name="patch_storage_ok">Dalej</string>
     <string name="patch_storage_denied">Bez tego wybierz folder na kopię.</string>
     <string name="patch_log">Pokaż log</string>
-    <string name="patch_log_sub">Każdy krok na bieżąco</string>
     <string name="patch_stop_title">Przerwać łatanie?</string>
     <string name="patch_stop_body">To, co zrobiono do tej pory, zostanie odrzucone. Twój Instagram zostaje bez zmian.</string>
     <string name="patch_stop_ok">Przerwij</string>
     <string name="patch_keep_going">Łataj dalej</string>
-    <string name="patch_stage_copy">Zapisywanie kopii…</string>
     <string name="patch_ready_size">%1$s, gotowy do instalacji</string>
     <string name="patch_saved_to">Zapisano w %1$s</string>
     <string name="patch_saved_sub">%1$s. Dotknij, by otworzyć folder.</string>

@@ -34,12 +34,10 @@
     <string name="patch_storage_ok">Continua</string>
     <string name="patch_storage_denied">Senza permesso, scegli invece una cartella per la copia.</string>
     <string name="patch_log">Mostra il log</string>
-    <string name="patch_log_sub">Ogni passo mentre avviene</string>
     <string name="patch_stop_title">Interrompere la patch?</string>
     <string name="patch_stop_body">Quanto fatto finora viene scartato. Il tuo Instagram resta com\'è.</string>
     <string name="patch_stop_ok">Interrompi</string>
     <string name="patch_keep_going">Continua la patch</string>
-    <string name="patch_stage_copy">Salvataggio di una copia…</string>
     <string name="patch_ready_size">%1$s, pronto da installare</string>
     <string name="patch_saved_to">Salvato in %1$s</string>
     <string name="patch_saved_sub">%1$s. Tocca per aprire la cartella.</string>

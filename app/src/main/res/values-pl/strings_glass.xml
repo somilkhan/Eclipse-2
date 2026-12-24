@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ig_glass_customize">Dostosuj wygląd</string>
-    <string name="ig_glass_customize_sub">Podgląd na żywo, styl, rozmycie, odcień i układ</string>
     <string name="ig_glass_menu_desc">Pasek nawigacji, górne paski, panele, menu, czaty i relacje</string>
     <string name="ig_glass_studio_title">Płynne szkło</string>
-    <string name="ig_glass_studio_note">Zmiany działają od razu na Instagramie</string>
     <string name="ig_glass_reset">Resetuj</string>
     <string name="ig_glass_reset_confirm_title">Zresetować Liquid glass?</string>
     <string name="ig_glass_reset_confirm_body">Przywraca domyślny styl, suwaki i ustawienia poszczególnych ekranów.</string>
@@ -35,7 +33,6 @@
     <string name="ig_glass_turn_on_hint">Włącz ekrany ze szkłem w poprzednim menu, aby używać ich na Instagramie.</string>
     <string name="ig_glass_section_style">Styl szkła</string>
     <string name="ig_glass_section_nav">Pasek nawigacji</string>
-    <string name="ig_glass_section_surfaces">Inne ekrany</string>
     <string name="ig_glass_section_basics">Rozmycie i odcień</string>
     <string name="ig_glass_section_advanced">Dokładne ustawienia szkła i ruchu</string>
     <string name="ig_glass_section_advanced_sub">Refrakcja, blask, krawędź i soczewka wyboru</string>
@@ -83,7 +80,6 @@
     <string name="ig_glass_tint_custom">Własny</string>
     <string name="ig_glass_tint_pick_desc">Wybierz własny kolor odcienia</string>
     <string name="ig_glass_override_toggle">Dostosuj %1$s osobno</string>
-    <string name="ig_glass_override_following">Używa wspólnych ustawień. Włącz, aby ustawić ten ekran osobno.</string>
     <string name="ig_glass_override_reset">Użyj wspólnych ustawień</string>
     <string name="ig_glass_lens_api_note">Załamanie optyczne i aberracja chromatyczna działają na Androidzie 13 lub nowszym. Rozmycie, zabarwienie, blask, cienie i animacje działają także tutaj.</string>
     <string name="ig_glass_percent">%1$d%%</string>

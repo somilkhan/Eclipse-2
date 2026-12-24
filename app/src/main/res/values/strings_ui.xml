@@ -12,7 +12,6 @@
     <string name="home_working">Working</string>
     <string name="home_some_working">%1$d of %2$d working</string>
     <string name="home_not_seen">Open Instagram to check</string>
-    <string name="home_not_working">Not working</string>
     <string name="home_no_instagram">Instagram isn\'t installed</string>
     <string name="home_no_instagram_sub">Get the tested version below</string>
     <string name="home_needs_framework">InstaEclipse needs Vector 2.2 or newer. Update it, then restart your phone.</string>
@@ -116,13 +115,9 @@
     <!-- Patch Instagram -->
     <string name="patch_title">Patch Instagram</string>
     <string name="patch_note">Builds InstaEclipse into Instagram, so it works without root.</string>
-    <string name="patch_file">Instagram file</string>
     <string name="patch_file_none">.apk, .apkm or .apks</string>
-    <string name="patch_no_file">No file yet?</string>
     <string name="patch_no_file_sub">Get the tested version</string>
     <string name="patch_get">Get it</string>
-    <string name="patch_keep_in">In %1$s</string>
-    <string name="patch_go">Patch and install</string>
     <string name="patch_install_again">Install</string>
     <string name="patch_progress">Progress</string>
     <string name="patch_idle">Nothing running. Each step appears here.</string>
@@ -148,13 +143,10 @@
     <string name="install_allow">Turn on \"Allow from this source\" on the next screen, then come back.</string>
     <string name="install_allow_open">Open settings</string>
     <string name="patch_use">Use</string>
-    <string name="patch_file_phone">Instagram %1$s from this phone</string>
     <string name="patch_confirm">Confirm the install when Android asks</string>
     <string name="patch_installing_now">Installing…</string>
     <string name="patch_not_saved">The patched file could not be saved there. Try Save a copy.</string>
-    <string name="patch_saved">Saved</string>
     <string name="patch_save_copy">Save a copy</string>
-    <string name="patch_save_copy_sub">Keeps the patched file, about %1$s</string>
     <string name="patch_save">Save</string>
     <string name="patch_stopped">Patching stopped</string>
     <string name="patch_not_installed">Not installed</string>
@@ -215,7 +207,6 @@
     <string name="setup_framework_alt">My phone is rooted</string>
     <string name="setup_framework_other_sub">Use Vector instead of patching</string>
     <string name="setup_patch_other_sub">Works without a framework</string>
-    <string name="patch_before">Before you start</string>
     <string name="patch_before_body">The first time, the Instagram you have must be removed, because the patched one has a different signature. You then sign in again. Later patches keep your login. Turn on default links after.</string>
 
     <!-- Help -->
@@ -316,10 +307,6 @@
     <string name="dl_folder_each">A folder for each person</string>
     <string name="dl_date">Date in the file name</string>
     <string name="dl_keep">Keep automatically</string>
-    <string name="dl_instants">Instants</string>
-    <string name="dl_instants_sub">Saved when you open them</string>
-    <string name="dl_instants_history">Instants history</string>
-    <string name="dl_instants_history_sub">Look back at ones you\'ve seen</string>
     <string name="dl_stories_kept">Stories you watch</string>
     <string name="dl_stories_kept_sub">Still there after 24 hours</string>
     <string name="dl_more">More</string>

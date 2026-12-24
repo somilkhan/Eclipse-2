@@ -74,7 +74,6 @@
     <string name="ig_dialog_ghost_mark_read_local_hint">While Hide DM seen is on, opening a chat clears its \"new messages\" highlight on your phone without letting the other person know you saw it. Turn this off to leave chats showing as unread in the list.</string>
     <string name="ig_dialog_hide_profile_banners">Hide profile banners</string>
     <string name="ig_dialog_hide_profile_highlights">Hide highlights tray</string>
-    <string name="ig_dialog_menu_explore">Explore</string>
     <string name="ig_dialog_reels_clean_up">Clean up Reels</string>
     <string name="ig_dialog_voice_messages_list">Voice messages in chat details</string>
     <string name="ig_feed_video_skip_seconds">Skip length</string>
@@ -130,5 +129,4 @@
     <string name="ig_unsent_search_none">Nothing matches.</string>
     <string name="ig_data_backup">Back up data (deleted messages, analyzed profiles…)</string>
     <string name="ig_data_restore">Restore data</string>
-    <string name="feature_no_effect">No effect</string>
 </resources>

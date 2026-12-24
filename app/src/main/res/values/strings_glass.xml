@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ig_glass_customize">Customize look</string>
-    <string name="ig_glass_customize_sub">Live preview, style, blur, tint and layout</string>
     <string name="ig_glass_menu_desc">Navigation bar, top bars, sheets, menus, chats and stories</string>
     <string name="ig_glass_studio_title">Liquid glass</string>
-    <string name="ig_glass_studio_note">Changes apply live across Instagram</string>
     <string name="ig_glass_reset">Reset</string>
     <string name="ig_glass_reset_confirm_title">Reset Liquid glass?</string>
     <string name="ig_glass_reset_confirm_body">This resets your glass style, sliders and per-screen settings back to defaults.</string>
@@ -39,7 +37,6 @@
 
     <string name="ig_glass_section_style">Glass style</string>
     <string name="ig_glass_section_nav">Navigation bar</string>
-    <string name="ig_glass_section_surfaces">Other screens</string>
     <string name="ig_glass_section_basics">Blur &amp; tint</string>
     <string name="ig_glass_section_advanced">Fine-tune glass &amp; motion</string>
     <string name="ig_glass_section_advanced_sub">Refraction, glow, rim and selection lens</string>
@@ -92,7 +89,6 @@
     <string name="ig_glass_tint_pick_desc">Pick custom tint color</string>
 
     <string name="ig_glass_override_toggle">Customize %1$s separately</string>
-    <string name="ig_glass_override_following">Using shared settings. Turn on to customize this screen separately.</string>
     <string name="ig_glass_override_reset">Use shared settings</string>
     <string name="ig_glass_lens_api_note">Optical refraction and chromatic aberration require Android 13+. Blur, tint, glow, shadows and animations still work here.</string>
     <string name="ig_glass_percent">%1$d%%</string>

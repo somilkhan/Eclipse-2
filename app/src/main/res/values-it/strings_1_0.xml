@@ -69,7 +69,6 @@
     <string name="theme_section_collapsed">Compresso</string>
     <string name="theme_alpha_label">Alfa</string>
     <string name="theme_hex_invalid">Inserisci un colore esadecimale valido (#RRGGBB o #AARRGGBB).</string>
-    <string name="ig_dialog_safety_pause">Ripristina funzioni in pausa</string>
     <string name="ig_dialog_section_safety_pause">Ripristina funzioni in pausa</string>
     <string name="ig_dialog_safety_pause_message">InstaEclipse ha messo in pausa parte del suo avvio dopo arresti anomali ripetuti su questa versione di Instagram, per far aprire Instagram normalmente. Il ripristino annulla la pausa; Instagram si riavvierà e riproverà. Anche aggiornando Instagram o InstaEclipse la pausa viene annullata automaticamente.</string>
     <string name="ig_dialog_safety_pause_now">Ripristina e riavvia</string>
@@ -167,8 +166,6 @@
     <string name="menu_desc_clear_cache">Libera lo spazio usato dalla cache di Instagram</string>
     <string name="menu_desc_auto_clear_cache">Svuota la cache quando diventa troppo grande</string>
     <string name="ig_story_ring_color">Colore dell\'anello delle storie</string>
-    <string name="ie_info_allow_screenshots">Instagram blocca screenshot e registrazione dello schermo in alcune chat e per i contenuti da vedere una volta. Questo toglie il blocco sul tuo dispositivo. Per evitare anche che l\'altra persona venga avvisata, attiva Modalità Fantasma › Aggira il rilevamento degli screenshot.</string>
-    <string name="ie_info_bypass_screenshot">Impedisce a Instagram di avvisare l\'altra persona quando fai uno screenshot di una chat o di un contenuto da vedere una volta. Per poter fare screenshot, attiva anche Messaggi › Consenti screenshot nei DM.</string>
     <string name="ie_info_edit_history">Quando qualcuno modifica un messaggio, le versioni precedenti vengono conservate così puoi vedere cosa diceva prima.</string>
     <string name="ie_info_hide_view_once">Di solito Instagram avvisa il mittente quando apri la sua foto o il suo video da vedere una volta. Con questa opzione attiva, l\'avviso di apertura non viene inviato. Il contenuto viene comunque consumato normalmente; per tenerlo in chat usa Sblocca Visualizza una/due volte (blocca l\'avviso da sola).</string>
     <string name="ie_info_keep_disappearing">I messaggi della modalità Vanish non vengono più eliminati dalla tua chat dopo che li hai visti. Restano visibili finché non li rimuovi tu.</string>
@@ -177,10 +174,7 @@
     <string name="ie_msg_group_chat_tools">Strumenti chat</string>
     <string name="ie_msg_group_edits">Modifiche</string>
     <string name="ie_msg_group_inbox">Pulizia della posta</string>
-    <string name="ie_msg_group_screenshots">Screenshot</string>
     <string name="ie_msg_group_vanish">Messaggi a scomparsa</string>
-    <string name="ie_msg_group_view_once">Contenuti da vedere una volta</string>
-    <string name="ie_msg_screenshots_hint">Per gli screenshot nei DM serve anche Modalità Fantasma › Aggira il rilevamento degli screenshot, altrimenti l\'altra persona potrebbe essere avvisata.</string>
     <string name="ig_pa_actions">Azioni del profilo</string>
     <string name="ig_pa_nothing">Niente da fare per questo profilo</string>
     <string name="info">Altre info</string>
@@ -281,9 +275,6 @@
     <string name="patch_diagnostics_copied">Rapporto diagnostico copiato</string>
     <string name="patcher_trust_done">Approvata per la sincronizzazione delle impostazioni</string>
     <string name="patcher_trust_failed">Impossibile approvare ancora questa app. Installa prima l\'app con patch, poi riprova.</string>
-    <string name="patcher_status_copying">Copia del file…</string>
-    <string name="patcher_status_checking">Verifica di chi l\'ha creato…</string>
-    <string name="patcher_status_patching">Applicazione della patch…</string>
     <string name="patcher_status_verifying">Verifica dell\'apk con patch…</string>
     <string name="patcher_status_cancelled">Patch annullata. Nulla è stato installato.</string>
     <string name="patcher_status_cancelling">Annullamento…</string>
@@ -353,7 +344,6 @@
     <string name="ig_dialog_ghost_mark_read_local_hint">Con Nascondi conferma di lettura DM attivo, aprire una chat toglie l\'evidenziazione dei \"nuovi messaggi\" sul tuo telefono senza far sapere all\'altra persona che l\'hai vista. Disattiva per lasciare le chat come non lette nell\'elenco.</string>
     <string name="ig_dialog_hide_profile_banners">Nascondi banner del profilo</string>
     <string name="ig_dialog_hide_profile_highlights">Nascondi barra delle storie in evidenza</string>
-    <string name="ig_dialog_menu_explore">Esplora</string>
     <string name="ig_feed_video_skip_seconds">Durata del salto</string>
     <string name="ig_notif_group_by_type">Raggruppa per tipo</string>
     <string name="ig_notif_group_sub">Mette le notifiche di Instagram in un solo gruppo che mostra quante ne contiene, così non riempiono il pannello delle notifiche. Toccandone una si apre comunque.</string>
@@ -382,7 +372,6 @@
     <string name="home_working">Funziona</string>
     <string name="home_some_working">%1$d su %2$d funzionano</string>
     <string name="home_not_seen">Apri Instagram per verificare</string>
-    <string name="home_not_working">Non funziona</string>
     <string name="home_no_instagram">Instagram non è installato</string>
     <string name="home_no_instagram_sub">Scarica la versione testata qui sotto</string>
     <string name="home_needs_framework">InstaEclipse richiede Vector 2.2 o successivo. Aggiornalo, poi riavvia il telefono.</string>
@@ -467,12 +456,9 @@
     <string name="links_outside_sub">Non dentro Instagram</string>
     <string name="patch_title">Applica patch a Instagram</string>
     <string name="patch_note">Integra InstaEclipse in Instagram, così funziona senza root.</string>
-    <string name="patch_file">File di Instagram</string>
     <string name="patch_file_none">.apk, .apkm o .apks</string>
-    <string name="patch_no_file">Ancora nessun file?</string>
     <string name="patch_no_file_sub">Scarica la versione testata</string>
     <string name="patch_get">Scaricalo</string>
-    <string name="patch_keep_in">In %1$s</string>
     <string name="patch_install_again">Installa</string>
     <string name="patch_idle">Niente in corso. Ogni passaggio compare qui.</string>
     <string name="patch_ready">Instagram %1$s ha la patch</string>
@@ -495,13 +481,10 @@
     <string name="install_allow">Attiva \"Consenti da questa fonte\" nella prossima schermata, poi torna indietro.</string>
     <string name="install_allow_open">Apri impostazioni</string>
     <string name="patch_use">Usa</string>
-    <string name="patch_file_phone">Instagram %1$s da questo telefono</string>
     <string name="patch_confirm">Conferma l\'installazione quando Android lo chiede</string>
     <string name="patch_installing_now">Installazione…</string>
     <string name="patch_not_saved">Impossibile salvare lì il file con patch. Prova Salva una copia.</string>
-    <string name="patch_saved">Salvato</string>
     <string name="patch_save_copy">Salva una copia</string>
-    <string name="patch_save_copy_sub">Conserva il file con patch, circa %1$s</string>
     <string name="patch_save">Salva</string>
     <string name="patch_stopped">Patch interrotta</string>
     <string name="patch_not_installed">Non installato</string>
@@ -557,7 +540,6 @@
     <string name="setup_allow">Consenti</string>
     <string name="setup_framework_other_sub">Usa Vector invece di applicare la patch</string>
     <string name="setup_patch_other_sub">Funziona senza framework</string>
-    <string name="patch_before">Prima di iniziare</string>
     <string name="patch_before_body">La prima volta, l\'Instagram che hai va rimosso, perché quello con patch ha una firma diversa. Poi accedi di nuovo. Le patch successive mantengono il tuo accesso. Attiva poi i link predefiniti.</string>
     <string name="help_wrong">Qualcosa non va?</string>
     <string name="help_crash">Instagram si blocca o non si apre</string>
@@ -635,10 +617,6 @@
     <string name="dl_folder_each">Una cartella per ogni persona</string>
     <string name="dl_date">Data nel nome del file</string>
     <string name="dl_keep">Conserva automaticamente</string>
-    <string name="dl_instants">Instants</string>
-    <string name="dl_instants_sub">Salvati quando li apri</string>
-    <string name="dl_instants_history">Cronologia degli Instants</string>
-    <string name="dl_instants_history_sub">Rivedi quelli che hai visto</string>
     <string name="dl_stories_kept">Storie che guardi</string>
     <string name="dl_stories_kept_sub">Ancora disponibili dopo 24 ore</string>
     <string name="dl_more">Altro</string>
@@ -721,5 +699,4 @@
     <string name="home_out_title">È uscito Instagram %1$s</string>
     <string name="home_out_body">Il supporto è ancora in verifica. Per ora resta su %1$s.</string>
     <string name="home_out_body_on">Hai %1$s. Il supporto è ancora in verifica, quindi alcune funzioni potrebbero non andare ancora. La versione supportata più recente è %2$s.</string>
-    <string name="feature_no_effect">Nessun effetto</string>
 </resources>

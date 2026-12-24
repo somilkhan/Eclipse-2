@@ -2,7 +2,6 @@
 <resources>
     <string name="wp_pick_title">Välj ett foto, en GIF eller en kort video</string>
     <string name="wp_picker_failed">Det gick inte att öppna galleriet</string>
-    <string name="wp_importing">Lägger till din bakgrund…</string>
     <string name="wp_too_big_image">Bilden är för stor (över %1$d MB)</string>
     <string name="wp_too_big_gif">GIF:en är för stor (över %1$d MB)</string>
     <string name="wp_too_big_video">Videon är för stor (över %1$d MB)</string>

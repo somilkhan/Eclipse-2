@@ -34,12 +34,10 @@
     <string name="patch_storage_ok">Продолжить</string>
     <string name="patch_storage_denied">Без этого выберите папку для копии.</string>
     <string name="patch_log">Показать журнал</string>
-    <string name="patch_log_sub">Каждый шаг по мере выполнения</string>
     <string name="patch_stop_title">Остановить патч?</string>
     <string name="patch_stop_body">Всё сделанное будет отброшено. Ваш Instagram останется как есть.</string>
     <string name="patch_stop_ok">Остановить</string>
     <string name="patch_keep_going">Продолжить патч</string>
-    <string name="patch_stage_copy">Сохранение копии…</string>
     <string name="patch_ready_size">%1$s, готово к установке</string>
     <string name="patch_saved_to">Сохранено в %1$s</string>
     <string name="patch_saved_sub">%1$s. Нажмите, чтобы открыть папку.</string>

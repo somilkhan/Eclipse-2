@@ -68,7 +68,6 @@
     <string name="theme_section_collapsed">Свёрнуто</string>
     <string name="theme_alpha_label">Альфа</string>
     <string name="theme_hex_invalid">Введите корректный hex-цвет (#RRGGBB или #AARRGGBB).</string>
-    <string name="ig_dialog_safety_pause">Сбросить приостановленные функции</string>
     <string name="ig_dialog_section_safety_pause">Сбросить приостановленные функции</string>
     <string name="ig_dialog_safety_pause_message">InstaEclipse приостановил часть своего запуска после повторных сбоев на этой версии Instagram, чтобы Instagram открывался как обычно. Сброс снимает паузу, Instagram перезапустится и попробует снова. Обновление Instagram или InstaEclipse также автоматически снимает паузу.</string>
     <string name="ig_dialog_safety_pause_now">Сбросить и перезапустить</string>
@@ -165,8 +164,6 @@
     <string name="menu_desc_clear_cache">Освободить место, занятое кэшем Instagram</string>
     <string name="menu_desc_auto_clear_cache">Очищать кэш, когда он слишком вырастет</string>
     <string name="ig_story_ring_color">Цвет кольца историй</string>
-    <string name="ie_info_allow_screenshots">Instagram блокирует скриншоты и запись экрана в некоторых чатах и для одноразовых медиа. Это снимает блокировку на вашем устройстве. Чтобы собеседник к тому же не получал уведомление, включите Режим призрака › Обойти обнаружение скриншотов.</string>
-    <string name="ie_info_bypass_screenshot">Не позволяет Instagram сообщать собеседнику, когда вы делаете скриншот чата или одноразового медиа. Чтобы вообще иметь возможность делать скриншоты, также включите Сообщения › Разрешить скриншоты в личных сообщениях.</string>
     <string name="ie_info_edit_history">Когда кто-то редактирует сообщение, прежние версии сохраняются, чтобы вы могли увидеть, что было написано раньше.</string>
     <string name="ie_info_hide_view_once">Обычно Instagram сообщает отправителю, когда вы открываете его одноразовое фото или видео. Когда это включено, уведомление «открыто» не отправляется. Медиа всё равно расходуется как обычно. Чтобы сохранить его в чате, используйте «Сохранить временные медиа навсегда (Нестабильно)» (оно само блокирует уведомление).</string>
     <string name="ie_info_keep_disappearing">Сообщения из исчезающего режима больше не удаляются из вашего чата после просмотра. Они остаются видимыми, пока вы сами их не удалите.</string>
@@ -175,10 +172,7 @@
     <string name="ie_msg_group_chat_tools">Инструменты чата</string>
     <string name="ie_msg_group_edits">Правки</string>
     <string name="ie_msg_group_inbox">Очистка входящих</string>
-    <string name="ie_msg_group_screenshots">Скриншоты</string>
     <string name="ie_msg_group_vanish">Исчезающие сообщения</string>
-    <string name="ie_msg_group_view_once">Одноразовые медиа</string>
-    <string name="ie_msg_screenshots_hint">Скриншоты в личных сообщениях также требуют Режим призрака › Обойти обнаружение скриншотов, иначе собеседник может получить уведомление.</string>
     <string name="ig_pa_actions">Действия с профилем</string>
     <string name="ig_pa_nothing">Для этого профиля нечего делать</string>
     <string name="info">Подробнее</string>
@@ -278,9 +272,6 @@
     <string name="patch_diagnostics_copied">Отчёт диагностики скопирован</string>
     <string name="patcher_trust_done">Одобрено для синхронизации настроек</string>
     <string name="patcher_trust_failed">Пока не удалось одобрить это приложение. Сначала установите пропатченное приложение, затем повторите попытку.</string>
-    <string name="patcher_status_copying">Копирование файла…</string>
-    <string name="patcher_status_checking">Проверка автора…</string>
-    <string name="patcher_status_patching">Патчинг…</string>
     <string name="patcher_status_verifying">Проверка пропатченного apk…</string>
     <string name="patcher_status_cancelled">Патчинг отменён. Ничего не установлено.</string>
     <string name="patcher_status_cancelling">Отмена…</string>
@@ -350,7 +341,6 @@
     <string name="ig_dialog_ghost_mark_read_local_hint">Пока включено «Скрыть прочтение в личных сообщениях», открытие чата убирает на вашем телефоне выделение «новые сообщения», не сообщая собеседнику, что вы его видели. Выключите, чтобы чаты в списке оставались непрочитанными.</string>
     <string name="ig_dialog_hide_profile_banners">Скрыть баннеры профиля</string>
     <string name="ig_dialog_hide_profile_highlights">Скрыть ленту актуального</string>
-    <string name="ig_dialog_menu_explore">Интересное</string>
     <string name="ig_feed_video_skip_seconds">Длина перемотки</string>
     <string name="ig_notif_group_by_type">Группировать по типу</string>
     <string name="ig_notif_group_sub">Собирает уведомления Instagram в одну группу, показывающую их число, чтобы они не заполняли шторку уведомлений. Нажатие на уведомление по-прежнему открывает его.</string>
@@ -379,7 +369,6 @@
     <string name="home_working">Работает</string>
     <string name="home_some_working">Работает: %1$d из %2$d</string>
     <string name="home_not_seen">Откройте Instagram для проверки</string>
-    <string name="home_not_working">Не работает</string>
     <string name="home_no_instagram">Instagram не установлен</string>
     <string name="home_no_instagram_sub">Получите протестированную версию ниже</string>
     <string name="home_needs_framework">InstaEclipse нужен Vector 2.2 или новее. Обновите его, затем перезагрузите телефон.</string>
@@ -464,12 +453,9 @@
     <string name="links_outside_sub">Не внутри Instagram</string>
     <string name="patch_title">Пропатчить Instagram</string>
     <string name="patch_note">Встраивает InstaEclipse в Instagram, чтобы он работал без root.</string>
-    <string name="patch_file">Файл Instagram</string>
     <string name="patch_file_none">.apk, .apkm или .apks</string>
-    <string name="patch_no_file">Ещё нет файла?</string>
     <string name="patch_no_file_sub">Получите протестированную версию</string>
     <string name="patch_get">Получить</string>
-    <string name="patch_keep_in">В %1$s</string>
     <string name="patch_install_again">Установить</string>
     <string name="patch_idle">Ничего не запущено. Каждый шаг появится здесь.</string>
     <string name="patch_ready">Instagram %1$s пропатчен</string>
@@ -492,13 +478,10 @@
     <string name="install_allow">На следующем экране включите «Разрешить из этого источника» и вернитесь.</string>
     <string name="install_allow_open">Открыть настройки</string>
     <string name="patch_use">Использовать</string>
-    <string name="patch_file_phone">Instagram %1$s с этого телефона</string>
     <string name="patch_confirm">Подтвердите установку, когда Android спросит</string>
     <string name="patch_installing_now">Установка…</string>
     <string name="patch_not_saved">Не удалось сохранить пропатченный файл туда. Попробуйте «Сохранить копию».</string>
-    <string name="patch_saved">Сохранено</string>
     <string name="patch_save_copy">Сохранить копию</string>
-    <string name="patch_save_copy_sub">Сохраняет пропатченный файл, около %1$s</string>
     <string name="patch_save">Сохранить</string>
     <string name="patch_stopped">Патчинг остановлен</string>
     <string name="patch_not_installed">Не установлен</string>
@@ -554,7 +537,6 @@
     <string name="setup_allow">Разрешить</string>
     <string name="setup_framework_other_sub">Использовать Vector вместо патчинга</string>
     <string name="setup_patch_other_sub">Работает без фреймворка</string>
-    <string name="patch_before">Перед началом</string>
     <string name="patch_before_body">В первый раз ваш Instagram нужно удалить, потому что у пропатченного другая подпись. Затем вы входите снова. Последующие патчи сохраняют ваш вход. После этого включите ссылки по умолчанию.</string>
     <string name="help_wrong">Что-то не так?</string>
     <string name="help_crash">Instagram вылетает или не открывается</string>
@@ -631,10 +613,6 @@
     <string name="dl_folder_each">Отдельная папка для каждого человека</string>
     <string name="dl_date">Дата в имени файла</string>
     <string name="dl_keep">Сохранять автоматически</string>
-    <string name="dl_instants">Instants</string>
-    <string name="dl_instants_sub">Сохраняются при открытии</string>
-    <string name="dl_instants_history">История Instants</string>
-    <string name="dl_instants_history_sub">Вернуться к просмотренным</string>
     <string name="dl_stories_kept">Истории, которые вы смотрите</string>
     <string name="dl_stories_kept_sub">Остаются после 24 часов</string>
     <string name="dl_more">Ещё</string>
@@ -718,5 +696,4 @@
     <string name="home_out_title">Вышел Instagram %1$s</string>
     <string name="home_out_body">Поддержка ещё проверяется. Пока оставайтесь на %1$s.</string>
     <string name="home_out_body_on">У вас %1$s. Поддержка ещё проверяется, поэтому некоторые функции могут пока не работать. Новейшая поддерживаемая версия: %2$s.</string>
-    <string name="feature_no_effect">Ни на что не влияет</string>
 </resources>

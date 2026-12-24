@@ -38,7 +38,6 @@
     <string name="mc_rescan">Look for files again</string>
     <string name="mc_scanning">Looking for files…</string>
     <string name="mc_found">%d files found</string>
-    <string name="mc_select">Select</string>
     <string name="mc_select_all">Select all</string>
     <string name="mc_selected">%d selected</string>
     <string name="mc_delete">Delete</string>
@@ -57,7 +56,6 @@
     <string name="mc_open_post">Open in Instagram</string>
     <string name="mc_posted">Posted %s</string>
     <string name="mc_saved_on">Saved %s</string>
-    <string name="mc_by">\@%s</string>
     <string name="mc_downloaded_on">Downloaded on \@%s</string>
     <string name="mc_album">%1$d of %2$d</string>
     <string name="mc_retry">Try again</string>
@@ -66,8 +64,6 @@
     <string name="mc_retrying">Downloading again…</string>
     <string name="mc_failed_because">Failed: %s</string>
     <string name="mc_all_accounts">All accounts</string>
-    <string name="mc_clear_failed">Clear the failed list</string>
-    <string name="mc_info">Details</string>
     <string name="mc_no_player">No app here can play this file.</string>
 
     <!-- Analyzer -->
@@ -83,7 +79,6 @@
     <string name="an_full_update_start">Start</string>
     <string name="an_full_update_cap">Today\'s full updates are used up. Try again tomorrow.</string>
     <string name="an_full_update_locked">Full update is paused: Instagram didn\'t send a page last time. Try again tomorrow.</string>
-    <string name="an_full_update_done">Whole list read: %d people</string>
     <string name="an_full_update_partial">Read %d people, not the whole list. Nobody is counted as lost from this.</string>
     <string name="an_counts">%1$s followers · %2$s following</string>
     <string name="an_counts_from">Noted %s</string>
@@ -129,7 +124,6 @@
     <string name="an_note">Counts are the exact numbers Instagram showed on your profile or list tabs. Lists are what Instagram showed on this phone. New and lost people show when this phone noticed them; your own follows have their exact time. Nothing leaves the phone.</string>
     <string name="an_last_whole">Whole lists read: followers %1$s, following %2$s</string>
     <string name="an_never">never</string>
-    <string name="an_forget">Forget this account here</string>
     <string name="an_forget_text">Remove everything the Analyzer noted for \@%s on this phone?</string>
     <string name="an_list_empty">Nobody here.</string>
     <string name="an_account">Account %s</string>
@@ -209,7 +203,6 @@
     <string name="an_log_complete">done</string>
     <string name="an_log_partial">not to the end</string>
     <string name="an_log_stopped">stopped for safety</string>
-    <string name="an_log_limit">not run: limit</string>
     <string name="an_log_failed">couldn\'t run</string>
     <string name="an_log_detail">%1$s · %2$d people · %3$d pages</string>
     <string name="an_keep_add">Add to keep list</string>
@@ -217,7 +210,6 @@
     <string name="an_keep_added">\@%s is on your keep list</string>
     <string name="an_keep_empty">Nobody yet. In Don\'t follow you back, tap someone and add them.</string>
     <string name="an_locked">Analyzer is locked</string>
-    <string name="an_unlock">Unlock</string>
     <string name="an_notify_channel">Analyzer</string>
     <string name="an_notify_full">A full update is available</string>
     <string name="an_notify_reminder">Time for an Analyzer update</string>

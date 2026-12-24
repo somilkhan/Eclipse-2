@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="feat_group_social">Общение</string>
     <string name="menu_feed">Лента</string>
     <string name="menu_navigation">Навигация</string>
     <string name="menu_messages">Сообщения</string>

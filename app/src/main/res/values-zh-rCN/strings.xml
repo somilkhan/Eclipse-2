@@ -26,7 +26,6 @@
     <string name="feat_features">功能：</string>
     <string name="feat_config">配置：</string>
     <string name="feat_options">选项：</string>
-    <string name="feat_quick_toggle">快速切换：</string>
     <string name="feat_danger_zone">危险区域：</string>
     <string name="feat_download_folder">下载文件夹：</string>
     <string name="feat_downloader_set_folder">设置下载文件夹位置</string>
@@ -80,7 +79,6 @@
     <string name="ig_dialog_section_ghost_mode">幽灵模式</string>
     <string name="ig_dialog_section_distraction_free">无干扰 Instagram</string>
     <string name="ig_dialog_section_downloader">下载器</string>
-    <string name="ig_dialog_section_downloader_settings">下载器设置</string>
     <string name="ig_dialog_section_backup_restore">备份 &amp; 恢复</string>
     <string name="ig_dialog_section_about">关于</string>
     <string name="ig_dialog_section_restart">重启 Instagram</string>
@@ -110,7 +108,6 @@
     <string name="json_target_not_specified">未指定目标包。</string>
     <string name="json_sent">已发送至 Instagram。</string>
     <string name="json_not_valid">非有效 JSON 文件。</string>
-    <string name="json_read_failed">读取文件失败：%1$s</string>
     <string name="json_cancelled">已取消或未选择文件。</string>
 
     <!-- Ghost Mode options -->
@@ -198,7 +195,6 @@
     <string name="ig_dialog_misc_viewer_search">搜索你的限时动态观看者</string>
     <string name="ig_viewer_search_hint">搜索观看者</string>
     <string name="ig_dialog_misc_like_undo">赞的撤销时间窗口（4 秒）</string>
-    <string name="ig_like_undo_bar">已赞 · 撤销</string>
     <string name="ig_like_undo_cancelled">已取消赞：刷新以更新爱心</string>
     <string name="ig_dialog_misc_exact_timestamps">显示确切日期，而非“2小时前”</string>
     <string name="ig_timestamp_format">日期格式</string>
@@ -241,7 +237,6 @@
 
     <!-- Restart -->
     <string name="ig_dialog_restart_message">清除应用缓存并重启？</string>
-    <string name="ig_dialog_clear_cache">清除 Hooks 缓存</string>
     <string name="ig_dialog_section_clear_cache">清除 Hooks 缓存</string>
     <string name="ig_dialog_clear_cache_message">这将强制 InstaEclipse 在下次启动时重新扫描 Instagram。应用将重新启动。</string>
     <string name="ig_dialog_clear_cache_now">清除缓存并重启</string>
@@ -250,7 +245,6 @@
     <string name="ig_dialog_restart_failed">重启失败：%1$s</string>
 
     <!-- Toast: Ghost mode quick toggle -->
-    <string name="ig_toast_ghost_no_options">未选择幽灵模式选项！</string>
     <string name="ig_toast_ghost_pick">先选择幽灵模式要涵盖的内容，然后再次长按私信按钮即可开启或关闭。</string>
     <string name="ig_toast_ghost_enabled">幽灵模式已启用</string>
     <string name="ig_toast_ghost_disabled">幽灵模式已禁用</string>
@@ -338,7 +332,6 @@
     <string name="theme_section_presets">预设</string>
     <string name="theme_section_custom">自定义颜色</string>
     <string name="theme_reset_custom">重置为默认</string>
-    <string name="theme_saved">主题已保存</string>
     <string name="theme_pick_color">选择颜色</string>
     <string name="theme_apply_color">应用</string>
     <string name="theme_rgba_format">R %1$d  G %2$d  B %3$d  A %4$d</string>
@@ -398,7 +391,6 @@
     <string name="ig_dialog_unsent_export">导出为 JSON</string>
     <string name="ig_dialog_unsent_exported">已保存到 %1$s</string>
     <string name="ig_dialog_auto_clear_cache">缓存过大时自动清除</string>
-    <string name="ig_dialog_auto_clear_cache_size">超过时清除：%1$d MB（点击更改）</string>
     <string name="ig_dialog_section_auto_clear_cache">自动清除缓存</string>
     <string name="ig_dialog_auto_clear_cache_desc">当您离开应用时，如果 Instagram 的媒体缓存超过所选大小，则会将其清除。仅清除缓存（Instagram 会重新生成）：您的数据、登录信息和下载内容绝不会受到影响。</string>
     <string name="ig_dialog_misc_remove_meta_ai">移除 Meta AI</string>
@@ -412,7 +404,6 @@
     <string name="ig_dialog_misc_lock_dms_disable">输入密码以停用锁定</string>
     <string name="ig_dialog_misc_lock_dms_always">每次离开时重新锁定</string>
     <string name="ig_dialog_misc_lock_whole_app">锁定整个应用</string>
-    <string name="ig_dialog_misc_lock_section">锁定</string>
     <string name="ig_dialog_misc_lock_fingerprint">使用指纹解锁</string>
     <string name="ig_hide_chats_title">隐藏特定对话</string>
     <string name="ig_translate_text">翻译</string>
@@ -507,7 +498,6 @@
     <string name="ig_dialog_ghost_chat_export">聊天中的“导出聊天”按钮</string>
     <string name="ig_chat_export">导出聊天</string>
     <string name="ig_locked_coll_setting">可锁定的收藏夹</string>
-    <string name="ig_locked_coll_setting_short">可锁定的收藏夹（收藏夹内的 🔒）</string>
     <string name="ig_locked_coll_title">已锁定的收藏夹</string>
     <string name="ig_locked_coll_open">打开</string>
     <string name="ig_locked_coll_hint">密码</string>
@@ -592,8 +582,6 @@
     <string name="ie_pacing_stop">停止</string>
     <string name="ie_pacing_hide">隐藏</string>
     <string name="ie_pacing_stopped">已在 %1$d / %2$d 后停止</string>
-    <string name="ig_dialog_confirm_follow">关注前询问</string>
-    <string name="ig_dialog_confirm_unfollow">取消关注或撤回请求前询问</string>
     <string name="ig_confirm_follow_title">关注此主页？</string>
     <string name="mc_menu_people_all">显示全部 %1$d 人</string>
     <string name="mc_menu_people_fewer">收起</string>

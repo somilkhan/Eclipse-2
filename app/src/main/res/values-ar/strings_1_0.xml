@@ -56,7 +56,6 @@
     <string name="theme_section_collapsed">مطوي</string>
     <string name="theme_alpha_label">الشفافية</string>
     <string name="theme_hex_invalid">أدخل لونًا سداسيًا صالحًا (#RRGGBB أو #AARRGGBB).</string>
-    <string name="ig_dialog_safety_pause">إعادة تعيين الميزات المتوقفة</string>
     <string name="ig_dialog_section_safety_pause">إعادة تعيين الميزات المتوقفة</string>
     <string name="ig_dialog_safety_pause_message">أوقف InstaEclipse جزءًا من بدء التشغيل بعد تعطلات متكررة في إصدار Instagram هذا، ليبقى Instagram يفتح بشكل طبيعي. تؤدي إعادة التعيين إلى إلغاء الإيقاف، وسيُعاد تشغيل Instagram لإعادة المحاولة. كما يزول الإيقاف تلقائيًا عند تحديث Instagram أو InstaEclipse.</string>
     <string name="ig_dialog_safety_pause_now">إعادة تعيين وإعادة تشغيل</string>
@@ -153,8 +152,6 @@
     <string name="menu_desc_clear_cache">تحرير المساحة التي تشغلها ذاكرة Instagram المؤقتة</string>
     <string name="menu_desc_auto_clear_cache">مسح الذاكرة المؤقتة عندما تكبر كثيرًا</string>
     <string name="ig_story_ring_color">لون حلقة القصة</string>
-    <string name="ie_info_allow_screenshots">يمنع Instagram لقطات الشاشة وتسجيلها في بعض المحادثات وللوسائط التي تُعرض مرة واحدة. يرفع هذا الخيار الحظر على جهازك. ولكي لا يتم إشعار الطرف الآخر أيضًا، فعّل وضع الشبح › تجاوز كشف لقطات الشاشة.</string>
-    <string name="ie_info_bypass_screenshot">يمنع Instagram من إخبار الطرف الآخر عند التقاطك لقطة شاشة لمحادثة أو وسائط تُعرض مرة واحدة. وللتمكن من التقاط لقطات الشاشة أصلًا، فعّل أيضًا الرسائل › السماح بلقطات الشاشة في الرسائل المباشرة.</string>
     <string name="ie_info_edit_history">عندما يعدّل شخص رسالة، تُحفظ النسخ السابقة لتتمكن من رؤية ما كانت تقوله من قبل.</string>
     <string name="ie_info_hide_view_once">عادةً يخبر Instagram المرسِل عندما تفتح صورته أو فيديوه المعروض مرة واحدة. عند التفعيل لا يُرسل إشعار «تم الفتح». وتُستهلك الوسائط كالمعتاد، ولإبقائها في المحادثة استخدم «تحويل الوسائط المؤقتة إلى دائمة (غير مستقر)» (فهو يحجب الإشعار بنفسه).</string>
     <string name="ie_info_keep_disappearing">لم تعد رسائل وضع الاختفاء تُحذف من محادثتك بعد أن تشاهدها. تبقى ظاهرة إلى أن تزيلها بنفسك.</string>
@@ -163,10 +160,7 @@
     <string name="ie_msg_group_chat_tools">أدوات المحادثة</string>
     <string name="ie_msg_group_edits">التعديلات</string>
     <string name="ie_msg_group_inbox">تنظيف صندوق الوارد</string>
-    <string name="ie_msg_group_screenshots">لقطات الشاشة</string>
     <string name="ie_msg_group_vanish">الرسائل المختفية</string>
-    <string name="ie_msg_group_view_once">الوسائط لمرة واحدة</string>
-    <string name="ie_msg_screenshots_hint">تحتاج لقطات الشاشة في الرسائل أيضًا إلى وضع الشبح › تجاوز كشف لقطات الشاشة، وإلا فقد يتم إشعار الطرف الآخر.</string>
     <string name="ig_pa_actions">إجراءات الملف الشخصي</string>
     <string name="ig_pa_nothing">لا شيء لفعله لهذا الملف الشخصي</string>
     <string name="info">مزيد من المعلومات</string>
@@ -253,9 +247,6 @@
     <string name="patch_diagnostics_copied">تم نسخ تقرير التشخيص</string>
     <string name="patcher_trust_done">تمت الموافقة على مزامنة الإعدادات</string>
     <string name="patcher_trust_failed">تعذّرت الموافقة على هذا التطبيق بعد. ثبّت التطبيق المرقّع أولًا ثم حاول مجددًا.</string>
-    <string name="patcher_status_copying">جارٍ نسخ الملف…</string>
-    <string name="patcher_status_checking">جارٍ التحقق من الجهة المصدِّرة…</string>
-    <string name="patcher_status_patching">جارٍ الترقيع…</string>
     <string name="patcher_status_verifying">جارٍ فحص ملف APK المرقّع…</string>
     <string name="patcher_status_cancelled">تم إلغاء الترقيع. لم يُثبَّت شيء.</string>
     <string name="patcher_status_cancelling">جارٍ الإلغاء…</string>
@@ -325,7 +316,6 @@
     <string name="ig_dialog_ghost_mark_read_local_hint">عند تفعيل «إخفاء رؤية الرسائل المباشرة»، يؤدي فتح محادثة إلى إزالة تمييز «رسائل جديدة» عنها على هاتفك دون أن يعرف الطرف الآخر أنك رأيتها. أوقف هذا لتبقى المحادثات معروضة كغير مقروءة في القائمة.</string>
     <string name="ig_dialog_hide_profile_banners">إخفاء لافتات الملف الشخصي</string>
     <string name="ig_dialog_hide_profile_highlights">إخفاء شريط المميزة</string>
-    <string name="ig_dialog_menu_explore">استكشاف</string>
     <string name="ig_feed_video_skip_seconds">مدة التخطي</string>
     <string name="ig_notif_group_by_type">التجميع حسب النوع</string>
     <string name="ig_notif_group_sub">يضع إشعارات Instagram في مجموعة واحدة تُظهر عددها، فلا تملأ شريط الإشعارات. ولا يزال النقر على أحدها يفتحه.</string>
@@ -354,7 +344,6 @@
     <string name="home_working">يعمل</string>
     <string name="home_some_working">%1$d من %2$d تعمل</string>
     <string name="home_not_seen">افتح Instagram للفحص</string>
-    <string name="home_not_working">لا يعمل</string>
     <string name="home_no_instagram">Instagram غير مثبّت</string>
     <string name="home_no_instagram_sub">احصل على الإصدار المختبَر أدناه</string>
     <string name="home_needs_framework">يحتاج InstaEclipse إلى Vector 2.2 أو أحدث. حدّثه ثم أعد تشغيل هاتفك.</string>
@@ -439,12 +428,9 @@
     <string name="links_outside_sub">وليس داخل Instagram</string>
     <string name="patch_title">ترقيع Instagram</string>
     <string name="patch_note">يدمج InstaEclipse في Instagram ليعمل دون روت.</string>
-    <string name="patch_file">ملف Instagram</string>
     <string name="patch_file_none">.apk أو .apkm أو .apks</string>
-    <string name="patch_no_file">ليس لديك ملف بعد؟</string>
     <string name="patch_no_file_sub">احصل على الإصدار المختبَر</string>
     <string name="patch_get">احصل عليه</string>
-    <string name="patch_keep_in">في %1$s</string>
     <string name="patch_install_again">تثبيت</string>
     <string name="patch_idle">لا شيء قيد التشغيل. تظهر كل خطوة هنا.</string>
     <string name="patch_ready">تم ترقيع Instagram %1$s</string>
@@ -467,13 +453,10 @@
     <string name="install_allow">فعّل «السماح من هذا المصدر» في الشاشة التالية ثم عُد.</string>
     <string name="install_allow_open">فتح الإعدادات</string>
     <string name="patch_use">استخدام</string>
-    <string name="patch_file_phone">Instagram %1$s من هذا الهاتف</string>
     <string name="patch_confirm">أكّد التثبيت عندما يسأل Android</string>
     <string name="patch_installing_now">جارٍ التثبيت…</string>
     <string name="patch_not_saved">تعذّر حفظ الملف المرقّع هناك. جرّب «حفظ نسخة».</string>
-    <string name="patch_saved">تم الحفظ</string>
     <string name="patch_save_copy">حفظ نسخة</string>
-    <string name="patch_save_copy_sub">يحتفظ بالملف المرقّع، نحو %1$s</string>
     <string name="patch_save">حفظ</string>
     <string name="patch_stopped">توقف الترقيع</string>
     <string name="patch_not_installed">غير مثبّت</string>
@@ -529,7 +512,6 @@
     <string name="setup_allow">سماح</string>
     <string name="setup_framework_other_sub">استخدم Vector بدل الترقيع</string>
     <string name="setup_patch_other_sub">يعمل دون إطار عمل</string>
-    <string name="patch_before">قبل أن تبدأ</string>
     <string name="patch_before_body">في المرة الأولى يجب إزالة Instagram الذي لديك، لأن للنسخة المرقّعة توقيعًا مختلفًا. ثم تسجّل الدخول مرة أخرى. أما الترقيعات اللاحقة فتحتفظ بتسجيل دخولك. فعّل الروابط الافتراضية بعد ذلك.</string>
     <string name="help_wrong">هناك مشكلة؟</string>
     <string name="help_crash">Instagram يتعطل أو لا يفتح</string>
@@ -605,10 +587,6 @@
     <string name="dl_folder_each">مجلد لكل شخص</string>
     <string name="dl_date">التاريخ في اسم الملف</string>
     <string name="dl_keep">الاحتفاظ تلقائيًا</string>
-    <string name="dl_instants">Instants</string>
-    <string name="dl_instants_sub">تُحفظ عند فتحها</string>
-    <string name="dl_instants_history">سجل Instants</string>
-    <string name="dl_instants_history_sub">راجع ما شاهدته منها</string>
     <string name="dl_stories_kept">القصص التي تشاهدها</string>
     <string name="dl_stories_kept_sub">تبقى بعد 24 ساعة</string>
     <string name="dl_more">المزيد</string>
@@ -713,5 +691,4 @@
     <string name="home_out_title">صدر Instagram %1$s</string>
     <string name="home_out_body">ما زال دعمه قيد الفحص. ابقَ على %1$s حاليًا.</string>
     <string name="home_out_body_on">أنت على %1$s. ما زال دعمه قيد الفحص، لذا قد لا تعمل بعض الميزات بعد. أحدث إصدار مدعوم هو %2$s.</string>
-    <string name="feature_no_effect">بلا تأثير</string>
 </resources>

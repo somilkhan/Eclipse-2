@@ -37,7 +37,6 @@
     <string name="mc_rescan">Dosyaları yeniden ara</string>
     <string name="mc_scanning">Dosyalar aranıyor…</string>
     <string name="mc_found">%d dosya bulundu</string>
-    <string name="mc_select">Seç</string>
     <string name="mc_select_all">Tümünü seç</string>
     <string name="mc_selected">%d seçildi</string>
     <string name="mc_delete">Sil</string>
@@ -56,7 +55,6 @@
     <string name="mc_open_post">Instagram\'da aç</string>
     <string name="mc_posted">Paylaşıldı: %s</string>
     <string name="mc_saved_on">Kaydedildi: %s</string>
-    <string name="mc_by">\@%s</string>
     <string name="mc_downloaded_on">\@%s hesabında indirildi</string>
     <string name="mc_album">%1$d / %2$d</string>
     <string name="mc_retry">Tekrar dene</string>
@@ -65,8 +63,6 @@
     <string name="mc_retrying">Yeniden indiriliyor…</string>
     <string name="mc_failed_because">Başarısız: %s</string>
     <string name="mc_all_accounts">Tüm hesaplar</string>
-    <string name="mc_clear_failed">Başarısız listesini temizle</string>
-    <string name="mc_info">Ayrıntılar</string>
     <string name="mc_no_player">Bu dosyayı oynatabilecek bir uygulama yok.</string>
     <string name="an_title">Analizci</string>
     <string name="an_open">Analizci\'yi aç</string>
@@ -80,7 +76,6 @@
     <string name="an_full_update_start">Başlat</string>
     <string name="an_full_update_cap">Bugünkü tam güncelleme hakkı doldu. Yarın tekrar dene.</string>
     <string name="an_full_update_locked">Tam güncelleme duraklatıldı: Instagram geçen sefer bir sayfa göndermedi. Yarın tekrar dene.</string>
-    <string name="an_full_update_done">Tüm liste okundu: %d kişi</string>
     <string name="an_full_update_partial">%d kişi okundu, listenin tamamı değil. Bu yüzden kimse kaybedilmiş sayılmaz.</string>
     <string name="an_counts">%1$s takipçi · %2$s takip</string>
     <string name="an_counts_from">Not edildi: %s</string>
@@ -126,7 +121,6 @@
     <string name="an_note">Sayılar, Instagram\'ın profilinde veya liste sekmelerinde gösterdiği tam rakamlardır. Listeler, Instagram\'ın bu telefonda gösterdikleridir. Yeni ve giden kişiler bu telefonun onları fark ettiği zamanla görünür, kendi takiplerinin ise tam saati vardır. Hiçbir şey telefondan çıkmaz.</string>
     <string name="an_last_whole">Okunan tam listeler: takipçiler %1$s, takip edilenler %2$s</string>
     <string name="an_never">hiç</string>
-    <string name="an_forget">Bu hesabı burada unut</string>
     <string name="an_forget_text">Analizci\'nin bu telefonda \@%s için not ettiği her şey silinsin mi?</string>
     <string name="an_list_empty">Burada kimse yok.</string>
     <string name="an_account">Hesap %s</string>
@@ -205,7 +199,6 @@
     <string name="an_log_complete">tamam</string>
     <string name="an_log_partial">sonuna kadar değil</string>
     <string name="an_log_stopped">güvenlik için durduruldu</string>
-    <string name="an_log_limit">çalışmadı: sınır</string>
     <string name="an_log_failed">çalıştırılamadı</string>
     <string name="an_log_detail">%1$s · %2$d kişi · %3$d sayfa</string>
     <string name="an_keep_add">Tutma listesine ekle</string>
@@ -213,7 +206,6 @@
     <string name="an_keep_added">\@%s tutma listende</string>
     <string name="an_keep_empty">Henüz kimse yok. Seni geri takip etmeyenler bölümünde birine dokunup ekle.</string>
     <string name="an_locked">Analizci kilitli</string>
-    <string name="an_unlock">Kilidi aç</string>
     <string name="an_notify_channel">Analizci</string>
     <string name="an_notify_full">Tam güncelleme yapılabilir</string>
     <string name="an_notify_reminder">Analizci güncellemesi zamanı</string>

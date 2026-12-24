@@ -37,7 +37,6 @@
     <string name="mc_rescan">重新查找文件</string>
     <string name="mc_scanning">正在查找文件…</string>
     <string name="mc_found">找到 %d 个文件</string>
-    <string name="mc_select">选择</string>
     <string name="mc_select_all">全选</string>
     <string name="mc_selected">已选择 %d 个</string>
     <string name="mc_delete">删除</string>
@@ -56,7 +55,6 @@
     <string name="mc_open_post">在 Instagram 中打开</string>
     <string name="mc_posted">发布于 %s</string>
     <string name="mc_saved_on">保存于 %s</string>
-    <string name="mc_by">\@%s</string>
     <string name="mc_downloaded_on">在 \@%s 上下载</string>
     <string name="mc_album">%1$d / %2$d</string>
     <string name="mc_retry">重试</string>
@@ -65,8 +63,6 @@
     <string name="mc_retrying">正在重新下载…</string>
     <string name="mc_failed_because">失败：%s</string>
     <string name="mc_all_accounts">所有账户</string>
-    <string name="mc_clear_failed">清空失败列表</string>
-    <string name="mc_info">详情</string>
     <string name="mc_no_player">没有可以播放此文件的应用。</string>
     <string name="an_title">分析器</string>
     <string name="an_open">打开分析器</string>
@@ -80,7 +76,6 @@
     <string name="an_full_update_start">开始</string>
     <string name="an_full_update_cap">今天的完整更新次数已用完。请明天再试。</string>
     <string name="an_full_update_locked">完整更新已暂停：上次 Instagram 没有返回页面。请明天再试。</string>
-    <string name="an_full_update_done">已读取整个列表：%d 人</string>
     <string name="an_full_update_partial">已读取 %d 人，未读完整个列表。不会因此将任何人计为流失。</string>
     <string name="an_counts">%1$s 粉丝 · %2$s 关注</string>
     <string name="an_counts_from">记录于 %s</string>
@@ -126,7 +121,6 @@
     <string name="an_note">数量是 Instagram 在你的主页或列表标签上显示的准确数字。列表是 Instagram 在这台手机上显示的内容。新增和流失的人按这台手机发现的时间显示；你自己的关注操作有准确时间。任何数据都不会离开手机。</string>
     <string name="an_last_whole">已读取完整列表：粉丝 %1$s，关注 %2$s</string>
     <string name="an_never">从未</string>
-    <string name="an_forget">在此忘记这个账户</string>
     <string name="an_forget_text">删除分析器在这台手机上为 \@%s 记录的所有内容？</string>
     <string name="an_list_empty">这里没有人。</string>
     <string name="an_account">账户 %s</string>
@@ -205,7 +199,6 @@
     <string name="an_log_complete">完成</string>
     <string name="an_log_partial">未读完</string>
     <string name="an_log_stopped">为安全起见已停止</string>
-    <string name="an_log_limit">未运行：已达上限</string>
     <string name="an_log_failed">无法运行</string>
     <string name="an_log_detail">%1$s · %2$d 人 · %3$d 页</string>
     <string name="an_keep_add">添加到保留名单</string>
@@ -213,7 +206,6 @@
     <string name="an_keep_added">\@%s 已在你的保留名单中</string>
     <string name="an_keep_empty">还没有人。在“没有回关你”中点按某人即可添加。</string>
     <string name="an_locked">分析器已锁定</string>
-    <string name="an_unlock">解锁</string>
     <string name="an_notify_channel">分析器</string>
     <string name="an_notify_full">可以进行完整更新了</string>
     <string name="an_notify_reminder">该更新分析器了</string>

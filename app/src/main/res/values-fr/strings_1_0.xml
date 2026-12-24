@@ -69,7 +69,6 @@
     <string name="theme_section_collapsed">Réduit</string>
     <string name="theme_alpha_label">Alpha</string>
     <string name="theme_hex_invalid">Saisissez une couleur hexadécimale valide (#RRGGBB ou #AARRGGBB).</string>
-    <string name="ig_dialog_safety_pause">Réinitialiser les fonctions en pause</string>
     <string name="ig_dialog_section_safety_pause">Réinitialiser les fonctions en pause</string>
     <string name="ig_dialog_safety_pause_message">InstaEclipse a mis en pause une partie de son démarrage après des plantages répétés sur cette version d\'Instagram, pour que celui-ci s\'ouvre normalement. La réinitialisation lève la pause ; Instagram redémarrera et réessaiera. Mettre à jour Instagram ou InstaEclipse lève aussi la pause automatiquement.</string>
     <string name="ig_dialog_safety_pause_now">Réinitialiser et redémarrer</string>
@@ -166,8 +165,6 @@
     <string name="menu_desc_clear_cache">Libérer l\'espace utilisé par le cache d\'Instagram</string>
     <string name="menu_desc_auto_clear_cache">Vider le cache quand il devient trop gros</string>
     <string name="ig_story_ring_color">Couleur du cercle des stories</string>
-    <string name="ie_info_allow_screenshots">Instagram bloque les captures et l\'enregistrement d\'écran dans certaines discussions et pour les médias à vue unique. Ceci lève ce blocage sur votre appareil. Pour aussi éviter que l\'autre personne soit prévenue, activez Mode Fantôme › Contourner Détection de capture d\'écran.</string>
-    <string name="ie_info_bypass_screenshot">Empêche Instagram d\'informer l\'autre personne quand vous faites une capture d\'écran d\'une discussion ou d\'un média à vue unique. Pour pouvoir faire des captures, activez aussi Messages › Autoriser captures d\'écran en DM.</string>
     <string name="ie_info_edit_history">Quand quelqu\'un modifie un message, les versions précédentes sont conservées pour que vous puissiez voir ce qu\'il disait avant.</string>
     <string name="ie_info_hide_view_once">Normalement, Instagram prévient l\'expéditeur quand vous ouvrez sa photo ou vidéo à vue unique. Avec cette option, la notification « ouvert » n\'est pas envoyée. Le média est quand même consommé normalement ; pour le garder dans la discussion, utilisez Médias Vue Unique permanents (Instable) (il bloque la notification de lui-même).</string>
     <string name="ie_info_keep_disappearing">Les messages du mode éphémère ne sont plus supprimés de votre discussion après que vous les avez vus. Ils restent visibles jusqu\'à ce que vous les supprimiez vous-même.</string>
@@ -176,10 +173,7 @@
     <string name="ie_msg_group_chat_tools">Outils de discussion</string>
     <string name="ie_msg_group_edits">Modifications</string>
     <string name="ie_msg_group_inbox">Nettoyage de la boîte de réception</string>
-    <string name="ie_msg_group_screenshots">Captures d\'écran</string>
     <string name="ie_msg_group_vanish">Messages éphémères</string>
-    <string name="ie_msg_group_view_once">Médias à vue unique</string>
-    <string name="ie_msg_screenshots_hint">Les captures d\'écran dans les DM nécessitent aussi Mode Fantôme › Contourner Détection de capture d\'écran, sinon l\'autre personne peut être prévenue.</string>
     <string name="ig_pa_actions">Actions du profil</string>
     <string name="ig_pa_nothing">Rien à faire pour ce profil</string>
     <string name="info">Plus d\'infos</string>
@@ -279,9 +273,6 @@
     <string name="patch_diagnostics_copied">Rapport de diagnostic copié</string>
     <string name="patcher_trust_done">Approuvé pour la synchronisation des réglages</string>
     <string name="patcher_trust_failed">Impossible d\'approuver cette application pour le moment. Installez d\'abord l\'application patchée, puis réessayez.</string>
-    <string name="patcher_status_copying">Copie du fichier…</string>
-    <string name="patcher_status_checking">Vérification de l\'auteur…</string>
-    <string name="patcher_status_patching">Patch en cours…</string>
     <string name="patcher_status_verifying">Vérification de l\'APK patché…</string>
     <string name="patcher_status_cancelled">Patch annulé. Rien n\'a été installé.</string>
     <string name="patcher_status_cancelling">Annulation…</string>
@@ -351,7 +342,6 @@
     <string name="ig_dialog_ghost_mark_read_local_hint">Quand Masquer Lu DM est activé, ouvrir une discussion retire sa mise en avant « nouveaux messages » sur votre téléphone sans que l\'autre personne sache que vous l\'avez vue. Désactivez pour laisser les discussions non lues dans la liste.</string>
     <string name="ig_dialog_hide_profile_banners">Masquer les bannières de profil</string>
     <string name="ig_dialog_hide_profile_highlights">Masquer la barre des stories à la une</string>
-    <string name="ig_dialog_menu_explore">Explorer</string>
     <string name="ig_feed_video_skip_seconds">Durée du saut</string>
     <string name="ig_notif_group_by_type">Grouper par type</string>
     <string name="ig_notif_group_sub">Regroupe les notifications d\'Instagram en un seul groupe indiquant leur nombre, pour ne pas encombrer votre panneau de notifications. Toucher l\'une d\'elles l\'ouvre toujours.</string>
@@ -380,7 +370,6 @@
     <string name="home_working">Fonctionne</string>
     <string name="home_some_working">%1$d sur %2$d fonctionnent</string>
     <string name="home_not_seen">Ouvrez Instagram pour vérifier</string>
-    <string name="home_not_working">Ne fonctionne pas</string>
     <string name="home_no_instagram">Instagram n\'est pas installé</string>
     <string name="home_no_instagram_sub">Obtenez la version testée ci-dessous</string>
     <string name="home_needs_framework">InstaEclipse a besoin de Vector 2.2 ou plus récent. Mettez-le à jour, puis redémarrez votre téléphone.</string>
@@ -467,12 +456,9 @@
     <string name="links_outside_sub">Pas dans Instagram</string>
     <string name="patch_title">Patcher Instagram</string>
     <string name="patch_note">Intègre InstaEclipse dans Instagram, pour fonctionner sans root.</string>
-    <string name="patch_file">Fichier Instagram</string>
     <string name="patch_file_none">.apk, .apkm ou .apks</string>
-    <string name="patch_no_file">Pas encore de fichier ?</string>
     <string name="patch_no_file_sub">Obtenir la version testée</string>
     <string name="patch_get">L\'obtenir</string>
-    <string name="patch_keep_in">Dans %1$s</string>
     <string name="patch_install_again">Installer</string>
     <string name="patch_idle">Rien en cours. Chaque étape apparaît ici.</string>
     <string name="patch_ready">Instagram %1$s est patché</string>
@@ -495,13 +481,10 @@
     <string name="install_allow">Activez « Autoriser depuis cette source » sur l\'écran suivant, puis revenez.</string>
     <string name="install_allow_open">Ouvrir les réglages</string>
     <string name="patch_use">Utiliser</string>
-    <string name="patch_file_phone">Instagram %1$s de ce téléphone</string>
     <string name="patch_confirm">Confirmez l\'installation quand Android le demande</string>
     <string name="patch_installing_now">Installation…</string>
     <string name="patch_not_saved">Impossible d\'enregistrer le fichier patché à cet endroit. Essayez Enregistrer une copie.</string>
-    <string name="patch_saved">Enregistré</string>
     <string name="patch_save_copy">Enregistrer une copie</string>
-    <string name="patch_save_copy_sub">Conserve le fichier patché, environ %1$s</string>
     <string name="patch_save">Enregistrer</string>
     <string name="patch_stopped">Patch arrêté</string>
     <string name="patch_not_installed">Non installé</string>
@@ -557,7 +540,6 @@
     <string name="setup_allow">Autoriser</string>
     <string name="setup_framework_other_sub">Utiliser Vector plutôt que patcher</string>
     <string name="setup_patch_other_sub">Fonctionne sans framework</string>
-    <string name="patch_before">Avant de commencer</string>
     <string name="patch_before_body">La première fois, l\'Instagram actuel doit être supprimé, car celui patché a une signature différente. Vous vous reconnectez ensuite. Les patchs suivants conservent votre connexion. Activez ensuite les liens par défaut.</string>
     <string name="help_wrong">Un problème ?</string>
     <string name="help_crash">Instagram plante ou ne s\'ouvre pas</string>
@@ -635,10 +617,6 @@
     <string name="dl_folder_each">Un dossier par personne</string>
     <string name="dl_date">Date dans le nom du fichier</string>
     <string name="dl_keep">Conserver automatiquement</string>
-    <string name="dl_instants">Instants</string>
-    <string name="dl_instants_sub">Enregistrés à l\'ouverture</string>
-    <string name="dl_instants_history">Historique des Instants</string>
-    <string name="dl_instants_history_sub">Revoir ceux que vous avez vus</string>
     <string name="dl_stories_kept">Stories que vous regardez</string>
     <string name="dl_stories_kept_sub">Toujours là après 24 heures</string>
     <string name="dl_more">Plus</string>
@@ -719,5 +697,4 @@
     <string name="home_out_title">Instagram %1$s est sorti</string>
     <string name="home_out_body">Sa prise en charge est encore en cours de vérification. Reste sur %1$s pour l\'instant.</string>
     <string name="home_out_body_on">Tu es sur %1$s. Sa prise en charge est encore en cours de vérification, certaines fonctions peuvent ne pas marcher. La dernière version prise en charge est %2$s.</string>
-    <string name="feature_no_effect">Aucun effet</string>
 </resources>

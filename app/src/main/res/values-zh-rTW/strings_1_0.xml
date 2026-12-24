@@ -68,7 +68,6 @@
     <string name="theme_section_collapsed">已收合</string>
     <string name="theme_alpha_label">透明度</string>
     <string name="theme_hex_invalid">請輸入有效的十六進位色彩（#RRGGBB 或 #AARRGGBB）。</string>
-    <string name="ig_dialog_safety_pause">重設已暫停的功能</string>
     <string name="ig_dialog_section_safety_pause">重設已暫停的功能</string>
     <string name="ig_dialog_safety_pause_message">InstaEclipse 在此 Instagram 版本上反覆當機，因此暫停了部分啟動項目，以確保 Instagram 能正常開啟。重設會解除暫停，Instagram 將重新啟動並再試一次。更新 Instagram 或 InstaEclipse 也會自動解除暫停。</string>
     <string name="ig_dialog_safety_pause_now">重設並重新啟動</string>
@@ -165,8 +164,6 @@
     <string name="menu_desc_clear_cache">釋放 Instagram 快取佔用的空間</string>
     <string name="menu_desc_auto_clear_cache">快取過大時自動清除</string>
     <string name="ig_story_ring_color">限時動態光環顏色</string>
-    <string name="ie_info_allow_screenshots">Instagram 在某些聊天中，以及對限看一次的媒體會封鎖截圖與螢幕錄影。此選項會在你的裝置上解除該限制。若還要避免通知對方，請開啟「幽靈模式」›「繞過截圖偵測」。</string>
-    <string name="ie_info_bypass_screenshot">避免 Instagram 在你擷取聊天或限看一次媒體的畫面時通知對方。若要能夠截圖，還需開啟「訊息」›「允許在私訊中截圖」。</string>
     <string name="ie_info_edit_history">當有人編輯訊息時，會保留之前的版本，讓你查看原本的內容。</string>
     <string name="ie_info_hide_view_once">一般情況下，當你開啟對方的限看一次相片或影片時，Instagram 會通知傳送者。開啟後就不會傳送該「已開啟」通知。媒體仍會正常被消耗；若要將其保留在聊天中，請使用「將限看媒體轉為永久 (不穩定)」（它會自行封鎖該通知）。</string>
     <string name="ie_info_keep_disappearing">來自「消失模式」的訊息在你看過後不再從聊天中刪除，會一直顯示，直到你自己移除。</string>
@@ -175,10 +172,7 @@
     <string name="ie_msg_group_chat_tools">聊天工具</string>
     <string name="ie_msg_group_edits">編輯</string>
     <string name="ie_msg_group_inbox">收件匣整理</string>
-    <string name="ie_msg_group_screenshots">截圖</string>
     <string name="ie_msg_group_vanish">消失訊息</string>
-    <string name="ie_msg_group_view_once">限看媒體</string>
-    <string name="ie_msg_screenshots_hint">在私訊中截圖還需要開啟「幽靈模式」›「繞過截圖偵測」，否則對方可能會收到通知。</string>
     <string name="ig_pa_actions">個人檔案操作</string>
     <string name="ig_pa_nothing">此個人檔案無需任何操作</string>
     <string name="info">更多資訊</string>
@@ -278,9 +272,6 @@
     <string name="patch_diagnostics_copied">已複製診斷報告</string>
     <string name="patcher_trust_done">已核准設定同步</string>
     <string name="patcher_trust_failed">暫時無法核准此應用程式。請先安裝已修補的應用程式，然後再試一次。</string>
-    <string name="patcher_status_copying">正在複製檔案…</string>
-    <string name="patcher_status_checking">正在檢查來源…</string>
-    <string name="patcher_status_patching">正在修補…</string>
     <string name="patcher_status_verifying">正在檢查已修補的 APK…</string>
     <string name="patcher_status_cancelled">已取消修補。未安裝任何內容。</string>
     <string name="patcher_status_cancelling">正在取消…</string>
@@ -350,7 +341,6 @@
     <string name="ig_dialog_ghost_mark_read_local_hint">開啟「隱藏私訊已讀」後，開啟聊天會在你的手機上清除其「新訊息」標示，且不會讓對方知道你已看過。關閉此項則聊天在清單中仍顯示為未讀。</string>
     <string name="ig_dialog_hide_profile_banners">隱藏個人檔案橫幅</string>
     <string name="ig_dialog_hide_profile_highlights">隱藏精選列</string>
-    <string name="ig_dialog_menu_explore">探索</string>
     <string name="ig_feed_video_skip_seconds">跳過長度</string>
     <string name="ig_notif_group_by_type">依類型分組</string>
     <string name="ig_notif_group_sub">將 Instagram 的通知放進一個會顯示數量的群組，避免佔滿通知欄。點一下其中一則仍會開啟該通知。</string>
@@ -379,7 +369,6 @@
     <string name="home_working">正常</string>
     <string name="home_some_working">%1$d / %2$d 正常</string>
     <string name="home_not_seen">開啟 Instagram 以檢查</string>
-    <string name="home_not_working">無法使用</string>
     <string name="home_no_instagram">未安裝 Instagram</string>
     <string name="home_no_instagram_sub">請在下方取得已測試的版本</string>
     <string name="home_needs_framework">InstaEclipse 需要 Vector 2.2 或更新版本。請更新它，然後重新啟動手機。</string>
@@ -464,12 +453,9 @@
     <string name="links_outside_sub">不在 Instagram 內開啟</string>
     <string name="patch_title">修補 Instagram</string>
     <string name="patch_note">將 InstaEclipse 建置到 Instagram 中，不需 Root 即可使用。</string>
-    <string name="patch_file">Instagram 檔案</string>
     <string name="patch_file_none">.apk、.apkm 或 .apks</string>
-    <string name="patch_no_file">還沒有檔案？</string>
     <string name="patch_no_file_sub">取得已測試的版本</string>
     <string name="patch_get">取得</string>
-    <string name="patch_keep_in">位於 %1$s</string>
     <string name="patch_install_again">安裝</string>
     <string name="patch_idle">目前沒有執行中的工作。每個步驟都會顯示在這裡。</string>
     <string name="patch_ready">Instagram %1$s 已修補</string>
@@ -492,13 +478,10 @@
     <string name="install_allow">在下一個畫面中開啟「允許來自這個來源」，然後再回來。</string>
     <string name="install_allow_open">開啟設定</string>
     <string name="patch_use">使用</string>
-    <string name="patch_file_phone">此手機上的 Instagram %1$s</string>
     <string name="patch_confirm">Android 詢問時請確認安裝</string>
     <string name="patch_installing_now">正在安裝…</string>
     <string name="patch_not_saved">無法將已修補的檔案儲存到該處。請試試「另存副本」。</string>
-    <string name="patch_saved">已儲存</string>
     <string name="patch_save_copy">另存副本</string>
-    <string name="patch_save_copy_sub">保留已修補的檔案，約 %1$s</string>
     <string name="patch_save">儲存</string>
     <string name="patch_stopped">已停止修補</string>
     <string name="patch_not_installed">未安裝</string>
@@ -554,7 +537,6 @@
     <string name="setup_allow">允許</string>
     <string name="setup_framework_other_sub">使用 Vector 取代修補</string>
     <string name="setup_patch_other_sub">不需框架即可使用</string>
-    <string name="patch_before">開始之前</string>
     <string name="patch_before_body">第一次使用時必須移除你現有的 Instagram，因為已修補的版本簽章不同。之後你需要重新登入。以後再修補會保留你的登入狀態。完成後請開啟預設連結。</string>
     <string name="help_wrong">有問題嗎？</string>
     <string name="help_crash">Instagram 當機或無法開啟</string>
@@ -631,10 +613,6 @@
     <string name="dl_folder_each">為每個人建立一個資料夾</string>
     <string name="dl_date">檔名中包含日期</string>
     <string name="dl_keep">自動保留</string>
-    <string name="dl_instants">Instants</string>
-    <string name="dl_instants_sub">開啟時儲存</string>
-    <string name="dl_instants_history">Instants 紀錄</string>
-    <string name="dl_instants_history_sub">回顧你看過的</string>
     <string name="dl_stories_kept">你觀看的限時動態</string>
     <string name="dl_stories_kept_sub">24 小時後仍會保留</string>
     <string name="dl_more">更多</string>
@@ -710,5 +688,4 @@
     <string name="home_out_title">Instagram %1$s 已推出</string>
     <string name="home_out_body">仍在檢查對它的支援。暫時請繼續使用 %1$s。</string>
     <string name="home_out_body_on">你正在使用 %1$s。仍在檢查對它的支援，部分功能可能暫時無法使用。最新支援的版本是 %2$s。</string>
-    <string name="feature_no_effect">無效果</string>
 </resources>

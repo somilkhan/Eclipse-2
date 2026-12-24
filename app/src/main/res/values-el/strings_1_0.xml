@@ -68,7 +68,6 @@
     <string name="theme_section_collapsed">Συμπτυγμένο</string>
     <string name="theme_alpha_label">Alpha</string>
     <string name="theme_hex_invalid">Εισαγάγετε έγκυρο χρώμα hex (#RRGGBB ή #AARRGGBB).</string>
-    <string name="ig_dialog_safety_pause">Επαναφορά παυμένων λειτουργιών</string>
     <string name="ig_dialog_section_safety_pause">Επαναφορά παυμένων λειτουργιών</string>
     <string name="ig_dialog_safety_pause_message">Το InstaEclipse σταμάτησε προσωρινά μέρος της εκκίνησής του μετά από επαναλαμβανόμενες καταρρεύσεις σε αυτή την έκδοση του Instagram, ώστε το Instagram να ανοίγει κανονικά. Η επαναφορά αίρει την παύση και το Instagram θα επανεκκινήσει και θα δοκιμάσει ξανά. Η ενημέρωση του Instagram ή του InstaEclipse αίρει επίσης αυτόματα την παύση.</string>
     <string name="ig_dialog_safety_pause_now">Επαναφορά και επανεκκίνηση</string>
@@ -166,8 +165,6 @@
     <string name="menu_desc_auto_clear_cache">Εκκαθάριση της προσωρινής μνήμης όταν γίνεται πολύ μεγάλη</string>
     <string name="ig_story_ring_color">Χρώμα δακτυλίου ιστορίας</string>
     <string name="ig_post_counts_likes">Μου αρέσει</string>
-    <string name="ie_info_allow_screenshots">Το Instagram αποκλείει στιγμιότυπα οθόνης και εγγραφή οθόνης σε ορισμένες συνομιλίες και για μέσα μίας προβολής. Αυτό άρει τον αποκλεισμό στη συσκευή σας. Για να μην ειδοποιείται επιπλέον ο άλλος, ενεργοποιήστε Αόρατη Λειτουργία › Παράκαμψη Εντοπισμού Στιγμιοτύπων.</string>
-    <string name="ie_info_bypass_screenshot">Εμποδίζει το Instagram να ενημερώνει τον άλλο όταν τραβάτε στιγμιότυπο μιας συνομιλίας ή μέσου μίας προβολής. Για να μπορείτε να τραβάτε στιγμιότυπα, ενεργοποιήστε επίσης Μηνύματα › Επιτροπή Στιγμιοτύπων σε DM.</string>
     <string name="ie_info_edit_history">Όταν κάποιος επεξεργάζεται ένα μήνυμα, οι προηγούμενες εκδόσεις διατηρούνται ώστε να βλέπετε τι έγραφε πριν.</string>
     <string name="ie_info_hide_view_once">Κανονικά το Instagram ενημερώνει τον αποστολέα όταν ανοίγετε τη φωτογραφία ή το βίντεο μίας προβολής. Με αυτό ενεργό, η ειδοποίηση «ανοίχτηκε» δεν στέλνεται. Το μέσο καταναλώνεται κανονικά. Για να το κρατήσετε στη συνομιλία, χρησιμοποιήστε το Μόνιμα Αρχεία μιας Χρήσης (Ασταθές) (αποκλείει από μόνο του την ειδοποίηση).</string>
     <string name="ie_info_keep_disappearing">Τα μηνύματα από τη Λειτουργία εξαφάνισης δεν διαγράφονται πλέον από τη συνομιλία σας αφού τα δείτε. Παραμένουν ορατά μέχρι να τα αφαιρέσετε εσείς.</string>
@@ -176,10 +173,7 @@
     <string name="ie_msg_group_chat_tools">Εργαλεία συνομιλίας</string>
     <string name="ie_msg_group_edits">Επεξεργασίες</string>
     <string name="ie_msg_group_inbox">Καθαρισμός εισερχομένων</string>
-    <string name="ie_msg_group_screenshots">Στιγμιότυπα οθόνης</string>
     <string name="ie_msg_group_vanish">Εξαφανιζόμενα μηνύματα</string>
-    <string name="ie_msg_group_view_once">Μέσα μίας προβολής</string>
-    <string name="ie_msg_screenshots_hint">Τα στιγμιότυπα στα DM απαιτούν επίσης Αόρατη Λειτουργία › Παράκαμψη Εντοπισμού Στιγμιοτύπων, αλλιώς ο άλλος μπορεί να ειδοποιηθεί.</string>
     <string name="ig_confirm_like_yes">Μου αρέσει</string>
     <string name="ig_pa_actions">Ενέργειες προφίλ</string>
     <string name="ig_pa_nothing">Δεν υπάρχει τίποτα να γίνει για αυτό το προφίλ</string>
@@ -280,9 +274,6 @@
     <string name="patch_diagnostics_copied">Η διαγνωστική αναφορά αντιγράφηκε</string>
     <string name="patcher_trust_done">Εγκρίθηκε για συγχρονισμό ρυθμίσεων</string>
     <string name="patcher_trust_failed">Δεν ήταν δυνατή η έγκριση αυτής της εφαρμογής ακόμα. Εγκαταστήστε πρώτα την εφαρμογή με patch και δοκιμάστε ξανά.</string>
-    <string name="patcher_status_copying">Αντιγραφή του αρχείου…</string>
-    <string name="patcher_status_checking">Έλεγχος του δημιουργού…</string>
-    <string name="patcher_status_patching">Εφαρμογή patch…</string>
     <string name="patcher_status_verifying">Έλεγχος του apk με patch…</string>
     <string name="patcher_status_cancelled">Η εφαρμογή patch ακυρώθηκε. Δεν εγκαταστάθηκε τίποτα.</string>
     <string name="patcher_status_cancelling">Ακύρωση…</string>
@@ -352,7 +343,6 @@
     <string name="ig_dialog_ghost_mark_read_local_hint">Όσο η Απόκρυψη Ανάγνωσης DM είναι ενεργή, το άνοιγμα μιας συνομιλίας αφαιρεί την επισήμανση «νέα μηνύματα» στο τηλέφωνό σας χωρίς να μάθει ο άλλος ότι τη δείτε. Απενεργοποιήστε το για να εμφανίζονται οι συνομιλίες ως μη αναγνωσμένες στη λίστα.</string>
     <string name="ig_dialog_hide_profile_banners">Απόκρυψη banner προφίλ</string>
     <string name="ig_dialog_hide_profile_highlights">Απόκρυψη λωρίδας σημαντικών</string>
-    <string name="ig_dialog_menu_explore">Εξερεύνηση</string>
     <string name="ig_feed_video_skip_seconds">Διάρκεια παράλειψης</string>
     <string name="ig_notif_group_by_type">Ομαδοποίηση ανά τύπο</string>
     <string name="ig_notif_group_sub">Συγκεντρώνει τις ειδοποιήσεις του Instagram σε μία ομάδα που δείχνει πόσες περιέχει, ώστε να μη γεμίζουν τον πίνακα ειδοποιήσεων. Το πάτημα σε μία την ανοίγει κανονικά.</string>
@@ -381,7 +371,6 @@
     <string name="home_working">Λειτουργεί</string>
     <string name="home_some_working">Λειτουργούν %1$d από %2$d</string>
     <string name="home_not_seen">Ανοίξτε το Instagram για έλεγχο</string>
-    <string name="home_not_working">Δεν λειτουργεί</string>
     <string name="home_no_instagram">Το Instagram δεν είναι εγκατεστημένο</string>
     <string name="home_no_instagram_sub">Κατεβάστε παρακάτω τη δοκιμασμένη έκδοση</string>
     <string name="home_needs_framework">Το InstaEclipse χρειάζεται Vector 2.2 ή νεότερο. Ενημερώστε το και μετά επανεκκινήστε το τηλέφωνο.</string>
@@ -466,12 +455,9 @@
     <string name="links_outside_sub">Όχι μέσα στο Instagram</string>
     <string name="patch_title">Patch στο Instagram</string>
     <string name="patch_note">Ενσωματώνει το InstaEclipse στο Instagram ώστε να λειτουργεί χωρίς root.</string>
-    <string name="patch_file">Αρχείο Instagram</string>
     <string name="patch_file_none">.apk, .apkm ή .apks</string>
-    <string name="patch_no_file">Δεν έχετε αρχείο ακόμα;</string>
     <string name="patch_no_file_sub">Κατεβάστε τη δοκιμασμένη έκδοση</string>
     <string name="patch_get">Λήψη</string>
-    <string name="patch_keep_in">Στο %1$s</string>
     <string name="patch_install_again">Εγκατάσταση</string>
     <string name="patch_idle">Δεν εκτελείται τίποτα. Κάθε βήμα εμφανίζεται εδώ.</string>
     <string name="patch_ready">Το Instagram %1$s έχει patch</string>
@@ -494,13 +480,10 @@
     <string name="install_allow">Ενεργοποιήστε το «Να επιτρέπεται από αυτή την πηγή» στην επόμενη οθόνη και επιστρέψτε.</string>
     <string name="install_allow_open">Άνοιγμα ρυθμίσεων</string>
     <string name="patch_use">Χρήση</string>
-    <string name="patch_file_phone">Instagram %1$s από αυτό το τηλέφωνο</string>
     <string name="patch_confirm">Επιβεβαιώστε την εγκατάσταση όταν ρωτήσει το Android</string>
     <string name="patch_installing_now">Εγκατάσταση…</string>
     <string name="patch_not_saved">Το αρχείο με patch δεν μπόρεσε να αποθηκευτεί εκεί. Δοκιμάστε το Αποθήκευση αντιγράφου.</string>
-    <string name="patch_saved">Αποθηκεύτηκε</string>
     <string name="patch_save_copy">Αποθήκευση αντιγράφου</string>
-    <string name="patch_save_copy_sub">Κρατά το αρχείο με patch, περίπου %1$s</string>
     <string name="patch_save">Αποθήκευση</string>
     <string name="patch_stopped">Η εφαρμογή patch σταμάτησε</string>
     <string name="patch_not_installed">Δεν έχει εγκατασταθεί</string>
@@ -556,7 +539,6 @@
     <string name="setup_allow">Να επιτρέπεται</string>
     <string name="setup_framework_other_sub">Χρήση του Vector αντί για patch</string>
     <string name="setup_patch_other_sub">Λειτουργεί χωρίς framework</string>
-    <string name="patch_before">Πριν ξεκινήσετε</string>
     <string name="patch_before_body">Την πρώτη φορά πρέπει να αφαιρεθεί το Instagram που έχετε, γιατί αυτό με patch έχει διαφορετική υπογραφή. Μετά συνδέεστε ξανά. Τα επόμενα patch κρατούν τη σύνδεσή σας. Ενεργοποιήστε μετά τους προεπιλεγμένους συνδέσμους.</string>
     <string name="help_wrong">Κάτι δεν πάει καλά;</string>
     <string name="help_crash">Το Instagram καταρρέει ή δεν ανοίγει</string>
@@ -633,10 +615,6 @@
     <string name="dl_folder_each">Ένας φάκελος για κάθε άτομο</string>
     <string name="dl_date">Ημερομηνία στο όνομα αρχείου</string>
     <string name="dl_keep">Αυτόματη διατήρηση</string>
-    <string name="dl_instants">Instants</string>
-    <string name="dl_instants_sub">Αποθηκεύονται όταν τα ανοίγετε</string>
-    <string name="dl_instants_history">Ιστορικό Instants</string>
-    <string name="dl_instants_history_sub">Δείτε ξανά όσα έχετε δει</string>
     <string name="dl_stories_kept">Ιστορίες που παρακολουθείτε</string>
     <string name="dl_stories_kept_sub">Παραμένουν μετά από 24 ώρες</string>
     <string name="dl_more">Περισσότερα</string>
@@ -712,5 +690,4 @@
     <string name="home_out_title">Κυκλοφόρησε το Instagram %1$s</string>
     <string name="home_out_body">Η υποστήριξή του ελέγχεται ακόμα. Μείνε στην %1$s προς το παρόν.</string>
     <string name="home_out_body_on">Έχεις την %1$s. Η υποστήριξή της ελέγχεται ακόμα, οπότε κάποιες λειτουργίες μπορεί να μη δουλεύουν ακόμα. Η νεότερη υποστηριζόμενη έκδοση είναι η %2$s.</string>
-    <string name="feature_no_effect">Καμία επίδραση</string>
 </resources>

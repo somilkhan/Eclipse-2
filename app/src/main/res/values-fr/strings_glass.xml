@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ig_glass_customize">Personnaliser l’aspect</string>
-    <string name="ig_glass_customize_sub">Aperçu en direct, style, flou, teinte et disposition</string>
     <string name="ig_glass_menu_desc">Barre de navigation, barres du haut, panneaux, menus, discussions et stories</string>
     <string name="ig_glass_studio_title">Verre liquide</string>
-    <string name="ig_glass_studio_note">Les réglages s’appliquent en direct dans Instagram</string>
     <string name="ig_glass_reset">Réinitialiser</string>
     <string name="ig_glass_reset_confirm_title">Réinitialiser Liquid glass ?</string>
     <string name="ig_glass_reset_confirm_body">Remet le style, les curseurs et les réglages par écran aux valeurs par défaut.</string>
@@ -35,7 +33,6 @@
     <string name="ig_glass_turn_on_hint">Activez les écrans en verre dans le menu précédent pour les utiliser dans Instagram.</string>
     <string name="ig_glass_section_style">Style de verre</string>
     <string name="ig_glass_section_nav">Barre de navigation</string>
-    <string name="ig_glass_section_surfaces">Autres écrans</string>
     <string name="ig_glass_section_basics">Flou et teinte</string>
     <string name="ig_glass_section_advanced">Affiner le verre et les animations</string>
     <string name="ig_glass_section_advanced_sub">Réfraction, éclat, contour et lentille de sélection</string>
@@ -83,7 +80,6 @@
     <string name="ig_glass_tint_custom">Personnalisée</string>
     <string name="ig_glass_tint_pick_desc">Choisir une couleur de teinte</string>
     <string name="ig_glass_override_toggle">Personnaliser %1$s séparément</string>
-    <string name="ig_glass_override_following">Utilise les réglages partagés. Activez pour personnaliser cet écran à part.</string>
     <string name="ig_glass_override_reset">Utiliser les réglages partagés</string>
     <string name="ig_glass_lens_api_note">La réfraction optique et l\'aberration chromatique fonctionnent sur Android 13 ou plus récent. Flou, teinte, lueur, ombres et animations restent actifs ici.</string>
     <string name="ig_glass_percent">%1$d%%</string>

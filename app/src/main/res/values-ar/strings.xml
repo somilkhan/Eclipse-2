@@ -64,7 +64,6 @@
     <string name="ig_dialog_section_ghost_mode">وضع الشبح</string>
     <string name="ig_dialog_section_distraction_free">إنستغرام بلا إلهاء</string>
     <string name="ig_dialog_section_downloader">التنزيل</string>
-    <string name="ig_dialog_section_downloader_settings">إعدادات التنزيل</string>
     <string name="ig_dialog_section_backup_restore">النسخ الاحتياطي والاستعادة</string>
     <string name="ig_dialog_section_about">حول</string>
     <string name="ig_dialog_section_restart">إعادة تشغيل Instagram</string>
@@ -92,7 +91,6 @@
     <string name="json_target_not_specified">لم يتم تحديد التطبيق المستهدف.</string>
     <string name="json_sent">تم الإرسال إلى إنستغرام.</string>
     <string name="json_not_valid">الملف ليس JSON صالحاً.</string>
-    <string name="json_read_failed">فشل قراءة الملف: %1$s</string>
     <string name="json_cancelled">تم الإلغاء أو لم يتم اختيار ملف.</string>
     <string name="ig_dialog_ghost_hide_dm_seen">إخفاء رؤية الرسائل المباشرة</string>
     <string name="ig_dialog_ghost_hide_typing">إخفاء مؤشر الكتابة</string>
@@ -170,7 +168,6 @@
     <string name="ig_dialog_misc_viewer_search">البحث في مشاهدي قصتك</string>
     <string name="ig_viewer_search_hint">البحث في المشاهدين</string>
     <string name="ig_dialog_misc_like_undo">مهلة التراجع عن الإعجاب (4 ث)</string>
-    <string name="ig_like_undo_bar">أعجبك · تراجع</string>
     <string name="ig_like_undo_cancelled">تم إلغاء الإعجاب: حدّث الصفحة لتحديث القلب</string>
     <string name="ig_dialog_misc_exact_timestamps">عرض التواريخ الدقيقة بدلاً من \"منذ ساعتين\"</string>
     <string name="ig_timestamp_format">تنسيق التاريخ</string>
@@ -205,7 +202,6 @@
     <string name="ig_dialog_restore_settings">استعادة الإعدادات</string>
     <string name="ig_dialog_backup_failed">فشل إنشاء النسخة الاحتياطية: %1$s</string>
     <string name="ig_dialog_restart_message">مسح ذاكرة التطبيق وإعادة التشغيل؟</string>
-    <string name="ig_dialog_clear_cache">مسح كاش Hooks</string>
     <string name="ig_dialog_section_clear_cache">مسح كاش Hooks</string>
     <string name="ig_dialog_clear_cache_message">سيؤدي هذا إلى إعادة فحص إنستغرام عند التشغيل التالي. سيتم إعادة تشغيل التطبيق.</string>
     <string name="ig_dialog_clear_cache_now">مسح الكاش وإعادة التشغيل</string>
@@ -214,7 +210,6 @@
     <string name="ig_dialog_restart_failed">فشلت إعادة التشغيل: %1$s</string>
 
     <!-- Toast: Ghost mode -->
-    <string name="ig_toast_ghost_no_options">لم يتم تحديد أي خيارات لوضع الشبح!</string>
     <string name="ig_toast_ghost_pick">اختر ما يشمله وضع الشبح، ثم اضغط مطولًا على زر الرسائل مرة أخرى لتشغيله أو إيقافه.</string>
     <string name="ig_toast_ghost_enabled">تم تفعيل وضع الشبح</string>
     <string name="ig_toast_ghost_disabled">تم تعطيل وضع الشبح</string>
@@ -279,7 +274,6 @@
     <string name="feat_features">الميزات:</string>
     <string name="feat_config">الإعدادات:</string>
     <string name="feat_options">الخيارات:</string>
-    <string name="feat_quick_toggle">التبديل السريع:</string>
     <string name="feat_danger_zone">المنطقة الخطرة:</string>
     <string name="feat_download_folder">مجلد التنزيل:</string>
     <string name="feat_downloader_set_folder">تحديد موقع مجلد التنزيل</string>
@@ -312,7 +306,6 @@
     <string name="theme_section_presets">الأنماط الجاهزة</string>
     <string name="theme_section_custom">ألوان مخصصة</string>
     <string name="theme_reset_custom">إعادة التعيين للافتراضي</string>
-    <string name="theme_saved">تم حفظ السمة</string>
     <string name="theme_pick_color">اختر لونًا</string>
     <string name="theme_apply_color">تطبيق</string>
     <string name="theme_rgba_format">R %1$d  G %2$d  B %3$d  A %4$d</string>
@@ -372,7 +365,6 @@
     <string name="ig_dialog_unsent_export">تصدير كملف JSON</string>
     <string name="ig_dialog_unsent_exported">تم الحفظ في %1$s</string>
     <string name="ig_dialog_auto_clear_cache">مسح الذاكرة المؤقتة تلقائياً عند امتلائها</string>
-    <string name="ig_dialog_auto_clear_cache_size">المسح عند تجاوز: %1$d MB (اضغط للتغيير)</string>
     <string name="ig_dialog_section_auto_clear_cache">المسح التلقائي للذاكرة المؤقتة</string>
     <string name="ig_dialog_auto_clear_cache_desc">يمسح الذاكرة المؤقتة لوسائط Instagram عند مغادرتك التطبيق، إذا تجاوزت الحجم المحدد. يتم مسح الذاكرة المؤقتة فقط (يعيد Instagram بناءها): أما بياناتك وتسجيلات دخولك وتنزيلاتك فلا يتم المساس بها.</string>
     <string name="ig_dialog_misc_remove_meta_ai">إزالة Meta AI</string>
@@ -386,7 +378,6 @@
     <string name="ig_dialog_misc_lock_dms_disable">أدخل الرمز لتعطيل القفل</string>
     <string name="ig_dialog_misc_lock_dms_always">إعادة القفل في كل مرة تغادر فيها</string>
     <string name="ig_dialog_misc_lock_whole_app">قفل التطبيق بالكامل</string>
-    <string name="ig_dialog_misc_lock_section">القفل</string>
     <string name="ig_dialog_misc_lock_fingerprint">استخدم بصمة الإصبع لفتح القفل</string>
     <string name="ig_hide_chats_title">إخفاء محادثات محددة</string>
     <string name="ig_translate_text">ترجمة</string>
@@ -541,7 +532,6 @@
     <string name="ig_locked_coll_need_passcode">عيّن رمز مرور أولاً: إعدادات InstaEclipse في إنستغرام، القفل</string>
     <string name="ig_locked_coll_open">فتح</string>
     <string name="ig_locked_coll_setting">مجموعات محفوظات قابلة للقفل</string>
-    <string name="ig_locked_coll_setting_short">مجموعات محفوظات قابلة للقفل (🔒 داخل المجموعة)</string>
     <string name="ig_locked_coll_title">مجموعة مقفلة</string>
     <string name="ig_locked_coll_unlock">إلغاء قفل هذه المجموعة</string>
     <string name="ig_locked_coll_unlocked">تم إلغاء قفل المجموعة</string>
@@ -566,8 +556,6 @@
     <string name="ie_pacing_stop">إيقاف</string>
     <string name="ie_pacing_hide">إخفاء</string>
     <string name="ie_pacing_stopped">توقف بعد %1$d من %2$d</string>
-    <string name="ig_dialog_confirm_follow">اسأل قبل المتابعة</string>
-    <string name="ig_dialog_confirm_unfollow">اسأل قبل إلغاء المتابعة أو إلغاء الطلب</string>
     <string name="ig_confirm_follow_title">متابعة هذا الملف الشخصي؟</string>
     <string name="mc_menu_people_all">عرض كل الأشخاص (%1$d)</string>
     <string name="mc_menu_people_fewer">عرض أقل</string>

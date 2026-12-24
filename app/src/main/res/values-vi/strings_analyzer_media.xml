@@ -36,7 +36,6 @@
     <string name="mc_rescan">Tìm tệp lại</string>
     <string name="mc_scanning">Đang tìm tệp…</string>
     <string name="mc_found">Đã tìm thấy %d tệp</string>
-    <string name="mc_select">Chọn</string>
     <string name="mc_select_all">Chọn tất cả</string>
     <string name="mc_selected">Đã chọn %d</string>
     <string name="mc_delete">Xóa</string>
@@ -55,7 +54,6 @@
     <string name="mc_open_post">Mở trong Instagram</string>
     <string name="mc_posted">Đăng %s</string>
     <string name="mc_saved_on">Lưu %s</string>
-    <string name="mc_by">\@%s</string>
     <string name="mc_downloaded_on">Tải trên \@%s</string>
     <string name="mc_album">%1$d/%2$d</string>
     <string name="mc_retry">Thử lại</string>
@@ -64,8 +62,6 @@
     <string name="mc_retrying">Đang tải lại…</string>
     <string name="mc_failed_because">Lỗi: %s</string>
     <string name="mc_all_accounts">Tất cả tài khoản</string>
-    <string name="mc_clear_failed">Xóa danh sách lỗi</string>
-    <string name="mc_info">Chi tiết</string>
     <string name="mc_no_player">Không có ứng dụng nào phát được tệp này.</string>
     <string name="an_title">Trình phân tích</string>
     <string name="an_open">Mở Trình phân tích</string>
@@ -79,7 +75,6 @@
     <string name="an_full_update_start">Bắt đầu</string>
     <string name="an_full_update_cap">Đã dùng hết lượt cập nhật đầy đủ hôm nay. Hãy thử lại vào ngày mai.</string>
     <string name="an_full_update_locked">Cập nhật đầy đủ đang tạm dừng: lần trước Instagram không gửi trang. Hãy thử lại vào ngày mai.</string>
-    <string name="an_full_update_done">Đã đọc toàn bộ danh sách: %d người</string>
     <string name="an_full_update_partial">Đã đọc %d người, chưa hết danh sách. Không ai bị tính là đã rời từ lần này.</string>
     <string name="an_counts">%1$s người theo dõi · %2$s đang theo dõi</string>
     <string name="an_counts_from">Ghi lại %s</string>
@@ -125,7 +120,6 @@
     <string name="an_note">Các con số là số chính xác Instagram hiện trên trang cá nhân hoặc tab danh sách của bạn. Danh sách là những gì Instagram hiện trên điện thoại này. Người mới và người rời hiện theo lúc điện thoại này nhận thấy; lượt theo dõi của chính bạn có thời gian chính xác. Không gì rời khỏi điện thoại.</string>
     <string name="an_last_whole">Đã đọc toàn bộ danh sách: người theo dõi %1$s, đang theo dõi %2$s</string>
     <string name="an_never">chưa bao giờ</string>
-    <string name="an_forget">Quên tài khoản này ở đây</string>
     <string name="an_forget_text">Xóa mọi thứ Trình phân tích đã ghi lại cho \@%s trên điện thoại này?</string>
     <string name="an_list_empty">Không có ai.</string>
     <string name="an_account">Tài khoản %s</string>
@@ -204,7 +198,6 @@
     <string name="an_log_complete">xong</string>
     <string name="an_log_partial">chưa đến cuối</string>
     <string name="an_log_stopped">dừng để an toàn</string>
-    <string name="an_log_limit">không chạy: giới hạn</string>
     <string name="an_log_failed">không chạy được</string>
     <string name="an_log_detail">%1$s · %2$d người · %3$d trang</string>
     <string name="an_keep_add">Thêm vào danh sách giữ lại</string>
@@ -212,7 +205,6 @@
     <string name="an_keep_added">\@%s đã có trong danh sách giữ lại</string>
     <string name="an_keep_empty">Chưa có ai. Trong Không theo dõi lại bạn, nhấn vào một người và thêm họ.</string>
     <string name="an_locked">Trình phân tích đang khóa</string>
-    <string name="an_unlock">Mở khóa</string>
     <string name="an_notify_channel">Trình phân tích</string>
     <string name="an_notify_full">Đã có thể cập nhật đầy đủ</string>
     <string name="an_notify_reminder">Đến lúc cập nhật Trình phân tích</string>

@@ -31,7 +31,6 @@
     <string name="feat_features">Funkcje:</string>
     <string name="feat_config">Konfiguracja:</string>
     <string name="feat_options">Opcje:</string>
-    <string name="feat_quick_toggle">Skrót:</string>
     <string name="feat_danger_zone">Strefa zagrożenia:</string>
     <string name="feat_download_folder">Miejsce zapisywania:</string>
     <string name="feat_downloader_set_folder">Wybierz miejsce zapisywania pobranych plików</string>
@@ -110,7 +109,6 @@
     <string name="theme_section_presets">Gotowe motywy</string>
     <string name="theme_section_custom">Niestandardowe kolory</string>
     <string name="theme_reset_custom">Przywróć domyślne</string>
-    <string name="theme_saved">Zapisano motyw</string>
     <string name="theme_pick_color">Wybierz kolor</string>
     <string name="theme_apply_color">Zastosuj</string>
     <string name="theme_rgba_format">R %1$d  G %2$d  B %3$d  A %4$d</string>
@@ -143,7 +141,6 @@
     <string name="loc_picker_search_failed">Nie znaleziono tego miejsca</string>
     <string name="loc_picker_search_error">Wyszukiwanie nie powiodło się: %1$s</string>
     <string name="ig_dialog_section_downloader">Pobieranie</string>
-    <string name="ig_dialog_section_downloader_settings">Ustawienia pobierania</string>
     <string name="ig_dialog_section_backup_restore">Kopia zapasowa i przywracanie</string>
     <string name="ig_dialog_section_about">Informacje</string>
     <string name="ig_dialog_section_restart">Uruchom Instagram ponownie</string>
@@ -157,7 +154,6 @@
     <string name="ig_dialog_dev_restore_default_config_confirm">Spowoduje to nadpisanie obecnej konfiguracji programistycznej domyślnymi ustawieniami pakietu. Kontynuować?</string>
     <string name="ig_toast_default_config_restored">Przywrócono domyślne wartości</string>
     <string name="ig_dialog_dev_remove_build_expired">Usuń okienko o wygaśnięciu kompilacji</string>
-    <string name="ig_dialog_clear_cache">Wyczyść pamięć podręczną hooków</string>
     <string name="ig_dialog_section_clear_cache">Wyczyść pamięć podręczną hooków</string>
     <string name="ig_dialog_clear_cache_message">Wymusi ponowne przeskanowanie Instagrama przy następnym uruchomieniu. Aplikacja uruchomi się ponownie.</string>
     <string name="ig_dialog_clear_cache_now">Wyczyść pamięć podręczną i zrestartuj</string>
@@ -177,7 +173,6 @@
     <string name="json_target_not_specified">Nie określono pakietu docelowego.</string>
     <string name="json_sent">Przesłano do Instagrama.</string>
     <string name="json_not_valid">Nieprawidłowy plik JSON.</string>
-    <string name="json_read_failed">Nie udało się odczytać: %1$s</string>
     <string name="json_cancelled">Anulowano lub nie wybrano pliku.</string>
 
     <!-- Ghost Mode options -->
@@ -283,7 +278,6 @@
     <string name="ig_dialog_misc_viewer_search">Wyszukuj wśród widzów swojej relacji</string>
     <string name="ig_viewer_search_hint">Szukaj widzów</string>
     <string name="ig_dialog_misc_like_undo">Okno cofania polubień (4 s)</string>
-    <string name="ig_like_undo_bar">Polubiono · COFNIJ</string>
     <string name="ig_like_undo_cancelled">Polubienie anulowane: odśwież, aby zaktualizować serce</string>
     <string name="ig_dialog_misc_exact_timestamps">Pokazuj dokładne daty zamiast „2 godz. temu”</string>
     <string name="ig_timestamp_format">Format daty</string>
@@ -343,7 +337,6 @@
     <string name="ig_dialog_restart_failed">Nie udało się uruchomić ponownie: %1$s</string>
 
     <!-- Toast: Ghost mode quick toggle -->
-    <string name="ig_toast_ghost_no_options">Nie wybrano żadnych opcji trybu ducha!</string>
     <string name="ig_toast_ghost_pick">Wybierz, co obejmuje tryb ducha, a potem znów przytrzymaj przycisk wiadomości, aby go włączyć lub wyłączyć.</string>
     <string name="ig_toast_ghost_enabled">Włączono tryb ducha</string>
     <string name="ig_toast_ghost_disabled">Wyłączono tryb ducha</string>
@@ -440,7 +433,6 @@
     <string name="ig_dialog_unsent_export">Eksportuj jako JSON</string>
     <string name="ig_dialog_unsent_exported">Zapisano w %1$s</string>
     <string name="ig_dialog_auto_clear_cache">Automatycznie czyść cache, gdy jest duży</string>
-    <string name="ig_dialog_auto_clear_cache_size">Czyść powyżej: %1$d MB (dotknij, aby zmienić)</string>
     <string name="ig_dialog_section_auto_clear_cache">Automatyczne czyszczenie cache</string>
     <string name="ig_dialog_auto_clear_cache_desc">Czyści pamięć podręczną multimediów Instagrama po wyjściu z aplikacji, jeśli przekracza wybrany rozmiar. Czyszczona jest tylko pamięć podręczna (Instagram odtworzy ją): Twoje dane, logowania i pobrane pliki pozostają nietknięte.</string>
     <string name="ig_dialog_misc_remove_meta_ai">Usuń Meta AI</string>
@@ -454,7 +446,6 @@
     <string name="ig_dialog_misc_lock_dms_disable">Wprowadź kod, aby wyłączyć blokadę</string>
     <string name="ig_dialog_misc_lock_dms_always">Blokuj ponownie za każdym wyjściem</string>
     <string name="ig_dialog_misc_lock_whole_app">Blokuj całą aplikację</string>
-    <string name="ig_dialog_misc_lock_section">Blokada</string>
     <string name="ig_dialog_misc_lock_fingerprint">Odblokuj odciskiem palca</string>
     <string name="ig_hide_chats_title">Ukryj wybrane czaty</string>
     <string name="ig_translate_text">Przetłumacz</string>
@@ -523,7 +514,6 @@
     <string name="ig_dialog_ghost_chat_export">Przycisk eksportu czatu w czatach</string>
     <string name="ig_chat_export">Eksportuj czat</string>
     <string name="ig_locked_coll_setting">Blokowane kolekcje Zapisanych</string>
-    <string name="ig_locked_coll_setting_short">Blokowane kolekcje Zapisanych (🔒 w kolekcji)</string>
     <string name="ig_locked_coll_title">Zablokowana kolekcja</string>
     <string name="ig_locked_coll_open">Otwórz</string>
     <string name="ig_locked_coll_hint">Kod</string>
@@ -609,8 +599,6 @@ Pozostań na tym ekranie do zakończenia.</string>
     <string name="ie_pacing_stop">Zatrzymaj</string>
     <string name="ie_pacing_hide">Ukryj</string>
     <string name="ie_pacing_stopped">Zatrzymano po %1$d z %2$d</string>
-    <string name="ig_dialog_confirm_follow">Pytaj przed obserwowaniem</string>
-    <string name="ig_dialog_confirm_unfollow">Pytaj przed przestaniem obserwowania lub anulowaniem prośby</string>
     <string name="ig_confirm_follow_title">Obserwować ten profil?</string>
     <string name="mc_menu_people_all">Pokaż wszystkie osoby (%1$d)</string>
     <string name="mc_menu_people_fewer">Pokaż mniej</string>

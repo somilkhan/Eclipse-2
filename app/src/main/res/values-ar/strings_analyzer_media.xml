@@ -41,7 +41,6 @@
     <string name="mc_rescan">البحث عن الملفات مجددًا</string>
     <string name="mc_scanning">جارٍ البحث عن الملفات…</string>
     <string name="mc_found">تم العثور على %d ملف</string>
-    <string name="mc_select">تحديد</string>
     <string name="mc_select_all">تحديد الكل</string>
     <string name="mc_selected">تم تحديد %d</string>
     <string name="mc_delete">حذف</string>
@@ -60,7 +59,6 @@
     <string name="mc_open_post">فتح في Instagram</string>
     <string name="mc_posted">نُشر %s</string>
     <string name="mc_saved_on">حُفظ %s</string>
-    <string name="mc_by">\@%s</string>
     <string name="mc_downloaded_on">نُزّل على \@%s</string>
     <string name="mc_album">%1$d من %2$d</string>
     <string name="mc_retry">إعادة المحاولة</string>
@@ -69,8 +67,6 @@
     <string name="mc_retrying">جارٍ التنزيل مجددًا…</string>
     <string name="mc_failed_because">فشل: %s</string>
     <string name="mc_all_accounts">كل الحسابات</string>
-    <string name="mc_clear_failed">مسح قائمة الفاشلة</string>
-    <string name="mc_info">التفاصيل</string>
     <string name="mc_no_player">لا يوجد تطبيق هنا يمكنه تشغيل هذا الملف.</string>
     <string name="an_title">المحلل</string>
     <string name="an_open">فتح المحلل</string>
@@ -84,7 +80,6 @@
     <string name="an_full_update_start">ابدأ</string>
     <string name="an_full_update_cap">استُهلكت التحديثات الكاملة لهذا اليوم. حاول مجددًا غدًا.</string>
     <string name="an_full_update_locked">التحديث الكامل متوقف مؤقتًا: لم يرسل Instagram صفحة في المرة الأخيرة. حاول مجددًا غدًا.</string>
-    <string name="an_full_update_done">تمت قراءة القائمة كلها: %d شخص</string>
     <string name="an_full_update_partial">تمت قراءة %d شخص، وليس القائمة كلها. لن يُعتبر أحد مفقودًا بسبب ذلك.</string>
     <string name="an_counts">%1$s متابِع · %2$s متابَع</string>
     <string name="an_counts_from">سُجّل %s</string>
@@ -130,7 +125,6 @@
     <string name="an_note">الأعداد هي الأرقام الدقيقة التي عرضها Instagram في ملفك الشخصي أو تبويبات القوائم. القوائم هي ما عرضه Instagram على هذا الهاتف. يظهر الأشخاص الجدد والمغادرون عندما يلاحظهم هذا الهاتف، ومتابعاتك أنت لها وقتها الدقيق. لا شيء يغادر الهاتف.</string>
     <string name="an_last_whole">القوائم المقروءة كاملة: المتابِعون %1$s، المتابَعون %2$s</string>
     <string name="an_never">أبدًا</string>
-    <string name="an_forget">نسيان هذا الحساب هنا</string>
     <string name="an_forget_text">إزالة كل ما سجّله المحلل عن \@%s على هذا الهاتف؟</string>
     <string name="an_list_empty">لا أحد هنا.</string>
     <string name="an_account">الحساب %s</string>
@@ -209,7 +203,6 @@
     <string name="an_log_complete">اكتمل</string>
     <string name="an_log_partial">لم يصل إلى النهاية</string>
     <string name="an_log_stopped">توقف للأمان</string>
-    <string name="an_log_limit">لم يعمل: الحد</string>
     <string name="an_log_failed">تعذّر التشغيل</string>
     <string name="an_log_detail">%1$s · %2$d شخص · %3$d صفحة</string>
     <string name="an_keep_add">إضافة إلى قائمة الاحتفاظ</string>
@@ -217,7 +210,6 @@
     <string name="an_keep_added">\@%s في قائمة الاحتفاظ</string>
     <string name="an_keep_empty">لا أحد بعد. في «لا يتابعونك»، اضغط على شخص وأضفه.</string>
     <string name="an_locked">المحلل مقفل</string>
-    <string name="an_unlock">فتح القفل</string>
     <string name="an_notify_channel">المحلل</string>
     <string name="an_notify_full">يتوفر تحديث كامل</string>
     <string name="an_notify_reminder">حان وقت تحديث المحلل</string>

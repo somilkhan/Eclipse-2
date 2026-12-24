@@ -25,7 +25,6 @@
     <string name="feat_features">Fonctionnalités :</string>
     <string name="feat_config">Configuration :</string>
     <string name="feat_options">Options :</string>
-    <string name="feat_quick_toggle">Bascule rapide :</string>
     <string name="feat_danger_zone">Zone de danger :</string>
     <string name="feat_download_folder">Dossier de téléchargement :</string>
     <string name="feat_downloader_set_folder">Définir l\'emplacement du dossier de téléchargement</string>
@@ -79,7 +78,6 @@
     <string name="ig_dialog_section_ghost_mode">Mode Fantôme</string>
     <string name="ig_dialog_section_distraction_free">Instagram Sans Distractions</string>
     <string name="ig_dialog_section_downloader">Téléchargeur</string>
-    <string name="ig_dialog_section_downloader_settings">Paramètres Téléchargeur</string>
     <string name="ig_dialog_section_backup_restore">Sauvegarde &amp; Restauration</string>
     <string name="ig_dialog_section_about">À propos</string>
     <string name="ig_dialog_section_restart">Redémarrer Instagram</string>
@@ -109,7 +107,6 @@
     <string name="json_target_not_specified">Package cible non spécifié.</string>
     <string name="json_sent">Envoyé à Instagram.</string>
     <string name="json_not_valid">Fichier JSON invalide.</string>
-    <string name="json_read_failed">Échec de lecture du fichier : %1$s</string>
     <string name="json_cancelled">Annulé ou aucun fichier sélectionné.</string>
 
     <!-- Ghost Mode options -->
@@ -197,7 +194,6 @@
     <string name="ig_dialog_misc_viewer_search">Rechercher parmi les spectateurs de votre story</string>
     <string name="ig_viewer_search_hint">Rechercher des spectateurs</string>
     <string name="ig_dialog_misc_like_undo">Délai d\'annulation des J\'aime (4 s)</string>
-    <string name="ig_like_undo_bar">J\'aime · ANNULER</string>
     <string name="ig_like_undo_cancelled">J\'aime annulé : actualisez pour mettre à jour le cœur</string>
     <string name="ig_dialog_misc_exact_timestamps">Afficher les dates exactes au lieu de « il y a 2 h »</string>
     <string name="ig_timestamp_format">Format de date</string>
@@ -240,7 +236,6 @@
 
     <!-- Restart -->
     <string name="ig_dialog_restart_message">Vider le cache et redémarrer ?</string>
-    <string name="ig_dialog_clear_cache">Vider le Cache des Hooks</string>
     <string name="ig_dialog_section_clear_cache">Vider le Cache des Hooks</string>
     <string name="ig_dialog_clear_cache_message">Cela forcera InstaEclipse à re-scanner Instagram au prochain démarrage. L\'application redémarrera.</string>
     <string name="ig_dialog_clear_cache_now">Vider le Cache &amp; Redémarrer</string>
@@ -249,7 +244,6 @@
     <string name="ig_dialog_restart_failed">Échec du redémarrage : %1$s</string>
 
     <!-- Toast: Ghost mode quick toggle -->
-    <string name="ig_toast_ghost_no_options">Aucune option Mode Fantôme sélectionnée !</string>
     <string name="ig_toast_ghost_pick">Choisis ce que couvre le mode fantôme, puis maintiens à nouveau le bouton des messages pour l\'activer ou le désactiver.</string>
     <string name="ig_toast_ghost_enabled">Mode Fantôme Activé</string>
     <string name="ig_toast_ghost_disabled">Mode Fantôme Désactivé</string>
@@ -337,7 +331,6 @@
     <string name="theme_section_presets">Préréglages</string>
     <string name="theme_section_custom">Couleurs Personnalisées</string>
     <string name="theme_reset_custom">Réinitialiser par Défaut</string>
-    <string name="theme_saved">Thème enregistré</string>
     <string name="theme_pick_color">Choisir une couleur</string>
     <string name="theme_apply_color">Appliquer</string>
     <string name="theme_rgba_format">R %1$d  G %2$d  B %3$d  A %4$d</string>
@@ -399,7 +392,6 @@
     <string name="ig_dialog_unsent_export">Exporter en JSON</string>
     <string name="ig_dialog_unsent_exported">Enregistré dans %1$s</string>
     <string name="ig_dialog_auto_clear_cache">Vider le cache automatiquement s\'il est volumineux</string>
-    <string name="ig_dialog_auto_clear_cache_size">Vider au-delà de : %1$d MB (touchez pour modifier)</string>
     <string name="ig_dialog_section_auto_clear_cache">Vidage automatique du cache</string>
     <string name="ig_dialog_auto_clear_cache_desc">Vide le cache multimédia d\'Instagram quand vous quittez l\'application, s\'il dépasse la taille choisie. Seul le cache est vidé (Instagram le reconstruit) : vos données, connexions et téléchargements ne sont jamais touchés.</string>
     <string name="ig_dialog_misc_remove_meta_ai">Supprimer Meta AI</string>
@@ -413,7 +405,6 @@
     <string name="ig_dialog_misc_lock_dms_disable">Saisissez le code pour désactiver le verrou</string>
     <string name="ig_dialog_misc_lock_dms_always">Reverrouiller à chaque fois que vous quittez</string>
     <string name="ig_dialog_misc_lock_whole_app">Verrouiller toute l\'application</string>
-    <string name="ig_dialog_misc_lock_section">Verrou</string>
     <string name="ig_dialog_misc_lock_fingerprint">Utiliser l\'empreinte digitale pour déverrouiller</string>
     <string name="ig_hide_chats_title">Masquer des conversations</string>
     <string name="ig_translate_text">Traduire</string>
@@ -509,7 +500,6 @@
     <string name="ig_dialog_ghost_chat_export">Bouton « Exporter » dans les conversations</string>
     <string name="ig_chat_export">Exporter la conversation</string>
     <string name="ig_locked_coll_setting">Collections enregistrées verrouillables</string>
-    <string name="ig_locked_coll_setting_short">Collections enregistrées verrouillables (🔒 dans une collection)</string>
     <string name="ig_locked_coll_title">Collection verrouillée</string>
     <string name="ig_locked_coll_open">Ouvrir</string>
     <string name="ig_locked_coll_hint">Code</string>
@@ -595,8 +585,6 @@ Restez sur cet écran jusqu\'à la fin.</string>
     <string name="ie_pacing_stop">Arrêter</string>
     <string name="ie_pacing_hide">Masquer</string>
     <string name="ie_pacing_stopped">Arrêté après %1$d sur %2$d</string>
-    <string name="ig_dialog_confirm_follow">Demander avant de suivre</string>
-    <string name="ig_dialog_confirm_unfollow">Demander avant de ne plus suivre ou d\'annuler une demande</string>
     <string name="ig_confirm_follow_title">Suivre ce profil ?</string>
     <string name="mc_menu_people_all">Voir les %1$d personnes</string>
     <string name="mc_menu_people_fewer">Voir moins</string>

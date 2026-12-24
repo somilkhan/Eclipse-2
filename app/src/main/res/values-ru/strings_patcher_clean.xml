@@ -6,7 +6,6 @@
     <string name="patch_delete_original">Удалить исходный файл Instagram</string>
     <string name="patch_delete_original_sub">Выбранный файл, после установки Instagram</string>
     <string name="patch_keep_copy">Сохранять копию пропатченного файла</string>
-    <string name="patch_keep_copy_sub">Сохраняет её в выбранную папку</string>
     <string name="patch_clear_files">Очистить файлы патчера</string>
     <string name="patch_clear_size">Занято: %1$s</string>
     <string name="patch_clear_none">Нечего очищать</string>
@@ -14,7 +13,6 @@
     <string name="patch_cleared">Освобождено %1$s</string>
     <string name="patch_original_kept">Не удалось удалить исходный файл. Удалите его сами.</string>
     <string name="patch_started">Патчинг начат</string>
-    <string name="patch_pill">Патчинг %1$d%%</string>
     <string name="patch_pill_wait">Патчинг…</string>
     <string name="patch_pill_installing">Установка %1$d%%</string>
     <string name="patch_pill_installing_wait">Установка…</string>

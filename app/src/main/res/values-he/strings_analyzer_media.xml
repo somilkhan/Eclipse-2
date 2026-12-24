@@ -38,7 +38,6 @@
     <string name="mc_rescan">חיפוש קבצים מחדש</string>
     <string name="mc_scanning">מחפש קבצים…</string>
     <string name="mc_found">נמצאו %d קבצים</string>
-    <string name="mc_select">בחירה</string>
     <string name="mc_select_all">בחירת הכול</string>
     <string name="mc_selected">%d נבחרו</string>
     <string name="mc_delete">מחיקה</string>
@@ -57,7 +56,6 @@
     <string name="mc_open_post">פתיחה ב-Instagram</string>
     <string name="mc_posted">פורסם %s</string>
     <string name="mc_saved_on">נשמר %s</string>
-    <string name="mc_by">\@%s</string>
     <string name="mc_downloaded_on">הורד בחשבון \@%s</string>
     <string name="mc_album">%1$d מתוך %2$d</string>
     <string name="mc_retry">ניסיון חוזר</string>
@@ -66,8 +64,6 @@
     <string name="mc_retrying">מוריד שוב…</string>
     <string name="mc_failed_because">נכשל: %s</string>
     <string name="mc_all_accounts">כל החשבונות</string>
-    <string name="mc_clear_failed">ניקוי רשימת הכשלונות</string>
-    <string name="mc_info">פרטים</string>
     <string name="mc_no_player">אין כאן אפליקציה שיכולה להפעיל את הקובץ הזה.</string>
     <string name="an_title">מנתח</string>
     <string name="an_open">פתיחת המנתח</string>
@@ -81,7 +77,6 @@
     <string name="an_full_update_start">התחלה</string>
     <string name="an_full_update_cap">העדכונים המלאים של היום נוצלו. נסו שוב מחר.</string>
     <string name="an_full_update_locked">העדכון המלא מושהה: Instagram לא שלחה עמוד בפעם הקודמת. נסו שוב מחר.</string>
-    <string name="an_full_update_done">כל הרשימה נקראה: %d אנשים</string>
     <string name="an_full_update_partial">נקראו %d אנשים, לא כל הרשימה. אף אחד לא נחשב כעוקב שעזב בעקבות זה.</string>
     <string name="an_counts">%1$s עוקבים · %2$s נעקבים</string>
     <string name="an_counts_from">נרשם %s</string>
@@ -127,7 +122,6 @@
     <string name="an_note">המספרים הם בדיוק מה ש-Instagram הציגה בפרופיל או בלשוניות הרשימות שלכם. הרשימות הן מה ש-Instagram הציגה בטלפון הזה. אנשים חדשים ושעזבו מופיעים לפי מתי שהטלפון הזה זיהה אותם; למעקבים שלכם יש זמן מדויק. שום דבר לא יוצא מהטלפון.</string>
     <string name="an_last_whole">רשימות שנקראו במלואן: עוקבים %1$s, נעקבים %2$s</string>
     <string name="an_never">אף פעם</string>
-    <string name="an_forget">שכחת החשבון הזה כאן</string>
     <string name="an_forget_text">למחוק את כל מה שהמנתח רשם על \@%s בטלפון הזה?</string>
     <string name="an_list_empty">אין כאן אף אחד.</string>
     <string name="an_account">חשבון %s</string>
@@ -206,7 +200,6 @@
     <string name="an_log_complete">הסתיים</string>
     <string name="an_log_partial">לא עד הסוף</string>
     <string name="an_log_stopped">נעצר לבטיחות</string>
-    <string name="an_log_limit">לא רץ: מגבלה</string>
     <string name="an_log_failed">לא הצליח לרוץ</string>
     <string name="an_log_detail">%1$s · %2$d אנשים · %3$d עמודים</string>
     <string name="an_keep_add">הוספה לרשימת השמירה</string>
@@ -214,7 +207,6 @@
     <string name="an_keep_added">\@%s ברשימת השמירה שלכם</string>
     <string name="an_keep_empty">עדיין אין אף אחד. ב\"לא עוקבים אחריכם בחזרה\", הקישו על מישהו והוסיפו אותו.</string>
     <string name="an_locked">המנתח נעול</string>
-    <string name="an_unlock">ביטול נעילה</string>
     <string name="an_notify_channel">מנתח</string>
     <string name="an_notify_full">עדכון מלא זמין</string>
     <string name="an_notify_reminder">הגיע הזמן לעדכון במנתח</string>

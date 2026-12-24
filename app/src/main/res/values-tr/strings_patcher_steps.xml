@@ -34,12 +34,10 @@
     <string name="patch_storage_ok">Devam</string>
     <string name="patch_storage_denied">İzin vermezseniz kopya için bir klasör seçin.</string>
     <string name="patch_log">Günlüğü göster</string>
-    <string name="patch_log_sub">Her adım gerçekleştikçe</string>
     <string name="patch_stop_title">Yamalama durdurulsun mu?</string>
     <string name="patch_stop_body">Şimdiye kadar yapılanlar silinir. Instagram\'ınız olduğu gibi kalır.</string>
     <string name="patch_stop_ok">Durdur</string>
     <string name="patch_keep_going">Yamalamaya devam et</string>
-    <string name="patch_stage_copy">Kopya kaydediliyor…</string>
     <string name="patch_ready_size">%1$s, yüklemeye hazır</string>
     <string name="patch_saved_to">%1$s konumuna kaydedildi</string>
     <string name="patch_saved_sub">%1$s. Klasörü açmak için dokunun.</string>

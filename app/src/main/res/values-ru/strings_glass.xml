@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ig_glass_customize">Настроить вид</string>
-    <string name="ig_glass_customize_sub">Живой предпросмотр, стиль, размытие, оттенок и макет</string>
     <string name="ig_glass_menu_desc">Панель навигации, верхние панели, шторки, меню, чаты и истории</string>
     <string name="ig_glass_studio_title">Жидкое стекло</string>
-    <string name="ig_glass_studio_note">Изменения применяются в Instagram сразу</string>
     <string name="ig_glass_reset">Сбросить</string>
     <string name="ig_glass_reset_confirm_title">Сбросить Liquid glass?</string>
     <string name="ig_glass_reset_confirm_body">Сбросит стиль стекла, ползунки и настройки отдельных экранов по умолчанию.</string>
@@ -35,7 +33,6 @@
     <string name="ig_glass_turn_on_hint">Включите экраны стекла в предыдущем меню, чтобы использовать их в Instagram.</string>
     <string name="ig_glass_section_style">Стиль стекла</string>
     <string name="ig_glass_section_nav">Панель навигации</string>
-    <string name="ig_glass_section_surfaces">Другие экраны</string>
     <string name="ig_glass_section_basics">Размытие и оттенок</string>
     <string name="ig_glass_section_advanced">Тонкая настройка стекла и анимации</string>
     <string name="ig_glass_section_advanced_sub">Преломление, свечение, контур и линза выбора</string>
@@ -83,7 +80,6 @@
     <string name="ig_glass_tint_custom">Свой</string>
     <string name="ig_glass_tint_pick_desc">Выбрать свой цвет оттенка</string>
     <string name="ig_glass_override_toggle">Настроить %1$s отдельно</string>
-    <string name="ig_glass_override_following">Используются общие настройки. Включите, чтобы настроить этот экран отдельно.</string>
     <string name="ig_glass_override_reset">Использовать общие настройки</string>
     <string name="ig_glass_lens_api_note">Оптическое преломление и хроматическая аберрация работают на Android 13 и выше. Размытие, оттенок, свечение, тени и анимации работают и здесь.</string>
     <string name="ig_glass_percent">%1$d%%</string>

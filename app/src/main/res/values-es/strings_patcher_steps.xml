@@ -34,12 +34,10 @@
     <string name="patch_storage_ok">Continuar</string>
     <string name="patch_storage_denied">Sin esto, elige una carpeta para la copia.</string>
     <string name="patch_log">Mostrar el registro</string>
-    <string name="patch_log_sub">Cada paso a medida que ocurre</string>
     <string name="patch_stop_title">¿Detener el parcheo?</string>
     <string name="patch_stop_body">Lo hecho hasta ahora se descarta. Tu Instagram queda como está.</string>
     <string name="patch_stop_ok">Detener</string>
     <string name="patch_keep_going">Seguir parcheando</string>
-    <string name="patch_stage_copy">Guardando una copia…</string>
     <string name="patch_ready_size">%1$s, listo para instalar</string>
     <string name="patch_saved_to">Guardado en %1$s</string>
     <string name="patch_saved_sub">%1$s. Toca para abrir la carpeta.</string>

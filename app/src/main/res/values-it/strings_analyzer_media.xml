@@ -38,7 +38,6 @@
     <string name="mc_rescan">Cerca di nuovo i file</string>
     <string name="mc_scanning">Ricerca dei file…</string>
     <string name="mc_found">%d file trovati</string>
-    <string name="mc_select">Seleziona</string>
     <string name="mc_select_all">Seleziona tutto</string>
     <string name="mc_selected">%d selezionati</string>
     <string name="mc_delete">Elimina</string>
@@ -57,7 +56,6 @@
     <string name="mc_open_post">Apri in Instagram</string>
     <string name="mc_posted">Pubblicato %s</string>
     <string name="mc_saved_on">Salvato %s</string>
-    <string name="mc_by">\@%s</string>
     <string name="mc_downloaded_on">Scaricato su \@%s</string>
     <string name="mc_album">%1$d di %2$d</string>
     <string name="mc_retry">Riprova</string>
@@ -66,8 +64,6 @@
     <string name="mc_retrying">Nuovo download…</string>
     <string name="mc_failed_because">Non riuscito: %s</string>
     <string name="mc_all_accounts">Tutti gli account</string>
-    <string name="mc_clear_failed">Svuota l\'elenco dei non riusciti</string>
-    <string name="mc_info">Dettagli</string>
     <string name="mc_no_player">Nessuna app può riprodurre questo file.</string>
     <string name="an_title">Analizzatore</string>
     <string name="an_open">Apri l\'Analizzatore</string>
@@ -81,7 +77,6 @@
     <string name="an_full_update_start">Avvia</string>
     <string name="an_full_update_cap">Gli aggiornamenti completi di oggi sono esauriti. Riprova domani.</string>
     <string name="an_full_update_locked">L\'aggiornamento completo è in pausa: l\'ultima volta Instagram non ha inviato una pagina. Riprova domani.</string>
-    <string name="an_full_update_done">Lista letta tutta: %d persone</string>
     <string name="an_full_update_partial">Lette %d persone, non tutta la lista. Per questo nessuno viene contato come perso.</string>
     <string name="an_counts">%1$s follower · %2$s seguiti</string>
     <string name="an_counts_from">Annotato %s</string>
@@ -127,7 +122,6 @@
     <string name="an_note">I numeri sono quelli esatti mostrati da Instagram sul tuo profilo o nelle schede delle liste. Le liste sono ciò che Instagram ha mostrato su questo telefono. Le persone nuove e perse compaiono quando questo telefono le ha notate; i tuoi follow hanno l\'ora esatta. Niente lascia il telefono.</string>
     <string name="an_last_whole">Liste complete lette: follower %1$s, seguiti %2$s</string>
     <string name="an_never">mai</string>
-    <string name="an_forget">Dimentica questo account qui</string>
     <string name="an_forget_text">Rimuovere tutto ciò che l\'Analizzatore ha annotato per \@%s su questo telefono?</string>
     <string name="an_list_empty">Nessuno qui.</string>
     <string name="an_account">Account %s</string>
@@ -206,7 +200,6 @@
     <string name="an_log_complete">fatto</string>
     <string name="an_log_partial">non fino in fondo</string>
     <string name="an_log_stopped">fermato per sicurezza</string>
-    <string name="an_log_limit">non eseguito: limite</string>
     <string name="an_log_failed">non eseguito: errore</string>
     <string name="an_log_detail">%1$s · %2$d persone · %3$d pagine</string>
     <string name="an_keep_add">Aggiungi alla lista da tenere</string>
@@ -214,7 +207,6 @@
     <string name="an_keep_added">\@%s è nella tua lista da tenere</string>
     <string name="an_keep_empty">Ancora nessuno. In Non ti seguono, tocca una persona e aggiungila.</string>
     <string name="an_locked">L\'Analizzatore è bloccato</string>
-    <string name="an_unlock">Sblocca</string>
     <string name="an_notify_channel">Analizzatore</string>
     <string name="an_notify_full">È disponibile un aggiornamento completo</string>
     <string name="an_notify_reminder">È ora di aggiornare l\'Analizzatore</string>

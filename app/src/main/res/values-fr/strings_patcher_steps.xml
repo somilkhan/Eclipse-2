@@ -34,12 +34,10 @@
     <string name="patch_storage_ok">Continuer</string>
     <string name="patch_storage_denied">Sans cela, choisissez plutôt un dossier pour la copie.</string>
     <string name="patch_log">Afficher le journal</string>
-    <string name="patch_log_sub">Chaque étape en direct</string>
     <string name="patch_stop_title">Arrêter le patch ?</string>
     <string name="patch_stop_body">Ce qui a été fait jusqu\'ici est abandonné. Votre Instagram reste tel quel.</string>
     <string name="patch_stop_ok">Arrêter</string>
     <string name="patch_keep_going">Continuer le patch</string>
-    <string name="patch_stage_copy">Enregistrement d\'une copie…</string>
     <string name="patch_ready_size">%1$s, prêt à installer</string>
     <string name="patch_saved_to">Enregistré dans %1$s</string>
     <string name="patch_saved_sub">%1$s. Appuyez pour ouvrir le dossier.</string>

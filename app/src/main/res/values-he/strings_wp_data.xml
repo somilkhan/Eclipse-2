@@ -2,7 +2,6 @@
 <resources>
     <string name="wp_pick_title">בחרו תמונה, GIF או סרטון קצר</string>
     <string name="wp_picker_failed">לא ניתן לפתוח את הגלריה</string>
-    <string name="wp_importing">מוסיף את הרקע שלך…</string>
     <string name="wp_too_big_image">התמונה גדולה מדי (מעל %1$d MB)</string>
     <string name="wp_too_big_gif">ה-GIF גדול מדי (מעל %1$d MB)</string>
     <string name="wp_too_big_video">הסרטון גדול מדי (מעל %1$d MB)</string>

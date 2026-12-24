@@ -37,7 +37,6 @@
     <string name="mc_rescan">Leta efter filer igen</string>
     <string name="mc_scanning">Letar efter filer…</string>
     <string name="mc_found">%d filer hittades</string>
-    <string name="mc_select">Välj</string>
     <string name="mc_select_all">Välj alla</string>
     <string name="mc_selected">%d valda</string>
     <string name="mc_delete">Radera</string>
@@ -56,7 +55,6 @@
     <string name="mc_open_post">Öppna i Instagram</string>
     <string name="mc_posted">Postad %s</string>
     <string name="mc_saved_on">Sparad %s</string>
-    <string name="mc_by">\@%s</string>
     <string name="mc_downloaded_on">Nedladdad på \@%s</string>
     <string name="mc_album">%1$d av %2$d</string>
     <string name="mc_retry">Försök igen</string>
@@ -65,8 +63,6 @@
     <string name="mc_retrying">Laddar ned igen…</string>
     <string name="mc_failed_because">Misslyckades: %s</string>
     <string name="mc_all_accounts">Alla konton</string>
-    <string name="mc_clear_failed">Rensa listan med misslyckade</string>
-    <string name="mc_info">Detaljer</string>
     <string name="mc_no_player">Ingen app här kan spela upp filen.</string>
     <string name="an_title">Analysverktyget</string>
     <string name="an_open">Öppna analysverktyget</string>
@@ -80,7 +76,6 @@
     <string name="an_full_update_start">Starta</string>
     <string name="an_full_update_cap">Dagens fulla uppdateringar är slut. Försök igen i morgon.</string>
     <string name="an_full_update_locked">Full uppdatering är pausad: Instagram skickade ingen sida förra gången. Försök igen i morgon.</string>
-    <string name="an_full_update_done">Hela listan läst: %d personer</string>
     <string name="an_full_update_partial">Läste %d personer, inte hela listan. Ingen räknas som förlorad utifrån det.</string>
     <string name="an_counts">%1$s följare · %2$s följer</string>
     <string name="an_counts_from">Noterat %s</string>
@@ -126,7 +121,6 @@
     <string name="an_note">Antalen är exakt de siffror Instagram visade på din profil eller i listflikarna. Listorna är det Instagram visade på den här telefonen. Nya och förlorade personer visas när telefonen upptäckte dem; dina egna följningar har exakt tid. Inget lämnar telefonen.</string>
     <string name="an_last_whole">Hela listor lästa: följare %1$s, följer %2$s</string>
     <string name="an_never">aldrig</string>
-    <string name="an_forget">Glöm kontot här</string>
     <string name="an_forget_text">Ta bort allt analysverktyget har noterat för \@%s på den här telefonen?</string>
     <string name="an_list_empty">Ingen här.</string>
     <string name="an_account">Konto %s</string>
@@ -205,7 +199,6 @@
     <string name="an_log_complete">klar</string>
     <string name="an_log_partial">inte till slutet</string>
     <string name="an_log_stopped">stoppad av säkerhetsskäl</string>
-    <string name="an_log_limit">kördes inte: gräns</string>
     <string name="an_log_failed">kunde inte köras</string>
     <string name="an_log_detail">%1$s · %2$d personer · %3$d sidor</string>
     <string name="an_keep_add">Lägg till i behåll-listan</string>
@@ -213,7 +206,6 @@
     <string name="an_keep_added">\@%s finns på din behåll-lista</string>
     <string name="an_keep_empty">Ingen än. I Följer inte dig tillbaka trycker du på någon och lägger till personen.</string>
     <string name="an_locked">Analysverktyget är låst</string>
-    <string name="an_unlock">Lås upp</string>
     <string name="an_notify_channel">Analysverktyget</string>
     <string name="an_notify_full">En full uppdatering är tillgänglig</string>
     <string name="an_notify_reminder">Dags att uppdatera analysverktyget</string>

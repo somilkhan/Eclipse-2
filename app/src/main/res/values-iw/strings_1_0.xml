@@ -56,7 +56,6 @@
     <string name="theme_section_collapsed">מכווץ</string>
     <string name="theme_alpha_label">אלפא</string>
     <string name="theme_hex_invalid">הזן קוד צבע (hex) תקין (#RRGGBB או #AARRGGBB).</string>
-    <string name="ig_dialog_safety_pause">אפס תכונות מושהות</string>
     <string name="ig_dialog_section_safety_pause">אפס תכונות מושהות</string>
     <string name="ig_dialog_safety_pause_message">InstaEclipse השהה חלק מההפעלה שלו לאחר קריסות חוזרות בגרסת Instagram זו, כדי ש-Instagram תיפתח כרגיל. האיפוס מבטל את ההשהיה; Instagram תופעל מחדש ותנסה שוב. גם עדכון של Instagram או של InstaEclipse מבטל את ההשהיה אוטומטית.</string>
     <string name="ig_dialog_safety_pause_now">אפס והפעל מחדש</string>
@@ -153,8 +152,6 @@
     <string name="menu_desc_clear_cache">פנה מקום שתופסת המטמון של Instagram</string>
     <string name="menu_desc_auto_clear_cache">נקה את המטמון כשהוא גדל יותר מדי</string>
     <string name="ig_story_ring_color">צבע טבעת הסטורי</string>
-    <string name="ie_info_allow_screenshots">Instagram חוסמת צילומי מסך והקלטת מסך בחלק מהשיחות ובמדיה לצפייה חד-פעמית. אפשרות זו מסירה את החסימה במכשיר שלך. כדי שגם הצד השני לא יקבל התראה, הפעל מצב רפאים › עקוף זיהוי צילום מסך.</string>
-    <string name="ie_info_bypass_screenshot">מונע מ-Instagram להודיע לצד השני כשאתה מצלם מסך של שיחה או של מדיה לצפייה חד-פעמית. כדי שתוכל לצלם מסך בכלל, הפעל גם הודעות › אפשר צילומי מסך בהודעות.</string>
     <string name="ie_info_edit_history">כשמישהו עורך הודעה, הגרסאות הקודמות נשמרות כדי שתוכל לראות מה נכתב בה קודם.</string>
     <string name="ie_info_hide_view_once">בדרך כלל Instagram מודיעה לשולח כשאתה פותח תמונה או סרטון חד-פעמיים שלו. כשאפשרות זו פעילה, ההתראה \"נפתח\" לא נשלחת. המדיה עדיין נצרכת כרגיל; כדי לשמור אותה בשיחה, השתמש ב\"מדיה חד-פעמית קבועה\" (היא חוסמת את ההתראה בעצמה).</string>
     <string name="ie_info_keep_disappearing">הודעות ממצב נעלם אינן נמחקות עוד מהשיחה לאחר שצפית בהן. הן נשארות גלויות עד שתסיר אותן בעצמך.</string>
@@ -163,10 +160,7 @@
     <string name="ie_msg_group_chat_tools">כלי שיחה</string>
     <string name="ie_msg_group_edits">עריכות</string>
     <string name="ie_msg_group_inbox">ניקוי תיבת הודעות</string>
-    <string name="ie_msg_group_screenshots">צילומי מסך</string>
     <string name="ie_msg_group_vanish">הודעות נעלמות</string>
-    <string name="ie_msg_group_view_once">מדיה לצפייה חד-פעמית</string>
-    <string name="ie_msg_screenshots_hint">צילומי מסך בהודעות דורשים גם מצב רפאים › עקוף זיהוי צילום מסך, אחרת הצד השני עלול לקבל התראה.</string>
     <string name="ig_pa_actions">פעולות פרופיל</string>
     <string name="ig_pa_nothing">אין מה לעשות עבור פרופיל זה</string>
     <string name="info">מידע נוסף</string>
@@ -266,9 +260,6 @@
     <string name="patch_diagnostics_copied">דוח האבחון הועתק</string>
     <string name="patcher_trust_done">אושר לסנכרון הגדרות</string>
     <string name="patcher_trust_failed">לא ניתן היה לאשר את האפליקציה עדיין. התקן קודם את האפליקציה המתוקנת ונסה שוב.</string>
-    <string name="patcher_status_copying">מעתיק את הקובץ…</string>
-    <string name="patcher_status_checking">בודק מי יצר אותו…</string>
-    <string name="patcher_status_patching">מתקן…</string>
     <string name="patcher_status_verifying">בודק את ה-APK המתוקן…</string>
     <string name="patcher_status_cancelled">התיקון בוטל. דבר לא הותקן.</string>
     <string name="patcher_status_cancelling">מבטל…</string>
@@ -338,7 +329,6 @@
     <string name="ig_dialog_ghost_mark_read_local_hint">כש-\"הסתר קריאת הודעות\" פעיל, פתיחת שיחה מנקה את הדגשת \"הודעות חדשות\" בטלפון שלך בלי שהצד השני ידע שראית. כבה אפשרות זו כדי להשאיר שיחות מסומנות כלא נקראו ברשימה.</string>
     <string name="ig_dialog_hide_profile_banners">הסתר באנרים בפרופיל</string>
     <string name="ig_dialog_hide_profile_highlights">הסתר את מגש ההיילייטס</string>
-    <string name="ig_dialog_menu_explore">Explore</string>
     <string name="ig_feed_video_skip_seconds">אורך הדילוג</string>
     <string name="ig_notif_group_by_type">קבץ לפי סוג</string>
     <string name="ig_notif_group_sub">מציב את ההתראות של Instagram בקבוצה אחת שמראה כמה יש בה, כדי שלא ימלאו את לוח ההתראות. הקשה על אחת עדיין פותחת אותה.</string>
@@ -367,7 +357,6 @@
     <string name="home_working">פועל</string>
     <string name="home_some_working">%1$d מתוך %2$d פועלות</string>
     <string name="home_not_seen">פתח את Instagram כדי לבדוק</string>
-    <string name="home_not_working">לא פועל</string>
     <string name="home_no_instagram">Instagram לא מותקנת</string>
     <string name="home_no_instagram_sub">קבל את הגרסה שנבדקה למטה</string>
     <string name="home_needs_framework">InstaEclipse צריך Vector 2.2 או חדש יותר. עדכן אותו ואז הפעל מחדש את הטלפון.</string>
@@ -452,12 +441,9 @@
     <string name="links_outside_sub">לא בתוך Instagram</string>
     <string name="patch_title">תקן את Instagram</string>
     <string name="patch_note">מטמיע את InstaEclipse ב-Instagram, כך שיעבוד בלי root.</string>
-    <string name="patch_file">קובץ Instagram</string>
     <string name="patch_file_none">‎.apk, ‎.apkm או ‎.apks</string>
-    <string name="patch_no_file">אין עדיין קובץ?</string>
     <string name="patch_no_file_sub">קבל את הגרסה שנבדקה</string>
     <string name="patch_get">קבל</string>
-    <string name="patch_keep_in">ב-%1$s</string>
     <string name="patch_install_again">התקן</string>
     <string name="patch_idle">דבר לא רץ. כל שלב יופיע כאן.</string>
     <string name="patch_ready">Instagram %1$s תוקנה</string>
@@ -480,13 +466,10 @@
     <string name="install_allow">הפעל את \"אפשר ממקור זה\" במסך הבא, ואז חזור.</string>
     <string name="install_allow_open">פתח הגדרות</string>
     <string name="patch_use">השתמש</string>
-    <string name="patch_file_phone">Instagram %1$s מהטלפון הזה</string>
     <string name="patch_confirm">אשר את ההתקנה כש-Android שואל</string>
     <string name="patch_installing_now">מתקין…</string>
     <string name="patch_not_saved">לא ניתן היה לשמור את הקובץ המתוקן שם. נסה \"שמור עותק\".</string>
-    <string name="patch_saved">נשמר</string>
     <string name="patch_save_copy">שמור עותק</string>
-    <string name="patch_save_copy_sub">שומר את הקובץ המתוקן, בערך %1$s</string>
     <string name="patch_save">שמור</string>
     <string name="patch_stopped">התיקון נעצר</string>
     <string name="patch_not_installed">לא מותקנת</string>
@@ -542,7 +525,6 @@
     <string name="setup_allow">אפשר</string>
     <string name="setup_framework_other_sub">השתמש ב-Vector במקום לתקן</string>
     <string name="setup_patch_other_sub">עובד בלי מסגרת</string>
-    <string name="patch_before">לפני שמתחילים</string>
     <string name="patch_before_body">בפעם הראשונה צריך להסיר את Instagram שיש לך, כי לזו המתוקנת יש חתימה שונה. לאחר מכן תתחבר שוב. תיקונים מאוחרים יותר שומרים על ההתחברות שלך. הפעל אחר כך את קישורי ברירת המחדל.</string>
     <string name="help_wrong">משהו לא בסדר?</string>
     <string name="help_crash">Instagram קורסת או לא נפתחת</string>
@@ -618,10 +600,6 @@
     <string name="dl_folder_each">תיקייה לכל אדם</string>
     <string name="dl_date">תאריך בשם הקובץ</string>
     <string name="dl_keep">שמור אוטומטית</string>
-    <string name="dl_instants">Instants</string>
-    <string name="dl_instants_sub">נשמרים כשאתה פותח אותם</string>
-    <string name="dl_instants_history">היסטוריית Instants</string>
-    <string name="dl_instants_history_sub">חזור לאלה שראית</string>
     <string name="dl_stories_kept">סטוריז שאתה צופה בהם</string>
     <string name="dl_stories_kept_sub">עדיין קיימים אחרי 24 שעות</string>
     <string name="dl_more">עוד</string>
@@ -701,5 +679,4 @@
     <string name="home_out_title">Instagram %1$s יצא</string>
     <string name="home_out_body">התמיכה בו עדיין נבדקת. הישאר על %1$s בינתיים.</string>
     <string name="home_out_body_on">אתה על %1$s. התמיכה בה עדיין נבדקת, ולכן חלק מהתכונות אולי לא יעבדו עדיין. הגרסה הנתמכת החדשה ביותר היא %2$s.</string>
-    <string name="feature_no_effect">ללא השפעה</string>
 </resources>

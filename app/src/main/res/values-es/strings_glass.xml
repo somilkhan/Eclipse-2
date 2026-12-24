@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ig_glass_customize">Personalizar aspecto</string>
-    <string name="ig_glass_customize_sub">Vista previa, estilo, desenfoque, tinte y diseño</string>
     <string name="ig_glass_menu_desc">Barra de navegación, barras superiores, paneles, menús, chats e historias</string>
     <string name="ig_glass_studio_title">Cristal líquido</string>
-    <string name="ig_glass_studio_note">Los cambios se aplican al instante en Instagram</string>
     <string name="ig_glass_reset">Restablecer</string>
     <string name="ig_glass_reset_confirm_title">¿Restablecer Liquid glass?</string>
     <string name="ig_glass_reset_confirm_body">Restablece el estilo, los controles y los ajustes por pantalla a los valores predeterminados.</string>
@@ -35,7 +33,6 @@
     <string name="ig_glass_turn_on_hint">Activa las pantallas de cristal en el menú anterior para usarlas en Instagram.</string>
     <string name="ig_glass_section_style">Estilo de cristal</string>
     <string name="ig_glass_section_nav">Barra de navegación</string>
-    <string name="ig_glass_section_surfaces">Otras pantallas</string>
     <string name="ig_glass_section_basics">Desenfoque y tinte</string>
     <string name="ig_glass_section_advanced">Ajuste fino de cristal y movimiento</string>
     <string name="ig_glass_section_advanced_sub">Refracción, brillo, borde y lente de selección</string>
@@ -83,7 +80,6 @@
     <string name="ig_glass_tint_custom">Personalizado</string>
     <string name="ig_glass_tint_pick_desc">Elegir color de tinte personalizado</string>
     <string name="ig_glass_override_toggle">Personalizar %1$s por separado</string>
-    <string name="ig_glass_override_following">Usando ajustes compartidos. Actívalo para personalizar esta pantalla aparte.</string>
     <string name="ig_glass_override_reset">Usar ajustes compartidos</string>
     <string name="ig_glass_lens_api_note">La refracción óptica y la aberración cromática requieren Android 13 o superior. El desenfoque, tinte, brillo, sombras y animaciones siguen funcionando aquí.</string>
     <string name="ig_glass_percent">%1$d%%</string>
