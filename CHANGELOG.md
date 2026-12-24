@@ -32,7 +32,7 @@ The first stable release. It installs over 0.8.3 and keeps your settings.
 
 ### Messages
 - **Unsent messages** stay in the chat with an "Unsent" label, also those unsent while you were offline, with their own history.
-- **Ghost mode** in one place, with a ghost badge on the DM button while it is on.
+- **Ghost mode** in one place, with a ghost badge on the DM button while it is on Hide online status also covers the first seconds after Instagram starts.
 - Exact active times, message alerts, pins on your phone only, chat sounds, ask before calling, translate, jump to the first message, unsend multiple and chat export.
 
 ### Downloads, Media Center and History
