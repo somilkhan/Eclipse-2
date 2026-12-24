@@ -600,6 +600,9 @@ public final class PatcherActivity extends SubScreenActivity {
         resultRow = new Row(this).title(R.string.patch_installed);
         resultRow.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         result.addView(resultRow);
+        // Where the features are once Instagram is open (the Search tab hold, see UIHookManager).
+        result.addView(new Row(this).icon(R.drawable.m3_menu).title(R.string.patch_done_menu)
+                .support(R.string.patch_done_menu_sub));
         doneCopyRow = new Row(this).title(R.string.patch_copy_label);
         doneCopyRow.tap(this::openCopyFolder);
         doneShareButton = doneCopyRow.button(getString(R.string.patch_share), false, this::shareCopy);

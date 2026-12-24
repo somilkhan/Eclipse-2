@@ -78,16 +78,31 @@ public final class GetInstagramActivity extends SubScreenActivity implements Ses
 
     @Override
     protected void build(@NonNull LinearLayout screen, @Nullable Bundle state) {
-        tested = IgCompat.recommendedFor(installedVersion());
+        String have = installedVersion();
+        // A checked build is never called untested here while Home shows it as fine.
+        tested = have != null && IgCompat.isVerified(IgCompat.classify(have)) ? have : IgCompat.recommendedFor(have);
+        boolean fromPatcher = getIntent().getBooleanExtra(EXTRA_FROM_PATCHER, false);
+        // Without a framework (no root), Instagram alone does nothing: patching comes first.
+        boolean noFramework = !ps.reso.instaeclipse.utils.core.RemotePrefsMirror.isConnected();
         RowGroup top = Ui.section(screen, getString(R.string.get_tested_with, BuildConfig.VERSION_NAME));
         versionRow = new Row(this).title(IgCompat.isAlpha(tested) ? getString(R.string.get_alpha, tested) : tested);
         versionRow.button(getString(R.string.get_apkmirror), true,
                         () -> Ui.openUrl(this, ExportBrand.apkMirrorUrl(tested)))
                 .setContentDescription(getString(R.string.get_apkmirror_desc));
         top.addView(versionRow);
+        // Which of APKMirror's variants: the phone's own ABI, which is arm64-v8a on most phones.
+        String abi = android.os.Build.SUPPORTED_ABIS.length > 0 ? android.os.Build.SUPPORTED_ABIS[0] : "arm64-v8a";
+        top.addView(new Row(this).title(R.string.get_which_file).support(getString(R.string.get_which_file_sub, abi)));
         fileRow = new Row(this).title(R.string.get_install_file).support(R.string.get_install_file_sub);
         fileRow.setAccessibilityLiveRegion(android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE);
         choose = fileRow.button(getString(R.string.ui_choose), false, this::choose);
+        if (fromPatcher) {
+            // The patcher takes the downloaded file itself; a normal install here would skip patching.
+            fileRow.setVisibility(android.view.View.GONE);
+            Row back = new Row(this).title(R.string.get_back_to_patcher).support(R.string.get_back_to_patcher_sub);
+            back.button(getString(R.string.get_back_to_patcher_button), true, this::finish);
+            top.addView(back);
+        }
         top.addView(fileRow);
         bar = new LinearProgressIndicator(this);
         bar.setIndeterminate(true);
@@ -97,14 +112,19 @@ public final class GetInstagramActivity extends SubScreenActivity implements Ses
         screen.addView(bar, lp);
 
         RowGroup after = Ui.section(screen, getString(R.string.get_after));
+        Row patchRow = new Row(this).icon(R.drawable.m3_lock);
+        if (noFramework) {
+            patchRow.title(R.string.get_next_patch).support(R.string.get_next_patch_sub).opens(this::openPatcher);
+            if (!fromPatcher) after.addView(patchRow);
+        }
         after.addView(new Row(this).icon(R.drawable.m3_link).title(R.string.links_title)
                 .support(R.string.get_links_sub)
                 .opens(() -> startActivity(new Intent(this, DefaultLinksActivity.class))));
         after.addView(new Row(this).icon(R.drawable.m3_block).title(R.string.get_play)
                 .support(R.string.get_play_sub).opens(this::playStore));
-        after.addView(new Row(this).icon(R.drawable.m3_lock).title(R.string.patch_title)
-                .support(R.string.home_patch_sub)
-                .opens(this::openPatcher));
+        if (!noFramework && !fromPatcher) {
+            after.addView(patchRow.title(R.string.patch_title).support(R.string.home_patch_sub).opens(this::openPatcher));
+        }
         showVersion();
     }
 

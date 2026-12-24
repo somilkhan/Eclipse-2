@@ -1,7 +1,9 @@
 package ps.reso.instaeclipse.utils.feature;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -20,5 +22,26 @@ public class DiagnosticReportTest {
         assertNull(DiagnosticReport.parse(null));
         assertNull(DiagnosticReport.parse(""));
         assertNull(DiagnosticReport.parse("FEATURE HEALTH\nsummary: failed=0"));
+    }
+
+    @Test public void pausedSweepOrSafeModeIsPausedAfterCrashes() {
+        DiagnosticReport r = DiagnosticReport.parse("FEATURE HEALTH (enabled features)\n"
+                + "summary: runtime=0, installed=0, not_exercised=0, failed=0\n\nHOOK INSTALL ATTEMPTS\n"
+                + "\nSTARTUP GUARD\nDexKitInit: quarantined after 2 crashes\n\nInterpretation: x\n");
+        assertTrue(r.pausedAfterCrashes);
+        assertEquals(0, r.total);
+        r = DiagnosticReport.parse("FEATURE HEALTH\nINSTALLED | Hide ads | -\nsummary: x\n\nSTARTUP GUARD\n"
+                + "Safe mode: on (3 early crashes in a row)\n");
+        assertTrue(r.pausedAfterCrashes);
+    }
+
+    @Test public void nothingPausedOrOnlyOneHookPaused() {
+        DiagnosticReport r = DiagnosticReport.parse("FEATURE HEALTH\nINSTALLED | Hide ads | -\nsummary: x\n\n"
+                + "STARTUP GUARD\n(no quarantine, safe mode off)\n");
+        assertFalse(r.pausedAfterCrashes);
+        r = DiagnosticReport.parse("FEATURE HEALTH\nINSTALLED | Hide ads | -\nsummary: x\n\n"
+                + "STARTUP GUARD\nGhostHooks: quarantined\n");
+        assertFalse(r.pausedAfterCrashes);
+        assertNull(DiagnosticReport.parse("FEATURE HEALTH\nsummary: x\n\nSTARTUP GUARD\n(no quarantine, safe mode off)\n"));
     }
 }
