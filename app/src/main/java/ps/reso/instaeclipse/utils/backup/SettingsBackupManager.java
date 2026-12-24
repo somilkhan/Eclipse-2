@@ -64,6 +64,11 @@ public class SettingsBackupManager {
                 : ps.reso.instaeclipse.utils.feature.FeatureCatalog.ALL) {
             s.put(ce.key, ps.reso.instaeclipse.utils.feature.FeatureCatalog.value(ce));
         }
+        // Per-design story ring speeds (Sync off): kept in RingArt.SPEEDS, not FeatureFlags fields.
+        int[] speeds = ps.reso.instaeclipse.ui.seekbar.RingArt.SPEEDS;
+        for (int i = 0; i < speeds.length; i++) {
+            if (speeds[i] >= 0) s.put(ps.reso.instaeclipse.utils.ipc.ModuleReplies.RING_SPEED_PREFIX + i, speeds[i]);
+        }
         JSONObject root = new JSONObject();
         root.put("version", VERSION);
         root.put("settings", s);
@@ -111,6 +116,11 @@ public class SettingsBackupManager {
         for (Map.Entry<String, Object> e : parsed.entrySet()) {
             String key = e.getKey();
             Field f = fields.get(key);
+            if (f == null && ps.reso.instaeclipse.utils.ipc.ModuleReplies.ringSpeedDesign(key) >= 0) {
+                // parse() already checked the type and range
+                if (e.getValue() instanceof Integer) out.put(key, e.getValue());
+                continue;
+            }
             if (f == null) {
                 Object cv = stageCatalog(key, e.getValue());
                 if (cv != null) out.put(key, cv);
@@ -165,6 +175,11 @@ public class SettingsBackupManager {
     private static void apply(Map<String, Object> staged) {
         Map<String, Field> fields = backupFields();
         for (Map.Entry<String, Object> e : staged.entrySet()) {
+            int design = ps.reso.instaeclipse.utils.ipc.ModuleReplies.ringSpeedDesign(e.getKey());
+            if (design >= 0) {
+                setRingSpeed(design, (Integer) e.getValue());
+                continue;
+            }
             if (!fields.containsKey(e.getKey())) {
                 ps.reso.instaeclipse.utils.feature.FeatureCatalog.set(e.getKey(), e.getValue());
                 continue;
@@ -175,5 +190,14 @@ public class SettingsBackupManager {
                 // stage() only returns values of the field's type
             }
         }
+    }
+
+    /** One design's ring speed into RingArt.SPEEDS (grown when needed), saved by saveAllFlags. */
+    static void setRingSpeed(int design, int speed) {
+        int[] now = ps.reso.instaeclipse.ui.seekbar.RingArt.SPEEDS;
+        int[] next = java.util.Arrays.copyOf(now, Math.max(now.length, design + 1));
+        for (int i = now.length; i < next.length; i++) next[i] = -1;
+        next[design] = speed;
+        ps.reso.instaeclipse.ui.seekbar.RingArt.SPEEDS = next;
     }
 }

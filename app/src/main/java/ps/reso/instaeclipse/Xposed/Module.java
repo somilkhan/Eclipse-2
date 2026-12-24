@@ -1943,6 +1943,53 @@ public class Module {
                         ps.reso.instaeclipse.ui.cosmetics.Cosmetics.ensureChosen(ctx);
                     }
 
+                } else if (ps.reso.instaeclipse.utils.ipc.PrefBatch.ACTION.equals(action)) {
+                    // Many settings at once (a restore in the app): each applied as its single
+                    // update would be, then one refresh instead of one per setting.
+                    Map<String, Object> values = ps.reso.instaeclipse.utils.ipc.PrefBatch.unpack(
+                            intent.getBundleExtra(ps.reso.instaeclipse.utils.ipc.PrefBatch.EXTRA_PREFS));
+                    if (values.isEmpty()) return;
+                    long ts = intent.getLongExtra("ts", 0);
+                    long lockTs = intent.getLongExtra("ts", System.currentTimeMillis());
+                    android.content.SharedPreferences prefs = ctx.getSharedPreferences(ps.reso.instaeclipse.utils.core.SettingsManager.PREF_NAME, Context.MODE_PRIVATE);
+                    android.content.SharedPreferences.Editor edit = prefs.edit();
+                    boolean airplane = false, glass = false, cosmetics = false;
+                    int applied = 0;
+                    for (Map.Entry<String, Object> en : values.entrySet()) {
+                        String key = en.getKey();
+                        Object value = en.getValue();
+                        ps.reso.instaeclipse.utils.core.CompanionSync.markApplied(edit, key, ts);
+                        if (value instanceof Boolean) {
+                            // A lock switched off in the app only goes off after the passcode in here.
+                            if (!ps.reso.instaeclipse.mods.ui.LockOffPrompt.allowFromCompanion(ctx, key, value, lockTs)) continue;
+                            edit.putBoolean(key, (Boolean) value);
+                            if ("airplaneMode".equals(key)) airplane = true;
+                        } else if (value instanceof Integer) {
+                            edit.putInt(key, (Integer) value);
+                            if (key.startsWith("seekBar") || "reelSeekBarStyle".equals(key)) cosmetics = true;
+                        } else {
+                            String text = (String) value;
+                            // Seen "New" pills are a union of both sides, never replaced.
+                            if (ps.reso.instaeclipse.utils.feature.NewSeen.KEY.equals(key)) text = ps.reso.instaeclipse.utils.feature.NewSeen.merge(prefs.getString(key, ""), text);
+                            edit.putString(key, text);
+                        }
+                        if (ps.reso.instaeclipse.mods.ui.GlassLive.isGlassKey(key)) glass = true;
+                        applied++;
+                    }
+                    edit.apply();
+                    ModuleLog.line("(InstaEclipse) Sync: Updating " + applied + " settings at once");
+
+                    SettingsManager.loadAllFlags(ctx);
+                    ps.reso.instaeclipse.mods.ui.ProfileMenuHook.refreshAllBars();
+                    if (airplane) ps.reso.instaeclipse.mods.extras.AirplaneModeHook.apply();
+                    if (glass) ps.reso.instaeclipse.mods.ui.GlassLive.notifyChanged();
+                    FeatureManager.refreshFeatureStatus();
+                    IgThemeHook.ensureInstalled();
+                    IgThemeEngine.invalidate();
+                    IgThemeHook.refreshCurrentActivity();
+                    // a character whose ring and chat are a downloaded pack: fetch it now, not on the next start
+                    if (cosmetics) ps.reso.instaeclipse.ui.cosmetics.Cosmetics.ensureChosen(ctx);
+
                 } else if (CommonUtils.ACTION_REQUEST_LOGS.equals(action)) {
                     // Re-attach/rewrite the companion-side mirror file first (covers the companion
                     // having cleared its data), then reply; the companion re-reads the file on
@@ -2081,6 +2128,7 @@ public class Module {
         filter.addAction("ps.reso.instaeclipse.ACTION_UPDATE_PREF");
         filter.addAction("ps.reso.instaeclipse.ACTION_UPDATE_PREF_STRING");
         filter.addAction("ps.reso.instaeclipse.ACTION_UPDATE_PREF_INT");
+        filter.addAction(ps.reso.instaeclipse.utils.ipc.PrefBatch.ACTION);
         filter.addAction(CommonUtils.ACTION_REQUEST_LOGS);
         filter.addAction(CommonUtils.ACTION_CLEAR_LOGS);
         filter.addAction(CommonUtils.ACTION_REQUEST_DIAGNOSTICS);

@@ -31,12 +31,18 @@ public final class TextTranslator {
                 .setType("text/plain")
                 .putExtra(Intent.EXTRA_PROCESS_TEXT, text)
                 .putExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, true);
-        if (start(ctx, Intent.createChooser(process, "Translate"), newTask)) return;
+        if (start(ctx, Intent.createChooser(process, title(ctx)), newTask)) return;
 
         Intent send = new Intent(Intent.ACTION_SEND)
                 .setType("text/plain")
                 .putExtra(Intent.EXTRA_TEXT, text);
-        start(ctx, Intent.createChooser(send, "Translate"), newTask);
+        start(ctx, Intent.createChooser(send, title(ctx)), newTask);
+    }
+
+    /** Runs inside Instagram: the module's own strings, not Instagram's. */
+    private static String title(Context ctx) {
+        String t = ps.reso.instaeclipse.utils.i18n.I18n.t(ctx, ps.reso.instaeclipse.R.string.qa_translate_chooser);
+        return t == null || t.isEmpty() ? "Translate" : t;
     }
 
     private static boolean start(Context ctx, Intent intent, boolean newTask) {

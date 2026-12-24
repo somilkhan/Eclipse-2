@@ -336,6 +336,12 @@ public final class CompanionSync {
     }
 
     /** Live broadcast applied: remember its stamp so the next pull doesn't apply it again. */
+    /** {@link #markApplied} into an open editor, for many settings in one write. */
+    public static void markApplied(SharedPreferences.Editor editor, String key, long ts) {
+        if (key == null || ts <= 0) return;
+        editor.putLong(APPLIED + key, ts);
+    }
+
     public static void markApplied(Context context, String key, long ts) {
         if (key == null || ts <= 0) return;
         context.getSharedPreferences(ps.reso.instaeclipse.utils.core.SettingsManager.PREF_NAME, Context.MODE_PRIVATE)

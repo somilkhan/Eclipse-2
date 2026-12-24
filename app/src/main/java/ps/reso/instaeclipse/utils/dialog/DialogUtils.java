@@ -952,7 +952,8 @@ public class DialogUtils {
             String flag = (String) r[0];
             String section = (String) r[1];
             String label = labels.get(i);
-            String sub = flag == null ? null : secTitles.get(i) + "  ·  "
+            // A row that opens something ("" flag: lock code, call blocker, backup) has no on/off.
+            String sub = flag == null ? null : flag.isEmpty() ? secTitles.get(i) : secTitles.get(i) + "  ·  "
                     + (searchValue(flag) ? I18n.t(context, R.string.feat_status_on) : I18n.t(context, R.string.feat_count_off));
             // Section-opened rows keep their menu key (currentMenu, DEV-3(c)
             // regression guard); a setting row also arms scroll+highlight for its target row.
@@ -1640,6 +1641,14 @@ public class DialogUtils {
 
     private static ToggleRow flagSwitch(Context context, int iconRes, String accentHex, int labelRes, String flag) {
         return flagSwitch(context, iconRes, accentHex, labelRes, flag, null);
+    }
+
+    /** A 0.8.3 switch that still works, with a second line saying how it relates to the newer rows. */
+    private static ToggleRow legacySwitch(Context context, int iconRes, String accentHex, int labelRes, int subRes, String flag) {
+        ToggleRow row = flagSwitch(context, iconRes, accentHex, labelRes, flag, null);
+        // Greyed rows already carry the "not on this Instagram" line.
+        if (FeatureSupport.isSupported(flag)) row.setSummary(I18n.t(context, subRes));
+        return row;
     }
 
     /** Greys {@code row} out with a reason when this Android version is older than {@code minSdk}. */
@@ -3021,6 +3030,7 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_ui_phone_check, A_PRIVACY, R.string.ig_call_confirm, "confirmCalls"),
                 actionIfSupported(context, createActionRow(context, R.drawable.ic_block, I18n.t(context, R.string.ig_call_block_title), A_PRIVACY,
                         v -> showCallBlockerOptions(context)), "callBlockMode"),
+                legacySwitch(context, R.drawable.ic_eye_off, A_PRIVACY, R.string.qa_legacy_chat_calls, R.string.qa_legacy_chat_calls_sub, "hideChatCallButtons"),
                 flagSwitch(context, R.drawable.ic_chat, A_PRIVACY, R.string.ig_dialog_translate_messages, "translateMessages"),
                 flagSwitch(context, R.drawable.ic_chat, A_PRIVACY, R.string.ig_dialog_bulk_unsend, "bulkUnsend"),
                 flagSwitch(context, R.drawable.ic_download, A_PRIVACY, R.string.ig_dialog_ghost_chat_export, "chatExport"),
@@ -3671,6 +3681,8 @@ public class DialogUtils {
         declutter.add(flagSwitch(context, R.drawable.ic_eye_off, A_FEED, R.string.ig_feat_hide_feed_captions, "hideFeedCaptions"));
         declutter.add(flagSwitch(context, R.drawable.ic_eye_off, A_FEED, R.string.ig_feat_hide_feed_activity_bubbles, "hideFeedActivityBubbles"));
         java.util.Collections.addAll(declutter, feedCatalogRows(context, "hide_repost_home", "hide_repost_other", "hide_save_home", "hide_save_other"));
+        declutter.add(legacySwitch(context, R.drawable.ic_save, A_FEED, R.string.qa_legacy_hide_save, R.string.qa_legacy_hide_save_sub, "hideFeedSaveButton"));
+        declutter.add(legacySwitch(context, R.drawable.ic_eye_off, A_FEED, R.string.qa_legacy_hide_repost, R.string.qa_legacy_hide_repost_sub, "hideFeedRepostButton"));
         layout.addView(cardOf(context, declutter.toArray(new View[0])));
 
         layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_dialog_feed_video_controls)));
@@ -4076,6 +4088,7 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_eye, A_SOCIAL, R.string.ig_feat_followers_history, "followersHistory"),
                 flagSwitch(context, R.drawable.ic_save, A_SOCIAL, R.string.ig_saved_on_profile, "savedOnProfile"),
                 flagSwitch(context, R.drawable.ic_story_ring, A_SOCIAL, R.string.ig_dialog_hide_profile_highlights, "hideProfileHighlights"),
+                legacySwitch(context, R.drawable.ic_story_ring, A_SOCIAL, R.string.qa_legacy_highlights, R.string.qa_legacy_highlights_sub, "disableHighlights"),
                 flagSwitch(context, R.drawable.ic_link, A_SOCIAL, R.string.ig_feat_hide_profile_bio_links, "hideProfileBioLinks"),
                 flagSwitch(context, R.drawable.ic_content_copy, A_SOCIAL, R.string.ig_feat_copy_profile_username, "copyProfileUsername"),
                 // Song and interests have no row: Instagram draws them in Compose, so they can't be hidden by view id.

@@ -152,8 +152,22 @@ public final class ModuleReplies {
     }
 
     public static boolean isPreferenceValue(String key, Object value) {
+        if (ringSpeedDesign(key) >= 0) return value instanceof Integer && (Integer) value >= -1 && (Integer) value <= 1000;
         Class<?> type = PREFERENCE_TYPES.get(key);
         return type != null && type.isInstance(value)
                 && (!(value instanceof String) || ((String) value).length() <= maxChars(key));
+    }
+
+    /** Prefix of the story ring speed of one design ("ringSpeed_<design>", Sync off; -1 = the shared one). */
+    public static final String RING_SPEED_PREFIX = "ringSpeed_";
+
+    /** The design number of a per-design ring speed key, else -1. Not a FeatureFlags field, so listed here. */
+    public static int ringSpeedDesign(String key) {
+        if (key == null || !key.startsWith(RING_SPEED_PREFIX)) return -1;
+        String n = key.substring(RING_SPEED_PREFIX.length());
+        if (n.isEmpty() || n.length() > 3) return -1;
+        for (int i = 0; i < n.length(); i++) if (n.charAt(i) < '0' || n.charAt(i) > '9') return -1;
+        if (n.length() > 1 && n.charAt(0) == '0') return -1;
+        return Integer.parseInt(n);
     }
 }

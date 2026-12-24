@@ -318,7 +318,8 @@ public class ChatExportHook {
                                 return;
                             }
                             new android.os.Handler(android.os.Looper.getMainLooper()).post(() ->
-                                    ps.reso.instaeclipse.utils.toast.IeToast.makeText(a, error, android.widget.Toast.LENGTH_LONG).show());
+                                    ps.reso.instaeclipse.utils.toast.IeToast.makeText(a,
+                                            ps.reso.instaeclipse.utils.ipc.CompanionBridge.userMessage(a, error), android.widget.Toast.LENGTH_LONG).show());
                         });
                         delegated = true;
                         ModuleLog.line(TAG + "delegated export (" + count + " msgs, " + mUrls.size()

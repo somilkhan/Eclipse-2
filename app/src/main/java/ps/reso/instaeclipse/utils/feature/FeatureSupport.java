@@ -183,6 +183,11 @@ public final class FeatureSupport {
             new Entry("resumeReels", "ResumeReels", R.string.ig_feat_resume_reels),
             new Entry("disableDisappearingSwipe", "DisappearingSwipe", R.string.ig_feat_disappearing_swipe),
             new Entry("hideHiddenRequests", "HideHiddenRequests", R.string.ig_feat_hide_hidden_requests),
+            // 0.8.3 switches kept next to their newer rows; same hooks, same status.
+            new Entry("hideFeedSaveButton", "FeedUfiSave", R.string.qa_legacy_hide_save),
+            new Entry("hideFeedRepostButton", "FeedUfiRepost", R.string.qa_legacy_hide_repost),
+            new Entry("disableHighlights", "HideProfileHighlights", R.string.qa_legacy_highlights),
+            new Entry("hideChatCallButtons", "ChatCallButtons", R.string.qa_legacy_chat_calls),
             new Entry("externalDownloader", "ExternalDownloader", R.string.ig_external_downloader_title),
     };
 

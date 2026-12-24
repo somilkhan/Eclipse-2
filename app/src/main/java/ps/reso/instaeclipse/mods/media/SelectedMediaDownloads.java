@@ -848,7 +848,7 @@ final class SelectedMediaDownloads {
     }
 
     private static void failed(Context ctx, String reason) {
-        toast(ctx, I18n.t(ctx, R.string.ig_toast_download_failed, reason));
+        toast(ctx, I18n.t(ctx, R.string.ig_toast_download_failed, CompanionBridge.userMessage(ctx, reason)));
     }
     private static void toast(Context ctx, String message) {
         FeedVideoDownloadHook.mainHandler.post(() -> ps.reso.instaeclipse.utils.toast.IeToast.makeText(ctx.getApplicationContext(), message, Toast.LENGTH_LONG).show());

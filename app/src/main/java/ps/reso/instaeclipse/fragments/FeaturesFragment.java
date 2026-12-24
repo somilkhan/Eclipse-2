@@ -210,6 +210,9 @@ public class FeaturesFragment extends Fragment {
                 if (restoresLock && !Boolean.TRUE.equals(lockPasscodeSet())) {
                     restoreMessage += "\n\n" + getString(R.string.lock_safety_restore_not_active);
                 }
+                // A backup has no files: say which restored choices need their file picked again.
+                String repick = repickNote(restored);
+                if (repick != null) restoreMessage += "\n\n" + repick;
                 ps.reso.instaeclipse.ui.glass.GlassDialogs.builder(requireContext())
                         .setTitle(R.string.restore_confirm_title)
                         .setMessage(restoreMessage)
@@ -2003,6 +2006,7 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_jump_first, getString(R.string.ig_dialog_ghost_jump_first), "jumpToFirstMessage"),
                 withInfo(createSwitch(R.drawable.ic_ui_phone_check, getString(R.string.ig_call_confirm), "confirmCalls"), R.string.ie_info_confirm_calls),
                 callBlocker,
+                legacySwitch(R.drawable.ic_eye_off, R.string.qa_legacy_chat_calls, R.string.qa_legacy_chat_calls_sub, "hideChatCallButtons"),
                 createSwitch(R.drawable.ic_chat, getString(R.string.ig_dialog_translate_messages), "translateMessages"),
                 createSwitch(R.drawable.ic_chat, getString(R.string.ig_dialog_bulk_unsend), "bulkUnsend"),
                 createSwitch(R.drawable.ic_ui_save, getString(R.string.ig_dialog_ghost_chat_export), "chatExport"),
@@ -2195,6 +2199,8 @@ public class FeaturesFragment extends Fragment {
                 catalogSwitch("hide_repost_other"),
                 catalogSwitch("hide_save_home"),
                 catalogSwitch("hide_save_other"),
+                legacySwitch(R.drawable.ic_save, R.string.qa_legacy_hide_save, R.string.qa_legacy_hide_save_sub, "hideFeedSaveButton"),
+                legacySwitch(R.drawable.ic_eye_off, R.string.qa_legacy_hide_repost, R.string.qa_legacy_hide_repost_sub, "hideFeedRepostButton"),
                 createSwitch(R.drawable.ic_eye_off, getString(R.string.ig_feat_hide_feed_like), "hideFeedLikeButton"),
                 createSwitch(R.drawable.ic_eye_off, getString(R.string.ig_feat_hide_feed_captions), "hideFeedCaptions"),
                 createSwitch(R.drawable.ic_eye_off, getString(R.string.ig_feat_hide_feed_activity_bubbles), "hideFeedActivityBubbles")
@@ -2566,6 +2572,13 @@ public class FeaturesFragment extends Fragment {
     }
 
 
+    /** A 0.8.3 switch that still works, with a second line saying how it relates to the newer rows. */
+    private FeatureItem legacySwitch(int iconRes, int titleRes, int subRes, String prefKey) {
+        FeatureItem item = createSwitch(iconRes, getString(titleRes), prefKey);
+        item.subtitle = getString(subRes);
+        return item;
+    }
+
     /** The switch of one catalog entry, placed by hand on a page (same row as under "More"). */
     private FeatureItem catalogSwitch(String key) {
         ps.reso.instaeclipse.utils.feature.FeatureCatalog.Entry e = ps.reso.instaeclipse.utils.feature.FeatureCatalog.entry(key);
@@ -2662,6 +2675,7 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_eye, getString(R.string.ig_feat_followers_history), "followersHistory"),
                 createSwitch(R.drawable.ic_save, getString(R.string.ig_saved_on_profile), "savedOnProfile"),
                 createSwitch(R.drawable.ic_story_ring, getString(R.string.ig_dialog_hide_profile_highlights), "hideProfileHighlights"),
+                legacySwitch(R.drawable.ic_story_ring, R.string.qa_legacy_highlights, R.string.qa_legacy_highlights_sub, "disableHighlights"),
                 createSwitch(R.drawable.ic_link, getString(R.string.ig_feat_hide_profile_bio_links), "hideProfileBioLinks"),
                 createSwitch(R.drawable.ic_content_copy, getString(R.string.ig_feat_copy_profile_username), "copyProfileUsername"),
                 createSwitch(R.drawable.ic_block, getString(R.string.ig_dialog_hide_profile_banners), "hideProfileBanners")
@@ -4235,7 +4249,9 @@ public class FeaturesFragment extends Fragment {
                 if (activity == null || activity.isFinishing()) return;
                 String error = intent.getStringExtra("error");
                 if (error != null) {
-                    ps.reso.instaeclipse.utils.toast.IeToast.makeText(activity, error, Toast.LENGTH_SHORT).show();
+                    // Instagram's reason is English; say it in plain words here.
+                    ps.reso.instaeclipse.utils.toast.IeToast.makeText(activity, getString(error.contains("not found")
+                            ? R.string.qa_config_none : R.string.qa_config_export_failed), Toast.LENGTH_LONG).show();
                     return;
                 }
                 String json = intent.getStringExtra("json_content");
@@ -4255,6 +4271,16 @@ public class FeaturesFragment extends Fragment {
         request.putExtra(ps.reso.instaeclipse.utils.core.IpcSecurity.EXTRA_NONCE, nonce);
         request.setPackage(ps.reso.instaeclipse.utils.core.CommonUtils.activeInstagramPackage(requireContext()));
         configReply = ps.reso.instaeclipse.utils.core.IpcSecurity.requestReply(requireContext(), request, "ps.reso.instaeclipse.ACTION_SEND_CONFIG", configReceiver);
+        // A closed Instagram never answers: say so instead of waiting silently.
+        final ps.reso.instaeclipse.utils.ipc.ModuleReplies.Pending mine = configReply;
+        Context app = requireContext().getApplicationContext();
+        Runnable noAnswer = () -> {
+            if (mine != null && configReply != mine) return;
+            if (mine != null) { mine.cancel(); configReply = null; }
+            ps.reso.instaeclipse.utils.toast.IeToast.makeText(app, app.getString(R.string.qa_ig_no_answer), Toast.LENGTH_LONG).show();
+        };
+        if (mine == null) noAnswer.run();
+        else new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(noAnswer, 6000);
     }
 
     private void restoreDefaultConfig() {
@@ -4275,8 +4301,13 @@ public class FeaturesFragment extends Fragment {
                         // Instagram restores its own copy: an over-the-air update may carry newer defaults than
                         // this app. Older module code ignores the flag and takes json_content.
                         broadcast.putExtra(ps.reso.instaeclipse.mods.devops.config.ConfigManager.EXTRA_RESTORE_DEFAULT, true);
-                        ps.reso.instaeclipse.utils.core.CommonUtils.broadcastToInstagram(requireContext(), broadcast);
-                        ps.reso.instaeclipse.utils.toast.IeToast.makeText(requireContext(), getString(R.string.ig_toast_default_config_restored), Toast.LENGTH_SHORT).show();
+                        // Success only once Instagram confirms it; a closed Instagram never received it.
+                        Context app = requireContext().getApplicationContext();
+                        ps.reso.instaeclipse.utils.ipc.HostCommands.sendConfig(app, broadcast, applied ->
+                                ps.reso.instaeclipse.utils.toast.IeToast.makeText(app, app.getString(
+                                        applied == ps.reso.instaeclipse.utils.ipc.HostCommands.Applied.DONE ? R.string.ig_toast_default_config_restored
+                                                : applied == ps.reso.instaeclipse.utils.ipc.HostCommands.Applied.FAILED ? R.string.ig_toast_config_import_failed
+                                                : R.string.qa_ig_no_answer), Toast.LENGTH_LONG).show());
                     } catch (Exception e) {
                         ps.reso.instaeclipse.utils.toast.IeToast.makeText(requireContext(), e.getMessage(), Toast.LENGTH_SHORT).show();
                     }
@@ -4405,48 +4436,67 @@ public class FeaturesFragment extends Fragment {
 
     /** Applies a confirmed restore: writes first, then tells Instagram. */
     private void applyRestore(Map<String, Object> local, Map<String, Object> restored) {
-        try {
-            if (!isAdded() || localCache == null) return;
-            SharedPreferences.Editor editor = localCache.edit();
-            // Companion-only prefs (crash reports, pinned shortcuts): stored here, never broadcast.
-            for (Map.Entry<String, Object> entry : local.entrySet()) {
-                if (entry.getValue() instanceof Boolean) editor.putBoolean(entry.getKey(), (Boolean) entry.getValue());
-                else editor.putString(entry.getKey(), (String) entry.getValue());
-            }
-            java.util.List<Intent> toBroadcast = new java.util.ArrayList<>();
-            for (Map.Entry<String, Object> entry : restored.entrySet()) {
-                String key = entry.getKey();
-                Object val = entry.getValue();
-                Intent intent = new Intent(ps.reso.instaeclipse.utils.backup.SettingsRestore.actionFor(val));
-                intent.putExtra("key", key);
-                if (val instanceof Boolean) {
-                    editor.putBoolean(key, (Boolean) val);
-                    intent.putExtra("value", (boolean) (Boolean) val);
-                } else if (val instanceof Integer) {
-                    editor.putInt(key, (Integer) val);
-                    intent.putExtra("value", (int) (Integer) val);
-                } else {
-                    editor.putString(key, (String) val);
-                    intent.putExtra("value", (String) val);
+        if (!isAdded() || localCache == null) return;
+        Context app = requireContext().getApplicationContext();
+        SharedPreferences cache = localCache;
+        android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+        // Hundreds of settings: the write and the sending (one batch, not one broadcast each) run
+        // off the main thread, so a restore can't freeze the app.
+        new Thread(() -> {
+            String error = null;
+            boolean saved = false;
+            try {
+                SharedPreferences.Editor editor = cache.edit();
+                // Companion-only prefs (crash reports, pinned shortcuts): stored here, never broadcast.
+                for (Map.Entry<String, Object> entry : local.entrySet()) {
+                    if (entry.getValue() instanceof Boolean) editor.putBoolean(entry.getKey(), (Boolean) entry.getValue());
+                    else editor.putString(entry.getKey(), (String) entry.getValue());
                 }
-                toBroadcast.add(intent);
+                for (Map.Entry<String, Object> entry : restored.entrySet()) {
+                    String key = entry.getKey();
+                    Object val = entry.getValue();
+                    if (val instanceof Boolean) editor.putBoolean(key, (Boolean) val);
+                    else if (val instanceof Integer) editor.putInt(key, (Integer) val);
+                    else editor.putString(key, (String) val);
+                }
+                // Write first, then tell Instagram: if the process dies right after, the
+                // cache must already match what Instagram was told. Nothing is sent
+                // unless the write succeeded.
+                saved = editor.commit();
+                if (saved) ps.reso.instaeclipse.utils.core.CommonUtils.broadcastBatchToInstagram(app, restored);
+            } catch (Exception e) {
+                error = e.getMessage();
             }
-            // Write first, then tell Instagram: if the process dies right after, the
-            // cache must already match what Instagram was told. No broadcast is
-            // sent unless the write succeeded.
-            if (!editor.commit()) {
-                ps.reso.instaeclipse.utils.toast.IeToast.makeText(requireContext(), getString(R.string.restore_save_failed), Toast.LENGTH_SHORT).show();
-                return;
-            }
-            for (Intent intent : toBroadcast) {
-                ps.reso.instaeclipse.utils.core.CommonUtils.broadcastToInstagram(requireContext(), intent);
-            }
-            refreshVisibleMenu();
-            ps.reso.instaeclipse.utils.toast.IeToast.makeText(requireContext(), getString(R.string.ig_toast_settings_restored), Toast.LENGTH_SHORT).show();
-        } catch (Exception e) {
-            ps.reso.instaeclipse.utils.toast.IeToast.makeText(requireContext(), e.getMessage(), Toast.LENGTH_SHORT).show();
-        }
+            String message = error != null ? error
+                    : app.getString(saved ? R.string.ig_toast_settings_restored : R.string.restore_save_failed);
+            main.post(() -> {
+                if (isAdded()) refreshVisibleMenu();
+                ps.reso.instaeclipse.utils.toast.IeToast.makeText(isAdded() ? requireContext() : app, message, Toast.LENGTH_SHORT).show();
+            });
+        }, "ie-restore").start();
     }
+
+    /**
+     * The restored choices whose picked file isn't here (fonts, own wallpaper, "Your picture"), as
+     * one line for the confirm dialog, or null when nothing needs picking again. Fonts and own
+     * wallpapers live in Instagram: they count as here when this app knows Instagram has them now.
+     */
+    @Nullable
+    private String repickNote(Map<String, Object> restored) {
+        Map<String, ?> now = localCache.getAll();
+        java.util.Set<String> ownNow = ps.reso.instaeclipse.utils.backup.RestoreRepick.ownWallpapers(now);
+        java.io.File picture = new java.io.File(requireContext().getFilesDir(), ps.reso.instaeclipse.ui.seekbar.CustomCharacter.FILE);
+        java.util.List<ps.reso.instaeclipse.utils.backup.RestoreRepick.Item> missing = ps.reso.instaeclipse.utils.backup.RestoreRepick.missing(restored,
+                new ps.reso.instaeclipse.utils.backup.RestoreRepick.Files() {
+                    @Override public boolean font() { return now.get("customFontPath") instanceof String && !((String) now.get("customFontPath")).isEmpty(); }
+                    @Override public boolean emoji() { return now.get("customEmojiPath") instanceof String && !((String) now.get("customEmojiPath")).isEmpty(); }
+                    @Override public boolean ownWallpaper(String name) { return ownNow.contains(name); }
+                    @Override public boolean picture() { return picture.isFile() && picture.length() > 0; }
+                });
+        if (missing.isEmpty()) return null;
+        return getString(R.string.restore_repick_message, ps.reso.instaeclipse.utils.backup.RestoreRepick.names(requireContext(), missing));
+    }
+
 
     private boolean getCurrentState(String prefKey) {
         if (prefKey == null) return false;

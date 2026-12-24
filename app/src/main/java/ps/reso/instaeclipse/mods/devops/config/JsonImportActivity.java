@@ -66,14 +66,25 @@ public class JsonImportActivity extends Activity {
                             Intent broadcast = new Intent(action);
                             broadcast.setPackage(targetPackage);
                             broadcast.putExtra("json_content", json);
-                            sendBroadcast(broadcast);
-                            ps.reso.instaeclipse.utils.toast.IeToast.makeText(this, getString(R.string.json_sent), Toast.LENGTH_SHORT).show();
+                            if (ACTION_IMPORT_CONFIG.equals(action)) {
+                                // Success only once Instagram confirms it wrote the file; a closed
+                                // Instagram never received it.
+                                android.content.Context app = getApplicationContext();
+                                ps.reso.instaeclipse.utils.ipc.HostCommands.sendConfig(this, broadcast, applied ->
+                                        ps.reso.instaeclipse.utils.toast.IeToast.relayFromCompanion(app, app.getString(
+                                                applied == ps.reso.instaeclipse.utils.ipc.HostCommands.Applied.DONE ? R.string.ig_toast_config_imported
+                                                        : applied == ps.reso.instaeclipse.utils.ipc.HostCommands.Applied.FAILED ? R.string.ig_toast_config_import_failed
+                                                        : R.string.qa_ig_no_answer), Toast.LENGTH_LONG));
+                            } else {
+                                sendBroadcast(broadcast);
+                                ps.reso.instaeclipse.utils.toast.IeToast.makeText(this, getString(R.string.json_sent), Toast.LENGTH_SHORT).show();
+                            }
                         }
                     } else {
                         ps.reso.instaeclipse.utils.toast.IeToast.makeText(this, getString(R.string.json_not_valid), Toast.LENGTH_LONG).show();
                     }
                 } catch (Exception e) {
-                    ps.reso.instaeclipse.utils.toast.IeToast.makeText(this, getString(R.string.json_read_failed, "Cannot read this configuration (maximum 200,000 characters)"), Toast.LENGTH_LONG).show();
+                    ps.reso.instaeclipse.utils.toast.IeToast.makeText(this, getString(R.string.qa_json_too_large), Toast.LENGTH_LONG).show();
                 }
             } else {
                 ps.reso.instaeclipse.utils.toast.IeToast.makeText(this, getString(R.string.json_cancelled), Toast.LENGTH_SHORT).show();

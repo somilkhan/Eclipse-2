@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Generate MenuSearchIndex.java (in-Instagram menu search) from DialogUtils.java and DownloaderLayout.java.
 
-Each flagSwitch/extraSwitch row becomes (label, flag, section). The section is the show*Options
+Each flagSwitch/glassSurface/extraSwitch/createSwitch/createActionRow row becomes
+(label, flag, section). The section is the show*Options
 method that builds it; its title and icon come from the main-menu row that opens it.
 --check fails when the checked-in index is stale (run in CI).
 """
@@ -16,10 +17,68 @@ FLAGS = os.path.join(FEATURE, "FeatureFlags.java")
 LAYOUT = os.path.join(FEATURE, "DownloaderLayout.java")
 
 
+def call_end(s, open_paren):
+    """Index just past the ')' closing the '(' at open_paren (string literals skipped)."""
+    depth, i, n = 0, open_paren, len(s)
+    while i < n:
+        c = s[i]
+        if c == '"':
+            i += 1
+            while i < n and s[i] != '"':
+                i += 2 if s[i] == "\\" else 1
+        elif c == "'" and re.match(r"'(\\.|[^\\'])'", s[i:i + 4]):
+            i += 3 if s[i + 1] != "\\" else 4
+            continue
+        elif c == "(":
+            depth += 1
+        elif c == ")":
+            depth -= 1
+            if depth == 0:
+                return i + 1
+        i += 1
+    return n
+
+
+def split_args(inner):
+    """Top-level comma split of a call's argument text."""
+    out, depth, cur, i = [], 0, [], 0
+    while i < len(inner):
+        c = inner[i]
+        if c == '"':
+            j = i + 1
+            while j < len(inner) and inner[j] != '"':
+                j += 2 if inner[j] == "\\" else 1
+            cur.append(inner[i:j + 1])
+            i = j + 1
+            continue
+        if c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+        if c == "," and depth == 0:
+            out.append("".join(cur))
+            cur = []
+        else:
+            cur.append(c)
+        i += 1
+    out.append("".join(cur))
+    return out
+
+
+def method_body(s, name):
+    """Text of a (Context context) method up to the next method of the class."""
+    m = re.search(r"\n    (?:private|public|static)[^\n(]*?\s%s\(Context context[^\n]*\{" % name, s)
+    if not m:
+        return ""
+    nxt = re.search(r"\n    (?:private|public|static|/\*\*)", s[m.end():])
+    return s[m.end(): m.end() + nxt.start() if nxt else len(s)]
+
+
 def build():
     s = open(SRC, encoding="utf-8").read()
-    meths = [(m.start(), m.group(1)) for m in
-             re.finditer(r"\n    (?:private|public|static)[^\n(]*?\s(\w+)\(Context context[^\n]*\{", s)]
+    sigs = [(m.start(), m.group(2), m.group(1).endswith(" void")) for m in
+            re.finditer(r"\n    ((?:private|public|static)[^\n(]*?)\s(\w+)\(Context context[^\n]*\{", s)]
+    meths = [(st, n) for st, n, _ in sigs]
 
     def enclosing(pos):
         name = None
@@ -32,23 +91,78 @@ def build():
     sections = {}
     for m in re.finditer(r'menuRow\(context, R\.drawable\.(\w+), R\.string\.(\w+), "\w+", \(\) -> (show\w+)\(context\)', s):
         sections.setdefault(m.group(3), (m.group(1), m.group(2)))
-    entries, seen = [], set()
-    for m in re.finditer(r"\b(flagSwitch|extraSwitch)\(context,", s):
-        call = s[m.start(): s.find(")", s.find('"', m.end()) + 1) + 1]
-        sec = enclosing(m.start())
-        if sec not in sections:
-            continue  # rows outside a menu section (e.g. nested helpers) are reached via their section
-        q = re.findall(r'"(\w+)"', call)
-        if m.group(1) == "flagSwitch":
-            lr = re.search(r"R\.string\.(\w+)", call)
-            if not lr or not q:
+    # A helper that returns part of exactly one section's page (e.g. buildLockCard for
+    # showLockOptions) counts as that section. Void helpers open their own dialog and are skipped.
+    owner = {}
+    for st, n, void in sigs:
+        if n.endswith("Impl") and n[:-4] in sections:
+            owner[n] = n[:-4]  # showXOptions(context) -> lock check -> showXOptionsImpl(context)
+        if n in sections or void:
+            continue
+        callers = {enclosing(c.start()) for c in re.finditer(r"\b%s\(context\b" % n, s)} - {n}
+        if len(callers) == 1 and next(iter(callers)) in sections:
+            owner[n] = next(iter(callers))
+
+    def section_of(pos):
+        n = enclosing(pos)
+        return n if n in sections else owner.get(n)
+
+    def string_of(arg):
+        """First R.string in a label argument, or in the label helper it calls (fooLabel(context))."""
+        lr = re.search(r"R\.string\.(\w+)", arg)
+        if not lr:
+            helper = re.match(r"(\w+)\(context\)(?:\.toString\(\))?$", arg.strip())
+            lr = re.search(r"R\.string\.(\w+)", method_body(s, helper.group(1))) if helper else None
+        return "R.string." + lr.group(1) if lr else None
+
+    # One pass in source order over every way a page builds a row:
+    #   flagSwitch(context, icon, accent, R.string.L, "flag"[, after])
+    #   glassSurface(context, R.string.L, "flag")
+    #   extraSwitch(context, accent, "flag"[, after])  label resolved from ExtrasFeatures at runtime
+    #   createSwitch(context, icon, accent, ...R.string.L..., FeatureFlags.flag)
+    #   createActionRow(context, icon, ...R.string.L..., accent, onClick): opens a picker, a page or
+    #   an action (lock code, call blocker, backup, developer tools). It has no on/off state, so its
+    #   flag is "" (found by its label), or the key it is tagged with (tagRowFlag(row, "key")).
+    entries, seen, seen_actions = [], set(), set()
+    for m in re.finditer(r"\b(flagSwitch|glassSurface|extraSwitch|createSwitch|createActionRow)\(context,", s):
+        kind = m.group(1)
+        sec = section_of(m.start())
+        if sec is None:
+            continue  # rows outside a menu section (e.g. nested dialogs) are reached via their section
+        start = m.start() + len(kind)  # the call's "("
+        end = call_end(s, start)
+        args = split_args(s[start + 1: end - 1])
+        quoted = lambda a: (re.fullmatch(r'\s*"(\w+)"\s*', a) or [None, None])[1]
+        if kind == "flagSwitch":
+            if len(args) < 5:
                 continue
-            label, flag = "R.string." + lr.group(1), q[-1]
+            label, flag = string_of(args[3]), quoted(args[4])
+        elif kind == "glassSurface":
+            if len(args) < 3:
+                continue
+            label, flag = string_of(args[1]), quoted(args[2])
+        elif kind == "extraSwitch":
+            if len(args) < 3:
+                continue
+            label, flag = "0", quoted(args[2])
+        elif kind == "createSwitch":
+            if len(args) < 5:
+                continue  # createSwitch(context, label, state): a page's own "all" switch
+            fm = re.fullmatch(r"\s*FeatureFlags\.(\w+)\s*", args[-1])
+            label, flag = string_of(args[3]), fm.group(1) if fm else None
         else:
-            if len(q) < 2:
+            if len(args) < 5:
                 continue
-            label, flag = "0", q[1]  # extras: label resolved from ExtrasFeatures at runtime
-        if flag in seen:
+            label = string_of(args[2])
+            tag = re.match(r'\s*,\s*"(\w+)"\)', s[end:end + 80])
+            flag = tag.group(1) if tag and s[:m.start()].rstrip().endswith("tagRowFlag(") else ""
+            if label and not flag:
+                if (label, sec) in seen_actions or label == "R.string." + sections[sec][1]:
+                    continue  # the page itself is already a result
+                seen_actions.add((label, sec))
+                entries.append((label, flag, sec))
+                continue
+        if not label or not flag or flag in seen:
             continue  # a switch that sits in two menus is found once
         seen.add(flag)
         entries.append((label, flag, sec))
@@ -77,7 +191,7 @@ def build():
     ]
     for meth, (icon, title) in sorted(sections.items()):
         lines.append(f'        {{"{meth}", R.drawable.{icon}, R.string.{title}}},')
-    lines += ["    };", "", "    /** Rows: label (0 = Extras entry label), flag, section method. */",
+    lines += ["    };", "", "    /** Rows: label (0 = Extras entry label), flag (\"\" = a row that opens something), section method. */",
               "    static final Object[][] ROWS = {"]
     for label, flag, sec in entries:
         lines.append(f'        {{{label}, "{flag}", "{sec}"}},')

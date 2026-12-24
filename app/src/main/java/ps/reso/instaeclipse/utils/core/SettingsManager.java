@@ -101,6 +101,9 @@ public class SettingsManager {
         editor.putInt("storyBarLook", FeatureFlags.storyBarLook);
         editor.putInt("typingLook", FeatureFlags.typingLook);
         editor.putInt("ringSpeed", FeatureFlags.ringSpeed);
+        // Per-design ring speeds (Sync off) are not fields: a restored backup sets them in RingArt.SPEEDS.
+        int[] ringSpeeds = ps.reso.instaeclipse.ui.seekbar.RingArt.SPEEDS;
+        for (int i = 0; i < ringSpeeds.length; i++) if (ringSpeeds[i] >= 0) editor.putInt("ringSpeed_" + i, ringSpeeds[i]);
         editor.putString("storyRingColor", FeatureFlags.storyRingColor);
         editor.putBoolean("backLeavesHome", FeatureFlags.backLeavesHome);
         editor.putBoolean("hideDmSuggestions", FeatureFlags.hideDmSuggestions);
