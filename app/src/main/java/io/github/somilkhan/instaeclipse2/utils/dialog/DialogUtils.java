@@ -353,7 +353,7 @@ public class DialogUtils {
             d.getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                     android.window.OnBackInvokedDispatcher.PRIORITY_OVERLAY, () -> go.accept(d));
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Menu) back: " + t);
+            ModuleLog.error("(Eclipse 2 | Menu) back: " + t);
         }
     }
 
@@ -573,7 +573,7 @@ public class DialogUtils {
             dlg.primary(I18n.t(context, R.string.ig_dialog_ok), null);
             dlg.show();
         } catch (Throwable t) {
-            ModuleLog.line("Eclipse 2: info dialog failed to show", t);
+            ModuleLog.error("Eclipse 2: info dialog failed to show", t);
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context,
                     I18n.t(context, R.string.ig_dialog_unable_open_ui), Toast.LENGTH_LONG).show();
         }
@@ -1186,7 +1186,7 @@ public class DialogUtils {
                 currentDialog = null;
             }
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Menu): couldn't open the app -> " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | Menu): couldn't open the app -> " + t.getMessage());
         }
     }
 
@@ -2022,7 +2022,7 @@ public class DialogUtils {
             }
         } catch (Exception e) {
             String packageName = context.getPackageName();
-            ModuleLog.line("Eclipse 2: Restart failed for " + packageName + " - " + e.getMessage());
+            ModuleLog.error("Eclipse 2: Restart failed for " + packageName + " - " + e.getMessage());
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context, I18n.t(context, R.string.ig_dialog_restart_failed, e.getMessage()), Toast.LENGTH_LONG).show();
         }
     }
@@ -2042,7 +2042,7 @@ public class DialogUtils {
                 ModuleLog.line("Eclipse 2: Cache directory not found for " + context.getPackageName());
             }
         } catch (Exception e) {
-            ModuleLog.line("Eclipse 2: Failed to clear cache for " + context.getPackageName() + " - " + e.getMessage());
+            ModuleLog.error("Eclipse 2: Failed to clear cache for " + context.getPackageName() + " - " + e.getMessage());
         }
     }
 
@@ -2093,7 +2093,7 @@ public class DialogUtils {
             activity.startActivity(i);
             dismissMenuForInstagramScreen();
         } catch (Throwable t) {
-            ModuleLog.line("Eclipse 2 | ❌ Failed to open Instagram developer options: " + t);
+            ModuleLog.error("Eclipse 2 | ❌ Failed to open Instagram developer options: " + t);
             showSimpleDialog(context, I18n.t(context, R.string.ig_dialog_error), I18n.t(context, R.string.ig_dialog_unable_open_ui));
         }
     }
@@ -2135,7 +2135,7 @@ public class DialogUtils {
                 try {
                     io.github.somilkhan.instaeclipse2.utils.ipc.CompanionBridge.launchActivity(instagramActivity, importIntent);
                 } catch (Exception e) {
-                    ModuleLog.line("Eclipse 2 | ❌ Failed to start JsonImportActivity: " + e.getMessage());
+                    ModuleLog.error("Eclipse 2 | ❌ Failed to start JsonImportActivity: " + e.getMessage());
                     showSimpleDialog(context, I18n.t(context, R.string.ig_dialog_error), I18n.t(context, R.string.ig_dialog_unable_open_ui));
                 }
             } else {
@@ -2413,7 +2413,7 @@ public class DialogUtils {
             }
             return null;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | UnsentExport) ❌ " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | UnsentExport) ❌ " + t.getMessage());
             return null;
         }
     }
@@ -2775,7 +2775,7 @@ public class DialogUtils {
             dlg.primary(context.getString(android.R.string.ok), () -> saveStoryRingColor(context, picked[0], label));
             dlg.show();
         } catch (Throwable t) {
-            ModuleLog.line("Eclipse 2: story ring colour picker failed to open", t);
+            ModuleLog.error("Eclipse 2: story ring colour picker failed to open", t);
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context,
                     I18n.t(context, R.string.ig_dialog_unable_open_ui), Toast.LENGTH_LONG).show();
         }
@@ -2823,7 +2823,7 @@ public class DialogUtils {
             dlg.primary(I18n.t(context, R.string.ig_profile_spoofer_save), () -> saveProfileSpoof(editor[0].values()));
             dlg.show();
         } catch (Throwable t) {
-            ModuleLog.line("Eclipse 2: profile spoofer editor failed to open", t);
+            ModuleLog.error("Eclipse 2: profile spoofer editor failed to open", t);
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context,
                     I18n.t(context, R.string.ig_dialog_unable_open_ui), Toast.LENGTH_LONG).show();
         }
@@ -4714,7 +4714,7 @@ public class DialogUtils {
                     names.add(c.getString(android.media.RingtoneManager.TITLE_COLUMN_INDEX));
                     sounds.add(all.getRingtoneUri(c.getPosition()));
                 }
-            } catch (Throwable t) { ModuleLog.line("(Eclipse 2 | ChatSounds): list: " + t.getClass().getSimpleName()); }
+            } catch (Throwable t) { ModuleLog.error("(Eclipse 2 | ChatSounds): list: " + t.getClass().getSimpleName()); }
             android.net.Uri now = io.github.somilkhan.instaeclipse2.utils.ghost.ChatSounds.get(a, threadId);
             new IeDialog(a).title(I18n.t(a, R.string.chat_sound))
                     .choices(names.toArray(new CharSequence[0]), Math.max(0, now == null ? 0 : sounds.indexOf(now)), which -> {
@@ -5078,7 +5078,7 @@ public class DialogUtils {
             });
             dlg.show();
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Glass): glass bar size failed to open", t);
+            ModuleLog.error("Eclipse 2: glass bar size failed to open", t);
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context,
                     I18n.t(context, R.string.ig_dialog_unable_open_ui), Toast.LENGTH_LONG).show();
         }
@@ -5112,7 +5112,7 @@ public class DialogUtils {
             });
             dlg.show();
         } catch (Throwable t) {
-            ModuleLog.line("Eclipse 2: glass messages look failed to open", t);
+            ModuleLog.error("Eclipse 2: glass messages look failed to open", t);
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context,
                     I18n.t(context, R.string.ig_dialog_unable_open_ui), Toast.LENGTH_LONG).show();
         }
@@ -6011,7 +6011,7 @@ public class DialogUtils {
         }
         LinearLayout names = new LinearLayout(context);
         names.setOrientation(LinearLayout.VERTICAL);
-        TextView name = rowTitle(context, "InstaEclipse");
+        TextView name = rowTitle(context, "Eclipse 2");
         name.setTextSize(22f);
         name.setTypeface(Typeface.create(Typeface.DEFAULT, 600, false));
         names.addView(name);
@@ -6197,7 +6197,7 @@ public class DialogUtils {
         java.util.List<Runnable> todo;
         synchronized (AFTER_MENU) { todo = new java.util.ArrayList<>(AFTER_MENU); AFTER_MENU.clear(); }
         for (Runnable r : todo) {
-            try { r.run(); } catch (Throwable t) { ModuleLog.line("(Eclipse 2) after menu: " + t); }
+            try { r.run(); } catch (Throwable t) { ModuleLog.error("(Eclipse 2) after menu: " + t); }
         }
     }
 
@@ -6789,7 +6789,7 @@ public class DialogUtils {
             } catch (Throwable second) {
                 if (!iconFailureLogged) {
                     iconFailureLogged = true;
-                    ModuleLog.line("(Eclipse 2 | Menu): module icons unavailable: " + first
+                    ModuleLog.error("(Eclipse 2 | Menu): module icons unavailable: " + first
                             + " / " + second);
                 }
             }
@@ -6811,7 +6811,7 @@ public class DialogUtils {
         if (dialog == null) return false;
         if (isHostGone(dialog)) {
             try { dialog.dismiss(); } catch (Throwable ignored) { }
-            android.util.Log.e("InstaEclipse", "menu page not shown: host activity finishing/destroyed");
+            if (io.github.somilkhan.instaeclipse2.BuildConfig.VERBOSE_LOG) android.util.Log.e("Eclipse 2", "menu page not shown: host activity finishing/destroyed");
             if (currentDialog == dialog) currentDialog = null;
             return false;
         }
@@ -6820,7 +6820,7 @@ public class DialogUtils {
             return true;
         } catch (Throwable t) {
             try { dialog.dismiss(); } catch (Throwable ignored) { }
-            android.util.Log.e("InstaEclipse", "menu page failed to show", t);
+            android.util.Log.e("Eclipse 2", "menu page failed to show", t);
             if (currentDialog == dialog) currentDialog = null;
             return false;
         }

@@ -76,7 +76,7 @@ public final class GlassReelsButtonsHook {
             if (on()) { if (pager != null && pager.isShown()) scanPager(pager); }
             else restoreAll();
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ watch: " + t);
+            ModuleLog.error(TAG + "⚠️ watch: " + t);
         }
     }
 
@@ -234,7 +234,7 @@ public final class GlassReelsButtonsHook {
             } catch (Throwable t) {
                 if (!loggedDrops) {
                     loggedDrops = true;
-                    ModuleLog.line(TAG + "⚠️ draw: " + t);
+                    ModuleLog.error(TAG + "⚠️ draw: " + t);
                 }
             }
         }

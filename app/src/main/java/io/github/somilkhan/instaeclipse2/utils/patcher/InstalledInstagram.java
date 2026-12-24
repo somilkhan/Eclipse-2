@@ -73,7 +73,7 @@ public final class InstalledInstagram {
                 PatchKey key = PatchKey.load(keyDir(ctx));
                 mine = key == null ? null : key.sha256();
             } catch (IOException e) {
-                ModuleLog.line("[patcher] the signing key could not be read", e);
+                ModuleLog.error("[patcher] the signing key could not be read", e);
             }
             boolean meta = InstagramSignature.PACKAGE.equals(pkg) && CompanionBridge.isOfficialHostSigner(ctx);
             Maker maker = maker(meta, CloneTrust.signerSha256(ctx, pkg), mine);

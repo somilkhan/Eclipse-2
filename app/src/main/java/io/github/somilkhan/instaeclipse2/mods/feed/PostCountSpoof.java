@@ -317,7 +317,7 @@ public final class PostCountSpoof {
             XposedBridge.hookAllMethods(android.view.View.class, "setContentDescription", rebind);
             XposedBridge.hookAllMethods(android.widget.TextView.class, "setText", rebind);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "row: " + t);
+            ModuleLog.error(TAG + "row: " + t);
         }
     }
 
@@ -649,7 +649,7 @@ public final class PostCountSpoof {
             COUNTS.clear();
             COUNTS.putAll(parsed);
         } catch (Throwable e) {
-            ModuleLog.line(TAG + "could not read saved counts");
+            ModuleLog.error(TAG + "could not read saved counts");
         }
     }
 
@@ -723,7 +723,7 @@ public final class PostCountSpoof {
             fileTime = f.lastModified();
         } catch (Throwable t) {
             atomic.failWrite(out);
-            ModuleLog.line(TAG + "could not save counts");
+            ModuleLog.error(TAG + "could not save counts");
         }
     }
 

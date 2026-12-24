@@ -119,7 +119,7 @@ public final class UnsentEvents {
             }
             confirmed.remove("");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | KeepUnsent) unsend events could not be read");
+            ModuleLog.error("(Eclipse 2 | KeepUnsent) unsend events could not be read");
         }
     }
 

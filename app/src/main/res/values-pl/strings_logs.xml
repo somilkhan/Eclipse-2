@@ -29,4 +29,6 @@
     <string name="logs_save_failed">Nie udało się zapisać dziennika</string>
     <string name="logs_status_updated">Zaktualizowano · %1$s</string>
     <string name="logs_status_updated_only">Zaktualizowano</string>
+    <string name="logs_empty_release_title">Nie zapisano żadnych problemów</string>
+    <string name="logs_empty_release_body">Ta wersja zapisuje tylko błędy. Jeśli coś pójdzie nie tak w Instagramie, pojawi się tutaj. Dotknij Odśwież, aby sprawdzić ponownie.</string>
 </resources>

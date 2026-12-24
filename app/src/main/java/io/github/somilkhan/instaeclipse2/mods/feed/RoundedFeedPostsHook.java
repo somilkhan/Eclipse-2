@@ -44,7 +44,7 @@ public final class RoundedFeedPostsHook {
             FeatureStatusTracker.setHooked("RoundedFeedPosts");
             ModuleLog.line("(Eclipse 2 | RoundedPosts) ✅ hooked " + MEDIA_FRAME);
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | RoundedPosts) ❌ " + t);
+            ModuleLog.error("(Eclipse 2 | RoundedPosts) ❌ " + t);
         }
     }
 

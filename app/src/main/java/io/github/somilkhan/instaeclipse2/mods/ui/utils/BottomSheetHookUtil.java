@@ -61,7 +61,7 @@ public class BottomSheetHookUtil {
             }
 
         } catch (Throwable e) {
-            ModuleLog.line("(Eclipse 2 | BottomSheet): ❌ DexKit exception: " + e.getMessage());
+            ModuleLog.error("(Eclipse 2 | BottomSheet): ❌ DexKit exception: " + e.getMessage());
         }
     }
 
@@ -76,7 +76,7 @@ public class BottomSheetHookUtil {
         } catch (Throwable t) {
             // Never let a failed hook install kill the host process (this runs
             // on the background Eclipse 2-Init thread during startup).
-            ModuleLog.line("(Eclipse 2 | BottomSheet): ❌ Hook failed: " + t);
+            ModuleLog.error("(Eclipse 2 | BottomSheet): ❌ Hook failed: " + t);
             return;
         }
         ModuleLog.line("(Eclipse 2 | BottomSheet): ✅ Hooked: " + reflectMethod.getDeclaringClass().getName() + "." + reflectMethod.getName());

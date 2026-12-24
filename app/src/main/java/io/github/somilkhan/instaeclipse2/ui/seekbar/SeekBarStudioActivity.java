@@ -927,7 +927,7 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
             try {
                 ok = io.github.somilkhan.instaeclipse2.ui.cosmetics.CharacterPacks.download(app, style);
             } catch (Throwable t) {
-                io.github.somilkhan.instaeclipse2.utils.log.ModuleLog.line("(InstaEclipse | Studio) pack " + style + ": " + t);
+                io.github.somilkhan.instaeclipse2.utils.log.ModuleLog.error("(Eclipse 2 | Studio) pack " + style + ": " + t);
             }
             boolean done = ok;
             runOnUiThread(() -> {

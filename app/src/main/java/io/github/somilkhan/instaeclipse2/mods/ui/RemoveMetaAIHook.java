@@ -117,13 +117,13 @@ public class RemoveMetaAIHook {
             XposedHelpers.findAndHookMethod(LayoutInflater.class, "inflate",
                     int.class, ViewGroup.class, boolean.class, inflateHook);
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | RemoveMetaAI) ⚠️ inflate(3) hook: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | RemoveMetaAI) ⚠️ inflate(3) hook: " + t.getMessage());
         }
         try {
             XposedHelpers.findAndHookMethod(LayoutInflater.class, "inflate",
                     int.class, ViewGroup.class, inflateHook);
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | RemoveMetaAI) ⚠️ inflate(2) hook: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | RemoveMetaAI) ⚠️ inflate(2) hook: " + t.getMessage());
         }
         FeatureStatusTracker.setHooked("RemoveMetaAI");
         ModuleLog.line("(Eclipse 2 | RemoveMetaAI) ✅ installed");
@@ -185,7 +185,7 @@ public class RemoveMetaAIHook {
                     }
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | RemoveMetaAI) ⚠️ sheet-row filter: " + t.getMessage());
+                ModuleLog.error("(Eclipse 2 | RemoveMetaAI) ⚠️ sheet-row filter: " + t.getMessage());
             }
             return out;
         });
@@ -278,7 +278,7 @@ public class RemoveMetaAIHook {
                     try { out.add(md.getMethodInstance(cl)); } catch (Throwable ignored) {}
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | RemoveMetaAI) ⚠️ " + label + ": " + t.getMessage());
+                ModuleLog.error("(Eclipse 2 | RemoveMetaAI) ⚠️ " + label + ": " + t.getMessage());
             }
             return out;
         });
@@ -318,7 +318,7 @@ public class RemoveMetaAIHook {
                     try { out.add(md.getMethodInstance(cl)); } catch (Throwable ignored) {}
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | RemoveMetaAI) ⚠️ search-serp-hcm: " + t.getMessage());
+                ModuleLog.error("(Eclipse 2 | RemoveMetaAI) ⚠️ search-serp-hcm: " + t.getMessage());
             }
             return out;
         });
@@ -359,7 +359,7 @@ public class RemoveMetaAIHook {
                         try { out.add(md.getMethodInstance(cl)); } catch (Throwable ignored) {}
                     }
                 } catch (Throwable t) {
-                    ModuleLog.line("(Eclipse 2 | RemoveMetaAI) ⚠️ reels-card anchor " + a + ": " + t.getMessage());
+                    ModuleLog.error("(Eclipse 2 | RemoveMetaAI) ⚠️ reels-card anchor " + a + ": " + t.getMessage());
                 }
             }
             return out;
@@ -402,7 +402,7 @@ public class RemoveMetaAIHook {
                     try { out.add(md.getMethodInstance(cl)); } catch (Throwable ignored) {}
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | RemoveMetaAI) ⚠️ video-attribution: " + t.getMessage());
+                ModuleLog.error("(Eclipse 2 | RemoveMetaAI) ⚠️ video-attribution: " + t.getMessage());
             }
             return out;
         });
@@ -485,7 +485,7 @@ public class RemoveMetaAIHook {
             });
             ModuleLog.line("(Eclipse 2 | RemoveMetaAI): ✅ inbox search hint: " + name);
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | RemoveMetaAI): ❌ inbox search hint: " + t);
+            ModuleLog.error("(Eclipse 2 | RemoveMetaAI): ❌ inbox search hint: " + t);
         }
     }
 
@@ -503,7 +503,7 @@ public class RemoveMetaAIHook {
                     try { out.add(md.getMethodInstance(cl)); } catch (Throwable ignored) {}
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | RemoveMetaAI) ⚠️ overflow gate: " + t.getMessage());
+                ModuleLog.error("(Eclipse 2 | RemoveMetaAI) ⚠️ overflow gate: " + t.getMessage());
             }
             return out;
         });
@@ -579,7 +579,7 @@ public class RemoveMetaAIHook {
                     try { out.add(md.getMethodInstance(cl)); } catch (Throwable ignored) {}
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | RemoveMetaAI) ⚠️ " + label + ": " + t.getMessage());
+                ModuleLog.error("(Eclipse 2 | RemoveMetaAI) ⚠️ " + label + ": " + t.getMessage());
             }
             return out;
         });

@@ -33,6 +33,7 @@ public class LogExportTest {
         i.manufacturer = "Google";
         i.model = "Pixel 8";
         i.device = "shiba";
+        i.build = "abc1234";
         return i;
     }
 
@@ -42,6 +43,7 @@ public class LogExportTest {
         assertTrue(h, h.startsWith("Eclipse 2 log export\n"));
         assertTrue(h, h.contains("Exported: 2026-11-27 10:00:00 +0530\n"));
         assertTrue(h, h.contains("App version: 0.8.4 (22) release\n"));
+        assertTrue(h, h.contains("Build: abc1234\n"));
         assertTrue(h, h.contains("Instagram version: 457.0.0.55.73 (386314341) [com.instagram.android]\n"));
         assertTrue(h, h.contains("Checked Instagram versions: 458.0.0.0.67, 457.0.0.55.73 (offline hook check; no device test)\n"));
         assertTrue(h, h.contains("Android version: 14 (API 34)\n"));
@@ -57,6 +59,7 @@ public class LogExportTest {
         assertTrue(h, h.contains("Android version: unknown\n"));
         assertTrue(h, h.contains("Device model: unknown\n"));
         assertTrue(h, !h.contains("Checked Instagram"));
+        assertTrue(h, !h.contains("Build:"));
     }
 
     @Test

@@ -91,7 +91,7 @@ public class VoiceMessageDownloadHook {
                 typedImageUrlClass = cl.loadClass(TYPED_IMAGE_URL);
                 imageUrlClass = cl.loadClass(IMAGE_URL);
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "sticker classes: " + t);
+                ModuleLog.error(TAG + "sticker classes: " + t);
             }
             // UserCache is only for sticker downloads: resolve it separately so a missing
             // rename can never take the sticker classes (or the audio path) down with it.
@@ -109,7 +109,7 @@ public class VoiceMessageDownloadHook {
                     });
                 }
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "sticker user cache: " + t);
+                ModuleLog.error(TAG + "sticker user cache: " + t);
             }
             for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings("audio_src_expiration_timestamp_us", "waveform_sampling_frequency_hz")
@@ -421,7 +421,7 @@ public class VoiceMessageDownloadHook {
                     }
                 }
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ compose rows: " + t + " / " + t.getCause());
+                ModuleLog.error(TAG + "⚠️ compose rows: " + t + " / " + t.getCause());
             }
             ModuleLog.line(TAG + "compose row hooks=" + composeRows + " (label field "
                     + (labelFieldRef != null ? labelFieldRef.getName() : "not found") + ")");
@@ -441,7 +441,7 @@ public class VoiceMessageDownloadHook {
             }
             io.github.somilkhan.instaeclipse2.mods.ghost.BulkUnsend.install(bridge, cl, messageClass);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 
@@ -532,7 +532,7 @@ public class VoiceMessageDownloadHook {
             // keep letters of every script: a chat named in Cyrillic or Arabic stays readable
             if (chat != null && !chat.isEmpty()) return chat.replaceAll("[^\\p{L}\\p{N}._-]", "_");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ username: " + t);
+            ModuleLog.error(TAG + "⚠️ username: " + t);
         }
         return "voice";
     }
@@ -575,7 +575,7 @@ public class VoiceMessageDownloadHook {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ sender: " + t);
+            ModuleLog.error(TAG + "⚠️ sender: " + t);
         }
         return null;
     }
@@ -714,7 +714,7 @@ public class VoiceMessageDownloadHook {
             if (best == null && own.size() == 1) best = own.get(0);
             return best;
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ text: " + t);
+            ModuleLog.error(TAG + "⚠️ text: " + t);
             return null;
         }
     }
@@ -813,7 +813,7 @@ public class VoiceMessageDownloadHook {
                 if (big != null && igArea > 0 && (int) big[1] > igArea) urls.set(0, (String) big[0]);
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "DM media download failed: " + t);
+            ModuleLog.error(TAG + "DM media download failed: " + t);
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_toast_download_failed,
                     String.valueOf(t.getMessage())), android.widget.Toast.LENGTH_SHORT).show();
             return;
@@ -836,7 +836,7 @@ public class VoiceMessageDownloadHook {
                 if (!delegated) FeedVideoDownloadHook.mainHandler.post(() -> io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx,
                         I18n.t(ctx, saved), android.widget.Toast.LENGTH_SHORT).show());
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "DM media download failed: " + t);
+                ModuleLog.error(TAG + "DM media download failed: " + t);
                 FeedVideoDownloadHook.mainHandler.post(() -> io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx,
                         I18n.t(ctx, R.string.ig_toast_download_failed, String.valueOf(t.getMessage())), android.widget.Toast.LENGTH_SHORT).show());
             }
@@ -887,7 +887,7 @@ public class VoiceMessageDownloadHook {
             }
             ModuleLog.line(TAG + "message fields: " + sb);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "dump: " + t);
+            ModuleLog.error(TAG + "dump: " + t);
         }
     }
 
@@ -927,7 +927,7 @@ public class VoiceMessageDownloadHook {
             for (Object v : p[2].getEnumConstants()) if (carrier.equals(((Enum<?>) v).name())) action = v;
             return ctor.newInstance(null, style, action, null, null, icon, null, label, null, null, null);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ row: " + t);
+            ModuleLog.error(TAG + "⚠️ row: " + t);
             return null;
         }
     }
@@ -960,7 +960,7 @@ public class VoiceMessageDownloadHook {
                 if (!delegated) FeedVideoDownloadHook.mainHandler.post(() -> io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx,
                         I18n.t(ctx, R.string.ig_toast_photo_saved), android.widget.Toast.LENGTH_SHORT).show());
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "sticker download failed: " + t);
+                ModuleLog.error(TAG + "sticker download failed: " + t);
                 FeedVideoDownloadHook.mainHandler.post(() -> io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx,
                         I18n.t(ctx, R.string.ig_toast_download_failed, String.valueOf(t.getMessage())), android.widget.Toast.LENGTH_SHORT).show());
             }
@@ -1012,7 +1012,7 @@ public class VoiceMessageDownloadHook {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "\u26a0\ufe0f sticker url: " + t);
+            ModuleLog.error(TAG + "\u26a0\ufe0f sticker url: " + t);
         }
         return null;
     }
@@ -1083,7 +1083,7 @@ public class VoiceMessageDownloadHook {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ audio url: " + t);
+            ModuleLog.error(TAG + "⚠️ audio url: " + t);
         }
         return null;
     }

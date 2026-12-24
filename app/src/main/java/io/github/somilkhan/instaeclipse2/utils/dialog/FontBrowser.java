@@ -312,13 +312,13 @@ public final class FontBrowser {
             } catch (InterruptedIOException cancelled) {
                 error = -1;
             } catch (FontCatalog.NoSpaceException full) {
-                ModuleLog.line("(Eclipse 2 | Font) download " + e.id + ": " + full.getMessage());
+                ModuleLog.error("(Eclipse 2 | Font) download " + e.id + ": " + full.getMessage());
                 error = R.string.ig_font_download_space;
             } catch (SecurityException bad) {
-                ModuleLog.line("(Eclipse 2 | Font) " + e.id + ": " + bad.getMessage());
+                ModuleLog.error("(Eclipse 2 | Font) " + e.id + ": " + bad.getMessage());
                 error = R.string.ig_font_download_bad;
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | Font) download " + e.id + ": " + t);
+                ModuleLog.error("(Eclipse 2 | Font) download " + e.id + ": " + t);
                 error = cancel.get() ? -1 : R.string.ig_font_download_failed;
             }
             final int err = error;

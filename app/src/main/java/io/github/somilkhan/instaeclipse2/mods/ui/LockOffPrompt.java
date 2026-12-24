@@ -80,7 +80,7 @@ public final class LockOffPrompt {
             if (LockGuard.isFresh(ts, System.currentTimeMillis())) ask(key);
             return false;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Lock) lock check failed, kept the setting: " + t);
+            ModuleLog.error("(Eclipse 2 | Lock) lock check failed, kept the setting: " + t);
             return !LockGuard.isGuarded(key);
         }
     }
@@ -141,7 +141,7 @@ public final class LockOffPrompt {
             show(a, key);
         } catch (Throwable t) {
             showing = false;
-            ModuleLog.line("(Eclipse 2 | Lock) passcode prompt failed, the lock stays on: " + t);
+            ModuleLog.error("(Eclipse 2 | Lock) passcode prompt failed, the lock stays on: " + t);
         }
     }
 

@@ -119,7 +119,7 @@ public class ReelsControlsHook {
                 }
             });
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "refresh layout hook failed: " + t);
+            ModuleLog.error(TAG + "refresh layout hook failed: " + t);
         }
     }
 

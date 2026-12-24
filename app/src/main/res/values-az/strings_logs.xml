@@ -29,4 +29,6 @@
     <string name="logs_save_failed">Jurnalı saxlamaq alınmadı</string>
     <string name="logs_status_updated">Yeniləndi · %1$s</string>
     <string name="logs_status_updated_only">Yeniləndi</string>
+    <string name="logs_empty_release_title">Heç bir problem qeydə alınmayıb</string>
+    <string name="logs_empty_release_body">Bu versiya yalnız xətaları qeyd edir. Instagram-da nəsə səhv getsə, burada görünəcək. Yenidən yoxlamaq üçün Yenilə düyməsinə toxunun.</string>
 </resources>

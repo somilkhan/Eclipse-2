@@ -89,7 +89,7 @@ public class StartupTabHook {
                         }
                     });
         } catch (NoSuchMethodException e) {
-            ModuleLog.line(TAG + "Intent.getBooleanExtra missing");
+            ModuleLog.error(TAG + "Intent.getBooleanExtra missing");
         }
         // The extras can be read while the tab controller is still null, so the pick is dropped;
         // switch tabs through the controller once the activity first resumes.
@@ -140,7 +140,7 @@ public class StartupTabHook {
                     } catch (IllegalArgumentException notThisEnum) {
                         // enum without that constant: not the tab enum
                     } catch (Throwable t) {
-                        ModuleLog.line(TAG + "switch failed: " + t);
+                        ModuleLog.error(TAG + "switch failed: " + t);
                         return;
                     }
                 }

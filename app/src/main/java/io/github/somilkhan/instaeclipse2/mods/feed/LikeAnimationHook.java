@@ -123,7 +123,7 @@ public final class LikeAnimationHook {
                         v.setTranslationY(0f);
                         param.setResult(null);
                     } catch (Throwable t) {
-                        ModuleLog.line(TAG + "set up failed: " + t);
+                        ModuleLog.error(TAG + "set up failed: " + t);
                     }
                 }
             });
@@ -141,7 +141,7 @@ public final class LikeAnimationHook {
             FeatureStatusTracker.setHooked("LikeAnimation");
             ModuleLog.line(TAG + "✅ hooked " + VIEW + "." + bind.getName() + " (" + styles.length + " animations)");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
             FeatureStatusTracker.setMissing("LikeAnimation");
         }
     }
@@ -211,7 +211,7 @@ public final class LikeAnimationHook {
                         playFinal.invoke(player, 1f, true);
                         self.invalidateSelf();
                     } catch (Throwable t) {
-                        ModuleLog.line(TAG + "heart: " + t);
+                        ModuleLog.error(TAG + "heart: " + t);
                     }
                 }
             });
@@ -230,7 +230,7 @@ public final class LikeAnimationHook {
                                 param.setResult(null);
                             } catch (Throwable t) {
                                 BURSTS.remove(self);
-                                ModuleLog.line(TAG + "own like animation failed, using Instagram's: " + t);
+                                ModuleLog.error(TAG + "own like animation failed, using Instagram's: " + t);
                             }
                             return;
                         }
@@ -248,7 +248,7 @@ public final class LikeAnimationHook {
             }
             ModuleLog.line(TAG + "✅ heart drawable " + heart.getName());
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "heart drawable: " + t);
+            ModuleLog.error(TAG + "heart drawable: " + t);
         }
     }
 
@@ -300,7 +300,7 @@ public final class LikeAnimationHook {
             if (!hold(pl) && playMethod != null) playMethod.invoke(v, 1f, true);   // no way to hold a frame: play it so it isn't blank
             return pl;
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "player " + style + ": " + t);
+            ModuleLog.error(TAG + "player " + style + ": " + t);
             return null;
         }
     }
@@ -313,7 +313,7 @@ public final class LikeAnimationHook {
             p.invoke(pl.view, 1f, true);
             return true;
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "replay: " + t);
+            ModuleLog.error(TAG + "replay: " + t);
             return false;
         }
     }
@@ -375,7 +375,7 @@ public final class LikeAnimationHook {
             m.invoke(anim, fraction);
             return true;
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "setProgress: " + t);
+            ModuleLog.error(TAG + "setProgress: " + t);
             return false;
         }
     }

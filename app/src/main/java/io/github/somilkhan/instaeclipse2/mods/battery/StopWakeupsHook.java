@@ -96,7 +96,7 @@ public final class StopWakeupsHook {
                     });
             ModuleLog.line("(Eclipse 2 | StopWakeups): ✅ tagging heartbeat/upload PendingIntents");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | StopWakeups): ⚠️ could not hook PendingIntent.getBroadcast: " + t);
+            ModuleLog.error("(Eclipse 2 | StopWakeups): ⚠️ could not hook PendingIntent.getBroadcast: " + t);
         }
     }
 
@@ -209,7 +209,7 @@ public final class StopWakeupsHook {
             hookConcrete(impl, "enqueue", new Class<?>[]{JobInfo.class, JobWorkItem.class}, jobHook, hooked);
         }
         int n = hooked.size();
-        ModuleLog.line("(InstaEclipse | StopWakeups): JobScheduler class from " + source);
+        ModuleLog.line("(Eclipse 2 | StopWakeups): JobScheduler class from " + source);
         if (n > 0) {
             FeatureStatusTracker.setHooked("StopBackgroundPrefetch");
             ModuleLog.line("(Eclipse 2 | StopWakeups): ✅ JobScheduler hooks: " + n);

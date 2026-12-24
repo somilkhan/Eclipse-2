@@ -88,7 +88,7 @@ public class InstantSaveHook {
             FeatureStatusTracker.setHooked("KeepInstantHistory");
             ModuleLog.line("(Eclipse 2 | InstantSave) ✅ viewer cache hooked: " + lambda.getName());
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | InstantSave) ⚠️ viewer cache: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | InstantSave) ⚠️ viewer cache: " + t.getMessage());
         }
     }
 
@@ -115,7 +115,7 @@ public class InstantSaveHook {
                 } catch (Throwable ignored) {}
             }
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | InstantSave) ⚠️ viewer lambda search: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | InstantSave) ⚠️ viewer lambda search: " + t.getMessage());
         }
         return null;
     }
@@ -176,7 +176,7 @@ public class InstantSaveHook {
                 io.github.somilkhan.instaeclipse2.utils.media.InstantHistory.capture(id, author, url,
                         FeedVideoDownloadHook.isVideoUrl(url), 0);
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | InstantSave) history capture failed: " + t);
+                ModuleLog.error("(Eclipse 2 | InstantSave) history capture failed: " + t);
             }
         });
     }
@@ -220,7 +220,7 @@ public class InstantSaveHook {
             FeatureStatusTracker.setHooked("SaveInstants");
             ModuleLog.line("(Eclipse 2 | InstantSave) ✅ long-press hooked");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | InstantSave) ⚠️ long-press: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | InstantSave) ⚠️ long-press: " + t.getMessage());
         }
     }
 
@@ -327,7 +327,7 @@ public class InstantSaveHook {
                             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_instant_saved), Toast.LENGTH_SHORT).show());
                 }
             } catch (Throwable e) {
-                ModuleLog.line("(Eclipse 2 | InstantSave) ❌ save failed: " + e);
+                ModuleLog.error("(Eclipse 2 | InstantSave) ❌ save failed: " + e);
             }
         });
     }

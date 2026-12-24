@@ -209,7 +209,7 @@ public final class IgModels {
                     if (loads(cls, cl)) { found = cls; break; }
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | Models) ⚠️ UserCache lookup: " + t.getMessage());
+                ModuleLog.error("(Eclipse 2 | Models) ⚠️ UserCache lookup: " + t.getMessage());
             }
             if (found != null) {
                 userCacheClass = found;
@@ -255,7 +255,7 @@ public final class IgModels {
             }
             if (best != null) return best;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Models) ⚠️ findByTypeName " + typeName + ": " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | Models) ⚠️ findByTypeName " + typeName + ": " + t.getMessage());
         }
         return null;
     }

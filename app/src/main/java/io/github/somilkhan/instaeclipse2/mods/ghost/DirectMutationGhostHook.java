@@ -159,7 +159,7 @@ public final class DirectMutationGhostHook {
                         + dispatch.getDeclaringClass().getName() + "." + dispatch.getName()
                         + " (kind=" + kindName + ")");
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "❌ dispatch hook error: " + t.getMessage());
+                ModuleLog.error(TAG + "❌ dispatch hook error: " + t.getMessage());
             }
 
             if (sent != null) {
@@ -200,7 +200,7 @@ public final class DirectMutationGhostHook {
                         ModuleLog.line(TAG + "✅ Hooked completion "
                                 + sent.getDeclaringClass().getName() + "." + sent.getName());
                     } catch (Throwable t) {
-                        ModuleLog.line(TAG + "❌ completion hook error: " + t.getMessage());
+                        ModuleLog.error(TAG + "❌ completion hook error: " + t.getMessage());
                     }
                 } else {
                     ModuleLog.line(TAG + "⚠️ mutation field not found on " + sent.getDeclaringClass().getName());
@@ -231,7 +231,7 @@ public final class DirectMutationGhostHook {
                     ModuleLog.line(TAG + "✅ Hooked voice-played executor "
                             + voiceExec.getDeclaringClass().getName() + "." + voiceExec.getName());
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "❌ voice-played executor hook error: " + t.getMessage());
+                    ModuleLog.error(TAG + "❌ voice-played executor hook error: " + t.getMessage());
                 }
             }
         }
@@ -272,7 +272,7 @@ public final class DirectMutationGhostHook {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ dispatch lookup: " + t.getMessage());
+            ModuleLog.error(TAG + "⚠️ dispatch lookup: " + t.getMessage());
         }
         return null;
     }
@@ -301,7 +301,7 @@ public final class DirectMutationGhostHook {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ completion lookup: " + t.getMessage());
+            ModuleLog.error(TAG + "⚠️ completion lookup: " + t.getMessage());
         }
         return null;
     }
@@ -330,7 +330,7 @@ public final class DirectMutationGhostHook {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ kind-name lookup: " + t.getMessage());
+            ModuleLog.error(TAG + "⚠️ kind-name lookup: " + t.getMessage());
         }
         return null;
     }
@@ -353,7 +353,7 @@ public final class DirectMutationGhostHook {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ voice-executor lookup: " + t.getMessage());
+            ModuleLog.error(TAG + "⚠️ voice-executor lookup: " + t.getMessage());
         }
         return null;
     }

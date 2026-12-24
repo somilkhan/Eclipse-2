@@ -59,9 +59,9 @@ public final class ExternalDownloader {
                 ctx.startActivity(new Intent(send).setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 return;
             } catch (ActivityNotFoundException e) {
-                ModuleLog.line("(Eclipse 2 | ExternalDownloader) ⚠️ " + pkg + " can't receive links, using the chooser");
+                ModuleLog.error("(Eclipse 2 | ExternalDownloader) ⚠️ " + pkg + " can't receive links, using the chooser");
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | ExternalDownloader) ⚠️ " + t);
+                ModuleLog.error("(Eclipse 2 | ExternalDownloader) ⚠️ " + t);
             }
         }
         try {
@@ -69,7 +69,7 @@ public final class ExternalDownloader {
             chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             ctx.startActivity(chooser);
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | ExternalDownloader) ❌ " + t);
+            ModuleLog.error("(Eclipse 2 | ExternalDownloader) ❌ " + t);
         }
     }
 

@@ -40,7 +40,7 @@ public final class FrameworkServiceProvider extends ContentProvider {
     public Bundle call(@NonNull String method, @Nullable String arg, @Nullable Bundle extras) {
         int uid = Binder.getCallingUid();
         if (!isFramework(uid)) {
-            Log.w("Eclipse 2", "(Eclipse 2 | Framework): refused a service from uid " + uid);
+            if (io.github.somilkhan.instaeclipse2.BuildConfig.VERBOSE_LOG) Log.w("Eclipse 2", "(Eclipse 2 | Framework): refused a service from uid " + uid);
             throw new SecurityException("only the Xposed framework may call this");
         }
         return library.call(method, arg, extras);

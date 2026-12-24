@@ -107,7 +107,7 @@ public final class FeedRefreshConfirmHook {
             FeatureStatusTracker.setHooked("ConfirmFeedRefresh");
             ModuleLog.line(TAG + "✅ hooked " + CONTAINER);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 
@@ -152,7 +152,7 @@ public final class FeedRefreshConfirmHook {
             XposedBridge.hookMethod(clips.getDeclaredMethod("onNestedScrollAccepted", View.class, View.class, int.class), wrapper);
             ModuleLog.line(TAG + "✅ hooked " + CLIPS_REFRESH);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ Reels: " + t);
+            ModuleLog.error(TAG + "⚠️ Reels: " + t);
         }
     }
 
@@ -178,7 +178,7 @@ public final class FeedRefreshConfirmHook {
         try {
             return m.invoke(target, args);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ refresh: " + t);
+            ModuleLog.error(TAG + "⚠️ refresh: " + t);
             return null;
         }
     }
@@ -248,7 +248,7 @@ public final class FeedRefreshConfirmHook {
             dlg.show();
         } catch (Throwable t) {
             askPending = false;
-            ModuleLog.line(TAG + "⚠️ dialog: " + t);
+            ModuleLog.error(TAG + "⚠️ dialog: " + t);
             refresh.run();
         }
     }

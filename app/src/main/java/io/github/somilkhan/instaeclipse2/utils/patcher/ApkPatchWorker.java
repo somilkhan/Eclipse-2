@@ -225,8 +225,19 @@ public final class ApkPatchWorker {
         main.post(() -> listener.onLog(line));
     }
 
+    private void logError(String msg, Throwable e) {
+        log(msg, e);
+    }
+
+    /** A caught failure without its stack trace: written also in the release build. */
+    private void logError(String msg) {
+        ModuleLog.error("[patcher] " + msg);
+        String line = io.github.somilkhan.instaeclipse2.utils.log.LogRedact.line("[patcher] " + msg);
+        main.post(() -> listener.onLog(line));
+    }
+
     private void log(String msg, Throwable e) {
-        ModuleLog.line("[patcher] " + msg, e);
+        ModuleLog.error("[patcher] " + msg, e);
         String line = io.github.somilkhan.instaeclipse2.utils.log.LogRedact.line("[patcher] " + msg + ": " + shortReason(e));
         main.post(() -> listener.onLog(line));
     }
@@ -379,7 +390,7 @@ public final class ApkPatchWorker {
             try {
                 PatchKey.loadOrCreate(InstalledInstagram.keyDir(context));
             } catch (IOException e) {
-                log("signing key can't be read", e);
+                logError("signing key can't be read", e);
                 postFailure(io.github.somilkhan.instaeclipse2.R.string.patch_err_key);
                 return;
             }
@@ -431,7 +442,7 @@ public final class ApkPatchWorker {
             try {
                 extractAsset(assetsDir, PUBLIC_XML_RESOURCE);
             } catch (IOException e) {
-                log("public.xml staging failed (probe-only resource)", e);
+                logError("public.xml staging failed (probe-only resource)", e);
             }
             probeClasspathResources();
 
@@ -565,8 +576,8 @@ public final class ApkPatchWorker {
             postCancelled();
         } catch (Throwable e) {
             boolean stopped = cancelled.get();
-            if (stopped) log("stopped by the user (" + e.getClass().getSimpleName() + ")");
-            else log("patch failed", e);
+            if (stopped) logError("stopped by the user (" + e.getClass().getSimpleName() + ")");
+            else logError("patch failed", e);
             if (stopped) postCancelled();
             else if (PatchErrors.of(e) == PatchErrors.Cause.NO_SPACE) {
                 postFailure(io.github.somilkhan.instaeclipse2.R.string.patcher_err_full, shortReason(e));
@@ -652,7 +663,7 @@ public final class ApkPatchWorker {
                 signers.add(PatchSource.read(part));
             }
         } catch (IOException e) {
-            log("target rejected: signature", e);
+            logError("target rejected: signature", e);
             postFailure(io.github.somilkhan.instaeclipse2.R.string.patch_err_signature);
             return false;
         }
@@ -767,7 +778,7 @@ public final class ApkPatchWorker {
                     context.getPackageName(), 0);
             return pi.applicationInfo == null ? null : new File(pi.applicationInfo.sourceDir);
         } catch (Exception e) {
-            log("could not locate own apk", e);
+            logError("could not locate own apk", e);
             return null;
         }
     }
@@ -777,7 +788,7 @@ public final class ApkPatchWorker {
             return context.getPackageManager().getPackageArchiveInfo(
                     apk.getAbsolutePath(), 0);
         } catch (RuntimeException e) {
-            log("could not parse apk " + apk.getName(), e);
+            logError("could not parse apk " + apk.getName(), e);
             return null;
         }
     }
@@ -837,7 +848,7 @@ public final class ApkPatchWorker {
                 count++;
             }
         } catch (IOException e) {
-            log("verify could not open output zip", e);
+            logError("verify could not open output zip", e);
             return "output zip unreadable: " + firstLine(e.getMessage());
         }
         log("verify entries=" + count + " missing=" + missing);
@@ -858,7 +869,7 @@ public final class ApkPatchWorker {
         try {
             names = PatchInputInspector.entryNames(bundle);
         } catch (IOException e) {
-            log("bundle verify could not open output zip", e);
+            logError("bundle verify could not open output zip", e);
             return "output bundle unreadable: " + firstLine(e.getMessage());
         }
         if (names.size() != source.entryCount) {
@@ -922,7 +933,7 @@ public final class ApkPatchWorker {
             int at = Security.insertProviderAt(new BouncyCastleProvider(), 1);
             log("BouncyCastle provider insertAt1 result=" + at);
         } catch (Throwable e) {
-            log("BouncyCastle provider registration skipped", e);
+            logError("BouncyCastle provider registration skipped", e);
         }
     }
 
@@ -974,11 +985,11 @@ public final class ApkPatchWorker {
                     + " resource=" + resource + " bytes=" + staged.length()
                     + " aliasPresent=true");
         } catch (IOException e) {
-            log("staged keystore failed to load type="
+            logError("staged keystore failed to load type="
                     + defaultType + " resource=" + resource, e);
             throw e;
         } catch (Exception e) {
-            log("staged keystore failed to load type="
+            logError("staged keystore failed to load type="
                     + defaultType + " resource=" + resource, e);
             throw new IOException("staged keystore failed to load (type="
                     + defaultType + ")", e);

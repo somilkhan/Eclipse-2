@@ -148,7 +148,7 @@ public class PostDownloadContextMenuHook {
             if (copyLinkOptionValue == null)
                 ModuleLog.line("(Eclipse 2 | Post) ❌ COPY_LINK enum value not found");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Post) ❌ loadMediaOptionEnum: " + t);
+            ModuleLog.error("(Eclipse 2 | Post) ❌ loadMediaOptionEnum: " + t);
         }
     }
 
@@ -282,7 +282,7 @@ public class PostDownloadContextMenuHook {
             if (enumNormalValue == null) enumNormalValue = firstVal;
 
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Post) ❌ findCreatorClassAndAddButtonMethod: " + t);
+            ModuleLog.error("(Eclipse 2 | Post) ❌ findCreatorClassAndAddButtonMethod: " + t);
         }
     }
 
@@ -409,7 +409,7 @@ public class PostDownloadContextMenuHook {
             addButtonMethod.invoke(null, callArgs);
             ModuleLog.line("(Eclipse 2 | Post) ✅ injected menu row label=\"" + label + "\" option=" + optionValue);
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Post) ❌ addButton invoke failed: " + t);
+            ModuleLog.error("(Eclipse 2 | Post) ❌ addButton invoke failed: " + t);
         } finally {
             sAddingDownload.set(false);
         }
@@ -501,7 +501,7 @@ public class PostDownloadContextMenuHook {
                     XposedBridge.hookMethod(m, clickHook);
                     hooked.add(m);
                 } catch (Throwable t) {
-                    ModuleLog.line("(Eclipse 2 | Post) ❌ Failed to hook click candidate: " + t);
+                    ModuleLog.error("(Eclipse 2 | Post) ❌ Failed to hook click candidate: " + t);
                 }
             }
 
@@ -512,7 +512,7 @@ public class PostDownloadContextMenuHook {
             }
 
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Post) ❌ installClickHandlerHook: " + t);
+            ModuleLog.error("(Eclipse 2 | Post) ❌ installClickHandlerHook: " + t);
         }
     }
 
@@ -564,7 +564,7 @@ public class PostDownloadContextMenuHook {
                     if (addExternal) patched.add(externalOptionValue);
                     param.setResult(patched);
                 } catch (Throwable t) {
-                    ModuleLog.line("(Eclipse 2 | Post) ❌ allowlist patch failed: " + t);
+                    ModuleLog.error("(Eclipse 2 | Post) ❌ allowlist patch failed: " + t);
                 }
             }
         };
@@ -603,7 +603,7 @@ public class PostDownloadContextMenuHook {
                     target.getDeclaringClass().getName() + "." + target.getName());
 
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Post) ❌ installAllowlistPatchHook: " + t);
+            ModuleLog.error("(Eclipse 2 | Post) ❌ installAllowlistPatchHook: " + t);
         }
     }
 
@@ -695,7 +695,7 @@ public class PostDownloadContextMenuHook {
             else if (isCopyImage) triggerCopyImage(ctx, media, thisObj);
             else                  triggerDownload(ctx, media, thisObj);
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Post) ❌ onOptionClicked: " + t);
+            ModuleLog.error("(Eclipse 2 | Post) ❌ onOptionClicked: " + t);
         }
     }
 

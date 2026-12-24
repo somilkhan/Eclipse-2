@@ -82,7 +82,7 @@ public class GhostViewOnceHook {
                 return true;
             }
         } catch (Throwable e) {
-            ModuleLog.line("(Eclipse 2 | ViewOnce): ❌ Exception (" + tag + "): " + e.getMessage());
+            ModuleLog.error("(Eclipse 2 | ViewOnce): ❌ Exception (" + tag + "): " + e.getMessage());
             FeatureStatusTracker.setBroken("GhostViewOnce", String.valueOf(e));
         }
         return false;

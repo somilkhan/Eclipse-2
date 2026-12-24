@@ -60,7 +60,7 @@ public class DevOptionsUnlockHook {
         try {
             DevOptionsLauncher.install(bridge);
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | DevOptionsLaunch): install failed: " + t);
+            ModuleLog.error("(Eclipse 2 | DevOptionsLaunch): install failed: " + t);
         }
         if (DexKitCache.isCacheValid()) {
             Method cachedMethod = DexKitCache.loadMethod("DevOptionsMethod", Module.hostClassLoader);
@@ -76,7 +76,7 @@ public class DevOptionsUnlockHook {
         try {
             findAndHookDynamicMethod(bridge);
         } catch (Exception e) {
-            ModuleLog.line("(Eclipse 2 | DevOptionsEnable): ❌ Error handling Dev Options: " + e.getMessage());
+            ModuleLog.error("(Eclipse 2 | DevOptionsEnable): ❌ Error handling Dev Options: " + e.getMessage());
             FeatureStatusTracker.setBroken("DevOptions", e.toString());
         }
     }
@@ -102,7 +102,7 @@ public class DevOptionsUnlockHook {
                     found = true;
                     break;
                 } catch (Throwable e) {
-                    ModuleLog.line("(Eclipse 2 | DevOptionsEnable): ❌ Employee gate bind failed: " + e.getMessage());
+                    ModuleLog.error("(Eclipse 2 | DevOptionsEnable): ❌ Employee gate bind failed: " + e.getMessage());
                 }
             }
 
@@ -123,7 +123,7 @@ public class DevOptionsUnlockHook {
                             found = true;
                         }
                     } catch (Throwable e) {
-                        ModuleLog.line("(Eclipse 2 | DevOptionsEnable): ❌ Structural match failed to bind: " + e.getMessage());
+                        ModuleLog.error("(Eclipse 2 | DevOptionsEnable): ❌ Structural match failed to bind: " + e.getMessage());
                     }
                 }
             }
@@ -162,7 +162,7 @@ public class DevOptionsUnlockHook {
             }
 
         } catch (Exception e) {
-            ModuleLog.line("(Eclipse 2 | DevOptionsEnable): ❌ Error during discovery: " + e.getMessage());
+            ModuleLog.error("(Eclipse 2 | DevOptionsEnable): ❌ Error during discovery: " + e.getMessage());
             FeatureStatusTracker.setBroken("DevOptions", e.toString());
         }
     }
@@ -216,7 +216,7 @@ public class DevOptionsUnlockHook {
             }
             return bestFanIn >= MIN_CALLER_FAN_IN ? best : null;
         } catch (Exception e) {
-            ModuleLog.line("(Eclipse 2 | DevOptionsEnable): ❌ Structural discovery error: " + e.getMessage());
+            ModuleLog.error("(Eclipse 2 | DevOptionsEnable): ❌ Structural discovery error: " + e.getMessage());
             return null;
         }
     }
@@ -256,7 +256,7 @@ public class DevOptionsUnlockHook {
                     + m.getDeclaringClass().getName() + "." + m.getName());
             return true;
         } catch (Throwable e) {
-            ModuleLog.line("(Eclipse 2 | DevOptionsEnable): ❌ Failed to hook resolved method: " + e.getMessage());
+            ModuleLog.error("(Eclipse 2 | DevOptionsEnable): ❌ Failed to hook resolved method: " + e.getMessage());
             FeatureStatusTracker.setBroken("DevOptions", e.toString());
             return false;
         }
@@ -281,7 +281,7 @@ public class DevOptionsUnlockHook {
                 }
             }
         } catch (Exception e) {
-            ModuleLog.line("(Eclipse 2 | DevOptionsEnable): ❌ Error inspecting invoked methods: " + e.getMessage());
+            ModuleLog.error("(Eclipse 2 | DevOptionsEnable): ❌ Error inspecting invoked methods: " + e.getMessage());
         }
         return null;
     }
@@ -304,7 +304,7 @@ public class DevOptionsUnlockHook {
             if (installed) FeatureStatusTracker.setHooked("DevOptions");
             else FeatureStatusTracker.setBroken("DevOptions", "Cached gate class had no compatible method.");
         } catch (Throwable e) {
-            ModuleLog.line("(Eclipse 2 | DevOptionsEnable): ❌ Reflection fallback failed: " + e.getMessage());
+            ModuleLog.error("(Eclipse 2 | DevOptionsEnable): ❌ Reflection fallback failed: " + e.getMessage());
             FeatureStatusTracker.setBroken("DevOptions", e.toString());
         }
     }
@@ -330,14 +330,14 @@ public class DevOptionsUnlockHook {
                         installed = true;
                         ModuleLog.line("(Eclipse 2 | DevOptionsEnable): ✅ Hooked: " + method.getClassName() + "." + method.getName());
                     } catch (Throwable e) {
-                        ModuleLog.line("(Eclipse 2 | DevOptionsEnable): ❌ Failed to hook " + method.getName() + ": " + e.getMessage());
+                        ModuleLog.error("(Eclipse 2 | DevOptionsEnable): ❌ Failed to hook " + method.getName() + ": " + e.getMessage());
                     }
                 }
             }
             if (installed) FeatureStatusTracker.setHooked("DevOptions");
             else FeatureStatusTracker.setBroken("DevOptions", "No compatible gate method could be hooked in " + className + ".");
         } catch (Exception e) {
-            ModuleLog.line("(Eclipse 2 | DevOptionsEnable): ❌ Error while hooking class: " + className + " → " + e.getMessage());
+            ModuleLog.error("(Eclipse 2 | DevOptionsEnable): ❌ Error while hooking class: " + className + " → " + e.getMessage());
             FeatureStatusTracker.setBroken("DevOptions", e.toString());
         }
     }

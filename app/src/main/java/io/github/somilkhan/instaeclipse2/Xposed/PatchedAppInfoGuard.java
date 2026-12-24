@@ -38,7 +38,7 @@ final class PatchedAppInfoGuard {
                         && PATCH_START_CLASS.equals(((ApplicationInfo) args[0]).appComponentFactory)) {
                     Object running = current.get(chain.getThisObject());
                     if (running != null) {
-                        android.util.Log.i(TAG, "(Eclipse 2 | Start): app info changed, kept the running component factory");
+                        if (io.github.somilkhan.instaeclipse2.BuildConfig.VERBOSE_LOG) android.util.Log.i(TAG, "(Eclipse 2 | Start): app info changed, kept the running component factory");
                         return running;
                     }
                 }

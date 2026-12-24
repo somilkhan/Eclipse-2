@@ -61,7 +61,7 @@ public final class ChatSounds {
             if (sound == null) return original;
             return Notification.Builder.recoverBuilder(ctx, original).setChannelId(channel(ctx, original.getChannelId(), sound)).build();
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | ChatSounds): " + t.getClass().getSimpleName());
+            ModuleLog.error("(Eclipse 2 | ChatSounds): " + t.getClass().getSimpleName());
             return original;
         }
     }

@@ -64,13 +64,13 @@ public final class CommentNoKeyboardHook {
                         MAIN.postDelayed(() -> { if (!v.hasFocus()) hide(v); }, 250);
                         MAIN.postDelayed(() -> { if (!v.hasFocus()) hide(v); }, 600);
                     } catch (Throwable t) {
-                        ModuleLog.line(TAG + "⚠️ focus: " + t);
+                        ModuleLog.error(TAG + "⚠️ focus: " + t);
                     }
                 }
             });
             hooked++;
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ TextView.onFocusChanged: " + t);
+            ModuleLog.error(TAG + "❌ TextView.onFocusChanged: " + t);
         }
 
         XC_MethodHook showHook = new XC_MethodHook() {
@@ -83,7 +83,7 @@ public final class CommentNoKeyboardHook {
                     param.setResult(false);
                     MAIN.post(() -> dismiss(v));
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "⚠️ showSoftInput: " + t);
+                    ModuleLog.error(TAG + "⚠️ showSoftInput: " + t);
                 }
             }
         };
@@ -96,7 +96,7 @@ public final class CommentNoKeyboardHook {
                 XposedBridge.hookMethod(m, showHook);
                 hooked++;
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ showSoftInput" + java.util.Arrays.toString(p) + ": " + t);
+                ModuleLog.error(TAG + "⚠️ showSoftInput" + java.util.Arrays.toString(p) + ": " + t);
             }
         }
 

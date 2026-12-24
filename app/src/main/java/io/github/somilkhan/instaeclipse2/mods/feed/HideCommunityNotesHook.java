@@ -51,7 +51,7 @@ public class HideCommunityNotesHook {
                 name = found.get(0).getName();
                 DexKitCache.saveString(CACHE_KEY, name);
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "❌ " + t);
+                ModuleLog.error(TAG + "❌ " + t);
                 FeatureStatusTracker.setBroken("HideCommunityNotes", "lookup failed");
                 return;
             }
@@ -69,7 +69,7 @@ public class HideCommunityNotesHook {
                 XposedBridge.hookMethod(m, hide);
                 n++;
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ " + cls + "." + name + ": " + t);
+                ModuleLog.error(TAG + "⚠️ " + cls + "." + name + ": " + t);
             }
         }
         ModuleLog.line(TAG + "✅ notes getter " + name + " hooked on " + n + " class(es)");

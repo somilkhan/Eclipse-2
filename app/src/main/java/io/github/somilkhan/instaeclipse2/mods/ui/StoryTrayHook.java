@@ -120,7 +120,7 @@ public final class StoryTrayHook {
             // home tray on device (0 diag hits across cold starts), which is why this View
             // apply path is the layer that replaces colours there.
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ ring: " + t);
+            ModuleLog.error(TAG + "❌ ring: " + t);
         }
     }
 
@@ -243,7 +243,7 @@ public final class StoryTrayHook {
             }
             installComposeNode(cl);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "compose ring: " + t);
+            ModuleLog.error(TAG + "compose ring: " + t);
         }
     }
 
@@ -273,7 +273,7 @@ public final class StoryTrayHook {
                 } catch (Throwable t) {
                     if (!composeFailureLogged) {
                         composeFailureLogged = true;
-                        ModuleLog.line(TAG + "compose ring brush skipped: " + t);
+                        ModuleLog.error(TAG + "compose ring brush skipped: " + t);
                     }
                 }
             }
@@ -509,14 +509,14 @@ public final class StoryTrayHook {
                     + nodeClass.getSimpleName() + "." + drawMethod.getName() + ")");
             installComposeShaderHook(brushField.getType());
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "compose ring node: " + t);
+            ModuleLog.error(TAG + "compose ring node: " + t);
         }
     }
 
     private static void logNodeFailure(Throwable t) {
         if (!nodeFailureLogged) {
             nodeFailureLogged = true;
-            ModuleLog.line(TAG + "compose ring node skipped: " + t);
+            ModuleLog.error(TAG + "compose ring node skipped: " + t);
         }
     }
 
@@ -641,7 +641,7 @@ public final class StoryTrayHook {
             ModuleLog.line(TAG + "compose ring node shader hook=1 ("
                     + create.getDeclaringClass().getSimpleName() + "." + create.getName() + ")");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "compose ring node shader hook: " + t);
+            ModuleLog.error(TAG + "compose ring node shader hook: " + t);
         }
     }
 
@@ -955,12 +955,12 @@ public final class StoryTrayHook {
                     try {
                         apply(decor);
                     } catch (Throwable t) {
-                        ModuleLog.line(TAG + "⚠️ " + t);
+                        ModuleLog.error(TAG + "⚠️ " + t);
                     }
                 }, 150);
             });
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ " + t);
+            ModuleLog.error(TAG + "⚠️ " + t);
         }
     }
 

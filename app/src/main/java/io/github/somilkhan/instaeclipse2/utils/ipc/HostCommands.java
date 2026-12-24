@@ -106,7 +106,7 @@ public final class HostCommands {
         try {
             app.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
         } catch (RuntimeException e) {
-            ModuleLog.line("(Eclipse 2) could not open " + pkg + ": " + e);
+            ModuleLog.error("(Eclipse 2) could not open " + pkg + ": " + e);
         }
     }
 

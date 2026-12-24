@@ -29,4 +29,6 @@
     <string name="logs_save_failed">Tidak dapat menyimpan log</string>
     <string name="logs_status_updated">Diperbarui · %1$s</string>
     <string name="logs_status_updated_only">Diperbarui</string>
+    <string name="logs_empty_release_title">Tidak ada masalah yang tercatat</string>
+    <string name="logs_empty_release_body">Versi ini hanya mencatat kesalahan. Jika ada yang salah di Instagram, akan muncul di sini. Ketuk Muat ulang untuk memeriksa lagi.</string>
 </resources>

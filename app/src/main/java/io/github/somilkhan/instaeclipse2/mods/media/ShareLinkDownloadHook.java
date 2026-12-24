@@ -52,7 +52,7 @@ public class ShareLinkDownloadHook {
                 }
             });
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ session hook: " + t);
+            ModuleLog.error(TAG + "⚠️ session hook: " + t);
         }
         XC_MethodHook onIntent = new XC_MethodHook() {
             @Override
@@ -74,7 +74,7 @@ public class ShareLinkDownloadHook {
             XposedHelpers.findAndHookMethod(Activity.class, "onNewIntent", Intent.class, onIntent);
             ModuleLog.line(TAG + "✅ installed");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ activity hooks: " + t);
+            ModuleLog.error(TAG + "⚠️ activity hooks: " + t);
         }
     }
 
@@ -127,7 +127,7 @@ public class ShareLinkDownloadHook {
                 if (act instanceof Activity a && !a.isFinishing()) return a;
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "resumed activity: " + t);
+            ModuleLog.error(TAG + "resumed activity: " + t);
         }
         return null;
     }
@@ -166,7 +166,7 @@ public class ShareLinkDownloadHook {
                     }
                 }
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "cache: " + t);
+                ModuleLog.error(TAG + "cache: " + t);
             }
         }
         return null;
@@ -192,7 +192,7 @@ public class ShareLinkDownloadHook {
                             FeedVideoDownloadHook.buildFilename(user, vid ? "video" : "photo", id, vid), vid, user);
                 }
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "❌ save: " + t);
+                ModuleLog.error(TAG + "❌ save: " + t);
             }
         });
     }

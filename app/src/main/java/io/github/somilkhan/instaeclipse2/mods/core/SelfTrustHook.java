@@ -60,7 +60,7 @@ public final class SelfTrustHook {
                 });
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "early: " + t);
+            ModuleLog.error(TAG + "early: " + t);
         }
     }
 
@@ -102,7 +102,7 @@ public final class SelfTrustHook {
                 if (!Modifier.isStatic(m.getModifiers())) return m;
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "lookup: " + t);
+            ModuleLog.error(TAG + "lookup: " + t);
         }
         return null;
     }
@@ -124,7 +124,7 @@ public final class SelfTrustHook {
             ModuleLog.line(TAG + "✅ own uid trusted for link hand-off: "
                     + check.getDeclaringClass().getName() + "." + check.getName());
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ hook: " + t);
+            ModuleLog.error(TAG + "❌ hook: " + t);
         }
     }
 }

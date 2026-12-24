@@ -29,4 +29,6 @@
     <string name="logs_save_failed">تعذّر حفظ السجل</string>
     <string name="logs_status_updated">تم التحديث · %1$s</string>
     <string name="logs_status_updated_only">تم التحديث</string>
+    <string name="logs_empty_release_title">لم تُسجَّل أي مشاكل</string>
+    <string name="logs_empty_release_body">هذا الإصدار يسجّل الأخطاء فقط. إذا حدث خطأ في إنستغرام فسيظهر هنا. اضغط تحديث للتحقق مرة أخرى.</string>
 </resources>

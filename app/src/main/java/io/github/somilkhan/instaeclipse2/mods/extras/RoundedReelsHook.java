@@ -50,7 +50,7 @@ public final class RoundedReelsHook {
             FeatureStatusTracker.setHooked("roundReelCorners");
             ModuleLog.line(TAG + "✅ reel container " + layout.getName());
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 
@@ -75,7 +75,7 @@ public final class RoundedReelsHook {
         } catch (Throwable t) {
             if (!loggedFailure) {
                 loggedFailure = true;
-                ModuleLog.line(TAG + "round failed: " + t);
+                ModuleLog.error(TAG + "round failed: " + t);
             }
         }
     }

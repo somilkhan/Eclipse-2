@@ -253,7 +253,7 @@ public final class HistoryStore {
             b.recycle();
             savePreview(account, HistoryRules.key(kind, pk), jpg.toByteArray());
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "preview failed: " + t.getClass().getSimpleName());
+            ModuleLog.error(TAG + "preview failed: " + t.getClass().getSimpleName());
         }
     }
 

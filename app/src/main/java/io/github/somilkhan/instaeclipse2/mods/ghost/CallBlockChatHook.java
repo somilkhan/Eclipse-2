@@ -35,7 +35,7 @@ public class CallBlockChatHook {
             try {
                 LifecycleHookUtil.hookAfter(classLoader, act, "onResume", (a, param) -> a.runOnUiThread(() -> register(a)));
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | CallBlockChat) ⚠️ hook " + act + ": " + t);
+                ModuleLog.error("(Eclipse 2 | CallBlockChat) ⚠️ hook " + act + ": " + t);
             }
         }
         CurrentThreadTracker.install(classLoader);
@@ -61,7 +61,7 @@ public class CallBlockChatHook {
                 }
             });
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | CallBlockChat) ⚠️ register: " + t);
+            ModuleLog.error("(Eclipse 2 | CallBlockChat) ⚠️ register: " + t);
         }
     }
 

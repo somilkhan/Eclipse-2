@@ -66,7 +66,7 @@ public class GhostChannelMarkAsReadHook {
                 }
             });
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2): Channel seen hook failed: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2): Channel seen hook failed: " + t.getMessage());
         }
     }
 
@@ -131,7 +131,7 @@ public class GhostChannelMarkAsReadHook {
                 }, 400);
             }
         } catch (Exception e) {
-            ModuleLog.line("(Eclipse 2): mark as read failed: " + e);
+            ModuleLog.error("(Eclipse 2): mark as read failed: " + e);
         }
     }
 }

@@ -103,7 +103,7 @@ public class StoryLinksHook {
                     break;
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | StoryLinks) getter " + key + ": " + t);
+                ModuleLog.error("(Eclipse 2 | StoryLinks) getter " + key + ": " + t);
                 FeatureStatusTracker.lookupFailed();
             }
         }
@@ -122,7 +122,7 @@ public class StoryLinksHook {
                 builders = new ArrayList<>(
                         io.github.somilkhan.instaeclipse2.mods.media.StoryDownloadHook.storyOptionBuilders(methods, classLoader));
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | StoryLinks) ❌ builder DexKit: " + t);
+                ModuleLog.error("(Eclipse 2 | StoryLinks) ❌ builder DexKit: " + t);
             }
         }
         if (builders == null || builders.isEmpty()) {
@@ -147,7 +147,7 @@ public class StoryLinksHook {
                     extended[original.length] = label;
                     param.setResult(extended);
                 } catch (Throwable t) {
-                    ModuleLog.line("(Eclipse 2 | StoryLinks) builder: " + t);
+                    ModuleLog.error("(Eclipse 2 | StoryLinks) builder: " + t);
                 }
             }
         };
@@ -196,14 +196,14 @@ public class StoryLinksHook {
                             else showLinks(c, links);
                         });
                     } catch (Throwable t) {
-                        ModuleLog.line("(Eclipse 2 | StoryLinks) click: " + t);
+                        ModuleLog.error("(Eclipse 2 | StoryLinks) click: " + t);
                     }
                 }
             };
             for (Method m : dispatchers) XposedBridge.hookMethod(m, clickHook);
             ModuleLog.line("(Eclipse 2 | StoryLinks) ✅ click hook installed");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | StoryLinks) ❌ click hook: " + t);
+            ModuleLog.error("(Eclipse 2 | StoryLinks) ❌ click hook: " + t);
         }
     }
 
@@ -349,7 +349,7 @@ public class StoryLinksHook {
                     () -> copy(ctx, String.join("\n", links), I18n.t(ctx, R.string.ig_toast_links_copied)));
             dlg.show();
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | StoryLinks) dialog: " + t);
+            ModuleLog.error("(Eclipse 2 | StoryLinks) dialog: " + t);
         }
     }
 }

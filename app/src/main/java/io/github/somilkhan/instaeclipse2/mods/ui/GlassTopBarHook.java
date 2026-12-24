@@ -93,7 +93,7 @@ public final class GlassTopBarHook {
             }
             find(g);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ watch: " + t);
+            ModuleLog.error(TAG + "⚠️ watch: " + t);
         }
     }
 
@@ -126,7 +126,7 @@ public final class GlassTopBarHook {
             }
             lastTitle = new WeakReference<>(title);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ find: " + t);
+            ModuleLog.error(TAG + "⚠️ find: " + t);
         }
     }
 
@@ -145,7 +145,7 @@ public final class GlassTopBarHook {
             }
             return PageBar.strip(c, page, b, strip, solid);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ strip: " + t);
+            ModuleLog.error(TAG + "⚠️ strip: " + t);
         }
         return false;
     }
@@ -396,7 +396,7 @@ public final class GlassTopBarHook {
                     if (page != null && page.isAttachedToWindow()) page.invalidate();
                 }
             } catch (Throwable t) {
-                ModuleLog.once(TAG + "⚠️ " + t);
+                ModuleLog.errorOnce(TAG + "⚠️ " + t);
             }
             return true;
         }
@@ -422,7 +422,7 @@ public final class GlassTopBarHook {
                 if (lastTitle.get() == titleRef.get()) lastTitle = new WeakReference<>(null);
                 ModuleLog.line(TAG + "off, top bar put back");
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ restore: " + t);
+                ModuleLog.error(TAG + "⚠️ restore: " + t);
             }
         }
     }
@@ -529,7 +529,7 @@ public final class GlassTopBarHook {
             try {
                 scan(root, 0);
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ page bar scan: " + t);
+                ModuleLog.error(TAG + "⚠️ page bar scan: " + t);
             }
         }
 
@@ -849,7 +849,7 @@ public final class GlassTopBarHook {
                     redraw(false);
                 }
             } catch (Throwable t) {
-                ModuleLog.once(TAG + "⚠️ " + t);
+                ModuleLog.errorOnce(TAG + "⚠️ " + t);
             }
             return true;
         }
@@ -932,7 +932,7 @@ public final class GlassTopBarHook {
                 if (page != null && page.isAttachedToWindow()) page.invalidate();
                 ModuleLog.line(TAG + "off, " + what() + " bar put back");
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ restore: " + t);
+                ModuleLog.error(TAG + "⚠️ restore: " + t);
             }
         }
     }
@@ -1137,7 +1137,7 @@ public final class GlassTopBarHook {
                 blurred = false;
                 if (!failedLogged) {
                     failedLogged = true;
-                    ModuleLog.line(TAG + "⚠️ draw: " + t);
+                    ModuleLog.error(TAG + "⚠️ draw: " + t);
                 }
             } finally {
                 c.restoreToCount(save);

@@ -133,7 +133,7 @@ public class ReelDownloadHook {
             ModuleLog.line("(Eclipse 2 | Reel) ✅ hooked: " + hookMethod.getDeclaringClass().getName() + "." + hookMethod.getName());
 
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Reel) ❌ install: " + t);
+            ModuleLog.error("(Eclipse 2 | Reel) ❌ install: " + t);
         }
     }
 
@@ -211,7 +211,7 @@ public class ReelDownloadHook {
                             if (wantExternal && !mutable.contains(external)) mutable.add(external);
                         }
                     } catch (Throwable t) {
-                        ModuleLog.line("(Eclipse 2 | Reel) ❌ options-list patch failed: " + t);
+                        ModuleLog.error("(Eclipse 2 | Reel) ❌ options-list patch failed: " + t);
                     }
                 }
             };
@@ -246,7 +246,7 @@ public class ReelDownloadHook {
                     target.getDeclaringClass().getName() + "." + target.getName());
 
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Reel) ❌ installReduceOptionsListPatch: " + t);
+            ModuleLog.error("(Eclipse 2 | Reel) ❌ installReduceOptionsListPatch: " + t);
         }
     }
 
@@ -433,7 +433,7 @@ public class ReelDownloadHook {
                                 ModuleLog.line("(Eclipse 2 | Reel) ✅ Download row injected; holder="
                                         + holder.getClass().getName());
                             } catch (Throwable t) {
-                                ModuleLog.line("(Eclipse 2 | Reel) ❌ add download row: " + t);
+                                ModuleLog.error("(Eclipse 2 | Reel) ❌ add download row: " + t);
                             }
                         }
                     });
@@ -446,7 +446,7 @@ public class ReelDownloadHook {
                 return true;
             }
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Reel) ❌ installSheetRowInjection: " + t);
+            ModuleLog.error("(Eclipse 2 | Reel) ❌ installSheetRowInjection: " + t);
         }
         return false;
     }
@@ -515,7 +515,7 @@ public class ReelDownloadHook {
                     }
                 });
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | Reel) ⚠️ row colour: " + t);
+                ModuleLog.error("(Eclipse 2 | Reel) ⚠️ row colour: " + t);
             }
         }
     }
@@ -601,7 +601,7 @@ public class ReelDownloadHook {
             FeatureStatusTracker.setHooked("ReelDownload");
             ModuleLog.line("(Eclipse 2 | Reel) ✅ 457 eligibility gate: " + gate.getDeclaringClass().getName() + "." + gate.getName());
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Reel) ❌ 457 eligibility gate: " + t);
+            ModuleLog.error("(Eclipse 2 | Reel) ❌ 457 eligibility gate: " + t);
         }
     }
 
@@ -695,7 +695,7 @@ public class ReelDownloadHook {
                     target.getDeclaringClass().getName() + "." + target.getName() + " -> " + forcedResult);
 
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Reel) ❌ installGateHook(" + cacheKey + "): " + t);
+            ModuleLog.error("(Eclipse 2 | Reel) ❌ installGateHook(" + cacheKey + "): " + t);
         }
     }
 
@@ -923,7 +923,7 @@ public class ReelDownloadHook {
                     v -> startReelDownload(actCopy, mediaCopy, controllerCopy));
 
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Reel) ❌ onOptionsBuilt: " + t);
+            ModuleLog.error("(Eclipse 2 | Reel) ❌ onOptionsBuilt: " + t);
         }
     }
 
@@ -1012,7 +1012,7 @@ public class ReelDownloadHook {
             invokeRowAdder(add, holder, act, I18n.t(act, R.string.ig_dialog_quality_force_reels), icon,
                     v -> io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.showReelQualityPicker(act));
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Reel) ⚠️ quality row failed: " + t);
+            ModuleLog.error("(Eclipse 2 | Reel) ⚠️ quality row failed: " + t);
         }
     }
 
@@ -1020,7 +1020,7 @@ public class ReelDownloadHook {
         try {
             invokeRowAdder(add, holder, act, I18n.t(act, title), optionIcon(act, iconOf), click);
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Reel) ⚠️ extra row failed: " + t);
+            ModuleLog.error("(Eclipse 2 | Reel) ⚠️ extra row failed: " + t);
         }
     }
 
@@ -1033,7 +1033,7 @@ public class ReelDownloadHook {
             if (icon == 0) icon = optionIcon(act, fallbackOption);
             invokeRowAdder(add, holder, act, I18n.t(act, title), icon, click);
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Reel) ⚠️ extra row failed: " + t);
+            ModuleLog.error("(Eclipse 2 | Reel) ⚠️ extra row failed: " + t);
         }
     }
 
@@ -1072,7 +1072,7 @@ public class ReelDownloadHook {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Reel) ⚠️ DOWNLOAD icon lookup failed: " + t.getClass().getSimpleName());
+            ModuleLog.error("(Eclipse 2 | Reel) ⚠️ DOWNLOAD icon lookup failed: " + t.getClass().getSimpleName());
         }
         return 0;
     }

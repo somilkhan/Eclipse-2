@@ -107,7 +107,7 @@ public class LikeUndoHook {
                 }
                 DexKitCache.saveMethod(CACHE_KEY, target);
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "❌ " + t);
+                ModuleLog.error(TAG + "❌ " + t);
                 return;
             }
         }
@@ -240,7 +240,7 @@ public class LikeUndoHook {
             dlg.onDismiss(() -> { if (!answered[0]) ModuleLog.line(TAG + "like not confirmed"); });
             dlg.show();
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ confirm: " + t);
+            ModuleLog.error(TAG + "⚠️ confirm: " + t);
         }
     }
 
@@ -254,7 +254,7 @@ public class LikeUndoHook {
             m.invoke(self, args);
             ModuleLog.line(TAG + "like sent");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ send failed: " + t);
+            ModuleLog.error(TAG + "⚠️ send failed: " + t);
         } finally {
             REPLAYING.remove();
         }
@@ -276,7 +276,7 @@ public class LikeUndoHook {
                     XposedBridge.invokeOriginalMethod(method, self, args);
                     ModuleLog.line(TAG + "like sent after the undo window");
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "⚠️ send failed: " + t);
+                    ModuleLog.error(TAG + "⚠️ send failed: " + t);
                 } finally {
                     REPLAYING.remove();
                 }

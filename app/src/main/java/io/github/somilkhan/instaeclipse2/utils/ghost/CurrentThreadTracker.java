@@ -104,7 +104,7 @@ public final class CurrentThreadTracker {
             sInstalled = true;
             ModuleLog.line("(Eclipse 2 | ThreadTracker) ✅ Fragment onResume/onPause hooked");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | ThreadTracker) ❌ install: " + t);
+            ModuleLog.error("(Eclipse 2 | ThreadTracker) ❌ install: " + t);
         }
     }
 

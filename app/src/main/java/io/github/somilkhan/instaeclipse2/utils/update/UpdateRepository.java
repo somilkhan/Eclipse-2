@@ -94,7 +94,7 @@ public final class UpdateRepository {
             if (legacy != null) return legacy;
             return new Result(new ArrayList<>(), r.rateLimited ? Source.CACHE_RATE_LIMITED : Source.NONE, r.rateLimitResetSec, 0);
         } catch (IOException | RuntimeException e) {
-            ModuleLog.line(TAG + "releases check failed: " + LogRedact.text(String.valueOf(e.getMessage())));
+            ModuleLog.error(TAG + "releases check failed: " + LogRedact.text(String.valueOf(e.getMessage())));
             if (cached != null) return new Result(ReleaseParser.parse(cached), Source.CACHE_OFFLINE, 0, cachedAt);
             Result legacy = legacy();
             return legacy != null ? legacy : new Result(new ArrayList<>(), Source.NONE, 0, 0);

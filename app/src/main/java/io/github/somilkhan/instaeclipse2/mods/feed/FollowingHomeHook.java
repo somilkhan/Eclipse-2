@@ -151,7 +151,7 @@ public final class FollowingHomeHook {
                 if (md.isMethod()) { onCreate = md.getMethodInstance(cl); break; }
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "fragment lookup: " + t);
+            ModuleLog.error(TAG + "fragment lookup: " + t);
         }
         if (onCreate == null) {
             ModuleLog.line(TAG + "⚠️ MainFeedFragment not found, switcher accounts only");
@@ -176,7 +176,7 @@ public final class FollowingHomeHook {
                     homeArmed = false;
                     ModuleLog.line(TAG + "Home opens on Following");
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "fragment switch: " + t);
+                    ModuleLog.error(TAG + "fragment switch: " + t);
                 }
             }
         });
@@ -205,7 +205,7 @@ public final class FollowingHomeHook {
                 if (isFeedTypeEnum(m.getReturnType())) return m;
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + t);
+            ModuleLog.error(TAG + t);
             FeatureStatusTracker.lookupFailed();
         }
         return null;

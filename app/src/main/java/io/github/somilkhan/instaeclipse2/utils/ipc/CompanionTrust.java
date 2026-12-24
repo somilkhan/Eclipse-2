@@ -79,7 +79,7 @@ public final class CompanionTrust {
                     : archive(pm, module);
             return signer = pi == null || !COMPANION.equals(pi.packageName) ? null : certificate(pi);
         } catch (Exception e) {
-            ModuleLog.line("(Eclipse 2 | Companion): module certificate: " + e);
+            ModuleLog.error("(Eclipse 2 | Companion): module certificate: " + e);
             return null;
         }
     }

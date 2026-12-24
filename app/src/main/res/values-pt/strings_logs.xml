@@ -29,4 +29,6 @@
     <string name="logs_save_failed">Não foi possível salvar o log</string>
     <string name="logs_status_updated">Atualizado · %1$s</string>
     <string name="logs_status_updated_only">Atualizado</string>
+    <string name="logs_empty_release_title">Nenhum problema registado</string>
+    <string name="logs_empty_release_body">Esta versão só regista erros. Se algo correr mal no Instagram, aparece aqui. Toca em Atualizar para verificar de novo.</string>
 </resources>

@@ -76,7 +76,7 @@ public class LockedCollectionsHook {
             FeatureStatusTracker.setHooked("LockSavedCollections");
             ModuleLog.line(TAG + "✅ installed");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 
@@ -127,7 +127,7 @@ public class LockedCollectionsHook {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "args: " + t);
+            ModuleLog.error(TAG + "args: " + t);
         }
         return null;
     }
@@ -213,7 +213,7 @@ public class LockedCollectionsHook {
                 if (Math.abs(btn.getLeft() - opt.getLeft()) < 4) btn.setTranslationX(isRtl ? shift : -shift);
             });
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "button: " + t);
+            ModuleLog.error(TAG + "button: " + t);
         }
     }
 

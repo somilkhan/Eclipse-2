@@ -101,7 +101,7 @@ public final class NotesThemeGuard {
             ModuleLog.line(TAG + "draw=" + (drawMethod != null) + " tray=" + (trayMethod != null));
             if (IgThemeHook.isInstalled()) hookIfReady();
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ " + t);
+            ModuleLog.error(TAG + "⚠️ " + t);
         }
     }
 
@@ -130,7 +130,7 @@ public final class NotesThemeGuard {
             });
             ModuleLog.line(TAG + "✅ " + drawMethod.getDeclaringClass().getName() + "." + drawMethod.getName());
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ hook: " + t);
+            ModuleLog.error(TAG + "⚠️ hook: " + t);
         }
     }
 
@@ -159,7 +159,7 @@ public final class NotesThemeGuard {
                     n++;
                 }
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ " + name + ": " + t);
+                ModuleLog.error(TAG + "⚠️ " + name + ": " + t);
             }
             ModuleLog.line(TAG + name.substring(name.lastIndexOf('.') + 1) + " methods=" + n);
         }

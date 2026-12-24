@@ -41,6 +41,8 @@ public final class LogExport {
         public String appVersionName;
         public long appVersionCode;
         public String buildType;
+        /** The commit the app was built from (BuildConfig.GIT_SHA). */
+        public String build;
         public List<TargetApp> instagram;
         public String androidRelease;
         public int sdkInt;
@@ -65,6 +67,7 @@ public final class LogExport {
         sb.append("Eclipse 2 log export\n");
         sb.append("Exported: ").append(f.format(when)).append('\n');
         sb.append("App version: ").append(appVersion(info)).append('\n');
+        if (!isBlank(info.build)) sb.append("Build: ").append(info.build).append('\n');
         sb.append("Instagram version: ").append(instagramVersion(info.instagram)).append('\n');
         if (!isBlank(info.checkedInstagram)) {
             sb.append("Checked Instagram versions: ").append(info.checkedInstagram).append('\n');

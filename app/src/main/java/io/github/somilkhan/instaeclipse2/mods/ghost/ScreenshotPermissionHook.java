@@ -106,7 +106,7 @@ public class ScreenshotPermissionHook {
                         });
                 ModuleLog.line("(Eclipse 2 | ScreenshotPermission): ✅ Hooked addView / updateViewLayout / setAttributes");
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | ScreenshotPermission): window params hook: " + t.getMessage());
+                ModuleLog.error("(Eclipse 2 | ScreenshotPermission): window params hook: " + t.getMessage());
             }
 
             // Windows created with FLAG_SECURE in their initial LayoutParams
@@ -144,7 +144,7 @@ public class ScreenshotPermissionHook {
                         });
                 ModuleLog.line("(Eclipse 2 | ScreenshotPermission): SurfaceView.setSecure forced off");
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | ScreenshotPermission): SurfaceView.setSecure hook: " + t.getMessage());
+                ModuleLog.error("(Eclipse 2 | ScreenshotPermission): SurfaceView.setSecure hook: " + t.getMessage());
             }
             try {
                 Class<?> holderImpl = XposedHelpers.findClassIfExists(
@@ -161,7 +161,7 @@ public class ScreenshotPermissionHook {
                     ModuleLog.line("(Eclipse 2 | ScreenshotPermission): SurfaceHolder.setSecure forced off");
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | ScreenshotPermission): setSecure hook: " + t.getMessage());
+                ModuleLog.error("(Eclipse 2 | ScreenshotPermission): setSecure hook: " + t.getMessage());
             }
 
             installScreenCaptureCallbackBlock();
@@ -171,7 +171,7 @@ public class ScreenshotPermissionHook {
             FeatureStatusTracker.setHooked("AllowScreenshots");
 
         } catch (Throwable e) {
-            ModuleLog.line("(Eclipse 2 | ScreenshotPermission): ❌ " + e.getMessage());
+            ModuleLog.error("(Eclipse 2 | ScreenshotPermission): ❌ " + e.getMessage());
         }
     }
 
@@ -226,7 +226,7 @@ public class ScreenshotPermissionHook {
                     });
             ModuleLog.line("(Eclipse 2 | ScreenshotPermission): ✅ Hooked Activity.registerScreenCaptureCallback (API 34+)");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | ScreenshotPermission): ⚠️ ScreenCaptureCallback hook: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | ScreenshotPermission): ⚠️ ScreenCaptureCallback hook: " + t.getMessage());
         }
     }
 
@@ -279,7 +279,7 @@ public class ScreenshotPermissionHook {
                     });
             ModuleLog.line("(Eclipse 2 | ScreenshotPermission): ✅ Hooked WindowManagerImpl.addScreenRecordingCallback (API 35+)");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | ScreenshotPermission): ⚠️ ScreenRecordingCallback hook: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | ScreenshotPermission): ⚠️ ScreenRecordingCallback hook: " + t.getMessage());
         }
     }
 

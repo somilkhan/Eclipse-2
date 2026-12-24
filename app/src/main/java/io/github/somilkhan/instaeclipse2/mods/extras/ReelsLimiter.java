@@ -84,7 +84,7 @@ public final class ReelsLimiter {
                 watch(a, vp, passed);
             }
         } catch (Throwable e) {
-            if (!failed) ModuleLog.line(TAG + "⚠️ " + e);
+            if (!failed) ModuleLog.error(TAG + "⚠️ " + e);
             failed = true;
         }
         MAIN.postDelayed(ReelsLimiter::tick, vp != null ? TICK : 2 * TICK);

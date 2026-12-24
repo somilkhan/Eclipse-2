@@ -49,7 +49,7 @@ public final class LinkageShield {
                 }
             });
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Shield) looper install failed: " + t);
+            ModuleLog.error("(Eclipse 2 | Shield) looper install failed: " + t);
         }
         try {
 
@@ -65,7 +65,7 @@ public final class LinkageShield {
                 }
             });
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Shield) uncaught install failed: " + t);
+            ModuleLog.error("(Eclipse 2 | Shield) uncaught install failed: " + t);
         }
         ModuleLog.line("(Eclipse 2 | Shield) installed: linkage problems on loopers and worker threads are contained");
     }
@@ -92,7 +92,7 @@ public final class LinkageShield {
                     });
             ModuleLog.line("(Eclipse 2 | Shield) message containment on after the first linkage error");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Shield) message install failed: " + t);
+            ModuleLog.error("(Eclipse 2 | Shield) message install failed: " + t);
         }
     }
 
@@ -117,7 +117,7 @@ public final class LinkageShield {
         }
         int[] depth = DEPTH.get();
         if (depth[0] >= MAX_DEPTH) {
-            ModuleLog.line("(Eclipse 2 | Shield) re-entry depth " + depth[0] + " reached; letting the error through");
+            ModuleLog.error("(Eclipse 2 | Shield) re-entry depth " + depth[0] + " reached; letting the error through");
             return false;
         }
         depth[0]++;
@@ -154,7 +154,7 @@ public final class LinkageShield {
         installMessageHook();
         String stack = android.util.Log.getStackTraceString(t);
         if (stack.length() > STACK_EXCERPT) stack = stack.substring(0, STACK_EXCERPT) + "\n…";
-        ModuleLog.line("(Eclipse 2 | Shield) contained linkage error #" + n + " (" + via + ") on "
+        ModuleLog.error("(Eclipse 2 | Shield) contained linkage error #" + n + " (" + via + ") on "
                 + (thread == null ? "?" : thread.getName()) + ": " + t + "\n" + stack);
         Thread reporter = new Thread(() -> {
             try {

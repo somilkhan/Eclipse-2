@@ -220,7 +220,7 @@ public class DownloadSaveService extends Service {
                                 : downloadAndSave(fUrl, fFile, fMime, fSave, fUser, fUF);
                     } catch (Exception failedUpgrade) {
                         DownloadFiles.check(cancellation);
-                        ModuleLog.line("(Eclipse 2 | DL) Original DASH failed; using captured progressive fallback");
+                        ModuleLog.error("(Eclipse 2 | DL) Original DASH failed; using captured progressive fallback");
                         saved = downloadAndSave(fallbackUrl, fFile, fMime, fSave, fUser, fUF);
                         showToast(getString(R.string.ie_download_original_fell_back, shortName(saved.filename)));
                     }
@@ -247,7 +247,7 @@ public class DownloadSaveService extends Service {
                 if (!cancelled) indexFailure(captured, original, reason);
                 String diagnostic = e instanceof DownloadEngine.Failure failure
                         && !failure.diagnostic.isEmpty() ? " " + failure.diagnostic : "";
-                ModuleLog.line("(Eclipse 2 | Download) " + (cancelled ? "cancelled" : "failed")
+                ModuleLog.error("(Eclipse 2 | Download) " + (cancelled ? "cancelled" : "failed")
                         + " fallbackAvailable=" + (lower != null) + diagnostic);
             } finally {
                 // One file alone gets its own notice; a run of several gets one at its end.
@@ -554,7 +554,7 @@ public class DownloadSaveService extends Service {
                 note.saved(htmlUri, "text/html");
                 showToast(done);
             } catch (Throwable e) {
-                ModuleLog.line("(Eclipse 2 | ChatExport | Service) failed type=" + e.getClass().getSimpleName());
+                ModuleLog.error("(Eclipse 2 | ChatExport | Service) failed type=" + e.getClass().getSimpleName());
                 boolean cancelled = cancellation.isCancelled();
                 if (cancelled) note.cancelled();
                 else note.failed(DownloadNotifier.reason(this, e, false, getString(R.string.qa_export_failed)), null, null);
@@ -711,7 +711,7 @@ public class DownloadSaveService extends Service {
                             getString(R.string.module_download_channel_name)).connecting());
             return true;
         } catch (RuntimeException refused) { // ForegroundServiceStartNotAllowedException (API 31+)
-            ModuleLog.line("(Eclipse 2 | Download) foreground start refused: " + refused.getClass().getSimpleName());
+            ModuleLog.error("(Eclipse 2 | Download) foreground start refused: " + refused.getClass().getSimpleName());
             return false;
         }
     }

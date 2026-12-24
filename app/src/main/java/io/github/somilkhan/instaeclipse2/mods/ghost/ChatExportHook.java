@@ -147,7 +147,7 @@ public class ChatExportHook {
             if (messagesMethod != null && serializer != null && factoryClass != null) FeatureStatusTracker.setHooked("ChatExport");
             else FeatureStatusTracker.setBroken("ChatExport", "only a part of it was found in this Instagram version");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 
@@ -310,7 +310,7 @@ public class ChatExportHook {
                                     try {
                                         writeLocally(a, folder, file, page, count, mUrls, mNames, mMimes);
                                     } catch (Throwable t) {
-                                        ModuleLog.line(TAG + "❌ local export: " + t);
+                                        ModuleLog.error(TAG + "❌ local export: " + t);
                                         new Handler(Looper.getMainLooper()).post(() -> io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(a,
                                                 I18n.t(a, R.string.ig_toast_download_failed, String.valueOf(t.getMessage())), Toast.LENGTH_SHORT).show());
                                     }
@@ -325,13 +325,13 @@ public class ChatExportHook {
                         ModuleLog.line(TAG + "delegated export (" + count + " msgs, " + mUrls.size()
                                 + " media) to companion service");
                     } catch (Throwable t) {
-                        ModuleLog.line(TAG + "delegate failed, writing locally: " + t);
+                        ModuleLog.error(TAG + "delegate failed, writing locally: " + t);
                     }
                 }
 
                 if (!delegated) writeLocally(a, folder, file, html.toString(), count, mUrls, mNames, mMimes);
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "❌ export: " + t);
+                ModuleLog.error(TAG + "❌ export: " + t);
                 new Handler(Looper.getMainLooper()).post(() ->
                         io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(a, I18n.t(a, R.string.ig_toast_download_failed, String.valueOf(t.getMessage())), Toast.LENGTH_SHORT).show());
             }
@@ -913,7 +913,7 @@ public class ChatExportHook {
             }
             return out;
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ loaded messages: " + t);
+            ModuleLog.error(TAG + "⚠️ loaded messages: " + t);
             return null;
         }
     }

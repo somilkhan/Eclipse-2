@@ -51,7 +51,7 @@ public final class JitGuard {
             scan();
         } catch (Throwable t) {
             broken = true;
-            ModuleLog.line("(Eclipse 2 | JitGuard) disabled: " + t);
+            ModuleLog.error("(Eclipse 2 | JitGuard) disabled: " + t);
         }
     }
 

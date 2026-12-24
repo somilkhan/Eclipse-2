@@ -76,7 +76,7 @@ public final class CloneResources {
                     });
             ModuleLog.line("(Eclipse 2 | Clone) ✅ views of " + packageName + " are also looked up under the original name");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Clone) ❌ resource lookup not hooked: " + t);
+            ModuleLog.error("(Eclipse 2 | Clone) ❌ resource lookup not hooked: " + t);
         }
     }
 

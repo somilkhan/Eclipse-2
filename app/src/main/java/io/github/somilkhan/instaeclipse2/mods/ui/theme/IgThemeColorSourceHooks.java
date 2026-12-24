@@ -190,7 +190,7 @@ final class IgThemeColorSourceHooks {
             });
             return 1;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Theme): ⚠️ ColorDrawable(state): " + t);
+            ModuleLog.error("(Eclipse 2 | Theme): ⚠️ ColorDrawable(state): " + t);
             return 0;
         }
     }
@@ -238,7 +238,7 @@ final class IgThemeColorSourceHooks {
             }
             return 1;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Theme): ⚠️ compose drawing: " + t);
+            ModuleLog.error("(Eclipse 2 | Theme): ⚠️ compose drawing: " + t);
             return 0;
         }
     }
@@ -276,7 +276,7 @@ final class IgThemeColorSourceHooks {
             });
             return 1;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Theme): ⚠️ ColorDrawable.draw: " + t);
+            ModuleLog.error("(Eclipse 2 | Theme): ⚠️ ColorDrawable.draw: " + t);
             return 0;
         }
     }
@@ -293,7 +293,7 @@ final class IgThemeColorSourceHooks {
             r.run();
             return 1;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Theme): ⚠️ " + cls.getSimpleName() + "." + name + ": " + t);
+            ModuleLog.error("(Eclipse 2 | Theme): ⚠️ " + cls.getSimpleName() + "." + name + ": " + t);
             return 0;
         }
     }

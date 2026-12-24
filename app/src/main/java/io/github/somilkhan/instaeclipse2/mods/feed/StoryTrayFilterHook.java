@@ -144,7 +144,7 @@ public final class StoryTrayFilterHook {
                     + " type=" + (reelTypeGetter != null ? reelTypeGetter.getName() : "accessor")
                     + " user=" + (userGetter != null ? userGetter.getName() : "accessor"));
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 

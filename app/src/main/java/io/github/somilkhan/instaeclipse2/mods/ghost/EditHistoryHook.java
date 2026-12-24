@@ -152,7 +152,7 @@ public class EditHistoryHook {
             ModuleLog.line(TAG + "✅ merge " + merge.getName() + ", history getter " + getter.getName());
             FeatureStatusTracker.setHooked("EditHistory");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 
@@ -164,7 +164,7 @@ public class EditHistoryHook {
             p.setDataPosition(0);
             return creator.createFromParcel(p);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ make: " + t);
+            ModuleLog.error(TAG + "⚠️ make: " + t);
             return null;
         } finally {
             p.recycle();

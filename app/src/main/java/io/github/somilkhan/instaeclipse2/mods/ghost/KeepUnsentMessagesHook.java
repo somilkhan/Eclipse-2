@@ -124,7 +124,7 @@ public class KeepUnsentMessagesHook {
             for (Method m : found) XposedBridge.hookMethod(m, mark);
             ModuleLog.line("(Eclipse 2 | KeepUnsent) local delete hooked " + found.size());
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | KeepUnsent) local delete lookup failed: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | KeepUnsent) local delete lookup failed: " + t.getMessage());
         }
     }
     public void install(DexKitBridge bridge, ClassLoader classLoader) {
@@ -231,7 +231,7 @@ public class KeepUnsentMessagesHook {
             }
             if (!found.isEmpty()) DexKitCache.saveMethods(key, found);
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | KeepUnsent) " + key + " lookup failed");
+            ModuleLog.error("(Eclipse 2 | KeepUnsent) " + key + " lookup failed");
         }
         return found;
     }
@@ -281,7 +281,7 @@ public class KeepUnsentMessagesHook {
             }
             ModuleLog.line("(Eclipse 2 | KeepUnsent) current-thread tracker hooked " + n + " method(s)");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | KeepUnsent) ⚠️ current-thread tracker: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | KeepUnsent) ⚠️ current-thread tracker: " + t.getMessage());
         }
     }
 
@@ -582,7 +582,7 @@ public class KeepUnsentMessagesHook {
                         XposedBridge.hookMethod(m, hook);
                         hooked.add(m);
                         ModuleLog.line("(Eclipse 2 | KeepUnsent) ✅ remove hook → " + store.getName() + "." + m.getName() + " (" + p.length + "-arg)");
-                    } catch (Throwable t) { ModuleLog.line("(Eclipse 2 | KeepUnsent) ⚠️ " + t.getMessage()); }
+                    } catch (Throwable t) { ModuleLog.error("(Eclipse 2 | KeepUnsent) ⚠️ " + t.getMessage()); }
                 }
                 if (!hooked.isEmpty()) break;
             }
@@ -590,7 +590,7 @@ public class KeepUnsentMessagesHook {
             DexKitCache.saveMethods(CACHE_KEY, hooked);
             FeatureStatusTracker.setHooked("KeepUnsentMessages");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | KeepUnsent) ❌ remove: " + t);
+            ModuleLog.error("(Eclipse 2 | KeepUnsent) ❌ remove: " + t);
         }
     }
 
@@ -687,7 +687,7 @@ public class KeepUnsentMessagesHook {
                             }
                         }
                     } catch (Throwable failure) {
-                        ModuleLog.line("(Eclipse 2 | KeepUnsent) optional reconcile declined incompatible data");
+                        ModuleLog.error("(Eclipse 2 | KeepUnsent) optional reconcile declined incompatible data");
                     }
                 }
             });
@@ -700,7 +700,7 @@ public class KeepUnsentMessagesHook {
                 });
             return true;
         } catch (Throwable failure) {
-            ModuleLog.line("(Eclipse 2 | KeepUnsent) optional reconcile binding unavailable");
+            ModuleLog.error("(Eclipse 2 | KeepUnsent) optional reconcile binding unavailable");
             return false;
         }
     }
@@ -738,7 +738,7 @@ public class KeepUnsentMessagesHook {
             }
             ModuleLog.line("(Eclipse 2 | KeepUnsent) ❌ thread entry not found");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | KeepUnsent) ❌ thread entry: " + t);
+            ModuleLog.error("(Eclipse 2 | KeepUnsent) ❌ thread entry: " + t);
         }
     }
 
@@ -781,7 +781,7 @@ public class KeepUnsentMessagesHook {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | KeepUnsent) local history lookup unavailable");
+            ModuleLog.error("(Eclipse 2 | KeepUnsent) local history lookup unavailable");
         }
     }
 
@@ -814,7 +814,7 @@ public class KeepUnsentMessagesHook {
             String[] media = ChatExportHook.mediaForMessage(json, type);
             if (media != null) UnsentMedia.save(messageId, media[0], media[2]);
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | KeepUnsent) media address not read");
+            ModuleLog.error("(Eclipse 2 | KeepUnsent) media address not read");
         }
     }
 

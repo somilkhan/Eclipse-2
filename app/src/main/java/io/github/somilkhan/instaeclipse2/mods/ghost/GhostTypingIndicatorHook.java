@@ -90,7 +90,7 @@ public class GhostTypingIndicatorHook {
                         return;
 
                     } catch (Throwable e) {
-                        ModuleLog.line("(Eclipse 2 | TypingBlock): ❌ Hook error: " + e.getMessage());
+                        ModuleLog.error("(Eclipse 2 | TypingBlock): ❌ Hook error: " + e.getMessage());
                         FeatureStatusTracker.setBroken("GhostTyping", String.valueOf(e));
                     }
                 }
@@ -100,7 +100,7 @@ public class GhostTypingIndicatorHook {
             FeatureStatusTracker.setMissing("GhostTyping");
 
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | TypingBlock): ❌ Exception: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | TypingBlock): ❌ Exception: " + t.getMessage());
         }
     }
 }

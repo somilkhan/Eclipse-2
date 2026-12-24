@@ -53,7 +53,7 @@ public final class TextTranslator {
         } catch (ActivityNotFoundException e) {
             return false;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Translate) ⚠️ " + t);
+            ModuleLog.error("(Eclipse 2 | Translate) ⚠️ " + t);
             return false;
         }
     }

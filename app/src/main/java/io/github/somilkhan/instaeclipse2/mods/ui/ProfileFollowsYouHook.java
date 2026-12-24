@@ -105,7 +105,7 @@ public class ProfileFollowsYouHook {
                     + (followedByGetter != null ? followedByGetter.getName() : "via hashed accessor"));
             FeatureStatusTracker.setHooked("ProfileFollowsYou");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 
@@ -133,7 +133,7 @@ public class ProfileFollowsYouHook {
                 Object user = viewedUser(frag);
                 if (user != null && sameUser(user, userId)) apply(frag, followedBy);
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ follow result: " + t);
+                ModuleLog.error(TAG + "⚠️ follow result: " + t);
             }
         });
     }
@@ -198,7 +198,7 @@ public class ProfileFollowsYouHook {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ apply: " + t);
+            ModuleLog.error(TAG + "⚠️ apply: " + t);
         }
     }
 
@@ -247,7 +247,7 @@ public class ProfileFollowsYouHook {
             pushBio(bio, line);
             return true;
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ line: " + t);
+            ModuleLog.error(TAG + "⚠️ line: " + t);
             return false;
         }
     }

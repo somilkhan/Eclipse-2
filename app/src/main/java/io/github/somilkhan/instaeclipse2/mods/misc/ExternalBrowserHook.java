@@ -44,7 +44,7 @@ public class ExternalBrowserHook {
             FeatureStatusTracker.setHooked("OpenLinksExternally");
             ModuleLog.line("(Eclipse 2 | ExtBrowser) " + (n > 0 ? "✅" : "⚠️") + " hooked execStartActivity x" + n);
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | ExtBrowser) ❌ install: " + t);
+            ModuleLog.error("(Eclipse 2 | ExtBrowser) ❌ install: " + t);
             FeatureStatusTracker.setBroken("OpenLinksExternally", "install failed");
         }
     }
@@ -68,7 +68,7 @@ public class ExternalBrowserHook {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             ModuleLog.probe("(Eclipse 2 | ExtBrowser) opening externally: " + target.getHost());
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | ExtBrowser) ⚠️ redirect: " + t);
+            ModuleLog.error("(Eclipse 2 | ExtBrowser) ⚠️ redirect: " + t);
         }
     }
 

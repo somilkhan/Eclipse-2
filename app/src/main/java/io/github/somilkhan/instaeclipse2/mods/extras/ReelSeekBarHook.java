@@ -60,7 +60,7 @@ public final class ReelSeekBarHook {
                     } catch (Throwable t) {
                         if (!loggedFailure) {
                             loggedFailure = true;
-                            ModuleLog.line(TAG + "draw failed, using Instagram's bar: " + t);
+                            ModuleLog.error(TAG + "draw failed, using Instagram's bar: " + t);
                         }
                     }
                 }
@@ -77,7 +77,7 @@ public final class ReelSeekBarHook {
             FeatureStatusTracker.setHooked("reelSeekBarTint");
             ModuleLog.line(TAG + "✅ " + BAR_CLASS);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
             FeatureStatusTracker.setMissing("ReelSeekBar", "the Reels seek bar was not found in this Instagram version");
             FeatureStatusTracker.setMissing("reelSeekBarTint", "the Reels seek bar was not found in this Instagram version");
         }
@@ -104,7 +104,7 @@ public final class ReelSeekBarHook {
         } catch (Throwable t) {
             if (!loggedFailure) {
                 loggedFailure = true;
-                ModuleLog.line(TAG + "feed draw failed, using the plain bar: " + t);
+                ModuleLog.error(TAG + "feed draw failed, using the plain bar: " + t);
             }
             return false;
         }

@@ -115,7 +115,7 @@ public final class EmployeeConfigOverride {
             ModuleLog.line(TAG + (installed ? "✅ " : "❌ ") + "hooked " + targets.size()
                     + " MobileConfig getter(s); id " + (employeeId == 0 ? "learned on first gate call" : employeeId));
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 }

@@ -108,7 +108,7 @@ public class InstantUploadHook {
                             ModuleLog.line("(Eclipse 2 | InstantUpload) ✅ swapped in gallery bitmap");
                         }
                     } catch (Throwable t) {
-                        ModuleLog.line("(Eclipse 2 | InstantUpload) ❌ swap: " + t);
+                        ModuleLog.error("(Eclipse 2 | InstantUpload) ❌ swap: " + t);
                     }
                 }
             };
@@ -117,7 +117,7 @@ public class InstantUploadHook {
             FeatureStatusTracker.setHooked("UploadInstants");
             ModuleLog.line("(Eclipse 2 | InstantUpload) ✅ capture handler hooked");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | InstantUpload) ⚠️ swap install: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | InstantUpload) ⚠️ swap install: " + t.getMessage());
             FeatureStatusTracker.setBroken("UploadInstants");
         }
     }
@@ -238,7 +238,7 @@ public class InstantUploadHook {
             }
             ModuleLog.line("(Eclipse 2 | InstantUpload) ✅ camera-open hooked (" + n + " VM methods)");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | InstantUpload) ⚠️ camera-open: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | InstantUpload) ⚠️ camera-open: " + t.getMessage());
         }
     }
 
@@ -286,7 +286,7 @@ public class InstantUploadHook {
             lifecycleRegistered = true;
             ModuleLog.line("(Eclipse 2 | InstantUpload) ✅ lifecycle registered");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | InstantUpload) ❌ lifecycle: " + t);
+            ModuleLog.error("(Eclipse 2 | InstantUpload) ❌ lifecycle: " + t);
         }
     }
 
@@ -551,7 +551,7 @@ public class InstantUploadHook {
             watchCamera();
             ModuleLog.line("(Eclipse 2 | InstantUpload) ✅ gallery chip injected");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | InstantUpload) ❌ chip: " + t);
+            ModuleLog.error("(Eclipse 2 | InstantUpload) ❌ chip: " + t);
         }
     }
 
@@ -691,13 +691,13 @@ public class InstantUploadHook {
                                 io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(act, I18n.t(act, R.string.ig_instant_upload_ready),
                                         Toast.LENGTH_LONG).show();
                             } catch (Throwable t) {
-                                ModuleLog.line("(Eclipse 2 | InstantUpload) ❌ result: " + t);
+                                ModuleLog.error("(Eclipse 2 | InstantUpload) ❌ result: " + t);
                             }
                         }
                     });
             ModuleLog.line("(Eclipse 2 | InstantUpload) ✅ picker-result hooked");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | InstantUpload) ⚠️ picker-result: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | InstantUpload) ⚠️ picker-result: " + t.getMessage());
         }
     }
 
@@ -728,7 +728,7 @@ public class InstantUploadHook {
             }
             return bmp;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | InstantUpload) ❌ decode: " + t);
+            ModuleLog.error("(Eclipse 2 | InstantUpload) ❌ decode: " + t);
             return null;
         }
     }

@@ -44,7 +44,7 @@ public final class MenuHoldTip {
             SharedPreferences p = prefs(context);
             if (p != null && !p.getBoolean(KEY_SHOWN, false)) p.edit().putBoolean(KEY_SHOWN, true).apply();
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Tip) could not save the menu tip state: " + t);
+            ModuleLog.error("(Eclipse 2 | Tip) could not save the menu tip state: " + t);
         }
     }
 
@@ -58,7 +58,7 @@ public final class MenuHoldTip {
             java.lang.ref.WeakReference<Activity> host = new java.lang.ref.WeakReference<>(activity);
             new Handler(Looper.getMainLooper()).postDelayed(() -> tryShow(host, 1), FIRST_TRY_MS);
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Tip) menu tip not scheduled: " + t);
+            ModuleLog.error("(Eclipse 2 | Tip) menu tip not scheduled: " + t);
         }
     }
 
@@ -98,7 +98,7 @@ public final class MenuHoldTip {
             });
             ModuleLog.line("(Eclipse 2 | Tip) showed the menu tip");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Tip) menu tip failed: " + t);
+            ModuleLog.error("(Eclipse 2 | Tip) menu tip failed: " + t);
         }
     }
 

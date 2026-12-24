@@ -115,7 +115,7 @@ public class CommentSearchHook {
                         if (takesVm) out.add(m);
                     }
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "⚠️ builders: " + t);
+                    ModuleLog.error(TAG + "⚠️ builders: " + t);
                     FeatureStatusTracker.lookupFailed();
                 }
                 return out;
@@ -153,7 +153,7 @@ public class CommentSearchHook {
                             if (Modifier.isStatic(m.getModifiers())) { out.add(m); break; }
                         }
                     } catch (Throwable t) {
-                        ModuleLog.line(TAG + "⚠️ serializer: " + t);
+                        ModuleLog.error(TAG + "⚠️ serializer: " + t);
                     }
                     return out;
                 });
@@ -171,7 +171,7 @@ public class CommentSearchHook {
                                 catch (NoSuchMethodException ignored) {}
                             }
                         } catch (Throwable t) {
-                            ModuleLog.line(TAG + "⚠️ json writer: " + t);
+                            ModuleLog.error(TAG + "⚠️ json writer: " + t);
                         }
                         return out;
                     });
@@ -183,7 +183,7 @@ public class CommentSearchHook {
                 }
                 ModuleLog.line(TAG + "comment json: serializer=" + (commentSerializer != null) + " factory=" + (jsonFactory != null));
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ comment json: " + t);
+                ModuleLog.error(TAG + "⚠️ comment json: " + t);
             }
             int mappers = hookRowMapper(bridge, cl);
             List<Method> fragmentMethods = DexKitCache.methods("CommentSearch.fragmentOvc", cl, () -> {
@@ -198,7 +198,7 @@ public class CommentSearchHook {
                         break;
                     }
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "⚠️ fragment: " + t);
+                    ModuleLog.error(TAG + "⚠️ fragment: " + t);
                 }
                 return out;
             });
@@ -218,7 +218,7 @@ public class CommentSearchHook {
             ModuleLog.line(TAG + "✅ vm " + vm.getName() + " builders=" + builders + " rowMappers=" + mappers + " fragments=" + frags);
             if (builders > 0 && frags > 0) FeatureStatusTracker.setHooked("CommentSearch");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 
@@ -236,7 +236,7 @@ public class CommentSearchHook {
                     if (Modifier.isStatic(c.getModifiers()) && java.util.Arrays.asList(c.getParameterTypes()).contains(comment)) out.add(c);
                 }
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ row mapper: " + t);
+                ModuleLog.error(TAG + "⚠️ row mapper: " + t);
             }
             return out;
         })) {
@@ -253,7 +253,7 @@ public class CommentSearchHook {
                 });
                 n++;
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ row mapper hook: " + t);
+                ModuleLog.error(TAG + "⚠️ row mapper hook: " + t);
             }
         }
         return n;
@@ -365,7 +365,7 @@ public class CommentSearchHook {
             ROW_CACHE.put(c, row);
             return row;
         } catch (Throwable t) {
-            if (!rowLogged) { rowLogged = true; ModuleLog.line(TAG + "⚠️ comment json: " + (t.getCause() != null ? t.getCause() : t)); }
+            if (!rowLogged) { rowLogged = true; ModuleLog.error(TAG + "⚠️ comment json: " + (t.getCause() != null ? t.getCause() : t)); }
             return null;
         }
     }
@@ -438,7 +438,7 @@ public class CommentSearchHook {
             try {
                 showSearch(v.getContext());
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ search dialog: " + t);
+                ModuleLog.error(TAG + "⚠️ search dialog: " + t);
             }
         };
         // In the sheet header the bottom sheet's touch handling swallows the click (DOWN/UP reach
@@ -504,7 +504,7 @@ public class CommentSearchHook {
                     return;
                 }
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ header pill: " + t);
+                ModuleLog.error(TAG + "⚠️ header pill: " + t);
             }
         }
 
@@ -557,7 +557,7 @@ public class CommentSearchHook {
                 g.addView(overlay, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ pill: " + t);
+            ModuleLog.error(TAG + "⚠️ pill: " + t);
         }
     }
 
@@ -1099,7 +1099,7 @@ public class CommentSearchHook {
                                     : "<img class=media loading=lazy src=\"" + name + "\" onerror=\"this.remove()\">");
                         }
                         ModuleLog.line(TAG + "post media: " + pi + " item(s) for " + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(mediaId));
-                    } catch (Throwable t) { ModuleLog.line(TAG + "post media failed: " + t); }
+                    } catch (Throwable t) { ModuleLog.error(TAG + "post media failed: " + t); }
                 }
                 Map<String, List<String[]>> kids = new java.util.HashMap<>();
                 Set<String> ids = new java.util.HashSet<>();
@@ -1215,7 +1215,7 @@ public class CommentSearchHook {
                                     try {
                                         writeCommentsLocally(ctx, file, page, media, cCount);
                                     } catch (Throwable t) {
-                                        ModuleLog.line(TAG + "❌ local export: " + t);
+                                        ModuleLog.error(TAG + "❌ local export: " + t);
                                         MAIN.post(() -> io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_toast_download_failed, String.valueOf(t.getMessage())), Toast.LENGTH_SHORT).show());
                                     }
                                 }, "IE-CommentExport").start();
@@ -1229,13 +1229,13 @@ public class CommentSearchHook {
                         ModuleLog.line(TAG + "delegated comment export (" + cCount + " comments, "
                                 + media.size() + " media) to companion service");
                     } catch (Throwable t) {
-                        ModuleLog.line(TAG + "comment export delegate failed, writing locally: " + t);
+                        ModuleLog.error(TAG + "comment export delegate failed, writing locally: " + t);
                     }
                 }
 
                 if (!delegated) writeCommentsLocally(ctx, file, h.toString(), media, cCount);
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "❌ export: " + t);
+                ModuleLog.error(TAG + "❌ export: " + t);
                 MAIN.post(() -> io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_toast_download_failed, String.valueOf(t.getMessage())), Toast.LENGTH_SHORT).show());
             }
         }).start();
@@ -1446,7 +1446,7 @@ public class CommentSearchHook {
             ModuleLog.line(TAG + "load all: opening the sheet to full height");
             return true;
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ expand sheet: " + t);
+            ModuleLog.error(TAG + "⚠️ expand sheet: " + t);
             return false;
         }
     }
@@ -1578,7 +1578,7 @@ public class CommentSearchHook {
             if (clicked > 0) ModuleLog.line(TAG + "load all: opened " + clicked + " reply thread(s)");
             return clicked;
         } catch (Throwable t) {
-            logA11y(String.valueOf(t.getCause() != null ? t.getCause() : t));
+            logA11yError(String.valueOf(t.getCause() != null ? t.getCause() : t));
             return 0;
         }
     }
@@ -1596,6 +1596,10 @@ public class CommentSearchHook {
 
     private static void logA11y(String msg) {
         ModuleLog.line(TAG + "replies: " + msg);
+    }
+
+    private static void logA11yError(String msg) {
+        ModuleLog.error(TAG + "replies: " + msg);
     }
 
     /** RecyclerView scrolls directly; other lists (Compose) get a synthetic upward drag. */

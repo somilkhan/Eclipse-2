@@ -46,7 +46,7 @@ public final class NoteReshareHook {
                     if (m != null && m.getParameterCount() == 2 && m.getParameterTypes()[0] == m.getDeclaringClass()
                             && m.getParameterTypes()[1] == int[].class) add(found, m.getDeclaringClass());
                 }
-            } catch (Throwable t) { ModuleLog.line(TAG + t); }
+            } catch (Throwable t) { ModuleLog.error(TAG + t); }
             readers = new ArrayList<>(found);
             DexKitCache.saveMethods(CACHE, readers);
         }

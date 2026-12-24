@@ -86,7 +86,7 @@ public final class UnsentMedia {
                 trim(folder, FeatureCatalog.num("unsent_media_mb") * MB);
                 ModuleLog.line("(Eclipse 2 | UnsentMedia) saved one file");
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | UnsentMedia) " + t.getClass().getSimpleName());
+                ModuleLog.error("(Eclipse 2 | UnsentMedia) " + t.getClass().getSimpleName());
             } finally {
                 //noinspection ResultOfMethodCallIgnored
                 part.delete();

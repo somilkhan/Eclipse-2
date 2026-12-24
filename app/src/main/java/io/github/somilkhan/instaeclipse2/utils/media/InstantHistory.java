@@ -56,7 +56,7 @@ public class InstantHistory {
                 cache.add(new StoryCache.Entry(o.optString("id"), o.optString("author"), o.optString("url"),
                         o.optBoolean("video"), o.optString("path"), o.optLong("at"), o.optLong("expiringAt")));
             }
-        } catch (Throwable t) { ModuleLog.line("(Eclipse 2 | InstantHistory) load failed: " + t); }
+        } catch (Throwable t) { ModuleLog.error("(Eclipse 2 | InstantHistory) load failed: " + t); }
         prune();
     }
 
@@ -73,7 +73,7 @@ public class InstantHistory {
             }
             // temp file + rename: a crash mid-write keeps the previous version intact
             io.github.somilkhan.instaeclipse2.utils.core.AtomicFiles.write(f, arr.toString());
-        } catch (Throwable t) { ModuleLog.line("(Eclipse 2 | InstantHistory) save failed: " + t); }
+        } catch (Throwable t) { ModuleLog.error("(Eclipse 2 | InstantHistory) save failed: " + t); }
     }
 
     /** Drops entries whose file is gone, then the oldest while over the size cap; deletes their files. */
@@ -127,7 +127,7 @@ public class InstantHistory {
                 prune();
             }
             ModuleLog.line("(Eclipse 2 | InstantHistory) saved instant " + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(id) + " by " + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(author));
-        } catch (Throwable t) { ModuleLog.line("(Eclipse 2 | InstantHistory) capture failed: " + t); }
+        } catch (Throwable t) { ModuleLog.error("(Eclipse 2 | InstantHistory) capture failed: " + t); }
     }
 
     private static boolean download(String urlStr, File out) {
@@ -143,7 +143,7 @@ public class InstantHistory {
             }
             return out.length() > 0;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | InstantHistory) download failed: " + t);
+            ModuleLog.error("(Eclipse 2 | InstantHistory) download failed: " + t);
             //noinspection ResultOfMethodCallIgnored
             out.delete();
             return false;

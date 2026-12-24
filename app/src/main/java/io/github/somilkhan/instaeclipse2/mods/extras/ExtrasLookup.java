@@ -38,7 +38,7 @@ final class ExtrasLookup {
         try {
             m = finder.find();
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Extras): " + key + " lookup failed: " + t);
+            ModuleLog.error("(Eclipse 2 | Extras): " + key + " lookup failed: " + t);
             io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.lookupFailed();
             return null; // not remembered: the next start looks again
         }

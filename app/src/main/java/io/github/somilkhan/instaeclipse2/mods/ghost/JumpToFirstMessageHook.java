@@ -218,7 +218,7 @@ public class JumpToFirstMessageHook {
             DexKitCache.saveString(EMPTY_CONTEXT_KEY, found);
             ModuleLog.line("(Eclipse 2 | JumpFirst) empty coroutine context = " + found);
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | JumpFirst) ⚠️ empty context lookup: " + t);
+            ModuleLog.error("(Eclipse 2 | JumpFirst) ⚠️ empty context lookup: " + t);
         }
     }
 
@@ -250,7 +250,7 @@ public class JumpToFirstMessageHook {
             }
             return true;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | JumpFirst) ⚠️ inject: " + t);
+            ModuleLog.error("(Eclipse 2 | JumpFirst) ⚠️ inject: " + t);
             return true;
         }
     }
@@ -1218,7 +1218,7 @@ public class JumpToFirstMessageHook {
                 list.scrollBy(0, toward);
                 jumpToPosition(end);
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | JumpFirst) ⚠️ toOldest: " + t);
+                ModuleLog.error("(Eclipse 2 | JumpFirst) ⚠️ toOldest: " + t);
             }
         }
 
@@ -1232,7 +1232,7 @@ public class JumpToFirstMessageHook {
                 manager.getClass().getMethod("scrollToPosition", int.class).invoke(manager, position);
                 return true;
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | JumpFirst) ⚠️ scrollToPosition: " + t);
+                ModuleLog.error("(Eclipse 2 | JumpFirst) ⚠️ scrollToPosition: " + t);
                 return false;
             }
         }
@@ -1285,7 +1285,7 @@ public class JumpToFirstMessageHook {
                 int by = top.getTop() - list.getPaddingTop();
                 if (by != 0) list.scrollBy(0, by);
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | JumpFirst) ⚠️ align top: " + t);
+                ModuleLog.error("(Eclipse 2 | JumpFirst) ⚠️ align top: " + t);
             }
             return true;
         }
@@ -1375,7 +1375,7 @@ public class JumpToFirstMessageHook {
             }
         } catch (Throwable t) {
             // What was found so far stands.
-            ModuleLog.line("(Eclipse 2 | JumpFirst) ⚠️ readSnapshot: " + t);
+            ModuleLog.error("(Eclipse 2 | JumpFirst) ⚠️ readSnapshot: " + t);
         }
         return snap;
     }
@@ -1413,7 +1413,7 @@ public class JumpToFirstMessageHook {
             snap.boundLastStamp = snap.boundLastView == null || snap.boundLastView == snap.boundView
                     ? snap.boundStamp : stampOfBoundView(list, snap.boundLastView);
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | JumpFirst) ⚠️ readCountFreeSnapshot: " + t);
+            ModuleLog.error("(Eclipse 2 | JumpFirst) ⚠️ readCountFreeSnapshot: " + t);
         }
         return snap;
     }
@@ -1519,7 +1519,7 @@ public class JumpToFirstMessageHook {
             }
             return null;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | JumpFirst) ⚠️ findComposeList: " + t);
+            ModuleLog.error("(Eclipse 2 | JumpFirst) ⚠️ findComposeList: " + t);
             return null;
         }
     }
@@ -1578,7 +1578,7 @@ public class JumpToFirstMessageHook {
             }
             return null;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | JumpFirst) ⚠️ hitOnComposeView: " + t);
+            ModuleLog.error("(Eclipse 2 | JumpFirst) ⚠️ hitOnComposeView: " + t);
             return null;
         }
     }
@@ -1642,7 +1642,7 @@ public class JumpToFirstMessageHook {
             }
             return null;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | JumpFirst) ⚠️ compose graph search: " + t);
+            ModuleLog.error("(Eclipse 2 | JumpFirst) ⚠️ compose graph search: " + t);
             return null;
         }
     }
@@ -1734,7 +1734,7 @@ public class JumpToFirstMessageHook {
                 info.firstVisibleSource = "visibleList";
             }
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | JumpFirst) ⚠️ readComposeInfo: " + t);
+            ModuleLog.error("(Eclipse 2 | JumpFirst) ⚠️ readComposeInfo: " + t);
         }
         return info;
     }
@@ -2554,7 +2554,7 @@ public class JumpToFirstMessageHook {
             ViewAnimator row = endRow(list);
             return row == null ? END_NONE : row.getDisplayedChild();
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | JumpFirst) ⚠️ endState: " + t);
+            ModuleLog.error("(Eclipse 2 | JumpFirst) ⚠️ endState: " + t);
             return END_NONE;
         }
     }
@@ -2569,7 +2569,7 @@ public class JumpToFirstMessageHook {
             ModuleLog.line("(Eclipse 2 | JumpFirst) tapping Instagram's old-end row (child " + row.getDisplayedChild() + ")");
             return tappable.performClick();
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | JumpFirst) ⚠️ pressEnd: " + t);
+            ModuleLog.error("(Eclipse 2 | JumpFirst) ⚠️ pressEnd: " + t);
             return false;
         }
     }

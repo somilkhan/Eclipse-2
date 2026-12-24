@@ -60,7 +60,7 @@ final class Presence {
             }
             activeNow = found;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Presence): " + t);
+            ModuleLog.error("(Eclipse 2 | Presence): " + t);
         }
         return activeNow;
     }

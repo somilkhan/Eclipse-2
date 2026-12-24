@@ -277,7 +277,7 @@ public final class OwnUpdate {
             for (View c = tab; c != null; c = c.getParent() instanceof View p ? p : null)
                 if (c.isClickable() && c.isEnabled()) return c.performClick();
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "profile tab: " + t.getClass().getSimpleName());
+            ModuleLog.error(TAG + "profile tab: " + t.getClass().getSimpleName());
         }
         return false;
     }
@@ -312,7 +312,7 @@ public final class OwnUpdate {
             Context app = ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx;
             MediaIndex.report(app, "an_log", b);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "log: " + t.getClass().getSimpleName());
+            ModuleLog.error(TAG + "log: " + t.getClass().getSimpleName());
         }
     }
 

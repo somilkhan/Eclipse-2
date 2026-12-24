@@ -129,7 +129,7 @@ public class SavedOnProfileHook {
             ModuleLog.line(TAG + "✅ " + factory.getDeclaringClass().getName() + "." + factory.getName()
                     + " / " + (navigator != null ? navigator : navMake));
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 
@@ -185,7 +185,7 @@ public class SavedOnProfileHook {
             bar.addView(btn, 0);
             if (!logged) { logged = true; ModuleLog.line(TAG + "button added"); }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ inject: " + t);
+            ModuleLog.error(TAG + "⚠️ inject: " + t);
         }
     }
 
@@ -234,7 +234,7 @@ public class SavedOnProfileHook {
                 navigator.invoke(null, saved, act, session);
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ open: " + t);
+            ModuleLog.error(TAG + "⚠️ open: " + t);
         }
     }
 }

@@ -83,7 +83,7 @@ public class IgThemeHook {
             FeatureStatusTracker.setHooked("CustomTheme");
             ModuleLog.line("(Eclipse 2 | Theme): hooks installed enabled=" + FeatureFlags.customThemeEnabled);
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Theme): hook failed", t);
+            ModuleLog.error("(Eclipse 2 | Theme): hook failed", t);
         }
     }
 

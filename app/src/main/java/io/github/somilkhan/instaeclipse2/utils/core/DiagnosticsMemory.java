@@ -86,7 +86,7 @@ public final class DiagnosticsMemory {
             } catch (SecurityException refused) {
                 // The settings sync already explains a refusal.
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2) Diagnostics: could not leave the report with the app: " + t.getClass().getSimpleName());
+                ModuleLog.error("(Eclipse 2) Diagnostics: could not leave the report with the app: " + t.getClass().getSimpleName());
             }
         });
     }

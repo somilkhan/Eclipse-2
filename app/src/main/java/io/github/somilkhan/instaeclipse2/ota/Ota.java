@@ -83,7 +83,7 @@ public final class Ota {
 
         /** It couldn't be started: never try this one again. */
         public void broken(Throwable why) {
-            log(OtaManifest.name(build) + " couldn't start, using the installed version: " + why);
+            error(OtaManifest.name(build) + " couldn't start, using the installed version: " + why);
             try { store.markBad(build); } catch (IOException ignored) { }
         }
     }
@@ -108,12 +108,12 @@ public final class Ota {
             OtaStore.Try t = store.beginTry(u.build, android.os.Process.myPid(), System.currentTimeMillis(), OtaExits.of(host.packageName));
             urgent = t != OtaStore.Try.GO;
             if (t == OtaStore.Try.GIVE_UP) {
-                log(OtaManifest.name(u.build) + " kept crashing Instagram; using the installed version");
+                error(OtaManifest.name(u.build) + " kept crashing Instagram; using the installed version");
                 return null;
             }
             return new Picked(store.apk(u), u.build, store);
         } catch (Throwable t) {
-            log("updates skipped: " + t);
+            error("updates skipped: " + t);
             return null;
         }
     }
@@ -154,7 +154,7 @@ public final class Ota {
             if (!local && !check.due(now, urgent)) return;
             log("updates: " + check.run(now, ownBuild(), running, version(host), () -> local || !metered()));
         } catch (Throwable t) {
-            log("updates: " + t);
+            error("updates: " + t);
         }
     }
 
@@ -190,5 +190,9 @@ public final class Ota {
         }
     }
 
-    public static void log(String s) { Log.i(TAG, "(Eclipse 2 | OTA) " + s); }
+    /** Status line: debug and preview builds only. */
+    public static void log(String s) { if (BuildConfig.VERBOSE_LOG) Log.i(TAG, "(Eclipse 2 | OTA) " + s); }
+
+    /** A failure (caught error, rollback, crashing update): always written. */
+    public static void error(String s) { Log.i(TAG, "(Eclipse 2 | OTA) " + s); }
 }

@@ -92,7 +92,7 @@ public class GhostPermanentViewHook {
                 try {
                     target = methods.get(0).getMethodInstance(classLoader);
                 } catch (Throwable t) {
-                    ModuleLog.line("(Eclipse 2 | ViewOnceMedia) ❌ Could not resolve method: " + t);
+                    ModuleLog.error("(Eclipse 2 | ViewOnceMedia) ❌ Could not resolve method: " + t);
                     return;
                 }
             }
@@ -107,7 +107,7 @@ public class GhostPermanentViewHook {
             ModuleLog.line("(Eclipse 2 | ViewOnceMedia) ✅ hooked");
 
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | ViewOnceMedia) ❌ " + t);
+            ModuleLog.error("(Eclipse 2 | ViewOnceMedia) ❌ " + t);
         }
     }
 

@@ -165,7 +165,7 @@ public class PlaybackSpeedHook {
             FeatureStatusTracker.setHooked("HoldSlowMotion");
             ModuleLog.line(TAG + "✅ hold side tracking");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ hold side: " + t);
+            ModuleLog.error(TAG + "⚠️ hold side: " + t);
         }
     }
 
@@ -281,7 +281,7 @@ public class PlaybackSpeedHook {
             ModuleLog.line(TAG + "✅ hero " + set.getDeclaringClass().getName() + "." + set.getName()
                     + ", prepare " + prepare.getName());
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ hero: " + t);
+            ModuleLog.error(TAG + "⚠️ hero: " + t);
         }
     }
 
@@ -528,7 +528,7 @@ public class PlaybackSpeedHook {
                     + ", setters " + SETTERS.size());
             FeatureStatusTracker.setHooked("PlaybackSpeed");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ feed: " + t);
+            ModuleLog.error(TAG + "❌ feed: " + t);
         }
     }
 
@@ -573,7 +573,7 @@ public class PlaybackSpeedHook {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ scrubber gate (457 path): " + t);
+            ModuleLog.error(TAG + "⚠️ scrubber gate (457 path): " + t);
         }
         return null;
     }
@@ -666,7 +666,7 @@ public class PlaybackSpeedHook {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ scrubber flags (458 path): " + t);
+            ModuleLog.error(TAG + "⚠️ scrubber flags (458 path): " + t);
         }
         return null;
     }
@@ -715,7 +715,7 @@ public class PlaybackSpeedHook {
                     try {
                         f.setBoolean(r, true);
                     } catch (IllegalAccessException e) {
-                        ModuleLog.line(TAG + "⚠️ scrubber flag " + f.getName() + ": " + e);
+                        ModuleLog.error(TAG + "⚠️ scrubber flag " + f.getName() + ": " + e);
                     }
                 }
             }
@@ -796,7 +796,7 @@ public class PlaybackSpeedHook {
             ModuleLog.line(TAG + "✅ reel scrubber gate " + gate.getDeclaringClass().getName() + "." + gate.getName());
             installBaseInputs(bridge, cl, gate);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ reel scrubber: " + t);
+            ModuleLog.error(TAG + "⚠️ reel scrubber: " + t);
         }
     }
 
@@ -847,7 +847,7 @@ public class PlaybackSpeedHook {
             });
             ModuleLog.line(TAG + "✅ short reel gate " + gate.getDeclaringClass().getName() + "." + gate.getName());
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ short reel gate: " + t);
+            ModuleLog.error(TAG + "⚠️ short reel gate: " + t);
         }
     }
 
@@ -933,7 +933,7 @@ public class PlaybackSpeedHook {
                         for (Field f : flags) f.setBoolean(r, true);
                         for (Field f : limits) f.setLong(r, 0L);
                     } catch (IllegalAccessException e) {
-                        ModuleLog.line(TAG + "⚠️ scrubber config: " + e);
+                        ModuleLog.error(TAG + "⚠️ scrubber config: " + e);
                     }
                 }
             });
@@ -941,7 +941,7 @@ public class PlaybackSpeedHook {
                     + factory.getDeclaringClass().getName() + "." + factory.getName());
             installConfigReader(bridge, cl, gate, config, names, flags, limits);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ reel scrubber config: " + t);
+            ModuleLog.error(TAG + "⚠️ reel scrubber config: " + t);
         }
     }
 
@@ -995,13 +995,13 @@ public class PlaybackSpeedHook {
                             for (Field f : limits) f.setLong(c, 0L);
                         }
                     } catch (IllegalAccessException e) {
-                        ModuleLog.line(TAG + "⚠️ scrubber reader: " + e);
+                        ModuleLog.error(TAG + "⚠️ scrubber reader: " + e);
                     }
                 }
             });
             ModuleLog.line(TAG + "✅ reel scrubber reader " + reader.getDeclaringClass().getName() + "." + reader.getName());
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ reel scrubber reader: " + t);
+            ModuleLog.error(TAG + "⚠️ reel scrubber reader: " + t);
         }
     }
 
@@ -1081,7 +1081,7 @@ public class PlaybackSpeedHook {
                 ModuleLog.line(TAG + "speed " + s + "× via " + m.getDeclaringClass().getName() + "." + m.getName());
                 return true;
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ set speed: " + t);
+                ModuleLog.error(TAG + "⚠️ set speed: " + t);
             }
         }
         return false;

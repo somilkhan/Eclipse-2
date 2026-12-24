@@ -146,7 +146,7 @@ public final class LockCommands {
         try {
             app.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (RuntimeException e) {
-            ModuleLog.line("(Eclipse 2) could not open " + pkg + ": " + e);
+            ModuleLog.error("(Eclipse 2) could not open " + pkg + ": " + e);
         }
     }
 

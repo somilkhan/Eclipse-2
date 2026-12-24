@@ -104,7 +104,7 @@ public final class GlassTabBarHook {
             Method apply = DexKitCache.loadMethod(CACHE_APPLY, cl);
             if (apply != null) hookApply(apply);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "early: " + t);
+            ModuleLog.error(TAG + "early: " + t);
         }
     }
 
@@ -140,7 +140,7 @@ public final class GlassTabBarHook {
                 });
                 n++;
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "texture video: " + name + " " + t.getClass().getSimpleName());
+                ModuleLog.error(TAG + "texture video: " + name + " " + t.getClass().getSimpleName());
             }
         }
         if (n > 0) ModuleLog.line(TAG + "✅ videos play in a TextureView so the glass bar can blur them (" + n + " hooks)");
@@ -199,7 +199,7 @@ public final class GlassTabBarHook {
             if (apply != null) hookApply(apply);
             if (FeatureFlags.glassTabBar) FeatureStatusTracker.setHooked("GlassTabBar");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 
@@ -877,7 +877,7 @@ public final class GlassTabBarHook {
             controller.applyNow();
             liftReels(bar);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ watch: " + t);
+            ModuleLog.error(TAG + "⚠️ watch: " + t);
         }
     }
 
@@ -908,7 +908,7 @@ public final class GlassTabBarHook {
                 }
             });
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ adaptive touch: " + t);
+            ModuleLog.error(TAG + "⚠️ adaptive touch: " + t);
         }
     }
 
@@ -1056,7 +1056,7 @@ public final class GlassTabBarHook {
             unsetMissing(filled, seen, 1);
             unsetMissing(stretched, seen, 2);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ reels lift: " + t);
+            ModuleLog.error(TAG + "⚠️ reels lift: " + t);
         } finally {
             seen.clear();
             liftScratch.clear();
@@ -1285,7 +1285,7 @@ public final class GlassTabBarHook {
             try {
                 tab.setBackground(new BubbleDrawable(bg, tab.getResources().getDisplayMetrics().density));
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ bubble: " + t);
+                ModuleLog.error(TAG + "⚠️ bubble: " + t);
                 return;
             }
         }
@@ -1436,7 +1436,7 @@ public final class GlassTabBarHook {
             float density = bar.getResources().getDisplayMetrics().density;
             bar.setBackground(new GlassDrawable(bar, cd.getColor(), density));
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ fixed glass: " + t);
+            ModuleLog.error(TAG + "⚠️ fixed glass: " + t);
         }
     }
 
@@ -1536,7 +1536,7 @@ public final class GlassTabBarHook {
         try {
             draw = c.getDeclaredMethod("draw", Canvas.class);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ pill draw(): " + t);
+            ModuleLog.error(TAG + "❌ pill draw(): " + t);
             pillHooked = true;
             return;
         }
@@ -1754,7 +1754,7 @@ public final class GlassTabBarHook {
                     moved = GlassLook.setUniforms(lensShader, m, w, h, radius, density, p);
                 } catch (Throwable t) {
                     GlassLook.broken = true;
-                    ModuleLog.line(TAG + "⚠️ lens: " + t);
+                    ModuleLog.error(TAG + "⚠️ lens: " + t);
                     return false;
                 }
             }
@@ -1764,7 +1764,7 @@ public final class GlassTabBarHook {
                     fx = GlassLook.effect(p, density, lens ? lensShader : null);
                 } catch (Throwable t) {
                     GlassLook.broken = true;
-                    ModuleLog.line(TAG + "⚠️ lens: " + t);
+                    ModuleLog.error(TAG + "⚠️ lens: " + t);
                     return false;
                 }
                 blur.setRenderEffect(fx);

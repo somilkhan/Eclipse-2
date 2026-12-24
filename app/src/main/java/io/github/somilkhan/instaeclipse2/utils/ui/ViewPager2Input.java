@@ -142,7 +142,7 @@ public final class ViewPager2Input {
             ModuleLog.line("(Eclipse 2 | ViewPager2) user-input field not found");
             userInputFieldTried = true;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | ViewPager2) user-input field: " + t);
+            ModuleLog.error("(Eclipse 2 | ViewPager2) user-input field: " + t);
         }
         return null;
     }
@@ -179,7 +179,7 @@ public final class ViewPager2Input {
             m.setAccessible(true);
             return setter = m;
         } catch (NoSuchMethodException e) {
-            ModuleLog.line("(Eclipse 2 | ViewPager2) setUserInputEnabled missing: using the field");
+            ModuleLog.error("(Eclipse 2 | ViewPager2) setUserInputEnabled missing: using the field");
             return null;
         }
     }

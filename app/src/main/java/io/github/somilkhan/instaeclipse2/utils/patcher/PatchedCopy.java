@@ -129,7 +129,7 @@ public final class PatchedCopy {
         } catch (Stopped e) {
             throw e;
         } catch (Exception e) {
-            ModuleLog.line("[patcher] saving a copy failed", e);
+            ModuleLog.error("[patcher] saving a copy failed", e);
             String why = e.getMessage();
             return Result.failed(target.where, why == null ? e.getClass().getSimpleName() : why);
         }
@@ -145,7 +145,7 @@ public final class PatchedCopy {
             throw e;
         } catch (RuntimeException e) {
             // Android still says the name is taken: keep the copy under a new name instead.
-            ModuleLog.line("[patcher] saving as " + name + " failed, trying a new name", e);
+            ModuleLog.error("[patcher] saving as " + name + " failed, trying a new name", e);
             return toDownloadsAs(cr, patched, numbered(name, 1), stopped);
         }
     }
@@ -206,11 +206,11 @@ public final class PatchedCopy {
                     cr.delete(row, null, null);
                     ModuleLog.line("[patcher] dropped a stale Download entry for " + name);
                 } catch (RuntimeException e) {
-                    ModuleLog.line("[patcher] could not drop a stale Download row", e);
+                    ModuleLog.error("[patcher] could not drop a stale Download row", e);
                 }
             }
         } catch (RuntimeException e) {
-            ModuleLog.line("[patcher] could not look for a stale Download row", e);
+            ModuleLog.error("[patcher] could not look for a stale Download row", e);
         }
     }
 
@@ -260,7 +260,7 @@ public final class PatchedCopy {
                 }
             }
         } catch (RuntimeException e) {
-            ModuleLog.line("[patcher] could not look for an unfinished copy", e);
+            ModuleLog.error("[patcher] could not look for an unfinished copy", e);
         }
     }
 

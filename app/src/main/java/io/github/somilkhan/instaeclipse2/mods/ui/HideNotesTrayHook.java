@@ -51,7 +51,7 @@ public class HideNotesTrayHook {
             }
             if (n > 0) FeatureStatusTracker.setHooked("HideNotesTray");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ compose tray: " + t);
+            ModuleLog.error(TAG + "⚠️ compose tray: " + t);
             FeatureStatusTracker.setBroken("HideNotesTray", String.valueOf(t));
         }
         // IG 457: the inbox tray is the composable lambda that lays out the LazyRow tagged
@@ -89,7 +89,7 @@ public class HideNotesTrayHook {
             ModuleLog.line(TAG + "✅ Hooked " + ctor.getDeclaringClass().getName() + ".<init>");
             FeatureStatusTracker.setHooked("HideNotesTray");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 
@@ -117,7 +117,7 @@ public class HideNotesTrayHook {
             if (n > 0) FeatureStatusTracker.setHooked("HideNotesTray");
             return n > 0;
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ tagged tray: " + t);
+            ModuleLog.error(TAG + "⚠️ tagged tray: " + t);
             FeatureStatusTracker.setBroken("HideNotesTray", String.valueOf(t));
             return false;
         }

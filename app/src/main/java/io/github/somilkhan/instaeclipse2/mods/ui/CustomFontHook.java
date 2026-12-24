@@ -171,7 +171,7 @@ public class CustomFontHook {
             }
             try {
                 XposedHelpers.callStaticMethod(Typeface.class, "setDefault", Typeface.DEFAULT);
-            } catch (Throwable t) { ModuleLog.line("(Eclipse 2 | Font) setDefault: " + t); }
+            } catch (Throwable t) { ModuleLog.error("(Eclipse 2 | Font) setDefault: " + t); }
             try {
                 @SuppressWarnings("unchecked")
                 java.util.Map<String, Typeface> orig = (java.util.Map<String, Typeface>)
@@ -186,7 +186,7 @@ public class CustomFontHook {
                     n++;
                 }
                 XposedHelpers.setStaticObjectField(Typeface.class, "sSystemFontMap", map);
-            } catch (Throwable t) { ModuleLog.line("(Eclipse 2 | Font) system map: " + t); }
+            } catch (Throwable t) { ModuleLog.error("(Eclipse 2 | Font) system map: " + t); }
         } finally {
             loading.set(Boolean.FALSE);
         }
@@ -233,11 +233,11 @@ public class CustomFontHook {
                                     io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(act,
                                             "Couldn't load that font file", android.widget.Toast.LENGTH_SHORT).show();
                                 }
-                            } catch (Throwable t) { ModuleLog.line("(Eclipse 2 | Font) result: " + t); }
+                            } catch (Throwable t) { ModuleLog.error("(Eclipse 2 | Font) result: " + t); }
                         }
                     });
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Font) ⚠️ font/emoji picker result hook failed, picked files won't be saved: " + t);
+            ModuleLog.error("(Eclipse 2 | Font) ⚠️ font/emoji picker result hook failed, picked files won't be saved: " + t);
         }
     }
 
@@ -321,7 +321,7 @@ public class CustomFontHook {
                 synchronized (patchedSources) { patchedSources.add(repl); }
                 n++;
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | Font) in-place: " + t);
+                ModuleLog.error("(Eclipse 2 | Font) in-place: " + t);
                 break; // field not writable here: the static swaps below still apply
             }
         }
@@ -344,7 +344,7 @@ public class CustomFontHook {
             userFont = Typeface.createFromFile(path);
             loadedFrom = path;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Font) load failed: " + t);
+            ModuleLog.error("(Eclipse 2 | Font) load failed: " + t);
             userFont = null;
         } finally {
             loading.set(Boolean.FALSE);
@@ -398,7 +398,7 @@ public class CustomFontHook {
             }
             comboKey = key;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Emoji) combo build failed: " + t);
+            ModuleLog.error("(Eclipse 2 | Emoji) combo build failed: " + t);
             combo = getUserFont();
         }
         return combo;
@@ -433,7 +433,7 @@ public class CustomFontHook {
             loadedFrom = FeatureFlags.customFontPath;
             return true;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Font) saveFont: " + t);
+            ModuleLog.error("(Eclipse 2 | Font) saveFont: " + t);
             return false;
         }
     }
@@ -475,7 +475,7 @@ public class CustomFontHook {
             ModuleLog.line("(Eclipse 2 | " + (emoji ? "Emoji" : "Font") + ") downloaded set: " + catalogId);
             return true;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Font) applyDownloaded: " + t);
+            ModuleLog.error("(Eclipse 2 | Font) applyDownloaded: " + t);
             return false;
         } finally {
             tmp.delete();
@@ -557,7 +557,7 @@ public class CustomFontHook {
             ModuleLog.line("(Eclipse 2 | Emoji) ✅ hook installed (emoji2 loader worker x" + n + ")");
             return true;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Emoji) ⚠️ worker hook: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | Emoji) ⚠️ worker hook: " + t.getMessage());
             return false;
         }
     }
@@ -610,7 +610,7 @@ public class CustomFontHook {
             combo = null; // force rebuild with the new emoji font
             return true;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Emoji) saveEmoji: " + t);
+            ModuleLog.error("(Eclipse 2 | Emoji) saveEmoji: " + t);
             return false;
         }
     }

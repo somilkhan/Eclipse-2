@@ -83,12 +83,12 @@ public class BackgroundPlayHook {
                     ModuleLog.line(TAG + "✅ player pause " + m.getDeclaringClass().getName() + "." + m.getName()
                             + "(" + params + ")");
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "skip one candidate: " + t);
+                    ModuleLog.error(TAG + "skip one candidate: " + t);
                 FeatureStatusTracker.setBroken("KeepVideoPlayingBackground", String.valueOf(t));
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ player lookup failed: " + t);
+            ModuleLog.error(TAG + "❌ player lookup failed: " + t);
             FeatureStatusTracker.setBroken("KeepVideoPlayingBackground", String.valueOf(t));
         }
 
@@ -128,7 +128,7 @@ public class BackgroundPlayHook {
             app.registerActivityLifecycleCallbacks(new Lifecycle());
             lifecycleRegistered = true;
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "lifecycle register failed: " + t);
+            ModuleLog.error(TAG + "lifecycle register failed: " + t);
         }
     }
 

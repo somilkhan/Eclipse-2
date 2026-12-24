@@ -42,7 +42,7 @@ public final class ReelsQualityHold {
                 tab.setTag(io.github.somilkhan.instaeclipse2.R.id.ie_reels_quality_hold, null);
             }
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | ReelsQualityHold) ❌ " + t);
+            ModuleLog.error("(Eclipse 2 | ReelsQualityHold) ❌ " + t);
         }
     }
 }

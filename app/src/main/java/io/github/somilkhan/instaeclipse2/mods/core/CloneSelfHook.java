@@ -82,7 +82,7 @@ public final class CloneSelfHook {
             }
             authorities = authorityMap(pkg, list);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "providers: " + t);
+            ModuleLog.error(TAG + "providers: " + t);
         }
         hookAuthorities(ctx);
         hookPackageNames();
@@ -106,7 +106,7 @@ public final class CloneSelfHook {
             // FileProvider builds its content:// links with Uri.Builder.
             XposedBridge.hookMethod(Uri.Builder.class.getMethod("authority", String.class), firstArg);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "uri builder: " + t);
+            ModuleLog.error(TAG + "uri builder: " + t);
         }
         try {
             // FileProvider reads its folders from the provider it finds under the old name.
@@ -117,7 +117,7 @@ public final class CloneSelfHook {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "resolve provider: " + t);
+            ModuleLog.error(TAG + "resolve provider: " + t);
         }
     }
 
@@ -135,7 +135,7 @@ public final class CloneSelfHook {
             // targets, resolve results), and the copy must still be able to open it.
             XposedBridge.hookMethod(Intent.class.getMethod("setPackage", String.class), firstArg);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "package names: " + t);
+            ModuleLog.error(TAG + "package names: " + t);
         }
     }
 }

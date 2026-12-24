@@ -132,14 +132,14 @@ public final class CompanionSync {
                         io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.invalidate();
                         io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeHook.refreshCurrentActivity();
                     } catch (Throwable t) {
-                        ModuleLog.line("(Eclipse 2) Sync: theme refresh failed: " + t);
+                        ModuleLog.error("(Eclipse 2) Sync: theme refresh failed: " + t);
                     }
                 });
             }
             ModuleLog.line("(Eclipse 2) Sync: applied " + applied + " setting(s) changed in the companion app");
             return true;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2) Sync: companion pull failed: " + t);
+            ModuleLog.error("(Eclipse 2) Sync: companion pull failed: " + t);
             return false;
         }
     }
@@ -194,7 +194,7 @@ public final class CompanionSync {
             refused(context, denied, "read settings from");
             return null;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2) Sync: companion pull via provider unavailable: " + t.getClass().getSimpleName());
+            ModuleLog.error("(Eclipse 2) Sync: companion pull via provider unavailable: " + t.getClass().getSimpleName());
             return null;
         }
     }
@@ -266,7 +266,7 @@ public final class CompanionSync {
         } catch (Throwable t) {
             // Companion not installed / too old (no provider): the ACTION_REQUEST_PREFS reply
             // still syncs when the companion is opened while Instagram is running.
-            ModuleLog.line("(Eclipse 2) Sync: companion push failed: " + t);
+            ModuleLog.error("(Eclipse 2) Sync: companion push failed: " + t);
         }
     }
 
@@ -330,7 +330,7 @@ public final class CompanionSync {
                     : io.github.somilkhan.instaeclipse2.R.string.ig_sync_denied_untrusted);
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(screen, text, android.widget.Toast.LENGTH_LONG).show();
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2) Sync: notice not shown: " + t);
+            ModuleLog.error("(Eclipse 2) Sync: notice not shown: " + t);
         }
         return true;
     }

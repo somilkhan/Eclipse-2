@@ -95,7 +95,7 @@ final class AbrQualityHook {
             ModuleLog.line(TAG + ": ✅ ABR evaluator " + evaluator.getName() + " x" + hooked);
             return true;
         } catch (Throwable t) {
-            ModuleLog.line(TAG + ": ❌ ABR install – " + t);
+            ModuleLog.error(TAG + ": ❌ ABR install – " + t);
             return false;
         }
     }
@@ -138,7 +138,7 @@ final class AbrQualityHook {
                 ModuleLog.line(TAG + ": playing fixed track " + id + " (wanted " + desired + ", offered" + sides + ")");
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + ": ❌ ABR apply – " + t);
+            ModuleLog.error(TAG + ": ❌ ABR apply – " + t);
         }
     }
 

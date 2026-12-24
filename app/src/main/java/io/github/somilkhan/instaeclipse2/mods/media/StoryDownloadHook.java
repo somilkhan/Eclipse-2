@@ -187,7 +187,7 @@ public class StoryDownloadHook {
                     if (!run.pacer.isEnabled()) Thread.sleep(400); // previous fixed gap when pacing is off
                 } catch (Throwable t) {
                     tally.failed();
-                    ModuleLog.line("(Eclipse 2 | Highlight) item: " + t);
+                    ModuleLog.error("(Eclipse 2 | Highlight) item: " + t);
                 }
             }
             run.finish();
@@ -211,7 +211,7 @@ public class StoryDownloadHook {
             }
             ModuleLog.line("(Eclipse 2 | Highlight) reel class " + (reelClass != null ? reelClass.getName() : "not found"));
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Highlight) " + t);
+            ModuleLog.error("(Eclipse 2 | Highlight) " + t);
         }
         try {
             videoVersionIntfClass = MediaClassNames.loadFirst(classLoader, MediaClassNames.VIDEO_VERSION_INTF);
@@ -279,7 +279,7 @@ public class StoryDownloadHook {
                         try {
                             Context c = AndroidAppHelper.currentApplication();
                             add.invoke(p.thisObject, I18n.t(c, R.string.ig_highlight_download_all), (View.OnClickListener) v -> trayDownload(h));
-                        } catch (Throwable t) { ModuleLog.line("(Eclipse 2 | HighlightTray) legacy row: " + t); }
+                        } catch (Throwable t) { ModuleLog.error("(Eclipse 2 | HighlightTray) legacy row: " + t); }
                     }
                 });
             }
@@ -303,7 +303,7 @@ public class StoryDownloadHook {
                             @SuppressWarnings("unchecked") List<Object> list = (List<Object>) p.args[0];
                             try { list.addAll(rows); }
                             catch (UnsupportedOperationException e) { List<Object> copy = new ArrayList<>(list); copy.addAll(rows); p.args[0] = copy; }
-                        } catch (Throwable t) { ModuleLog.line("(Eclipse 2 | HighlightTray) popup row: " + t); }
+                        } catch (Throwable t) { ModuleLog.error("(Eclipse 2 | HighlightTray) popup row: " + t); }
                     }
                 });
             }
@@ -311,7 +311,7 @@ public class StoryDownloadHook {
             ModuleLog.line("(Eclipse 2 | HighlightTray) ✅ " + helper.getName() + " legacy=" + (addRow != null && legacyItems != null)
                     + " popup=" + (popupSet != null && rowFactory != null) + " loader=" + (loaderGetter != null && loaderFetch != null));
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | HighlightTray) " + t);
+            ModuleLog.error("(Eclipse 2 | HighlightTray) " + t);
         }
     }
 
@@ -362,7 +362,7 @@ public class StoryDownloadHook {
                     if (p.length == 2 && p[0] == loaderRegister.getParameterTypes()[0] && p[1] == String.class) loaderUnregister = m;
                 }
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | HighlightTray) loader: " + t);
+            ModuleLog.error("(Eclipse 2 | HighlightTray) loader: " + t);
         }
     }
 
@@ -417,7 +417,7 @@ public class StoryDownloadHook {
                 if (pendingLoads.remove(cb)) io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_toast_no_media_for_post), Toast.LENGTH_SHORT).show();
             }, 20000);
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | HighlightTray) load: " + t);
+            ModuleLog.error("(Eclipse 2 | HighlightTray) load: " + t);
         }
     }
 
@@ -440,7 +440,7 @@ public class StoryDownloadHook {
                     break;
                 } catch (Throwable ignored) {}
             }
-        } catch (Throwable t) { ModuleLog.line("(Eclipse 2 | StoryCache) expiring getter: " + t); }
+        } catch (Throwable t) { ModuleLog.error("(Eclipse 2 | StoryCache) expiring getter: " + t); }
     }
 
     /**
@@ -467,7 +467,7 @@ public class StoryDownloadHook {
             }
             if (n > 0) FeatureStatusTracker.setHooked("CacheStories");
             ModuleLog.line("(Eclipse 2 | StoryCache) capture hook: " + n + " method(s)");
-        } catch (Throwable t) { ModuleLog.line("(Eclipse 2 | StoryCache) ⚠️ capture hook: " + t.getMessage()); }
+        } catch (Throwable t) { ModuleLog.error("(Eclipse 2 | StoryCache) ⚠️ capture hook: " + t.getMessage()); }
     }
 
     private void captureFromReelItem(Object reelItem) {
@@ -500,7 +500,7 @@ public class StoryDownloadHook {
             final String fid = id, fauthor = author; final long fexp = expiring;
             FeedVideoDownloadHook.executor.submit(() ->
                     io.github.somilkhan.instaeclipse2.utils.media.StoryCache.capture(fid, fauthor, url, video, fexp));
-        } catch (Throwable t) { ModuleLog.line("(Eclipse 2 | StoryCache) captureFromReelItem: " + t); }
+        } catch (Throwable t) { ModuleLog.error("(Eclipse 2 | StoryCache) captureFromReelItem: " + t); }
     }
 
     // ── Hook 1: inject "Download" into the story options button list ──────────
@@ -530,7 +530,7 @@ public class StoryDownloadHook {
                 try { out.add(md.getMethodInstance(cl)); } catch (Throwable ignored) {}
             }
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Story) ❌ click dispatchers: " + t);
+            ModuleLog.error("(Eclipse 2 | Story) ❌ click dispatchers: " + t);
         }
         if (!out.isEmpty()) io.github.somilkhan.instaeclipse2.utils.core.DexKitCache.saveMethods("StoryClickDispatchers", out);
         return out;
@@ -636,7 +636,7 @@ public class StoryDownloadHook {
             ModuleLog.line("(Eclipse 2 | Story) button injector hooked " + hooked + " builder(s)");
             if (hooked == 0) ModuleLog.line("(Eclipse 2 | Story) ❌ No CharSequence[] return type candidate found");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Story) ❌ Button builder DexKit: " + t);
+            ModuleLog.error("(Eclipse 2 | Story) ❌ Button builder DexKit: " + t);
         }
     }
 
@@ -723,7 +723,7 @@ public class StoryDownloadHook {
             }
             ModuleLog.line("(Eclipse 2 | Story) Highlight injector hooked " + hooked + " builder(s)");
         } catch (Throwable error) {
-            ModuleLog.line("(Eclipse 2 | Story) Highlight menu binding failed: " + error.getClass().getSimpleName());
+            ModuleLog.error("(Eclipse 2 | Story) Highlight menu binding failed: " + error.getClass().getSimpleName());
         }
     }
 
@@ -743,7 +743,7 @@ public class StoryDownloadHook {
                             .returnType("void")
                             .usingStrings("[INTERNAL] Pause Playback")));
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Story) ❌ Click handler DexKit: " + t);
+            ModuleLog.error("(Eclipse 2 | Story) ❌ Click handler DexKit: " + t);
             return;
         }
         if (methods == null || methods.isEmpty()) {
@@ -791,7 +791,7 @@ public class StoryDownloadHook {
                                 if (args[i] instanceof CharSequence) { args[i] = "[INTERNAL] Resume Playback"; break; }
                             io.github.somilkhan.instaeclipse2.compat.XposedBridge.invokeOriginalMethod(method, self, args);
                         } catch (Throwable t) {
-                            ModuleLog.line("(Eclipse 2 | Story) resume after speed: " + t);
+                            ModuleLog.error("(Eclipse 2 | Story) resume after speed: " + t);
                         }
                     };
                     if (ctx != null) PlaybackSpeedHook.showChooser(ctx, resume);
@@ -1026,7 +1026,7 @@ public class StoryDownloadHook {
             return new StoryMediaOptions(imageUrl, videoUrl, modelSaysVideo);
 
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Story) extractStoryMediaOptions error: " + t);
+            ModuleLog.error("(Eclipse 2 | Story) extractStoryMediaOptions error: " + t);
         }
         return null;
     }
@@ -1438,7 +1438,7 @@ public class StoryDownloadHook {
 
             ModuleLog.line("(Eclipse 2 | Story | Username) ❌ username not found on ReelItem methods");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Story | Username) ❌ Exception: " + t);
+            ModuleLog.error("(Eclipse 2 | Story | Username) ❌ Exception: " + t);
         }
         return null;
     }
@@ -1511,7 +1511,7 @@ public class StoryDownloadHook {
             dlg.secondary(ctx.getString(android.R.string.cancel), null);
             dlg.show();
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Story) format dialog failed: " + t);
+            ModuleLog.error("(Eclipse 2 | Story) format dialog failed: " + t);
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_toast_download_failed,
                     t.getMessage()), Toast.LENGTH_SHORT).show();
         }

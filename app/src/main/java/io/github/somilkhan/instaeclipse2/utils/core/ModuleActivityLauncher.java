@@ -35,7 +35,7 @@ public final class ModuleActivityLauncher {
             if (extras != null) intent.putExtras(extras);
             return io.github.somilkhan.instaeclipse2.utils.ipc.CompanionBridge.launchActivity(activity, intent);
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Launcher): failed " + activityClassName + " -> " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | Launcher): failed " + activityClassName + " -> " + t.getMessage());
             return false;
         }
     }

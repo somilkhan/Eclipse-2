@@ -161,7 +161,7 @@ public final class FullScreenHomeHook {
                     restore();
                 }
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "check failed: " + t);
+                ModuleLog.error(TAG + "check failed: " + t);
                 restore();
             }
         }
@@ -205,7 +205,7 @@ public final class FullScreenHomeHook {
                     decor.setSystemUiVisibility((now & ~LEGACY_FLAGS) | (savedFlags & LEGACY_FLAGS));
                 }
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "restore failed: " + t);
+                ModuleLog.error(TAG + "restore failed: " + t);
             }
         }
 

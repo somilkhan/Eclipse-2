@@ -50,7 +50,7 @@ public class ConfigManager {
                 );
                 ModuleLog.line("Eclipse 2 | ✅ Default config restored.");
             } catch (Exception e) {
-                ModuleLog.line("Eclipse 2 | ❌ Default config restore failed: " + e.getMessage());
+                ModuleLog.error("Eclipse 2 | ❌ Default config restore failed: " + e.getMessage());
                 if (HostCommands.answerConfig(request, false)) return;
                 new Handler(Looper.getMainLooper()).post(() ->
                         io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context.getApplicationContext(),
@@ -78,7 +78,7 @@ public class ConfigManager {
                     ModuleLog.line("Eclipse 2 | ✅ JSON imported into mc_overrides.json");
                 });
             } catch (Exception e) {
-                ModuleLog.line("Eclipse 2 | ❌ Import failed: " + e.getMessage());
+                ModuleLog.error("Eclipse 2 | ❌ Import failed: " + e.getMessage());
                 if (HostCommands.answerConfig(request, false)) return;
                 new Handler(Looper.getMainLooper()).post(() ->
                         io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context.getApplicationContext(), I18n.t(context, R.string.ig_toast_config_import_failed), Toast.LENGTH_LONG).show()

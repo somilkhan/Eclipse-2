@@ -29,4 +29,6 @@
     <string name="logs_save_failed">Protokoll konnte nicht gespeichert werden</string>
     <string name="logs_status_updated">Aktualisiert · %1$s</string>
     <string name="logs_status_updated_only">Aktualisiert</string>
+    <string name="logs_empty_release_title">Keine Probleme protokolliert</string>
+    <string name="logs_empty_release_body">Diese Version protokolliert nur Fehler. Wenn in Instagram etwas schiefgeht, erscheint es hier. Tippe auf Aktualisieren, um erneut zu prüfen.</string>
 </resources>

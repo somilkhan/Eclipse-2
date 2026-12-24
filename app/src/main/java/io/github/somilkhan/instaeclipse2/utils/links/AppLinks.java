@@ -97,7 +97,7 @@ public final class AppLinks {
                     }
                 }
             } catch (PackageManager.NameNotFoundException | RuntimeException e) {
-                ModuleLog.line("[links] could not read the state", e);
+                ModuleLog.error("[links] could not read the state", e);
             }
         }
         if (all.isEmpty()) {
@@ -131,7 +131,7 @@ public final class AppLinks {
             ShizukuShell.run(LinkCommands.select(pkg, user, hosts));
             return true;
         } catch (IOException | RuntimeException e) {
-            ModuleLog.line("[links] could not turn the addresses on", e);
+            ModuleLog.error("[links] could not turn the addresses on", e);
             return false;
         }
     }

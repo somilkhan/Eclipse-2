@@ -48,7 +48,7 @@ final class SolidGpu {
     static synchronized void failed(boolean bar, Throwable t) {
         if (bar) tubeFailed = true;
         else dotsFailed = true;
-        ModuleLog.line(TAG + "⚠️ " + (bar ? "story bar" : "typing dots") + " draw failed, using the Canvas look: " + t);
+        ModuleLog.error(TAG + "⚠️ " + (bar ? "story bar" : "typing dots") + " draw failed, using the Canvas look: " + t);
     }
 
     @Nullable
@@ -57,7 +57,7 @@ final class SolidGpu {
         try {
             return new RuntimeShader(src);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ " + name + " did not compile, using the Canvas look: " + t.getMessage());
+            ModuleLog.error(TAG + "⚠️ " + name + " did not compile, using the Canvas look: " + t.getMessage());
             return null;
         }
     }

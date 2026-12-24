@@ -52,7 +52,7 @@ public final class UnsentNotifier {
             if (open != null) b.setContentIntent(PendingIntent.getActivity(ctx, 0, open, PendingIntent.FLAG_IMMUTABLE));
             nm.notify(TAG, threadId == null ? 0 : threadId.hashCode(), b.build());
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | UnsentNotifier) " + t.getClass().getSimpleName());
+            ModuleLog.error("(Eclipse 2 | UnsentNotifier) " + t.getClass().getSimpleName());
         }
     }
 

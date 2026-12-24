@@ -203,7 +203,7 @@ final class HistoryScreen {
                     refresh();
                 });
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | History) ⚠️ not read: " + t);
+                ModuleLog.error("(Eclipse 2 | History) ⚠️ not read: " + t);
             }
         });
         size();
@@ -268,7 +268,7 @@ final class HistoryScreen {
             dialog.dismiss();
             DialogUtils.closeMenu();
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | History) ⚠️ not opened: " + t);
+            ModuleLog.error("(Eclipse 2 | History) ⚠️ not opened: " + t);
         }
     }
 

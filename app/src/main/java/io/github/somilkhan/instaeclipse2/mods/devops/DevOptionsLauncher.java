@@ -64,7 +64,7 @@ public final class DevOptionsLauncher {
         try {
             resolve(bridge);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "resolve failed: " + t);
+            ModuleLog.error(TAG + "resolve failed: " + t);
         }
         ModuleLog.line(TAG + "launcher=" + describe(launcher) + ", gate=" + describe(gate));
         if (gate != null && FeatureFlags.isDevEnabled) hookGate(gate);
@@ -139,7 +139,7 @@ public final class DevOptionsLauncher {
                 }
                 if (best != null) gate = bind(byKey.get(best));
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "gate fallback failed: " + t);
+                ModuleLog.error(TAG + "gate fallback failed: " + t);
             }
         }
 
@@ -165,7 +165,7 @@ public final class DevOptionsLauncher {
             r.setAccessible(true);
             return r;
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "bind failed for " + m.getDescriptor() + ": " + t);
+            ModuleLog.error(TAG + "bind failed for " + m.getDescriptor() + ": " + t);
             return null;
         }
     }
@@ -186,7 +186,7 @@ public final class DevOptionsLauncher {
             });
             ModuleLog.line(TAG + "gate hooked: " + describe(m));
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "gate hook failed: " + t);
+            ModuleLog.error(TAG + "gate hook failed: " + t);
         }
     }
 
@@ -226,7 +226,7 @@ public final class DevOptionsLauncher {
             return true;
         } catch (Throwable t) {
             Throwable cause = t instanceof java.lang.reflect.InvocationTargetException && t.getCause() != null ? t.getCause() : t;
-            ModuleLog.line(TAG + "direct launch failed: " + cause);
+            ModuleLog.error(TAG + "direct launch failed: " + cause);
             return false;
         }
     }

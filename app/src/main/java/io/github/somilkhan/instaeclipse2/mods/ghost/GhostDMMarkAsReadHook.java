@@ -62,7 +62,7 @@ public class GhostDMMarkAsReadHook {
                     a.runOnUiThread(() -> registerOnHeaderVisible(a));
                 });
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | GhostMarkRead) ⚠️ hook " + act + ": " + t);
+                ModuleLog.error("(Eclipse 2 | GhostMarkRead) ⚠️ hook " + act + ": " + t);
             }
         }
         try {
@@ -101,7 +101,7 @@ public class GhostDMMarkAsReadHook {
                 }
             });
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2): Ghost hook failed: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2): Ghost hook failed: " + t.getMessage());
         }
     }
 
@@ -168,7 +168,7 @@ public class GhostDMMarkAsReadHook {
                     }
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | GhostMarkRead) ⚠️ refresh: " + t);
+                ModuleLog.error("(Eclipse 2 | GhostMarkRead) ⚠️ refresh: " + t);
             }
         });
     }
@@ -408,7 +408,7 @@ public class GhostDMMarkAsReadHook {
             }
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_toast_seen_sent), Toast.LENGTH_SHORT).show();
         } catch (Exception e) {
-            ModuleLog.line("(Eclipse 2): mark as read failed: " + e);
+            ModuleLog.error("(Eclipse 2): mark as read failed: " + e);
         }
     }
 

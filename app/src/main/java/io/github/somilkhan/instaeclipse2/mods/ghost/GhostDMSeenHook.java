@@ -83,7 +83,7 @@ public class GhostDMSeenHook {
             localSeenMode = hookExecutor(bridge);
         } catch (Throwable t) {
             localSeenMode = false;
-            ModuleLog.line("(Eclipse 2 | GhostModeSeen): ⚠️ executor lookup failed: " + t);
+            ModuleLog.error("(Eclipse 2 | GhostModeSeen): ⚠️ executor lookup failed: " + t);
         }
         if (!localSeenMode) {
             ModuleLog.line("(Eclipse 2 | GhostModeSeen): ⚠️ seen executor not found, blocking the sender (chats stay unread locally)");
@@ -179,13 +179,13 @@ public class GhostDMSeenHook {
                         return;
 
                     } catch (Throwable e) {
-                        ModuleLog.line("(Eclipse 2 | GhostModeSeen): ❌ Hook error: " + e.getMessage());
+                        ModuleLog.error("(Eclipse 2 | GhostModeSeen): ❌ Hook error: " + e.getMessage());
                     }
                 }
             }
 
         } catch (Throwable e) {
-            ModuleLog.line("(Eclipse 2 | GhostModeSeen): ❌ DexKit exception: " + e.getMessage());
+            ModuleLog.error("(Eclipse 2 | GhostModeSeen): ❌ DexKit exception: " + e.getMessage());
         }
     }
 
@@ -250,7 +250,7 @@ public class GhostDMSeenHook {
             ModuleLog.line("(Eclipse 2 | GhostModeSeen): sent held-back seen for thread " + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(threadId));
             return true;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | GhostModeSeen): ⚠️ replay failed: " + t);
+            ModuleLog.error("(Eclipse 2 | GhostModeSeen): ⚠️ replay failed: " + t);
             return false;
         } finally {
             FORCE_SEND.remove();
@@ -302,7 +302,7 @@ public class GhostDMSeenHook {
                     + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(threadId));
             return true;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | GhostModeSeen): ⚠️ dispatchSeen failed: " + t);
+            ModuleLog.error("(Eclipse 2 | GhostModeSeen): ⚠️ dispatchSeen failed: " + t);
             return false;
         } finally {
             FORCE_SEND.remove();
@@ -317,7 +317,7 @@ public class GhostDMSeenHook {
             m.invoke(null, userSession, threadKey, unread);
             return true;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | GhostModeSeen): ⚠️ markThreadUnread failed: " + t);
+            ModuleLog.error("(Eclipse 2 | GhostModeSeen): ⚠️ markThreadUnread failed: " + t);
             return false;
         }
     }
@@ -378,7 +378,7 @@ public class GhostDMSeenHook {
             ModuleLog.line("(Eclipse 2 | GhostModeSeen): sent held-back seen for thread " + id + " (executor)");
             return true;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | GhostModeSeen): ⚠️ executor replay failed: " + t);
+            ModuleLog.error("(Eclipse 2 | GhostModeSeen): ⚠️ executor replay failed: " + t);
             return false;
         }
     }
@@ -441,7 +441,7 @@ public class GhostDMSeenHook {
                 } catch (Throwable t) {
                     // Never let the receipt go out because of a failure here.
                     param.setResult(null);
-                    ModuleLog.line("(Eclipse 2 | GhostModeSeen): ⚠️ executor hook: " + t);
+                    ModuleLog.error("(Eclipse 2 | GhostModeSeen): ⚠️ executor hook: " + t);
                 }
             }
         });

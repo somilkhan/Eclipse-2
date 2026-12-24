@@ -85,7 +85,7 @@ public final class GlassMenuHook {
                 try {
                     if (!pw.isShowing()) prepare(pw);
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "⚠️ prepare: " + t);
+                    ModuleLog.error(TAG + "⚠️ prepare: " + t);
                 }
             }
 
@@ -97,7 +97,7 @@ public final class GlassMenuHook {
                     synchronized (styled) { g = styled.get(pw); }
                     if (g != null && pw.isShowing()) attachBlur(pw, g);
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "⚠️ blur: " + t);
+                    ModuleLog.error(TAG + "⚠️ blur: " + t);
                 }
             }
         };
@@ -107,14 +107,14 @@ public final class GlassMenuHook {
                     View.class, int.class, int.class, int.class, hook);
             n++;
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ showAsDropDown hook: " + t);
+            ModuleLog.error(TAG + "⚠️ showAsDropDown hook: " + t);
         }
         try {
             XposedHelpers.findAndHookMethod(PopupWindow.class, "showAtLocation",
                     View.class, int.class, int.class, int.class, hook);
             n++;
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ showAtLocation hook: " + t);
+            ModuleLog.error(TAG + "⚠️ showAtLocation hook: " + t);
         }
         ModuleLog.line(TAG + "pop-up hooks " + n + "/2");
     }
@@ -242,7 +242,7 @@ public final class GlassMenuHook {
                 createBlurFailed = true;
                 if (!noBlurLogged) {
                     noBlurLogged = true;
-                    ModuleLog.line(TAG + "window blur not reachable, frosted tint only: " + t);
+                    ModuleLog.error(TAG + "window blur not reachable, frosted tint only: " + t);
                 }
             }
         }
@@ -350,7 +350,7 @@ public final class GlassMenuHook {
                 d.setBounds(getBounds());
             } catch (Throwable t) {
                 blur = null;
-                ModuleLog.line(TAG + "window blur drawable unusable: " + t);
+                ModuleLog.error(TAG + "window blur drawable unusable: " + t);
             }
         }
 

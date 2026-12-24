@@ -99,7 +99,7 @@ public final class ProfileSelect {
             ModuleLog.line(TAG + "installed");
             io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setHooked("ProfileSelect");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 
@@ -135,7 +135,7 @@ public final class ProfileSelect {
             }
             toggle(root);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ toggle from menu: " + t);
+            ModuleLog.error(TAG + "⚠️ toggle from menu: " + t);
         }
     }
 
@@ -495,7 +495,7 @@ public final class ProfileSelect {
                         else for (SelectedMediaDownloads.Captured child : c.children)
                             SelectedMediaDownloads.start(activity, child, child.video != null, true);
                     } catch (Throwable t) {
-                        ModuleLog.line(TAG + "skip: " + t.getClass().getSimpleName());
+                        ModuleLog.error(TAG + "skip: " + t.getClass().getSimpleName());
                     }
                 }, i * SPACING_MS);
             }

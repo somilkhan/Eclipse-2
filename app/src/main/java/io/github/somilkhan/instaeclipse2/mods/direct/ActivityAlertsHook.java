@@ -67,11 +67,11 @@ public final class ActivityAlertsHook {
         }
         try { typing(bridge, cl); } catch (Throwable t) {
             FeatureStatusTracker.setMissing("TypingAlerts");
-            ModuleLog.line(TAG + "typing: " + t);
+            ModuleLog.error(TAG + "typing: " + t);
         }
         try { online(bridge, cl); } catch (Throwable t) {
             FeatureStatusTracker.setMissing("OnlineAlerts");
-            ModuleLog.line(TAG + "online: " + t);
+            ModuleLog.error(TAG + "online: " + t);
         }
     }
 

@@ -99,7 +99,7 @@ public final class GlassSheetHook {
             }
             apply(g, true);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ watch: " + t);
+            ModuleLog.error(TAG + "⚠️ watch: " + t);
         }
     }
 
@@ -181,7 +181,7 @@ public final class GlassSheetHook {
                 if (sheet != null && sheet.isShown()) applySheet(sheet, fromResume);
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ " + t);
+            ModuleLog.error(TAG + "⚠️ " + t);
         }
     }
 
@@ -265,7 +265,7 @@ public final class GlassSheetHook {
                 ModuleLog.line(TAG + "inside the sheet (#" + Integer.toHexString(color) + "):" + sb);
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ " + t);
+            ModuleLog.error(TAG + "⚠️ " + t);
         }
     }
 
@@ -501,7 +501,7 @@ public final class GlassSheetHook {
         } catch (Throwable t) {
             if (!bubbleFailLogged) {
                 bubbleFailLogged = true;
-                ModuleLog.line(TAG + "⚠️ bubble sample: " + t);
+                ModuleLog.error(TAG + "⚠️ bubble sample: " + t);
             }
         }
     }
@@ -628,7 +628,7 @@ public final class GlassSheetHook {
         } catch (Throwable t) {
             if (!bubbleFailLogged) {
                 bubbleFailLogged = true;
-                ModuleLog.line(TAG + "⚠️ painted bubble: " + t);
+                ModuleLog.error(TAG + "⚠️ painted bubble: " + t);
             }
         }
     }
@@ -704,7 +704,7 @@ public final class GlassSheetHook {
                 pageWalk = false;
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ page bubbles: " + t);
+            ModuleLog.error(TAG + "⚠️ page bubbles: " + t);
         }
     }
 
@@ -867,7 +867,7 @@ public final class GlassSheetHook {
         void follow(View v) {
             android.view.ViewTreeObserver.OnPreDrawListener pre = () -> {
                 if (on()) {
-                    try { syncBubbles(); } catch (Throwable t) { ModuleLog.once(TAG + "⚠️ bubbles sync: " + t); }
+                    try { syncBubbles(); } catch (Throwable t) { ModuleLog.errorOnce(TAG + "⚠️ bubbles sync: " + t); }
                 }
                 if (on() && v.getBackground() == this) {
                     boolean shown = v.isShown();
@@ -961,7 +961,7 @@ public final class GlassSheetHook {
                     if (!blurFailLogged) {
                         blurFailLogged = true;
                         StackTraceElement[] st = t.getStackTrace();
-                        ModuleLog.line(TAG + "⚠️ sheet blur failed, drawn without glass: " + t
+                        ModuleLog.error(TAG + "⚠️ sheet blur failed, drawn without glass: " + t
                                 + (st.length > 0 ? " at " + st[0] : ""));
                     }
                 } finally {
@@ -1013,7 +1013,7 @@ public final class GlassSheetHook {
                     moved = GlassLook.setUniforms(lensShader, m, w, h + under, Math.max(radius, 1f), density, p);
                 } catch (Throwable t) {
                     GlassLook.broken = true;
-                    ModuleLog.line(TAG + "⚠️ lens: " + t);
+                    ModuleLog.error(TAG + "⚠️ lens: " + t);
                     return false;
                 }
             }
@@ -1024,7 +1024,7 @@ public final class GlassSheetHook {
                     blur.setRenderEffect(GlassLook.effect(blurDp * density, p, lens ? lensShader : null));
                 } catch (Throwable t) {
                     GlassLook.broken = true;
-                    ModuleLog.line(TAG + "⚠️ lens: " + t);
+                    ModuleLog.error(TAG + "⚠️ lens: " + t);
                     return false;
                 }
                 effectKey = key;

@@ -84,7 +84,7 @@ public class UnsentLog {
             cache.addAll(next);
         } catch (Throwable t) {
             loadFailed = true;
-            ModuleLog.line("(Eclipse 2 | UnsentLog) local history could not be loaded");
+            ModuleLog.error("(Eclipse 2 | UnsentLog) local history could not be loaded");
         }
     }
 
@@ -93,7 +93,7 @@ public class UnsentLog {
         try {
             writeSnapshot(file(), cache);
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | UnsentLog) local history save failed");
+            ModuleLog.error("(Eclipse 2 | UnsentLog) local history save failed");
         }
     }
 

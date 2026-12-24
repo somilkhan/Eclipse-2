@@ -242,7 +242,7 @@ public final class CosmeticShader {
             p = Gpu.make(src, textures);
         } catch (Throwable t) {
             FAILED.add(key);
-            ModuleLog.line(TAG + "shader " + key + " failed: " + t);
+            ModuleLog.error(TAG + "shader " + key + " failed: " + t);
             return null;
         }
         Program old = CACHE.putIfAbsent(key, p);

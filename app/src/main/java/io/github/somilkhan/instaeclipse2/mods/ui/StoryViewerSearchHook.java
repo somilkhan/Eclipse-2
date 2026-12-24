@@ -107,7 +107,7 @@ public class StoryViewerSearchHook {
                     + " rebuild=" + (rebuild != null ? rebuild.getName() : "none"));
             FeatureStatusTracker.setHooked("StoryViewerSearch");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 
@@ -170,7 +170,7 @@ public class StoryViewerSearchHook {
                 public void afterTextChanged(Editable s) {
                     QUERIES.put(adapter, s.toString().trim().toLowerCase(Locale.ROOT));
                     try { if (rebuild != null) rebuild.invoke(adapter); } catch (Throwable t) {
-                        ModuleLog.line(TAG + "⚠️ rebuild: " + t);
+                        ModuleLog.error(TAG + "⚠️ rebuild: " + t);
                     }
                 }
             });
@@ -182,7 +182,7 @@ public class StoryViewerSearchHook {
                 parent.addView(et, parent.indexOfChild(list), lp);
                 ModuleLog.line(TAG + "search box added in " + parent.getClass().getSimpleName());
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ add box: " + t);
+                ModuleLog.error(TAG + "⚠️ add box: " + t);
             }
         });
     }

@@ -62,7 +62,7 @@ public class VideoPipHook {
                 hooked++;
                 ModuleLog.line(TAG + "✅ reel PiP gate " + gate.getDeclaringClass().getName() + "." + gate.getName());
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "❌ reel PiP gate " + gate + ": " + t);
+                ModuleLog.error(TAG + "❌ reel PiP gate " + gate + ": " + t);
                 FeatureStatusTracker.setBroken("VideoPictureInPicture", String.valueOf(t));
             }
         }
@@ -84,7 +84,7 @@ public class VideoPipHook {
                     out.put(md.getDescriptor(), md.getMethodInstance(cl));
                 }
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "gate lookup failed (" + marker + "): " + t);
+                ModuleLog.error(TAG + "gate lookup failed (" + marker + "): " + t);
             }
         }
         if (!out.isEmpty()) return new ArrayList<>(out.values());
@@ -109,7 +109,7 @@ public class VideoPipHook {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "gate lookup failed: " + t);
+            ModuleLog.error(TAG + "gate lookup failed: " + t);
         }
         return new ArrayList<>(out.values());
     }

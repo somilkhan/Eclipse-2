@@ -62,7 +62,7 @@ public final class MenuIcons {
         try {
             start();
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | MenuIcons) start: " + t);
+            ModuleLog.error("(Eclipse 2 | MenuIcons) start: " + t);
         }
     }
 
@@ -79,7 +79,7 @@ public final class MenuIcons {
                 try {
                     for (View root : rootViews()) found |= watch(root);
                 } catch (Throwable t) {
-                    ModuleLog.line("(Eclipse 2 | MenuIcons) " + t);
+                    ModuleLog.error("(Eclipse 2 | MenuIcons) " + t);
                 }
                 if (!found && ++tries[0] < 25) MAIN.postDelayed(this, 80);
             }
@@ -92,7 +92,7 @@ public final class MenuIcons {
         try {
             listen(root);
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | MenuIcons) listen: " + t);
+            ModuleLog.error("(Eclipse 2 | MenuIcons) listen: " + t);
         }
         return true;
     }
@@ -128,7 +128,7 @@ public final class MenuIcons {
         try {
             return applyUnsafe(root);
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | MenuIcons) apply: " + t);
+            ModuleLog.error("(Eclipse 2 | MenuIcons) apply: " + t);
             return false;
         }
     }

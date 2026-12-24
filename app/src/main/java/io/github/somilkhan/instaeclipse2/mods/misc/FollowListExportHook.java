@@ -110,14 +110,14 @@ public class FollowListExportHook {
                     }
                 }
             });
-            try { findPager(bridge, cl); } catch (Throwable t) { ModuleLog.line(TAG + "⚠️ pager: " + t); }
+            try { findPager(bridge, cl); } catch (Throwable t) { ModuleLog.error(TAG + "⚠️ pager: " + t); }
             ModuleLog.line(TAG + "✅ " + frag.getName() + " fullName=" + (fullNameGetter != null));
             FeatureStatusTracker.setHooked("FollowListExport");
             FeatureStatusTracker.setHooked("FollowersHistory");
             FeatureStatusTracker.setHooked("ProfileAnalyzer");
             OwnAnalyzer.ready();
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 
@@ -410,7 +410,7 @@ public class FollowListExportHook {
                     if (more) pagerLoadMore.invoke(pg);
                     if (first) { first = false; ModuleLog.line(TAG + "pager start: more=" + more); }
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "⚠️ pager: " + t);
+                    ModuleLog.error(TAG + "⚠️ pager: " + t);
                     loading = false;
                     stopped = true;
                 }
@@ -498,7 +498,7 @@ public class FollowListExportHook {
                     }
                     if (dlg != null) dlg.message(I18n.t(root.getContext(), R.string.ig_follow_export_loading, rows));
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "paced: " + t.getClass().getSimpleName());
+                    ModuleLog.error(TAG + "paced: " + t.getClass().getSimpleName());
                     finished = true;
                 }
                 if (finished) {
@@ -546,7 +546,7 @@ public class FollowListExportHook {
             new Handler(Looper.getMainLooper()).post(() ->
                     io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_follow_export_done, users.size(), file), Toast.LENGTH_LONG).show());
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ export: " + t);
+            ModuleLog.error(TAG + "❌ export: " + t);
         }
     }
 
@@ -569,7 +569,7 @@ public class FollowListExportHook {
             ModuleLog.line(TAG + "progress dialog on " + ctx.getClass().getName());
             return d;
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ dialog: " + t);
+            ModuleLog.error(TAG + "⚠️ dialog: " + t);
             return null;
         }
     }
@@ -661,7 +661,7 @@ public class FollowListExportHook {
                     io.github.somilkhan.instaeclipse2.utils.users.FollowersHistory.save(ctx, self, state);
                 } catch (Throwable t) {
                     error = t.toString();
-                    ModuleLog.line(TAG + "❌ history save: " + t);
+                    ModuleLog.error(TAG + "❌ history save: " + t);
                 }
                 ModuleLog.line(TAG + "history: " + users.size() + " followers, " + result.added.size() + " new events"
                         + (result.first ? " (first check)" : ""));
@@ -751,7 +751,7 @@ public class FollowListExportHook {
             }
             dlg.show();
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ history dialog: " + t);
+            ModuleLog.error(TAG + "⚠️ history dialog: " + t);
         }
     }
 
@@ -896,7 +896,7 @@ public class FollowListExportHook {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "\u26a0\ufe0f tab: " + t);
+            ModuleLog.error(TAG + "\u26a0\ufe0f tab: " + t);
         }
         return false;
     }

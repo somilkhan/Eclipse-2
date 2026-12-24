@@ -104,7 +104,7 @@ public final class KnownInstagrams {
         Object had = System.getProperties().putIfAbsent(CLAIM_PROPERTY, me);
         if (had == null) return true;
         try {
-            android.util.Log.w("Eclipse 2", "Eclipse 2 already started in this process by "
+            if (io.github.somilkhan.instaeclipse2.BuildConfig.VERBOSE_LOG) android.util.Log.w("Eclipse 2", "Eclipse 2 already started in this process by "
                     + had + "; " + me + " stays off");
         } catch (Throwable ignored) { } // plain JVM tests
         return false;

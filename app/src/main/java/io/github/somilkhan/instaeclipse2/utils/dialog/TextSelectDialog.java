@@ -38,7 +38,7 @@ public final class TextSelectDialog {
                 dlg.show();
                 et.requestFocus();
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | SelectText) ❌ dialog: " + t);
+                ModuleLog.error("(Eclipse 2 | SelectText) ❌ dialog: " + t);
             }
         });
     }
@@ -52,7 +52,7 @@ public final class TextSelectDialog {
             MAIN.post(() -> io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx,
                     I18n.t(ctx, R.string.ig_toast_comment_copied), Toast.LENGTH_SHORT).show());
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | SelectText) ❌ copy: " + t);
+            ModuleLog.error("(Eclipse 2 | SelectText) ❌ copy: " + t);
         }
     }
 }

@@ -71,7 +71,7 @@ public class FeedPhotoZoomHook {
                     try {
                         synchronized (PHOTOS) { PHOTOS.add((View) param.thisObject); }
                     } catch (Throwable t) {
-                        ModuleLog.line("(Eclipse 2 | PhotoZoom) ❌ attach hook: " + t);
+                        ModuleLog.error("(Eclipse 2 | PhotoZoom) ❌ attach hook: " + t);
                     }
                 }
             });
@@ -93,7 +93,7 @@ public class FeedPhotoZoomHook {
             FeatureStatusTracker.setHooked("PhotoZoom");
             ModuleLog.line("(Eclipse 2 | PhotoZoom) ✅ hook installed on " + binding.attach.getDeclaringClass().getName());
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | PhotoZoom) ❌ install: " + t);
+            ModuleLog.error("(Eclipse 2 | PhotoZoom) ❌ install: " + t);
             FeatureStatusTracker.setBroken("PhotoZoom");
         }
     }
@@ -185,7 +185,7 @@ public class FeedPhotoZoomHook {
             v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
             showZoomOverlay(v.getContext(), snapshot);
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | PhotoZoom) ❌ long-press: " + t);
+            ModuleLog.error("(Eclipse 2 | PhotoZoom) ❌ long-press: " + t);
         }
     }
 
@@ -274,7 +274,7 @@ public class FeedPhotoZoomHook {
                     dialog.show();
                 });
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | PhotoZoom) ❌ overlay: " + t);
+                ModuleLog.error("(Eclipse 2 | PhotoZoom) ❌ overlay: " + t);
             }
         });
     }

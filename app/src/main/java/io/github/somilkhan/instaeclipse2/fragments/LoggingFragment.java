@@ -757,6 +757,10 @@ public class LoggingFragment extends Fragment {
                 // No supported Instagram at all: telling the user to open it would be wrong.
                 emptyTitle.setText(R.string.logs_status_none);
                 emptyBody.setText(R.string.logs_empty_no_target_body);
+            } else if (!BuildConfig.VERBOSE_LOG) {
+                // The release writes only errors, so an empty log is the normal, healthy state.
+                emptyTitle.setText(R.string.logs_empty_release_title);
+                emptyBody.setText(R.string.logs_empty_release_body);
             } else {
                 emptyTitle.setText(R.string.logs_empty_title);
                 emptyBody.setText(R.string.logs_empty_body);
@@ -901,10 +905,8 @@ public class LoggingFragment extends Fragment {
     private void startShareExport() {
         Context ctx = getContext();
         if (ctx == null || saving) return;
-        if (loadedOnce && allEntries.isEmpty() && liveReplies.isEmpty() && !hasAnyMirrorLog(ctx)) {
-            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, R.string.logs_nothing_to_copy, Toast.LENGTH_SHORT).show();
-            return;
-        }
+        // An empty log is still worth sending: the release only records errors, and the header
+        // (versions, phone) is what a bug report needs first.
         Context app = ctx.getApplicationContext();
         Map<String, String> replies = new HashMap<>(liveReplies);
         String companionTitle = getString(R.string.logs_export_companion_section);
@@ -931,12 +933,6 @@ public class LoggingFragment extends Fragment {
                 Ui.start(now, Intent.createChooser(send, getString(R.string.logs_share)));
             });
         });
-    }
-
-    private static boolean hasAnyMirrorLog(Context ctx) {
-        File[] files = LogMirrorProvider.mirrorDir(ctx).listFiles((d, n) -> n.endsWith(".log"));
-        if (files != null) for (File f : files) if (f.length() > 0) return true;
-        return false;
     }
 
     /** Background thread. Writes the log to the cache, in place of the ones shared before; null if that failed. */
@@ -1062,6 +1058,7 @@ public class LoggingFragment extends Fragment {
         info.appVersionName = io.github.somilkhan.instaeclipse2.utils.core.CompanionPrefs.version(ctx);
         info.appVersionCode = BuildConfig.VERSION_CODE;
         info.buildType = BuildConfig.BUILD_TYPE;
+        info.build = BuildConfig.GIT_SHA;
         info.checkedInstagram = io.github.somilkhan.instaeclipse2.utils.core.IgCompat.evidenceSummary();
         info.instagram = new ArrayList<>();
         PackageManager pm = ctx.getPackageManager();

@@ -85,7 +85,7 @@ public final class BackLeavesHomeHook {
             FeatureStatusTracker.setHooked("BackLeavesHome");
             ModuleLog.line(TAG + "✅ " + back.getDeclaringClass().getName() + ".onBackPressed");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 

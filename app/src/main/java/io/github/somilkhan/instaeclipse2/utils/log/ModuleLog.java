@@ -18,8 +18,8 @@ public final class ModuleLog {
 
     private static final String TAG = "Eclipse 2";
 
-    /** Verbose/debug logging. Off by default so per-event PROBE/DEBUG chatter and the stack-walk
-     *  they trigger don't ship in release; tester builds turn it on. Normal status lines (line()) always log. */
+    /** Verbose logging: on in debug and preview (tester) builds, where every line is written. Off in the
+     *  release, which writes only caught failures ({@link #error}, {@link #errorOnce}, line with a Throwable). */
     public static volatile boolean verbose = io.github.somilkhan.instaeclipse2.BuildConfig.VERBOSE_LOG;
 
     private ModuleLog() {}
@@ -27,7 +27,7 @@ public final class ModuleLog {
     /** Debug-only line: logs nothing unless {@link #verbose} is on. Use for high-frequency or
      *  sensitive PROBE/DEBUG output so it stays out of release logs by default. */
     public static void probe(String msg) {
-        if (verbose) line(msg);
+        if (verbose) write(msg);
     }
 
     private static String getCallerInfo() {
@@ -45,20 +45,50 @@ public final class ModuleLog {
 
     private static final java.util.Set<String> onceSeen = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
-    /** Like {@link #line(String)}, but the same text is written only once per process: for failures
-     *  caught in draw or pre-draw callbacks, which would otherwise repeat on every frame. */
+    /** Like {@link #line(String)}, but the same text is written only once per process. Verbose builds only. */
     public static void once(String msg) {
-        // Numbers (sizes, hashes) don't make a failure new, so they don't fill the set.
-        if (onceSeen.size() < 256 && onceSeen.add(msg.replaceAll("\\d+", "#"))) line(msg);
+        if (verbose) onceThen(msg, false);
     }
 
+    /** Like {@link #error(String)}, but the same text is written only once per process: for failures
+     *  caught in draw or pre-draw callbacks, which would otherwise repeat on every frame. Always written. */
+    public static void errorOnce(String msg) {
+        onceThen(msg, true);
+    }
+
+    private static void onceThen(String msg, boolean always) {
+        // Numbers (sizes, hashes) don't make a failure new, so they don't fill the set.
+        if (onceSeen.size() < 256 && onceSeen.add(msg.replaceAll("\\d+", "#"))) write(msg);
+    }
+
+    /** Status and debug line: written only in verbose builds (debug and preview). The release keeps
+     *  its log for failures: use {@link #error(String)} in catch blocks. */
     public static void line(String msg) {
+        if (verbose) write(msg);
+    }
+
+    /** With a non-null Throwable this is a failure and is always written; with null it is a status line. */
+    public static void line(String msg, Throwable t) {
+        if (t != null || verbose) write(msg, t);
+    }
+
+    /** A caught failure: always written, also in the release build. */
+    public static void error(String msg) {
+        write(msg);
+    }
+
+    /** A caught failure with its stack trace: always written, also in the release build. */
+    public static void error(String msg, Throwable t) {
+        write(msg, t);
+    }
+
+    private static void write(String msg) {
         String formatted = LogRedact.line(getCallerInfo() + msg);
         Logging.append(formatted);
         Log.i(TAG, formatted);
     }
 
-    public static void line(String msg, Throwable t) {
+    private static void write(String msg, Throwable t) {
         String stackTraceStr = t != null ? Log.getStackTraceString(t) : "";
         String fullMsg = msg + (stackTraceStr.isEmpty() ? "" : "\n" + stackTraceStr);
         String formatted = LogRedact.line(getCallerInfo() + fullMsg);

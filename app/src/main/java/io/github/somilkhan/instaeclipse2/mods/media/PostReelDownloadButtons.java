@@ -87,6 +87,11 @@ public final class PostReelDownloadButtons {
         if (LOGGED.add(key)) ModuleLog.line(TAG + line);
     }
 
+    /** A caught failure, once per key: written also in the release build. */
+    private static void onceError(String key, String line) {
+        if (LOGGED.add(key)) ModuleLog.error(TAG + line);
+    }
+
     // ---- Posts --------------------------------------------------------------
 
     private static void installPosts(DexKitBridge bridge, ClassLoader cl) {
@@ -114,7 +119,7 @@ public final class PostReelDownloadButtons {
             FeatureStatusTracker.setHooked("PostDownloadButton");
             ModuleLog.line(TAG + "post bar host " + host.getName());
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ posts: " + t);
+            ModuleLog.error(TAG + "❌ posts: " + t);
         }
     }
 
@@ -171,7 +176,7 @@ public final class PostReelDownloadButtons {
                 });
             });
         } catch (Throwable t) {
-            once("post-bind", "post bind: " + t);
+            onceError("post-bind", "post bind: " + t);
         }
     }
 
@@ -192,7 +197,7 @@ public final class PostReelDownloadButtons {
             bm.recycle();
             return px;
         } catch (Throwable t) {
-            once("probe", "bar draw failed: " + t);
+            onceError("probe", "bar draw failed: " + t);
             return null;
         }
     }
@@ -298,7 +303,7 @@ public final class PostReelDownloadButtons {
             FeatureStatusTracker.setHooked("ReelDownloadButton");
             ModuleLog.line(TAG + "reel container " + layout.getName());
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ reels: " + t);
+            ModuleLog.error(TAG + "❌ reels: " + t);
         }
     }
 
@@ -355,7 +360,7 @@ public final class PostReelDownloadButtons {
                 SelectedMediaDownloads.captureAndShowPost(InlineDownloadButtons.activityOf(v), media, "reel");
             });
         } catch (Throwable t) {
-            once("reel-bind", "reel bind: " + t);
+            onceError("reel-bind", "reel bind: " + t);
         }
     }
 
@@ -431,7 +436,7 @@ public final class PostReelDownloadButtons {
             }
             return (boolean) addViewInLayout.invoke(parent, child, -1, lp, true);
         } catch (Throwable t) {
-            once("addInLayout", "add failed: " + t);
+            onceError("addInLayout", "add failed: " + t);
             return false;
         }
     }

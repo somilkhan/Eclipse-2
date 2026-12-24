@@ -106,7 +106,7 @@ public final class EdgeToEdgeHook {
             FeatureStatusTracker.setHooked("EdgeToEdge");
             ModuleLog.line(TAG + "✅ on");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 
@@ -181,7 +181,7 @@ public final class EdgeToEdgeHook {
                 moved = true;
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "story toolbar: " + t);
+            ModuleLog.error(TAG + "story toolbar: " + t);
         }
         return moved;
     }
@@ -295,7 +295,7 @@ public final class EdgeToEdgeHook {
                 if (moved && held++ < 3) return false;
                 held = 0;
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "❌ modal " + t);
+                ModuleLog.error(TAG + "❌ modal " + t);
             }
             return true;
         }
@@ -408,7 +408,7 @@ public final class EdgeToEdgeHook {
                 titleBar(a);
             } catch (Throwable t) {
                 failed = true;
-                ModuleLog.line(TAG + "❌ " + t);
+                ModuleLog.error(TAG + "❌ " + t);
             }
         }
 
@@ -532,7 +532,7 @@ public final class EdgeToEdgeHook {
                 }
             } catch (Throwable t) {
                 failed = true;
-                ModuleLog.line(TAG + "❌ keyboard " + t);
+                ModuleLog.error(TAG + "❌ keyboard " + t);
             }
         }
 

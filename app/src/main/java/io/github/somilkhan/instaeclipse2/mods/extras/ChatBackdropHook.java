@@ -75,7 +75,7 @@ public final class ChatBackdropHook {
             if (watched.add(root)) root.getViewTreeObserver().addOnGlobalLayoutListener(() -> findSoon(root));
             find(root);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ watch: " + t);
+            ModuleLog.error(TAG + "⚠️ watch: " + t);
         }
     }
 
@@ -131,7 +131,7 @@ public final class ChatBackdropHook {
             current = new WeakReference<>(b);
             watchEdit(frame);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ find: " + t);
+            ModuleLog.error(TAG + "⚠️ find: " + t);
         }
     }
 
@@ -156,7 +156,7 @@ public final class ChatBackdropHook {
             for (View root : watched.toArray(new View[0]))
                 if (root != null && root.isAttachedToWindow()) find(root);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ refresh: " + t);
+            ModuleLog.error(TAG + "⚠️ refresh: " + t);
         }
     }
 
@@ -513,7 +513,7 @@ public final class ChatBackdropHook {
                 try {
                     sr.render(s, w, h);
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "⚠️ scene: " + t);
+                    ModuleLog.error(TAG + "⚠️ scene: " + t);
                     scene = null;
                 }
             }

@@ -398,7 +398,7 @@ public class DexKitCache {
             ModuleLog.line("(DexKitCache) seed entries=" + n + " for " + igVersion);
             return true;
         } catch (Throwable t) {
-            ModuleLog.line("(DexKitCache) seed failed: " + t);
+            ModuleLog.error("(DexKitCache) seed failed: " + t);
             return false;
         }
     }
@@ -456,7 +456,7 @@ public class DexKitCache {
             ModuleLog.line("(DexKitCache) exported -> " + out);
             return true;
         } catch (Throwable t) {
-            ModuleLog.line("(DexKitCache) export failed: " + t);
+            ModuleLog.error("(DexKitCache) export failed: " + t);
             return false;
         }
     }
@@ -481,7 +481,7 @@ public class DexKitCache {
             ModuleLog.line("(DexKitCache) export entries=" + entries.length());
             return root.toString();
         } catch (Throwable t) {
-            ModuleLog.line("(DexKitCache) export failed: " + t);
+            ModuleLog.error("(DexKitCache) export failed: " + t);
             return null;
         }
     }
@@ -501,7 +501,7 @@ public class DexKitCache {
         try {
             found = resolver.get();
         } catch (Throwable t) {
-            ModuleLog.line("(DexKitCache) " + key + " resolve failed: " + t);
+            ModuleLog.error("(DexKitCache) " + key + " resolve failed: " + t);
             io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.lookupFailed();
             return new ArrayList<>();
         }

@@ -435,7 +435,7 @@ public class HideSuggestedFeedItemsHook {
                     markHookedForEnabledFlags();
                     return;
                 } catch (Throwable t) {
-                    ModuleLog.line("(Eclipse 2 | HideSuggested): ⚠️ Cache hook failed: " + t.getMessage());
+                    ModuleLog.error("(Eclipse 2 | HideSuggested): ⚠️ Cache hook failed: " + t.getMessage());
                 }
             }
         }
@@ -491,7 +491,7 @@ public class HideSuggestedFeedItemsHook {
             ModuleLog.line("(Eclipse 2 | HideSuggested): ✅ Hooked: " + targetClass);
 
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | HideSuggested): ❌ Exception: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | HideSuggested): ❌ Exception: " + t.getMessage());
         }
     }
 
@@ -531,7 +531,7 @@ public class HideSuggestedFeedItemsHook {
             }
             ModuleLog.line("(Eclipse 2 | HideLiked): ❌ has_liked getter not found");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | HideLiked): ❌ " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | HideLiked): ❌ " + t.getMessage());
         }
     }
 

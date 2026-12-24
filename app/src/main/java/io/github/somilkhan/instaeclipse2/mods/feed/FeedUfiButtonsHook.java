@@ -91,13 +91,13 @@ public final class FeedUfiButtonsHook {
         try {
             if (render != null) renderMethod = render.getMethodInstance(cl);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ bar render: " + t);
+            ModuleLog.error(TAG + "⚠️ bar render: " + t);
         }
         // Like button, likes line, captions, activity bubbles (uses the bar render's types when found).
         try {
             new FeedPostPartsHook().install(bridge, cl, context, renderMethod);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ post parts: " + t);
+            ModuleLog.error(TAG + "⚠️ post parts: " + t);
         }
         if (renderMethod == null) {
             ModuleLog.line(TAG + "❌ action bar component not found");
@@ -116,7 +116,7 @@ public final class FeedUfiButtonsHook {
         try {
             FeedPostPartsHook.installComposeRow(bridge, cl);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ compose row: " + t);
+            ModuleLog.error(TAG + "⚠️ compose row: " + t);
         }
     }
 
@@ -140,7 +140,7 @@ public final class FeedUfiButtonsHook {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ bar render query: " + t);
+            ModuleLog.error(TAG + "⚠️ bar render query: " + t);
         }
         return null;
     }
@@ -191,7 +191,7 @@ public final class FeedUfiButtonsHook {
             DexKitCache.saveString(CACHE_SAVE_FIELD, DexKitCache.encodeField(f));
             return f;
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ save flag: " + t);
+            ModuleLog.error(TAG + "⚠️ save flag: " + t);
             return null;
         }
     }
@@ -223,7 +223,7 @@ public final class FeedUfiButtonsHook {
             FeatureStatusTracker.setHooked("FeedUfiSave");
             ModuleLog.line(TAG + "✅ save: " + modelClass.getName() + "." + saveFlag.getName());
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ save hook: " + t);
+            ModuleLog.error(TAG + "❌ save hook: " + t);
             FeatureStatusTracker.setMissing("FeedUfiSave", "the save button could not be hooked");
         }
     }
@@ -323,11 +323,11 @@ public final class FeedUfiButtonsHook {
                     hooked++;
                     ModuleLog.line(TAG + "✅ save helper: " + m.getDeclaringClass().getName() + "." + m.getName());
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "⚠️ save helper candidate: " + t);
+                    ModuleLog.error(TAG + "⚠️ save helper candidate: " + t);
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ save helper query: " + t);
+            ModuleLog.error(TAG + "⚠️ save helper query: " + t);
         }
         if (hooked > 0) {
             FeatureStatusTracker.setHooked("FeedUfiSave");
@@ -381,11 +381,11 @@ public final class FeedUfiButtonsHook {
                     hooked++;
                     ModuleLog.line(TAG + "repost component " + m.getDeclaringClass().getName() + "." + m.getName());
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "⚠️ repost candidate: " + t);
+                    ModuleLog.error(TAG + "⚠️ repost candidate: " + t);
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ repost query: " + t);
+            ModuleLog.error(TAG + "⚠️ repost query: " + t);
         }
         if (hooked > 0) {
             FeatureStatusTracker.setHooked("FeedUfiRepost");

@@ -62,7 +62,7 @@ public class DisableVideoAutoPlayHook {
         try {
             findAndHookDynamicMethod(bridge);
         } catch (Exception e) {
-            ModuleLog.line("(Eclipse 2 | AutoPlayDisable): Error: " + e.getMessage());
+            ModuleLog.error("(Eclipse 2 | AutoPlayDisable): Error: " + e.getMessage());
         }
     }
 
@@ -96,7 +96,7 @@ public class DisableVideoAutoPlayHook {
             ModuleLog.line("(Eclipse 2 | AutoPlayDisable): ❌ No matching methods with correct signature.");
             io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setMissing("DisableVideoAutoPlay", "No matching methods with correct signature");
         } catch (Exception e) {
-            ModuleLog.line("(Eclipse 2 | AutoPlayDisable): ❌ Error during method discovery: " + e.getMessage());
+            ModuleLog.error("(Eclipse 2 | AutoPlayDisable): ❌ Error during method discovery: " + e.getMessage());
         }
     }
 
@@ -156,7 +156,7 @@ public class DisableVideoAutoPlayHook {
             ModuleLog.line("(Eclipse 2 | AutoPlayDisable): ✅ Hooked (dynamic check): " +
                     method.getClassName() + "." + method.getName());
         } catch (Exception e) {
-            ModuleLog.line("(Eclipse 2 | AutoPlayDisable): ❌ Error hooking method: " + e.getMessage());
+            ModuleLog.error("(Eclipse 2 | AutoPlayDisable): ❌ Error hooking method: " + e.getMessage());
         }
     }
 
@@ -183,7 +183,7 @@ public class DisableVideoAutoPlayHook {
             hookPlayOverlayClicks();
             ModuleLog.line("(Eclipse 2 | AutoPlayDisable): Hooked manual play overlay lifecycle.");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | AutoPlayDisable): Error hooking play overlay lifecycle: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | AutoPlayDisable): Error hooking play overlay lifecycle: " + t.getMessage());
         }
     }
 

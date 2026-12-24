@@ -54,7 +54,7 @@ public class UnsentThreadButtonHook {
                     activity.runOnUiThread(() -> registerListener(activity));
                 });
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | UnsentBtn) ⚠️ hook " + act + ": " + t);
+                ModuleLog.error("(Eclipse 2 | UnsentBtn) ⚠️ hook " + act + ": " + t);
             }
         }
         // Thread opened as a fragment inside the main activity fires no activity onResume.
@@ -142,7 +142,7 @@ public class UnsentThreadButtonHook {
                 }
             });
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | UnsentBtn) ⚠️ register: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | UnsentBtn) ⚠️ register: " + t.getMessage());
         }
     }
 
@@ -189,7 +189,7 @@ public class UnsentThreadButtonHook {
             ChatExportHook.inject(activity);
             return true;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | UnsentBtn) ⚠️ inject: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | UnsentBtn) ⚠️ inject: " + t.getMessage());
             return false;
         }
     }

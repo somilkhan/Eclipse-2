@@ -163,7 +163,7 @@ public class ReelsCleanupHook {
             reportHooked(statusKey);
             ModuleLog.line(TAG + "✅ " + component + " " + render.getDeclaringClass().getName() + "." + render.getName());
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + component + ": " + t);
+            ModuleLog.error(TAG + "❌ " + component + ": " + t);
             FeatureStatusTracker.setBroken(statusKey, String.valueOf(t));
         }
     }
@@ -234,7 +234,7 @@ public class ReelsCleanupHook {
             FeatureStatusTracker.setHooked("reelsHidePills");
             ModuleLog.line(TAG + "✅ " + component + " " + render.getDeclaringClass().getName() + "." + render.getName());
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + component + ": " + t);
+            ModuleLog.error(TAG + "❌ " + component + ": " + t);
         }
     }
 
@@ -253,7 +253,7 @@ public class ReelsCleanupHook {
                     names.add(cd.getName());
                 }
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "attribution type lookup failed: " + t);
+                ModuleLog.error(TAG + "attribution type lookup failed: " + t);
             }
         }
         Set<Class<?>> out = new HashSet<>();
@@ -372,7 +372,7 @@ public class ReelsCleanupHook {
                 }
             });
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ comment bar onViewCreated: " + t);
+            ModuleLog.error(TAG + "❌ comment bar onViewCreated: " + t);
             return;
         }
 

@@ -69,7 +69,7 @@ public final class RefreshCharacterHook {
             });
             ModuleLog.line(TAG + "✅ " + PARENT_CLASS + " renderer " + api.getName() + "." + drawName);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 
@@ -98,7 +98,7 @@ public final class RefreshCharacterHook {
                     } catch (Throwable t) {
                         if (!loggedFailure) {
                             loggedFailure = true;
-                            ModuleLog.line(TAG + "draw failed, using Instagram's spinner: " + t);
+                            ModuleLog.error(TAG + "draw failed, using Instagram's spinner: " + t);
                         }
                     }
                 }
@@ -115,7 +115,7 @@ public final class RefreshCharacterHook {
                 });
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ renderer " + c.getName() + ": " + t);
+            ModuleLog.error(TAG + "❌ renderer " + c.getName() + ": " + t);
         }
     }
 
@@ -200,7 +200,7 @@ public final class RefreshCharacterHook {
         } catch (Throwable t) {
             if (!loggedProfile) {
                 loggedProfile = true;
-                ModuleLog.line(TAG + "profile attach failed: " + t);
+                ModuleLog.error(TAG + "profile attach failed: " + t);
             }
         }
     }
@@ -303,7 +303,7 @@ public final class RefreshCharacterHook {
             } catch (Throwable t) {
                 if (!loggedFailure) {
                     loggedFailure = true;
-                    ModuleLog.line(TAG + "profile draw failed, using Instagram's spinner: " + t);
+                    ModuleLog.error(TAG + "profile draw failed, using Instagram's spinner: " + t);
                 }
             }
             if (android.os.Build.VERSION.SDK_INT >= 29 && hide != hid) {

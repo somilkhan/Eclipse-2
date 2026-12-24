@@ -105,7 +105,7 @@ public class InstantViewerHook {
             FeatureStatusTracker.setHooked("InstantsScreenshots");
             ModuleLog.line(TAG + "✅ viewer hooked: " + host.getName());
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ install: " + t);
+            ModuleLog.error(TAG + "⚠️ install: " + t);
             for (String id : STATUS) FeatureStatusTracker.setBroken(id);
         }
     }
@@ -198,7 +198,7 @@ public class InstantViewerHook {
             if (FeatureCatalog.on("instants_swipe") || FeatureCatalog.on("instants_zoom")) Gestures.attach(act);
             if (FeatureCatalog.on("instants_download_button")) SaveButton.attach(act);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ open: " + t);
+            ModuleLog.error(TAG + "⚠️ open: " + t);
         }
     }
 
@@ -283,7 +283,7 @@ public class InstantViewerHook {
                 return onTouch(e);
             } catch (Throwable t) {
                 active = false;
-                ModuleLog.line(TAG + "⚠️ gesture: " + t);
+                ModuleLog.error(TAG + "⚠️ gesture: " + t);
                 return false;
             }
         }
@@ -379,7 +379,7 @@ public class InstantViewerHook {
                 inner.dispatchTouchEvent(e);
                 e.recycle();
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ next: " + t);
+                ModuleLog.error(TAG + "⚠️ next: " + t);
             }
         }
 

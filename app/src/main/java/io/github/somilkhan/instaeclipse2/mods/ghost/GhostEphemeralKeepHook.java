@@ -118,7 +118,7 @@ public class GhostEphemeralKeepHook {
                 return;
             }
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Ephemeral) ⚠️ local purge lookup: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | Ephemeral) ⚠️ local purge lookup: " + t.getMessage());
             FeatureStatusTracker.setBroken("KeepEphemeralMessages", String.valueOf(t));
         }
 
@@ -154,7 +154,7 @@ public class GhostEphemeralKeepHook {
             // Only the local purge; the parts below may still work, so it stays usable.
             FeatureStatusTracker.setBroken("KeepEphemeralMessages", "the removal of disappearing messages was not found in this Instagram version");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Ephemeral) ❌ hookVanishLocalDelete: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | Ephemeral) ❌ hookVanishLocalDelete: " + t.getMessage());
         }
     }
 
@@ -194,7 +194,7 @@ public class GhostEphemeralKeepHook {
             }
             ModuleLog.line("(Eclipse 2 | Ephemeral) ❌ server-ping method not found");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Ephemeral) ❌ hookServerPing: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | Ephemeral) ❌ hookServerPing: " + t.getMessage());
         }
     }
 
@@ -264,7 +264,7 @@ public class GhostEphemeralKeepHook {
                 DexKitCache.saveMethods("Ephemeral_expiry_v2", hooked);
             }
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Ephemeral) ❌ hookExpiryParser: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | Ephemeral) ❌ hookExpiryParser: " + t.getMessage());
         }
     }
 

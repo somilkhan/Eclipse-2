@@ -39,7 +39,7 @@ public class ReadReceiptChatHook {
                     if (FeatureFlags.readReceiptChats) a.runOnUiThread(() -> register(a));
                 });
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | ReadReceiptChat) ⚠️ hook " + act + ": " + t);
+                ModuleLog.error("(Eclipse 2 | ReadReceiptChat) ⚠️ hook " + act + ": " + t);
             }
         }
         CurrentThreadTracker.install(classLoader);
@@ -68,7 +68,7 @@ public class ReadReceiptChatHook {
                 }
             });
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | ReadReceiptChat) ⚠️ register: " + t);
+            ModuleLog.error("(Eclipse 2 | ReadReceiptChat) ⚠️ register: " + t);
         }
     }
 

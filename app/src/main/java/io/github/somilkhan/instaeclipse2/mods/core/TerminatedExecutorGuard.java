@@ -52,7 +52,7 @@ public class TerminatedExecutorGuard {
             );
             ModuleLog.line("(Eclipse 2 | ExecGuard) ✅ installed");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | ExecGuard) ⚠️ install failed: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | ExecGuard) ⚠️ install failed: " + t.getMessage());
         }
     }
 }

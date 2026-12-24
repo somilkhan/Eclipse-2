@@ -9,44 +9,66 @@ The first stable release. It installs over 0.8.3 and keeps your settings.
 - Without root, patch Instagram once more after updating the app. It installs over your patched Instagram. Until then, downloads and settings sync are paused in it.
 - Get Instagram from APKMirror, not the Play Store. Home shows which Instagram versions are supported and links to the right one.
 
-### A new app
-- **A new look** for the app and the menu inside Instagram, light and dark, with search in both. Search also finds every row inside each page, older switches too, in your language and in English, and opens the page at that row.
-- **Set up Eclipse 2**: looks at your phone and shows the way that fits it, with Vector, Shizuku or neither. Home says honestly whether Eclipse 2 is active in Instagram.
-- **Home knows your Instagram**: it shows if your version is supported, tells you when a newer supported one is out and has a Get Instagram button.
-- **Patching the Instagram on your phone**, without downloading anything, in clear steps. It keeps going in the background, checks free space first, and if something goes wrong it says why and what to do next.
-- **Install Instagram as a separate app** (no root): the patcher can install a second Instagram under its own name next to the official one, which stays as it is. Patching again updates the same copy and keeps its login. Push notifications, sharing in and out, downloads and notification taps work in the copy. What stays with the official app: Log in with Facebook and passkeys don't work (use your username and password), and links need the Open supported links switch, which the Done page opens for you. On a rooted phone the copy also uses the Eclipse 2 built into it, so nothing changes in LSPosed.
-- **Your own signing key** for the patched Instagram, made on your phone. Back it up with a password, so you can always update.
-- **Not supported on your Instagram version?** The switch is greyed out and says so, instead of doing nothing.
-- **Fixes without reinstalling**: small updates can arrive when Instagram starts. You can switch this off under Updates. Home and the Updates page both show the fix in use, and change as soon as Instagram reports a new one.
-- **Backup and restore** keep everything, also your lock, ring speeds and chosen looks. If a file from the backup is missing, the restore tells you which ones to pick again.
-- **Every text in 18 languages**, also the new screens.
-- **Clearer logs**: versions and features that could not start are at the top. Share sends the whole log as a file.
-- **Support page**: Ko-fi, and the names of people who tipped or support monthly and want to be named.
+### The app and setup
+- **New look.** The app and the menu inside Instagram share one design, in light and dark. Search finds every row inside each page, in your language and in English, and opens it.
+- **Guided setup.** The app checks your phone and shows the way that fits it: Vector, Shizuku or neither. Home says honestly whether Eclipse 2 is active in Instagram.
+- **Home knows your Instagram.** It shows if your version is supported, tells you when a newer supported one is out and has a Get Instagram button.
+- **Patching on the phone**, without downloading anything, in clear steps. It continues in the background with a progress pill, checks free space first and explains what went wrong. Afterwards it can clean up, and later it tells you when the patched Instagram needs patching again.
+- **Instagram as a separate app** (no root): a second Instagram under its own name next to the official one. Patching again updates the same copy and keeps its login.
+- **Your own signing key** for the patched Instagram, made on your phone, with a password-protected backup.
+- **Small updates without a new install.** Fixes can arrive when Instagram starts. They are signed, the Updates page shows the one in use, and you can turn them off.
+- **Backup and restore** keep everything, also your lock, ring speeds and chosen looks.
+- **Honest switches.** A feature that doesn't work on your Instagram version is greyed out and says so.
+- **Quick buttons** for the Analyzer and Media Center at the top of the menu, New labels that go away once seen, and a Fix problems group.
+- **Clearer logs.** The release only records errors. Share sends the log with the app version and build, Instagram version, Android version and phone at the top.
+- **18 languages**, a Support page, and contributors with links to their pages.
 
-### Look and feel
-- **Liquid glass**: an optional glass tab bar and top bar, glass chats, messages, sheets, menus, the share sheet, the call screen, story buttons and more, each with its own switch in the Glass menu.
-- **Cosmetics**: characters for the Reels and feed video seek bar, double-tap like, pull to refresh, story rings, the story progress bar and typing dots, plus chat wallpapers (live, moving, your own picture or video). More can be downloaded from the Get more store.
-- **Fonts and emoji**: built-in text fonts, and free fonts and emoji packs to download.
-- **Themes**: pick light and dark themes from preview cards. A theme change offers a Restart button instead of restarting Instagram by itself.
+### Liquid glass
+- A **Glass menu** with a live preview and a choice of glass styles. Each surface has its own switch.
+- Glass for the **tab bar** and the **top bars** of Home, Explore and Profile, the search field, and the buttons on profiles.
+- Glass in **chats**: the header, the message bar and the messages, with blur, tint and readable text.
+- Glass **sheets, pop-up menus and share sheet**, the **call screen**, the Reels side buttons, the story reply bar and your own story's buttons.
+- **Bar size**: change the height and width of the tab bar and the size of the selected tab's bubble, with Reset.
+
+### Cosmetics and themes
+- **Characters** for the Reels and feed video seek bar, double-tap like, pull to refresh, story rings, the story progress bar, typing dots and the voice recording wave. Use one for everything or pick one for each place, see it play before you choose, or use your own picture or GIF.
+- **Story ring speed**, from 0.25x to 3x, or still.
+- **Chat wallpapers**: live, moving, characters and countries, or your own picture or video, also from the chat's own menu.
+- **Get more store** with more characters, rings, scenes and wallpapers to download.
+- **Fonts and emoji**: built-in text fonts and emoji packs, and free ones to download.
+- **Themes** for light and dark mode, picked from preview cards. A Restart button instead of a restart on its own.
 - **Edge to edge**: Instagram uses the whole screen, also behind the clock and the navigation buttons. Off by default.
 
 ### Messages
-- **Unsent messages** stay in the chat with an "Unsent" label, also those unsent while you were offline, with their own history.
-- **Ghost mode** in one place, with a ghost badge on the DM button while it is on Hide online status also covers the first seconds after Instagram starts.
-- Exact active times, message alerts, pins on your phone only, chat sounds, ask before calling, translate, jump to the first message, unsend multiple and chat export.
+- **Unsent messages** stay in the chat with an Unsent label, also those unsent while you were offline. Choose which kinds to keep (text, photos, videos, voice messages, GIFs, stickers, shared posts), how many and for how long. Optional: your own unsent messages, saved media, a notification and a lock.
+- **Ghost mode** in one place, with a badge on the DM button while it is on, and separate mark-as-read switches.
+- **Exact active time** and a more accurate active status.
+- **Typing and online alerts**, for everyone or only for people you choose.
+- **Pin more chats** (on your phone only) and **conversation sounds**.
+- **Hide buttons in the message box**: camera, gallery, sticker, voice message. Also hide the call buttons, sharing as a note and Hidden requests.
+- **Turn off** double tap reactions, and the swipe up that turns on vanish mode.
+- **Eclipse 2 button in chats**: choose where it sits.
 
-### Downloads, Media Center and History
-- **Download buttons** on feed posts, Reels and Stories (optional), select posts on a profile, and a progress notification with Retry.
+### Downloads, Media Center, Instants and History
+- **Download buttons** on posts, Reels, Stories and in View Once, each with its own switch.
+- **Select posts on a profile** to download them together, and quick carousel download.
+- **Split media by type**, keep the original post date, save to a collection, and a progress notification with Retry.
 - **Media Center**: everything Eclipse 2 downloaded in one place, with who posted it and when, collections, a locked folder and a mini player.
-- **Instants**: keep the Instants you open, swipe through them, zoom and save.
-- **History**: a list on your phone of posts, Reels, stories, highlights and profiles you looked at.
+- **Instants**: keep the ones you open, swipe to the next one, pinch to zoom, a save button, a preview before sending, and allowing screenshots only there.
+- **History** of the posts, Reels, stories, highlights and profiles you looked at. You choose what is kept, after how many seconds, for how long and how much space it uses, with an optional lock. It stays on your phone.
 
-### Feed, Reels and profiles
-- Home on Following, full screen Home, hide Repost and Save, tap to pause, hide suggestions between stories.
-- Reels: always visible seek bar, Reels quality and data saver, resume where you left off.
-- **Analyzer**: your followers and following over time, who's new, who left and who doesn't follow back, with a 14-day chart. It only notes what Instagram already shows you, and it stays on your phone.
-- **Focus schedule** and **Reels limit**: only messages at the times you pick, and Reels close after a number of Reels or minutes.
-- "Follows you" on profiles, copy username, and normal brightness for HDR videos.
+### Feed, Reels, stories and profiles
+- **Home on Following** and **full screen Home**. Keep Home in place when you tap its tab again.
+- **Hide Repost and Save**, separately on Home and on other posts.
+- **Turn off gestures** one by one: pull to refresh, swipes between tabs, double tap on comments, pinch to zoom, hold to preview.
+- **Comments** open without the keyboard, and comment GIFs show their name.
+- **Select text** in posts, Reels, comments and bios.
+- **Reels**: resume where you left off, Data saver on mobile data, hold for quality, and normal brightness for HDR videos.
+- **Reels limit**: Reels close after a number of Reels or minutes you type, then open again after a break.
+- **Focus schedule**: pick days and times when only messages work. It can't be changed while it runs.
+- **Stories**: hide the Suggested page between stories.
+- **Analyzer**, much bigger: who's new, who left, who doesn't follow back, a 14-day chart, a keep list, an update log and a lock. It only notes what Instagram already shows you and stays on your phone.
+- **Profiles**: "Follows you" on its own line that also shows when you follow each other, and copy the username with a long press.
 
 ### Safer
 - Names, chat titles and ids are kept out of the log, so it is safer to share. Still look through it first.

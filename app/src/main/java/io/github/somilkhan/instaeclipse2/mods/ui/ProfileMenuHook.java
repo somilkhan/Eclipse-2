@@ -75,7 +75,7 @@ public final class ProfileMenuHook {
             try {
                 hooked = hookProfileBar(bridge, cl);
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "❌ bar hooks: " + t);
+                ModuleLog.error(TAG + "❌ bar hooks: " + t);
             }
             if (hooked) {
                 FeatureStatusTracker.setHooked("ProfileMenuTools");
@@ -87,7 +87,7 @@ public final class ProfileMenuHook {
                     + " ownAnalyzer=" + (FeatureFlags.ownAnalyzer && FeatureFlags.ownAnalyzerProfileButton)
                     + ", barHooked=" + hooked);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 
@@ -196,7 +196,7 @@ public final class ProfileMenuHook {
                         bound(bar, session);
                     }
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "⚠️ bound: " + t);
+                    ModuleLog.error(TAG + "⚠️ bound: " + t);
                 }
             }
         });
@@ -211,7 +211,7 @@ public final class ProfileMenuHook {
                         try {
                             screenAfter(param);
                         } catch (Throwable t) {
-                            ModuleLog.line(TAG + "⚠️ screen: " + t);
+                            ModuleLog.error(TAG + "⚠️ screen: " + t);
                         }
                     }
                 });
@@ -280,7 +280,7 @@ public final class ProfileMenuHook {
                 ModuleLog.line(sb.toString());
                 logCovers(bar);
             } catch (Throwable e) {
-                ModuleLog.line(TAG + "bar after bind: " + e);
+                ModuleLog.error(TAG + "bar after bind: " + e);
             }
         }, 600);
     }
@@ -303,7 +303,7 @@ public final class ProfileMenuHook {
             collectCovers(root, bar, br, seen, count, sb, 0);
             ModuleLog.line(sb.toString());
         } catch (Throwable e) {
-            ModuleLog.line(TAG + "bar covers: " + e);
+            ModuleLog.error(TAG + "bar covers: " + e);
         }
     }
 
@@ -414,7 +414,7 @@ public final class ProfileMenuHook {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ finishScreen: " + t);
+            ModuleLog.error(TAG + "⚠️ finishScreen: " + t);
         } finally {
             ModuleLog.line(TAG + "screen: model=" + (model != null) + " user=" + (s.user != null) + " via=" + via);
             place(bar, -1);
@@ -598,7 +598,7 @@ public final class ProfileMenuHook {
                 // visible action row only has its final size after layout.
                 bar.post(() -> placeNow(bar, s, row));
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ place: " + t);
+                ModuleLog.error(TAG + "⚠️ place: " + t);
             }
         }
     }
@@ -627,7 +627,7 @@ public final class ProfileMenuHook {
             s.buttonRef = new java.lang.ref.WeakReference<>(btn);
             ModuleLog.line(TAG + "✅ extras button placed");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ place: " + t);
+            ModuleLog.error(TAG + "⚠️ place: " + t);
         }
     }
 
@@ -872,7 +872,7 @@ public final class ProfileMenuHook {
             }
             showDropdownMenu(a, button, usernameFinal, items);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ press: " + t);
+            ModuleLog.error(TAG + "⚠️ press: " + t);
         }
     }
 
@@ -1041,7 +1041,7 @@ public final class ProfileMenuHook {
                     try {
                         item.action.run();
                     } catch (Throwable t) {
-                        ModuleLog.line(TAG + "⚠️ press action: " + t);
+                        ModuleLog.error(TAG + "⚠️ press action: " + t);
                     }
                 });
                 rows.addView(row, new LinearLayout.LayoutParams(
@@ -1132,7 +1132,7 @@ public final class ProfileMenuHook {
                 cur = cur.getParent() instanceof View p ? p : null;
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ header post count: " + t);
+            ModuleLog.error(TAG + "⚠️ header post count: " + t);
         }
         return -1;
     }

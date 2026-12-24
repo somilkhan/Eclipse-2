@@ -66,7 +66,7 @@ public final class StoryBarHook {
                     } catch (Throwable t) {
                         if (!loggedFailure) {
                             loggedFailure = true;
-                            ModuleLog.line(TAG + "draw failed, using Instagram's bar: " + t);
+                            ModuleLog.error(TAG + "draw failed, using Instagram's bar: " + t);
                         }
                     } finally {
                         REC.end();
@@ -76,7 +76,7 @@ public final class StoryBarHook {
             });
             ModuleLog.line(TAG + "✅ " + BAR_CLASS + ".onDraw");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 
@@ -170,7 +170,7 @@ public final class StoryBarHook {
                     }
                 });
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "room: " + t);
+                ModuleLog.error(TAG + "room: " + t);
             }
         });
     }

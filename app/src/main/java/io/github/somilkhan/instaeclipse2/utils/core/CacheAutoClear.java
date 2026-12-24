@@ -98,7 +98,7 @@ public class CacheAutoClear {
                     ModuleLog.line("(Eclipse 2 | CacheAutoClear) ✅ cleared ~" + (freed / (1024 * 1024)) + "MB");
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | CacheAutoClear) ❌ " + t);
+                ModuleLog.error("(Eclipse 2 | CacheAutoClear) ❌ " + t);
             }
         }, "ie-cacheclear").start();
     }

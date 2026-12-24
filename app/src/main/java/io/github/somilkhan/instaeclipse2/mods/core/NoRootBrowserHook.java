@@ -52,7 +52,7 @@ public final class NoRootBrowserHook {
             }).size();
             ModuleLog.line("(Eclipse 2 | NoRootBrowser): ✅ Hooked Helium installer (" + n + ")");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | NoRootBrowser): ⚠️ " + t);
+            ModuleLog.error("(Eclipse 2 | NoRootBrowser): ⚠️ " + t);
         }
     }
 }
