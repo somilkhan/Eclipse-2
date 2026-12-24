@@ -37,11 +37,7 @@ final class PatchedAppInfoGuard {
                 if (args.length > 0 && args[0] instanceof ApplicationInfo
                         && PATCH_START_CLASS.equals(((ApplicationInfo) args[0]).appComponentFactory)) {
                     Object running = current.get(chain.getThisObject());
-                    // Only once the patch loader runs: under LSPosed/Vector (a patched copy that is
-                    // also ticked there) this hook comes before the first factory is made, and the
-                    // running one is still Android's empty default. Keeping that one would skip the
-                    // patch loader, and Instagram's own classes would never load.
-                    if (running != null && PATCH_START_CLASS.equals(running.getClass().getName())) {
+                    if (running != null) {
                         android.util.Log.i(TAG, "(InstaEclipse | Start): app info changed, kept the running component factory");
                         return running;
                     }

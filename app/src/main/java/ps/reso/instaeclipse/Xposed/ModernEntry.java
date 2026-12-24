@@ -33,7 +33,10 @@ public class ModernEntry extends XposedModule {
     public void onModuleLoaded(@NonNull ModuleLoadedParam param) {
         processName = param.getProcessName();
         BackgroundVerifier.turnOff(this);
-        PatchedAppInfoGuard.install(this);
+        // Only the built-in copy: under LSPosed/Vector (a patched copy that is also ticked there)
+        // the hook would come before the first factory is made and keep Android's empty default,
+        // so the patch loader and Instagram's own classes would never load.
+        if (KnownInstagrams.builtIn(getModuleApplicationInfo().sourceDir)) PatchedAppInfoGuard.install(this);
     }
 
     @Override
