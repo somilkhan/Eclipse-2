@@ -38,6 +38,8 @@ public final class GlassLive {
                 || "glassChats".equals(key)
                 || "glassChatBubbles".equals(key)
                 || "glassChatBlur".equals(key)
+                || "glassNavHeight".equals(key)
+                || "glassNavWidth".equals(key)
                 || "glassChatTint".equals(key)
                 || "glassChatTintColor".equals(key)
                 || "glassReelsButtons".equals(key)

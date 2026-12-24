@@ -4979,8 +4979,11 @@ public class DialogUtils {
             }
         });
 
+        View navSize = createActionRow(context, R.drawable.ic_tune, glassNavSizeLabel(context), A_THEME,
+                v -> showGlassNavSizeDialog(context, (TextView) findFirstText(v)));
+
         layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_glass_section_nav)));
-        layout.addView(cardOf(context, tabBar, floating, reelsBehind));
+        layout.addView(cardOf(context, tabBar, floating, reelsBehind, navSize));
 
         layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_glass_section_top_bars)));
         layout.addView(cardOf(context,
@@ -5013,6 +5016,53 @@ public class DialogUtils {
 
         registerSectionToggleRows("glass", layout);
         showSectionDialog(context, I18n.t(context, R.string.ig_glass_liquid), layout, () -> {});
+    }
+
+    private static String glassNavSizeLabel(Context context) {
+        return I18n.t(context, R.string.ig_glass_nav_size) + "  \u00b7  "
+                + ps.reso.instaeclipse.mods.ui.GlassNavSizePanel.summary(context, FeatureFlags.glassNavHeight, FeatureFlags.glassNavWidth);
+    }
+
+    /** Glass bar height and width. The bar follows the sliders live; Back puts it back as it was. */
+    private static void showGlassNavSizeDialog(Context context, TextView label) {
+        try {
+            final int oldH = FeatureFlags.glassNavHeight, oldW = FeatureFlags.glassNavWidth;
+            final boolean[] saved = {false};
+            IeDialog dlg = new IeDialog(context).title(I18n.t(context, R.string.ig_glass_nav_size));
+            ps.reso.instaeclipse.mods.ui.GlassNavSizePanel.State st =
+                    new ps.reso.instaeclipse.mods.ui.GlassNavSizePanel.State(oldH, oldW);
+            dlg.view(ps.reso.instaeclipse.mods.ui.GlassNavSizePanel.build(context, st, dlg.text, dlg.accent, s -> {
+                FeatureFlags.glassNavHeight = s.height;
+                FeatureFlags.glassNavWidth = s.width;
+                ps.reso.instaeclipse.mods.ui.GlassLive.notifyChanged();
+            }));
+            // The buttons close the dialog before their action runs: take the values from st.
+            Runnable save = () -> {
+                saved[0] = true;
+                FeatureFlags.glassNavHeight = st.height;
+                FeatureFlags.glassNavWidth = st.width;
+                SettingsManager.saveAllFlags();
+                ps.reso.instaeclipse.mods.ui.GlassLive.notifyChanged();
+                if (label != null) label.setText(glassNavSizeLabel(context));
+            };
+            dlg.secondary(I18n.t(context, R.string.ig_glass_nav_reset), () -> {
+                st.height = 100;
+                st.width = 100;
+                save.run();
+            });
+            dlg.primary(context.getString(android.R.string.ok), save);
+            dlg.onDismiss(() -> {
+                if (saved[0]) return;
+                FeatureFlags.glassNavHeight = oldH;
+                FeatureFlags.glassNavWidth = oldW;
+                ps.reso.instaeclipse.mods.ui.GlassLive.notifyChanged();
+            });
+            dlg.show();
+        } catch (Throwable t) {
+            ModuleLog.line("InstaEclipse: glass bar size failed to open", t);
+            ps.reso.instaeclipse.utils.toast.IeToast.makeText(context,
+                    I18n.t(context, R.string.ig_dialog_unable_open_ui), Toast.LENGTH_LONG).show();
+        }
     }
 
     private static String glassChatLookLabel(Context context) {

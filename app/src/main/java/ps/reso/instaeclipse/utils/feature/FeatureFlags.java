@@ -445,6 +445,8 @@ public class FeatureFlags {
     public static volatile boolean glassSheets = false; // bottom sheets (comments, share, menus) drawn as glass
     public static volatile boolean glassChats = false; // DM chats: glass header with round buttons, glass message bar
     public static volatile boolean glassChatBubbles = false; // DM chats: message bubbles, replies and reactions as glass
+    public static volatile int glassNavHeight = 100; // glass bar height in percent (70..140), icons keep their size
+    public static volatile int glassNavWidth = 100; // glass bar width in percent (60..100), icons keep their size
     public static volatile int glassChatBlur = 60; // glass chat: blur strength 0..100
     public static volatile String glassChatTint = "theme"; // glass chat tint: "theme" (follow the theme) or "custom"
     public static volatile int glassChatTintColor = 0xFF7B4DFF; // glass chat custom tint colour

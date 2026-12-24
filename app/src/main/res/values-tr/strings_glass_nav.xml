@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ig_glass_nav_size">Çubuk boyutu</string>
+    <string name="ig_glass_nav_height">Yükseklik</string>
+    <string name="ig_glass_nav_width">Genişlik</string>
+    <string name="ig_glass_nav_reset">Sıfırla</string>
+</resources>
