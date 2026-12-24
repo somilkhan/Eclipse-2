@@ -87,16 +87,17 @@ public final class SetupActivity extends SubScreenActivity {
     }
 
     private String instagramText() {
+        String override = ps.reso.instaeclipse.fragments.HomeFragment.versionOverride();
+        String version = override != null ? override : instagram.version;
         String text;
         switch (instagram.maker) {
             case NONE: return getString(R.string.get_none);
-            case META: text = getString(R.string.setup_by_meta, instagram.version); break;
-            case OTHER: text = getString(R.string.setup_by_other, instagram.version); break;
-            default: text = getString(R.string.setup_by_us, instagram.version);
+            case META: text = getString(R.string.setup_by_meta, version); break;
+            case OTHER: text = getString(R.string.setup_by_other, version); break;
+            default: text = getString(R.string.setup_by_us, version);
         }
         // Said here, before patching, in the same words Home and Get Instagram use.
-        String override = ps.reso.instaeclipse.fragments.HomeFragment.versionOverride();
-        String support = supportText(this, override != null ? override : instagram.version);
+        String support = supportText(this, version);
         return support == null ? text : text + "\n" + support;
     }
 
