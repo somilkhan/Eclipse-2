@@ -53,6 +53,7 @@
     <string name="patch_note_remove">Le patché a une autre signature, donc Android supprime d\'abord celui que vous avez. Vous vous reconnectez ensuite.</string>
     <string name="patch_note_restore_title">Revenir en arrière</string>
     <string name="patch_note_restore">Supprimez l\'Instagram patché et réinstallez Instagram depuis le Play Store.</string>
+    <string name="patch_note_restore_clone">Désinstallez la copie. L\'Instagram officiel reste tel quel.</string>
     <string name="patch_note_protect_title">Si Play Protect vous avertit</string>
     <string name="patch_note_protect">Il ne connaît pas les apps signées sur votre propre téléphone. Appuyez sur Plus de détails, puis sur Installer quand même.</string>
     <string name="patch_copy_label">Votre copie</string>

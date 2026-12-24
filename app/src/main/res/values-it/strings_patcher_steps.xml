@@ -53,6 +53,7 @@
     <string name="patch_note_remove">Quello con patch ha una firma diversa, quindi Android rimuove prima quello che hai. Poi accedi di nuovo.</string>
     <string name="patch_note_restore_title">Tornare indietro</string>
     <string name="patch_note_restore">Rimuovi l\'Instagram con patch e installa di nuovo Instagram dal Play Store.</string>
+    <string name="patch_note_restore_clone">Disinstalla la copia. L\'Instagram ufficiale resta com\'è.</string>
     <string name="patch_note_protect_title">Se Play Protect ti avvisa</string>
     <string name="patch_note_protect">Non conosce le app firmate sul tuo telefono. Tocca Altri dettagli, poi Installa comunque.</string>
     <string name="patch_copy_label">La tua copia</string>

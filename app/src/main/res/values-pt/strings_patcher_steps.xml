@@ -53,6 +53,7 @@
     <string name="patch_note_remove">O modificado tem outra assinatura, então o Android remove primeiro o que você tem. Depois você entra de novo.</string>
     <string name="patch_note_restore_title">Voltar ao original</string>
     <string name="patch_note_restore">Remova o Instagram modificado e instale o Instagram da Play Store de novo.</string>
+    <string name="patch_note_restore_clone">Desinstale a cópia. O Instagram oficial fica como está.</string>
     <string name="patch_note_protect_title">Se o Play Protect avisar</string>
     <string name="patch_note_protect">Ele não conhece apps assinados no seu próprio celular. Toque em Mais detalhes e depois em Instalar mesmo assim.</string>
     <string name="patch_copy_label">Sua cópia</string>

@@ -125,7 +125,7 @@ public final class PatcherActivity extends SubScreenActivity {
     private androidx.core.widget.NestedScrollView sheetScroll;
     private MaterialButton patchProblemButton;
     // Install
-    private Row readyRow, copyRow, removeNote, installProblemRow;
+    private Row readyRow, copyRow, removeNote, restoreNote, installProblemRow;
     private MaterialButton copyButton, installProblemButton;
     // Done
     private Row resultRow, doneCopyRow, spaceRow, allowRow;
@@ -747,7 +747,8 @@ public final class PatcherActivity extends SubScreenActivity {
         RowGroup notes = Ui.section(page, getString(R.string.patch_install_notes));
         removeNote = new Row(this).title(R.string.patch_note_update_title).support(R.string.patch_note_update);
         notes.addView(removeNote);
-        notes.addView(new Row(this).title(R.string.patch_note_restore_title).support(R.string.patch_note_restore));
+        restoreNote = new Row(this).title(R.string.patch_note_restore_title).support(R.string.patch_note_restore);
+        notes.addView(restoreNote);
         notes.addView(new Row(this).title(R.string.patch_note_protect_title).support(R.string.patch_note_protect));
     }
 
@@ -1858,6 +1859,7 @@ public final class PatcherActivity extends SubScreenActivity {
                         : R.string.patch_note_update_title)
                 .support(removes ? R.string.patch_note_remove : fresh ? R.string.patch_note_new
                         : R.string.patch_note_update);
+        restoreNote.support(cloneOn() ? R.string.patch_note_restore_clone : R.string.patch_note_restore);
 
         // Done
         resultRow.title(flow.wasPatched ? R.string.patch_updated : R.string.patch_installed);

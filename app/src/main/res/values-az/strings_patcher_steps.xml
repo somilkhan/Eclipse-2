@@ -53,6 +53,7 @@
     <string name="patch_note_remove">Yamalanmışın imzası fərqlidir, ona görə Android əvvəlcə sizdəkini silir. Sonra yenidən daxil olursunuz.</string>
     <string name="patch_note_restore_title">Geri qayıtmaq</string>
     <string name="patch_note_restore">Yamalanmış Instagram-ı silin və Instagram-ı yenidən Play Store-dan quraşdırın.</string>
+    <string name="patch_note_restore_clone">Nüsxəni silin. Rəsmi Instagram olduğu kimi qalır.</string>
     <string name="patch_note_protect_title">Play Protect xəbərdarlıq etsə</string>
     <string name="patch_note_protect">O, öz telefonunuzda imzalanmış tətbiqləri tanımır. Əvvəlcə Ətraflı məlumat, sonra Yenə də quraşdırın düyməsinə toxunun.</string>
     <string name="patch_copy_label">Surətiniz</string>

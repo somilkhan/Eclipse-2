@@ -53,6 +53,7 @@
     <string name="patch_note_remove">Den patchade har en annan signatur, så Android tar först bort den du har. Sedan loggar du in igen.</string>
     <string name="patch_note_restore_title">Gå tillbaka</string>
     <string name="patch_note_restore">Ta bort det patchade Instagram och installera Instagram från Play Store igen.</string>
+    <string name="patch_note_restore_clone">Avinstallera kopian. Det officiella Instagram förblir som det är.</string>
     <string name="patch_note_protect_title">Om Play Protect varnar</string>
     <string name="patch_note_protect">Det känner inte igen appar som signerats på din egen telefon. Tryck på Mer information och sedan Installera ändå.</string>
     <string name="patch_copy_label">Din kopia</string>

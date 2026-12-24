@@ -53,6 +53,7 @@
     <string name="patch_note_remove">Załatany ma inny podpis, więc Android najpierw usuwa obecny. Potem logujesz się ponownie.</string>
     <string name="patch_note_restore_title">Powrót</string>
     <string name="patch_note_restore">Usuń załatany Instagram i zainstaluj Instagram ponownie ze Sklepu Play.</string>
+    <string name="patch_note_restore_clone">Odinstaluj kopię. Oficjalny Instagram zostaje bez zmian.</string>
     <string name="patch_note_protect_title">Jeśli Play Protect ostrzega</string>
     <string name="patch_note_protect">Nie zna aplikacji podpisanych na Twoim telefonie. Dotknij Więcej szczegółów, a potem Zainstaluj mimo to.</string>
     <string name="patch_copy_label">Twoja kopia</string>

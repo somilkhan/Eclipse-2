@@ -53,6 +53,7 @@
     <string name="patch_note_remove">修补版的签名不同，所以 Android 会先移除你现有的版本。之后你需要重新登录。</string>
     <string name="patch_note_restore_title">恢复原版</string>
     <string name="patch_note_restore">移除修补版 Instagram，再从 Play Store 重新安装 Instagram。</string>
+    <string name="patch_note_restore_clone">卸载这个副本即可。官方 Instagram 保持不变。</string>
     <string name="patch_note_protect_title">如果 Play Protect 发出警告</string>
     <string name="patch_note_protect">它不认识在你自己手机上签名的应用。点按“更多详情”，然后点按“仍然安装”。</string>
     <string name="patch_copy_label">你的副本</string>

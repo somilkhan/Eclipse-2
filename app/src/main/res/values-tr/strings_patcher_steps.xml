@@ -53,6 +53,7 @@
     <string name="patch_note_remove">Yamalı olanın imzası farklıdır, bu yüzden Android önce mevcut olanı kaldırır. Sonra tekrar giriş yaparsınız.</string>
     <string name="patch_note_restore_title">Geri dönmek</string>
     <string name="patch_note_restore">Yamalı Instagram\'ı kaldırın ve Instagram\'ı Play Store\'dan yeniden yükleyin.</string>
+    <string name="patch_note_restore_clone">Kopyayı kaldırın. Resmi Instagram olduğu gibi kalır.</string>
     <string name="patch_note_protect_title">Play Protect uyarırsa</string>
     <string name="patch_note_protect">Kendi telefonunuzda imzalanan uygulamaları tanımaz. Önce Diğer ayrıntılar\'a, sonra Yine de yükle\'ye dokunun.</string>
     <string name="patch_copy_label">Kopyanız</string>

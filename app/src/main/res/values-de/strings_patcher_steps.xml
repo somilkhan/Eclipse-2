@@ -53,6 +53,7 @@
     <string name="patch_note_remove">Das gepatchte hat eine andere Signatur, daher entfernt Android zuerst dein jetziges. Danach meldest du dich neu an.</string>
     <string name="patch_note_restore_title">Zurück zum Original</string>
     <string name="patch_note_restore">Entferne das gepatchte Instagram und installiere Instagram wieder aus dem Play Store.</string>
+    <string name="patch_note_restore_clone">Deinstalliere die Kopie. Das offizielle Instagram bleibt, wie es ist.</string>
     <string name="patch_note_protect_title">Falls Play Protect warnt</string>
     <string name="patch_note_protect">Es kennt keine Apps, die auf deinem eigenen Handy signiert wurden. Tippe auf Weitere Details und dann auf Trotzdem installieren.</string>
     <string name="patch_copy_label">Deine Kopie</string>

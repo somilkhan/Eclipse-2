@@ -53,6 +53,7 @@
     <string name="patch_note_remove">Yang dipatch punya tanda tangan berbeda, jadi Android menghapus yang Anda punya dulu. Lalu Anda masuk lagi.</string>
     <string name="patch_note_restore_title">Kembali ke semula</string>
     <string name="patch_note_restore">Hapus Instagram yang dipatch lalu pasang Instagram dari Play Store lagi.</string>
+    <string name="patch_note_restore_clone">Copot salinannya. Instagram resmi tetap seperti semula.</string>
     <string name="patch_note_protect_title">Jika Play Protect memperingatkan</string>
     <string name="patch_note_protect">Play Protect tidak mengenal aplikasi yang ditandatangani di ponsel Anda sendiri. Ketuk Detail selengkapnya, lalu Tetap instal.</string>
     <string name="patch_copy_label">Salinan Anda</string>
