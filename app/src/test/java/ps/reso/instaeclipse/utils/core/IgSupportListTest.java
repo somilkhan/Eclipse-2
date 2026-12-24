@@ -68,6 +68,7 @@ public class IgSupportListTest {
         assertNull(IgCompat.releasedUnsupported("460.0.0.30.74"));
         IgCompat.setHosted(null);
         assertNull(IgCompat.releasedUnsupported("460.0.0.30.74"));
-        assertTrue(IgCompat.classify("460.0.0.30.74") != Status.TESTED);
+        // 1.0.0 ran on a phone with 460, so it is tested without the hosted list too.
+        assertEquals(Status.TESTED, IgCompat.classify("460.0.0.30.74"));
     }
 }

@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 (versionCode 102), for Instagram 459.0.0.39.68 and 460.0.0.30.74
+## 1.0.0 (versionCode 102), for Instagram 460.0.0.30.74 and 459.0.0.39.68
 
 The first stable release. It installs over 0.8.3 and keeps your settings.
 

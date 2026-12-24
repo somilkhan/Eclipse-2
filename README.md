@@ -334,8 +334,8 @@ All chat tools live in one InstaEclipse button in the chat header, next to the b
 
 | | |
 |---|---|
-| **Tested on** | Instagram `459.0.0.39.68` |
-| **Get this version** | [Instagram 459.0.0.39.68 on APKMirror](https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-459-0-0-39-68-release/) |
+| **Tested on** | Instagram `460.0.0.30.74` (459.0.0.39.68 works too) |
+| **Get this version** | [Instagram 460.0.0.30.74 on APKMirror](https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-460-0-0-30-74-release/) |
 | **Survives updates** | Yes, DexKit finds what it needs at runtime |
 | **Android** | 9 and newer |
 | **Frameworks** | Vector 2.2 or newer (root), LSPatch 1.0 or newer (no root). Frameworks without API 102 aren't supported |
@@ -346,7 +346,7 @@ A big Instagram update can still knock a feature out until it is patched. If a f
 
 ## Installation
 
-> Get Instagram [459.0.0.39.68 from APKMirror](https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-459-0-0-39-68-release/) rather than the Play Store. The Play build is not always fully supported.
+> Get Instagram [460.0.0.30.74 from APKMirror](https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-460-0-0-30-74-release/) rather than the Play Store. The Play build is not always fully supported.
 
 Download the latest APK from [**get.eclipsemods.com**](https://get.eclipsemods.com/instaeclipse), then follow the path for your phone.
 
@@ -419,7 +419,7 @@ That happens on Instagram's Stable build. Use a Beta or Alpha build from APKMirr
 Force stop Instagram and clear its cache, then open it again.
 
 **It does not work on the Play Store version.**
-Install [Instagram 459.0.0.39.68 from APKMirror](https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-459-0-0-39-68-release/) instead.
+Install [Instagram 460.0.0.30.74 from APKMirror](https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-460-0-0-30-74-release/) instead.
 
 **Still stuck?**
 Ask on [Discord](https://discord.gg/4WQdnRy5pq) or in the [Telegram group](https://t.me/EclipseMods_Discussion).
