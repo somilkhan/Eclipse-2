@@ -14,31 +14,37 @@ import ps.reso.instaeclipse.utils.i18n.I18n;
 
 /**
  * The "Bar size" panel of the glass tab bar, shared by the app and the in-Instagram menu: a height
- * and a width slider in percent of Instagram's own bar. The icons keep their size either way.
+ * and a width slider in percent of Instagram's own bar (the icons keep their size either way), and the
+ * size of the selected tab's bubble.
  */
 public final class GlassNavSizePanel {
 
     public static final int MIN_HEIGHT = 70, MAX_HEIGHT = 140;
     public static final int MIN_WIDTH = 60, MAX_WIDTH = 100;
+    public static final int MIN_LENS = 60, MAX_LENS = 130;
 
     public static int clampHeight(int v) { return Math.max(MIN_HEIGHT, Math.min(MAX_HEIGHT, v)); }
     public static int clampWidth(int v) { return Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, v)); }
+    public static int clampLens(int v) { return Math.max(MIN_LENS, Math.min(MAX_LENS, v)); }
 
     /** The values the panel edits, in percent. */
     public static final class State {
         public int height;
         public int width;
+        public int lens;
 
-        public State(int height, int width) {
+        public State(int height, int width, int lens) {
             this.height = clampHeight(height);
             this.width = clampWidth(width);
+            this.lens = clampLens(lens);
         }
     }
 
-    /** Short text for the menu row: "Height 100%  ·  Width 100%". */
-    public static String summary(Context ctx, int height, int width) {
+    /** Short text for the menu row: "Height 100%  ·  Width 100%  ·  Selected tab 100%". */
+    public static String summary(Context ctx, int height, int width, int lens) {
         return I18n.t(ctx, R.string.ig_glass_nav_height) + " " + clampHeight(height) + "%  \u00b7  "
-                + I18n.t(ctx, R.string.ig_glass_nav_width) + " " + clampWidth(width) + "%";
+                + I18n.t(ctx, R.string.ig_glass_nav_width) + " " + clampWidth(width) + "%  \u00b7  "
+                + I18n.t(ctx, R.string.ig_glass_nav_lens) + " " + clampLens(lens) + "%";
     }
 
     public static LinearLayout build(Context ctx, State s, int text, int accent, Consumer<State> onChange) {
@@ -49,6 +55,8 @@ public final class GlassNavSizePanel {
                 v -> { s.height = v; onChange.accept(s); });
         addSlider(root, ctx, density, text, accent, R.string.ig_glass_nav_width, MIN_WIDTH, MAX_WIDTH, s.width,
                 v -> { s.width = v; onChange.accept(s); });
+        addSlider(root, ctx, density, text, accent, R.string.ig_glass_nav_lens, MIN_LENS, MAX_LENS, s.lens,
+                v -> { s.lens = v; onChange.accept(s); });
         return root;
     }
 

@@ -3,5 +3,6 @@
     <string name="ig_glass_nav_size">Leistengröße</string>
     <string name="ig_glass_nav_height">Höhe</string>
     <string name="ig_glass_nav_width">Breite</string>
+    <string name="ig_glass_nav_lens">Ausgewählter Tab</string>
     <string name="ig_glass_nav_reset">Zurücksetzen</string>
 </resources>

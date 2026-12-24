@@ -3205,11 +3205,11 @@ public class FeaturesFragment extends Fragment {
                 + ", " + getString(R.string.ig_glass_chat_blur) + " " + localCache.getInt("glassChatBlur", 60);
     }
 
-    /** Glass bar height and width; saved and sent to Instagram on OK. */
+    /** Glass bar height, width and selected tab size; saved and sent to Instagram on OK. */
     private void chooseGlassNavSize() {
         Context ctx = requireContext();
         ps.reso.instaeclipse.mods.ui.GlassNavSizePanel.State st = new ps.reso.instaeclipse.mods.ui.GlassNavSizePanel.State(
-                localCache.getInt("glassNavHeight", 100), localCache.getInt("glassNavWidth", 100));
+                localCache.getInt("glassNavHeight", 100), localCache.getInt("glassNavWidth", 100), localCache.getInt("glassNavLens", 100));
         int text = com.google.android.material.color.MaterialColors.getColor(ctx, com.google.android.material.R.attr.colorOnSurface, Color.WHITE);
         int accent = com.google.android.material.color.MaterialColors.getColor(ctx, androidx.appcompat.R.attr.colorPrimary, 0xFF9A3D58);
         View panel = ps.reso.instaeclipse.mods.ui.GlassNavSizePanel.build(ctx, st, text, accent, s -> {});
@@ -3220,11 +3220,13 @@ public class FeaturesFragment extends Fragment {
                 .setPositiveButton(android.R.string.ok, (d, w) -> {
                     putIntPref("glassNavHeight", st.height);
                     putIntPref("glassNavWidth", st.width);
+                    putIntPref("glassNavLens", st.lens);
                     loadGlassMenu();
                 })
                 .setNeutralButton(R.string.ig_glass_nav_reset, (d, w) -> {
                     putIntPref("glassNavHeight", 100);
                     putIntPref("glassNavWidth", 100);
+                    putIntPref("glassNavLens", 100);
                     loadGlassMenu();
                 })
                 .setNegativeButton(android.R.string.cancel, null).show();
@@ -3275,7 +3277,7 @@ public class FeaturesFragment extends Fragment {
         FeatureItem reelsBehind = createSwitchWithDependency(R.drawable.ic_tune, getString(R.string.ig_glass_reels_behind), "glassReelsBehind", "floatingTabBar");
         FeatureItem navSize = createNav(getString(R.string.ig_glass_nav_size), this::chooseGlassNavSize);
         navSize.subtitle = ps.reso.instaeclipse.mods.ui.GlassNavSizePanel.summary(requireContext(),
-                localCache.getInt("glassNavHeight", 100), localCache.getInt("glassNavWidth", 100));
+                localCache.getInt("glassNavHeight", 100), localCache.getInt("glassNavWidth", 100), localCache.getInt("glassNavLens", 100));
         defs.add(Arrays.asList(tabBar, floating, reelsBehind, navSize));
 
         defs.add(getString(R.string.ig_glass_section_top_bars));

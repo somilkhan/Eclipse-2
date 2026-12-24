@@ -3,5 +3,6 @@
     <string name="ig_glass_nav_size">Taille de la barre</string>
     <string name="ig_glass_nav_height">Hauteur</string>
     <string name="ig_glass_nav_width">Largeur</string>
+    <string name="ig_glass_nav_lens">Onglet sélectionné</string>
     <string name="ig_glass_nav_reset">Réinitialiser</string>
 </resources>

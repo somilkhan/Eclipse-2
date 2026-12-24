@@ -3,5 +3,6 @@
     <string name="ig_glass_nav_size">Bar size</string>
     <string name="ig_glass_nav_height">Height</string>
     <string name="ig_glass_nav_width">Width</string>
+    <string name="ig_glass_nav_lens">Selected tab</string>
     <string name="ig_glass_nav_reset">Reset</string>
 </resources>

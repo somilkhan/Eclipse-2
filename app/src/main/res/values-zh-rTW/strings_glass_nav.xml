@@ -3,5 +3,6 @@
     <string name="ig_glass_nav_size">列尺寸</string>
     <string name="ig_glass_nav_height">高度</string>
     <string name="ig_glass_nav_width">寬度</string>
+    <string name="ig_glass_nav_lens">選取的分頁</string>
     <string name="ig_glass_nav_reset">重設</string>
 </resources>

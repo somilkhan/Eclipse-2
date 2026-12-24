@@ -1337,6 +1337,15 @@ public final class GlassTabBarHook {
         if (sel == null) return false;
         float v = 4f * density, h = 2f * density;
         tabRect.set(sel.getLeft() + h, sel.getTop() + v, sel.getRight() - h, sel.getBottom() - v);
+        // Selected tab size from Bar size: the bubble grows or shrinks about its centre, never
+        // taller than the bar itself.
+        float lens = GlassNavSizePanel.clampLens(FeatureFlags.glassNavLens) / 100f;
+        if (lens != 1f) {
+            float cx = tabRect.centerX(), cy = tabRect.centerY();
+            float hw = tabRect.width() * lens / 2f;
+            float hh = Math.min(tabRect.height() * lens, g.getHeight() - 2f * h) / 2f;
+            tabRect.set(cx - hw, cy - hh, cx + hw, cy + hh);
+        }
         boolean pressed = false;
         for (int i = 0; i < g.getChildCount(); i++) if (g.getChildAt(i).isPressed()) { pressed = true; break; }
         LiquidMotion m = motions.get(bar);

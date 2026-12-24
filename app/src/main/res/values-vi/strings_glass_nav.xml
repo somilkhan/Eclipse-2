@@ -3,5 +3,6 @@
     <string name="ig_glass_nav_size">Kích thước thanh</string>
     <string name="ig_glass_nav_height">Chiều cao</string>
     <string name="ig_glass_nav_width">Chiều rộng</string>
+    <string name="ig_glass_nav_lens">Tab đang chọn</string>
     <string name="ig_glass_nav_reset">Đặt lại</string>
 </resources>

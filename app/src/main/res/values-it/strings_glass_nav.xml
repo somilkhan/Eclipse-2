@@ -3,5 +3,6 @@
     <string name="ig_glass_nav_size">Dimensione barra</string>
     <string name="ig_glass_nav_height">Altezza</string>
     <string name="ig_glass_nav_width">Larghezza</string>
+    <string name="ig_glass_nav_lens">Scheda selezionata</string>
     <string name="ig_glass_nav_reset">Ripristina</string>
 </resources>

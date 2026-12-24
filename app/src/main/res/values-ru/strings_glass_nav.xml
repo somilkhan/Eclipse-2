@@ -3,5 +3,6 @@
     <string name="ig_glass_nav_size">Размер панели</string>
     <string name="ig_glass_nav_height">Высота</string>
     <string name="ig_glass_nav_width">Ширина</string>
+    <string name="ig_glass_nav_lens">Выбранная вкладка</string>
     <string name="ig_glass_nav_reset">Сбросить</string>
 </resources>

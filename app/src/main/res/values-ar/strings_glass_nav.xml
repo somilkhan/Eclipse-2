@@ -3,5 +3,6 @@
     <string name="ig_glass_nav_size">حجم الشريط</string>
     <string name="ig_glass_nav_height">الارتفاع</string>
     <string name="ig_glass_nav_width">العرض</string>
+    <string name="ig_glass_nav_lens">التبويب المحدد</string>
     <string name="ig_glass_nav_reset">إعادة ضبط</string>
 </resources>

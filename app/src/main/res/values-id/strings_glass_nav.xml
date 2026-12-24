@@ -3,5 +3,6 @@
     <string name="ig_glass_nav_size">Ukuran bilah</string>
     <string name="ig_glass_nav_height">Tinggi</string>
     <string name="ig_glass_nav_width">Lebar</string>
+    <string name="ig_glass_nav_lens">Tab terpilih</string>
     <string name="ig_glass_nav_reset">Atur ulang</string>
 </resources>
