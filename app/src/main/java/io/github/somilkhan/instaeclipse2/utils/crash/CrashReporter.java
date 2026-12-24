@@ -44,12 +44,14 @@ import io.github.somilkhan.instaeclipse2.utils.log.Logging;
  * companion did not accept stays pending and is retried on the next start.
  */
 public final class CrashReporter {
-    private static final String PENDING_DIR = "eclipse2_crash_pending";
-    private static final String PREFS = "eclipse2_crash";
+    private static final String PENDING_DIR = "instaeclipse_crash_pending";
+    private static final String PREFS = "instaeclipse_crash";
     private static final String KEY_LAST_EXIT = "lastExitTs";
     private static final String KEY_SAVED = "savedSinceLastStart";
     private static final int LOG_TAIL_LINES = 400;
-    private static final int MAX_TRACE_BYTES = 256 * 1024; // == CrashReportProvider.MAX_RAW_BYTES
+    private static final int MAX_TRACE_BYTES = 256 * 1024;
+    /** Instagram has hundreds of threads, so its tombstones are megabytes large. */
+    private static final int MAX_TOMBSTONE_BYTES = 12 * 1024 * 1024;
     private static final long DELIVERY_WAIT_MS = 4000;
 
     private static final AtomicBoolean INSTALLED = new AtomicBoolean();
@@ -95,7 +97,7 @@ public final class CrashReporter {
                 prefs.edit().putInt(KEY_SAVED, 0).apply();
                 if (saved > 0) notifySaved(app, saved);
             } catch (Throwable ignored) { }
-        }, "Eclipse2-CrashScan");
+        }, "Eclipse 2-CrashScan");
         worker.setDaemon(true);
         worker.start();
     }
@@ -118,12 +120,12 @@ public final class CrashReporter {
                 StringBuilder r = header(ctx, "Java crash (uncaught exception)", System.currentTimeMillis());
                 r.append("Thread: ").append(thread == null ? "?" : thread.getName()).append('\n');
                 r.append("Exception: ").append(error.getClass().getName()).append('\n');
-                if (error.getMessage() != null) r.append("Message: ").append(LogRedact.text(error.getMessage())).append('\n');
+                if (error.getMessage() != null) r.append("Message: ").append(LogRedact.foreign(error.getMessage())).append('\n');
                 r.append("Module frames: ").append(mentionsModule(error) ? "yes" : "no").append("\n\n");
                 r.append("── Stack trace ──\n");
                 StringWriter sw = new StringWriter();
                 error.printStackTrace(new PrintWriter(sw));
-                r.append(LogRedact.text(sw.toString())).append('\n');
+                r.append(LogRedact.foreign(sw.toString())).append('\n');
                 appendLogTail(r);
                 String text = r.toString();
                 File pending = savePending(ctx, name, text);
@@ -134,7 +136,7 @@ public final class CrashReporter {
                     prefs.edit().putInt(KEY_SAVED, prefs.getInt(KEY_SAVED, 0) + 1).commit();
                 }
             } catch (Throwable ignored) { }
-        }, "Eclipse2-CrashReport");
+        }, "Eclipse 2-CrashReport");
         helper.setDaemon(true);
         helper.start();
         try { helper.join(DELIVERY_WAIT_MS); } catch (InterruptedException ignored) { }
@@ -143,7 +145,7 @@ public final class CrashReporter {
     private static boolean mentionsModule(Throwable error) {
         for (Throwable t = error; t != null; t = t.getCause())
             for (StackTraceElement e : t.getStackTrace())
-                if (e.getClassName().startsWith(BuildConfig.APPLICATION_ID)) return true;
+                if (e.getClassName().startsWith("io.github.somilkhan.instaeclipse2.")) return true;
         return false;
     }
 
@@ -175,18 +177,20 @@ public final class CrashReporter {
                 r.append("Detected: on the next Instagram start\n");
                 r.append("PID: ").append(e.getPid()).append('\n');
                 r.append("Status: ").append(e.getStatus()).append(nativeCrash ? " (signal number)" : "").append('\n');
-                if (e.getDescription() != null) r.append("Description: ").append(e.getDescription()).append('\n');
+                if (e.getDescription() != null) r.append("Description: ").append(LogRedact.foreign(e.getDescription())).append('\n');
                 r.append("Memory: pss=").append(e.getPss()).append(" kB, rss=").append(e.getRss()).append(" kB\n\n");
-                byte[] trace = readTrace(e);
+                boolean tombstone = nativeCrash && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S;
+                byte[] trace = readTrace(e, tombstone ? MAX_TOMBSTONE_BYTES : MAX_TRACE_BYTES);
                 byte[] raw = null;
                 if (trace != null && trace.length > 0) {
-                    if (nativeCrash && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    if (tombstone) {
                         // API 31+: the tombstone comes as protobuf. Decode the useful part to text
-                        // and keep the raw file alongside for `pbtombstone`.
-                        r.append(TombstoneText.decode(trace)).append('\n');
-                        raw = trace;
+                        // and offer the raw file for `pbtombstone`: the companion drops it unless
+                        // the user asked for it, because it can hold pieces of Instagram's memory.
+                        r.append(LogRedact.foreign(TombstoneText.decode(trace))).append('\n');
+                        if (trace.length < MAX_TOMBSTONE_BYTES) raw = gzip(trace);
                     } else {
-                        r.append("── Trace ──\n").append(new String(trace, StandardCharsets.UTF_8)).append('\n');
+                        r.append("── Trace ──\n").append(LogRedact.foreign(new String(trace, StandardCharsets.UTF_8))).append('\n');
                     }
                 } else {
                     r.append("(The system kept no trace for this exit.)\n\n");
@@ -203,14 +207,23 @@ public final class CrashReporter {
     }
 
     @androidx.annotation.RequiresApi(Build.VERSION_CODES.R)
-    private static byte[] readTrace(ApplicationExitInfo e) {
+    private static byte[] gzip(byte[] data) {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        try (java.util.zip.GZIPOutputStream z = new java.util.zip.GZIPOutputStream(out)) {
+            z.write(data);
+        } catch (java.io.IOException e) { return null; }
+        return out.toByteArray();
+    }
+
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.R)
+    private static byte[] readTrace(ApplicationExitInfo e, int max) {
         try (InputStream in = e.getTraceInputStream()) {
             if (in == null) return null;
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] buf = new byte[8192];
             int n;
             while ((n = in.read(buf)) != -1) {
-                int room = MAX_TRACE_BYTES - out.size();
+                int room = max - out.size();
                 if (room <= 0) break;
                 out.write(buf, 0, Math.min(n, room));
             }
@@ -231,7 +244,7 @@ public final class CrashReporter {
             r.append(' ').append(pi.versionName).append(" (").append(pi.getLongVersionCode()).append(')');
         } catch (Throwable ignored) { }
         r.append('\n');
-        r.append("Module: Eclipse 2 ").append(BuildConfig.VERSION_NAME).append(" (").append(BuildConfig.VERSION_CODE).append(")\n");
+        r.append("Module: Eclipse 2 ").append(io.github.somilkhan.instaeclipse2.ota.OtaVersion.running(ctx)).append(" (").append(BuildConfig.VERSION_CODE).append(")\n");
         r.append("Device: ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL)
                 .append(" (").append(Build.DEVICE).append(")\n");
         r.append("Android: ").append(Build.VERSION.RELEASE).append(" (API ").append(Build.VERSION.SDK_INT).append(")\n");
@@ -249,7 +262,7 @@ public final class CrashReporter {
             int from = Math.max(0, lines.length - LOG_TAIL_LINES);
             r.append("── Eclipse 2 log (last ").append(lines.length - from).append(" lines) ──\n");
             // Lines are redacted on append; re-apply for anything that bypassed it.
-            for (int i = from; i < lines.length; i++) r.append(LogRedact.text(lines[i])).append('\n');
+            for (int i = from; i < lines.length; i++) r.append(LogRedact.line(lines[i])).append('\n');
         } catch (Throwable ignored) { }
     }
 
@@ -270,6 +283,11 @@ public final class CrashReporter {
             try (FileOutputStream out = new FileOutputStream(f)) { out.write(text.getBytes(StandardCharsets.UTF_8)); }
             return f;
         } catch (Throwable t) { return null; }
+    }
+
+    /** Saves the reports still waiting now (the app asked); returns how many were saved. */
+    public static int flushNow(Context ctx) {
+        return ctx == null ? 0 : flushPending(ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx);
     }
 
     private static int flushPending(Context ctx) {
@@ -299,6 +317,9 @@ public final class CrashReporter {
     /** SAVED, DISABLED (crash reports switched off in the companion) or FAILED (keep pending). */
     private static int deliver(Context ctx, String name, String text, byte[] raw) {
         try {
+            android.content.pm.ProviderInfo owner = ctx.getPackageManager().resolveContentProvider(CrashReportProvider.AUTHORITY, 0);
+            if (owner == null || !BuildConfig.APPLICATION_ID.equals(owner.packageName)
+                    || !io.github.somilkhan.instaeclipse2.utils.ipc.CompanionTrust.isGenuine(ctx)) return FAILED;
             Bundle b = new Bundle();
             b.putString(CrashReportProvider.EXTRA_NAME, name);
             if (text.length() > CrashReportProvider.MAX_TEXT_CHARS) {
@@ -321,7 +342,7 @@ public final class CrashReporter {
     private static void notifySaved(Context ctx, int count) {
         new Handler(Looper.getMainLooper()).post(() -> {
             try {
-                android.widget.Toast.makeText(ctx, count == 1
+                io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, count == 1
                         ? "Eclipse 2 saved a crash report from the last session"
                         : "Eclipse 2 saved " + count + " crash reports", android.widget.Toast.LENGTH_LONG).show();
             } catch (Throwable ignored) { }

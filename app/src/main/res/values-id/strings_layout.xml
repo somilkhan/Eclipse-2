@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="feat_group_social">Sosial</string>
     <string name="menu_feed">Feed</string>
     <string name="menu_navigation">Navigasi</string>
     <string name="menu_messages">Pesan</string>

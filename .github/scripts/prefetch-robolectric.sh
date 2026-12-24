@@ -6,13 +6,16 @@
 # CI went red with "IOException at HttpURLConnection" on a commit that passed locally. Here the
 # download retries, is checked against Maven's sha512, and is cached between runs by the workflow.
 #
-# Keep in sync with the Robolectric version in app/build.gradle (4.14.1) and the SDKs the tests
-# run on (sdk 34 in @Config, 35 = highest SDK 4.14.1 supports, used for targetSdk 36).
+# Keep in sync with the Robolectric version in app/build.gradle (4.14.1) and every SDK the tests
+# run on (sdk 33 and 34 in @Config, 35 = highest SDK 4.14.1 supports, used for targetSdk 36).
+# A missing SDK makes Robolectric download it inside the test JVM, where one flaky request fails
+# the whole test class (sdk 33 was missing and caused 52 CI failures this way).
 set -euo pipefail
 
 BASE="https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented"
 REPO="${HOME}/.m2/repository/org/robolectric/android-all-instrumented"
 VERSIONS=(
+  "13-robolectric-9030017-i7"
   "14-robolectric-10818077-i7"
   "15-robolectric-12650502-i7"
 )

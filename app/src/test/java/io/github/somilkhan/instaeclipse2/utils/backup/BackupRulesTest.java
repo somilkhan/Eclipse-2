@@ -35,7 +35,7 @@ public class BackupRulesTest {
     }
 
     @Test public void fullBackupContentExcludesCloneTrust() throws Exception {
-        assertTrue(excludes(parse("backup_rules.xml").getDocumentElement(), "sharedpref", "eclipse2_clone_trust.xml"));
+        assertTrue(excludes(parse("backup_rules.xml").getDocumentElement(), "sharedpref", "instaeclipse_clone_trust.xml"));
     }
 
     @Test public void dataExtractionRulesExcludeCloneTrustForCloudAndDeviceTransfer() throws Exception {
@@ -43,26 +43,17 @@ public class BackupRulesTest {
         for (String section : new String[]{"cloud-backup", "device-transfer"}) {
             NodeList n = d.getElementsByTagName(section);
             assertEquals(section, 1, n.getLength());
-            assertTrue(section, excludes((Element) n.item(0), "sharedpref", "eclipse2_clone_trust.xml"));
+            assertTrue(section, excludes((Element) n.item(0), "sharedpref", "instaeclipse_clone_trust.xml"));
         }
     }
 
-    /** SEC: eclipse2_prefs.xml holds the lock passcode hash + salt (SettingsManager.PREF_NAME);
+    /** SEC: instaeclipse_prefs.xml holds the lock passcode hash + salt (SettingsManager.PREF_NAME);
      *  it must never reach Auto Backup or a device transfer. */
     @Test public void passcodePrefsExcludedEverywhere() throws Exception {
-        assertTrue(excludes(parse("backup_rules.xml").getDocumentElement(), "sharedpref", "eclipse2_prefs.xml"));
+        assertTrue(excludes(parse("backup_rules.xml").getDocumentElement(), "sharedpref", "instaeclipse_prefs.xml"));
         Document d = parse("data_extraction_rules.xml");
         for (String section : new String[]{"cloud-backup", "device-transfer"}) {
-            assertTrue(section, excludes((Element) d.getElementsByTagName(section).item(0), "sharedpref", "eclipse2_prefs.xml"));
-        }
-    }
-
-    /** APP: "Use root" must be re-enabled on each device, never restored from a backup. */
-    @Test public void rootOptInIsExcludedEverywhere() throws Exception {
-        assertTrue(excludes(parse("backup_rules.xml").getDocumentElement(), "sharedpref", "eclipse2_root.xml"));
-        Document d = parse("data_extraction_rules.xml");
-        for (String section : new String[]{"cloud-backup", "device-transfer"}) {
-            assertTrue(section, excludes((Element) d.getElementsByTagName(section).item(0), "sharedpref", "eclipse2_root.xml"));
+            assertTrue(section, excludes((Element) d.getElementsByTagName(section).item(0), "sharedpref", "instaeclipse_prefs.xml"));
         }
     }
 }

@@ -44,7 +44,7 @@ import io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge;
  */
 public final class PostCountSpoof {
 
-    private static final String TAG = "(Eclipse2|PostCounts) ";
+    private static final String TAG = "(Eclipse 2 | PostCounts) ";
     public static final String FILE = "ie_post_counts.json";
     static final String[] FIELDS = {"likes", "comments", "reposts", "shares"};
     private static final String[][] KEYS = {
@@ -107,8 +107,9 @@ public final class PostCountSpoof {
             }
             // The feed also reads counts through Media's int methods, which read the field by its
             // hash through a small static helper (likes add Instagram's optimistic like/unlike
-            // state): find the helper by the hash, then Media's int method that calls it.
-            if (!found.isEmpty() && cached == null) {
+            // state): find the helper by the hash, then Media's int method that calls it. 458+ has no
+            // typed getters but still draws the row's likes this way, so look for it either way.
+            if (cached == null || cached.isEmpty()) {
                 try {
                     for (String key : KEYS[i])
                         for (MethodData helper : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
@@ -124,7 +125,7 @@ public final class PostCountSpoof {
                                 if (!Modifier.isStatic(m.getModifiers()) && !found.contains(m)) found.add(m);
                             }
                         }
-                    DexKitCache.saveMethods(cacheKey, found);
+                    if (!found.isEmpty()) DexKitCache.saveMethods(cacheKey, found);
                 } catch (Throwable ignored) { }
             }
             for (Method m : found) {
@@ -132,6 +133,7 @@ public final class PostCountSpoof {
                     @Override protected void afterHookedMethod(MethodHookParam param) {
                         if (!FeatureFlags.postCountSpoof) return;
                         io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
+                        if (COUNTS.isEmpty()) { requestLoad(); return; }
                         Object media = param.thisObject != null ? param.thisObject : mediaIn(param.args);
                         int[] c = countsFor(media);
                         if (c == null || c[which] < 0 || param.hasThrowable()) return;
@@ -193,7 +195,7 @@ public final class PostCountSpoof {
             XposedBridge.hookMethod(accessor, new XC_MethodHook() {
                 @Override protected void afterHookedMethod(MethodHookParam param) {
                     if (!FeatureFlags.postCountSpoof || param.args == null || param.args.length != 1
-                            || !(param.args[0] instanceof Integer) || param.hasThrowable()) return;
+                            || !(param.args[0] instanceof Integer) || param.hasThrowable() || RAW.get() != null) return;
                     io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                     int key = (Integer) param.args[0];
                     int which = -1;
@@ -315,7 +317,7 @@ public final class PostCountSpoof {
             XposedBridge.hookAllMethods(android.view.View.class, "setContentDescription", rebind);
             XposedBridge.hookAllMethods(android.widget.TextView.class, "setText", rebind);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "row: " + t);
+            ModuleLog.error(TAG + "row: " + t);
         }
     }
 
@@ -334,7 +336,7 @@ public final class PostCountSpoof {
     }
 
     /**
-     * True when the heart button is a direct child of p or of a direct child group of p — the
+     * True when the heart button is a direct child of p or of a direct child group of p - the
      * same bounded structure rowOf() resolves. Direct id checks only, never a recursive walk.
      */
     private static boolean hasHeartGroup(android.view.ViewGroup p) {
@@ -455,11 +457,15 @@ public final class PostCountSpoof {
     private static boolean showsPost(android.view.ViewGroup row, String id, int[] before) {
         long[] real = REAL.get(id);
         if (real == null) return false;
-        String[] shown = shownIn(row);
+        return sameCounts(shownIn(row), real, before);
+    }
+
+    /** Every known number the row shows is the post's real or previously edited one. */
+    static boolean sameCounts(String[] shown, long[] real, int[] before) {
         boolean any = false;
         for (int k = 0; k < 4; k++) {
-            if (shown[k] == null) continue;
-            String r = real[k] < 0 ? null : real[k] == 0 ? "" : io.github.somilkhan.instaeclipse2.mods.ui.ProfileSpoofHook.shortCount((int) real[k]);
+            if (shown[k] == null || real[k] < 0) continue; // unknown: says nothing either way
+            String r = real[k] == 0 ? "" : io.github.somilkhan.instaeclipse2.mods.ui.ProfileSpoofHook.shortCount((int) real[k]);
             String b = before == null || before[k] < 0 ? null : io.github.somilkhan.instaeclipse2.mods.ui.ProfileSpoofHook.shortCount(before[k]);
             if (!(shown[k].equals(r) || shown[k].equals(b) || (real[k] == 0 && shown[k].equals("0")))) return false;
             any = true;
@@ -480,6 +486,27 @@ public final class PostCountSpoof {
     /** Real counts of edited posts, as Instagram's models report them: key -> {likes, comments,
      *  reposts, shares (-1 unknown), last seen}. Used to recognize an edited post's row. */
     private static final ConcurrentHashMap<String, long[]> REAL = new ConcurrentHashMap<>();
+
+    /** Set while this class itself reads a post, so the accessor hook hands out Instagram's own number. */
+    private static final ThreadLocal<Boolean> RAW = new ThreadLocal<>();
+
+    /** Nothing may have recorded the post's real counts yet (a first edit, a restart): read them now. */
+    private static void recordReal(Object media) {
+        RAW.set(Boolean.TRUE);
+        try { readReal(media); } finally { RAW.remove(); }
+    }
+
+    private static void readReal(Object media) {
+        StringBuilder log = new StringBuilder();
+        for (int i = 0; i < KEYS.length; i++)
+            for (String k : KEYS[i])
+                if (IgModels.read(media, k) instanceof Number real) {
+                    remember(media, i, real.intValue());
+                    log.append(' ').append(FIELDS[i]);
+                    break;
+                }
+        ModuleLog.line("(Eclipse 2 | PostCounts): real counts read:" + (log.length() == 0 ? " none" : log));
+    }
 
     private static void remember(Object media, int which, int real) {
         try {
@@ -622,7 +649,7 @@ public final class PostCountSpoof {
             COUNTS.clear();
             COUNTS.putAll(parsed);
         } catch (Throwable e) {
-            ModuleLog.line(TAG + "could not read saved counts");
+            ModuleLog.error(TAG + "could not read saved counts");
         }
     }
 
@@ -660,7 +687,7 @@ public final class PostCountSpoof {
 
     /**
      * Editor-dismiss flush: cancels a pending debounced write and runs the write on the IO
-     * thread, waiting for it — dismiss is user-initiated and infrequent, so waiting here closes
+     * thread, waiting for it - dismiss is user-initiated and infrequent, so waiting here closes
      * the debounce loss window on a normal dismiss (a kill mid-flush can still lose the edit).
      * Must not be called from the IO thread itself.
      */
@@ -696,7 +723,7 @@ public final class PostCountSpoof {
             fileTime = f.lastModified();
         } catch (Throwable t) {
             atomic.failWrite(out);
-            ModuleLog.line(TAG + "could not save counts");
+            ModuleLog.error(TAG + "could not save counts");
         }
     }
 
@@ -708,6 +735,7 @@ public final class PostCountSpoof {
         String id = key(raw);
         ensureLoadedBlocking();
         int[] cur = COUNTS.get(id);
+        recordReal(media); // the row on screen is recognized by its real numbers
         IeDialog dlg = new IeDialog(ctx).title(I18n.t(ctx, R.string.ig_post_counts_title))
                 .message(I18n.t(ctx, R.string.ig_post_counts_hint));
         int[] labels = {R.string.ig_post_counts_likes, R.string.ig_post_counts_comments,

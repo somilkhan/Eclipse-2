@@ -41,7 +41,7 @@ public final class ApkDownloader {
     static final long MAX_APK_BYTES = 200L * 1024 * 1024;
     /** Signing certificates accepted besides the installed app's own (SHA-256, lower-case hex). */
     static final Set<String> PINNED_SIGNERS = Collections.emptySet();
-    private static final String TAG = "(Eclipse2 | Update) ";
+    private static final String TAG = "(Eclipse 2 | Update) ";
 
     private ApkDownloader() {}
 

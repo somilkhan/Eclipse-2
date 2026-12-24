@@ -4,7 +4,7 @@
 
 Eclipse 2 is an independent open-source project. Meta Platforms, Inc. and Instagram do not sponsor, endorse or have any connection with it.
 
-"Instagram" is a registered trademark of Meta Platforms, Inc. This project uses the name only to say which app the module works with. The app icon, logo and artwork are original and do not copy Instagram's.
+"Instagram" is a registered trademark of Meta Platforms, Inc. This project uses the name only to say which app the module works with.
 
 ## No Instagram Code Or Files
 

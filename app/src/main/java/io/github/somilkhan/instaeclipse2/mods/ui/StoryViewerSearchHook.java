@@ -49,7 +49,7 @@ import io.github.somilkhan.instaeclipse2.utils.users.UserUtils;
  */
 public class StoryViewerSearchHook {
 
-    private static final String TAG = "(Eclipse2|ViewerSearch) ";
+    private static final String TAG = "(Eclipse 2 | ViewerSearch) ";
     private static final Map<Object, String> QUERIES = new WeakHashMap<>();
     private static final Map<Object, Boolean> INJECTED = new WeakHashMap<>();
     private static Method rebuild;
@@ -68,7 +68,7 @@ public class StoryViewerSearchHook {
                 recordClass = cl.loadClass(md.getClassName());
                 break;
             }
-            if (adapter == null) { ModuleLog.line(TAG + "❌ viewer adapter not found"); return; }
+            if (adapter == null) { ModuleLog.line(TAG + "❌ viewer adapter not found"); FeatureStatusTracker.setMissing("StoryViewerSearch"); return; }
             Method build = null;
             for (Method m : adapter.getDeclaredMethods()) {
                 Class<?>[] p = m.getParameterTypes();
@@ -81,7 +81,7 @@ public class StoryViewerSearchHook {
                 rebuild = md.getMethodInstance(cl);
                 break;
             }
-            if (build == null) { ModuleLog.line(TAG + "❌ row builder not found"); return; }
+            if (build == null) { ModuleLog.line(TAG + "❌ row builder not found"); FeatureStatusTracker.setMissing("StoryViewerSearch"); return; }
             build.setAccessible(true);
             if (rebuild != null) rebuild.setAccessible(true);
 
@@ -107,7 +107,7 @@ public class StoryViewerSearchHook {
                     + " rebuild=" + (rebuild != null ? rebuild.getName() : "none"));
             FeatureStatusTracker.setHooked("StoryViewerSearch");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 
@@ -134,24 +134,43 @@ public class StoryViewerSearchHook {
             if (list == null || !(list.getParent() instanceof ViewGroup parent)) return;
             INJECTED.put(adapter, Boolean.TRUE);
             float d = act.getResources().getDisplayMetrics().density;
+            io.github.somilkhan.instaeclipse2.mods.ui.theme.ModuleUiColors ui =
+                    io.github.somilkhan.instaeclipse2.mods.ui.theme.ModuleUiColors.of(act);
+            int fieldBg = ui.field;
+            int borderCol = ui.line;
+            int textCol = ui.text;
+            int hintCol = ui.sub;
             EditText et = new EditText(act);
-            et.setHint(I18n.t(act, R.string.ig_viewer_search_hint));
-            et.setSingleLine(true);
-            et.setTextColor(Color.WHITE);
-            et.setHintTextColor(0x99FFFFFF);
-            int ph = (int) (14 * d), pv = (int) (10 * d);
-            et.setPadding(ph, pv, ph, pv);
-            GradientDrawable bg = new GradientDrawable();
-            bg.setColor(0x33FFFFFF);
-            bg.setCornerRadius(10 * d);
-            et.setBackground(bg);
+            io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> {
+                et.setHint(I18n.t(act, R.string.ig_viewer_search_hint));
+                et.setSingleLine(true);
+                et.setTextColor(textCol);
+                et.setHintTextColor(hintCol);
+                et.setTextSize(15);
+                et.setMinHeight((int) (48 * d));
+                int ph = (int) (14 * d), pv = (int) (10 * d);
+                et.setPadding(ph, pv, ph, pv);
+                android.graphics.drawable.Drawable searchIc = I18n.drawable(act, R.drawable.m3_search);
+                if (searchIc != null) {
+                    int sz = (int) (20 * d);
+                    searchIc.setBounds(0, 0, sz, sz);
+                    searchIc.setTint(hintCol);
+                    et.setCompoundDrawablePadding((int) (10 * d));
+                    et.setCompoundDrawablesRelative(searchIc, null, null, null);
+                }
+                GradientDrawable bg = new GradientDrawable();
+                bg.setColor(fieldBg);
+                bg.setCornerRadius(16 * d);
+                bg.setStroke(Math.max(1, (int) d), borderCol);
+                et.setBackground(bg);
+            });
             et.addTextChangedListener(new TextWatcher() {
                 public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
                 public void onTextChanged(CharSequence s, int a, int b, int c) {}
                 public void afterTextChanged(Editable s) {
                     QUERIES.put(adapter, s.toString().trim().toLowerCase(Locale.ROOT));
                     try { if (rebuild != null) rebuild.invoke(adapter); } catch (Throwable t) {
-                        ModuleLog.line(TAG + "⚠️ rebuild: " + t);
+                        ModuleLog.error(TAG + "⚠️ rebuild: " + t);
                     }
                 }
             });
@@ -163,7 +182,7 @@ public class StoryViewerSearchHook {
                 parent.addView(et, parent.indexOfChild(list), lp);
                 ModuleLog.line(TAG + "search box added in " + parent.getClass().getSimpleName());
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ add box: " + t);
+                ModuleLog.error(TAG + "⚠️ add box: " + t);
             }
         });
     }

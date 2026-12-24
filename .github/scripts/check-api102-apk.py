@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""API 102 packaging gate (handoff A10 "API 102 gates"). Fails on:
+"""API 102 packaging gate (API 102 gates). Fails on:
 
   * any reference to de.robv.android.xposed (legacy API) by a class that is not
-    on the legacy-entry allowlist below (B3 decision: the legacy entry stays
+    on the legacy-entry allowlist below (the legacy entry stays
     packaged so legacy frameworks get one loud unsupported message instead of
-    silence; see docs/audit/b3-backend-spike.md). References are attributed
+    silence). References are attributed
     per referencing class (hierarchy, signatures, code operands, annotations,
     static values, catch types, const-string loads), so a legacy reference
     from any other class -- including the modern entry -- still fails, as do

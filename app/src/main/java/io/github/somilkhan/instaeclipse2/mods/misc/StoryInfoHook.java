@@ -83,12 +83,13 @@ public class StoryInfoHook {
                 hashed = mediaClass != null && IgModels.accessor(mediaClass) != null;
             } catch (Throwable ignored) {}
             if (!hashed) {
-                ModuleLog.line("(Eclipse2|StoryInfo) ❌ no Media getters found");
+                ModuleLog.line("(Eclipse 2 | StoryInfo) ❌ no Media getters found");
+                FeatureStatusTracker.setMissing("StoryInfo");
                 return;
             }
-            ModuleLog.line("(Eclipse2|StoryInfo) ✅ Media fields via hashed accessor");
+            ModuleLog.line("(Eclipse 2 | StoryInfo) ✅ Media fields via hashed accessor");
         } else {
-            ModuleLog.line("(Eclipse2|StoryInfo) getters: " + getters.keySet());
+            ModuleLog.line("(Eclipse 2 | StoryInfo) getters: " + getters.keySet());
         }
         installButtonHook(bridge, classLoader);
         installClickHook(bridge, classLoader);
@@ -130,7 +131,7 @@ public class StoryInfoHook {
                     break;
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse2|StoryInfo) getter " + key + ": " + t);
+                ModuleLog.error("(Eclipse 2 | StoryInfo) getter " + key + ": " + t);
             }
         }
         DexKitCache.saveString("StoryInfoKeys", keys.toString());
@@ -149,7 +150,7 @@ public class StoryInfoHook {
                 builders = new ArrayList<>(
                         io.github.somilkhan.instaeclipse2.mods.media.StoryDownloadHook.storyOptionBuilders(methods, classLoader));
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse2|StoryInfo) ❌ builder DexKit: " + t);
+                ModuleLog.error("(Eclipse 2 | StoryInfo) ❌ builder DexKit: " + t);
             }
         }
         if (builders == null || builders.isEmpty()) return;
@@ -178,7 +179,7 @@ public class StoryInfoHook {
                     for (int i = 0; i < add.size(); i++) extended[original.length + i] = add.get(i);
                     param.setResult(extended);
                 } catch (Throwable t) {
-                    ModuleLog.line("(Eclipse2|StoryInfo) builder: " + t);
+                    ModuleLog.error("(Eclipse 2 | StoryInfo) builder: " + t);
                 }
             }
         };
@@ -186,13 +187,13 @@ public class StoryInfoHook {
         for (Method m : builders) {
             try { XposedBridge.hookMethod(m, hook); hooked++; } catch (Throwable ignored) {}
         }
-        ModuleLog.line("(Eclipse2|StoryInfo) ✅ button hook on " + hooked + " builder(s)");
+        ModuleLog.line("(Eclipse 2 | StoryInfo) ✅ button hook on " + hooked + " builder(s)");
     }
 
     private void installClickHook(DexKitBridge bridge, ClassLoader classLoader) {
         List<Method> dispatchers = io.github.somilkhan.instaeclipse2.mods.media.StoryDownloadHook.storyClickDispatchers(bridge, classLoader);
         if (dispatchers.isEmpty()) {
-            ModuleLog.line("(Eclipse2|StoryInfo) ❌ click handler not found");
+            ModuleLog.line("(Eclipse 2 | StoryInfo) ❌ click handler not found");
             return;
         }
         try {
@@ -219,7 +220,7 @@ public class StoryInfoHook {
                         for (Object a : param.args) if (ctx == null) ctx = StoryMentionHook.findContext(a);
                         if (ctx == null) ctx = io.github.somilkhan.instaeclipse2.mods.ui.UIHookManager.getCurrentActivity();
                         if (media == null || ctx == null) {
-                            ModuleLog.line("(Eclipse2|StoryInfo) ❌ media/context not found");
+                            ModuleLog.line("(Eclipse 2 | StoryInfo) ❌ media/context not found");
                             return;
                         }
                         Context c = ctx;
@@ -230,18 +231,18 @@ public class StoryInfoHook {
                                 else if (which == 2) showPolls(c, media);
                                 else showSliders(c, media);
                             } catch (Throwable e) {
-                                ModuleLog.line("(Eclipse2|StoryInfo) dialog: " + e);
+                                ModuleLog.error("(Eclipse 2 | StoryInfo) dialog: " + e);
                             }
                         });
                     } catch (Throwable e) {
-                        ModuleLog.line("(Eclipse2|StoryInfo) click: " + e);
+                        ModuleLog.error("(Eclipse 2 | StoryInfo) click: " + e);
                     }
                 }
             };
             for (Method m : dispatchers) XposedBridge.hookMethod(m, clickHook);
-            ModuleLog.line("(Eclipse2|StoryInfo) ✅ click hook installed");
+            ModuleLog.line("(Eclipse 2 | StoryInfo) ✅ click hook installed");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|StoryInfo) ❌ click hook: " + t);
+            ModuleLog.error("(Eclipse 2 | StoryInfo) ❌ click hook: " + t);
         }
     }
 
@@ -532,7 +533,7 @@ public class StoryInfoHook {
                 String title = str(licensed, "title");
                 String artist = str(licensed, "display_artist");
                 if (title != null) {
-                    String line = artist == null ? title : title + " — " + artist;
+                    String line = artist == null ? title : title + " · " + artist;
                     return new String[]{line, artist == null ? title : title + " " + artist};
                 }
             }
@@ -540,7 +541,7 @@ public class StoryInfoHook {
             if (original != null) {
                 String title = str(original, "original_audio_title");
                 String artist = str(find(original, "ig_artist"), "username");
-                if (title != null) return new String[]{artist == null ? title : title + " — @" + artist, null};
+                if (title != null) return new String[]{artist == null ? title : title + " · @" + artist, null};
             }
         }
         return null;
@@ -594,24 +595,22 @@ public class StoryInfoHook {
         if (value == null || value.isEmpty()) return 0;
         LinearLayout box = new LinearLayout(ctx);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dlg.dp(16), dlg.dp(10), dlg.dp(14), dlg.dp(11));
-        box.setBackground(dlg.cardBg());
+        box.setPaddingRelative(dlg.dp(16), dlg.dp(10), dlg.dp(16), dlg.dp(11));
         TextView label = new TextView(ctx);
         label.setText(I18n.t(ctx, labelRes));
-        label.setTextColor(dlg.accent);
-        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        label.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> label.setTextColor(dlg.sub));
+        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         label.setPadding(0, 0, 0, dlg.dp(2));
         TextView val = new TextView(ctx);
         val.setText(value);
-        val.setTextColor(dlg.text);
-        val.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> val.setTextColor(dlg.text));
+        val.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         val.setMaxLines(8);
         box.addView(label);
         box.addView(val);
         box.setOnClickListener(v -> copy(ctx, value));
         if (link != null) box.setOnLongClickListener(v -> { open(ctx, link); return true; });
-        dlg.view(box);
+        dlg.grouped(box);
         return 1;
     }
 

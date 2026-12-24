@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Auto-add the DexKit query cache to Eclipse-2 hooks.
+"""Auto-add the DexKit query cache to InstaEclipse hooks.
 ``DexQuery`` caches the method descriptors (including empty/negative results) through
 ``DexKitCache``.  Existing loops keep working unchanged because the return type is still
 ``MethodDataList``; filters that inspect ``MethodData`` still see real objects.

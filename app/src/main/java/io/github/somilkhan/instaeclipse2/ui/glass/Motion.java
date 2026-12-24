@@ -42,10 +42,13 @@ public final class Motion {
             new PathInterpolator(0.34f, 1.56f, 0.64f, 1f);
 
     /** In-Instagram main sheet enter duration (ms). Res migration is a later batch; named here for now. */
-    public static final long SHEET_ENTER_MS = 325;
+    public static final long SHEET_ENTER_MS = 450;
 
-    /** In-Instagram section sheet enter duration (ms), must stay short (<=250). */
-    public static final long SECTION_ENTER_MS = 220;
+    /** In-Instagram sheet exit duration (ms). */
+    public static final long SHEET_EXIT_MS = 260;
+
+    /** One step between pages of the in-Instagram sheet, or of the app's feature list (ms). */
+    public static final long SECTION_ENTER_MS = 380;
 
     /** Pill-switch knob travel duration (ms). */
     public static final long KNOB_MS = 420;

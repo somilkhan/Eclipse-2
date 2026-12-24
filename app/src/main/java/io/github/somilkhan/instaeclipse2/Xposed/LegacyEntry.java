@@ -10,8 +10,8 @@ import io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge;
  * Entry for frameworks with the legacy Xposed API (assets/xposed_init): LSPatch and LSPosed builds
  * before libxposed 101. Frameworks with API 101+ load {@link ModernEntry} instead.
  *
- * <p>1.0.0 decision (plan B3 item 3.2, spike FAIL in docs/audit/b3-backend-spike.md): the legacy
- * framework is <b>unsupported</b> — modern libxposed 102 is the supported path. This entry stays
+ * <p>Since 1.0.0 the legacy
+ * framework is <b>unsupported</b>: modern libxposed 102 is the supported path. This entry stays
  * so the unsupported message fires: {@link #initZygote} marks the bridge legacy-unsupported and
  * the {@link Module} bootstrap then returns after one error log line, installing nothing.
  */

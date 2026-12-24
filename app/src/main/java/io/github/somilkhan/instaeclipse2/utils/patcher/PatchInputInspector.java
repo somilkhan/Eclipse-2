@@ -26,13 +26,13 @@ import java.util.zip.ZipOutputStream;
  *
  * <p>Marker evidence comes from the bundled patch library itself
  * ({@code org.lsposed.lspatch.share.Constants} in
- * {@code app/libs/lspatch-v1.2-487-patcher.jar}): a patched apk carries the
+ * {@code app/libs/lspatch-v1.2-492-patcher.jar}): a patched apk carries the
  * original apk nested at {@code assets/lspatch/origin.apk}
  * ({@code ORIGINAL_APK_ASSET_PATH}), plus {@code assets/lspatch/config.json},
  * {@code assets/lspatch/loader.dex}, {@code assets/lspatch/metaloader.dex},
  * embedded modules under {@code assets/lspatch/modules/} and
- * {@code assets/lspatch/migrate.zip}. The origin entry alone is conclusive —
- * a clean stock apk never nests its own copy — while the remaining markers
+ * {@code assets/lspatch/migrate.zip}. The origin entry alone is conclusive - 
+ * a clean stock apk never nests its own copy - while the remaining markers
  * only reject together (two or more), so one stray entry cannot block a
  * clean apk. Every marker found is reported for the log either way.
  */
@@ -98,8 +98,8 @@ public final class PatchInputInspector {
      * (the zip central directory), so this stays cheap on a several-hundred-MB
      * apk; entry contents are never decompressed here.
      *
-     * <p>A bundle is recognised by content first — {@code .apk} entries and no
-     * root {@code AndroidManifest.xml} — with the picked file's extension
+     * <p>A bundle is recognised by content first - {@code .apk} entries and no
+     * root {@code AndroidManifest.xml} - with the picked file's extension
      * ({@code .apks}/{@code .apkm}/{@code .xapk}/{@code .zip}) as the supporting
      * signal, so a bundle renamed to {@code .apk} still works. A single apk
      * (root manifest present, extension {@code .apk} or anything else) keeps the
@@ -294,11 +294,26 @@ public final class PatchInputInspector {
         return unique;
     }
 
-    /** Copies one zip entry of {@code zipFile} to {@code dest} (streamed). */
+    /** A whole Instagram bundle unpacks to a few hundred MB. */
+    static final long MAX_UNPACKED_BYTES = 2L << 30;
+
+    /** Refuses a file made to fill the storage: too big unpacked by its own table. */
+    static void checkUnpackedSize(ZipFile zip, long max) throws IOException {
+        long total = 0;
+        for (java.util.Enumeration<? extends ZipEntry> all = zip.entries(); all.hasMoreElements(); ) {
+            long size = all.nextElement().getSize();
+            if (size < 0 || size > max - total) throw new IOException("bundle unpacks to more than " + max + " bytes");
+            total += size;
+        }
+    }
+
+    /** Copies one zip entry of {@code zipFile} to {@code dest} (streamed), never more than its declared size. */
     public static void extractEntry(File zipFile, String entryName, File dest) throws IOException {
         try (ZipFile zip = new ZipFile(zipFile)) {
             ZipEntry entry = zip.getEntry(entryName);
             if (entry == null) throw new IOException("bundle entry missing: " + entryName);
+            checkUnpackedSize(zip, MAX_UNPACKED_BYTES);
+            long left = entry.getSize();
             File parent = dest.getParentFile();
             if (parent != null) {
                 //noinspection ResultOfMethodCallIgnored
@@ -308,7 +323,15 @@ public final class PatchInputInspector {
                  OutputStream out = new FileOutputStream(dest)) {
                 byte[] buffer = new byte[256 * 1024];
                 int read;
-                while ((read = in.read(buffer)) != -1) {
+                while (true) {
+                    try {
+                        read = in.read(buffer);
+                    } catch (IOException e) {
+                        // Name the broken part, so a log shows where the file is damaged.
+                        throw new IOException("could not read " + entryName + ": " + e.getMessage(), e);
+                    }
+                    if (read == -1) break;
+                    if ((left -= read) < 0) throw new IOException("bundle entry is larger than declared: " + entryName);
                     out.write(buffer, 0, read);
                 }
             }
@@ -333,6 +356,8 @@ public final class PatchInputInspector {
         }
         try (ZipFile zip = new ZipFile(sourceBundle);
              ZipOutputStream out = new ZipOutputStream(new FileOutputStream(dest))) {
+            // Apks are compressed already; doing it again only costs time.
+            out.setLevel(java.util.zip.Deflater.NO_COMPRESSION);
             Enumeration<? extends ZipEntry> entries = zip.entries();
             while (entries.hasMoreElements()) {
                 ZipEntry entry = entries.nextElement();
@@ -351,13 +376,13 @@ public final class PatchInputInspector {
         }
     }
 
-    private static void copyFile(File file, OutputStream out) throws IOException {
+    static void copyFile(File file, OutputStream out) throws IOException {
         try (InputStream in = new java.io.FileInputStream(file)) {
             copyStream(in, out);
         }
     }
 
-    private static void copyStream(InputStream in, OutputStream out) throws IOException {
+    static void copyStream(InputStream in, OutputStream out) throws IOException {
         byte[] buffer = new byte[256 * 1024];
         int read;
         while ((read = in.read(buffer)) != -1) {
@@ -372,6 +397,36 @@ public final class PatchInputInspector {
      * opposed to an unrelated I/O failure such as a full disk. Walks the cause
      * chain so wrapped forms match too.
      */
+    /**
+     * True when a part of the file can't be unpacked: the zip table is fine but the compressed
+     * bytes behind it are damaged (a broken download or copy), for example "invalid stored block
+     * lengths". Downloading the file again is the fix, so it gets its own message.
+     */
+    public static boolean isDamagedData(Throwable error) {
+        Throwable current = error;
+        while (current != null && current != current.getCause()) {
+            if (current instanceof java.util.zip.DataFormatException) return true;
+            String message = current.getMessage();
+            if (message != null) {
+                String lower = message.toLowerCase(Locale.ROOT);
+                for (String sign : DAMAGED_DATA) {
+                    if (lower.contains(sign)) return true;
+                }
+            }
+            current = current.getCause();
+        }
+        return false;
+    }
+
+    /** zlib and zip-stream messages for compressed data that doesn't match its zip table. */
+    private static final String[] DAMAGED_DATA = {
+            "invalid stored block lengths", "invalid block type", "invalid distance",
+            "invalid code lengths", "invalid literal", "invalid bit length",
+            "too many length or distance symbols", "incorrect data check", "incorrect length check",
+            "invalid entry crc", "invalid entry size", "invalid entry compressed size",
+            "unexpected end of zlib input stream", "header checksum", "the copy is incomplete", "is larger than declared",
+    };
+
     public static boolean isZipCorruption(Throwable error) {
         Throwable current = error;
         while (current != null && current != current.getCause()) {

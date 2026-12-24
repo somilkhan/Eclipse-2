@@ -51,7 +51,8 @@ public class HideNotesTrayHook {
             }
             if (n > 0) FeatureStatusTracker.setHooked("HideNotesTray");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ compose tray: " + t);
+            ModuleLog.error(TAG + "⚠️ compose tray: " + t);
+            FeatureStatusTracker.setBroken("HideNotesTray", String.valueOf(t));
         }
         // IG 457: the inbox tray is the composable lambda that lays out the LazyRow tagged
         // "DirectInboxNotesTray" (X.0BUT.invoke(LazyItemScope, Composer, Int) on 457; it is wrapped by
@@ -70,6 +71,7 @@ public class HideNotesTrayHook {
             }
             if (ctor == null) {
                 ModuleLog.line(TAG + "❌ notes tray holder not found");
+                FeatureStatusTracker.setMissing("HideNotesTray");
                 return;
             }
             XposedBridge.hookMethod(ctor, new XC_MethodHook() {
@@ -87,57 +89,22 @@ public class HideNotesTrayHook {
             ModuleLog.line(TAG + "✅ Hooked " + ctor.getDeclaringClass().getName() + ".<init>");
             FeatureStatusTracker.setHooked("HideNotesTray");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 
     static final String TRAY_TAG = "DirectInboxNotesTray";
 
-    /**
-     * The {@code kotlin.Unit.INSTANCE} singleton to return from a skipped tray lambda, or
-     * null when it cannot be read. Resolved from the matched method's own return type
-     * when that type is {@code kotlin.Unit}, otherwise from the host class loader. Never
-     * throws: a missing Unit must not abort the install, and the caller still hooks the
-     * tray with a null result (the lambda's result is discarded) instead of skipping it.
-     * Fetching Unit before the DexKit query once meant a {@code ClassNotFoundException}
-     * stopped the query from ever running on variants without kotlin.Unit on that loader.
-     */
-    static Object unitInstanceFor(Class<?> returnType) {
-        try {
-            Class<?> unitClass = returnType != null && "kotlin.Unit".equals(returnType.getName())
-                    ? returnType
-                    : Class.forName("kotlin.Unit", false,
-                            io.github.somilkhan.instaeclipse2.Xposed.Module.hostClassLoader);
-            java.lang.reflect.Field instance = unitClass.getField("INSTANCE");
-            instance.setAccessible(true);
-            return instance.get(null);
-        } catch (Throwable t) {
-            return null;
-        }
-    }
-
     private static boolean installTaggedTray(DexKitBridge bridge) {
         try {
             ClassLoader cl = io.github.somilkhan.instaeclipse2.Xposed.Module.hostClassLoader;
-            java.util.List<java.lang.reflect.Method> candidates = new java.util.ArrayList<>();
+            Object unit = Class.forName("kotlin.Unit", false, cl).getField("INSTANCE").get(null);
+            int n = 0;
             for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                     .usingEqStrings(java.util.List.of(TRAY_TAG)).name("invoke")
                     .returnType("java.lang.Object")))) {
                 java.lang.reflect.Method m = md.getMethodInstance(cl);
                 if (m.getParameterCount() < 2) continue; // composable lambdas get (…, Composer, Int)
-                candidates.add(m);
-            }
-            if (candidates.isEmpty()) return false;
-            // Only now that a match exists: fetch Unit lazily. A null Unit must not skip the
-            // hook: the composable lambda's result is discarded by the caller, so returning
-            // null still leaves the tray's group empty. On a device the field read also
-            // initialises kotlin.Unit, so INSTANCE is non-null there.
-            Object unit = unitInstanceFor(candidates.get(0).getReturnType());
-            if (unit == null) {
-                ModuleLog.line(TAG + "ℹ️ tagged tray: kotlin.Unit instance unavailable, returning null");
-            }
-            int n = 0;
-            for (java.lang.reflect.Method m : candidates) {
                 XposedBridge.hookMethod(m, new XC_MethodHook() {
                     @Override
                     protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
@@ -145,12 +112,13 @@ public class HideNotesTrayHook {
                     }
                 });
                 n++;
-                ModuleLog.line(TAG + "✅ tagged tray " + m.getDeclaringClass().getName() + "." + m.getName());
+                ModuleLog.line(TAG + "✅ tagged tray " + md.getClassName() + "." + md.getName());
             }
             if (n > 0) FeatureStatusTracker.setHooked("HideNotesTray");
             return n > 0;
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ tagged tray: " + t);
+            ModuleLog.error(TAG + "⚠️ tagged tray: " + t);
+            FeatureStatusTracker.setBroken("HideNotesTray", String.valueOf(t));
             return false;
         }
     }

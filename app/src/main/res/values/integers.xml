@@ -7,7 +7,7 @@
      resources are not reliably loadable - plan 8.3). Keep values in sync
      with Motion.java when either side changes. -->
 <resources>
-    <integer name="ie_motion_sheet_enter_ms">325</integer>
-    <integer name="ie_motion_section_enter_ms">220</integer>
+    <integer name="ie_motion_sheet_enter_ms">450</integer>
+    <integer name="ie_motion_section_enter_ms">380</integer>
     <integer name="ie_motion_knob_ms">420</integer>
 </resources>

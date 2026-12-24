@@ -13,12 +13,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * Every feature the load toast lists (FeatureManager / ExtrasFeatures) must report its hook with
+ * Every feature the load toast lists (FeatureSupport) must report its hook with
  * FeatureStatusTracker.setHooked somewhere. Without that the toast can never tell the user whether
  * it works, so a broken lookup goes unnoticed. hook-verify's "Feature status" section checks the
  * same thing at runtime against a real APK.
@@ -30,27 +28,10 @@ public class FeatureStatusCoverageTest {
         return f.exists() ? f : new File("app/" + f.getPath());
     }
 
-    private static String read(File f) throws IOException {
-        return new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
-    }
-
-    static Set<String> registeredKeys(String manager, String extras) {
-        Set<String> keys = new TreeSet<>();
-        Matcher m = Pattern.compile("setEnabled\\(\\s*\"(\\w+)\"").matcher(manager);
-        while (m.find()) keys.add(m.group(1));
-        m = Pattern.compile("\\breg\\([^;]*?,\\s*\"(\\w+)\"").matcher(manager);
-        while (m.find()) keys.add(m.group(1));
-        m = Pattern.compile("new Entry\\(\\s*\"(\\w+)\"").matcher(extras);
-        while (m.find()) keys.add(m.group(1));
-        return keys;
-    }
-
     @Test public void everyRegisteredFeatureReportsItsHook() throws IOException {
-        Set<String> keys = registeredKeys(read(src("utils/feature/FeatureManager.java")),
-                read(src("utils/feature/ExtrasFeatures.java")));
-        assertTrue("parser found too few keys: " + keys, keys.size() > 50);
-        // Catalog features are registered by status id (one per hook group).
-        for (FeatureCatalog.Entry e : FeatureCatalog.ALL) if (e.status != null) keys.add(e.status);
+        Set<String> keys = new TreeSet<>();
+        for (Set<String> status : FeatureSupport.mapping().values()) keys.addAll(status);
+        assertTrue("too few keys: " + keys, keys.size() > 50);
 
         List<String> hookedLines = new ArrayList<>();
         Path root = src("").toPath();

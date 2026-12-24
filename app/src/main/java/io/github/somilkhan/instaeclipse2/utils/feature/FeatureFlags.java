@@ -12,6 +12,57 @@ public class FeatureFlags {
     public static volatile boolean downloaderAllowFallback = false;
 
     // Legacy story tray (#283)
+    public static volatile int reelSeekBarStyle = 0;       // the Characters design for every seek bar, 0 = plain bars
+    public static volatile int characterPicture = 0;       // when the "Your picture" character last changed, 0 = none
+    public static volatile int characterPictureCrop = 0;   // the part of "Your picture" to use, packed by CustomCharacter.packCrop
+    public static volatile int seekBarReels = -1;          // Reels' own design, -1 = same as Characters
+    public static volatile int seekBarFeed = -1;           // feed videos' own design, -1 = same as Characters
+    public static volatile int seekBarRefresh = -1;        // pull to refresh's own design, -1 = same as Characters
+    public static volatile int seekBarLike = -1;           // double-tap like's own design, -1 = same as Characters
+    public static volatile boolean likeFollowsCharacters = true; // double-tap like plays ours, Instagram's like animations are off
+    public static volatile int seekBarStory = -1;          // story progress bar's own design, -1 = same as Characters
+    public static volatile int seekBarChat = -1;           // living chat background's own design, -1 = same as Characters
+    public static volatile int seekBarRing = -1;           // moving story rings' own design, -1 = same as Characters
+    public static volatile int seekBarVoice = -1;          // voice recording wave's own design, -1 = same as Characters
+    public static volatile int seekBarTyping = -1;         // DM typing dots' own design, -1 = same as Characters
+    public static volatile int ringSpeed = 100;             // story ring speed in percent, 0 = still (Sync on, or a design without its own)
+    public static volatile boolean syncCharacters = true;  // every place uses the one Characters design
+    public static volatile int storyBarLook = 0;           // story progress bar with a design: 0 lit 3D, 1 flat colours, 2 Instagram's own
+    public static volatile int typingLook = 0;             // DM typing dots with a design: 0 lit 3D, 1 flat pearls, 2 Instagram's own
+
+    /** The design a place draws: the synced one, or (Sync off) its own choice. */
+    public static int seekBarDesign(int place) {
+        return !syncCharacters && place >= 0 ? place : reelSeekBarStyle;
+    }
+
+    /** A character draws the unseen story rings, so the Ring colour has nothing to colour. */
+    public static boolean ringIsCharacter() {
+        return seekBarDesign(seekBarRing) > 0;
+    }
+
+    /** {@link #ringIsCharacter()} from saved settings (the companion app's copy). */
+    public static boolean ringIsCharacter(android.content.SharedPreferences prefs) {
+        int ring = io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.clean(prefs.getInt("seekBarRing", -1), -1);
+        int all = io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.clean(prefs.getInt("reelSeekBarStyle", 0), 0);
+        return (!syncCharacters(prefs) && ring >= 0 ? ring : all) > 0;
+    }
+
+    /** Sync is on unless saved off; older settings with a place's own design start with it off. */
+    /** Story ring speed in percent for a design (0 = still). */
+    public static int ringSpeed(int style) {
+        int[] all = io.github.somilkhan.instaeclipse2.ui.seekbar.RingArt.SPEEDS;
+        if (!syncCharacters && style >= 0 && style < all.length && all[style] >= 0) return all[style];
+        return ringSpeed;
+    }
+
+    public static boolean syncCharacters(android.content.SharedPreferences prefs) {
+        if (prefs.contains("syncCharacters")) return prefs.getBoolean("syncCharacters", true);
+        for (String k : new String[]{"seekBarReels", "seekBarFeed", "seekBarRefresh", "seekBarLike", "seekBarStory", "seekBarChat", "seekBarRing", "seekBarVoice", "seekBarTyping"}) {
+            int v = prefs.getInt(k, -1);
+            if (v > 0 || v == 0 && !"seekBarLike".equals(k)) return false;
+        }
+        return true;
+    }
     public static volatile int feedCornerRadius = 0;       // rounded feed post corners in dp, 0 = square
     public static volatile int storyTrayScale = 100;       // story tray size in percent, 100 = Instagram's
     public static volatile String storyRingColor = "";     // unseen story ring: "#RRGGBB" or "#RRGGBB,#RRGGBB"
@@ -31,12 +82,19 @@ public class FeatureFlags {
     public static volatile boolean isGhostTyping = false;
     public static volatile boolean isGhostScreenshot = false;
     public static volatile boolean isGhostViewOnce = false;
+    public static volatile boolean unlimitedViewOnceReplays = false;
     public static volatile boolean isGhostStory = false;
+    public static volatile boolean storySeenAfterInteraction = false;
     public static volatile boolean isGhostLive = false;
     public static volatile boolean allowScreenshots = false;
     public static volatile boolean keepEphemeralMessages = false;
     public static volatile boolean permanentViewMode = false;
     public static volatile boolean keepUnsentMessages = false;
+    public static volatile boolean seenAfterReacting = false;
+    public static volatile boolean markChatRead = false;
+    public static volatile boolean markReadEyeButton = true;
+    public static volatile boolean secretVoiceNotes = false;
+    public static volatile boolean hideBlendVisits = false;
 
     // Auto-clear cache
     public static volatile boolean autoClearCache = false;
@@ -45,7 +103,7 @@ public class FeatureFlags {
     // Remove Meta AI (#179)
     public static volatile boolean removeMetaAI = false;
 
-    // Lock DMs (#182) — passcode stored as salted SHA-256 hash (never plaintext)
+    // Lock DMs (#182) - passcode stored as salted SHA-256 hash (never plaintext)
     public static volatile boolean lockDirectMessages = false;
     public static volatile String lockDirectPasscode = "";
     public static volatile String lockDirectSalt = ""; // per-install random salt; "" = legacy unsalted
@@ -106,11 +164,15 @@ public class FeatureFlags {
     public static volatile boolean quickToggleTyping = false;
     public static volatile boolean quickToggleScreenshot = false;
     public static volatile boolean quickToggleViewOnce = false;
+    public static volatile boolean quickToggleUnlimitedReplays = false;
     public static volatile boolean quickToggleStory = false;
     public static volatile boolean quickToggleLive = false;
     public static volatile boolean quickToggleEphemeral = false;
     public static volatile boolean quickTogglePermanentView = false;
     public static volatile boolean quickToggleAllowScreenshots = false;
+    public static volatile boolean quickToggleSpoofLastSeen = false;
+    public static volatile boolean quickToggleSecretVoice = false;
+    public static volatile boolean quickToggleBlendVisits = false;
 
 
     // Distraction Free
@@ -130,7 +192,6 @@ public class FeatureFlags {
     public static volatile boolean openLinksExternally = false;
 
     // Misc Options
-    public static volatile boolean isMiscEnabled = false;
     public static volatile boolean disableStoryFlipping = false;
     public static volatile boolean disableVideoAutoPlay = false;
     public static volatile boolean spoofLastSeen = false;
@@ -139,9 +200,17 @@ public class FeatureFlags {
     public static volatile boolean disableRepost = false;
     public static volatile boolean confirmCalls = false; // ask before a chat call starts (#277)
     public static volatile boolean followListExport = false; // Export CSV pill on followers/following lists (#224)
+    public static volatile boolean mediaCenter = true; // keep a list of downloads for the Media Center (on the phone only)
+    public static volatile boolean mediaCenterByAccount = false; // the Media Center shows each account its own downloads
+    public static volatile boolean ownAnalyzer = false; // Analyzer: remember what your own lists, counts and follows showed
+    public static volatile boolean ownAnalyzerRerun = false; // Analyzer: let a full update run again the same day (capped, at your own risk)
+    public static volatile boolean ownAnalyzerFullUpdate = false; // Analyzer: offer a slow, human-paced full load of your own lists
+    public static volatile boolean ownAnalyzerProfileButton = true; // Analyzer: a small button by your own follower count
     public static volatile boolean followersHistory = false; // who unfollowed / followed you, checked on your Followers tab
     /** Safe pacing (default ON): random 0.7–1.6 s between bulk items, 3–6 s every 8 (SafePacer). */
     public static volatile boolean safePacing = true;
+    /** Over-the-air fixes; the loader reads it from a file, see Ota.setEnabled. */
+    public static volatile boolean autoFixes = true;
 
     // Legacy identity & profile tools
     public static volatile boolean confirmLikes = false; // ask before a like is sent
@@ -182,8 +251,13 @@ public class FeatureFlags {
 
     /** Boolean prefs whose default is ON (companion UI must show the same default the module uses). */
     public static boolean defaultOn(String key) {
-        return "downloaderUseOriginal".equals(key) || "lockUseFingerprint".equals(key) || "safePacing".equals(key)
-                || "crashReports".equals(key);
+        if ("markSeenReadLocally".equals(key) || "markReadEyeButton".equals(key)
+                || "downloaderUseOriginal".equals(key) || "lockUseFingerprint".equals(key) || "safePacing".equals(key) || "autoFixes".equals(key)
+                || "crashReports".equals(key) || "mediaCenter".equals(key) || "likeFollowsCharacters".equals(key) || "glassCalls".equals(key)
+                || "ownAnalyzerProfileButton".equals(key) || "chatWallpaperTilt".equals(key) || "syncCharacters".equals(key)) return true;
+        // Catalog switches that start out on (unsent kinds, History parts) carry their own default.
+        FeatureCatalog.Entry e = FeatureCatalog.entry(key);
+        return e != null && e.type == FeatureCatalog.Type.BOOL && e.def == 1;
     }
     public static volatile boolean commentSearch = false; // search the loaded comments of a post (#230)
     public static volatile boolean storyInfo = false; // Story Info / Quiz Answer / Poll Results in the story menu
@@ -223,6 +297,12 @@ public class FeatureFlags {
     public static volatile String  externalDownloaderPackage = ""; // "" = system chooser
     public static volatile boolean markReadAfterReply = false; // ghost seen: send the pending seen receipt after you reply
     public static volatile String  focusLockUntil = ""; // epoch ms; while in the future, extreme mode can't be turned off
+    public static volatile String  focusSchedule = ""; // hours in which only messages work (FocusSchedule)
+    public static volatile boolean reelsLimitByCount = false; // Reels close after reelsLimitCount of them
+    public static volatile boolean reelsLimitByTime = false;  // Reels close after reelsLimitMinutes
+    public static volatile int     reelsLimitCount = 30;
+    public static volatile int     reelsLimitMinutes = 15;
+    public static volatile int     reelsBreakMinutes = 5;
 
 
     public static volatile boolean enableStoryMentions = false;
@@ -262,10 +342,9 @@ public class FeatureFlags {
     public static volatile boolean enableProfileDownload = false;
     public static volatile boolean downloaderUsernameFolder = false;
     public static volatile boolean downloaderAddTimestamp = false;
-    public static volatile boolean copyMediaLink = false;      // #117 — inject "Copy Media Link" (direct CDN url) into the post ⋮ menu
-    public static volatile boolean saveInstants = false;        // #184 — long-press a received Instant (quicksnap) to save it
-    public static volatile boolean keepViewedInstants = false;  // #62 — auto-save a received Instant locally when it is viewed (does not reopen it in Instagram)
-    public static volatile boolean uploadInstants = false;      // #199 — send an Instant from gallery (bitmap-swap into quicksnap send)
+    public static volatile boolean copyMediaLink = false;      // #117 - inject "Copy Media Link" (direct CDN url) into the post ⋮ menu
+    public static volatile boolean saveInstants = false;        // #184 - long-press a received Instant (quicksnap) to save it
+    public static volatile boolean uploadInstants = false;      // #199 - send an Instant from gallery (bitmap-swap into quicksnap send)
     public static volatile boolean cacheStories = false;        // cache viewed stories locally for 24h (survive expiry/deletion)
     public static volatile boolean customFontEnabled = false;   // replace IG's UI text font with a user .ttf/.otf
     public static volatile String  customShareDomain = "";       // replaces instagram.com in copied/shared links ("" = off)
@@ -274,31 +353,125 @@ public class FeatureFlags {
     public static volatile String  customFontPath = "";         // path to the user-picked font in the module's filesDir
     public static volatile boolean customEmojiEnabled = false;  // replace IG's emoji font (needs an EmojiCompat-format .ttf)
     public static volatile String  customEmojiPath = "";        // path to the user-picked EmojiCompat emoji font
+    public static volatile String  cosmeticsInUse = "";         // downloaded cosmetics per place, JSON {place: catalog id} (Cosmetics)
+    public static volatile String  customFontCatalogId = "";    // id of the downloaded free font in use ("" = own file)
+    // Chat wallpapers (WallpaperSpec JSON, "" = Instagram's own background)
+    public static volatile String  chatWallpaper = "";          // all chats (dark mode, and light mode unless split)
+    public static volatile String  chatWallpaperLight = "";     // light mode, when chatWallpaperSplit is on
+    public static volatile boolean chatWallpaperSplit = false;  // separate wallpaper for light mode
+    public static volatile String  chatWallpaperChats = "";     // per-chat: {"threadId":{"d":spec,"l":spec}}
+    public static volatile boolean chatWallpaperTilt = true;    // moving wallpapers follow the phone's tilt
+    public static volatile String  customEmojiCatalogId = "";   // id of the downloaded free emoji set in use ("" = own file)
     public static volatile String  downloaderCustomPath = "";   // human-readable display path
     public static volatile String  downloaderCustomUri  = "";   // SAF tree URI string for actual writes
 
-    // Batch 1 hooks
-    public static volatile boolean loopStories = false;            // replay the playing story instead of moving on
-    public static volatile boolean stopTabSwipe = false;           // main tabs change only on a tab tap, never a swipe
-    public static volatile boolean enableCommentPhotoZoom = false; // pinch / drag / double-tap zoom on comment photos
-    public static volatile boolean callBlocker = false;            // keep incoming calls quiet
-    public static volatile boolean keepHdrUploads = false;         // keep the gain map on HDR photo uploads
+    // ---- Reels (from 0.8.3) ----
+    public static volatile boolean reelSeekBarTint = false; // the animated seek bar's played part takes the reel's own colour
+    public static volatile boolean roundReelCorners = false; // round the reel video's corners too (HushGram); uses feedCornerRadius, or 24dp when that's 0
+    public static volatile boolean keepVideoPlayingBackground = false; // keep feed/story/reel video audio playing when you leave the app
+    public static volatile boolean videoPictureInPicture = false; // force Instagram's native reel picture-in-picture window on exit
+    public static volatile boolean reelsBlurBars = false; // blurred cover behind letterboxed reels (#273)
+    public static volatile boolean reelsHideFollow = false; // Clean up Reels: no Follow button (#279)
+    public static volatile boolean reelsHideMetaAi = false; // Clean up Reels: no Meta AI prompts (#279)
+    public static volatile boolean reelsHidePills = false; // Clean up Reels: no template / audio pills (#279)
+    public static volatile boolean reelsHideCommentBar = false; // Clean up Reels: no comment bar (#279)
+    // Reel content filters: drop reels from the Reels tab at parse time (fail-open)
+    public static volatile boolean hideAiReels = false;          // hide reels IG labeled as AI content
+    public static volatile boolean hideReelsByCaption = false;   // hide reels whose caption holds a blocked word
+    public static volatile String  reelsBlockedWords = "";       // caption words / phrases, comma- or newline-separated
+    public static volatile boolean hideReelsByLanguage = false;  // hide reels whose caption is in a listed language
+    public static volatile String  reelsBlockedLanguages = "";   // language codes / names to hide, comma- or newline-separated
+    public static volatile boolean hideLowViewReels = false;     // hide reels under the view / like thresholds
+    public static volatile int     reelMinViews = 0;             // minimum play/view count; 0 = ignore views
+    public static volatile int     reelMinLikes = 0;             // minimum like count; 0 = ignore likes
+    public static volatile boolean hideStorySuggestions = false; // no "Suggested for you" page between stories
+    public static volatile boolean hideSuggestionsInReels = false; // drop suggested-account (netego) units from the Reels tab (#298)
+    public static volatile boolean hidePaidPartnerships = false; // drop paid partnership / sponsored posts and reels at parse time (#275)
 
-    // Batch 2 hooks
-    public static volatile boolean enableCommentGifFavorites = false; // favorite comment GIFs rows in the comment popup
-    public static volatile boolean storyTrayOrder = false;            // reorder the story tray, priority accounts first
-    public static volatile String  storyTrayPriorityAccounts = "";    // one account per line (or comma-separated)
-    public static volatile boolean enableProfilePictureViewer = false; // fullscreen viewer for profile pictures
-    public static volatile boolean notificationGroups = false;        // group Instagram's notifications with a summary
-    public static volatile boolean notificationGroupsByType = false;  // one group per notification channel
-    public static volatile boolean downloadHistory = false;           // remember saved downloads for the history page
+    // ---- Feed and Explore (from 0.8.3) ----
+    // Feed Declutter: per-element toggles that hide chrome on home-feed posts (FeedDeclutterHook)
+    public static volatile boolean hideFeedFollowButton = false;  // hide Follow/Subscribe on feed posts
+    public static volatile boolean hideFeedLikeButton = false;    // hide the Like button + like count
+    public static volatile boolean hideFeedActivityBubbles = false; // hide friend-activity facepile bubbles
+    public static volatile boolean hideFeedAudioIcon = false;     // hide the audio icon on feed posts
+    public static volatile boolean hideFeedMadeWithEdits = false; // hide the "Made with Edits" label
+    public static volatile boolean hideFeedCaptions = false;      // hide post captions in the feed
+    public static volatile boolean feedVideoTapPause = false; // tap a home-feed video to pause/play it
+    public static volatile boolean feedVideoSeekBar = false; // scrubber overlay on home-feed videos
+    public static volatile boolean feedVideoHold2x = false; // hold a home-feed video for 2x playback
+    public static volatile boolean feedVideoDoubleTapSkip = false; // double-tap a feed video's edge to seek
+    public static volatile int feedVideoSkipSeconds = 10; // how far feedVideoDoubleTapSkip seeks, seconds
+    // Explore cleanup - hide the Explore grid, request the non-personalized grid, hide search suggestions
+    public static volatile boolean hideExploreGrid = false;          // drop the topical Explore grid fetch (Search tab)
+    public static volatile boolean exploreNoPersonalization = false; // force IG's non-personalized Explore grid (EU/DSA param)
+    public static volatile boolean hideSearchSuggestions = false;    // drop the search null-state suggested accounts/searches
 
-    // Batch 3 hooks
-    public static volatile boolean highestRefreshRate = false;  // run windows at the display's best refresh rate
-    public static volatile int refreshRateLimit = 0;            // Hz cap for that mode, 0 = the display's fastest
-    public static volatile boolean copyTextViaLens = false;     // story menu: copy on-screen text through Lens
-    public static volatile boolean hideReelsCommentBar = false; // hide the comment bar in the Reels viewer
-    public static volatile boolean sendKeyboardGifs = false;    // send keyboard GIFs as animated media in DMs
-    public static volatile boolean appProxy = false;            // route Instagram's traffic through the proxy below
-    public static volatile String appProxyServer = "";          // "host:port"; "" = Android's proxy settings
+    // ---- Calls, chats and stories (from 0.8.3) ----
+    public static volatile boolean hideUnsentLabel = false; // hide the "Unsent" mark on kept messages (#222)
+    // Child of isGhostSeen: when on (default), opening a chat still marks it read on THIS device
+    // (clears the "new messages" highlight) while the seen receipt stays hidden; off leaves the
+    // chat showing as unread. See GhostDMSeenHook.
+    public static volatile boolean markSeenReadLocally = true;
+    public static volatile boolean voiceMessagesList = false; // "Voice messages" on the chat details page (#307)
+    public static volatile int     callBlockMode = 0;          // incoming call blocker: 0=everyone(off)/1=nobody/2=only list/3=except list
+    public static volatile String  callBlockAccounts = "";     // caller names / user ids, newline- or comma-separated
+    public static volatile String  callBlockChats = "";        // per-chat block list (chat names) from the thread menu; always blocks
+
+    // ---- Notifications and battery (from 0.8.3) ----
+    // Stop Background Wake-ups (battery): each suppresses one periodic background wake-up IG
+    // schedules, all default OFF. See mods.battery.StopWakeupsHook. Fail-open: foreground messaging,
+    // user-started uploads and notifications go through other paths and are never affected.
+    public static volatile boolean stopBackgroundHeartbeat = false; // the warm_heartbeat keep-alive alarm
+    public static volatile boolean stopUploadAlarm = false;         // the analytics batch-upload alarm
+    public static volatile boolean stopBackgroundPrefetch = false;  // the IgBgFetch feed-prefetch job
+    // Group / mute Instagram's notifications (ported from HushGram)
+    public static volatile boolean groupNotifications = false;       // bundle IG's notifications into one group with a count summary
+    public static volatile boolean groupNotificationsByType = false; // a group per channel (likes, comments, messages …) instead of one
+    public static volatile String  mutedNotificationChannels = "";   // comma-separated channel ids dropped before the shade
+
+    // ---- Theme, icons and profiles (from 0.8.3) ----
+    // Profile Declutter: hide clutter from profile headers (ProfileDeclutterHook)
+    public static volatile boolean hideProfileHighlights = false; // hide the story-highlights tray on profiles
+    public static volatile boolean hideProfileSong = false;       // hide the profile song/music block
+    public static volatile boolean hideProfileBioLinks = false;   // hide the bio links row
+    public static volatile boolean hideProfileInterests = false;  // hide interests / category chips
+    public static volatile boolean hideProfileBanners = false;    // hide cross-app banner row (Threads/FB/WhatsApp)
+    public static volatile boolean freeAppIcons = false; // long-press the logo: our free picker of Instagram's app icons
+    public static volatile boolean edgeToEdge = false; // pages run behind the status and navigation bar
+    public static volatile boolean glassDesign = false; // translucent glass surfaces in the companion and the in-Instagram menu
+    public static volatile boolean glassTabBar = false; // floating, see-through, blurred bottom tab bar (#281)
+    public static volatile boolean floatingTabBar = false; // glass bar: pages run behind the floating bar (off: every page ends above it)
+    public static volatile boolean glassReelsBehind = false; // glass bar: Reels run full screen behind it (off: the reel ends above the bar)
+    public static volatile boolean liquidGlass = false; // glass bar: lens edges and a rim highlight (Android 13+ for the lens)
+    public static volatile boolean glassSheets = false; // bottom sheets (comments, share, menus) drawn as glass
+    public static volatile boolean glassChats = false; // DM chats: glass header with round buttons, glass message bar
+    public static volatile boolean glassChatBubbles = false; // DM chats: message bubbles, replies and reactions as glass
+    public static volatile int glassNavHeight = 100; // glass bar height in percent (70..140), icons keep their size
+    public static volatile int glassNavWidth = 100; // glass bar width in percent (60..100), icons keep their size
+    public static volatile int glassNavLens = 100; // selected tab bubble size in percent (60..130)
+    public static volatile int glassChatBlur = 60; // glass chat: blur strength 0..100
+    public static volatile String glassChatTint = "theme"; // glass chat tint: "theme" (follow the theme) or "custom"
+    public static volatile int glassChatTintColor = 0xFF7B4DFF; // glass chat custom tint colour
+    public static volatile boolean glassReelsButtons = false; // Reels: round glass drops behind the side buttons
+    public static volatile boolean glassTopBar = false; // Home: the feed scrolls under a glass top action bar
+    public static volatile boolean glassExploreBar = false; // Explore: the grid scrolls under a glass search bar
+    public static volatile boolean glassProfileBar = false; // Profile: glass top bar (username row)
+    public static volatile boolean glassStoryBar = false; // Stories: glass reply bar and buttons under a story
+    public static volatile boolean glassCalls = true; // Calls: glass control bar, header, incoming buttons and minimised pill (only while another glass switch is on)
+    public static volatile boolean glassMenus = false; // small pop-up menus drawn as glass (window blur where the phone allows it)
+    public static volatile String  glassConfigJson = ""; // global Liquid Glass config + per-surface overrides (GlassConfig)
+    // Advanced Theme Extras - layer on top of the custom-theme engine; all default off.
+    public static volatile boolean themeDynamicAccent = false; // Material You: accent follows the Android system/wallpaper colors (API 31+)
+    public static volatile boolean themeOledSurfaces = false;   // force the theme's backgrounds / sheets / menus to true black (OLED)
+    public static volatile boolean themeAccentOnly = false;     // recolor ONLY Instagram's blue accent (badges/icons/rings/links), no full theme
+    public static volatile int themeAccentColor = 0xFF3897F0;   // the accent used by themeAccentOnly (default = Instagram blue)
+
+    // ---- Kept Instants and pinned stories (from 0.8.3) ----
+    public static volatile boolean keepInstantHistory = false;
+    public static volatile String  pinnedStoryUsers = "";
+    public static volatile int     pinnedStoryLimit = 30;
+
+    // ---- Copied profile (from 0.8.3) ----
+    public static volatile boolean spoofPrivate = false;   // the copied account is private
+    public static volatile String  spoofTargetId = "";    // user id of the profile copied into the spoofer, "" = none
 }

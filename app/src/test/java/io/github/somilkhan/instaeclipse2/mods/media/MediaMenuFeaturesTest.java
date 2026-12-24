@@ -63,11 +63,29 @@ public class MediaMenuFeaturesTest {
     }
 
     @Test
+    public void editCountsAloneOpensThePostMenuOnly() {
+        FeatureFlags.postCountSpoof = true;
+        try {
+            assertTrue(MediaMenuFeatures.anyPostMenuFeature());
+            assertTrue(MediaMenuFeatures.anyMenuFeature());
+            assertFalse(MediaMenuFeatures.anyReelMenuFeature());
+        } finally {
+            FeatureFlags.postCountSpoof = false;
+        }
+    }
+
+    @Test
     public void postOnlyFlagsDoNotOpenReelMenu() {
         FeatureFlags.enablePostDownload = true;
         FeatureFlags.offerCopyImage = true;
         assertFalse(MediaMenuFeatures.anyReelMenuFeature());
         FeatureFlags.enableReelDownload = true;
         assertTrue(MediaMenuFeatures.anyReelMenuFeature());
+    }
+
+    @Test
+    public void ownerOnlyRowsMarkYourOwnPost() {
+        for (String own : new String[]{"DELETE", "ARCHIVE", "EDIT"}) assertTrue(PostDownloadContextMenuHook.isOwnerOption(own));
+        for (String any : new String[]{"QR_CODE", "SAVE", "REPORT", "DOWNLOAD", "", null}) assertFalse(PostDownloadContextMenuHook.isOwnerOption(any));
     }
 }

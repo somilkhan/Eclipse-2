@@ -35,7 +35,7 @@ import io.github.somilkhan.instaeclipse2.Xposed.Module;
 public class DexKitCacheNegativeTest {
 
     /** Matches {@link DexKitCache#PREF_NAME}; the stamp lives next to the cached entries. */
-    private static final String PREFS = "eclipse2_dexkit_cache";
+    private static final String PREFS = "instaeclipse_dexkit_cache";
     private static final long DAY_MS = 24L * 60 * 60 * 1000;
 
     @Before public void reset() {

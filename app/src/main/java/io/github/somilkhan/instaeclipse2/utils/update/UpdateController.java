@@ -63,6 +63,11 @@ public final class UpdateController {
         catch (Exception e) { return "0"; }
     }
 
+    private long installedCode() {
+        try { return app.getPackageManager().getPackageInfo(app.getPackageName(), 0).getLongVersionCode(); }
+        catch (Exception e) { return 0; }
+    }
+
     public void check(long maxAgeMs) {
         if (state == State.CHECKING || state == State.DOWNLOADING) return;
         post(State.CHECKING);
@@ -77,12 +82,14 @@ public final class UpdateController {
         ReleaseInfo latest = ReleaseParser.latest(r.releases, includePrerelease());
         target = latest;
         if (state == State.DOWNLOADING || state == State.READY) { notifyListener(); return; }
-        if (latest == null) state = State.UNAVAILABLE;
-        else state = ReleaseParser.isNewer(latest, installedVersion()) ? State.AVAILABLE : State.UP_TO_DATE;
+        if (latest == null) // a list without a release for this phone is an answer: there is nothing newer
+            state = r.fetchedAt > 0 ? State.UP_TO_DATE : State.UNAVAILABLE;
+        else state = ReleaseParser.isNewer(latest, installedVersion(), installedCode()) ? State.AVAILABLE : State.UP_TO_DATE;
         notifyListener();
     }
 
     public void download() {
+        if (!UpdateSource.available()) return;
         if (target == null || !target.installable() || state == State.DOWNLOADING) return;
         cancel = new AtomicBoolean();
         final AtomicBoolean myCancel = cancel;

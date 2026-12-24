@@ -66,7 +66,7 @@ public class WavyProgressView extends View {
         // secondary-container tone in both modes.
         activePaint.setColor(Appearance.color(context,
                 Appearance.isMaterial3(context)
-                        ? com.google.android.material.R.attr.colorPrimary
+                        ? androidx.appcompat.R.attr.colorPrimary
                         : R.attr.ieOnSurface));
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         setLayerType(LAYER_TYPE_HARDWARE, null);

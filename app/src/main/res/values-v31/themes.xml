@@ -15,14 +15,10 @@
         <item name="buttonBarNeutralButtonStyle">@style/Widget.IE.Button.DialogText</item>
     </style>
 
-    <!-- System splash is intentionally invisible (transparent): the single
-         loading screen is the in-app overlay in activity_main.xml. -->
+    <!-- Launch window: a plain background in the phone's own light or dark, with the app icon. -->
     <style name="Theme.IE.Splash" parent="Theme.InstaEclipse">
-        <item name="android:windowBackground">@android:color/transparent</item>
-        <item name="android:windowSplashScreenBackground">@android:color/transparent</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_empty_transparent</item>
-        <item name="android:windowSplashScreenIconBackgroundColor">@android:color/transparent</item>
-        <item name="android:windowSplashScreenAnimationDuration">120</item>
+        <item name="android:windowBackground">@color/ie_launch_background</item>
+        <item name="android:windowSplashScreenBackground">@color/ie_launch_background</item>
     </style>
 
     <!-- Real glass on 12+: the window behind the dialog is blurred by the system,

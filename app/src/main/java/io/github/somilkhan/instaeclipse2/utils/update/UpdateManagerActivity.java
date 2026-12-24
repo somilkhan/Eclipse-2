@@ -7,24 +7,30 @@ import android.os.Bundle;
 import android.text.method.LinkMovementMethod;
 import android.text.style.URLSpan;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.google.android.material.button.MaterialButton;
-import io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs;
-import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.text.DateFormat;
 import java.util.Date;
 
 import io.github.somilkhan.instaeclipse2.R;
-import io.github.somilkhan.instaeclipse2.utils.core.RepoLinks;
+import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassStyle;
+import io.github.somilkhan.instaeclipse2.ui.glass.WavyProgressView;
+import io.github.somilkhan.instaeclipse2.ui.kit.Row;
+import io.github.somilkhan.instaeclipse2.ui.kit.RowGroup;
+import io.github.somilkhan.instaeclipse2.ui.kit.SubScreenActivity;
+import io.github.somilkhan.instaeclipse2.ui.kit.Ui;
+import io.github.somilkhan.instaeclipse2.utils.core.CompanionPrefs;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 
 /**
  * In-app update manager (Requirement #6, A11): installed vs latest version, stable/prerelease
@@ -32,90 +38,167 @@ import io.github.somilkhan.instaeclipse2.utils.core.RepoLinks;
  * cancel, and a user-confirmed install through the system installer. The Releases page stays
  * available as the manual fallback in every state.
  */
-public class UpdateManagerActivity extends AppCompatActivity implements UpdateController.Listener {
+public class UpdateManagerActivity extends SubScreenActivity implements UpdateController.Listener {
 
-    @Override
-    protected void attachBaseContext(android.content.Context base) {
-        super.attachBaseContext(io.github.somilkhan.instaeclipse2.ui.glass.Appearance.wrapBase(base));
-    }
     private UpdateController controller;
-    private TextView installed, latest, status, changelog;
-    private MaterialSwitch channel;
+    private TextView installed, latest, status, detail, changelog, changelogTitle;
+    private RowGroup changelogCard;
+    private Row channelRow;
+    private Row fixRow;
+    private android.content.SharedPreferences.OnSharedPreferenceChangeListener otaWatch;
+
+    @Override protected void onPause() {
+        CompanionPrefs.unwatchOta(this, otaWatch);
+        otaWatch = null;
+        super.onPause();
+    }
     private LinearProgressIndicator progress;
-    private MaterialButton primary, secondary;
+    /** Glass design: the wavy indeterminate bar, shown instead of the stock one while a
+     *  download's total size is unknown. Null when Glass design is off. */
+    private WavyProgressView wavy;
+    private boolean glass;
+    private MaterialButton primary;
     private boolean awaitingPermission;
     private static final String STATE_AWAITING_PERMISSION = "awaiting_permission";
+    /** Over-the-air fixes; the same key the Features tab uses. */
+    private static final String AUTO_FIXES = "autoFixes";
 
-    @Override protected void onCreate(Bundle savedInstanceState) {
-        io.github.somilkhan.instaeclipse2.ui.glass.Appearance.applyNightMode(this);
-        io.github.somilkhan.instaeclipse2.ui.glass.Appearance.applyTheme(this);
-        super.onCreate(savedInstanceState);
-        io.github.somilkhan.instaeclipse2.ui.glass.Appearance.apply(this);
-        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-        setContentView(R.layout.activity_update_manager);
-        io.github.somilkhan.instaeclipse2.ui.glass.Appearance.applySystemBars(this);
-        installed = findViewById(R.id.update_installed);
-        latest = findViewById(R.id.update_latest);
-        status = findViewById(R.id.update_status);
-        changelog = findViewById(R.id.update_changelog);
-        channel = findViewById(R.id.update_channel_switch);
-        progress = findViewById(R.id.update_progress);
-        primary = findViewById(R.id.update_primary);
-        secondary = findViewById(R.id.update_secondary);
-        changelog.setMovementMethod(LinkMovementMethod.getInstance());
-        findViewById(R.id.update_back).setOnClickListener(v -> finish());
+    @NonNull @Override
+    protected CharSequence title() {
+        return getString(R.string.update_title);
+    }
 
-        View content = findViewById(R.id.update_content);
-        View back = findViewById(R.id.update_back);
-        int baseTop = content.getPaddingTop(), baseBottom = content.getPaddingBottom();
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.update_root), (v, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
-            content.setPadding(content.getPaddingLeft(), baseTop + bars.top, content.getPaddingRight(), baseBottom + bars.bottom);
-            v.setPadding(bars.left, 0, bars.right, 0);
-            ((android.view.ViewGroup.MarginLayoutParams) back.getLayoutParams()).topMargin = bars.top + Math.round(8 * getResources().getDisplayMetrics().density);
-            back.requestLayout();
-            return insets;
-        });
-
+    @Override
+    protected void build(@NonNull LinearLayout screen, @Nullable Bundle savedInstanceState) {
+        if (!UpdateSource.available()) {
+            // Nothing in the app leads here without a repository to ask.
+            finish();
+            return;
+        }
         controller = UpdateController.get(this);
-        channel.setChecked(controller.includePrerelease());
-        View row = findViewById(R.id.update_channel_row);
-        row.setOnClickListener(v -> {
-            channel.setChecked(!channel.isChecked());
-            controller.setIncludePrerelease(channel.isChecked());
-        });
-        row.setAccessibilityDelegate(new View.AccessibilityDelegate() {
-            @Override public void onInitializeAccessibilityNodeInfo(View host, android.view.accessibility.AccessibilityNodeInfo info) {
-                super.onInitializeAccessibilityNodeInfo(host, info);
-                info.setClassName(android.widget.Switch.class.getName());
-                info.setCheckable(true);
-                info.setChecked(channel.isChecked());
-            }
-        });
-        secondary.setOnClickListener(v -> openExternal(target() != null && target().htmlUrl != null ? target().htmlUrl : RepoLinks.RELEASES_URL));
+
+        // Status block in a 1.0 RowGroup
+        RowGroup statusGroup = Ui.section(screen, null);
+        LinearLayout statusBox = new LinearLayout(this);
+        statusBox.setOrientation(LinearLayout.VERTICAL);
+        int p = Ui.dp(this, 20);
+        statusBox.setPadding(p, p, p, p);
+
+        status = Ui.text(this, R.style.TextAppearance_IE_M3_Status, "");
+        status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        statusBox.addView(status, Ui.matchWrap());
+
+        installed = Ui.text(this, R.style.TextAppearance_IE_M3_Support, "");
+        LinearLayout.LayoutParams insLp = Ui.matchWrap();
+        insLp.topMargin = Ui.dp(this, 8);
+        statusBox.addView(installed, insLp);
+
+        latest = Ui.text(this, R.style.TextAppearance_IE_M3_Support, "");
+        LinearLayout.LayoutParams latLp = Ui.matchWrap();
+        latLp.topMargin = Ui.dp(this, 4);
+        statusBox.addView(latest, latLp);
+
+        detail = Ui.text(this, R.style.TextAppearance_IE_M3_Support, "");
+        LinearLayout.LayoutParams detLp = Ui.matchWrap();
+        detLp.topMargin = Ui.dp(this, 4);
+        statusBox.addView(detail, detLp);
+
+        progress = new LinearProgressIndicator(this);
+        progress.setContentDescription(getString(R.string.update_downloading_cd));
+        progress.setVisibility(View.GONE);
+        LinearLayout.LayoutParams progLp = Ui.matchWrap();
+        progLp.topMargin = Ui.dp(this, 16);
+        statusBox.addView(progress, progLp);
+
+        // Glass design: the wavy indeterminate bar, shown instead of the stock one while a
+        // download's total size is unknown.
+        glass = GlassStyle.enabled(this);
+        if (glass) {
+            wavy = new WavyProgressView(this);
+            wavy.setVisibility(View.GONE);
+            LinearLayout.LayoutParams wavyLp = Ui.matchWrap();
+            wavyLp.topMargin = progLp.topMargin;
+            statusBox.addView(wavy, wavyLp);
+        }
+
+        primary = Ui.button(this, getString(R.string.update_check), true, () -> { });
+        primary.setMinHeight(Ui.dp(this, 56));
+        primary.setIconResource(R.drawable.m3_restart);
+        primary.setIconGravity(MaterialButton.ICON_GRAVITY_TEXT_START);
+        primary.setIconSize(Ui.dp(this, 18));
+        LinearLayout.LayoutParams priLp = Ui.matchWrap();
+        priLp.topMargin = Ui.dp(this, 20);
+        statusBox.addView(primary, priLp);
+
+        statusGroup.addView(statusBox, Ui.matchWrap());
+
+        // Channel & fallback links in a grouped block
+        RowGroup actions = Ui.section(screen, null);
+        channelRow = new Row(this)
+                .title(R.string.update_channel_prerelease)
+                .support(R.string.update_channel_prerelease_sub)
+                .toggle(controller.includePrerelease(), on -> controller.setIncludePrerelease(on));
+        actions.addView(channelRow, Ui.matchWrap());
+        if (io.github.somilkhan.instaeclipse2.ota.Ota.available()) {
+            // The same switch as Features > App & account: same key, saved and sent to Instagram the same way.
+            android.content.SharedPreferences prefs = CompanionPrefs.get(this);
+            actions.addView(new Row(this)
+                    .title(R.string.ie_auto_fixes)
+                    .support(R.string.ie_auto_fixes_hint)
+                    .toggle(prefs.getBoolean(AUTO_FIXES, FeatureFlags.defaultOn(AUTO_FIXES)),
+                            on -> CompanionPrefs.setFeature(this, AUTO_FIXES, on)), Ui.matchWrap());
+            fixRow = new Row(this).title(R.string.qa_fix_in_use);
+            showFixInUse();
+            actions.addView(fixRow, Ui.matchWrap());
+        }
+        actions.addView(new Row(this)
+                .icon(R.drawable.m3_open)
+                .title(R.string.update_open_releases)
+                .opens(() -> openExternal(target() != null && target().htmlUrl != null
+                        ? target().htmlUrl : UpdateSource.pageUrl())), Ui.matchWrap());
+
+        // Changelog (untrusted Markdown, safe subset)
+        changelogTitle = Ui.label(this, getString(R.string.update_changelog));
+        LinearLayout.LayoutParams ctlp = Ui.matchWrap();
+        ctlp.topMargin = Ui.dp(this, 20);
+        changelogTitle.setVisibility(View.GONE);
+        screen.addView(changelogTitle, ctlp);
+
+        changelogCard = Ui.group(this);
+        changelogCard.setVisibility(View.GONE);
+        changelog = Ui.text(this, R.style.TextAppearance_IE_M3_Note, "");
+        changelog.setTextColor(Appearance.color(this, com.google.android.material.R.attr.colorOnSurface));
+        changelog.setLineSpacing(0f, 1.15f);
+        changelog.setTextIsSelectable(true);
+        changelog.setMovementMethod(LinkMovementMethod.getInstance());
+        changelog.setPadding(p, p, p, p);
+        changelogCard.addView(changelog, Ui.matchWrap());
+        screen.addView(changelogCard, Ui.matchWrap());
+
         if (savedInstanceState != null) {
             awaitingPermission = savedInstanceState.getBoolean(STATE_AWAITING_PERMISSION, false);
         }
-        // Run the check in IDLE/FAILED/UNAVAILABLE even after a process-death
-        // restore (savedInstanceState != null), or the screen would sit stuck.
         if (controller.state == UpdateController.State.IDLE
-                || controller.state == UpdateController.State.FAILED || controller.state == UpdateController.State.UNAVAILABLE)
+                || controller.state == UpdateController.State.FAILED
+                || controller.state == UpdateController.State.UNAVAILABLE) {
             controller.check(0);
+        }
     }
 
-    @Override protected void onSaveInstanceState(Bundle outState) {
+    @Override protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putBoolean(STATE_AWAITING_PERMISSION, awaitingPermission);
     }
 
-    @Override protected void onStart() { super.onStart(); controller.setListener(this); }
+    @Override protected void onStart() { super.onStart(); if (controller != null) controller.setListener(this); }
 
-    @Override protected void onStop() { controller.setListener(null); super.onStop(); }
+    @Override protected void onStop() { if (controller != null) controller.setListener(null); super.onStop(); }
 
     @Override protected void onResume() {
         super.onResume();
-        // Back from "Install unknown apps": continue only if the user granted it.
-        if (awaitingPermission && controller.state == UpdateController.State.READY) {
+        showFixInUse();
+        otaWatch = CompanionPrefs.watchOta(this, this::showFixInUse);
+        if (awaitingPermission && controller != null && controller.state == UpdateController.State.READY) {
             awaitingPermission = false;
             if (UpdateInstaller.canInstall(this)) install();
         }
@@ -124,36 +207,42 @@ public class UpdateManagerActivity extends AppCompatActivity implements UpdateCo
     private ReleaseInfo target() { return controller.target; }
 
     @Override public void onUpdateState(UpdateController c) {
+        if (installed == null) return;
         installed.setText(getString(R.string.update_installed, c.installedVersion()));
+        if (channelRow != null) channelRow.setChecked(c.includePrerelease());
         ReleaseInfo t = c.target;
-        latest.setText(t == null ? getString(R.string.update_latest_unknown)
-                : getString(t.prerelease ? R.string.update_latest_pre : R.string.update_latest, t.version));
-        if (t == null && c.state == UpdateController.State.CHECKING) {
-            // Before the first check answers, show a checking placeholder, not
-            // a claim that there are no release notes.
-            changelog.setText(R.string.update_status_checking);
-        } else {
-            changelog.setText(t == null || t.body.isEmpty() ? getString(R.string.update_no_changelog)
-                    : SafeMarkdown.render(t.body, Math.round(8 * getResources().getDisplayMetrics().density)));
-        }
+        boolean known = t != null && c.state != UpdateController.State.UP_TO_DATE;
+        latest.setVisibility(known ? View.VISIBLE : View.GONE);
+        if (known) latest.setText(getString(t.prerelease ? R.string.update_latest_pre : R.string.update_latest, t.version));
+        boolean notes = t != null && !t.body.isEmpty();
+        changelogTitle.setVisibility(notes ? View.VISIBLE : View.GONE);
+        changelogCard.setVisibility(notes ? View.VISIBLE : View.GONE);
+        changelog.setText(notes ? SafeMarkdown.render(t.body, Ui.dp(this, 8)) : "");
         guardLinks(changelog);
-        progress.setVisibility(c.state == UpdateController.State.DOWNLOADING ? View.VISIBLE : View.GONE);
-        if (c.state == UpdateController.State.DOWNLOADING) {
+        boolean downloading = c.state == UpdateController.State.DOWNLOADING;
+        boolean indeterminate = downloading && c.total <= 0;
+        // Glass design draws the unknown-total state as the wavy bar; the stock bar still
+        // handles the determinate percentage (and is untouched when Glass design is off).
+        progress.setVisibility(downloading && !(glass && indeterminate) ? View.VISIBLE : View.GONE);
+        if (wavy != null) wavy.setVisibility(indeterminate ? View.VISIBLE : View.GONE);
+        if (downloading) {
             if (c.total > 0) { progress.setIndeterminate(false); progress.setProgressCompat((int) (c.done * 100 / c.total), true); }
             else progress.setIndeterminate(true);
         }
         status.setText(statusText(c));
+        String more = detailText(c);
+        detail.setText(more);
+        detail.setVisibility(more.isEmpty() ? View.GONE : View.VISIBLE);
         primary.setEnabled(true);
+        primary.setIconResource(icon(c));
         switch (c.state) {
             case CHECKING:
                 primary.setText(R.string.update_checking); primary.setEnabled(false); primary.setOnClickListener(null); break;
             case AVAILABLE:
                 if (t != null && t.installable()) { primary.setText(R.string.update_download); primary.setOnClickListener(v -> c.download()); }
                 else {
-                    // No verified in-app download for this release: the honest
-                    // primary action is the Releases page, not another check.
                     primary.setText(R.string.update_open_releases);
-                    primary.setOnClickListener(v -> openExternal(t != null && t.htmlUrl != null ? t.htmlUrl : RepoLinks.RELEASES_URL));
+                    primary.setOnClickListener(v -> openExternal(t != null && t.htmlUrl != null ? t.htmlUrl : UpdateSource.pageUrl()));
                 }
                 break;
             case DOWNLOADING:
@@ -170,37 +259,46 @@ public class UpdateManagerActivity extends AppCompatActivity implements UpdateCo
     }
 
     private String statusText(UpdateController c) {
-        UpdateRepository.Result r = c.result;
-        String base;
         switch (c.state) {
-            case CHECKING: base = getString(R.string.update_status_checking); break;
-            case UP_TO_DATE: base = getString(R.string.update_status_up_to_date); break;
+            case CHECKING: return getString(R.string.update_status_checking);
+            case UP_TO_DATE: return getString(R.string.update_status_up_to_date);
             case AVAILABLE:
-                base = c.target != null && !c.target.installable() ? getString(R.string.update_status_page_only)
+                return c.target != null && !c.target.installable() ? getString(R.string.update_status_page_only)
                         : getString(R.string.update_status_available);
-                break;
             case DOWNLOADING:
-                base = c.total > 0 ? getString(R.string.update_status_downloading, mb(c.done), mb(c.total))
+                return c.total > 0 ? getString(R.string.update_status_downloading, mb(c.done), mb(c.total))
                         : getString(R.string.update_status_downloading_unknown, mb(c.done));
-                break;
-            case READY: base = getString(R.string.update_status_ready); break;
-            case FAILED: base = failureText(c.failure); break;
-            case UNAVAILABLE: base = getString(R.string.update_status_unavailable); break;
-            default: base = ""; break;
+            case READY: return getString(R.string.update_status_ready);
+            case FAILED: return failureText(c.failure);
+            case UNAVAILABLE: return getString(R.string.update_status_unavailable);
+            default: return "";
         }
+    }
+
+    private static int icon(UpdateController c) {
+        switch (c.state) {
+            case AVAILABLE: return c.target != null && c.target.installable() ? R.drawable.m3_down : R.drawable.m3_open;
+            case DOWNLOADING: return R.drawable.m3_close;
+            case READY: return R.drawable.m3_check;
+            default: return R.drawable.m3_restart;
+        }
+    }
+
+    private String detailText(UpdateController c) {
+        UpdateRepository.Result r = c.result;
         if (r != null && c.state != UpdateController.State.CHECKING) {
             switch (r.source) {
-                case CACHE_OFFLINE: base += "\n" + getString(R.string.update_src_offline, when(r.fetchedAt)); break;
-                case CACHE_RATE_LIMITED: base += "\n" + getString(R.string.update_src_rate_limited,
-                        r.rateLimitResetSec > 0 ? when(r.rateLimitResetSec * 1000) : "?"); break;
-                case LEGACY_VERSION_JSON: base += "\n" + getString(R.string.update_src_legacy); break;
+                case CACHE_OFFLINE: return getString(R.string.update_src_offline, when(r.fetchedAt));
+                case CACHE_RATE_LIMITED: return getString(R.string.update_src_rate_limited,
+                        r.rateLimitResetSec > 0 ? when(r.rateLimitResetSec * 1000) : "?");
+                case LEGACY_VERSION_JSON: return getString(R.string.update_src_legacy);
                 case NETWORK: case CACHE_FRESH: case CACHE_NOT_MODIFIED:
-                    if (r.fetchedAt > 0) base += "\n" + getString(R.string.update_last_checked, when(r.fetchedAt));
+                    if (r.fetchedAt > 0) return getString(R.string.update_last_checked, when(r.fetchedAt));
                     break;
                 default: break;
             }
         }
-        return base;
+        return "";
     }
 
     private String failureText(ApkDownloader.Failure f) {
@@ -240,7 +338,6 @@ public class UpdateManagerActivity extends AppCompatActivity implements UpdateCo
         }
     }
 
-    /** Changelog links: only https, and always in the external browser. */
     private void guardLinks(TextView tv) {
         CharSequence text = tv.getText();
         if (!(text instanceof android.text.Spannable)) return;
@@ -265,6 +362,17 @@ public class UpdateManagerActivity extends AppCompatActivity implements UpdateCo
             if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("Eclipse 2", url));
             status.setText(R.string.community_no_browser);
         }
+    }
+
+    /**
+     * The fix (over-the-air update) Instagram last said it runs on top of this app version, or 0.
+     * Read the way {@link CompanionPrefs#version} reads it.
+     */
+    /** The same number the Home row shows, from the same place. */
+    private void showFixInUse() {
+        if (fixRow == null) return;
+        int fix = CompanionPrefs.otaInUse(this);
+        fixRow.end(fix > 0 ? io.github.somilkhan.instaeclipse2.ota.OtaVersion.name(fix) : getString(R.string.qa_fix_none));
     }
 
     private static String mb(long bytes) { return String.format(java.util.Locale.getDefault(), "%.1f MB", bytes / 1048576.0); }

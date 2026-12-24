@@ -14,7 +14,7 @@ import io.github.somilkhan.instaeclipse2.R;
 
 /**
  * Background check whenever the companion returns to the foreground. Uses the cache for 6 hours
- * to avoid excess GitHub traffic, never shows network errors to users, and respects the reminder policy.
+ * to avoid excess traffic, never shows network errors to users, and respects the reminder policy.
  */
 public final class UpdateChecker {
     static final long STARTUP_MAX_AGE_MS = 6L * 60 * 60 * 1000;
@@ -22,6 +22,7 @@ public final class UpdateChecker {
     private UpdateChecker() {}
 
     public static void onAppStart(Activity activity) {
+        if (!UpdateSource.available()) return;
         UpdateController c = UpdateController.get(activity);
         c.cleanIfIdle();
         WeakReference<Activity> ref = new WeakReference<>(activity);

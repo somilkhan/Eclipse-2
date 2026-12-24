@@ -16,6 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 /**
@@ -38,7 +39,7 @@ public class StoryCache {
         public final boolean video;
         public final long at;          // captured-at epoch ms
         public final long expiringAt;  // IG's expiring_at epoch ms (0 = unknown)
-        Entry(String id, String author, String url, boolean video, String path, long at, long expiringAt) {
+        public Entry(String id, String author, String url, boolean video, String path, long at, long expiringAt) {
             this.id = id; this.author = author; this.url = url; this.video = video; this.path = path;
             this.at = at; this.expiringAt = expiringAt;
         }
@@ -76,7 +77,7 @@ public class StoryCache {
                 cache.add(new Entry(o.optString("id"), o.optString("author"), o.optString("url"),
                         o.optBoolean("video"), o.optString("path"), o.optLong("at"), o.optLong("expiringAt")));
             }
-        } catch (Throwable t) { ModuleLog.line("(Eclipse2|StoryCache) load failed: " + t); }
+        } catch (Throwable t) { ModuleLog.error("(Eclipse 2 | StoryCache) load failed: " + t); }
         prune();
     }
 
@@ -93,7 +94,7 @@ public class StoryCache {
             }
             // temp file + rename: a crash mid-write keeps the previous version intact
             io.github.somilkhan.instaeclipse2.utils.core.AtomicFiles.write(f, arr.toString());
-        } catch (Throwable t) { ModuleLog.line("(Eclipse2|StoryCache) save failed: " + t); }
+        } catch (Throwable t) { ModuleLog.error("(Eclipse 2 | StoryCache) save failed: " + t); }
     }
 
     /** Drops entries older than 24h, then oldest-first while over the size cap; deletes their files. */
@@ -103,12 +104,25 @@ public class StoryCache {
         for (java.util.Iterator<Entry> it = cache.iterator(); it.hasNext(); ) {
             Entry e = it.next();
             File mf = new File(e.path);
-            if (now - e.at > TTL_MS || !mf.exists()) {
+            if ((now - e.at > TTL_MS && !isPinned(e.author)) || !mf.exists()) {
                 //noinspection ResultOfMethodCallIgnored
                 mf.delete();
                 it.remove();
             } else {
                 total += mf.length();
+            }
+        }
+        java.util.Map<String, Integer> kept = new java.util.HashMap<>();
+        for (int i = cache.size() - 1; i >= 0; i--) {
+            Entry e = cache.get(i);
+            if (!isPinned(e.author)) continue;
+            int n = kept.merge(e.author.toLowerCase(java.util.Locale.ROOT), 1, Integer::sum);
+            if (n > Math.max(1, FeatureFlags.pinnedStoryLimit)) {
+                File mf = new File(e.path);
+                total -= mf.length();
+                //noinspection ResultOfMethodCallIgnored
+                mf.delete();
+                cache.remove(i);
             }
         }
         // Size cap: cache is append-ordered (oldest first), so evict from the front.
@@ -122,6 +136,13 @@ public class StoryCache {
         }
     }
 
+    public static boolean isPinned(String author) {
+        if (author == null || author.isEmpty()) return false;
+        for (String u : FeatureFlags.pinnedStoryUsers.toLowerCase(java.util.Locale.ROOT).split("[,\\s@]+"))
+            if (!u.isEmpty() && u.equals(author.toLowerCase(java.util.Locale.ROOT))) return true;
+        return false;
+    }
+
     public static synchronized boolean has(String id) {
         if (id == null || id.isEmpty()) return false;
         ensureLoaded();
@@ -131,7 +152,7 @@ public class StoryCache {
 
     /**
      * Captures a story: downloads its media to the private cache dir and indexes it. Runs the
-     * network I/O on the caller's thread — call from a background executor. No-op if already cached.
+     * network I/O on the caller's thread - call from a background executor. No-op if already cached.
      */
     public static void capture(String id, String author, String url, boolean video, long expiringAt) {
         if (id == null || id.isEmpty() || url == null || url.isEmpty()) return;
@@ -147,8 +168,8 @@ public class StoryCache {
                 persist();
                 prune();
             }
-            ModuleLog.line("(Eclipse2|StoryCache) cached story " + id + " by " + author);
-        } catch (Throwable t) { ModuleLog.line("(Eclipse2|StoryCache) capture failed: " + t); }
+            ModuleLog.line("(Eclipse 2 | StoryCache) cached story " + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(id) + " by " + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(author));
+        } catch (Throwable t) { ModuleLog.error("(Eclipse 2 | StoryCache) capture failed: " + t); }
     }
 
     private static boolean download(String urlStr, File out) {
@@ -164,7 +185,7 @@ public class StoryCache {
             }
             return out.length() > 0;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|StoryCache) download failed: " + t);
+            ModuleLog.error("(Eclipse 2 | StoryCache) download failed: " + t);
             //noinspection ResultOfMethodCallIgnored
             out.delete();
             return false;

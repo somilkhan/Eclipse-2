@@ -57,7 +57,7 @@ public class ReelDownloadHook {
                         onOptionsBuilt(param);
                     }
                 });
-                ModuleLog.line("(Eclipse2|Reel) ✅ hooked: " + hookMethod.getDeclaringClass().getName() + "." + hookMethod.getName());
+                ModuleLog.line("(Eclipse 2 | Reel) ✅ hooked: " + hookMethod.getDeclaringClass().getName() + "." + hookMethod.getName());
                 return;
             }
         }
@@ -68,7 +68,7 @@ public class ReelDownloadHook {
                             .usingStrings("ClipsOrganicMediaItemViewMoreOptionsController")));
 
             if (methods.isEmpty()) {
-                ModuleLog.line("(Eclipse2|Reel) ❌ ClipsOrganicMediaItemViewMoreOptionsController not found");
+                ModuleLog.line("(Eclipse 2 | Reel) ❌ ClipsOrganicMediaItemViewMoreOptionsController not found");
                 return;
             }
 
@@ -79,7 +79,7 @@ public class ReelDownloadHook {
                 try { candidates.add(md.getMethodInstance(classLoader).getDeclaringClass()); }
                 catch (Throwable ignored) {}
             }
-            ModuleLog.line("(Eclipse2|Reel) string matches=" + methods.size()
+            ModuleLog.line("(Eclipse 2 | Reel) string matches=" + methods.size()
                     + " candidateClasses=" + candidates.size());
             installEligibilityGate457(bridge, classLoader, candidates);
 
@@ -94,14 +94,14 @@ public class ReelDownloadHook {
                     if (m.getReturnType() != void.class) continue;
                     Class<?>[] params = m.getParameterTypes();
                     if (params.length < 2) continue;
-                    if (!params[0].getName().equals("com.instagram.feed.media.Media")) continue;
+                    if (!io.github.somilkhan.instaeclipse2.utils.core.IgModels.isMediaClass(params[0].getName())) continue;
                     if (params[1].isPrimitive() || params[1] == String.class) continue;
                     voidMedia++;
                     if (fallback == null) fallback = m;
                     if (hasButtonAdderMethod(params[1])) { target = m; break; }
                 }
                 if (voidMedia > 0) {
-                    ModuleLog.line("(Eclipse2|Reel) candidate " + cand.getName()
+                    ModuleLog.line("(Eclipse 2 | Reel) candidate " + cand.getName()
                             + " void(Media,X)=" + voidMedia);
                 }
                 if (target != null) { controllerClass = cand; break; }
@@ -112,9 +112,9 @@ public class ReelDownloadHook {
             }
 
             if (target == null) {
-                // 457+: no (Media, ButtonAdder) builder any more — rows are added one by one.
+                // 457+: no (Media, ButtonAdder) builder any more - rows are added one by one.
                 if (installSheetRowInjection(bridge, classLoader, candidates)) return;
-                ModuleLog.line("(Eclipse2|Reel) ❌ hook method (Media, ButtonAdder)V not found");
+                ModuleLog.line("(Eclipse 2 | Reel) ❌ hook method (Media, ButtonAdder)V not found");
                 return;
             }
 
@@ -130,16 +130,16 @@ public class ReelDownloadHook {
                     onOptionsBuilt(param);
                 }
             });
-            ModuleLog.line("(Eclipse2|Reel) ✅ hooked: " + hookMethod.getDeclaringClass().getName() + "." + hookMethod.getName());
+            ModuleLog.line("(Eclipse 2 | Reel) ✅ hooked: " + hookMethod.getDeclaringClass().getName() + "." + hookMethod.getName());
 
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|Reel) ❌ install: " + t);
+            ModuleLog.error("(Eclipse 2 | Reel) ❌ install: " + t);
         }
     }
 
     /**
      * True when {@code adder} exposes the reel-menu button-adder method
-     * {@code (Context, View.OnClickListener, String, int)} — the same shape
+     * {@code (Context, View.OnClickListener, String, int)} - the same shape
      * {@link #onOptionsBuilt} invokes. Identifies the correct options-builder overload
      * structurally, so it survives obfuscated renames across Instagram versions.
      */
@@ -161,12 +161,12 @@ public class ReelDownloadHook {
     // IG's newer, simplified reel overflow menu builds its option list via one
     // method that returns a plain ArrayList<MediaOption$Option> (SAVE/UNSAVE,
     // PLAYBACK_CONTROLS, WHY_AM_I_SEEING_THIS, INTERESTED, NOT_INTERESTED,
-    // TAG_OPTIONS, REPORT, REQUEST_COMMUNITY_NOTE, DEBUG_STICKER_TRANSLATION) —
+    // TAG_OPTIONS, REPORT, REQUEST_COMMUNITY_NOTE, DEBUG_STICKER_TRANSLATION) - 
     // DOWNLOAD was dropped entirely from this list, unlike the older/fuller
     // overflow-menu code path. Found via field-usage matching on two of its
     // distinctive enum references. Appending DOWNLOAD to the returned (mutable)
     // ArrayList lets it flow through the same generic per-option row builder
-    // (LX/5RY;->A0Q -> LX/QIy;->A04) used for every other option here — same
+    // (LX/5RY;->A0Q -> LX/QIy;->A04) used for every other option here - same
     // shared row primitive the post menu uses, so PostDownloadContextMenuHook's
     // app-wide click-handler hook already covers whatever dispatches its click.
     private static void installReduceOptionsListPatch(DexKitBridge bridge, ClassLoader classLoader) {
@@ -179,11 +179,12 @@ public class ReelDownloadHook {
                 if (resolved[0]) return;
                 resolved[0] = true;
                 opts[0] = mediaOption(classLoader, "DOWNLOAD");
-                opts[1] = mediaOption(classLoader, "COPY_LINK");   // #117 — clicks handled by PostDownloadContextMenuHook
+                opts[1] = mediaOption(classLoader, "COPY_LINK");   // #117 - clicks handled by PostDownloadContextMenuHook
                 opts[2] = mediaOption(classLoader, PostDownloadContextMenuHook.MEDIA_INFO_CARRIER); // #231
                 opts[3] = mediaOption(classLoader, PostDownloadContextMenuHook.SPEED_CARRIER);      // #247
+                opts[4] = mediaOption(classLoader, ExternalDownloader.CARRIER);
                 if (opts[0] == null && opts[1] == null)
-                    ModuleLog.line("(Eclipse2|Reel) ❌ DOWNLOAD/COPY_LINK enum values not found");
+                    ModuleLog.line("(Eclipse 2 | Reel) ❌ DOWNLOAD/COPY_LINK enum values not found");
             };
 
             XC_MethodHook hook = new XC_MethodHook() {
@@ -210,7 +211,7 @@ public class ReelDownloadHook {
                             if (wantExternal && !mutable.contains(external)) mutable.add(external);
                         }
                     } catch (Throwable t) {
-                        ModuleLog.line("(Eclipse2|Reel) ❌ options-list patch failed: " + t);
+                        ModuleLog.error("(Eclipse 2 | Reel) ❌ options-list patch failed: " + t);
                     }
                 }
             };
@@ -232,7 +233,7 @@ public class ReelDownloadHook {
                             .addUsingField(optionDesc + "->UNSAVE:" + optionDesc)));
 
             if (methods.isEmpty()) {
-                ModuleLog.line("(Eclipse2|Reel) ⚠️ Reduced options-list builder not found");
+                ModuleLog.line("(Eclipse 2 | Reel) ⚠️ Reduced options-list builder not found");
                 return;
             }
 
@@ -241,11 +242,11 @@ public class ReelDownloadHook {
             XposedBridge.hookMethod(target, hook);
             DexKitCache.saveMethod("ReelOptionsListBuilder", target);
             FeatureStatusTracker.setHooked("ReelDownload");
-            ModuleLog.line("(Eclipse2|Reel) ✅ Options-list patch hooked: " +
+            ModuleLog.line("(Eclipse 2 | Reel) ✅ Options-list patch hooked: " +
                     target.getDeclaringClass().getName() + "." + target.getName());
 
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|Reel) ❌ installReduceOptionsListPatch: " + t);
+            ModuleLog.error("(Eclipse 2 | Reel) ❌ installReduceOptionsListPatch: " + t);
         }
     }
 
@@ -331,6 +332,7 @@ public class ReelDownloadHook {
                             add.setAccessible(true);
                             rowAdders.add(m);
                             holderAdd.put(m, add);
+                            keepRowsPlain(m.getParameterTypes()[2]);
                         } catch (Throwable ignored) { }
                     }
                 }
@@ -347,7 +349,7 @@ public class ReelDownloadHook {
                         }
                         SHEET.set(new Object[]{media, controller, Boolean.FALSE});
                         if (SHEET_TRACE_COUNT.getAndIncrement() < 20) {
-                            ModuleLog.line("(Eclipse2|Reel|DEBUG) sheet builder fired method=" + param.method
+                            ModuleLog.probe("(Eclipse 2 | Reel | DEBUG) sheet builder fired method=" + param.method
                                     + " args=" + describeArgs(param.args)
                                     + " media=" + (media == null ? "null" : media.getClass().getName())
                                     + " flags=reel:" + FeatureFlags.enableReelDownload);
@@ -368,18 +370,26 @@ public class ReelDownloadHook {
                     XposedBridge.hookMethod(m, new XC_MethodHook() {
                         @Override
                         protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                            if (!FeatureFlags.enableReelDownload || param.args[holderIdx] == null
+                            if (!sheetRowsWanted() || param.args[holderIdx] == null
                                     || param.args[optIdx] == null) return;
-                            if ("DOWNLOAD".equals(((Enum<?>) param.args[optIdx]).name())
-                                    && ROWS_ADDED.contains(param.args[holderIdx])) param.setResult(null);
+                            // our own rows are in this sheet already: drop the native Download and the
+                            // Media info row that the options list brings along
+                            String option = ((Enum<?>) param.args[optIdx]).name();
+                            // (and the caption rows, which ours already cover at the top)
+                            boolean ours = FeatureFlags.enableReelDownload && ("DOWNLOAD".equals(option)
+                                    || (FeatureFlags.offerMediaInfo && PostDownloadContextMenuHook.MEDIA_INFO_CARRIER.equals(option))
+                                    || io.github.somilkhan.instaeclipse2.mods.misc.CaptionCopyContextMenuHook.isOwnCarrier(param.args[optIdx]));
+                            // the external row is ours here too; drop the borrowed carrier the options list brings
+                            if (FeatureFlags.externalDownloader && ExternalDownloader.CARRIER.equals(option)) ours = true;
+                            if (ours && ROWS_ADDED.contains(param.args[holderIdx])) param.setResult(null);
                         }
                         @Override
                         protected void afterHookedMethod(MethodHookParam param) {
-                            if (!FeatureFlags.enableReelDownload) return;
+                            if (!sheetRowsWanted()) return;
                             Object[] sheet = SHEET.get();
                             Object holder = param.args[holderIdx];
                             if (SHEET_TRACE_COUNT.getAndIncrement() < 20) {
-                                ModuleLog.line("(Eclipse2|Reel|DEBUG) row-adder fired method=" + param.method
+                                ModuleLog.probe("(Eclipse 2 | Reel | DEBUG) row-adder fired method=" + param.method
                                         + " enum=" + (param.args[optIdx] == null ? "null" : ((Enum<?>) param.args[optIdx]).name())
                                         + " sheet=" + (sheet != null)
                                         + " holder=" + (holder == null ? "null" : holder.getClass().getName()));
@@ -396,7 +406,7 @@ public class ReelDownloadHook {
                                 if (media == null) media = findMedia(param.thisObject);
                                 if (media == null) media = findMedia(holder);
                                 if (media == null) {
-                                    ModuleLog.line("(Eclipse2|Reel) ⚠️ row reached but Media was not found; holder="
+                                    ModuleLog.line("(Eclipse 2 | Reel) ⚠️ row reached but Media was not found; holder="
                                             + holder.getClass().getName());
                                     return;
                                 }
@@ -405,36 +415,55 @@ public class ReelDownloadHook {
                                 if (act == null) act = findActivity(holder);
                                 if (act == null && controller != param.thisObject) act = findActivity(controller);
                                 if (act == null) {
-                                    ModuleLog.line("(Eclipse2|Reel) ⚠️ row reached but Activity was not found; holder="
+                                    ModuleLog.line("(Eclipse 2 | Reel) ⚠️ row reached but Activity was not found; holder="
                                             + holder.getClass().getName());
                                     return;
                                 }
                                 final Object mediaCopy = media, controllerCopy = controller;
                                 final Activity activityCopy = act;
-                                invokeRowAdder(add, holder, activityCopy, I18n.t(activityCopy, R.string.ig_dl_title),
-                                        resolveDownloadIcon(activityCopy),
-                                        v -> startReelDownload(activityCopy, mediaCopy, controllerCopy));
-                                addExtraReelRows(add, holder, activityCopy, mediaCopy, controllerCopy);
+                                if (FeatureFlags.enableReelDownload) {
+                                    invokeRowAdder(add, holder, activityCopy, I18n.t(activityCopy, R.string.ig_dl_title),
+                                            resolveDownloadIcon(activityCopy),
+                                            v -> startReelDownload(activityCopy, mediaCopy, controllerCopy));
+                                    addExtraReelRows(add, holder, activityCopy, mediaCopy, controllerCopy);
+                                }
+                                if (FeatureFlags.externalDownloader) externalRow(add, holder, activityCopy, mediaCopy);
                                 ROWS_ADDED.add(holder);
                                 if (sheet != null) sheet[2] = Boolean.TRUE;
-                                ModuleLog.line("(Eclipse2|Reel) ✅ Download row injected; holder="
+                                ModuleLog.line("(Eclipse 2 | Reel) ✅ Download row injected; holder="
                                         + holder.getClass().getName());
                             } catch (Throwable t) {
-                                ModuleLog.line("(Eclipse2|Reel) ❌ add download row: " + t);
+                                ModuleLog.error("(Eclipse 2 | Reel) ❌ add download row: " + t);
                             }
                         }
                     });
                 }
                 controllerClass = ctrl;
                 FeatureStatusTracker.setHooked("ReelDownload");
-                ModuleLog.line("(Eclipse2|Reel) ✅ sheet row injection: " + ctrlName + " builders=" + hooked
+                FeatureStatusTracker.setHooked("ExternalDownloader");
+                ModuleLog.line("(Eclipse 2 | Reel) ✅ sheet row injection: " + ctrlName + " builders=" + hooked
                         + " rowAdders=" + rowAdders.size());
                 return true;
             }
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|Reel) ❌ installSheetRowInjection: " + t);
+            ModuleLog.error("(Eclipse 2 | Reel) ❌ installSheetRowInjection: " + t);
         }
         return false;
+    }
+
+    /**
+     * The sheet gets our rows when Reel download is on (Download + the extra rows) or when only
+     * the external downloader is on (just that row).
+     */
+    private static boolean sheetRowsWanted() {
+        return FeatureFlags.enableReelDownload || FeatureFlags.externalDownloader;
+    }
+
+    /** "Open in external downloader" row: sends this reel's link to the chosen app. */
+    private static void externalRow(Method add, Object holder, Activity act, Object media) {
+        namedIconRow(add, holder, act, R.string.ig_external_downloader_title,
+                "instagram_external_link_pano_outline_24", "SHARE",
+                v -> ExternalDownloader.open(act, media, true));
     }
 
     /** 457 holder: first (by name) instance void(Context, OnClickListener, String, int) method. */
@@ -456,8 +485,53 @@ public class ReelDownloadHook {
 
     private static void invokeRowAdder(Method add, Object holder, Activity act, String title, int icon,
                                        View.OnClickListener click) throws Exception {
-        if (isContextRowAdder(add)) add.invoke(holder, act, click, title, icon);
-        else add.invoke(holder, title, icon, click);
+        ADDING_ROW.set(Boolean.TRUE);
+        try {
+            if (isContextRowAdder(add)) add.invoke(holder, act, click, title, icon);
+            else add.invoke(holder, title, icon, click);
+        } finally {
+            ADDING_ROW.remove();
+        }
+    }
+
+    private static final ThreadLocal<Boolean> ADDING_ROW = new ThreadLocal<>();
+    private static final java.util.Set<Class<?>> PLAIN_HOLDERS = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /**
+     * The holder has several simple row adders with the same parameters. One of them draws the row
+     * in red, like Delete and Report. They all end in one full adder, so our rows switch its
+     * "red" flag off there, whichever simple adder was picked.
+     */
+    private static void keepRowsPlain(Class<?> holder) {
+        if (!PLAIN_HOLDERS.add(holder)) return;
+        for (Method full : holder.getDeclaredMethods()) {
+            final int red = redFlagIndex(full);
+            if (red < 0) continue;
+            try {
+                XposedBridge.hookMethod(full, new XC_MethodHook() {
+                    @Override
+                    protected void beforeHookedMethod(MethodHookParam param) {
+                        if (Boolean.TRUE.equals(ADDING_ROW.get())) param.args[red] = Boolean.FALSE;
+                    }
+                });
+            } catch (Throwable t) {
+                ModuleLog.error("(Eclipse 2 | Reel) ⚠️ row colour: " + t);
+            }
+        }
+    }
+
+    /**
+     * Index of the "red" flag of void(Context, OnClickListener, OnClickListener, String, String,
+     * float, int, int, boolean red, boolean...) (same on 455 and 459), or -1 for any other method.
+     */
+    static int redFlagIndex(Method m) {
+        if (m.getReturnType() != void.class || java.lang.reflect.Modifier.isStatic(m.getModifiers())) return -1;
+        Class<?>[] want = {Context.class, View.OnClickListener.class, View.OnClickListener.class, String.class,
+                String.class, float.class, int.class, int.class, boolean.class};
+        Class<?>[] p = m.getParameterTypes();
+        if (p.length <= want.length) return -1;
+        for (int i = 0; i < p.length; i++) if (p[i] != want[Math.min(i, want.length - 1)]) return -1;
+        return want.length - 1;
     }
 
     private static Activity unwrapActivity(Object ctx) {
@@ -525,20 +599,20 @@ public class ReelDownloadHook {
                 }
             });
             FeatureStatusTracker.setHooked("ReelDownload");
-            ModuleLog.line("(Eclipse2|Reel) ✅ 457 eligibility gate: " + gate.getDeclaringClass().getName() + "." + gate.getName());
+            ModuleLog.line("(Eclipse 2 | Reel) ✅ 457 eligibility gate: " + gate.getDeclaringClass().getName() + "." + gate.getName());
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|Reel) ❌ 457 eligibility gate: " + t);
+            ModuleLog.error("(Eclipse 2 | Reel) ❌ 457 eligibility gate: " + t);
         }
     }
 
     /** The Media itself, or the first Media-typed field of a model object (e.g. the clips item). */
     static Object findMedia(Object o) {
         if (o == null) return null;
-        if (o.getClass().getName().equals("com.instagram.feed.media.Media")) return o;
+        if (io.github.somilkhan.instaeclipse2.utils.core.IgModels.isMedia(o)) return o; // the class is renamed since 458
         for (Class<?> c = o.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
             if (c.getName().startsWith("android.") || c.getName().startsWith("java.")) break;
             for (Field f : c.getDeclaredFields()) {
-                if (!f.getType().getName().equals("com.instagram.feed.media.Media")) continue;
+                if (!io.github.somilkhan.instaeclipse2.utils.core.IgModels.isMediaClass(f.getType().getName())) continue;
                 try { f.setAccessible(true); Object v = f.get(o); if (v != null) return v; } catch (Throwable ignored) { }
             }
         }
@@ -559,7 +633,7 @@ public class ReelDownloadHook {
     // ── Native download-row unlock ──────────────────────────────────────────────
     //
     // IG 437+ moved the reel overflow menu to the same shared row-builder (QIy) used
-    // by the post menu, and it already has a fully-working, native DOWNLOAD row —
+    // by the post menu, and it already has a fully-working, native DOWNLOAD row - 
     // gated behind two eligibility checks (a "can this media be downloaded" gate and
     // a "is the viewer restricted" gate). When both pass, native code adds the row
     // via the same QIy.A04 primitive posts use, with a working click handler already
@@ -567,13 +641,13 @@ public class ReelDownloadHook {
     // far simpler and more robust than reconstructing that row/click machinery
     // ourselves. Found via each gate's distinct hardcoded MobileConfig param ID.
     private static void installNativeDownloadGateUnlock(DexKitBridge bridge, ClassLoader classLoader) {
-        // "Can this media be downloaded" — force true.
+        // "Can this media be downloaded" - force true.
         installGateHook(bridge, classLoader, "ReelDownloadGate_eligible",
                 36313978552585585L, // 0x81035f00020d71
                 "com.instagram.common.session.UserSession", "com.instagram.feed.media.Media",
                 true);
 
-        // "Is the viewer restricted from downloading" — force false.
+        // "Is the viewer restricted from downloading" - force false.
         installGateHook(bridge, classLoader, "ReelDownloadGate_restricted",
                 36313978552847731L, // 0x81035f00060d73
                 "com.instagram.common.session.UserSession", "boolean",
@@ -587,7 +661,7 @@ public class ReelDownloadHook {
         XC_MethodHook hook = new XC_MethodHook() {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                ModuleLog.line("(Eclipse2|Reel|DEBUG) gate fired: " + cacheKey + " enabled=" + FeatureFlags.enableReelDownload);
+                ModuleLog.probe("(Eclipse 2 | Reel | DEBUG) gate fired: " + cacheKey + " enabled=" + FeatureFlags.enableReelDownload);
                 if (FeatureFlags.enableReelDownload) param.setResult(forcedResult);
             }
         };
@@ -608,7 +682,7 @@ public class ReelDownloadHook {
                             .usingNumbers(configId)));
 
             if (methods.isEmpty()) {
-                ModuleLog.line("(Eclipse2|Reel) gate config " + configId + " absent (pre-457 gate; 457 uses the sheet row injection)");
+                ModuleLog.line("(Eclipse 2 | Reel) gate config " + configId + " absent (pre-457 gate; 457 uses the sheet row injection)");
                 return;
             }
 
@@ -617,18 +691,18 @@ public class ReelDownloadHook {
             XposedBridge.hookMethod(target, hook);
             DexKitCache.saveMethod(cacheKey, target);
             FeatureStatusTracker.setHooked("ReelDownload");
-            ModuleLog.line("(Eclipse2|Reel) ✅ Gate unlocked: " +
+            ModuleLog.line("(Eclipse 2 | Reel) ✅ Gate unlocked: " +
                     target.getDeclaringClass().getName() + "." + target.getName() + " -> " + forcedResult);
 
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|Reel) ❌ installGateHook(" + cacheKey + "): " + t);
+            ModuleLog.error("(Eclipse 2 | Reel) ❌ installGateHook(" + cacheKey + "): " + t);
         }
     }
 
     /**
      * Fallback index resolver: structurally locates the carousel position holder on the
      * controller. The holder is the unique non-framework field whose class has exactly
-     * ONE int field — this property survives obfuscation renames across IG versions.
+     * ONE int field - this property survives obfuscation renames across IG versions.
      * Values outside [0, 200) are excluded to filter out config constants.
      * Result is cached after first resolution.
      */
@@ -705,7 +779,7 @@ public class ReelDownloadHook {
      * ViewPager / ViewPager2 / ReboundViewPager / horizontal RecyclerView whose adapter
      * item count equals {@code carouselSize} and returns its current data index.
      * Multiple unrelated carousels can coincidentally share the same item count (e.g.
-     * two feed posts both showing 4 photos) — trusting the first DFS hit in that case
+     * two feed posts both showing 4 photos) - trusting the first DFS hit in that case
      * previously misattributed the index to the wrong post. So every match is collected
      * and the result is only trusted when exactly one candidate matches; otherwise the
      * caller falls back to the data-layer field.
@@ -733,8 +807,8 @@ public class ReelDownloadHook {
 
     /**
      * Recursive DFS over the view tree, collecting the resolved index of every carousel
-     * whose adapter size matches — does not stop at the first hit. ViewPager / ViewPager2 /
-     * ReboundViewPager are AndroidX / Instagram common-UI classes — stable names, no obfuscation.
+     * whose adapter size matches - does not stop at the first hit. ViewPager / ViewPager2 /
+     * ReboundViewPager are AndroidX / Instagram common-UI classes - stable names, no obfuscation.
      */
     private static void collectCarouselMatches(View view, int carouselSize, List<Integer> out) {
         String cn = view.getClass().getName();
@@ -814,7 +888,7 @@ public class ReelDownloadHook {
                 }
             }
             if (activityField == null) {
-                ModuleLog.line("(Eclipse2|Reel) ❌ no Activity field on controller");
+                ModuleLog.line("(Eclipse 2 | Reel) ❌ no Activity field on controller");
                 return;
             }
 
@@ -824,7 +898,7 @@ public class ReelDownloadHook {
             if (buttonAdderMethod == null) {
                 for (Method m : buttonAdder.getClass().getDeclaredMethods()) {
                     Class<?>[] p = m.getParameterTypes();
-                    if (p.length != 4) continue;
+                    if (p.length != 4 || m.getReturnType() != void.class) continue;
                     if (!Context.class.isAssignableFrom(p[0])) continue;
                     if (!View.OnClickListener.class.isAssignableFrom(p[1])) continue;
                     if (p[2] != String.class) continue;
@@ -835,7 +909,7 @@ public class ReelDownloadHook {
                 }
             }
             if (buttonAdderMethod == null) {
-                ModuleLog.line("(Eclipse2|Reel) ❌ buttonAdderMethod not found");
+                ModuleLog.line("(Eclipse 2 | Reel) ❌ buttonAdderMethod not found");
                 return;
             }
 
@@ -844,12 +918,12 @@ public class ReelDownloadHook {
             final Object mediaCopy      = media;
             final Object controllerCopy = controller;
 
-            buttonAdderMethod.invoke(buttonAdder, activity,
-                    (View.OnClickListener) v -> startReelDownload(actCopy, mediaCopy, controllerCopy),
-                    I18n.t(activity, R.string.ig_dl_title), icon);
+            keepRowsPlain(buttonAdder.getClass());
+            invokeRowAdder(buttonAdderMethod, buttonAdder, activity, I18n.t(activity, R.string.ig_dl_title), icon,
+                    v -> startReelDownload(actCopy, mediaCopy, controllerCopy));
 
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|Reel) ❌ onOptionsBuilt: " + t);
+            ModuleLog.error("(Eclipse 2 | Reel) ❌ onOptionsBuilt: " + t);
         }
     }
 
@@ -889,7 +963,7 @@ public class ReelDownloadHook {
             return;
         }
 
-        // No direct video — may be a photo carousel reel
+        // No direct video - may be a photo carousel reel
         List<String> allUrls = FeedVideoDownloadHook.extractAllUrlsFromMedia(ctx, media);
         if (allUrls.isEmpty()) {
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_toast_reel_url_not_found), Toast.LENGTH_SHORT).show();
@@ -913,19 +987,53 @@ public class ReelDownloadHook {
      * the feed post menu gets (Copy caption, Media info, Copy media link) are added here too.
      */
     private static void addExtraReelRows(Method add, Object holder, Activity act, Object media, Object controller) {
-        if (FeatureFlags.enableCaptionCopy) tryRow(add, holder, act, R.string.ig_caption_copy_menu_item, "COPY_LINK",
+        if (FeatureFlags.enableCaptionCopy) namedIconRow(add, holder, act, R.string.ig_caption_copy_menu_item,
+                "instagram_copy_pano_outline_24", "COPY_LINK",
                 v -> io.github.somilkhan.instaeclipse2.mods.misc.CaptionCopyContextMenuHook.copyCaptionFor(act, media));
+        if (FeatureFlags.enableCaptionCopy) namedIconRow(add, holder, act, R.string.ig_caption_translate_menu_item,
+                "instagram_translate_pano_outline_24", "COPY_LINK",
+                v -> io.github.somilkhan.instaeclipse2.mods.misc.CaptionCopyContextMenuHook.translateCaptionFor(act, media));
+        if (io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.on("select_text")) tryRow(add, holder, act, R.string.feed_select_text, "USE_TEXT",
+                v -> io.github.somilkhan.instaeclipse2.mods.misc.CaptionCopyContextMenuHook.selectCaptionFor(act, media));
         if (FeatureFlags.offerMediaInfo) tryRow(add, holder, act, R.string.ig_media_info_title, "WHY_AM_I_SEEING_THIS",
                 v -> MediaInfo.show(act, media, controller));
         if (FeatureFlags.copyMediaLink) tryRow(add, holder, act, R.string.ig_copy_link_title, "COPY_LINK",
                 v -> PostDownloadContextMenuHook.triggerCopyLink(act, media, controller));
+        // Hold Reels for quality: the quality choice also sits in the Reel's own hold menu
+        if (io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.on(ReelsQualityHold.KEY))
+            qualityRow(add, holder, act);
+    }
+
+    @android.annotation.SuppressLint("DiscouragedApi")
+    private static void qualityRow(Method add, Object holder, Activity act) {
+        try {
+            int icon = act.getResources().getIdentifier("instagram_hd_pano_outline_24", "drawable", act.getPackageName());
+            if (icon == 0) icon = optionIcon(act, "WHY_AM_I_SEEING_THIS");
+            invokeRowAdder(add, holder, act, I18n.t(act, R.string.ig_dialog_quality_force_reels), icon,
+                    v -> io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.showReelQualityPicker(act));
+        } catch (Throwable t) {
+            ModuleLog.error("(Eclipse 2 | Reel) ⚠️ quality row failed: " + t);
+        }
     }
 
     private static void tryRow(Method add, Object holder, Activity act, int title, String iconOf, View.OnClickListener click) {
         try {
             invokeRowAdder(add, holder, act, I18n.t(act, title), optionIcon(act, iconOf), click);
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|Reel) ⚠️ extra row failed: " + t);
+            ModuleLog.error("(Eclipse 2 | Reel) ⚠️ extra row failed: " + t);
+        }
+    }
+
+    /** A row with one of Instagram's drawables by name, or a MediaOption's icon when it is missing. */
+    @android.annotation.SuppressLint("DiscouragedApi")
+    private static void namedIconRow(Method add, Object holder, Activity act, int title, String drawable,
+                                     String fallbackOption, View.OnClickListener click) {
+        try {
+            int icon = act.getResources().getIdentifier(drawable, "drawable", act.getPackageName());
+            if (icon == 0) icon = optionIcon(act, fallbackOption);
+            invokeRowAdder(add, holder, act, I18n.t(act, title), icon, click);
+        } catch (Throwable t) {
+            ModuleLog.error("(Eclipse 2 | Reel) ⚠️ extra row failed: " + t);
         }
     }
 
@@ -964,7 +1072,7 @@ public class ReelDownloadHook {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|Reel) ⚠️ DOWNLOAD icon lookup failed: " + t.getClass().getSimpleName());
+            ModuleLog.error("(Eclipse 2 | Reel) ⚠️ DOWNLOAD icon lookup failed: " + t.getClass().getSimpleName());
         }
         return 0;
     }

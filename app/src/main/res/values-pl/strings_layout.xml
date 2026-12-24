@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="feat_group_social">Społeczność</string>
     <string name="menu_feed">Kanał</string>
     <string name="menu_navigation">Nawigacja</string>
     <string name="menu_messages">Wiadomości</string>

@@ -55,6 +55,7 @@ public final class HighResolutionImageHook {
             }
             if (pickers.isEmpty()) {
                 ModuleLog.line(TAG + "❌ image picker not found");
+                FeatureStatusTracker.setMissing("highResolutionImages");
                 return;
             }
             DexKitCache.saveMethods(CACHE, pickers);

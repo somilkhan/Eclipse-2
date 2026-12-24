@@ -18,7 +18,7 @@ import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
  * throws NoSuchMethodError on IG 448+ (the override was moved into the shared base class
  * com.instagram.base.activity.IgFragmentActivity). This walks up from the target class to the class
  * that actually declares the method, hooks that method ONCE, and dispatches only to callbacks whose
- * target class matches the runtime instance — so it works whether or not IG declares the override,
+ * target class matches the runtime instance - so it works whether or not IG declares the override,
  * and old builds (where the target declares it) behave exactly as before.
  */
 public final class LifecycleHookUtil {

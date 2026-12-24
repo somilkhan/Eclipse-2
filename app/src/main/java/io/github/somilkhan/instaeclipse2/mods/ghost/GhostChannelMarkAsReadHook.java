@@ -20,16 +20,18 @@ public class GhostChannelMarkAsReadHook {
 
     private static final String CHANNEL_TAG = "ie_channel_seen";
 
-    // Cached once on first use — resource IDs are constant for a given app install.
+    // Cached once on first use - resource IDs are constant for a given app install.
     private static volatile int sCachedSeenStateId = 0;
     private static volatile int sCachedHeaderButtonsId = 0;
 
     public void install(ClassLoader classLoader) {
+        // Open-thread id for replaying the held-back "Seen" (GhostDMSeenHook.sendHeldBackSeen).
+        io.github.somilkhan.instaeclipse2.utils.ghost.CurrentThreadTracker.install(classLoader);
         try {
             XposedHelpers.findAndHookMethod(View.class, "onAttachedToWindow", new XC_MethodHook() {
                 @Override
                 protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                    // Bail immediately if the feature is off — this hook fires for every
+                    // Bail immediately if the feature is off - this hook fires for every
                     // view attachment in the entire app, so the fast path must be trivial.
                     if (!FeatureFlags.isGhostSeen) return;
 
@@ -64,7 +66,7 @@ public class GhostChannelMarkAsReadHook {
                 }
             });
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2): Channel seen hook failed: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2): Channel seen hook failed: " + t.getMessage());
         }
     }
 
@@ -73,18 +75,24 @@ public class GhostChannelMarkAsReadHook {
         if (textView.getTag() != null && textView.getTag().equals(CHANNEL_TAG)) return;
         textView.setTag(CHANNEL_TAG);
 
-        // Make it look interactive
-        textView.setTextColor(Color.CYAN); // Distinguish it as a "modded" element
+        Context ctx = textView.getContext();
+        boolean dark = (ctx.getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        int accent = io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.accentOr(dark ? 0xFFFFB1C2 : 0xFF9A3D58);
+        textView.setTextColor(accent);
 
-        textView.setOnClickListener(v -> {
-            triggerChannelSeen(textView);
-        });
-
-        // Optional: Append a ghost emoji to indicate it's modded
-        String currentText = textView.getText().toString();
-        if (!currentText.contains("👻")) {
-            textView.setText(currentText + " 👻");
+        android.graphics.drawable.Drawable ghost = I18n.drawable(ctx, R.drawable.ic_ghost);
+        if (ghost != null) {
+            float d = ctx.getResources().getDisplayMetrics().density;
+            int sz = Math.round(14 * d);
+            ghost.setBounds(0, 0, sz, sz);
+            ghost.setTint(accent);
+            textView.setCompoundDrawablePadding(Math.round(4 * d));
+            textView.setCompoundDrawablesRelative(null, null, ghost, null);
         }
+
+        textView.setOnClickListener(v -> triggerChannelSeen(textView));
     }
 
     private void triggerChannelSeen(View view) {
@@ -95,6 +103,10 @@ public class GhostChannelMarkAsReadHook {
 
             View root = view.getRootView();
             View messageList = root.findViewById(messageListId);
+
+            // The channel is already read on this phone, so Instagram may not call the seen
+            // sender again on scroll: send the held-back "Seen" for it directly.
+            GhostDMSeenHook.sendHeldBackSeen(io.github.somilkhan.instaeclipse2.utils.ghost.CurrentThreadTracker.currentThreadId());
 
             if (messageList instanceof ViewGroup group) {
                 group.scrollBy(0, 100_000);
@@ -119,7 +131,7 @@ public class GhostChannelMarkAsReadHook {
                 }, 400);
             }
         } catch (Exception e) {
-            ModuleLog.line("(Eclipse 2): mark as read failed: " + e);
+            ModuleLog.error("(Eclipse 2): mark as read failed: " + e);
         }
     }
 }

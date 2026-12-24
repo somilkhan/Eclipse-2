@@ -29,7 +29,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public final class CallConfirmHook {
 
-    private static final String TAG = "(Eclipse2|CallConfirm) ";
+    private static final String TAG = "(Eclipse 2 | CallConfirm) ";
     private static final int KIND_TAG = 0x7e1e0277;
     private static final String NONE = "";
 
@@ -58,7 +58,7 @@ public final class CallConfirmHook {
             FeatureStatusTracker.setHooked("ConfirmCalls");
             ModuleLog.line(TAG + "✅ hooked View.performClick");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 
@@ -128,7 +128,7 @@ public final class CallConfirmHook {
             });
             dlg.show();
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ dialog: " + t);
+            ModuleLog.error(TAG + "⚠️ dialog: " + t);
         }
     }
 }

@@ -11,7 +11,7 @@ import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The legacy XposedHelpers calls InstaEclipse uses, done with plain reflection (libxposed doesn't
+ * The legacy XposedHelpers calls Eclipse 2 uses, done with plain reflection (libxposed doesn't
  * ship helpers). Lookups follow the legacy rules: exact parameter types for hooks, fields and
  * methods searched up the class hierarchy, arguments matched by assignability for calls.
  */

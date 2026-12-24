@@ -23,10 +23,10 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 /**
  * Caches DexKit-resolved method signatures in SharedPreferences, keyed by
- * Instagram's version code <em>and</em> the InstaEclipse module build. On the
+ * Instagram's version code <em>and</em> the Eclipse 2 module build. On the
  * first run (or after an IG / module update), DexKit runs as normal and saves
  * each resolved {@link Method} descriptor. On every subsequent launch of the
- * same pair, the saved descriptor is used via reflection — skipping DexKit.
+ * same pair, the saved descriptor is used via reflection - skipping DexKit.
  * A fresh install may instead start from the descriptor snapshot baked into
  * the module APK (see {@link #seedFromAsset}).
  *
@@ -50,20 +50,19 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public class DexKitCache {
 
-    private static final String PREF_NAME  = "eclipse2_dexkit_cache";
+    private static final String PREF_NAME  = "instaeclipse_dexkit_cache";
     private static final String KEY_VER    = "_v";
     private static final String KEY_MOD    = "_mod";
     private static final char   SEP        = '\u0000';
     /**
      * Baked descriptor snapshot generated once from a completed phone sweep (see seed export).
-     * Best-effort, single build only: the seed key is one exact {@code IG vc|s<schema>} pair
-     * (currently {@code 386314291|s4}), so fresh installs on that exact Instagram build start
-     * warm and every other build starts cold. A per-build/multi-key seed needs a completed
-     * sweep export per build (debug.instaeclipse.exportcache) and is future work — the key
-     * check in {@link #seedFromAsset} already refuses a mismatched build, so a stale seed
-     * can never be applied to the wrong Instagram.
+     * One seed per Instagram build in {@code seeds[]}, each keyed by its exact {@code IG vc|s<schema>}
+     * pair, so fresh installs on a seeded build start warm and every other build starts cold. Each
+     * comes from a completed sweep export on that build (debug.instaeclipse.exportcache). The key
+     * check in {@link #seedEntries} refuses a mismatched build, so a seed can never be applied to
+     * the wrong Instagram.
      */
-    private static final String SEED_ASSET = "eclipse2_dexkit_seed.json";
+    private static final String SEED_ASSET = "instaeclipse_dexkit_seed.json";
     /**
      * Bump when a DexKit query/matcher (or the descriptor encoding) changes.
      */
@@ -102,7 +101,7 @@ public class DexKitCache {
     }
 
     /**
-     * Same as {@link #init(Context, String)}, also keyed by the InstaEclipse
+     * Same as {@link #init(Context, String)}, also keyed by the Eclipse 2
      * {@code moduleVersion} (typically {@code BuildConfig.VERSION_CODE}). A module
      * update with the same Instagram build still invalidates the cache so new
      * DexKit matchers are not skipped via stale descriptors.
@@ -193,7 +192,7 @@ public class DexKitCache {
         cacheValid = false;
         rescanReason = RescanReason.MODULE_UPDATE;
         rescanNoticeConsumed = false;
-        ModuleLog.line("(DexKitCache) Cache manually cleared — DexKit will re-run on next launch");
+        ModuleLog.line("(DexKitCache) Cache manually cleared: DexKit will re-run on next launch");
     }
 
     // ── Single method ────────────────────────────────────────────────────────
@@ -216,7 +215,7 @@ public class DexKitCache {
         if (prefs == null || methods == null) return;
         SharedPreferences.Editor ed = prefs.edit();
         if (methods.isEmpty()) {
-            // Negative result — never permanent. "Found nothing" is indistinguishable from
+            // Negative result - never permanent. "Found nothing" is indistinguishable from
             // "the search failed" (a DexKit hiccup, an unreadable dex, a resolver that swallows
             // its error into an empty list), so the negative is stamped and expires after
             // NEGATIVE_TTL_MS; a later launch then re-runs the discovery and re-caches whatever
@@ -312,7 +311,7 @@ public class DexKitCache {
     // stamped here; the stamp is trusted for NEGATIVE_TTL_MS, then the query runs again.
     // Boundedness is safe for three reasons: the query key already hashes the query, the
     // whole cache (stamps included) is wiped when the IG version or schema in the key
-    // changes, and 24h mirrors the mn_ negative TTL used for method-descriptor caches —
+    // changes, and 24h mirrors the mn_ negative TTL used for method-descriptor caches -
     // long enough to skip a day of launches, short enough that a transient failure
     // (unreadable dex, native hiccup) cannot disable a query for a cache's whole life.
 
@@ -345,7 +344,7 @@ public class DexKitCache {
     // ── Baked seed (precomputed on one device, shipped in the module) ────────
 
     /**
-     * Restores the descriptor snapshot shipped as {@code assets/eclipse2_dexkit_seed.json}.
+     * Restores the descriptor snapshot shipped as {@code assets/instaeclipse_dexkit_seed.json}.
      * Only used when the host has no cache yet and the snapshot was made for this exact IG
      * version + schema, so a different Instagram build can never receive stale descriptors.
      */
@@ -370,10 +369,12 @@ public class DexKitCache {
             // here and stamped onto the imported entries below. Callers pass either a plain
             // Instagram version code (schema appended here) or a full "ig|s<schema>|m<module>"
             // build key (module part dropped by seedKey).
-            String checkKey = igVersion.contains("|s") ? igVersion : igVersion + "|s" + CACHE_SCHEMA;
-            if (!seedKey(checkKey).equals(root.optString("key"))) return false;
-            JSONObject entries = root.optJSONObject("entries");
-            if (entries == null || entries.length() == 0) return false;
+            String checkKey = seedKey(igVersion.contains("|s") ? igVersion : igVersion + "|s" + CACHE_SCHEMA);
+            JSONObject entries = seedEntries(root, checkKey);
+            if (entries == null || entries.length() == 0) {
+                ModuleLog.line("(DexKitCache) no seed for " + checkKey + ", first start searches everything");
+                return false;
+            }
             SharedPreferences.Editor editor = prefs.edit();
             int n = 0;
             for (Iterator<String> it = entries.keys(); it.hasNext(); ) {
@@ -397,9 +398,26 @@ public class DexKitCache {
             ModuleLog.line("(DexKitCache) seed entries=" + n + " for " + igVersion);
             return true;
         } catch (Throwable t) {
-            ModuleLog.line("(DexKitCache) seed failed: " + t);
+            ModuleLog.error("(DexKitCache) seed failed: " + t);
             return false;
         }
+    }
+
+    /**
+     * The seed entries written for exactly this Instagram build + schema. The file holds one seed
+     * per supported Instagram version in {@code seeds[]}; an older single-seed file has its one
+     * {@code key}/{@code entries} pair at the top.
+     */
+    static JSONObject seedEntries(JSONObject root, String checkKey) {
+        org.json.JSONArray seeds = root.optJSONArray("seeds");
+        if (seeds != null) {
+            for (int i = 0; i < seeds.length(); i++) {
+                JSONObject one = seeds.optJSONObject(i);
+                if (one != null && checkKey.equals(one.optString("key"))) return one.optJSONObject("entries");
+            }
+            return null;
+        }
+        return checkKey.equals(root.optString("key")) ? root.optJSONObject("entries") : null;
     }
 
     /**
@@ -438,7 +456,7 @@ public class DexKitCache {
             ModuleLog.line("(DexKitCache) exported -> " + out);
             return true;
         } catch (Throwable t) {
-            ModuleLog.line("(DexKitCache) export failed: " + t);
+            ModuleLog.error("(DexKitCache) export failed: " + t);
             return false;
         }
     }
@@ -463,7 +481,7 @@ public class DexKitCache {
             ModuleLog.line("(DexKitCache) export entries=" + entries.length());
             return root.toString();
         } catch (Throwable t) {
-            ModuleLog.line("(DexKitCache) export failed: " + t);
+            ModuleLog.error("(DexKitCache) export failed: " + t);
             return null;
         }
     }
@@ -483,7 +501,8 @@ public class DexKitCache {
         try {
             found = resolver.get();
         } catch (Throwable t) {
-            ModuleLog.line("(DexKitCache) " + key + " resolve failed: " + t);
+            ModuleLog.error("(DexKitCache) " + key + " resolve failed: " + t);
+            io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.lookupFailed();
             return new ArrayList<>();
         }
         if (found == null) {
@@ -493,6 +512,14 @@ public class DexKitCache {
         }
         saveMethods(key, found);
         return found;
+    }
+
+    /**
+     * Remembers under {@code key} that this Instagram version doesn't have the target, unless a
+     * search failed in this run: then the next start looks again.
+     */
+    public static void saveMissing(String key) {
+        if (io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.lookupsReliable()) saveString(key, "missing");
     }
 
     /** True when a cached "found nothing" is old enough to no longer be trusted. */

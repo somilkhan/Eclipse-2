@@ -29,9 +29,63 @@ public final class PrefsMerge {
     /** Keys that are never copied to the companion (secrets and IPC/bookkeeping extras). */
     static final Set<String> EXCLUDED = new HashSet<>(Arrays.asList(
             "lockDirectPasscode", "lockDirectSalt", IpcSecurity.EXTRA_NONCE, "pathJustSetLocally",
-            CommonUtils.EXTRA_FRAMEWORK));
+            CommonUtils.EXTRA_FRAMEWORK, CommonUtils.EXTRA_OTA,
+            SupportMemory.EXTRA_BUILD, SupportMemory.EXTRA_UNSUPPORTED));
 
     private PrefsMerge() {}
+
+    /** In the companion's settings: what it last sent for a key, and whose settings it shows. */
+    static final String SENT = "__sent_", SHOWN = "__shown";
+
+    /**
+     * The companion's settings as {@code pkg} may read them straight from its file: where they show
+     * another Instagram, what that one changed is replaced by what the companion sent.
+     */
+    public static Map<String, Object> readableBy(String pkg, Map<String, ?> companion) {
+        Map<String, Object> out = stampsFor(pkg, companion, java.util.Collections.emptyMap(), new java.util.HashMap<>());
+        Object shown = companion.get(SHOWN);
+        if (!(shown instanceof String) || shown.equals(pkg)) return out;
+        for (Map.Entry<String, ?> e : companion.entrySet()) {
+            String key = e.getKey();
+            // Sent to one Instagram: the file has no record of what, and the value shown may be the
+            // other one's by now. Better not taken than taken wrong.
+            if (key.startsWith(TO)) out.remove(TS + key.substring(TO.length()));
+            else if (key.startsWith(SENT) && !companion.containsKey(TO + key.substring(SENT.length())))
+                out.put(key.substring(SENT.length()), e.getValue());
+        }
+        return out;
+    }
+
+    /**
+     * In the companion's settings: the Instagram the last change of a key was sent to, when several
+     * are on the phone. Without it the change went to all of them.
+     */
+    static final String TO = "__to_";
+
+    /**
+     * The companion's settings with the {@code __ts_} stamps as {@code pkg} should see them: a change
+     * the companion sent to another Instagram is not one for {@code pkg} (it would apply it, and with
+     * a theme restart), while one sent to {@code pkg} itself ({@code own}: values and their stamps)
+     * is, even after the companion went on to show another Instagram. Values are left as they are;
+     * those of {@code pkg}'s own changes that now carry the stamp are put in {@code ownSent}.
+     */
+    public static Map<String, Object> stampsFor(String pkg, Map<String, ?> companion, Map<String, ?> own,
+                                                Map<String, Object> ownSent) {
+        Map<String, Object> out = new java.util.HashMap<>(companion);
+        for (Map.Entry<String, ?> e : companion.entrySet())
+            if (e.getKey().startsWith(TO) && !pkg.equals(e.getValue())) out.remove(TS + e.getKey().substring(TO.length()));
+        for (Map.Entry<String, ?> e : own.entrySet()) {
+            String key = e.getKey();
+            if (key.startsWith(TS) || !isSharedSetting(key, e.getValue())) continue;
+            long ts = stamp(own, TS + key), now = stamp(out, TS + key);
+            // Equal: the last change of the key, sent to pkg. The companion may show another
+            // Instagram's value for it by now, so what was sent is kept too.
+            if (ts <= 0 || ts < now || ts == now && !pkg.equals(companion.get(TO + key))) continue;
+            out.put(TS + key, ts);
+            ownSent.put(key, e.getValue());
+        }
+        return out;
+    }
 
     /** True for a setting Instagram may share with the companion. */
     public static boolean isSharedSetting(String key, Object value) {
@@ -54,7 +108,8 @@ public final class PrefsMerge {
             return value instanceof Long && !k.isEmpty() && !k.startsWith("__") && !EXCLUDED.contains(k);
         }
         if (!isSharedSetting(key, value)) return false;
-        return !(value instanceof String) || ((String) value).length() <= MAX_PULL_STRING_CHARS;
+        return !(value instanceof String) || ((String) value).length() <= ("spoofAvatar".equals(key)
+                ? io.github.somilkhan.instaeclipse2.utils.profile.SpoofAvatar.MAX_CHARS : MAX_PULL_STRING_CHARS);
     }
 
     /**
@@ -109,7 +164,44 @@ public final class PrefsMerge {
         return out;
     }
 
-    private static long stamp(Map<String, ?> map, String key) {
+    /**
+     * What to change in {@code companion} so that it shows {@code instagram}'s settings: {@link #select},
+     * plus what only matters with several Instagrams on the phone. A null value means remove.
+     *
+     * @param sent   what the companion itself last sent, when {@code companion} showed another Instagram
+     *               until now: a change this one hasn't applied yet is shown as it was sent. Else empty
+     * @param others settings other Instagrams have; one this Instagram never saved is at its default here
+     */
+    public static Map<String, Object> follow(Map<String, ?> instagram, Map<String, ?> companion,
+                                             Map<String, ?> sent, Set<String> others) {
+        Map<String, Object> out = select(instagram, companion);
+        for (Map.Entry<String, ?> entry : companion.entrySet()) {
+            String key = entry.getKey();
+            if (out.containsKey(key) || !isSharedSetting(key, entry.getValue())) continue;
+            long ts = stamp(companion, TS + key);
+            if (ts > stamp(instagram, IG_TS + key) && ts > stamp(instagram, APPLIED + key)) {
+                Object value = sent.get(key);
+                if (isSharedSetting(key, value) && !value.equals(entry.getValue())) out.put(key, value);
+            } else if (!instagram.containsKey(key) && others.contains(key)) {
+                out.put(key, null);
+            }
+        }
+        unionSeen(out, instagram, companion);
+        return out;
+    }
+
+    /** The seen "New" pills only ever grow: both sides' sets together, whatever the stamps say. */
+    static void unionSeen(Map<String, Object> out, Map<String, ?> instagram, Map<String, ?> companion) {
+        String key = io.github.somilkhan.instaeclipse2.utils.feature.NewSeen.KEY;
+        out.remove(key);
+        Object c = companion == null ? null : companion.get(key);
+        Object i = instagram == null ? null : instagram.get(key);
+        String have = c instanceof String ? (String) c : "";
+        String merged = io.github.somilkhan.instaeclipse2.utils.feature.NewSeen.merge(have, i instanceof String ? (String) i : "");
+        if (!merged.equals(have)) out.put(key, merged);
+    }
+
+    static long stamp(Map<String, ?> map, String key) {
         if (map == null) return 0;
         Object v = map.get(key);
         return v instanceof Long ? (Long) v : 0;

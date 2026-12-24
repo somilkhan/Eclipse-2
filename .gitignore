@@ -16,7 +16,6 @@
 local.properties
 /app/release
 /app/debug
-/.claude
 /APK
 
 # Release signing material (never commit)
@@ -32,4 +31,3 @@ __pycache__/
 *.pem
 *.key
 key.properties
-docs/audit/screens/device-verify/

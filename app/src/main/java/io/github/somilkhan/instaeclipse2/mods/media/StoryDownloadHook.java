@@ -37,7 +37,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 public class StoryDownloadHook {
 
-    // VideoVersionIntf resolved once at install time — same interface used by feed downloader
+    // VideoVersionIntf resolved once at install time - same interface used by feed downloader
     private static Class<?> videoVersionIntfClass;
     private static Method   videoVersionGetUrl;
 
@@ -110,17 +110,29 @@ public class StoryDownloadHook {
         return r;
     }
 
-    private static boolean isHighlight(Object reel) {
+    /** The highlight the bound story belongs to ("highlight:123" -> "123"), or null for a normal story. */
+    static String highlightId(XC_MethodHook.MethodHookParam param) {
+        if (reelClass == null) return null;
+        Object reel = null;
+        if (param.args != null) for (Object a : param.args) if (reel == null) reel = findHighlightReel(a);
+        if (reel == null) reel = findHighlightReel(param.thisObject);
+        String id = reel == null ? null : highlightKey(reel);
+        return id == null ? null : id.substring("highlight:".length());
+    }
+
+    private static boolean isHighlight(Object reel) { return highlightKey(reel) != null; }
+
+    private static String highlightKey(Object reel) {
         for (Class<?> k = reel.getClass(); k != null && k != Object.class; k = k.getSuperclass())
             for (java.lang.reflect.Field f : k.getDeclaredFields()) {
                 if (f.getType() != String.class || java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
                 try {
                     f.setAccessible(true);
                     Object v = f.get(reel);
-                    if (v instanceof String str && str.startsWith("highlight:")) return true;
+                    if (v instanceof String str && str.startsWith("highlight:")) return str;
                 } catch (Throwable ignored) {}
             }
-        return false;
+        return null;
     }
 
     private static List<?> highlightItems(Object reel, Object holder) {
@@ -152,7 +164,7 @@ public class StoryDownloadHook {
         }
         final List<Object> copy = new ArrayList<>(items);
         io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_highlight_downloading, copy.size()), Toast.LENGTH_LONG).show();
-        ModuleLog.line("(Eclipse2|Highlight) downloading " + copy.size() + " items");
+        ModuleLog.line("(Eclipse 2 | Highlight) downloading " + copy.size() + " items");
         io.github.somilkhan.instaeclipse2.utils.pacing.PacedRun run = io.github.somilkhan.instaeclipse2.utils.pacing.PacedRun.start(
                 ctx, I18n.t(ctx, R.string.ig_highlight_download_all), copy.size());
         new Thread(() -> {
@@ -175,7 +187,7 @@ public class StoryDownloadHook {
                     if (!run.pacer.isEnabled()) Thread.sleep(400); // previous fixed gap when pacing is off
                 } catch (Throwable t) {
                     tally.failed();
-                    ModuleLog.line("(Eclipse2|Highlight) item: " + t);
+                    ModuleLog.error("(Eclipse 2 | Highlight) item: " + t);
                 }
             }
             run.finish();
@@ -183,7 +195,7 @@ public class StoryDownloadHook {
             String summary = tally.queuedCount() > 0
                     ? I18n.t(ctx, R.string.ig_highlight_queued, tally.handled(), copy.size())
                     : I18n.t(ctx, R.string.ig_highlight_done, tally.savedCount(), copy.size());
-            ModuleLog.line("(Eclipse2|Highlight) " + tally);
+            ModuleLog.line("(Eclipse 2 | Highlight) " + tally);
             mainHandler.post(() -> io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx,
                     stopped != null ? stopped : summary, Toast.LENGTH_LONG).show());
         }).start();
@@ -197,9 +209,9 @@ public class StoryDownloadHook {
                 reelClass = classLoader.loadClass(md.getClassName());
                 break;
             }
-            ModuleLog.line("(Eclipse2|Highlight) reel class " + (reelClass != null ? reelClass.getName() : "not found"));
+            ModuleLog.line("(Eclipse 2 | Highlight) reel class " + (reelClass != null ? reelClass.getName() : "not found"));
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|Highlight) " + t);
+            ModuleLog.error("(Eclipse 2 | Highlight) " + t);
         }
         try {
             videoVersionIntfClass = MediaClassNames.loadFirst(classLoader, MediaClassNames.VIDEO_VERSION_INTF);
@@ -210,6 +222,7 @@ public class StoryDownloadHook {
         installHighlightButtonInjectorHook(bridge, classLoader);
         installClickHandlerHook(bridge, classLoader);
         installHighlightTrayHook(bridge, classLoader);
+        io.github.somilkhan.instaeclipse2.utils.core.IgModels.ensure(bridge, classLoader);
         resolveExpiringGetter(bridge, classLoader);
         installStoryCaptureHook(bridge, classLoader);
     }
@@ -228,7 +241,7 @@ public class StoryDownloadHook {
             MethodData builder = null;
             for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings("HighlightsTrayDialogHelper").paramCount(4)))) { builder = md; break; }
-            if (builder == null) { ModuleLog.line("(Eclipse2|HighlightTray) builder not found"); return; }
+            if (builder == null) { ModuleLog.line("(Eclipse 2 | HighlightTray) builder not found"); return; }
             Method build = builder.getMethodInstance(cl);
             final Class<?> helper = build.getDeclaringClass();
             Method addRow = null, legacyItems = null, popupSet = null, rowFactory = null;
@@ -266,7 +279,7 @@ public class StoryDownloadHook {
                         try {
                             Context c = AndroidAppHelper.currentApplication();
                             add.invoke(p.thisObject, I18n.t(c, R.string.ig_highlight_download_all), (View.OnClickListener) v -> trayDownload(h));
-                        } catch (Throwable t) { ModuleLog.line("(Eclipse2|HighlightTray) legacy row: " + t); }
+                        } catch (Throwable t) { ModuleLog.error("(Eclipse 2 | HighlightTray) legacy row: " + t); }
                     }
                 });
             }
@@ -290,15 +303,15 @@ public class StoryDownloadHook {
                             @SuppressWarnings("unchecked") List<Object> list = (List<Object>) p.args[0];
                             try { list.addAll(rows); }
                             catch (UnsupportedOperationException e) { List<Object> copy = new ArrayList<>(list); copy.addAll(rows); p.args[0] = copy; }
-                        } catch (Throwable t) { ModuleLog.line("(Eclipse2|HighlightTray) popup row: " + t); }
+                        } catch (Throwable t) { ModuleLog.error("(Eclipse 2 | HighlightTray) popup row: " + t); }
                     }
                 });
             }
             findReelLoader(bridge, cl);
-            ModuleLog.line("(Eclipse2|HighlightTray) ✅ " + helper.getName() + " legacy=" + (addRow != null && legacyItems != null)
+            ModuleLog.line("(Eclipse 2 | HighlightTray) ✅ " + helper.getName() + " legacy=" + (addRow != null && legacyItems != null)
                     + " popup=" + (popupSet != null && rowFactory != null) + " loader=" + (loaderGetter != null && loaderFetch != null));
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|HighlightTray) " + t);
+            ModuleLog.error("(Eclipse 2 | HighlightTray) " + t);
         }
     }
 
@@ -308,9 +321,9 @@ public class StoryDownloadHook {
         Object session = readFieldByTypeName(helper, "com.instagram.common.session.UserSession");
         Context ctx = (Context) readFieldByTypeName(helper, "android.app.Activity");
         if (ctx == null) ctx = io.github.somilkhan.instaeclipse2.mods.ui.UIHookManager.getCurrentActivity();
-        if (ctx == null || reel == null) { ModuleLog.line("(Eclipse2|HighlightTray) no reel/context"); return; }
+        if (ctx == null || reel == null) { ModuleLog.line("(Eclipse 2 | HighlightTray) no reel/context"); return; }
         List<?> items = highlightItemsWith(reel, session);
-        ModuleLog.line("(Eclipse2|HighlightTray) items loaded: " + (items != null ? items.size() : -1));
+        ModuleLog.line("(Eclipse 2 | HighlightTray) items loaded: " + (items != null ? items.size() : -1));
         if (items != null && !items.isEmpty()) { downloadHighlightItems(ctx, items); return; }
         loadThenDownload(ctx, reel, session); // highlight never opened: only its cover is known
     }
@@ -349,7 +362,7 @@ public class StoryDownloadHook {
                     if (p.length == 2 && p[0] == loaderRegister.getParameterTypes()[0] && p[1] == String.class) loaderUnregister = m;
                 }
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|HighlightTray) loader: " + t);
+            ModuleLog.error("(Eclipse 2 | HighlightTray) loader: " + t);
         }
     }
 
@@ -385,7 +398,7 @@ public class StoryDownloadHook {
                     if (!pendingLoads.remove(self[0])) return; // fire once
                     try { if (loaderUnregister != null) loaderUnregister.invoke(loader, self[0], id); } catch (Throwable ignored) {}
                     List<?> items = success ? highlightItemsWith(reel, session) : null;
-                    ModuleLog.line("(Eclipse2|HighlightTray) load " + (success ? "ok" : "failed") + ": " + (items != null ? items.size() : -1) + " items");
+                    ModuleLog.line("(Eclipse 2 | HighlightTray) load " + (success ? "ok" : "failed") + ": " + (items != null ? items.size() : -1) + " items");
                     downloadHighlightItems(ctx, items);
                 });
                 return null;
@@ -399,12 +412,12 @@ public class StoryDownloadHook {
             Object why;
             try { why = Enum.valueOf(reason, "PROFILE_HIGHLIGHTS_TRAY"); } catch (Throwable e) { why = Enum.valueOf(reason, "ON_TAP"); }
             loaderFetch.invoke(loader, why, id, "profile", null);
-            ModuleLog.line("(Eclipse2|HighlightTray) fetching " + id);
+            ModuleLog.line("(Eclipse 2 | HighlightTray) fetching " + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(id));
             mainHandler.postDelayed(() -> { // give up after 20 s
                 if (pendingLoads.remove(cb)) io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_toast_no_media_for_post), Toast.LENGTH_SHORT).show();
             }, 20000);
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|HighlightTray) load: " + t);
+            ModuleLog.error("(Eclipse 2 | HighlightTray) load: " + t);
         }
     }
 
@@ -418,7 +431,7 @@ public class StoryDownloadHook {
                 if (c != null) { c.setAccessible(true); expiringGetter = c; return; }
             }
             for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
-                    .declaredClass("com.instagram.feed.media.Media").paramCount(0)
+                    .declaredClass(io.github.somilkhan.instaeclipse2.utils.core.IgModels.mediaClassName()).paramCount(0)
                     .returnType("java.lang.Long").usingStrings("expiring_at")))) {
                 try {
                     java.lang.reflect.Method m = md.getMethodInstance(cl);
@@ -427,18 +440,18 @@ public class StoryDownloadHook {
                     break;
                 } catch (Throwable ignored) {}
             }
-        } catch (Throwable t) { ModuleLog.line("(Eclipse2|StoryCache) expiring getter: " + t); }
+        } catch (Throwable t) { ModuleLog.error("(Eclipse 2 | StoryCache) expiring getter: " + t); }
     }
 
     /**
-     * Hooks the story viewer's per-page bind (ReelViewerFragment.onCurrentActiveItemBound — anchored
+     * Hooks the story viewer's per-page bind (ReelViewerFragment.onCurrentActiveItemBound - anchored
      * by that stable string; the method name is obfuscated) which fires for EVERY story shown. Its
      * first ReelItem param is the current story; we record it to the 24h cache.
      */
     private void installStoryCaptureHook(DexKitBridge bridge, ClassLoader cl) {
         XC_MethodHook capture = new XC_MethodHook() {
             @Override protected void afterHookedMethod(MethodHookParam p) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(p.method);
-                if (!FeatureFlags.cacheStories) return;
+                if (!FeatureFlags.cacheStories && FeatureFlags.pinnedStoryUsers.isEmpty()) return;
                 Object reelItem = null;
                 for (Object a : p.args) {
                     if (a != null && a.getClass().getName().equals("com.instagram.model.reels.ReelItem")) { reelItem = a; break; }
@@ -452,9 +465,9 @@ public class StoryDownloadHook {
                     .usingStrings("ReelViewerFragment.onCurrentActiveItemBound")))) {
                 try { XposedBridge.hookMethod(md.getMethodInstance(cl), capture); n++; } catch (Throwable ignored) {}
             }
-            if (n > 0 && FeatureFlags.cacheStories) FeatureStatusTracker.setHooked("CacheStories");
-            ModuleLog.line("(Eclipse2|StoryCache) capture hook: " + n + " method(s)");
-        } catch (Throwable t) { ModuleLog.line("(Eclipse2|StoryCache) ⚠️ capture hook: " + t.getMessage()); }
+            if (n > 0) FeatureStatusTracker.setHooked("CacheStories");
+            ModuleLog.line("(Eclipse 2 | StoryCache) capture hook: " + n + " method(s)");
+        } catch (Throwable t) { ModuleLog.error("(Eclipse 2 | StoryCache) ⚠️ capture hook: " + t.getMessage()); }
     }
 
     private void captureFromReelItem(Object reelItem) {
@@ -472,7 +485,7 @@ public class StoryDownloadHook {
             if (urls == null || urls.isEmpty()) return;
             final String url = urls.get(0);
             final boolean video = FeedVideoDownloadHook.isVideoUrl(url);
-            // Use the ReelItem-based username resolver (handles a ReelItem passed directly) — the
+            // Use the ReelItem-based username resolver (handles a ReelItem passed directly) - the
             // media-dictionary resolver doesn't populate for story media, giving "unknown".
             String author = extractUsernameFromReelItemHolder(reelItem);
             if (author == null || author.isEmpty()) author = FeedVideoDownloadHook.extractUsernameFromMediaObject(media);
@@ -483,10 +496,11 @@ public class StoryDownloadHook {
                     if (v instanceof Long l && l > 0) expiring = l < 100000000000L ? l * 1000L : l; // sec→ms
                 } catch (Throwable ignored) {}
             }
+            if (!FeatureFlags.cacheStories && !io.github.somilkhan.instaeclipse2.utils.media.StoryCache.isPinned(author)) return;
             final String fid = id, fauthor = author; final long fexp = expiring;
             FeedVideoDownloadHook.executor.submit(() ->
                     io.github.somilkhan.instaeclipse2.utils.media.StoryCache.capture(fid, fauthor, url, video, fexp));
-        } catch (Throwable t) { ModuleLog.line("(Eclipse2|StoryCache) captureFromReelItem: " + t); }
+        } catch (Throwable t) { ModuleLog.error("(Eclipse 2 | StoryCache) captureFromReelItem: " + t); }
     }
 
     // ── Hook 1: inject "Download" into the story options button list ──────────
@@ -516,7 +530,7 @@ public class StoryDownloadHook {
                 try { out.add(md.getMethodInstance(cl)); } catch (Throwable ignored) {}
             }
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|Story) ❌ click dispatchers: " + t);
+            ModuleLog.error("(Eclipse 2 | Story) ❌ click dispatchers: " + t);
         }
         if (!out.isEmpty()) io.github.somilkhan.instaeclipse2.utils.core.DexKitCache.saveMethods("StoryClickDispatchers", out);
         return out;
@@ -546,7 +560,7 @@ public class StoryDownloadHook {
 
     private void installButtonInjectorHook(DexKitBridge bridge, ClassLoader classLoader) {
         // Hook EVERY CharSequence[]-returning candidate behind the "[INTERNAL] Pause Playback"
-        // anchor — NOT just the first 1-arg one. Instagram builds the option list with a DIFFERENT
+        // anchor - NOT just the first 1-arg one. Instagram builds the option list with a DIFFERENT
         // method for your OWN story (a 3-arg static helper: Delete/Archive/Save video/…) than for
         // someone else's (1-arg: Report/Mute/AI info). Filtering paramCount(1) + first-match only
         // ever caught the others'-story builder, so Download never appeared on your own stories.
@@ -558,25 +572,26 @@ public class StoryDownloadHook {
                     .matcher(MethodMatcher.create()
                             .usingStrings("[INTERNAL] Pause Playback")));
             if (methods.isEmpty()) {
-                ModuleLog.line("(Eclipse2|Story) ❌ Button builder method not found");
+                ModuleLog.line("(Eclipse 2 | Story) ❌ Button builder method not found");
                 return;
             }
 
             XC_MethodHook injector = new XC_MethodHook() {
                 @Override
                 protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                    if (!FeatureFlags.enableStoryDownload && !FeatureFlags.isGhostStory && !FeatureFlags.offerPlaybackSpeed) return;
+                    boolean download = storyMenuDownload(param.method);
+                    if (!download && !FeatureFlags.isGhostStory && !FeatureFlags.offerPlaybackSpeed) return;
                     if (!(param.getResult() instanceof CharSequence[] original) || original == null) return;
 
-                    ModuleLog.line("(Eclipse2|Story|DEBUG) builder fired method=" + param.method
+                    ModuleLog.probe("(Eclipse 2 | Story | DEBUG) builder fired method=" + param.method
                             + " args=" + describeArgs(param.args)
-                            + " original=" + java.util.Arrays.toString(original)
+                            + " original=" + original.length + " label(s)"
                             + " flags=story:" + FeatureFlags.enableStoryDownload
                             + ",ghost:" + FeatureFlags.isGhostStory
                             + ",speed:" + FeatureFlags.offerPlaybackSpeed);
 
                     java.util.List<CharSequence> add = new java.util.ArrayList<>();
-                    if (FeatureFlags.enableStoryDownload)
+                    if (download)
                         add.add(I18n.t(AndroidAppHelper.currentApplication(), R.string.ig_dl_title));
                     // Selective "Mark as seen" (#226): only meaningful while Hide Story Views is on.
                     // Not on your own story (its menu comes from the static builder): you can't
@@ -598,7 +613,7 @@ public class StoryDownloadHook {
                     if (add.isEmpty()) return;
 
                     boolean hadBlank = add.removeIf(label -> label == null || label.toString().trim().isEmpty());
-                    if (hadBlank) ModuleLog.line("(Eclipse2|Story) ❌ refusing blank injected label from "
+                    if (hadBlank) ModuleLog.line("(Eclipse 2 | Story) ❌ refusing blank injected label from "
                             + param.method);
                     if (add.isEmpty()) return;
 
@@ -606,7 +621,7 @@ public class StoryDownloadHook {
                     System.arraycopy(original, 0, extended, 0, original.length);
                     for (int i = 0; i < add.size(); i++) extended[original.length + i] = add.get(i);
                     param.setResult(extended);
-                    ModuleLog.line("(Eclipse2|Story) ✅ injected menu labels=" + add
+                    ModuleLog.line("(Eclipse 2 | Story) ✅ injected menu labels=" + add
                             + " builder=" + param.method);
                 }
             };
@@ -618,11 +633,23 @@ public class StoryDownloadHook {
                     hooked++;
                 } catch (Throwable ignored) {}
             }
-            ModuleLog.line("(Eclipse2|Story) button injector hooked " + hooked + " builder(s)");
-            if (hooked == 0) ModuleLog.line("(Eclipse2|Story) ❌ No CharSequence[] return type candidate found");
+            ModuleLog.line("(Eclipse 2 | Story) button injector hooked " + hooked + " builder(s)");
+            if (hooked == 0) ModuleLog.line("(Eclipse 2 | Story) ❌ No CharSequence[] return type candidate found");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|Story) ❌ Button builder DexKit: " + t);
+            ModuleLog.error("(Eclipse 2 | Story) ❌ Button builder DexKit: " + t);
         }
+    }
+
+    /**
+     * Whether the story menu offers Download: with story download on, or, on your own story,
+     * with the download buttons on too. Your own story gets no footer button (its footer has
+     * no room), so its menu keeps a way to download. Own-story menus are built and dispatched
+     * by static helpers; others' stories by instance methods.
+     */
+    private static boolean storyMenuDownload(java.lang.reflect.Member method) {
+        if (FeatureFlags.enableStoryDownload) return true;
+        return InlineDownloadButtons.on() && method != null
+                && java.lang.reflect.Modifier.isStatic(method.getModifiers());
     }
 
     private static String describeArgs(Object[] args) {
@@ -670,7 +697,7 @@ public class StoryDownloadHook {
                 }
             }
             if (anchors.size() != 1) {
-                ModuleLog.line("(Eclipse2|Story) Highlight menu anchor unavailable or ambiguous");
+                ModuleLog.line("(Eclipse 2 | Story) Highlight menu anchor unavailable or ambiguous");
                 return;
             }
             MethodData anchor = anchors.get(0);
@@ -694,9 +721,9 @@ public class StoryDownloadHook {
                 XposedBridge.hookMethod(builder, injector);
                 hooked++;
             }
-            ModuleLog.line("(Eclipse2|Story) Highlight injector hooked " + hooked + " builder(s)");
+            ModuleLog.line("(Eclipse 2 | Story) Highlight injector hooked " + hooked + " builder(s)");
         } catch (Throwable error) {
-            ModuleLog.line("(Eclipse2|Story) Highlight menu binding failed: " + error.getClass().getSimpleName());
+            ModuleLog.error("(Eclipse 2 | Story) Highlight menu binding failed: " + error.getClass().getSimpleName());
         }
     }
 
@@ -704,7 +731,7 @@ public class StoryDownloadHook {
     private void installClickHandlerHook(DexKitBridge bridge, ClassLoader classLoader) {
         // Anchor ONLY on the common "[INTERNAL] Pause Playback" string and hook EVERY void
         // dispatcher behind it. The old matcher also required "explore_viewer" +
-        // "mute_friend_reel" — but those exist ONLY on someone-else's-story dispatcher, so the
+        // "mute_friend_reel" - but those exist ONLY on someone-else's-story dispatcher, so the
         // self-story handler could never match and Download did nothing on your own stories.
         // The self-story dispatcher is a STATIC helper (takes the outer class as a param), so we
         // must not exclude statics. Our runtime label check (tapped == "Download") gates it, so
@@ -716,18 +743,18 @@ public class StoryDownloadHook {
                             .returnType("void")
                             .usingStrings("[INTERNAL] Pause Playback")));
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|Story) ❌ Click handler DexKit: " + t);
+            ModuleLog.error("(Eclipse 2 | Story) ❌ Click handler DexKit: " + t);
             return;
         }
         if (methods == null || methods.isEmpty()) {
-            ModuleLog.line("(Eclipse2|Story) ❌ Click handler not found");
+            ModuleLog.line("(Eclipse 2 | Story) ❌ Click handler not found");
             return;
         }
 
         XC_MethodHook clickHook = new XC_MethodHook() {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                if (!FeatureFlags.enableStoryDownload && !FeatureFlags.isGhostStory && !FeatureFlags.offerPlaybackSpeed) return;
+                if (!storyMenuDownload(param.method) && !FeatureFlags.isGhostStory && !FeatureFlags.offerPlaybackSpeed) return;
 
                 // 1. Find which button was tapped
                 CharSequence tapped = null;
@@ -764,7 +791,7 @@ public class StoryDownloadHook {
                                 if (args[i] instanceof CharSequence) { args[i] = "[INTERNAL] Resume Playback"; break; }
                             io.github.somilkhan.instaeclipse2.compat.XposedBridge.invokeOriginalMethod(method, self, args);
                         } catch (Throwable t) {
-                            ModuleLog.line("(Eclipse2|Story) resume after speed: " + t);
+                            ModuleLog.error("(Eclipse 2 | Story) resume after speed: " + t);
                         }
                     };
                     if (ctx != null) PlaybackSpeedHook.showChooser(ctx, resume);
@@ -785,23 +812,23 @@ public class StoryDownloadHook {
                     return;
                 }
 
-                if (!FeatureFlags.enableStoryDownload) return;
+                if (!storyMenuDownload(param.method)) return;
                 String dlLabel = I18n.t(AndroidAppHelper.currentApplication(), R.string.ig_dl_title);
                 if (!dlLabel.contentEquals(tapped)) return;
 
-                // 2. Consume the event — Instagram won't process an option it didn't add
+                // 2. Consume the event - Instagram won't process an option it didn't add
                 param.setResult(null);
 
-                // 3. Locate the ReelItem holder — 'this' or any same-class param (self-story
+                // 3. Locate the ReelItem holder - 'this' or any same-class param (self-story
                 //    passes the outer class as an argument).
                 Object holder = findReelItemHolder(param);
                 Object effectiveHolder = holder != null ? holder : param.thisObject;
 
-                // 4. Context — the self-story dispatcher passes the ReelItem and the Context on
+                // 4. Context - the self-story dispatcher passes the ReelItem and the Context on
                 //    SEPARATE args, so search 'this' AND every argument, not just the holder.
                 Context ctx = findContextAcrossParam(param, effectiveHolder);
                 if (ctx == null) {
-                    ModuleLog.line("(Eclipse2|Story) ❌ Context not found");
+                    ModuleLog.line("(Eclipse 2 | Story) ❌ Context not found");
                     return;
                 }
 
@@ -825,10 +852,10 @@ public class StoryDownloadHook {
             } catch (Throwable ignored) {}
         }
         if (hooked == 0) {
-            ModuleLog.line("(Eclipse2|Story) ❌ no click dispatcher hooked");
+            ModuleLog.line("(Eclipse 2 | Story) ❌ no click dispatcher hooked");
             return;
         }
-        ModuleLog.line("(Eclipse2|Story) click handler hooked " + hooked + " dispatcher(s)");
+        ModuleLog.line("(Eclipse 2 | Story) click handler hooked " + hooked + " dispatcher(s)");
         FeatureStatusTracker.setHooked("StoryDownload");
     }
 
@@ -888,7 +915,7 @@ public class StoryDownloadHook {
      */
     private static Object findReelItemHolder(XC_MethodHook.MethodHookParam param) {
         if (hasReelItemField(param.thisObject)) return param.thisObject;
-        // Check method parameters — the outer class is sometimes passed as an arg
+        // Check method parameters - the outer class is sometimes passed as an arg
         for (Object arg : param.args) {
             if (arg != null && hasReelItemField(arg)) return arg;
         }
@@ -928,7 +955,7 @@ public class StoryDownloadHook {
         if (holder == null) return null;
         try {
             Object reelItem = direct ? holder : readFieldByTypeName(holder, "com.instagram.model.reels.ReelItem");
-            ModuleLog.line("(Eclipse2|Story) reelItem=" +
+            ModuleLog.line("(Eclipse 2 | Story) reelItem=" +
                     (reelItem != null ? reelItem.getClass().getName() : "null"));
 
             Object target = reelItem != null ? reelItem : holder;
@@ -970,11 +997,11 @@ public class StoryDownloadHook {
                 List<CandidateInfo> candidates = new ArrayList<>();
                 collectImageCandidates(target, candidates,
                         Collections.newSetFromMap(new IdentityHashMap<>()), 0, false);
-                ModuleLog.line("(Eclipse2|Story) imageCandidates=" + candidates.size());
+                ModuleLog.line("(Eclipse 2 | Story) imageCandidates=" + candidates.size());
                 if (!candidates.isEmpty()) {
                     candidates.sort((a, b) -> Integer.compare(b.area, a.area));
                     imageUrl = candidates.get(0).url;
-                    ModuleLog.line("(Eclipse2|Story) bestCandidate area=" + candidates.get(0).area);
+                    ModuleLog.line("(Eclipse 2 | Story) bestCandidate area=" + candidates.get(0).area);
                 }
             }
 
@@ -999,17 +1026,17 @@ public class StoryDownloadHook {
             return new StoryMediaOptions(imageUrl, videoUrl, modelSaysVideo);
 
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|Story) extractStoryMediaOptions error: " + t);
+            ModuleLog.error("(Eclipse 2 | Story) extractStoryMediaOptions error: " + t);
         }
         return null;
     }
 
     /** Resolves the Media nested in ReelItem without relying on obfuscated method names. */
-    private static Object findMediaObject(Object obj) {
+    static Object findMediaObject(Object obj) {
         if (obj == null) return null;
-        if (obj.getClass().getName().equals("com.instagram.feed.media.Media")) return obj;
+        if (io.github.somilkhan.instaeclipse2.utils.core.IgModels.isMedia(obj)) return obj;
 
-        Object direct = readFieldByTypeName(obj, "com.instagram.feed.media.Media");
+        Object direct = readFieldByTypeName(obj, io.github.somilkhan.instaeclipse2.utils.core.IgModels.mediaClassName());
         if (direct != null) return direct;
 
         Class<?> cls = obj.getClass();
@@ -1023,8 +1050,7 @@ public class StoryDownloadHook {
                 try {
                     method.setAccessible(true);
                     Object result = method.invoke(obj);
-                    if (result != null && result.getClass().getName()
-                            .equals("com.instagram.feed.media.Media")) return result;
+                    if (io.github.somilkhan.instaeclipse2.utils.core.IgModels.isMedia(result)) return result;
                 } catch (Throwable ignored) {}
             }
             cls = cls.getSuperclass();
@@ -1147,15 +1173,21 @@ public class StoryDownloadHook {
      *   • At least one String field/method that is a CDN image URL (not video)
      *   • At least two int/long fields/methods whose values are plausible pixel dimensions (50–20 000 px)
      *
-     * Field names are ignored — they are obfuscated in Instagram builds.
+     * Field names are ignored - they are obfuscated in Instagram builds.
      * No-arg methods are also probed to handle Pando/LiveTree JNI-backed nodes where
      * data is not exposed as Java fields (fixes lower-quality photos on some story types).
      * The two largest plausible-dimension ints are multiplied to estimate the area.
      */
     /** {url, area} of the largest image candidate reachable from {@code media}, or null. */
     static Object[] largestImage(Object media) {
+        return largestImage(media, true);
+    }
+
+    /** @param probeMethods false reads fields only and never calls into Instagram's objects. Calling
+     *  their methods while saving a DM photo aborted Instagram on Android 17. */
+    static Object[] largestImage(Object media, boolean probeMethods) {
         List<CandidateInfo> candidates = new ArrayList<>();
-        collectImageCandidates(media, candidates, Collections.newSetFromMap(new IdentityHashMap<>()), 0, true);
+        collectImageCandidates(media, candidates, Collections.newSetFromMap(new IdentityHashMap<>()), 0, probeMethods);
         CandidateInfo best = null;
         for (CandidateInfo c : candidates) if (best == null || c.area > best.area) best = c;
         return best == null ? null : new Object[]{best.url, best.area};
@@ -1194,7 +1226,7 @@ public class StoryDownloadHook {
             cls = cls.getSuperclass();
         }
 
-        // Method probe for Pando/LiveTree JNI-backed nodes — data not exposed as Java fields
+        // Method probe for Pando/LiveTree JNI-backed nodes - data not exposed as Java fields
         if (probeMethods && (cn.startsWith("X.") || cn.startsWith("com.instagram.") || cn.startsWith("com.facebook."))) {
             cls = obj.getClass();
             while (cls != null && cls != Object.class) {
@@ -1223,10 +1255,10 @@ public class StoryDownloadHook {
         if (candidateUrl != null && dims.size() >= 2) {
             dims.sort(Collections.reverseOrder());
             out.add(new CandidateInfo(candidateUrl, dims.get(0) * dims.get(1)));
-            return; // leaf candidate — don't recurse further into it
+            return; // leaf candidate - don't recurse further into it
         }
 
-        // Not a candidate — recurse into Instagram/Facebook/X. objects and lists
+        // Not a candidate - recurse into Instagram/Facebook/X. objects and lists
         cls = obj.getClass();
         while (cls != null && cls != Object.class) {
             for (Field f : cls.getDeclaredFields()) {
@@ -1330,12 +1362,12 @@ public class StoryDownloadHook {
      * Tries to extract the story author's username from the holder or ReelItem object.
      * ReelItem is non-obfuscated so getUser() and getUsername() are stable method names.
      */
-    private static String extractUsernameFromReelItemHolder(Object holder) {
+    static String extractUsernameFromReelItemHolder(Object holder) {
         if (holder == null) {
-            ModuleLog.line("(Eclipse2|Story|Username) holder is null");
+            ModuleLog.line("(Eclipse 2 | Story | Username) holder is null");
             return null;
         }
-        ModuleLog.line("(Eclipse2|Story|Username) searching in holder=" + holder.getClass().getName());
+        ModuleLog.line("(Eclipse 2 | Story | Username) searching in holder=" + holder.getClass().getName());
         try {
             // Step 1: find the ReelItem field on the holder
             Object reelItem = null;
@@ -1348,7 +1380,7 @@ public class StoryDownloadHook {
                         if (val != null && val.getClass().getName()
                                 .equals("com.instagram.model.reels.ReelItem")) {
                             reelItem = val;
-                            ModuleLog.line("(Eclipse2|Story|Username) found ReelItem in field="
+                            ModuleLog.line("(Eclipse 2 | Story | Username) found ReelItem in field="
                                     + f.getName() + " on " + cls.getName());
                             break;
                         }
@@ -1360,10 +1392,10 @@ public class StoryDownloadHook {
             if (reelItem == null && holder.getClass().getName()
                     .equals("com.instagram.model.reels.ReelItem")) {
                 reelItem = holder;
-                ModuleLog.line("(Eclipse2|Story|Username) holder is itself a ReelItem");
+                ModuleLog.line("(Eclipse 2 | Story | Username) holder is itself a ReelItem");
             }
             if (reelItem == null) {
-                ModuleLog.line("(Eclipse2|Story|Username) ❌ ReelItem not found in holder");
+                ModuleLog.line("(Eclipse 2 | Story | Username) ❌ ReelItem not found in holder");
                 return null;
             }
 
@@ -1381,22 +1413,22 @@ public class StoryDownloadHook {
 
                     String candidateClass = candidate.getClass().getName();
 
-                    // Direct User object — use DexKit-resolved getter (stable int constant -265713450)
+                    // Direct User object - use DexKit-resolved getter (stable int constant -265713450)
                     if (IgModels.isUserClass(candidateClass)) {
                         String username = UserUtils.callUsernameGetter(candidate);
                         if (username != null) {
-                            ModuleLog.line("(Eclipse2|Story|Username) reelItem." + m.getName() + "() [User] → " + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(username));
+                            ModuleLog.line("(Eclipse 2 | Story | Username) reelItem." + m.getName() + "() [User] → " + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(username));
                             return username;
                         }
                         continue;
                     }
 
-                    // Media object — delegate to feed extractor (has LiveTreeMediaDict path)
-                    if (candidateClass.equals("com.instagram.feed.media.Media")) {
+                    // Media object - delegate to feed extractor (has LiveTreeMediaDict path)
+                    if (io.github.somilkhan.instaeclipse2.utils.core.IgModels.isMediaClass(candidateClass)) {
                         String username = FeedVideoDownloadHook.extractUsernameFromMediaObject(candidate);
                         if (username != null) {
-                            ModuleLog.line("(Eclipse2|Story|Username) reelItem." + m.getName()
-                                    + "() [Media] → " + username);
+                            ModuleLog.line("(Eclipse 2 | Story | Username) reelItem." + m.getName()
+                                    + "() [Media] → " + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(username));
                             return username;
                         }
                         continue; // don't probe String methods on Media
@@ -1404,9 +1436,9 @@ public class StoryDownloadHook {
                 } catch (Throwable ignored) {}
             }
 
-            ModuleLog.line("(Eclipse2|Story|Username) ❌ username not found on ReelItem methods");
+            ModuleLog.line("(Eclipse 2 | Story | Username) ❌ username not found on ReelItem methods");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|Story|Username) ❌ Exception: " + t);
+            ModuleLog.error("(Eclipse 2 | Story | Username) ❌ Exception: " + t);
         }
         return null;
     }
@@ -1464,20 +1496,22 @@ public class StoryDownloadHook {
 
         try {
             CharSequence[] rows = new CharSequence[choices.size()];
-            // One tappable row per available format (📷 photo / 🎬 video with music).
-            for (int i = 0; i < choices.size(); i++)
-                rows[i] = (choices.get(i).video ? "🎬  " : "📷  ") + labels.get(i);
+            int[] icons = new int[choices.size()];
+            for (int i = 0; i < choices.size(); i++) {
+                rows[i] = labels.get(i);
+                icons[i] = choices.get(i).video ? R.drawable.m3_reel : R.drawable.ic_ui_gallery;
+            }
             IeDialog dlg = new IeDialog(ctx)
                     .title(I18n.t(ctx, R.string.ig_story_download_choice_title))
                     .message(I18n.t(ctx, R.string.ig_story_download_choice_subtitle))
-                    .choices(rows, -1, which -> {
+                    .choicesWithIcons(rows, icons, -1, which -> {
                         StoryMedia choice = choices.get(which);
                         startDownload(ctx, choice.url, choice.video, username, mediaId);
                     });
             dlg.secondary(ctx.getString(android.R.string.cancel), null);
             dlg.show();
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|Story) format dialog failed: " + t);
+            ModuleLog.error("(Eclipse 2 | Story) format dialog failed: " + t);
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_toast_download_failed,
                     t.getMessage()), Toast.LENGTH_SHORT).show();
         }
@@ -1486,7 +1520,7 @@ public class StoryDownloadHook {
     private void startDownload(Context ctx, String url, boolean isVideo,
                                String username, String mediaId) {
         String fn = FeedVideoDownloadHook.buildFilename(username, "story", mediaId, isVideo);
-        ModuleLog.line("(Eclipse2|Story|DL) username=" + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(username) + " mediaId=" + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(mediaId)
+        ModuleLog.line("(Eclipse 2 | Story | DL) username=" + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(username) + " mediaId=" + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(mediaId)
                 + " file=" + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(fn));
         io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, isVideo ? I18n.t(ctx, R.string.ig_toast_downloading_story_video) : I18n.t(ctx, R.string.ig_toast_downloading_story_photo), Toast.LENGTH_SHORT).show();
         mainHandler.post(() -> new Thread(() -> {

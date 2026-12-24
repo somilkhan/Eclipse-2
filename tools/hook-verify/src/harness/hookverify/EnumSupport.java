@@ -25,9 +25,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * Real enum constants for synthesised Instagram enums. Module code calls {@code values()},
  * {@code valueOf()}, reads {@code Enum.name()} and static enum fields; with throwing stubs every
  * such hook looked broken offline although it works on the phone. The constants (field, name,
- * ordinal) are read from the enum's dex {@code <clinit>} — {@code const-string vN "NAME"},
+ * ordinal) are read from the enum's dex {@code <clinit>} - {@code const-string vN "NAME"},
  * {@code const vM, ordinal}, {@code invoke-direct {vX, vN, vM, ...}, T;-><init>(String, int, ...)},
- * {@code sput-object vX, T;->field} — and materialised without running Instagram code.
+ * {@code sput-object vX, T;->field} - and materialised without running Instagram code.
  */
 public final class EnumSupport {
     private EnumSupport() {}

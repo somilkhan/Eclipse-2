@@ -43,6 +43,11 @@ public class UpdateHttpMockServerTest {
                 break;
             case "/hop": h.append("HTTP/1.1 302 Found\r\nLocation: /releases\r\n"); break;
             case "/escape": h.append("HTTP/1.1 302 Found\r\nLocation: https://evil.example/x.apk\r\n"); break;
+            case "/to-github": h.append("HTTP/1.1 302 Found\r\nLocation: https://github.com/example/app/x.apk\r\n"); break;
+            case "/to-host": h.append("HTTP/1.1 302 Found\r\nLocation: https://example.com/instaeclipse/x.apk\r\n"); break;
+            case "/out-of-folder": h.append("HTTP/1.1 302 Found\r\nLocation: https://example.com/other/x.apk\r\n"); break;
+            case "/lookalike": h.append("HTTP/1.1 302 Found\r\nLocation: https://example.com.evil.com/instaeclipse/x.apk\r\n"); break;
+            case "/to-http": h.append("HTTP/1.1 302 Found\r\nLocation: http://example.com/instaeclipse/x.apk\r\n"); break;
             case "/loop": h.append("HTTP/1.1 302 Found\r\nLocation: /loop\r\n"); break;
             case "/big": body = new byte[64 * 1024]; h.append("HTTP/1.1 200 OK\r\n"); break;
             case "/limited": h.append("HTTP/1.1 403 Forbidden\r\nX-RateLimit-Remaining: 0\r\nX-RateLimit-Reset: 1999999999\r\n"); break;
@@ -69,7 +74,10 @@ public class UpdateHttpMockServerTest {
         UpdateHttp.policy = u -> u != null && (u.startsWith(base) || UrlPolicy.isAllowed(u));
     }
 
-    @After public void stop() throws IOException { UpdateHttp.policy = saved; server.close(); }
+    @After public void stop() throws IOException {
+        UpdateSource.setForTest(null);
+        io.github.somilkhan.instaeclipse2.utils.core.RepoForTests.reset();
+        UpdateHttp.policy = saved; server.close(); }
 
     @Test public void okAndEtag() throws IOException {
         UpdateHttp.Response r = UpdateHttp.get(base + "/releases", null, null, 1024);
@@ -88,6 +96,24 @@ public class UpdateHttpMockServerTest {
     @Test(expected = UpdateHttp.BlockedRedirect.class)
     public void redirectToForeignHostRefused() throws IOException {
         UpdateHttp.get(base + "/escape", null, null, 1024);
+    }
+
+    /** Every hop is checked, not only the first address. */
+    @Test public void aRedirectCannotLeaveTheHostedFolder() throws IOException {
+        UpdateSource.setForTest("https://example.com/instaeclipse");
+        for (String hop : new String[]{"/escape", "/to-github", "/out-of-folder", "/lookalike", "/to-http"}) refused(hop);
+        assertEquals(200, UpdateHttp.get(base + "/hop", null, null, 1024).code);
+    }
+
+    @Test public void aGithubRedirectCannotReachTheHostedFolder() throws IOException {
+        UpdateSource.setForTest("");
+        io.github.somilkhan.instaeclipse2.utils.core.RepoForTests.set("example/app");
+        refused("/to-host");
+    }
+
+    private void refused(String path) throws IOException {
+        try { UpdateHttp.get(base + path, null, null, 1024); fail(path + " was followed"); }
+        catch (UpdateHttp.BlockedRedirect expected) { }
     }
 
     @Test public void redirectLoopStops() {

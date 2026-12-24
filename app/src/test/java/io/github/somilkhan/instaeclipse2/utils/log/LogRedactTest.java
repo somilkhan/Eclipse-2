@@ -15,8 +15,8 @@ public class LogRedactTest {
                     + "?stp=dst-jpg&_nc_ht=x&oh=00_SECRETSIG&oe=6750ABCD";
 
     @Test public void signedCdnUrlLosesQueryAndFilename() {
-        String r = LogRedact.text("(Eclipse2|Reel) media tag hit, url=" + CDN + " done");
-        assertEquals("(Eclipse2|Reel) media tag hit, url=https://scontent-bom1-1.cdninstagram.com/v/… done", r);
+        String r = LogRedact.text("(Eclipse 2 | Reel) media tag hit, url=" + CDN + " done");
+        assertEquals("(Eclipse 2 | Reel) media tag hit, url=https://scontent-bom1-1.cdninstagram.com/v/… done", r);
         assertFalse(r.contains("SECRETSIG"));
         assertFalse(r.contains("oe="));
         assertFalse(r.contains("123456789"));
@@ -66,6 +66,22 @@ public class LogRedactTest {
         assertEquals(null, LogRedact.text(null));
     }
 
+    @Test public void foreignTextLosesSignInData() {
+        String in = "Cookie: sessionid=123%3Aabc; ds_user_id=42\nAuthorization: Bearer IGT:2:eyJkc191\n"
+                + "{\"password\":\"hunter2\",\"enc_password\": \"#PWD:4:1:x\"} mail me.too@example.co.uk";
+        String out = LogRedact.foreign(in);
+        for (String secret : new String[] { "123%3Aabc", "eyJkc191", "hunter2", "#PWD", "me.too", "=42" })
+            assertFalse(secret + " in " + out, out.contains(secret));
+        assertEquals(out, LogRedact.foreign(out));
+        assertEquals(null, LogRedact.foreign(null));
+    }
+
+    @Test public void foreignTextKeepsWhatHelps() {
+        String trace = "Abort message: JNI DETECTED ERROR\n\"main\" prio=5 tid=1 Native\n  at X.0a1.run(SourceFile:12)\n"
+                + "#00 pc 0000000000089abc  /apex/com.android.runtime/lib64/bionic/libc.so (abort+164)";
+        assertEquals(trace, LogRedact.foreign(trace));
+    }
+
     @Test public void idIsShortStableAndHidesValue() {
         String a = LogRedact.id("some.user");
         assertTrue(a.matches("#[0-9a-f]{8}"));
@@ -74,6 +90,34 @@ public class LogRedactTest {
         assertEquals("null", LogRedact.id(null));
         assertEquals("\"\"", LogRedact.id(""));
         assertFalse(LogRedact.id(3141592653589793238L).contains("3141592653"));
+    }
+
+    @Test public void lineHidesIdsNamesAndQuotedJson() {
+        String out = LogRedact.line("media 3141592653589793238_1234567890 by @some.user (@x_y) thread=340282366841710300949128146123456789");
+        for (String s : new String[] { "3141592653589793238", "1234567890", "some.user", "x_y", "34028236" })
+            assertFalse(s + " in " + out, out.contains(s));
+        assertEquals(out, LogRedact.line(out));
+        String json = LogRedact.line("failed: org.json.JSONException: Unterminated string at character 9 of {\"text\":\n\"meet at 5\n\tat org.json.JSONTokener.x(JSONTokener.java:4)");
+        assertFalse(json, json.contains("meet"));
+        assertTrue(json, json.endsWith("\n\tat org.json.JSONTokener.x(JSONTokener.java:4)"));
+        String value = LogRedact.line("org.json.JSONException: Value hi there bob at text of type java.lang.String cannot be converted to JSONObject");
+        assertFalse(value, value.contains("bob"));
+        assertTrue(value, value.endsWith("of type java.lang.String cannot be converted to JSONObject"));
+    }
+
+    @Test public void lineKeepsWhatHelps() {
+        for (String s : new String[] { "hooked X.0AB@1f3c2d in 12 ms", "gate config 36310271995674648 absent", "saved at 1797500000000, 123456789 bytes",
+                "instance com.instagram.feed.Media@abc1234", "UserSession.get() -> null", "at X.1(SourceFile:12)" })
+            assertEquals(s, LogRedact.line(s));
+        assertEquals(null, LogRedact.line(null));
+    }
+
+    @Test public void veryLongLinesStayFast() {
+        char[] c = new char[200_000];
+        java.util.Arrays.fill(c, 'a');
+        long t = System.nanoTime();
+        LogRedact.line(new String(c) + " @");
+        assertTrue(System.nanoTime() - t < 5_000_000_000L);
     }
 
     @Test public void urlHelperHandlesNullAndNonUrl() {

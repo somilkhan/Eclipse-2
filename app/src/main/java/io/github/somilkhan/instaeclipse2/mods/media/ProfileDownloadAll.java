@@ -33,8 +33,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public final class ProfileDownloadAll {
 
-    private static final String TAG = "(Eclipse2|ProfileDL) ";
-    private static final String MEDIA = "com.instagram.feed.media.Media";
+    private static final String TAG = "(Eclipse 2 | ProfileDL) ";
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     /** Single thread: gathers/captures never overlap, so {@code known} stays confined to it. */
     private static final ExecutorService WORKER = Executors.newSingleThreadExecutor();
@@ -51,11 +50,67 @@ public final class ProfileDownloadAll {
 
     /** Asks how many posts first: the latest N, all of them, or a number typed in. */
     public static void start(Activity a, String username) {
+        start(a, username, -1);
+    }
+
+    /**
+     * Same, with the profile's post count from its User model ({@code -1} when unknown). A profile
+     * with no posts only gets a toast: the grid search below can find another profile's grid
+     * that is still loaded behind this one.
+     */
+    public static void start(Activity a, String username, int mediaCount) {
         if (a == null || busy) return;
-        if (findGrid(a.getWindow().getDecorView()) == null) {
+        if (mediaCount == 0) {
             toast(a, I18n.t(a, R.string.ig_profile_dl_none));
             return;
         }
+        View decor = a.getWindow().getDecorView();
+        View grid = findGrid(decor);
+        if (grid == null) {
+            toast(a, I18n.t(a, R.string.ig_profile_dl_none));
+            return;
+        }
+        if (ProfileSelect.hasSelectableMedia(grid)
+                && (username == null || username.isEmpty())) {
+            showCountChooser(a, username);
+            return;
+        }
+        // Snapshot the visible grid adapter once off the UI thread before opening the chooser,
+        // so empty profiles, private accounts, empty tabs, and non-owned tabs show a toast
+        // instead of opening the chooser.
+        Object adapter = adapterOf(grid);
+        List<Object> roots = snapshotRoots(adapter);
+        busy = true;
+        WORKER.execute(() -> {
+            boolean any = false;
+            try {
+                List<Object> fresh = new ArrayList<>();
+                Set<Object> known = Collections.newSetFromMap(new IdentityHashMap<>());
+                gatherRoots(roots, adapter, known, fresh);
+                for (Object media : fresh) {
+                    try {
+                        SelectedMediaDownloads.Captured c = SelectedMediaDownloads.capture(a, media, "post");
+                        if (username == null || username.isEmpty() || username.equalsIgnoreCase(c.media.owner)) {
+                            any = true;
+                            break;
+                        }
+                    } catch (Throwable ignored) { }
+                }
+            } catch (Throwable ignored) { }
+            final boolean hasPosts = any;
+            MAIN.post(() -> {
+                busy = false;
+                if (a.isFinishing() || a.isDestroyed() || !grid.isAttachedToWindow() || !grid.isShown()) return;
+                if (!hasPosts) {
+                    toast(a, I18n.t(a, R.string.ig_profile_dl_none));
+                    return;
+                }
+                showCountChooser(a, username);
+            });
+        });
+    }
+
+    private static void showCountChooser(Activity a, String username) {
         CharSequence[] labels = new CharSequence[LATEST.length + 2];
         for (int i = 0; i < LATEST.length; i++) labels[i] = I18n.t(a, R.string.ig_profile_dl_latest, LATEST[i]);
         labels[LATEST.length] = I18n.t(a, R.string.ig_profile_dl_all);
@@ -125,7 +180,9 @@ public final class ProfileDownloadAll {
                             for (Object media : fresh) {
                                 try {
                                     SelectedMediaDownloads.Captured c = SelectedMediaDownloads.capture(a, media, "post");
-                                    if (username.equalsIgnoreCase(c.media.owner)) captured.add(c);
+                                    if (username == null || username.isEmpty() || username.equalsIgnoreCase(c.media.owner)) {
+                                        captured.add(c);
+                                    }
                                 } catch (Throwable ignored) { }
                             }
                         } catch (Throwable t) {
@@ -138,7 +195,7 @@ public final class ProfileDownloadAll {
                                 if (tickFailure != null) {
                                     busy = false;
                                     try { dlg.dismiss(); } catch (Throwable ignored) { }
-                                    ModuleLog.line(TAG + "tick failed: " + tickFailure);
+                                    ModuleLog.error(TAG + "tick failed: " + tickFailure);
                                     return;
                                 }
                                 if (a.isFinishing() || a.isDestroyed() || !grid.isAttachedToWindow()) { busy = false; dlg.dismiss(); return; }
@@ -162,7 +219,7 @@ public final class ProfileDownloadAll {
                                 // Never crash the main looper, and never leave the collector stuck on.
                                 busy = false;
                                 try { dlg.dismiss(); } catch (Throwable ignored) { }
-                                ModuleLog.line(TAG + "tick failed: " + t);
+                                ModuleLog.error(TAG + "tick failed: " + t);
                             }
                         });
                     });
@@ -170,7 +227,7 @@ public final class ProfileDownloadAll {
                     // Never crash the main looper, and never leave the collector stuck on.
                     busy = false;
                     try { dlg.dismiss(); } catch (Throwable ignored) { }
-                    ModuleLog.line(TAG + "tick failed: " + t);
+                    ModuleLog.error(TAG + "tick failed: " + t);
                 }
             }
         };
@@ -225,7 +282,7 @@ public final class ProfileDownloadAll {
                     else for (SelectedMediaDownloads.Captured child : c.children)
                         SelectedMediaDownloads.start(a, child, child.video != null, true);
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "skip: " + t.getClass().getSimpleName());
+                    ModuleLog.error(TAG + "skip: " + t.getClass().getSimpleName());
                 }
                 if (last) { downloading = false; busy = false; }
             }, i * SPACING_MS);
@@ -265,16 +322,22 @@ public final class ProfileDownloadAll {
         try { root.dispatchTouchEvent(e); } finally { e.recycle(); }
     }
 
-    /** The profile's post grid: the tallest shown RecyclerView with id android:id/list. */
+    /** The profile's post grid: the tallest on-screen RecyclerView with id android:id/list. */
     private static View findGrid(View v) {
         View best = null;
+        int screenW = v.getResources().getDisplayMetrics().widthPixels;
+        int[] loc = new int[2];
         java.util.ArrayDeque<View> st = new java.util.ArrayDeque<>();
         st.push(v);
         while (!st.isEmpty()) {
             View x = st.pop();
             if (!x.isShown()) continue;
-            if (x.getId() == android.R.id.list && isRecyclerView(x.getClass())
-                    && (best == null || x.getHeight() > best.getHeight())) best = x;
+            if (x.getId() == android.R.id.list && isRecyclerView(x.getClass())) {
+                x.getLocationOnScreen(loc);
+                int w = x.getWidth();
+                boolean onScreen = w <= 0 || screenW <= 0 || (loc[0] + w > 0 && loc[0] < screenW);
+                if (onScreen && (best == null || x.getHeight() > best.getHeight())) best = x;
+            }
             if (x instanceof ViewGroup g) for (int i = 0; i < g.getChildCount(); i++) st.push(g.getChildAt(i));
         }
         return best;
@@ -336,7 +399,7 @@ public final class ProfileDownloadAll {
             int depth = (int) e[1];
             if (o == null || !seen.add(o)) continue;
             String cn = o.getClass().getName();
-            if (cn.equals(MEDIA)) {
+            if (io.github.somilkhan.instaeclipse2.utils.core.IgModels.isMedia(o)) { // renamed since 458
                 if (known.add(o)) out.add(o);
                 continue;
             }

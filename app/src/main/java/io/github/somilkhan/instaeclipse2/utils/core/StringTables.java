@@ -34,7 +34,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  *   <li>DexKit: methods with {@code usingNumbers(index)} that {@code addInvoke(table)} = the users.</li>
  * </ol>
  *
- * <p>Usage — prefer {@link #findUsers}, which also returns direct (pre-457) users, so one call
+ * <p>Usage - prefer {@link #findUsers}, which also returns direct (pre-457) users, so one call
  * works on old and new builds:
  * <pre>
  *   for (MethodData m : StringTables.findUsers(bridge, "high_quality_media_upload")) ...
@@ -93,7 +93,7 @@ public final class StringTables {
                     MethodMatcher.create().addUsingString(value, StringMatchType.Equals))))
                 if (!tables.contains(m.getDescriptor())) out.put(m.getDescriptor(), m);
         } catch (Throwable t) {
-            ModuleLog.line("(StringTables) direct lookup failed for '" + value + "': " + t);
+            ModuleLog.error("(StringTables) direct lookup failed for '" + value + "': " + t);
         }
         for (MethodData m : usersOf(bridge, refs)) out.putIfAbsent(m.getDescriptor(), m);
         return new ArrayList<>(out.values());
@@ -118,7 +118,7 @@ public final class StringTables {
         try {
             found = DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(direct));
         } catch (Throwable t) {
-            ModuleLog.line("(StringTables) direct query failed: " + t);
+            ModuleLog.error("(StringTables) direct query failed: " + t);
             found = Collections.emptyList();
         }
         found = withoutTables(found);
@@ -148,7 +148,7 @@ public final class StringTables {
                 if (!tables.contains(m.getDescriptor())) out.add(m);
             return out;
         } catch (Throwable t) {
-            ModuleLog.line("(StringTables) table query failed: " + t);
+            ModuleLog.error("(StringTables) table query failed: " + t);
             return Collections.emptyList();
         }
     }
@@ -206,7 +206,7 @@ public final class StringTables {
                     .paramTypes(int.class)
                     .returnType(String.class)));
         } catch (Throwable t) {
-            ModuleLog.line("(StringTables) table lookup failed for '" + value + "': " + t);
+            ModuleLog.error("(StringTables) table lookup failed for '" + value + "': " + t);
             return refs;
         }
         for (MethodData t : tables) {
@@ -222,7 +222,7 @@ public final class StringTables {
                 for (MethodData m : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(r.userMatcher())))
                     if (!m.getDescriptor().equals(r.table.getDescriptor())) out.putIfAbsent(m.getDescriptor(), m);
             } catch (Throwable t) {
-                ModuleLog.line("(StringTables) user lookup failed for " + r + ": " + t);
+                ModuleLog.error("(StringTables) user lookup failed for " + r + ": " + t);
             }
         }
         return new ArrayList<>(out.values());
@@ -247,7 +247,8 @@ public final class StringTables {
                     if (s >= 0 && code > 0) keys = dex.caseKeysLoading(code, s);
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(StringTables) reading " + table.getDescriptor() + " failed: " + t);
+                ModuleLog.error("(StringTables) reading " + table.getDescriptor() + " failed: " + t);
+                io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.lookupFailed();
             }
         }
         keyCache.put(key, keys);

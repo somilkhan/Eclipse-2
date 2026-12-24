@@ -40,6 +40,18 @@ public class ModulePreferencePolicyTest {
         assertFalse(ModuleReplies.isPreferenceUpdate(STRING, "downloaderCustomPath", atLimit + "x"));
     }
 
+    @Test public void aProfilePictureFitsEverywhereItTravels() {
+        String photo = "A".repeat(io.github.somilkhan.instaeclipse2.utils.profile.SpoofAvatar.MAX_CHARS);
+        assertTrue(ModuleReplies.isPreferenceUpdate(STRING, "spoofAvatar", photo));
+        assertFalse(ModuleReplies.isPreferenceUpdate(STRING, "spoofAvatar", photo + "A"));
+        java.util.Map<String, Object> settings = new java.util.HashMap<>();
+        settings.put("spoofAvatar", photo);
+        settings.put("__ts_spoofAvatar", 5L);
+        assertEquals(settings, io.github.somilkhan.instaeclipse2.utils.core.PrefsMerge.exportForInstagram(settings));
+        assertEquals(photo, io.github.somilkhan.instaeclipse2.utils.backup.SettingsRestore
+                .parse("{\"spoofAvatar\":\"" + photo + "\"}").get("spoofAvatar"));
+    }
+
     @Test public void downloaderModeParticipatesInBooleanSchemaAndUpdates() {
         for (boolean original : new boolean[]{false, true}) {
             assertTrue(ModuleReplies.isPreferenceValue("downloaderUseOriginal", original));

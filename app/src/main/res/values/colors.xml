@@ -1,106 +1,86 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Legacy/semantic colors retain their existing meaning. -->
+    <!-- Semantic colors. -->
     <color name="black">#121212</color>
     <color name="red">#FF0000</color>
-    <color name="dark_red">#C3172D</color>
-    <color name="dark_gray">#1E1E1E</color>
     <color name="gray">#3C3C3C</color>
     <color name="white">#FFFFFF</color>
     <color name="accent_blue">#448AFF</color>
-    <color name="warning_yellow">#FFCA28</color>
     <color name="green">#4CAF50</color>
-    <color name="dark_green">#21C063</color>
     <color name="bottom_nav_icon">@color/ie_on_surface_variant</color>
     <color name="bottom_nav_icon_active">@color/ie_primary</color>
-    <color name="purple_200">#9C27B0</color>
+    <!-- Notification round behind our status icon; one value, Android adjusts it for dark. -->
+    <color name="ie_notification">#9A3D58</color>
 
-    <!-- Fixed companion-only HyperSpring palette, identical in both configurations.
-         SettingsActivity.palette() + Motion.ACCENT are authoritative, not the older
-         Monet screenshot/README badges. Live Motion.ACCENT is #FF5F45. Instagram's
-         user-configurable theme engine is independent of these companion tokens. -->
-    <color name="ie_primary">#FF5F45</color>
-    <color name="ie_on_primary">#000000</color>
-    <color name="ie_primary_container">#1A1A1E</color>
-    <color name="ie_on_primary_container">#F5F5F7</color>
-    <color name="ie_secondary">#8E8E96</color>
-    <color name="ie_on_secondary">#000000</color>
-    <color name="ie_secondary_container">#1A1A1E</color>
-    <color name="ie_on_secondary_container">#F5F5F7</color>
-    <color name="ie_tertiary">#8E8E96</color>
-    <color name="ie_on_tertiary">#000000</color>
-    <color name="ie_tertiary_container">#1A1A1E</color>
-    <color name="ie_on_tertiary_container">#F5F5F7</color>
+    <!-- Companion colours, dark. themes_light.xml holds the light values. Instagram's
+         own theme engine is separate and never reads these. -->
+    <color name="ie_primary">#FFB1C2</color>
+    <color name="ie_on_primary">#5E1130</color>
+    <color name="ie_primary_container">#7B2946</color>
+    <color name="ie_on_primary_container">#FFD9E0</color>
+    <color name="ie_secondary">#CFB8BB</color>
+    <color name="ie_on_secondary">#22191B</color>
+    <color name="ie_secondary_container">#2E2627</color>
+    <color name="ie_on_secondary_container">#F3DFE1</color>
+    <color name="ie_tertiary">#CFB8BB</color>
+    <color name="ie_on_tertiary">#22191B</color>
+    <color name="ie_tertiary_container">#2E2627</color>
+    <color name="ie_on_tertiary_container">#F3DFE1</color>
 
-    <color name="ie_background">#000000</color>
-    <color name="ie_surface">#000000</color>
-    <color name="ie_on_surface">#F5F5F7</color>
-    <color name="ie_surface_variant">#1A1A1E</color>
-    <color name="ie_on_surface_variant">#8E8E96</color>
-    <color name="ie_surface_lowest">#000000</color>
-    <color name="ie_surface_low">#0E0E10</color>
-    <color name="ie_surface_container">#0E0E10</color>
-    <color name="ie_surface_high">#161619</color>
-    <color name="ie_surface_highest">#202024</color>
-    <color name="ie_outline">#8E8E96</color>
-    <color name="ie_outline_variant">#17FFFFFF</color>
-    <color name="ie_error">#FF6B60</color>
-    <color name="ie_on_error">#2A0603</color>
+    <color name="ie_background">#151011</color>
+    <color name="ie_surface">#151011</color>
+    <color name="ie_on_surface">#F3DFE1</color>
+    <color name="ie_surface_variant">#2E2627</color>
+    <color name="ie_on_surface_variant">#CFB8BB</color>
+    <color name="ie_surface_lowest">#100B0C</color>
+    <color name="ie_surface_low">#221B1C</color>
+    <color name="ie_surface_container">#221B1C</color>
+    <color name="ie_surface_high">#2E2627</color>
+    <color name="ie_surface_highest">#393031</color>
+    <color name="ie_outline">#9D8A8D</color>
+    <color name="ie_outline_variant">#524345</color>
+    <color name="ie_error">#FFB4AB</color>
+    <color name="ie_on_error">#690005</color>
 
     <!-- Legacy glass API: flat neutral cards, no specular sheen or colored mesh. -->
-    <color name="ie_glass_fill">#0E0E10</color>
-    <color name="ie_glass_fill_raised">#1A1A1E</color>
-    <color name="ie_glass_outline">#17FFFFFF</color>
+    <color name="ie_glass_fill">#221B1C</color>
+    <color name="ie_glass_fill_raised">#2E2627</color>
+    <color name="ie_glass_outline">#00FFFFFF</color>
     <color name="ie_glass_specular">#00FFFFFF</color>
     <color name="ie_glass_sheen">#00FFFFFF</color>
-    <color name="ie_glass_chrome">#0E0E10</color>
-    <color name="ie_glass_chrome_fallback">#0E0E10</color>
+    <color name="ie_glass_chrome">#221B1C</color>
+    <color name="ie_glass_chrome_fallback">#221B1C</color>
     <color name="ie_glass_indicator">#1FFFFFFF</color>
     <color name="ie_glass_shadow">#00000000</color>
-    <color name="ie_separator">#17FFFFFF</color>
+    <color name="ie_separator">#33CFB8BB</color>
     <color name="ie_scrim">#8C000000</color>
-    <color name="ie_mesh_base">#000000</color>
+    <color name="ie_mesh_base">#151011</color>
     <color name="ie_mesh_a">#00000000</color>
     <color name="ie_mesh_b">#00000000</color>
     <color name="ie_mesh_c">#00000000</color>
     <color name="ie_mesh_clear">#00000000</color>
 
     <!-- Semantic statuses remain distinct from the coral brand and readable on OLED. -->
-    <color name="ie_ok">#4CC38A</color>
-    <color name="ie_warn">#E5A84B</color>
-    <color name="ie_log_ok">#4CC38A</color>
-    <color name="ie_log_warn">#E5A84B</color>
+    <color name="ie_ok">#A6D3A0</color>
+    <color name="ie_warn">#FFCF8F</color>
+    <color name="ie_log_ok">#A6D3A0</color>
+    <color name="ie_log_warn">#FFCF8F</color>
     <color name="ie_on_accent_tile">@color/ie_primary</color>
-    <color name="ie_dialog_bg">#0E0E10</color>
-    <color name="ie_dialog_bg_blur">#0E0E10</color>
-    <color name="ie_icon_tile">#1A1A1E</color>
-    <color name="ie_fill_tertiary">#1A1A1E</color>
-    <color name="ie_switch_track_off">#26262B</color>
+    <color name="ie_dialog_bg">#2E2627</color>
+    <color name="ie_dialog_bg_blur">#2E2627</color>
+    <color name="ie_icon_tile">#2E2627</color>
+    <color name="ie_fill_tertiary">#2E2627</color>
+    <color name="ie_switch_track_off">#393031</color>
     <color name="ie_switch_on">@color/ie_primary</color>
     <color name="ie_switch_thumb">#FFFFFF</color>
-    <color name="ie_glass_rim">#17FFFFFF</color>
-    <color name="ie_fill_capsule">#1A1A1E</color>
+    <color name="ie_glass_rim">#00FFFFFF</color>
+    <color name="ie_fill_capsule">#2E2627</color>
     <!-- Near-opaque dialog surface: readable over any content, hairline rim via the shape. -->
-    <color name="ie_dialog_glass">#D9141416</color>
+    <color name="ie_dialog_glass">#2E2627</color>
     <color name="ie_amoled_black">#000000</color>
 
-    <!-- Category accents (B8 8.0): exact values of the iOS-style palette
-         FeaturesFragment (A_* constants) and the HomeFragment shortcut
-         palette already use; the 8.2 Java pass migrates call sites to these.
-         ie_accent_green is THE green: #30D158 in every dark-context use
-         (Distraction-free / Hide-UI / Nav-tab rows, HomeFragment palette,
-         IG-side DialogUtils). The #32D74B variant seen only in
-         FeaturesFragment's Reels/Stories rows was the same accent in an
-         inconsistent spelling and is deduped to #30D158 there (B8 minimum).
-         Picker RGB channels reuse red/green/blue below
-         (dialog_advanced_color_picker.xml). -->
-    <color name="ie_accent_appearance">#FF375F</color>
-    <color name="ie_accent_privacy">#5E5CE6</color>
-    <color name="ie_accent_media">#FF9F0A</color>
-    <color name="ie_accent_social">#BF5AF2</color>
-    <color name="ie_accent_tools">#8E8E93</color>
+    <!-- RGB channel slider colors for AdvancedColorPickerDialog. -->
     <color name="ie_accent_green">#30D158</color>
     <color name="ie_accent_red">#FF453A</color>
     <color name="ie_accent_blue">#0A84FF</color>
-    <color name="ie_accent_cyan">#64D2FF</color>
 </resources>

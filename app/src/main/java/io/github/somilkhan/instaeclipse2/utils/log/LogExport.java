@@ -41,6 +41,8 @@ public final class LogExport {
         public String appVersionName;
         public long appVersionCode;
         public String buildType;
+        /** The commit the app was built from (BuildConfig.GIT_SHA). */
+        public String build;
         public List<TargetApp> instagram;
         public String androidRelease;
         public int sdkInt;
@@ -51,11 +53,11 @@ public final class LogExport {
         public String checkedInstagram;
     }
 
-    /** "instaeclipse-log-20261127-101500.txt" (local time). */
+    /** "eclipse2-log-20261127-101500.txt" (local time). */
     public static String fileName(Date when, TimeZone zone) {
         SimpleDateFormat f = new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US);
         f.setTimeZone(zone);
-        return "instaeclipse-log-" + f.format(when) + ".txt";
+        return "eclipse2-log-" + f.format(when) + ".txt";
     }
 
     public static String header(DeviceInfo info, Date when, TimeZone zone) {
@@ -65,6 +67,7 @@ public final class LogExport {
         sb.append("Eclipse 2 log export\n");
         sb.append("Exported: ").append(f.format(when)).append('\n');
         sb.append("App version: ").append(appVersion(info)).append('\n');
+        if (!isBlank(info.build)) sb.append("Build: ").append(info.build).append('\n');
         sb.append("Instagram version: ").append(instagramVersion(info.instagram)).append('\n');
         if (!isBlank(info.checkedInstagram)) {
             sb.append("Checked Instagram versions: ").append(info.checkedInstagram).append('\n');
@@ -123,6 +126,28 @@ public final class LogExport {
             total += n;
         }
         return total;
+    }
+
+    /** Copies a log line by line through {@link LogRedact#line}: files written by older versions may still hold names and ids. */
+    public static long copyRedacted(InputStream in, OutputStream out) throws IOException {
+        java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(in, StandardCharsets.UTF_8));
+        long total = 0;
+        String line;
+        while ((line = r.readLine()) != null) {
+            byte[] b = (LogRedact.line(line) + "\n").getBytes(StandardCharsets.UTF_8);
+            out.write(b);
+            total += b.length;
+        }
+        return total;
+    }
+
+    /** {@link LogRedact#line} for a text of many lines. */
+    public static String redacted(String text) {
+        if (text == null || text.isEmpty()) return text;
+        StringBuilder sb = new StringBuilder(text.length());
+        for (String line : text.split("\n", -1)) sb.append(LogRedact.line(line)).append('\n');
+        sb.setLength(sb.length() - 1);
+        return sb.toString();
     }
 
     /** Writes text, ensuring it ends with a newline. */

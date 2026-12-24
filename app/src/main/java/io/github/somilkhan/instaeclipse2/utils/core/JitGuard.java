@@ -31,11 +31,15 @@ public final class JitGuard {
     private static volatile IdentityHashMap<Object, Boolean> seen = new IdentityHashMap<>();
 
     /** Called first thing in every hook callback with the hooked member. The first call for each
-     *  member scans right away (its stub is on the stack now); after that every 64th call samples. */
+     *  member scans right away (its stub is on the stack now); later calls cost one map lookup. */
     public static void tick(Object member) {
         if (broken) return;
+        // Only the first call per hooked member scans: its stub is on the stack then. Sampling
+        // every 64th call forever took a full backtrace hundreds of times a second on hot
+        // hooks (Paint.setColor, touch dispatch) and made frames late at 120 Hz. A null member
+        // (no way to tell hooks apart) still samples now and then.
         boolean first = member != null && !seen.containsKey(member);
-        if (!first && ((++calls) & 0x3F) != 0) return;
+        if (!first && (member != null || ((++calls) & 0x3F) != 0)) return;
         if (first) {
             synchronized (JitGuard.class) {
                 IdentityHashMap<Object, Boolean> next = new IdentityHashMap<>(seen);
@@ -47,7 +51,7 @@ public final class JitGuard {
             scan();
         } catch (Throwable t) {
             broken = true;
-            ModuleLog.line("(Eclipse2|JitGuard) disabled: " + t);
+            ModuleLog.error("(Eclipse 2 | JitGuard) disabled: " + t);
         }
     }
 
@@ -83,7 +87,7 @@ public final class JitGuard {
                 }
             }
             if (done.size() <= 3 || done.size() % 25 == 0)
-                ModuleLog.line("(Eclipse2|JitGuard) stubs protected: " + done.size() + " (last: " + n + " of "
+                ModuleLog.line("(Eclipse 2 | JitGuard) stubs protected: " + done.size() + " (last: " + n + " of "
                         + java.util.Arrays.toString(c.getDeclaredMethods()) + ")");
         }
     }

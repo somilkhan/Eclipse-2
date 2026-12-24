@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/theme_preset_card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="@dimen/space_6"
-    app:cardCornerRadius="@dimen/radius_20"
+    app:cardBackgroundColor="?attr/colorSurfaceContainer"
+    app:cardCornerRadius="@dimen/radius_24"
     app:cardElevation="0.0dp"
     app:strokeWidth="0dp">
 
@@ -31,4 +32,4 @@
             android:ellipsize="end" />
 
     </LinearLayout>
-</io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView>
+</com.google.android.material.card.MaterialCardView>

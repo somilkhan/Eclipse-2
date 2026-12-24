@@ -21,7 +21,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  *
  * The note isn't a separate media field: it is media_overlay_info.notes_bloks_data, read through
  * one getter of {@code com.instagram.api.schemas.MediaOverlayPayloadSchemaIntf} (CuQ() on 452)
- * by the feed, reels and options-sheet code — all of which already handle null. Return null from
+ * by the feed, reels and options-sheet code - all of which already handle null. Return null from
  * that getter on both concrete schema classes. media_overlay_info itself is left alone: it also
  * carries the sensitive-content / misinformation overlays.
  *
@@ -44,12 +44,15 @@ public class HideCommunityNotesHook {
                         .declaredClass(PANDO).paramCount(0).usingNumbers(NOTES_BLOKS_DATA)));
                 if (found.size() != 1) {
                     ModuleLog.line(TAG + "❌ notes getter not found (" + found.size() + ")");
+                    if (found.isEmpty()) FeatureStatusTracker.setMissing("HideCommunityNotes");
+                    else FeatureStatusTracker.setBroken("HideCommunityNotes", "more than one match in this Instagram version");
                     return;
                 }
                 name = found.get(0).getName();
                 DexKitCache.saveString(CACHE_KEY, name);
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "❌ " + t);
+                ModuleLog.error(TAG + "❌ " + t);
+                FeatureStatusTracker.setBroken("HideCommunityNotes", "lookup failed");
                 return;
             }
         }
@@ -66,7 +69,7 @@ public class HideCommunityNotesHook {
                 XposedBridge.hookMethod(m, hide);
                 n++;
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ " + cls + "." + name + ": " + t);
+                ModuleLog.error(TAG + "⚠️ " + cls + "." + name + ": " + t);
             }
         }
         ModuleLog.line(TAG + "✅ notes getter " + name + " hooked on " + n + " class(es)");

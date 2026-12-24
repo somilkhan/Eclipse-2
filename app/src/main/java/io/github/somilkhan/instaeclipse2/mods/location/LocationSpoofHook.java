@@ -53,7 +53,7 @@ public class LocationSpoofHook {
                 FeatureStatusTracker.setHooked("SpoofLocation");
                 ModuleLog.line(TAG + "✅ Hooked (parcel + getters + LocationManager + permission)");
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "❌ Install failed: " + t.getMessage());
+                ModuleLog.error(TAG + "❌ Install failed: " + t.getMessage());
             }
         }
     }
@@ -203,7 +203,7 @@ public class LocationSpoofHook {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "permission hook failed: " + t);
+            ModuleLog.error(TAG + "permission hook failed: " + t);
         }
     }
 

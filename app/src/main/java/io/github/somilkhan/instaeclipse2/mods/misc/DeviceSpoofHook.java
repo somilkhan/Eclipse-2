@@ -145,7 +145,7 @@ public final class DeviceSpoofHook {
             io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setHooked("SpoofDevice");
             ModuleLog.line("(Eclipse 2 | DeviceSpoof): ✅ " + p.manufacturer + " " + p.model);
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | DeviceSpoof): ❌ " + t);
+            ModuleLog.error("(Eclipse 2 | DeviceSpoof): ❌ " + t);
         }
     }
 
@@ -201,7 +201,7 @@ public final class DeviceSpoofHook {
                 marker.delete();
             ModuleLog.line("(Eclipse 2 | DeviceSpoof): HDR developer options " + (on ? "added" : "removed"));
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | DeviceSpoof): ❌ overrides: " + t);
+            ModuleLog.error("(Eclipse 2 | DeviceSpoof): ❌ overrides: " + t);
         }
     }
 

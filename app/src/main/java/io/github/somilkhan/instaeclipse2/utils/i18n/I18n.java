@@ -3,7 +3,9 @@ package io.github.somilkhan.instaeclipse2.utils.i18n;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.content.res.Resources;
+import android.graphics.drawable.Drawable;
 
+import androidx.annotation.DrawableRes;
 import androidx.annotation.StringRes;
 
 import java.lang.reflect.Field;
@@ -15,7 +17,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.CommonUtils;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 /**
- * Loads string resources from the InstaEclipse module APK while running inside
+ * Loads string resources from the Eclipse 2 module APK while running inside
  * the host app (Instagram) process.
  *
  * createPackageContext already inherits the device's current locale/configuration,
@@ -27,8 +29,8 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  *
  * Safety net for a mismatched resource table (plan v3 §6.1): after opening the
  * module APK we check that the table's name→id mapping agrees with the ids this
- * build was compiled against. If it does not — a loader hands us a different or
- * stale module APK than the one our dex came from — every lookup is re-resolved
+ * build was compiled against. If it does not - a loader hands us a different or
+ * stale module APK than the one our dex came from - every lookup is re-resolved
  * by resource NAME via getIdentifier, which is stable across builds even when the
  * numeric ids shifted. A wrong-table condition logs one loud line so it is visible
  * from a single logcat read instead of surfacing as mismatched UI text.
@@ -64,13 +66,42 @@ public final class I18n {
         } catch (Exception e) {
             if (!resourceFailureLogged) {
                 resourceFailureLogged = true;
-                ModuleLog.line("(Eclipse2|I18n) ❌ module string lookup failed: " + e);
+                ModuleLog.error("(Eclipse 2 | I18n) ❌ module string lookup failed: " + e);
             }
             // A blank menu row is worse than an English fallback: it is invisible and cannot
             // be tapped reliably. Keep the downloader labels usable even if a framework hides
             // the module package/resources from the Instagram process.
             String fallback = fallbackLabel(resId);
             return fallback != null ? fallback : "";
+        }
+    }
+
+    private static volatile Resources englishResources;
+
+    /** The English text of a string, or "" when it can't be read (menu search matches English too). */
+    public static String english(Context hostContext, @StringRes int resId) {
+        try {
+            Resources en = englishResources;
+            if (en == null) {
+                Resources res = moduleResources(hostContext);
+                Configuration c = new Configuration(res.getConfiguration());
+                c.setLocale(java.util.Locale.ENGLISH);
+                // Needs its own AssetManager: a Resources made on the shared one switches its
+                // locale, and the whole menu turns English after the first search.
+                String apk = io.github.somilkhan.instaeclipse2.Xposed.Module.moduleSourceDir;
+                if (res == apkResources && apk != null) {
+                    en = new Resources(io.github.somilkhan.instaeclipse2.compat.XModuleResources.createInstance(apk, null)
+                            .getAssets(), res.getDisplayMetrics(), c);
+                } else {
+                    en = hostContext.createPackageContext(CommonUtils.MY_PACKAGE_NAME,
+                            Context.CONTEXT_IGNORE_SECURITY).createConfigurationContext(c).getResources();
+                }
+                englishResources = en;
+            }
+            int id = nameMode ? byName(en, resId) : resId;
+            return id == 0 ? "" : en.getString(id);
+        } catch (Exception e) {
+            return "";
         }
     }
 
@@ -88,9 +119,66 @@ public final class I18n {
         if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_lock_biometric_title) return "Unlock Instagram";
         if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_lock_biometric_description) return "Unlock with your fingerprint";
         if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_lock_biometric_negative) return "Use passcode";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_lock_title_app) return "Enter passcode to open Instagram";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_lock_title_dm) return "Enter passcode to open DMs";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_lock_unlock) return "Unlock";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_lock_wrong_passcode) return "Wrong passcode";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_like_undo_message) return "Liked";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_like_undo_action) return "Undo";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_follow_list_tools) return "List tools";
         if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_story_open_failed) return "Couldn't open story";
         if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_font_picker_failed) return "Can't open file picker here";
         return null;
+    }
+
+    /** Loads a module drawable safely from both the companion app and inside Instagram. */
+    public static Drawable drawable(Context hostContext, @DrawableRes int resId) {
+        if (hostContext == null || resId == 0) return null;
+        try {
+            if (CommonUtils.MY_PACKAGE_NAME.equals(hostContext.getPackageName())) {
+                return hostContext.getDrawable(resId);
+            }
+            Resources res = moduleResources(hostContext);
+            int id = nameMode ? drawableByName(res, resId) : resId;
+            if (id == 0) return null;
+            Drawable d = res.getDrawable(id, null);
+            return d != null ? d.mutate() : null;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static volatile Map<Integer, String> drawableIdToName;
+    private static volatile Map<Integer, Integer> drawableNameIds;
+
+    private static int drawableByName(Resources res, int resId) {
+        try {
+            Map<Integer, String> map = drawableIdToName;
+            if (map == null) {
+                synchronized (I18n.class) {
+                    map = drawableIdToName;
+                    if (map == null) {
+                        map = new HashMap<>();
+                        for (Field f : R.drawable.class.getFields()) {
+                            try { map.put(f.getInt(null), f.getName()); }
+                            catch (Throwable ignored) {}
+                        }
+                        drawableIdToName = map;
+                    }
+                }
+            }
+            String name = map.get(resId);
+            if (name == null) return 0;
+            Map<Integer, Integer> cache = drawableNameIds;
+            if (cache == null) { cache = new HashMap<>(); drawableNameIds = cache; }
+            Integer cached = cache.get(resId);
+            if (cached != null) return cached;
+            int id = res.getIdentifier(name, "drawable", CommonUtils.MY_PACKAGE_NAME);
+            if (id != 0) cache.put(resId, id);
+            return id;
+        } catch (Throwable t) {
+            return 0;
+        }
     }
 
     /** True when the fallback table disagreed with our ids and lookups go by name. */
@@ -110,7 +198,7 @@ public final class I18n {
                         CommonUtils.MY_PACKAGE_NAME, Context.CONTEXT_IGNORE_SECURITY).getResources();
                 if (tableMatches(installed)) return installed;
                 installedFallback = installed;
-                android.util.Log.w("Eclipse2", "(I18n) installed package "
+                if (io.github.somilkhan.instaeclipse2.BuildConfig.VERBOSE_LOG) android.util.Log.w("Eclipse 2", "(I18n) installed package "
                         + CommonUtils.MY_PACKAGE_NAME + " has a mismatched resource table - "
                         + "using the embedded module APK instead");
             } catch (Exception e) {
@@ -140,8 +228,8 @@ public final class I18n {
                 // against. Keep it (it is the only module table we have) but stop trusting
                 // raw ids and make the failure visible in logcat.
                 nameMode = true;
-                android.util.Log.e("Eclipse2", "(I18n) ⚠️ module resource table mismatch for "
-                        + apk + " — resolving strings by name from now on");
+                if (io.github.somilkhan.instaeclipse2.BuildConfig.VERBOSE_LOG) android.util.Log.e("Eclipse 2", "(I18n) ⚠️ module resource table mismatch for "
+                        + apk + ": resolving strings by name from now on");
             }
             apkConfig = new Configuration(cfg);
             apkResources = res;
@@ -150,16 +238,16 @@ public final class I18n {
     }
 
     /**
-     * True when the table behind {@code res} assigns our sentinel names the same ids
-     * this build inlined. Any Eclipse-2 build with an unmodified strings set passes;
-     * a stale or foreign module APK fails, which is exactly the §6.1 symptom.
+     * True when the table behind {@code res} was built together with this code. The installed app
+     * answers too when this code came over the air, or sits in a patched Instagram older than the
+     * app. A few ids can agree by chance there while every text added later is blank or wrong, so
+     * the stamp of the whole build has to match.
      */
     private static boolean tableMatches(Resources res) {
         try {
-            return res.getIdentifier("ig_dialog_title", "string", CommonUtils.MY_PACKAGE_NAME)
-                            == R.string.ig_dialog_title
-                    && res.getIdentifier("menu_feed", "string", CommonUtils.MY_PACKAGE_NAME)
-                            == R.string.menu_feed;
+            return res.getIdentifier("ie_build_stamp", "string", CommonUtils.MY_PACKAGE_NAME)
+                            == R.string.ie_build_stamp
+                    && io.github.somilkhan.instaeclipse2.BuildConfig.STAMP.equals(res.getString(R.string.ie_build_stamp));
         } catch (Throwable t) {
             return false;
         }

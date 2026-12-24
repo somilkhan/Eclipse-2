@@ -10,14 +10,14 @@ import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 /**
- * Minimal HTTPS client for the update manager (A11 §1): HTTPS + GitHub hosts only, redirects
- * followed manually and re-checked against {@link UrlPolicy}, timeouts, response-size cap.
+ * Minimal HTTPS client for the update manager (A11 §1): the update source's own
+ * addresses only, redirects followed manually and re-checked against {@link UrlPolicy}, timeouts, response-size cap.
  * Blocking: call from a background thread only.
  */
 final class UpdateHttp {
     static final int TIMEOUT_MS = 15_000;
     static final int MAX_REDIRECTS = 5;
-    static final String UA = "Eclipse2-UpdateManager";
+    static final String UA = "Eclipse 2-UpdateManager";
 
     private UpdateHttp() {}
 
@@ -32,14 +32,20 @@ final class UpdateHttp {
     }
 
     static final class BlockedRedirect extends IOException {
-        BlockedRedirect() { super("redirect to a non-GitHub host refused"); }
+        BlockedRedirect() { super("address outside the update source refused"); }
     }
 
     /** Opens {@code url}, following up to 5 redirects that stay inside the allowlist. */
     static HttpURLConnection open(String url, String accept, String etag) throws IOException {
+        return open(url, accept, etag, policy);
+    }
+
+    /** Same, with another allowlist (the fonts folder, see {@link FontsHttp}). */
+    static HttpURLConnection open(String url, String accept, String etag,
+                                  java.util.function.Predicate<String> allow) throws IOException {
         String current = url;
         for (int i = 0; i <= MAX_REDIRECTS; i++) {
-            if (!policy.test(current)) throw new BlockedRedirect();
+            if (!allow.test(current)) throw new BlockedRedirect();
             HttpURLConnection c = (HttpURLConnection) new URL(current).openConnection();
             c.setInstanceFollowRedirects(false);
             c.setConnectTimeout(TIMEOUT_MS);

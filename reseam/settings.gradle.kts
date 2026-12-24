@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Eclipse-2 contributors
+// SPDX-FileCopyrightText: 2026 InstaEclipse contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 pluginManagement {
@@ -19,4 +19,4 @@ plugins {
     id("app.reseam.workspace") version "1.4.1"
 }
 
-rootProject.name = "eclipse2"
+rootProject.name = "instaeclipse"

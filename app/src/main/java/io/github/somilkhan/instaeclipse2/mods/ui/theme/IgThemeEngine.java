@@ -14,11 +14,14 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 /**
  * Maps Instagram's theme attrs and color resources to one of {@link IgThemePalette}'s 15 slots
  * by matching on the resource's own NAME (e.g. "igds_color_primary_background"), not its
- * numeric ID or declaring class — Instagram's design-system resource names are stable across
+ * numeric ID or declaring class - Instagram's design-system resource names are stable across
  * versions even though the obfuscated classes referencing them are not.
  */
 public final class IgThemeEngine {
 
+    // Accent-only recolor (themeAccentOnly, no full theme): a synthetic palette whose accent-family
+    // slots carry the chosen accent and whose other slots are unused. See isAccentOnlyMode().
+    private static volatile IgThemePalette accentOnlyPalette;
     private static volatile IgThemePalette activePalette;
     private static volatile SparseIntArray attrToSlot;
     private static volatile SparseIntArray colorResToSlot;
@@ -50,17 +53,34 @@ public final class IgThemeEngine {
     /**
      * Custom theme enabled for the CURRENT day/night mode. With themeLightPresetId == -1 the theme
      * applies only in dark mode, so light mode shows stock Instagram (dark presets made light mode
-     * illegible — #251).
+     * illegible - #251).
      */
     public static boolean themeEnabled() {
-        if (!FeatureFlags.customThemeEnabled) return false;
-        return FeatureFlags.themeLightPresetId != -1 || isNightNow();
+        if (FeatureFlags.customThemeEnabled) {
+            return FeatureFlags.themeLightPresetId != -1 || isNightNow();
+        }
+        // No full theme, but the accent-only recolor can still run (in both light and dark mode).
+        return FeatureFlags.themeAccentOnly;
+    }
+
+    /**
+     * Accent-only recolor is active: the custom theme is off but "Recolor accent only" is on. In
+     * this mode the engine only swaps Instagram's blue accent and leaves every other color stock
+     * (no background/text remap, no fuzzy classification, no window-color repaint).
+     */
+    public static boolean isAccentOnlyMode() {
+        return !FeatureFlags.customThemeEnabled && FeatureFlags.themeAccentOnly;
+    }
+
+    /** Palette slots that carry the accent color (accent / button / link). */
+    static boolean isAccentSlot(int slotIndex) {
+        return slotIndex == 4 || slotIndex == 5 || slotIndex == 12;
     }
 
     // Cached night state for {@link #isNightNow()}: {@code themeEnabled()} is consulted on every
     // colour resolution, and reading a Configuration copies it. The cache is keyed by the source
     // context instance and dropped on any configuration change (see registerNightCallback), so a
-    // day/night flip — activity recreation or an in-place uiMode change — is still picked up.
+    // day/night flip - activity recreation or an in-place uiMode change - is still picked up.
     private static volatile Context nightSource;
     private static volatile boolean nightValue;
     private static volatile boolean nightCached;
@@ -120,6 +140,16 @@ public final class IgThemeEngine {
     }
 
     public static IgThemePalette getActivePalette() {
+        if (isAccentOnlyMode()) {
+            IgThemePalette p = accentOnlyPalette;
+            if (p == null) {
+                synchronized (IgThemeEngine.class) {
+                    if (accentOnlyPalette == null) accentOnlyPalette = buildAccentOnlyPalette();
+                    p = accentOnlyPalette;
+                }
+            }
+            return p;
+        }
         if (FeatureFlags.themeLightPresetId > 0) {
             // A different preset is used in light mode: re-resolve when the mode flips.
             int night = isNightNow() ? 1 : 0;
@@ -129,7 +159,7 @@ public final class IgThemeEngine {
                         boolean flipped = paletteNight != -1;
                         activePalette = night == 1
                                 ? resolvePalette()
-                                : ThemePresets.getById(FeatureFlags.themeLightPresetId).palette.copy();
+                                : ThemeExtras.applyLayers(ThemePresets.getById(FeatureFlags.themeLightPresetId).palette.copy());
                         paletteNight = night;
                         if (flipped) IgColorRemapEngine.invalidate();
                     }
@@ -146,6 +176,8 @@ public final class IgThemeEngine {
     }
 
     public static void invalidate() {
+        accentOnlyPalette = null;
+        ThemeExtras.invalidate();
         activePalette = null;
         paletteNight = -1;
         nightCached = false;
@@ -161,7 +193,19 @@ public final class IgThemeEngine {
     }
 
     public static IgThemePalette resolvePalette() {
-        return ThemeSettingsHelper.resolveEffectivePalette();
+        // The customizer reads ThemeSettingsHelper.resolveEffectivePalette() directly for editing, so
+        // the extras layers are applied HERE (the render path) only - never to the saved palette.
+        return ThemeExtras.applyLayers(ThemeSettingsHelper.resolveEffectivePalette());
+    }
+
+    /** Synthetic palette for accent-only mode: accent / button / link carry the chosen accent. */
+    private static IgThemePalette buildAccentOnlyPalette() {
+        int accent = ThemeExtras.accentColor();
+        IgThemePalette p = new IgThemePalette();
+        p.accent = accent;
+        p.button = accent;
+        p.link = accent;
+        return p;
     }
 
     public static void ensureInitialized(Context context) {
@@ -192,6 +236,7 @@ public final class IgThemeEngine {
         if (map == null) return null;
         int slotIndex = map.get(attrId, -1);
         if (slotIndex < 0) return null;
+        if (isAccentOnlyMode() && !isAccentSlot(slotIndex)) return null;
         return getActivePalette().get(IgThemePalette.SLOT_KEYS[slotIndex]);
     }
 
@@ -201,6 +246,7 @@ public final class IgThemeEngine {
         if (map == null) return null;
         int slotIndex = map.get(resId, -1);
         if (slotIndex < 0) return null;
+        if (isAccentOnlyMode() && !isAccentSlot(slotIndex)) return null;
         Integer fix = IgColorRemapEngine.polarityFix(resId);
         if (fix != null) return fix;
         return getActivePalette().get(IgThemePalette.SLOT_KEYS[slotIndex]);
@@ -305,8 +351,19 @@ public final class IgThemeEngine {
         } catch (Throwable ignored) {}
     }
 
+    /**
+     * Status colors Instagram uses for meaning, not decoration: close friends green (Following button,
+     * story ring, list badge), the active-now dot and success marks. A palette has no slot for them, so
+     * they keep Instagram's own value instead of falling into the generic surface slot.
+     */
+    static boolean isStockStatusColorName(String name) {
+        String n = name.toLowerCase(java.util.Locale.ROOT);
+        return n.contains("green") || n.contains("close_friend") || n.contains("closefriend")
+                || n.contains("besties") || n.contains("success") || n.contains("active_badge");
+    }
+
     static int slotForAttrName(String name) {
-        if (name == null) return -1;
+        if (name == null || isStockStatusColorName(name)) return -1;
         if (name.contains("primary_background") || name.contains("media_background") || name.contains("tab_bar_background")) return 0;
         if ((name.contains("clips_tab") && name.contains(IgThemePalette.SLOT_BACKGROUND)) || name.equals("status_bar_background")
                 || name.contains("cta_banner") || name.equals("igdsPrimaryBackground") || name.contains("actionBarBackground")
@@ -337,7 +394,7 @@ public final class IgThemeEngine {
     }
 
     static int slotForColorName(String name) {
-        if (name == null) return -1;
+        if (name == null || isStockStatusColorName(name)) return -1;
         if (name.contains("primary_text") || name.contains("text_on_color") || name.contains("text_on_white")) return 2;
         if (name.contains("secondary_text") || name.contains("text_subtitle")) return 3;
         if (name.contains(IgThemePalette.SLOT_GLYPH)) return 7;

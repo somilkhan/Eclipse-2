@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sum JUnit XML results (tests/failures/errors/skipped) for the regression baseline (handoff A5).
+"""Sum JUnit XML results (tests/failures/errors/skipped) for the regression baseline.
 
 Usage: test-summary.py <results-dir>   Prints one line and appends a table to $GITHUB_STEP_SUMMARY.
 Reads only local XML files; no network.

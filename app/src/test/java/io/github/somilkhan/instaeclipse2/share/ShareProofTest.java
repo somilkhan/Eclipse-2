@@ -26,16 +26,17 @@ public class ShareProofTest {
     @Test
     public void companionProofIsAccepted() {
         Context ctx = ApplicationProvider.getApplicationContext();
-        assertTrue(ShareProof.isFromCompanion(ShareProof.attach(ctx, link())));
+        assertTrue(ShareProof.isFromCompanion(ctx, ShareProof.attach(ctx, link())));
     }
 
     @Test
     public void oldBooleanExtraIsRejected() {
+        Context ctx = ApplicationProvider.getApplicationContext();
         Intent forged = link().putExtra("io.github.somilkhan.instaeclipse2.SHARE_DOWNLOAD", true)
                 .putExtra(ShareProof.EXTRA, true);
-        assertFalse(ShareProof.isFromCompanion(forged));
-        assertFalse(ShareProof.isFromCompanion(link()));
-        assertFalse(ShareProof.isFromCompanion(null));
+        assertFalse(ShareProof.isFromCompanion(ctx, forged));
+        assertFalse(ShareProof.isFromCompanion(ctx, link()));
+        assertFalse(ShareProof.isFromCompanion(ctx, null));
     }
 
     @Test
@@ -43,6 +44,6 @@ public class ShareProofTest {
         Context ctx = ApplicationProvider.getApplicationContext();
         PendingIntent other = PendingIntent.getBroadcast(ctx, 1, new Intent("x"), PendingIntent.FLAG_IMMUTABLE);
         Shadows.shadowOf(other).setCreatorPackage("com.example.attacker");
-        assertFalse(ShareProof.isFromCompanion(link().putExtra(ShareProof.EXTRA, other)));
+        assertFalse(ShareProof.isFromCompanion(ctx, link().putExtra(ShareProof.EXTRA, other)));
     }
 }

@@ -27,7 +27,7 @@ import io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge;
  */
 public final class BackLeavesHomeHook {
 
-    private static final String TAG = "(Eclipse2|BackLeavesHome) ";
+    private static final String TAG = "(Eclipse 2 | BackLeavesHome) ";
     private static final String MAIN_CLASS = "com.instagram.mainactivity.InstagramMainActivity";
     private static final String FEED_LIST = "MainFeedRecyclerView";
     private static int sheetId = -1;
@@ -42,6 +42,7 @@ public final class BackLeavesHomeHook {
             }
             if (back == null) {
                 ModuleLog.line(TAG + "❌ onBackPressed not found");
+                FeatureStatusTracker.setMissing("BackLeavesHome");
                 return;
             }
             XposedBridge.hookMethod(back, new XC_MethodHook() {
@@ -84,7 +85,7 @@ public final class BackLeavesHomeHook {
             FeatureStatusTracker.setHooked("BackLeavesHome");
             ModuleLog.line(TAG + "✅ " + back.getDeclaringClass().getName() + ".onBackPressed");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 
@@ -106,7 +107,7 @@ public final class BackLeavesHomeHook {
     }
 
     /** The front-most shown view under (x, y): later children draw on top. */
-    private static View topViewAt(ViewGroup group, int x, int y) {
+    static View topViewAt(ViewGroup group, int x, int y) {
         Rect r = new Rect();
         for (int i = group.getChildCount() - 1; i >= 0; i--) {
             View child = group.getChildAt(i);

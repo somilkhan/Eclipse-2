@@ -38,7 +38,7 @@ public final class XposedBridge {
 
     public static HookBackend backend() {
         HookBackend b = backend;
-        if (b == null) throw new IllegalStateException("InstaEclipse: no Xposed backend installed");
+        if (b == null) throw new IllegalStateException("Eclipse 2: no Xposed backend installed");
         return b;
     }
 
@@ -74,12 +74,12 @@ public final class XposedBridge {
     public static void log(String text) {
         HookBackend b = backend;
         if (b != null) b.log(text, null);
-        else android.util.Log.i("Eclipse2", text);
+        else android.util.Log.i("Eclipse 2", text);
     }
 
     public static void log(Throwable t) {
         HookBackend b = backend;
         if (b != null) b.log(String.valueOf(t), t);
-        else android.util.Log.e("Eclipse2", String.valueOf(t), t);
+        else android.util.Log.e("Eclipse 2", String.valueOf(t), t);
     }
 }

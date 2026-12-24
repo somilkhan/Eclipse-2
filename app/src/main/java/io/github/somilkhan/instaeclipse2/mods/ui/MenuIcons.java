@@ -49,8 +49,10 @@ public final class MenuIcons {
         m.put(I18n.t(c, R.string.ig_download_choice_copy_image), "instagram_photo_pano_outline_24");
         m.put(I18n.t(c, R.string.ig_caption_copy_menu_item), "instagram_copy_pano_outline_24");
         m.put(I18n.t(c, R.string.ig_caption_translate_menu_item), "instagram_translate_pano_outline_24");
+        m.put(I18n.t(c, R.string.feed_select_text), "instagram_text_post_pano_outline_24");
         m.put(I18n.t(c, R.string.ig_dl_title), "instagram_download_pano_outline_24");
         m.put(I18n.t(c, R.string.ig_copy_link_title), "instagram_link_pano_outline_24");
+        m.put(I18n.t(c, R.string.ig_post_counts_title), "instagram_edit_pano_outline_24");
         iconsByLabel = m;
         return m;
     }
@@ -60,7 +62,7 @@ public final class MenuIcons {
         try {
             start();
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|MenuIcons) start: " + t);
+            ModuleLog.error("(Eclipse 2 | MenuIcons) start: " + t);
         }
     }
 
@@ -77,7 +79,7 @@ public final class MenuIcons {
                 try {
                     for (View root : rootViews()) found |= watch(root);
                 } catch (Throwable t) {
-                    ModuleLog.line("(Eclipse2|MenuIcons) " + t);
+                    ModuleLog.error("(Eclipse 2 | MenuIcons) " + t);
                 }
                 if (!found && ++tries[0] < 25) MAIN.postDelayed(this, 80);
             }
@@ -90,7 +92,7 @@ public final class MenuIcons {
         try {
             listen(root);
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|MenuIcons) listen: " + t);
+            ModuleLog.error("(Eclipse 2 | MenuIcons) listen: " + t);
         }
         return true;
     }
@@ -126,7 +128,7 @@ public final class MenuIcons {
         try {
             return applyUnsafe(root);
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|MenuIcons) apply: " + t);
+            ModuleLog.error("(Eclipse 2 | MenuIcons) apply: " + t);
             return false;
         }
     }
@@ -203,7 +205,7 @@ public final class MenuIcons {
 
     /** Every window's root view (activity, dialogs, bottom sheets). */
     @SuppressWarnings("unchecked")
-    private static List<View> rootViews() {
+    public static List<View> rootViews() {
         try {
             Class<?> wmg = Class.forName("android.view.WindowManagerGlobal");
             Object inst = wmg.getMethod("getInstance").invoke(null);

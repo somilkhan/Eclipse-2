@@ -51,8 +51,10 @@ public class FeatureCatalogTest {
         for (String[] pair : FeatureCatalog.LEGACY) assertNotNull(FeatureCatalog.entry(pair[1]));
     }
 
-    @Test public void everyEntryAddedThisReleaseIsMarkedNew() {
-        for (FeatureCatalog.Entry e : FeatureCatalog.ALL) assertTrue(e.key, e.isNew());
+    @Test public void entriesFromEarlierReleasesAreNotMarkedNew() {
+        for (FeatureCatalog.Entry e : FeatureCatalog.ALL) {
+            if (!FeatureCatalog.CURRENT_RELEASE.equals(e.since)) assertTrue(e.key, !e.isNew());
+        }
     }
 
     @Test public void prefsRoundTrip() {

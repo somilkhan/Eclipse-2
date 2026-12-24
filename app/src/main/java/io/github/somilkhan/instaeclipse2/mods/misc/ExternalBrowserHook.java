@@ -18,7 +18,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * (com.instagram.inappbrowser.fragments.BrowserLiteInMainProcessIGActivity on 451, or
  * com.facebook.browser.lite.BrowserLiteActivity) carrying the URL as the Intent data. Every in-process
  * activity start goes through android.app.Instrumentation#execStartActivity, so we hook that
- * (framework API — no IG class names or DexKit needed) and, for an in-app-browser Intent with an
+ * (framework API - no IG class names or DexKit needed) and, for an in-app-browser Intent with an
  * external http(s) URL, rewrite the Intent in place into a plain ACTION_VIEW for the system's default
  * browser. The l.instagram.com link shim is unwrapped to the real destination, and IG's private
  * extras are dropped (another app must never have to unparcel IG classes). Instagram/Facebook URLs
@@ -40,10 +40,12 @@ public class ExternalBrowserHook {
                     }
                 }
             }).size();
+            // Not marked broken at 0: execStartActivity is hidden API, so the offline checker never sees it.
             FeatureStatusTracker.setHooked("OpenLinksExternally");
-            ModuleLog.line("(Eclipse2|ExtBrowser) ✅ hooked execStartActivity x" + n);
+            ModuleLog.line("(Eclipse 2 | ExtBrowser) " + (n > 0 ? "✅" : "⚠️") + " hooked execStartActivity x" + n);
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|ExtBrowser) ❌ install: " + t);
+            ModuleLog.error("(Eclipse 2 | ExtBrowser) ❌ install: " + t);
+            FeatureStatusTracker.setBroken("OpenLinksExternally", "install failed");
         }
     }
 
@@ -64,9 +66,9 @@ public class ExternalBrowserHook {
             intent.replaceExtras((android.os.Bundle) null);
             intent.addCategory(Intent.CATEGORY_BROWSABLE);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            ModuleLog.probe("(Eclipse2|ExtBrowser) opening externally: " + target.getHost());
+            ModuleLog.probe("(Eclipse 2 | ExtBrowser) opening externally: " + target.getHost());
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|ExtBrowser) ⚠️ redirect: " + t);
+            ModuleLog.error("(Eclipse 2 | ExtBrowser) ⚠️ redirect: " + t);
         }
     }
 

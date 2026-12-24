@@ -1,7 +1,7 @@
 /*
  * Based on HushGram DashManifest, Copyright 2026 Andrew Liang (GPL-3.0),
  * Hushfacebook and HushGram contributors. See third-party/HushGram/NOTICE.md.
- * Modified for InstaEclipse: bounded XML, explicit unsupported results, dimensions-only quality.
+ * Modified for Eclipse 2: bounded XML, explicit unsupported results, dimensions-only quality.
  */
 package io.github.somilkhan.instaeclipse2.utils.download;
 

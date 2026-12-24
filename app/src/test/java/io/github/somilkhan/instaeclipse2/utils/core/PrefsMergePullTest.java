@@ -9,7 +9,7 @@ import org.junit.Test;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Companion -> Instagram pull rules (handoff A10 "Settings fallback"). JVM unit level. */
+/** Companion -> Instagram pull rules (Settings fallback). JVM unit level. */
 public class PrefsMergePullTest {
 
     @Test public void secretsAreNeverExported() {
@@ -86,5 +86,19 @@ public class PrefsMergePullTest {
         Map<String, Object> out = CompanionSync.filterCompanion(fromWire);
         assertFalse(out.containsKey("lockDirectPasscode"));
         assertEquals(true, out.get("isGhostTyping"));
+    }
+
+    /** Read straight from the file, without the companion answering. */
+    @Test public void anotherInstagramGetsWhatWasSentNotWhatThePickedOneChanged() {
+        Map<String, Object> cache = new HashMap<>();
+        cache.put("__shown", "com.instagram.android");
+        cache.put("isGhostSeen", false);           // changed since in the picked Instagram
+        cache.put("__sent_isGhostSeen", true);
+        cache.put("__ts_isGhostSeen", 42L);
+        assertEquals(false, PrefsMerge.readableBy("com.instagram.android", cache).get("isGhostSeen"));
+        Map<String, Object> clone = PrefsMerge.exportForInstagram(PrefsMerge.readableBy("com.instagramclone.android", cache));
+        assertEquals(true, clone.get("isGhostSeen"));
+        assertEquals(42L, clone.get("__ts_isGhostSeen"));
+        assertEquals(2, clone.size());
     }
 }

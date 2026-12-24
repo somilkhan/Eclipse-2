@@ -8,7 +8,7 @@ import java.util.List;
  * Turns the API 31+ protobuf tombstone ({@code ApplicationExitInfo.getTraceInputStream()} for a
  * native crash) into readable text: signal, abort message, causes and the crashing thread's
  * backtrace. Field numbers follow AOSP {@code system/core/debuggerd/proto/tombstone.proto}.
- * Any parse problem returns what was decoded so far; the raw file is saved next to the report.
+ * Any parse problem returns what was decoded so far.
  */
 final class TombstoneText {
     private TombstoneText() { }
@@ -36,7 +36,8 @@ final class TombstoneText {
             List<String> cmd = new ArrayList<>(), causes = new ArrayList<>();
             byte[] signal = null;
             List<byte[]> threads = new ArrayList<>();
-            while (r.more()) {
+            String stopped = null;
+            while (r.more()) try {
                 int key = (int) r.varint(), field = key >>> 3, type = key & 7;
                 switch (field) {
                     case T_BUILD_FINGERPRINT -> fingerprint = r.string(type);
@@ -55,6 +56,9 @@ final class TombstoneText {
                     case T_THREADS -> threads.add(r.bytes(type)); // map entry: key=1 tid, value=2 Thread
                     default -> { if (field == T_PID) r.number(type); else r.skip(type); }
                 }
+            } catch (RuntimeException cutOff) { // what came before is still worth reading
+                stopped = cutOff.getMessage();
+                break;
             }
             if (timestamp != null) out.append("Timestamp: ").append(timestamp).append('\n');
             if (!cmd.isEmpty()) out.append("Cmdline: ").append(String.join(" ", cmd)).append('\n');
@@ -77,6 +81,7 @@ final class TombstoneText {
                 if (thread != null && id == tid) { out.append(thread(thread, true)); printed = true; }
             }
             if (!printed && !threads.isEmpty()) out.append("(crashing thread not found; tid=").append(tid).append(")\n");
+            if (stopped != null) out.append("(the rest is unreadable: ").append(stopped).append(")\n");
         } catch (Throwable t) {
             out.append("\n(decode stopped: ").append(t.getClass().getSimpleName()).append(")\n");
         }

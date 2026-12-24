@@ -14,7 +14,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * Auto-clears Instagram's cache when the app is closed/backgrounded, if the cache is over a
  * user-set size (GitHub feature request).
  *
- * Clearing runs when the app goes to the background — i.e. when the last visible activity stops —
+ * Clearing runs when the app goes to the background - i.e. when the last visible activity stops -
  * so nothing on screen references the files being deleted (this avoids the broken-image
  * placeholders that mid-session clearing caused). When the user returns, Instagram simply
  * rebuilds the cache.
@@ -26,6 +26,16 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * authoritative cache figure (what Android Settings shows), which is cache IG safely regenerates.
  */
 public class CacheAutoClear {
+
+    /**
+     * Data subdirs (under the app data dir, not getCacheDir()) that are pure telemetry/analytics and
+     * safe to wipe - IG regenerates them and nothing functional is lost. app_analytics alone is
+     * routinely the single biggest consumer (hundreds of MB), and the OS counts it as "data", not
+     * "cache", so it's invisible to the cache figure; we size and clear it explicitly.
+     */
+    private static final String[] JUNK_DATA_DIRS = {
+            "app_analytics", "app_errorreporting", "app_qpl", "app_call_stats_v2",
+            "app_file_poolreports", "app_file_poolcollector", "insta_crash_log", "crash_log"};
 
     private static volatile boolean installed = false;
     private static int startedActivities = 0;           // >0 = app in foreground
@@ -56,7 +66,7 @@ public class CacheAutoClear {
             @Override public void onActivitySaveInstanceState(Activity a, Bundle b) {}
             @Override public void onActivityDestroyed(Activity a) {}
         });
-        ModuleLog.line("(Eclipse2|CacheAutoClear) background listener installed");
+        ModuleLog.line("(Eclipse 2 | CacheAutoClear) background listener installed");
     }
 
     private static void onAppBackgrounded(Context app) {
@@ -76,18 +86,19 @@ public class CacheAutoClear {
                 long osCache = osCacheBytes(app);
                 long dirTotal = 0;
                 for (File t : targets) dirTotal += dirSize(t);
-                long measured = osCache > 0 ? osCache : dirTotal;
+                // Include the junk-data dirs (app_analytics etc.) the OS cache figure leaves out.
+                long measured = Math.max(osCache, dirTotal);
 
-                ModuleLog.line("(Eclipse2|CacheAutoClear) backgrounded — cache=" + (measured / (1024 * 1024))
+                ModuleLog.line("(Eclipse 2 | CacheAutoClear) backgrounded: cache=" + (measured / (1024 * 1024))
                         + "MB (limit " + limitMb + "MB)");
 
                 if (measured >= limit) {
                     long freed = 0;
                     for (File t : targets) { freed += dirSize(t); clearContents(t); }
-                    ModuleLog.line("(Eclipse2|CacheAutoClear) ✅ cleared ~" + (freed / (1024 * 1024)) + "MB");
+                    ModuleLog.line("(Eclipse 2 | CacheAutoClear) ✅ cleared ~" + (freed / (1024 * 1024)) + "MB");
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse2|CacheAutoClear) ❌ " + t);
+                ModuleLog.error("(Eclipse 2 | CacheAutoClear) ❌ " + t);
             }
         }, "ie-cacheclear").start();
     }
@@ -95,7 +106,8 @@ public class CacheAutoClear {
     /**
      * The set of directories treated as "cache": the standard internal + external cache dirs,
      * plus any first-level subdirectory of filesDir whose name looks cache-like (some IG builds
-     * put the Fresco/media cache under files/ rather than cache/). code_cache is included too.
+     * put the Fresco/media cache under files/ rather than cache/). code_cache and the telemetry
+     * dirs of {@link #JUNK_DATA_DIRS} are included too.
      */
     private static File[] cacheTargets(Context app) {
         java.util.LinkedHashSet<File> out = new java.util.LinkedHashSet<>();
@@ -111,7 +123,25 @@ public class CacheAutoClear {
                 }
             }
         } catch (Throwable ignored) {}
+        addJunkDirs(out, dataDir(app));
         return out.toArray(new File[0]);
+    }
+
+    /** Adds the telemetry dirs that exist under {@code dataDir}; nothing else in there is touched. */
+    static void addJunkDirs(java.util.Set<File> out, File dataDir) {
+        if (dataDir == null) return;
+        for (String name : JUNK_DATA_DIRS) addIfDir(out, new File(dataDir, name));
+    }
+
+    /** The app's /data/data/<pkg> dir (parent of getCacheDir), for reaching data-side junk dirs. */
+    private static File dataDir(Context app) {
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N && app.getDataDir() != null) {
+                return app.getDataDir();
+            }
+        } catch (Throwable ignored) {}
+        File cache = app.getCacheDir();
+        return cache != null ? cache.getParentFile() : null;
     }
 
     private static void addIfDir(java.util.Set<File> set, File d) {

@@ -8,8 +8,8 @@ import io.github.somilkhan.instaeclipse2.mods.ui.theme.ThemePresets;
 
 /**
  * Companion-side curation of the in-Instagram theme presets. The module still knows every preset
- * (saved ids keep working); the companion only offers a short, restrained set — near-neutral
- * surfaces with one accent — plus whatever preset the user already has selected.
+ * (saved ids keep working); the companion only offers a short, restrained set - near-neutral
+ * surfaces with one accent - plus whatever preset the user already has selected.
  */
 public final class CuratedPresets {
 

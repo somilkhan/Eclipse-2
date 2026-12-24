@@ -2,9 +2,9 @@
 <resources>
     <!-- Logs tab (0.8) -->
     <string name="logs_filter_all">Όλα</string>
-    <string name="logs_filter_hooked">Επιτυχή ✅</string>
-    <string name="logs_filter_errors">Σφάλματα ❌</string>
-    <string name="logs_filter_warnings">Προειδοποιήσεις ⚠️</string>
+    <string name="logs_filter_hooked">Επιτυχή</string>
+    <string name="logs_filter_errors">Σφάλματα</string>
+    <string name="logs_filter_warnings">Προειδοποιήσεις</string>
     <string name="logs_filter_count">%1$s · %2$d</string>
     <string name="logs_refresh">Ανανέωση</string>
     <string name="logs_copy">Αντιγραφή</string>
@@ -15,7 +15,7 @@
     <string name="logs_status_saved">Αποθηκευμένη καταγραφή · Το Instagram δεν εκτελείται</string>
     <string name="logs_status_none">Δεν έχει εγκατασταθεί υποστηριζόμενη εφαρμογή Instagram</string>
     <string name="logs_empty_title">Δεν υπάρχουν καταγραφές ακόμα</string>
-    <string name="logs_empty_body">Ανοίξτε μία φορά το Instagram με το Eclipse 2 ενεργό στο LSPosed, μετά επιστρέψτε εδώ και πατήστε Ανανέωση. Η καταγραφή του Instagram αποθηκεύεται εδώ αυτόματα, ακόμα και αφού κλείσει το Instagram.</string>
+    <string name="logs_empty_body">Ανοίξτε μία φορά το Instagram με το Eclipse 2 ενεργό στο Vector, μετά επιστρέψτε εδώ και πατήστε Ανανέωση. Η καταγραφή του Instagram αποθηκεύεται εδώ αυτόματα, ακόμα και αφού κλείσει το Instagram.</string>
     <string name="logs_empty_filter_title">Τίποτα δεν ταιριάζει με αυτό το φίλτρο</string>
     <string name="logs_empty_filter_body">Επιστρέψτε στο «Όλα» για να δείτε όλες τις εγγραφές.</string>
     <string name="logs_nothing_to_copy">Δεν υπάρχουν καταγραφές για αντιγραφή</string>
@@ -27,4 +27,8 @@
     <string name="logs_saving">Αποθήκευση πλήρους αρχείου καταγραφής…</string>
     <string name="logs_saved">Το αρχείο καταγραφής αποθηκεύτηκε</string>
     <string name="logs_save_failed">Δεν ήταν δυνατή η αποθήκευση του αρχείου καταγραφής</string>
+    <string name="logs_status_updated">Ενημερώθηκε · %1$s</string>
+    <string name="logs_status_updated_only">Ενημερώθηκε</string>
+    <string name="logs_empty_release_title">Δεν καταγράφηκαν προβλήματα</string>
+    <string name="logs_empty_release_body">Αυτή η έκδοση καταγράφει μόνο σφάλματα. Αν κάτι πάει στραβά στο Instagram, θα εμφανιστεί εδώ. Πάτησε Ανανέωση για να ελέγξεις ξανά.</string>
 </resources>

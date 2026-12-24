@@ -14,7 +14,7 @@ import io.github.somilkhan.instaeclipse2.R;
 import io.github.somilkhan.instaeclipse2.mods.media.DataBackup;
 
 /**
- * Picks an InstaEclipse data backup (zip) and sends it to Instagram in pieces
+ * Picks an Eclipse 2 data backup (zip) and sends it to Instagram in pieces
  * (DataBackup.ACTION_RESTORE), where it is put back. Only an Instagram variant can be the target.
  */
 public class DataImportActivity extends Activity {
@@ -24,13 +24,15 @@ public class DataImportActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Recreated while the picker is open: its result comes here, a second picker would stay behind.
+        if (savedInstanceState != null) return;
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType("*/*");
-        intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/zip", "application/x-zip-compressed", "application/octet-stream"});
-        // Opens where backups are saved (Download/InstaEclipse).
+        intent.putExtra(Intent.EXTRA_MIME_TYPES, io.github.somilkhan.instaeclipse2.utils.core.FilePick.ZIP_MIMES);
+        // Opens where backups are saved (Download/Eclipse 2).
         intent.putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI, android.provider.DocumentsContract.buildDocumentUri(
-                "com.android.externalstorage.documents", "primary:Download/InstaEclipse"));
+                "com.android.externalstorage.documents", "primary:Download/Eclipse 2"));
         startActivityForResult(intent, PICK);
     }
 
@@ -49,6 +51,11 @@ public class DataImportActivity extends Activity {
             return;
         }
         Uri uri = data.getData();
+        if (!io.github.somilkhan.instaeclipse2.utils.core.FilePick.accepts(this, uri, io.github.somilkhan.instaeclipse2.utils.core.FilePick.ZIP_EXTS)) {
+            io.github.somilkhan.instaeclipse2.utils.core.FilePick.wrongFile(this, ".zip");
+            finish();
+            return;
+        }
         try (InputStream in = getContentResolver().openInputStream(uri)) {
             List<String> pieces = DataBackup.pieces(in);
             String id = UUID.randomUUID().toString();

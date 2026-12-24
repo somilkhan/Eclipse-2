@@ -23,8 +23,11 @@ public final class FeatureCatalog {
 
     public enum Type { BOOL, CHOICE, NUMBER, TEXT }
 
-    /** Release a feature first shipped in; drives the "New" badge. */
-    public static final String CURRENT_RELEASE = "0.10.0";
+    /** This release: an entry whose {@link Entry#since} equals it shows the "New" badge. */
+    public static final String CURRENT_RELEASE = "1.0.0";
+
+    /** The release every entry so far first shipped in. Entries new in a later release say so with their own since. */
+    static final String SINCE_0_10 = "0.10.0";
 
     public static final class Entry {
         public final String key;
@@ -80,33 +83,44 @@ public final class FeatureCatalog {
     }
 
     static Entry bool(String key, String section, int label, int summary, int icon) {
-        return new Entry(key, section, Type.BOOL, label, summary, icon, 0, null, null, null, CURRENT_RELEASE, false);
+        return new Entry(key, section, Type.BOOL, label, summary, icon, 0, null, null, null, SINCE_0_10, false);
+    }
+
+    /** A switch that only changes something when Instagram starts. */
+    static Entry boolRestart(String key, String section, int label, int summary, int icon) {
+        return new Entry(key, section, Type.BOOL, label, summary, icon, 0, null, null, null, SINCE_0_10, true);
+    }
+
+    /** A switch that starts out on. */
+    static Entry boolOn(String key, String section, int label, int summary, int icon) {
+        return subOn(key, null, section, label, summary, icon);
     }
 
     static Entry sub(String key, String parent, String section, int label, int summary, int icon) {
-        return new Entry(key, section, Type.BOOL, label, summary, icon, 0, null, null, parent, CURRENT_RELEASE, false);
+        return new Entry(key, section, Type.BOOL, label, summary, icon, 0, null, null, parent, SINCE_0_10, false);
     }
 
     static Entry subOn(String key, String parent, String section, int label, int summary, int icon) {
-        return new Entry(key, section, Type.BOOL, label, summary, icon, 1, null, null, parent, CURRENT_RELEASE, false);
+        return new Entry(key, section, Type.BOOL, label, summary, icon, 1, null, null, parent, SINCE_0_10, false);
     }
 
     static Entry choice(String key, String section, int label, int summary, int icon, int def, int... choices) {
-        return new Entry(key, section, Type.CHOICE, label, summary, icon, def, choices, null, null, CURRENT_RELEASE, false);
+        return new Entry(key, section, Type.CHOICE, label, summary, icon, def, choices, null, null, SINCE_0_10, false);
     }
 
     static Entry number(String key, String parent, String section, int label, int summary, int icon, int def, int min, int max, int step) {
-        return new Entry(key, section, Type.NUMBER, label, summary, icon, def, null, new int[]{min, max, step}, parent, CURRENT_RELEASE, false);
+        return new Entry(key, section, Type.NUMBER, label, summary, icon, def, null, new int[]{min, max, step}, parent, SINCE_0_10, false);
     }
 
     static Entry text(String key, String parent, String section, int label, int summary, int icon) {
-        return new Entry(key, section, Type.TEXT, label, summary, icon, 0, null, null, parent, CURRENT_RELEASE, false);
+        return new Entry(key, section, Type.TEXT, label, summary, icon, 0, null, null, parent, SINCE_0_10, false);
     }
 
     /** Section ids, in menu order. Each has a title in {@link #sectionTitle}. */
     public static final String S_FEED = "feed", S_REELS = "reels", S_STORIES = "stories", S_PROFILES = "profiles",
             S_MESSAGES = "messages", S_GHOST = "ghost", S_PRIVACY = "privacy", S_GESTURES = "gestures",
-            S_DOWNLOADS = "downloads", S_LIKES = "likes", S_PERSONAL = "personal", S_APP = "app";
+            S_DOWNLOADS = "downloads", S_LIKES = "likes", S_PERSONAL = "personal", S_APP = "app",
+            S_UNSENT = "unsent", S_INSTANTS = "instants", S_HISTORY = "history";
 
     public static final Entry[] ALL = CatalogEntries.build();
 
@@ -213,6 +227,9 @@ public final class FeatureCatalog {
             case S_STORIES: return R.string.menu_stories;
             case S_PROFILES: return R.string.menu_profiles;
             case S_MESSAGES: return R.string.menu_messages;
+            case S_UNSENT: return R.string.ig_dialog_unsent_title;
+            case S_INSTANTS: return R.string.menu_instants;
+            case S_HISTORY: return R.string.menu_history;
             case S_GHOST: return R.string.ig_dialog_menu_ghost_settings;
             case S_PRIVACY: return R.string.cat_section_privacy;
             case S_GESTURES: return R.string.cat_section_gestures;

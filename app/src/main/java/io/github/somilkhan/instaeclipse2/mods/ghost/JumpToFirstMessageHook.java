@@ -27,7 +27,14 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+import org.luckypray.dexkit.DexKitBridge;
+import org.luckypray.dexkit.query.FindMethod;
+import org.luckypray.dexkit.query.matchers.MethodMatcher;
+import org.luckypray.dexkit.result.MethodData;
+
 import io.github.somilkhan.instaeclipse2.R;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.ghost.CurrentThreadTracker;
@@ -46,7 +53,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * load-more/retry row is showing at the old end it is tapped; when it stops offering pages and
  * nothing has changed for a while, the first message is scrolled into place at the top.
  *
- * <p>Fail-safe: if no message list can be found, nothing is touched — no synthetic input is
+ * <p>Fail-safe: if no message list can be found, nothing is touched - no synthetic input is
  * ever dispatched into the thread. The list is re-found every tick while its adapter holds
  * no rows yet, and every wait, page, and exit is logged.
  *
@@ -56,7 +63,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * drives the layout manager to its old end each tick, judging progress by the bound views
  * themselves. Which end is the old end comes from the layout manager's own reversed-layout
  * flag (read generically, never from a class name): reversed layouts put the oldest row at
- * the last index, normal layouts at index 0. Landing proof in that mode is stamp-based —
+ * the last index, normal layouts at index 0. Landing proof in that mode is stamp-based -
  * the bound view at the top of the list carries the oldest message stamp seen this run.
  * A first-visible index on its own never counts as proof: on a reversed list, index 0 is
  * the newest side, so it proves the opposite end.
@@ -117,7 +124,7 @@ public class JumpToFirstMessageHook {
     /**
      * Keyed tag the host puts its message-list holder on the message ComposeView with
      * (IG 457 dex: the thread binder calls setTag(0x7f0b1329, holder) on the ComposeView
-     * it adds after the fading-edge RecyclerView). Accelerator only — the bounded
+     * it adds after the fading-edge RecyclerView). Accelerator only - the bounded
      * field-graph search below is the generic path and needs no tag id.
      */
     private static final int MESSAGE_LIST_TAG_ID = 2131432233;
@@ -148,7 +155,13 @@ public class JumpToFirstMessageHook {
     private static final Map<Class<?>, ReverseInfo> REVERSE_INFOS =
             Collections.synchronizedMap(new WeakHashMap<>());
 
+    /** DexKitCache key: class name of Kotlin's EmptyCoroutineContext (obfuscated in Instagram). */
+    private static final String EMPTY_CONTEXT_KEY = "JumpFirst.emptyContextClass";
+    /** Found once at install (the DexKit bridge is closed later); read by the dummy continuation. */
+    private static volatile String emptyContextClass;
+
     public void install() {
+        resolveEmptyContextClass();
         CurrentThreadTracker.addListener((activity, threadId) -> {
             if (!FeatureFlags.jumpToFirstMessage) return;
             final int[] tries = {0};
@@ -157,13 +170,56 @@ public class JumpToFirstMessageHook {
                 public void run() {
                     if (inject(activity)) return;
                     if (++tries[0] < 15) MAIN.postDelayed(this, 300);
-                    else ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ gave up: header=" + (threadHeaderId != 0 && activity.findViewById(threadHeaderId) != null)
+                    else ModuleLog.line("(Eclipse 2 | JumpFirst) ⚠️ gave up: header=" + (threadHeaderId != 0 && activity.findViewById(threadHeaderId) != null)
                             + " unsentBtn=" + (activity.getWindow().getDecorView().findViewWithTag("ie_unsent_btn") != null)
                             + " endBtns=" + (actionBarEndId != 0 && activity.findViewById(actionBarEndId) != null));
                 }
             }, 300);
         });
-        ModuleLog.line("(Eclipse2|JumpFirst) ✅ installed");
+        ModuleLog.line("(Eclipse 2 | JumpFirst) ✅ installed");
+    }
+
+    /**
+     * Kotlin's EmptyCoroutineContext is renamed in Instagram (459 X.02bd, 460 X.02aZ). Its
+     * toString() returns "EmptyCoroutineContext", and only that class uses the bare string.
+     */
+    private static void resolveEmptyContextClass() {
+        try {
+            if (DexKitCache.isCacheValid()) {
+                String cached = DexKitCache.loadString(EMPTY_CONTEXT_KEY);
+                if ("missing".equals(cached)) return;
+                if (cached != null && !cached.isEmpty()) {
+                    emptyContextClass = cached;
+                    return;
+                }
+            }
+            DexKitBridge bridge = io.github.somilkhan.instaeclipse2.Xposed.Module.dexKitBridge;
+            if (bridge == null || !bridge.isValid()) return;
+            String found = null;
+            for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
+                    .name("toString")
+                    .returnType("java.lang.String")
+                    .paramCount(0)
+                    .usingEqStrings(List.of("EmptyCoroutineContext"))))) {
+                String name = md.getClassName();
+                if (found != null && !found.equals(name)) {
+                    ModuleLog.line("(Eclipse 2 | JumpFirst) ⚠️ empty context: more than one class ("
+                            + found + ", " + name + "), using the first");
+                    break;
+                }
+                found = name;
+            }
+            if (found == null) {
+                DexKitCache.saveMissing(EMPTY_CONTEXT_KEY);
+                ModuleLog.line("(Eclipse 2 | JumpFirst) ⚠️ empty coroutine context class not found");
+                return;
+            }
+            emptyContextClass = found;
+            DexKitCache.saveString(EMPTY_CONTEXT_KEY, found);
+            ModuleLog.line("(Eclipse 2 | JumpFirst) empty coroutine context = " + found);
+        } catch (Throwable t) {
+            ModuleLog.error("(Eclipse 2 | JumpFirst) ⚠️ empty context lookup: " + t);
+        }
     }
 
     @SuppressLint("DiscouragedApi")
@@ -175,12 +231,12 @@ public class JumpToFirstMessageHook {
                 actionBarEndId = a.getResources().getIdentifier("action_bar_end_action_buttons", "id", a.getPackageName());
             }
             View header = threadHeaderId != 0 ? a.findViewById(threadHeaderId) : null;
-            // Header may be Compose (457): registration still proceeds — ThreadHeaderMenu
+            // Header may be Compose (457): registration still proceeds - ThreadHeaderMenu
             // falls back to its header long-press gesture when no View button can be placed.
             if (header == null && !ThreadHeaderMenu.has(a, "jump")) {
                 if (ThreadHeaderMenu.add(a, "jump", I18n.t(a, R.string.ig_jump_first_message), () -> toggle(a))) {
                     FeatureStatusTracker.setHooked("JumpToFirstMessage");
-                    ModuleLog.line("(Eclipse2|JumpFirst) ✅ added to the thread menu (fallback)");
+                    ModuleLog.line("(Eclipse 2 | JumpFirst) ✅ added to the thread menu (fallback)");
                 }
                 return true;
             }
@@ -190,11 +246,11 @@ public class JumpToFirstMessageHook {
             }
             if (ThreadHeaderMenu.add(a, "jump", I18n.t(a, R.string.ig_jump_first_message), () -> toggle(a))) {
                 FeatureStatusTracker.setHooked("JumpToFirstMessage");
-                ModuleLog.line("(Eclipse2|JumpFirst) ✅ added to the thread menu");
+                ModuleLog.line("(Eclipse 2 | JumpFirst) ✅ added to the thread menu");
             }
             return true;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ inject: " + t);
+            ModuleLog.error("(Eclipse 2 | JumpFirst) ⚠️ inject: " + t);
             return true;
         }
     }
@@ -204,16 +260,19 @@ public class JumpToFirstMessageHook {
     }
 
     /** Jumps to the first message; {@code onDone} runs once it is reached, the list is missing,
-     *  or the cap hits — not when the user stops it. Tapping again stops. */
+     *  or the cap hits - not when the user stops it. Tapping again stops. */
     static void run(Activity a, Runnable onDone) {
         if (running != null) {
             MAIN.removeCallbacks(running);
             running = null;
-            ModuleLog.line("(Eclipse2|JumpFirst) jump stopped (tap again)");
-            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(a, I18n.t(a, R.string.ig_jump_first_stopped), Toast.LENGTH_SHORT).show();
-            return;
+            if (onDone == null) {
+                ModuleLog.line("(Eclipse 2 | JumpFirst) jump stopped (tap again)");
+                io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(a, I18n.t(a, R.string.ig_jump_first_stopped), Toast.LENGTH_SHORT).show();
+                return;
+            }
+            // The chat export takes over from a jump that is still going.
         }
-        ModuleLog.line("(Eclipse2|JumpFirst) jump start requested (tap) hasCallback=" + (onDone != null));
+        ModuleLog.line("(Eclipse 2 | JumpFirst) jump start requested (tap) hasCallback=" + (onDone != null));
         final View decor = a.getWindow().getDecorView();
         PagerRun pager = new PagerRun(a, decor, onDone);
         running = pager;
@@ -307,15 +366,15 @@ public class JumpToFirstMessageHook {
         @Override
         public void run() {
             if (done) {
-                ModuleLog.line("(Eclipse2|JumpFirst) tick ignored: jump already finished");
+                ModuleLog.line("(Eclipse 2 | JumpFirst) tick ignored: jump already finished");
                 return;
             }
             if (running != this) {
-                ModuleLog.line("(Eclipse2|JumpFirst) tick ignored: jump stopped or superseded");
+                ModuleLog.line("(Eclipse 2 | JumpFirst) tick ignored: jump stopped or superseded");
                 return;
             }
             if (System.currentTimeMillis() - startedAt > CAP_MS) {
-                ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ jump timed out: ticks=" + tickNo
+                ModuleLog.line("(Eclipse 2 | JumpFirst) ⚠️ jump timed out: ticks=" + tickNo
                         + " count=" + lastCount + " stalls=" + stalls
                         + " reversed=" + reversedLabel(lastReversedKnown, lastReversed)
                         + " reverseSource=" + lastReverseSource
@@ -338,7 +397,7 @@ public class JumpToFirstMessageHook {
                 hasList = false;
                 listWaitTicks++;
                 if (listWaitTicks == 1 || listWaitTicks % LIST_LOG_TICKS == 0) {
-                    ModuleLog.line("(Eclipse2|JumpFirst) waiting for message list: tick=" + tickNo
+                    ModuleLog.line("(Eclipse 2 | JumpFirst) waiting for message list: tick=" + tickNo
                             + " waitedTicks=" + listWaitTicks + " " + describeSearch());
                 }
                 if (listWaitTicks >= LIST_WAIT_TICKS) {
@@ -359,7 +418,7 @@ public class JumpToFirstMessageHook {
             if (!hasList) {
                 hasList = true;
                 listWaitTicks = 0;
-                ModuleLog.line("(Eclipse2|JumpFirst) message list found: class="
+                ModuleLog.line("(Eclipse 2 | JumpFirst) message list found: class="
                         + list.getClass().getName() + " count=" + snap.count
                         + " countSource=" + snap.countSource + " countFree=" + snap.countFree
                         + " compose=" + snap.composeSource
@@ -380,7 +439,7 @@ public class JumpToFirstMessageHook {
             }
             boolean isCounted = snap.count > 0;
             if (isCounted != counted) {
-                ModuleLog.line("(Eclipse2|JumpFirst) list mode changed: counted=" + isCounted
+                ModuleLog.line("(Eclipse 2 | JumpFirst) list mode changed: counted=" + isCounted
                         + " count=" + snap.count + " countSource=" + snap.countSource
                         + " reversed=" + reversedLabel(snap.reversedKnown, snap.reversed)
                         + " reverseSource=" + snap.reverseSource
@@ -393,7 +452,7 @@ public class JumpToFirstMessageHook {
                 int prevCount = lastCount;
                 if (snap.count != lastCount || olderPage) {
                     if (prevCount >= 0 && snap.count != prevCount) {
-                        ModuleLog.line("(Eclipse2|JumpFirst) paging progress: tick=" + tickNo
+                        ModuleLog.probe("(Eclipse 2 | JumpFirst) paging progress: tick=" + tickNo
                                 + " count=" + prevCount + "->" + snap.count
                                 + " oldestPos=" + snap.oldestPos + " olderPage=" + olderPage);
                     }
@@ -415,7 +474,7 @@ public class JumpToFirstMessageHook {
                     }
                 }
                 if (tickNo % LIST_LOG_TICKS == 0 && snap.count == prevCount) {
-                    ModuleLog.line("(Eclipse2|JumpFirst) paging: tick=" + tickNo + " count=" + snap.count
+                    ModuleLog.line("(Eclipse 2 | JumpFirst) paging: tick=" + tickNo + " count=" + snap.count
                             + " stalls=" + stalls + " waits=" + waits + " end=" + lastEnd);
                 }
             } else if (snap.composeState != null) {
@@ -437,7 +496,7 @@ public class JumpToFirstMessageHook {
         /**
          * One count-free tick: every count source reads zero (an adapter-less host list),
          * so the layout manager is driven to its old end and progress is judged by the
-         * bound views — the bound row changing, or its message stamp getting older.
+         * bound views - the bound row changing, or its message stamp getting older.
          * The old end is the last index on a reversed layout and index 0 otherwise; with
          * no count known, a reversed tick drives to the farthest visible index it has.
          * The old-end row keeps the counted mode's loading wait and bounded retry taps;
@@ -448,7 +507,7 @@ public class JumpToFirstMessageHook {
             int target = targetIndexFor(snap);
             if (!countFreeAnnounced) {
                 countFreeAnnounced = true;
-                ModuleLog.line("(Eclipse2|JumpFirst) count-free fallback engaged: no count source"
+                ModuleLog.line("(Eclipse 2 | JumpFirst) count-free fallback engaged: no count source"
                         + " reports rows, driving the layout manager to its old end and judging"
                         + " progress by bound-view stamps reversed="
                         + reversedLabel(snap.reversedKnown, snap.reversed)
@@ -465,7 +524,7 @@ public class JumpToFirstMessageHook {
             if (snap.boundView != null) lastBoundView = snap.boundView;
             if (snap.boundStamp > 0) lastBoundStamp = snap.boundStamp;
             if (progressed) {
-                ModuleLog.line("(Eclipse2|JumpFirst) count-free progress: tick=" + tickNo
+                ModuleLog.probe("(Eclipse 2 | JumpFirst) count-free progress: tick=" + tickNo
                         + " firstVisible=" + snap.firstVisiblePos
                         + " boundStamp=" + snap.boundStamp);
                 stalls = 0;
@@ -486,7 +545,7 @@ public class JumpToFirstMessageHook {
                 }
             }
             if (tickNo % LIST_LOG_TICKS == 0) {
-                ModuleLog.line("(Eclipse2|JumpFirst) count-free paging: tick=" + tickNo
+                ModuleLog.line("(Eclipse 2 | JumpFirst) count-free paging: tick=" + tickNo
                         + " firstVisible=" + snap.firstVisiblePos
                         + " lastVisible=" + snap.lastVisiblePos
                         + " bound=" + (snap.boundView == null ? "none"
@@ -541,7 +600,7 @@ public class JumpToFirstMessageHook {
             }
             if (!composeAnnounced) {
                 composeAnnounced = true;
-                ModuleLog.line("(Eclipse2|JumpFirst) compose list engaged: source=" + snap.composeSource
+                ModuleLog.line("(Eclipse 2 | JumpFirst) compose list engaged: source=" + snap.composeSource
                         + " state=" + snap.composeState.getClass().getName()
                         + " view=" + (composeView == null ? "none" : composeView.getClass().getName())
                         + " reversed=" + reversedLabel(snap.reversedKnown, snap.reversed)
@@ -560,7 +619,7 @@ public class JumpToFirstMessageHook {
             if (!composeScrollDisabled && snap.composeMeasured) {
                 driveComposeToFirst(snap, target);
             } else if (!composeScrollDisabled && tickNo % LIST_LOG_TICKS == 0) {
-                ModuleLog.line("(Eclipse2|JumpFirst) compose scroll skipped: state not measured yet"
+                ModuleLog.line("(Eclipse 2 | JumpFirst) compose scroll skipped: state not measured yet"
                         + " firstVisible=" + snap.composeFirstVisible
                         + " visible=" + snap.composeVisibleCount
                         + " reversed=" + reversedLabel(snap.reversedKnown, snap.reversed)
@@ -578,10 +637,10 @@ public class JumpToFirstMessageHook {
                 composeBaselineSet = true;
                 stalls = 0;
             } else if (progressed) {
-                ModuleLog.line("(Eclipse2|JumpFirst) compose progress: tick=" + tickNo
+                ModuleLog.probe("(Eclipse 2 | JumpFirst) compose progress: tick=" + tickNo
                         + " firstVisible=" + snap.composeFirstVisible
                         + " minIndex=" + snap.composeMinIndex
-                        + " firstKey=" + snap.composeFirstKey
+                        + " firstKey=" + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(snap.composeFirstKey)
                         + " reversed=" + reversedLabel(snap.reversedKnown, snap.reversed)
                         + " targetIndex=" + target + " boundStamp=" + snap.boundStamp
                         + " boundRow=" + boundRow + " oldestRowSeen=" + oldestComposeRowSeen
@@ -597,12 +656,12 @@ public class JumpToFirstMessageHook {
                 stalls++;
             }
             if (tickNo % LIST_LOG_TICKS == 0) {
-                ModuleLog.line("(Eclipse2|JumpFirst) compose paging: tick=" + tickNo
+                ModuleLog.line("(Eclipse 2 | JumpFirst) compose paging: tick=" + tickNo
                         + " firstVisible=" + snap.composeFirstVisible
                         + " firstOffset=" + snap.composeFirstOffset
                         + " minIndex=" + snap.composeMinIndex + " maxIndex=" + snap.composeMaxIndex
                         + " visible=" + snap.composeVisibleCount + " total=" + snap.composeTotal
-                        + " firstKey=" + snap.composeFirstKey
+                        + " firstKey=" + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(snap.composeFirstKey)
                         + " reversed=" + reversedLabel(snap.reversedKnown, snap.reversed)
                         + " reverseSource=" + snap.reverseSource
                         + " targetIndex=" + target + " boundStamp=" + snap.boundStamp
@@ -626,7 +685,7 @@ public class JumpToFirstMessageHook {
          * sets the scroll position and returns, so on a measured list the call completes
          * without suspending; that completion (or a real suspension) is logged from the
          * return value. A suspended or failed call disables Compose scrolling for this
-         * run instead of piling up abandoned continuations — the state reads that judge
+         * run instead of piling up abandoned continuations - the state reads that judge
          * progress and landing stay live either way.
          */
         private void driveComposeToFirst(Snapshot snap, int targetIndex) {
@@ -644,18 +703,18 @@ public class JumpToFirstMessageHook {
             if (out.suspended) {
                 composeScrollSuspended = true;
                 composeScrollDisabled = true;
-                ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ compose scrollToItem(" + targetIndex
+                ModuleLog.line("(Eclipse 2 | JumpFirst) ⚠️ compose scrollToItem(" + targetIndex
                         + ") suspended async: "
-                        + outcome + " — not retrying this run, landing judged by state reads only");
+                        + outcome + ": not retrying this run, landing judged by state reads only");
                 composeLastScrollLog = outcome;
             } else if (out.failed) {
                 composeScrollDisabled = true;
-                ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ compose scrollToItem(" + targetIndex
+                ModuleLog.line("(Eclipse 2 | JumpFirst) ⚠️ compose scrollToItem(" + targetIndex
                         + ") failed: " + outcome
-                        + " — compose scrolling disabled this run");
+                        + ": compose scrolling disabled this run");
                 composeLastScrollLog = outcome;
             } else if (!outcome.equals(composeLastScrollLog)) {
-                ModuleLog.line("(Eclipse2|JumpFirst) compose scrollToItem(" + targetIndex + "): " + outcome);
+                ModuleLog.line("(Eclipse 2 | JumpFirst) compose scrollToItem(" + targetIndex + "): " + outcome);
                 composeLastScrollLog = outcome;
             }
         }
@@ -668,7 +727,7 @@ public class JumpToFirstMessageHook {
         private void attachCompose(Snapshot snap) {
             if (composeState != null && composeView != null
                     && !composeView.isAttachedToWindow()) {
-                ModuleLog.line("(Eclipse2|JumpFirst) compose list detached, re-searching: view="
+                ModuleLog.line("(Eclipse 2 | JumpFirst) compose list detached, re-searching: view="
                         + composeView.getClass().getName());
                 composeState = null;
                 composeView = null;
@@ -711,7 +770,7 @@ public class JumpToFirstMessageHook {
             if (lastSearch.list == null) {
                 if (lastSearch.biggest == null || layoutManagerOf(lastSearch.biggest) == null) {
                     if (hasList) {
-                        ModuleLog.line("(Eclipse2|JumpFirst) message list lost, re-searching: "
+                        ModuleLog.line("(Eclipse 2 | JumpFirst) message list lost, re-searching: "
                                 + lastSearch.describe());
                         list = null;
                     }
@@ -732,14 +791,14 @@ public class JumpToFirstMessageHook {
         /** Terminal exit when no usable list appeared: logged, callback runs, thread untouched. */
         private void abortNotFound(String reason) {
             if (done) {
-                ModuleLog.line("(Eclipse2|JumpFirst) abort ignored: jump already finished");
+                ModuleLog.line("(Eclipse 2 | JumpFirst) abort ignored: jump already finished");
                 return;
             }
             done = true;
             list = null;
             hasList = false;
             if (running == this) running = null;
-            ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ message list not found — not jumping (" + reason
+            ModuleLog.line("(Eclipse 2 | JumpFirst) ⚠️ message list not found: not jumping (" + reason
                     + ", waitedTicks=" + listWaitTicks
                     + ", reversed=" + reversedLabel(lastReversedKnown, lastReversed)
                     + " reverseSource=" + lastReverseSource
@@ -755,7 +814,7 @@ public class JumpToFirstMessageHook {
 
         private void finish(Snapshot snap, boolean stoppedShort) {
             if (done) {
-                ModuleLog.line("(Eclipse2|JumpFirst) finish ignored: jump already finished");
+                ModuleLog.line("(Eclipse 2 | JumpFirst) finish ignored: jump already finished");
                 return;
             }
             done = true;
@@ -768,7 +827,7 @@ public class JumpToFirstMessageHook {
                 landing = "countedStampMin";
                 boolean scrolled = jumpToPosition(position);
                 alignTop(position, snap.messageRows);
-                ModuleLog.line("(Eclipse2|JumpFirst) jump landed: position=" + position
+                ModuleLog.line("(Eclipse 2 | JumpFirst) jump landed: position=" + position
                         + " scrolled=" + scrolled
                         + " reversed=" + reversedLabel(snap.reversedKnown, snap.reversed)
                         + " reverseSource=" + snap.reverseSource
@@ -792,13 +851,13 @@ public class JumpToFirstMessageHook {
                 }
                 if (composeLandingProof(snap)) {
                     landing = "proof";
-                    ModuleLog.line("(Eclipse2|JumpFirst) compose landing proof: state="
+                    ModuleLog.line("(Eclipse 2 | JumpFirst) compose landing proof: state="
                             + snap.composeState.getClass().getName()
                             + " source=" + snap.composeSource
                             + " firstVisible=" + snap.composeFirstVisible
                             + " visible=" + snap.composeVisibleCount
                             + " total=" + snap.composeTotal
-                            + " firstKey=" + snap.composeFirstKey
+                            + " firstKey=" + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(snap.composeFirstKey)
                             + " reversed=" + reversedLabel(snap.reversedKnown, snap.reversed)
                             + " reverseSource=" + snap.reverseSource
                             + " targetIndex=" + target + " boundStamp=" + boundStamp
@@ -813,14 +872,14 @@ public class JumpToFirstMessageHook {
                             + " scrollMethod=" + composeScrollMethod);
                 } else if (composeAlreadyAtTop(snap)) {
                     landing = "alreadyTopNoTravel";
-                    ModuleLog.line("(Eclipse2|JumpFirst) compose already at first message"
+                    ModuleLog.line("(Eclipse 2 | JumpFirst) compose already at first message"
                             + " (no travel needed): state="
                             + snap.composeState.getClass().getName()
                             + " source=" + snap.composeSource
                             + " firstVisible=" + snap.composeFirstVisible
                             + " visible=" + snap.composeVisibleCount
                             + " total=" + snap.composeTotal
-                            + " firstKey=" + snap.composeFirstKey
+                            + " firstKey=" + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(snap.composeFirstKey)
                             + " reversed=" + reversedLabel(snap.reversedKnown, snap.reversed)
                             + " reverseSource=" + snap.reverseSource
                             + " targetIndex=" + target + " boundStamp=" + boundStamp
@@ -835,7 +894,7 @@ public class JumpToFirstMessageHook {
                             + " scrollMethod=" + composeScrollMethod
                             + " (not a landing proof)");
                 } else {
-                    ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ compose finish without landing proof:"
+                    ModuleLog.line("(Eclipse 2 | JumpFirst) ⚠️ compose finish without landing proof:"
                             + " firstVisible=" + snap.composeFirstVisible
                             + " minIndex=" + snap.composeMinIndex
                             + " visible=" + snap.composeVisibleCount
@@ -863,7 +922,7 @@ public class JumpToFirstMessageHook {
                     int alignPos = snap.reversedKnown && snap.reversed
                             ? snap.lastVisiblePos : 0;
                     if (alignPos >= 0) alignTop(alignPos, snap.messageRows);
-                    ModuleLog.line("(Eclipse2|JumpFirst) count-free landing proof: bound top view="
+                    ModuleLog.line("(Eclipse 2 | JumpFirst) count-free landing proof: bound top view="
                             + topView.getClass().getSimpleName()
                             + " top=" + topView.getTop()
                             + " stamp=" + topStamp
@@ -876,7 +935,7 @@ public class JumpToFirstMessageHook {
                             + " scrollInvoked=" + countFreeScrollInvoked
                             + " firstVisible=" + snap.firstVisiblePos);
                 } else {
-                    ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ count-free finish without stamp landing"
+                    ModuleLog.line("(Eclipse 2 | JumpFirst) ⚠️ count-free finish without stamp landing"
                             + " proof: topView=" + (topView == null ? "none"
                                     : topView.getClass().getSimpleName())
                             + " topStamp=" + topStamp
@@ -891,7 +950,7 @@ public class JumpToFirstMessageHook {
                             + " (no landing proof)");
                 }
             }
-            ModuleLog.line("(Eclipse2|JumpFirst) jump finished: count=" + snap.count
+            ModuleLog.line("(Eclipse 2 | JumpFirst) jump finished: count=" + snap.count
                     + " firstPos=" + snap.oldestPos + " stoppedShort=" + stoppedShort
                     + " countSource=" + snap.countSource + " countFree=" + snap.countFree
                     + " landing=" + landing
@@ -1151,7 +1210,7 @@ public class JumpToFirstMessageHook {
             try {
                 int end = oldEndPos(snap);
                 if (end < 0) {
-                    ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ toOldest skipped: no old end (count=" + snap.count + ")");
+                    ModuleLog.line("(Eclipse 2 | JumpFirst) ⚠️ toOldest skipped: no old end (count=" + snap.count + ")");
                     return;
                 }
                 int toward = end == 0 ? -ASK_STEP : ASK_STEP;
@@ -1159,7 +1218,7 @@ public class JumpToFirstMessageHook {
                 list.scrollBy(0, toward);
                 jumpToPosition(end);
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ toOldest: " + t);
+                ModuleLog.error("(Eclipse 2 | JumpFirst) ⚠️ toOldest: " + t);
             }
         }
 
@@ -1167,13 +1226,13 @@ public class JumpToFirstMessageHook {
             try {
                 Object manager = layoutManager();
                 if (manager == null) {
-                    ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ scrollToPosition skipped: no layout manager");
+                    ModuleLog.line("(Eclipse 2 | JumpFirst) ⚠️ scrollToPosition skipped: no layout manager");
                     return false;
                 }
                 manager.getClass().getMethod("scrollToPosition", int.class).invoke(manager, position);
                 return true;
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ scrollToPosition: " + t);
+                ModuleLog.error("(Eclipse 2 | JumpFirst) ⚠️ scrollToPosition: " + t);
                 return false;
             }
         }
@@ -1191,7 +1250,7 @@ public class JumpToFirstMessageHook {
                 public void run() {
                     boolean aligned = alignTopOnce(position, messageRows);
                     if (!aligned && --tries > 0) MAIN.post(this);
-                    else if (!aligned) ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ align top gave up: position=" + position);
+                    else if (!aligned) ModuleLog.line("(Eclipse 2 | JumpFirst) ⚠️ align top gave up: position=" + position);
                 }
             });
         }
@@ -1200,7 +1259,7 @@ public class JumpToFirstMessageHook {
             try {
                 Object manager = layoutManager();
                 if (manager == null) {
-                    ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ align top skipped: no layout manager");
+                    ModuleLog.line("(Eclipse 2 | JumpFirst) ⚠️ align top skipped: no layout manager");
                     return true;
                 }
                 Method find = manager.getClass().getMethod("findViewByPosition", int.class);
@@ -1226,7 +1285,7 @@ public class JumpToFirstMessageHook {
                 int by = top.getTop() - list.getPaddingTop();
                 if (by != 0) list.scrollBy(0, by);
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ align top: " + t);
+                ModuleLog.error("(Eclipse 2 | JumpFirst) ⚠️ align top: " + t);
             }
             return true;
         }
@@ -1316,7 +1375,7 @@ public class JumpToFirstMessageHook {
             }
         } catch (Throwable t) {
             // What was found so far stands.
-            ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ readSnapshot: " + t);
+            ModuleLog.error("(Eclipse 2 | JumpFirst) ⚠️ readSnapshot: " + t);
         }
         return snap;
     }
@@ -1354,7 +1413,7 @@ public class JumpToFirstMessageHook {
             snap.boundLastStamp = snap.boundLastView == null || snap.boundLastView == snap.boundView
                     ? snap.boundStamp : stampOfBoundView(list, snap.boundLastView);
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ readCountFreeSnapshot: " + t);
+            ModuleLog.error("(Eclipse 2 | JumpFirst) ⚠️ readCountFreeSnapshot: " + t);
         }
         return snap;
     }
@@ -1454,13 +1513,13 @@ public class JumpToFirstMessageHook {
                 missedAtTick.put(view, tickNo);
             }
             if (tickNo == 1 || tickNo % LIST_LOG_TICKS == 0) {
-                ModuleLog.line("(Eclipse2|JumpFirst) compose list search miss: composeViews="
+                ModuleLog.line("(Eclipse 2 | JumpFirst) compose list search miss: composeViews="
                         + views.size() + " tried=" + tried
                         + " fadingParent=" + (fading == null ? "none" : classNameOf(fading.getParent())));
             }
             return null;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ findComposeList: " + t);
+            ModuleLog.error("(Eclipse 2 | JumpFirst) ⚠️ findComposeList: " + t);
             return null;
         }
     }
@@ -1483,7 +1542,7 @@ public class JumpToFirstMessageHook {
      * The state behind one ComposeView, by its keyed/plain tags first (cheap), then a
      * bounded field-graph walk from the view. The walk only follows host/compose
      * objects (obfuscated X.* classes and androidx.compose.*), collections and arrays,
-     * and stops at the first object whose class is the lazy list state — holder fields
+     * and stops at the first object whose class is the lazy list state - holder fields
      * are matched by the value's class, never by obfuscated field names.
      */
     private static ComposeHit hitOnComposeView(View view, View fading) {
@@ -1497,7 +1556,7 @@ public class JumpToFirstMessageHook {
                     hit.state = state;
                     hit.source = "tag:" + tag.getClass().getName()
                             + " siblingAfterRv=" + isSiblingAfter(view, fading);
-                    ModuleLog.line("(Eclipse2|JumpFirst) compose list found via tag: view="
+                    ModuleLog.line("(Eclipse 2 | JumpFirst) compose list found via tag: view="
                             + view.getClass().getName() + " tag=" + tag.getClass().getName()
                             + " state=" + state.getClass().getName()
                             + " siblingAfterRv=" + isSiblingAfter(view, fading)
@@ -1511,7 +1570,7 @@ public class JumpToFirstMessageHook {
                 hit.view = view;
                 hit.state = state;
                 hit.source = "graph siblingAfterRv=" + isSiblingAfter(view, fading);
-                ModuleLog.line("(Eclipse2|JumpFirst) compose list found via graph: view="
+                ModuleLog.line("(Eclipse 2 | JumpFirst) compose list found via graph: view="
                         + view.getClass().getName() + " state=" + state.getClass().getName()
                         + " siblingAfterRv=" + isSiblingAfter(view, fading)
                         + " area=" + ((long) view.getWidth() * view.getHeight()));
@@ -1519,7 +1578,7 @@ public class JumpToFirstMessageHook {
             }
             return null;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ hitOnComposeView: " + t);
+            ModuleLog.error("(Eclipse 2 | JumpFirst) ⚠️ hitOnComposeView: " + t);
             return null;
         }
     }
@@ -1546,7 +1605,7 @@ public class JumpToFirstMessageHook {
      * Breadth-first field walk from [root] for an object of the lazy list state class.
      * Bounded by [GRAPH_MAX_NODES] expanded objects and [maxDepth] hops; identity
      * visited set breaks cycles. Only host (X.*) and compose objects are expanded,
-     * plus collection/array elements they hold — framework, context and view graphs
+     * plus collection/array elements they hold - framework, context and view graphs
      * are never walked. Null when the bounded walk finds no state.
      */
     private static Object findStateInGraph(Object root, int maxDepth) {
@@ -1583,7 +1642,7 @@ public class JumpToFirstMessageHook {
             }
             return null;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ compose graph search: " + t);
+            ModuleLog.error("(Eclipse 2 | JumpFirst) ⚠️ compose graph search: " + t);
             return null;
         }
     }
@@ -1645,44 +1704,37 @@ public class JumpToFirstMessageHook {
     }
 
     /**
-     * One reading of a lazy list state. Stock accessor names are tried first, then the
-     * IG 457 obfuscated ones (dex: first-visible index getter A00, offset getter A01,
-     * layout-info getter A02); the visible-items list is the layout object's only
-     * List-typed field on 457, found by type. Item indices are read by stock name or
-     * the 457 field name (dex: the visible-item class LX/03Vu; field A09:I, compared
-     * against item indices by the host's own holder code). Anything unreadable stays
-     * -1/none and the count-free path judges instead — never a guess.
+     * One reading of a lazy list state. Instagram renames everything in it with each version,
+     * except the class names, so the members are found by their shape (see [LazyListShape]).
+     * Anything unreadable stays -1/none and the count-free path judges instead - never a guess.
      */
     private static ComposeInfo readComposeInfo(Object state) {
         ComposeInfo info = new ComposeInfo();
         try {
-            info.firstVisible = zeroIntMethod(state, "getFirstVisibleItemIndex", "A00");
+            LazyListShape shape = LazyListShape.of(state.getClass());
+            info.firstVisible = shape.firstVisible(state);
             if (info.firstVisible >= 0) info.firstVisibleSource = "method";
-            info.firstOffset = zeroIntMethod(state,
-                    "getFirstVisibleItemScrollOffset", "A01");
-            Object layout = zeroObjectMethod(state, "getLayoutInfo", "A02");
+            info.firstOffset = shape.firstOffset(state);
+            Object layout = shape.layout(state);
             if (layout == null) return info;
             info.measured = true;
             info.total = zeroIntMethod(layout, "getTotalItemsCount");
             List<?> visible = visibleItemsOf(layout);
-            if (visible != null) {
+            if (visible != null && !visible.isEmpty()) {
                 info.visibleCount = visible.size();
-                for (Object item : visible) {
-                    if (item == null) continue;
-                    int index = itemIndexOf(item);
-                    if (index >= 0) {
-                        if (info.minIndex < 0 || index < info.minIndex) info.minIndex = index;
-                        if (index > info.maxIndex) info.maxIndex = index;
-                    }
-                    if (info.firstKey == null) info.firstKey = itemKeyOf(item);
+                int[] indexes = LazyListShape.indexes(visible, info.firstVisible);
+                if (indexes != null) {
+                    info.minIndex = indexes[0];
+                    info.maxIndex = indexes[indexes.length - 1];
                 }
+                info.firstKey = itemKeyOf(visible.get(0));
             }
             if (info.firstVisible < 0 && info.minIndex >= 0) {
                 info.firstVisible = info.minIndex;
                 info.firstVisibleSource = "visibleList";
             }
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ readComposeInfo: " + t);
+            ModuleLog.error("(Eclipse 2 | JumpFirst) ⚠️ readComposeInfo: " + t);
         }
         return info;
     }
@@ -1707,14 +1759,6 @@ public class JumpToFirstMessageHook {
             }
         }
         return fallback;
-    }
-
-    /** A visible item's index: stock getter/field, else the IG 457 field name. */
-    private static int itemIndexOf(Object item) {
-        int byMethod = zeroIntMethod(item, "getIndex");
-        if (byMethod >= 0) return byMethod;
-        Integer byField = fieldIntByName(item, "index", "A09");
-        return byField == null ? -1 : byField;
     }
 
     /** A visible item's key (the host keys rows by message-list row id), truncated. */
@@ -1755,12 +1799,6 @@ public class JumpToFirstMessageHook {
         return null;
     }
 
-    /** An int field among [names] on [target], or null when none reads. */
-    private static Integer fieldIntByName(Object target, String... names) {
-        Object value = fieldObjectByName(target, names);
-        return value instanceof Number ? ((Number) value).intValue() : null;
-    }
-
     /** First field among [names] found on [target]'s hierarchy, or null. */
     private static Object fieldObjectByName(Object target, String... names) {
         if (target == null) return null;
@@ -1781,9 +1819,8 @@ public class JumpToFirstMessageHook {
 
     /**
      * Invokes the state's suspend scroll-to-item(index, 0) with a dummy continuation
-     * and reports how the call ended. The method is located by name (IG 457 obfuscated
-     * A04 first — dex: LazyListState$scrollToItem$2 whose invokeSuspend only sets the
-     * scroll position and returns Unit — then the stock name), else by shape: one
+     * and reports how the call ended. The method is located by the stock name (obfuscated
+     * names are not used), else by shape: one
      * continuation-shaped parameter plus integer parameters. The dummy continuation
      * never resumes anything itself; if the host machinery suspends for real, the
      * returned sentinel is not Unit, this reports suspended, and the caller stops
@@ -1792,6 +1829,15 @@ public class JumpToFirstMessageHook {
     private static ScrollOutcome scrollLazyListToItem(Object state, int index) {
         ScrollOutcome out = new ScrollOutcome();
         try {
+            // The list's own "go to this item now": it takes effect with the next layout, no coroutine.
+            Method request = LazyListShape.of(state.getClass()).request;
+            if (request != null) {
+                out.method = request.getName();
+                request.invoke(state, index, 0);
+                out.completedSync = true;
+                out.resultClass = "void";
+                return out;
+            }
             Method method = findScrollMethod(state.getClass());
             if (method == null) {
                 out.failed = true;
@@ -1848,22 +1894,17 @@ public class JumpToFirstMessageHook {
     }
 
     /**
-     * The scroll-to-item method on a lazy list state class: IG 457's obfuscated name
-     * first (A04 — its sibling A03 is the animated variant, whose block suspends per
-     * frame, so it is excluded from the shape scan), then the stock name, then any
-     * method with the same shape (exactly one continuation parameter and at least
-     * one int, non-void, non-static). Null when nothing matches — scrolling then
+     * The scroll-to-item method on a lazy list state class: the stock name first, then
+     * any method with the same shape (exactly one continuation parameter and at least
+     * one int, non-void, non-static). Obfuscated letters are not used: they change
+     * with every Instagram build. Null when nothing matches - scrolling then
      * stays inert and the state reads alone judge the jump.
      */
     private static Method findScrollMethod(Class<?> stateClass) {
-        String[] preferred = {"A04", "scrollToItem"};
-        for (String name : preferred) {
-            for (Method method : stateClass.getDeclaredMethods()) {
-                if (name.equals(method.getName()) && isScrollShape(method)) return method;
-            }
+        for (Method method : stateClass.getDeclaredMethods()) {
+            if ("scrollToItem".equals(method.getName()) && isScrollShape(method)) return method;
         }
         for (Method method : stateClass.getDeclaredMethods()) {
-            if ("A03".equals(method.getName())) continue;
             if (isScrollShape(method)) return method;
         }
         return null;
@@ -1903,7 +1944,8 @@ public class JumpToFirstMessageHook {
     }
 
     /** A no-op continuation over [type]: getContext yields the empty context when one
-     *  can be found (stock name, then the IG 457 singleton LX/01sw;.A00 from dex),
+     *  can be found (stock name, then the obfuscated class found at install by its
+     *  "EmptyCoroutineContext" toString string, taking its static self-typed field),
      *  resumeWith only logs. A host that suspends for real gets one logged resume at
      *  most per abandoned call, and the caller stops invoking after that. */
     private static Object dummyContinuation(Class<?> type, ClassLoader loader) {
@@ -1927,7 +1969,7 @@ public class JumpToFirstMessageHook {
             if ("getContext".equals(name)) return emptyContext();
             if ("resumeWith".equals(name)) {
                 Object result = args == null || args.length == 0 ? null : args[0];
-                ModuleLog.line("(Eclipse2|JumpFirst) compose continuation resumed: result="
+                ModuleLog.line("(Eclipse 2 | JumpFirst) compose continuation resumed: result="
                         + (result == null ? "null" : result.getClass().getName()));
                 return null;
             }
@@ -1944,7 +1986,6 @@ public class JumpToFirstMessageHook {
                     ? ClassLoader.getSystemClassLoader() : loader;
             String[][] candidates = {
                     {"kotlin.coroutines.EmptyCoroutineContext", "INSTANCE"},
-                    {"X.01sw", "A00"},
             };
             for (String[] candidate : candidates) {
                 try {
@@ -1965,9 +2006,27 @@ public class JumpToFirstMessageHook {
                     // Next candidate: the host shape differs, stay fail-safe.
                 }
             }
+            String renamed = emptyContextClass;
+            if (renamed != null) {
+                try {
+                    Class<?> type = Class.forName(renamed, false, useLoader);
+                    for (Field field : type.getDeclaredFields()) {
+                        if (!java.lang.reflect.Modifier.isStatic(field.getModifiers())
+                                || field.getType() != type) continue;
+                        field.setAccessible(true);
+                        Object value = field.get(null);
+                        if (value != null) {
+                            emptyContext = value;
+                            return value;
+                        }
+                    }
+                } catch (Throwable ignored) {
+                    // Fall through to the not-found log.
+                }
+            }
             if (!emptyContextLogged) {
                 emptyContextLogged = true;
-                ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ compose dummy continuation: no empty"
+                ModuleLog.line("(Eclipse 2 | JumpFirst) ⚠️ compose dummy continuation: no empty"
                         + " coroutine context found, getContext() returns null");
             }
             return null;
@@ -2029,7 +2088,7 @@ public class JumpToFirstMessageHook {
      * name is ever assumed. Stock no-arg boolean accessors come first (the descriptor
      * is checked, not just the name), then a structural scan of the manager hierarchy
      * for any no-arg boolean method whose name carries "reverse", then a boolean field
-     * whose name carries "reverse". Unknown when nothing matches — callers then log
+     * whose name carries "reverse". Unknown when nothing matches - callers then log
      * the direction as unknown instead of guessing an end.
      */
     private static ReverseInfo reverseInfoOf(Object manager) {
@@ -2195,7 +2254,7 @@ public class JumpToFirstMessageHook {
 
     /**
      * The list's adapter: the getter first; when it yields nothing, the declared adapter
-     * field on the RecyclerView superclass chain (read even when null — a host that
+     * field on the RecyclerView superclass chain (read even when null - a host that
      * cleared its adapter is adapter-less, and no other field should be guessed at).
      * Only when no such field is declared at all (a renamed-field build) does the bounded
      * scan below look for a superclass field holding an adapter-shaped value.
@@ -2243,7 +2302,7 @@ public class JumpToFirstMessageHook {
         return ref;
     }
 
-    /** Whether [value] walks and quacks like a list adapter — and not like a layout
+    /** Whether [value] walks and quacks like a list adapter - and not like a layout
      *  manager, which also reports an item count but is never the adapter. */
     private static boolean looksLikeAdapter(Object value) {
         if (value instanceof View) return false;
@@ -2350,8 +2409,13 @@ public class JumpToFirstMessageHook {
                 || value instanceof String
                 || value instanceof Number
                 || value instanceof Boolean
-                || value.getClass().getPackageName() != null
-                        && value.getClass().getPackageName().startsWith("java.");
+                || fromJava(value.getClass());
+    }
+
+    /** A class of Java itself, or an array of one. Class.getPackageName needs Android 12. */
+    static boolean fromJava(Class<?> type) {
+        while (type.isArray()) type = type.getComponentType();
+        return type.isPrimitive() || type.getName().startsWith("java.");
     }
 
     /** A message's send time in epoch millis (any of seconds/millis/micros), or 0. */
@@ -2457,8 +2521,7 @@ public class JumpToFirstMessageHook {
         for (Field f : allFields(type)) {
             Class<?> inner = f.getType();
             if (inner.isPrimitive() || inner == String.class || inner == Number.class
-                    || inner.getPackageName() != null
-                            && inner.getPackageName().startsWith("java.")) continue;
+                    || fromJava(inner)) continue;
             Field direct = timeFieldFor(inner);
             if (direct != null) {
                 try {
@@ -2491,7 +2554,7 @@ public class JumpToFirstMessageHook {
             ViewAnimator row = endRow(list);
             return row == null ? END_NONE : row.getDisplayedChild();
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ endState: " + t);
+            ModuleLog.error("(Eclipse 2 | JumpFirst) ⚠️ endState: " + t);
             return END_NONE;
         }
     }
@@ -2503,10 +2566,10 @@ public class JumpToFirstMessageHook {
             View shown = row == null ? null : row.getCurrentView();
             View tappable = shown == null ? null : firstListened(shown);
             if (tappable == null) return false;
-            ModuleLog.line("(Eclipse2|JumpFirst) tapping Instagram's old-end row (child " + row.getDisplayedChild() + ")");
+            ModuleLog.line("(Eclipse 2 | JumpFirst) tapping Instagram's old-end row (child " + row.getDisplayedChild() + ")");
             return tappable.performClick();
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ pressEnd: " + t);
+            ModuleLog.error("(Eclipse 2 | JumpFirst) ⚠️ pressEnd: " + t);
             return false;
         }
     }
@@ -2556,8 +2619,8 @@ public class JumpToFirstMessageHook {
 
     /** What one search of the thread screen found: the usable list (some count source
      *  holds rows), how many lists were seen and how many of them nest inside another
-     *  list, and the biggest list overall — with its layout manager and adapter classes
-     *  and the count source that reported its rows — for the log when none is usable. */
+     *  list, and the biggest list overall - with its layout manager and adapter classes
+     *  and the count source that reported its rows - for the log when none is usable. */
     private static final class ListSearch {
         View list;
         int candidates;
@@ -2597,8 +2660,8 @@ public class JumpToFirstMessageHook {
 
     /**
      * Searches [root] for the message list: the biggest RecyclerView holding rows, in any
-     * thread mode. The walk descends recursively through every descendant — including a
-     * RecyclerView's own children, past item decorations and clip-path views — so a list
+     * thread mode. The walk descends recursively through every descendant - including a
+     * RecyclerView's own children, past item decorations and clip-path views - so a list
      * nested inside another list (for example under a fading-edge container) is collected
      * and scored as its own candidate by area and row count; the biggest candidate's
      * parent class is kept for the log. Ties go to the candidate running in the thread

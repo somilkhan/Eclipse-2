@@ -21,7 +21,7 @@ import org.junit.Test;
  * UIHookManager is guarded the same way.
  */
 public class ModuleInstallIsolationTest {
-    private static final Pattern GATED = Pattern.compile("^if \\(!(?:skip|skipDexKit)\\(\"[^\"]+\"\\)\\)\\s*.+;\\s*(//.*)?$");
+    private static final Pattern GATED = Pattern.compile("^if \\(!skip\\(\"[^\"]+\"\\)\\)\\s*.+;\\s*(//.*)?$");
     private static final Pattern ISOLATED = Pattern.compile("^isolatedInstall\\(\"[^\"]+\",\\s*\\(\\)\\s*->\\s*.+\\);\\s*(//.*)?$");
 
     private static List<String> moduleLines() throws Exception {
@@ -54,7 +54,7 @@ public class ModuleInstallIsolationTest {
         List<String> lines = moduleLines();
         for (int i = 0; i < lines.size(); i++) {
             String l = lines.get(i).trim();
-            boolean looksLikeInstall = l.contains("if (!skip(\"") || l.contains("if (!skipDexKit(\"") || l.startsWith("isolatedInstall(\"");
+            boolean looksLikeInstall = l.contains("if (!skip(\"") || l.startsWith("isolatedInstall(\"");
             if (looksLikeInstall && !GATED.matcher(l).matches() && !ISOLATED.matcher(l).matches()) {
                 bad.add("Module.java:" + (i + 1) + ": " + l);
             }
@@ -83,7 +83,7 @@ public class ModuleInstallIsolationTest {
             if (l.startsWith("} catch")) {
                 for (int j = i + 1; j < lines.size() && j < i + 4; j++) {
                     String log = lines.get(j).trim();
-                    if (log.contains("ModuleLog.line")) return log;
+                    if ((log.contains("ModuleLog.line") || log.contains("ModuleLog.error"))) return log;
                 }
                 break;
             }
@@ -165,7 +165,7 @@ public class ModuleInstallIsolationTest {
         assertTrue("gate block must log one ModuleLog.line",
                 lines.get(gate + 1).trim().contains("ModuleLog.line"));
         // C-18: after the one log line the gate registers the silent
-        // framework-signal responder (no feature installs), then returns —
+        // framework-signal responder (no feature installs), then returns - 
         // all before CrashReporter/installs below.
         int signal = indexOfLine(lines, "registerLegacyFrameworkSignal();");
         int gateReturn = -1;
@@ -194,7 +194,7 @@ public class ModuleInstallIsolationTest {
             if (l.contains("ModalActivity")) break;
             if (l.startsWith("} catch")) {
                 for (int j = i + 1; j < lines.size() && j < i + 4; j++) {
-                    if (lines.get(j).contains("ModuleLog.line")) log = lines.get(j).trim();
+                    if ((lines.get(j).contains("ModuleLog.line") || lines.get(j).contains("ModuleLog.error"))) log = lines.get(j).trim();
                 }
                 break;
             }

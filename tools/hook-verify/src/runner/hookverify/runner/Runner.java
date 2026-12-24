@@ -25,8 +25,7 @@ import java.util.regex.Pattern;
 
 /**
  * Runs inside the module's class loader. Reads the install sequence straight out of
- * Xposed/Module.java (every {@code if (!skip("Key")) ...;} or
- * {@code if (!skipDexKit("Key")) ...;} statement), then executes each call
+ * Xposed/Module.java (every {@code if (!skip("Key")) ...;} statement), then executes each call
  * against the real DexKit bridge and the synthesised Instagram class loader.
  */
 public final class Runner {
@@ -35,11 +34,11 @@ public final class Runner {
         StepSpec(String key, String expr, int line) { this.key = key; this.expr = expr; this.line = line; }
     }
 
-    private static final Pattern SKIP = Pattern.compile("if \\(!(?:skip|skipDexKit)\\(\"([^\"]+)\"\\)\\)\\s*(.+?);\\s*(//.*)?$");
-    /** {@code pikoInstall("Key", () -> <call>);} — one-try-per-hook form used for the Piko ports. */
+    private static final Pattern SKIP = Pattern.compile("if \\(!skip\\(\"([^\"]+)\"\\)\\)\\s*(.+?);\\s*(//.*)?$");
+    /** {@code pikoInstall("Key", () -> <call>);} - one-try-per-hook form used for the Piko ports. */
     private static final Pattern PIKO = Pattern.compile("(?:pikoInstall|isolatedInstall)\\(\"([^\"]+)\",\\s*\\(\\)\\s*->\\s*(.+?)\\);\\s*(//.*)?$");
     /** Any line that gates an install on a skip key; used to catch install forms the parser misses. */
-    private static final Pattern INSTALL_LINE = Pattern.compile("(if \\(!(?:skip|skipDexKit)\\(\"|^(?:pikoInstall|isolatedInstall)\\(\")");
+    private static final Pattern INSTALL_LINE = Pattern.compile("(if \\(!skip\\(\"|^(?:pikoInstall|isolatedInstall)\\(\")");
     private static final Pattern NEW_CALL = Pattern.compile("^new ([\\w.]+)\\(([^)]*)\\)\\.(\\w+)\\(([^)]*)\\)$");
     private static final Pattern CALL = Pattern.compile("^([\\w.]+)\\.(\\w+)\\((.*)\\)$");
 
@@ -175,7 +174,9 @@ public final class Runner {
         try {
             Class<?> t = Class.forName("io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker", true, moduleLoader);
             java.util.Map<String, Boolean> status = (java.util.Map<String, Boolean>) t.getMethod("getStatus").invoke(null);
-            Field fh = t.getDeclaredField("hooked"), fb = t.getDeclaredField("broken");
+            Field fh = t.getDeclaredField("hooked"), fb = t.getDeclaredField("broken"), fm = t.getDeclaredField("missing");
+            fm.setAccessible(true);
+            java.util.Set<String> missing = (java.util.Set<String>) fm.get(null);
             fh.setAccessible(true);
             fb.setAccessible(true);
             java.util.Set<String> hooked = (java.util.Set<String>) fh.get(null), broken = (java.util.Set<String>) fb.get(null);
@@ -183,7 +184,7 @@ public final class Runner {
             synchronized (status) { keys.addAll(status.keySet()); }
             synchronized (broken) { keys.addAll(broken); }
             for (String k : keys) {
-                String st = hooked.contains(k) ? "HOOKED" : broken.contains(k) ? "BROKEN" : "SILENT";
+                String st = hooked.contains(k) ? "HOOKED" : missing.contains(k) ? "MISSING" : broken.contains(k) ? "BROKEN" : "SILENT";
                 Recorder.features.add(new String[]{k, st});
             }
         } catch (Throwable e) {
@@ -255,7 +256,11 @@ public final class Runner {
             case "dexKitBridge": return bridge;
             case "lpparam.classLoader":
             case "hostClassLoader":
-            case "classLoader": return igLoader;
+            case "classLoader":
+            case "context.getClassLoader()": return igLoader;
+            // The Application context the Module hands to post-attach installs; the mock one is enough
+            // for installs that only read resources or prefs from it.
+            case "context": return new android.app.Application();
             case "moduleSourceDir": return moduleSource;
             case "hostApplication": return new android.app.Application(); // mockable android.jar
             case "lpparam": {
@@ -344,7 +349,9 @@ public final class Runner {
     static final String APP_CAST = "(android.app.Application) param.thisObject";
 
     void execute(StepSpec s) throws Exception {
-        String expr = s.expr.replace(APP_CAST, "hostApplication");
+        // context.getClassLoader() is Instagram's loader; folded first so the call patterns, which
+        // take no nested parentheses, still match.
+        String expr = s.expr.replace(APP_CAST, "hostApplication").replace("context.getClassLoader()", "lpparam.classLoader");
         Matcher n = NEW_CALL.matcher(expr);
         if (n.matches()) {
             Class<?> c = Class.forName(resolveClass(n.group(1)), true, moduleLoader);

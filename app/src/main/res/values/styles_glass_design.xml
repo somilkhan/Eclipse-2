@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Glass design: applied on top of the normal theme when "Glass design" is on (see
+     GlassStyle). It only swaps component styles to their translucent variants; colours
+     still come from the IE palette tokens, so every palette keeps working. -->
+<resources>
+
+    <style name="ThemeOverlay.IE.GlassDesign" parent="IEStyleRoot">
+        <item name="ieGlassEffects">true</item>
+        <item name="android:windowBackground">@drawable/bg_glass_mesh</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.IE.Dialog.Glass</item>
+        <item name="bottomNavigationStyle">@style/Widget.IE.Glass.BottomNav</item>
+        <item name="materialCardViewStyle">@style/Widget.IE.Glass.Card</item>
+        <item name="chipStyle">@style/Widget.IE.Glass.Chip</item>
+    </style>
+
+    <style name="Widget.IE.Glass.BottomNav" parent="Widget.IE.M3.BottomNav">
+        <item name="android:background">@drawable/bg_glass_nav</item>
+        <item name="backgroundTint">@null</item>
+        <item name="itemActiveIndicatorStyle">@style/Widget.IE.Glass.BottomNav.Indicator</item>
+    </style>
+
+    <style name="Widget.IE.Glass.BottomNav.Indicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:width">60dp</item>
+        <item name="android:height">32dp</item>
+        <item name="android:color">?attr/ieGlassIndicator</item>
+    </style>
+
+    <style name="Widget.IE.Glass.Card" parent="Widget.IE.Card">
+        <item name="cardBackgroundColor">?attr/ieGlassFillRaised</item>
+        <item name="cardCornerRadius">@dimen/glass_card_radius</item>
+        <item name="strokeColor">?attr/ieGlassRim</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
+    <style name="Widget.IE.Glass.Chip" parent="Widget.IE.Chip">
+        <item name="chipBackgroundColor">?attr/ieGlassFillRaised</item>
+        <item name="chipStrokeColor">?attr/ieGlassOutline</item>
+    </style>
+
+    <!-- Section header above a glass group: the prototype's .group-label (13px/600,
+         0.13em tracking) in the palette's secondary text colour. -->
+    <style name="TextAppearance.IE.Glass.Section" parent="TextAppearance.IE.M3.Section">
+        <item name="android:textSize">@dimen/glass_header_text_size</item>
+        <item name="android:textColor">?attr/ieOnSurfaceVariant</item>
+        <item name="android:letterSpacing">0.13</item>
+    </style>
+
+</resources>

@@ -11,25 +11,19 @@ public class ReleaseVersionTest {
 
     @Test
     public void versionIs1StableAboveOriginalBeta() {
-        assertEquals("1.0.1", BuildConfig.VERSION_NAME);
-        assertEquals(28, BuildConfig.VERSION_CODE);
+        assertEquals(BuildConfig.VERBOSE_LOG ? "1.0.2 Debug" : "1.0.2", BuildConfig.VERSION_NAME);
+        // 100 was online for a day and OTA 1 belongs to it; 101 is the tester build; 102 was 1.0.0.
+        assertEquals(BuildConfig.VERBOSE_LOG && !BuildConfig.DEBUG ? 101 : 103, BuildConfig.VERSION_CODE);
         assertTrue("must update over the original 0.8.3 beta (code 21)", BuildConfig.VERSION_CODE > 21);
     }
 
     @Test
     public void targetsMatchTheCompatibilityLists() {
-        // Release compatibility target; stable = newest checked stable.
-        assertEquals("459.0.0.47.68", ExportBrand.TARGET_INSTAGRAM);
-        assertEquals("459.0.0.47.68", ExportBrand.STABLE_INSTAGRAM);
+        assertEquals("460.0.0.30.74", ExportBrand.TARGET_INSTAGRAM);
         assertEquals(ExportBrand.TARGET_INSTAGRAM, IgCompat.CHECKED_OFFLINE[0]);
-        assertTrue(java.util.Arrays.asList(IgCompat.CHECKED_OFFLINE).contains(ExportBrand.STABLE_INSTAGRAM));
-        assertTrue(java.util.Arrays.asList(IgCompat.CHECKED_OFFLINE).contains("458.0.0.0.67"));
-        assertTrue(java.util.Arrays.asList(IgCompat.CHECKED_OFFLINE).contains("457.0.0.55.73"));
-        // No build of this release has been run on a device yet; don't claim one.
-        assertEquals(0, IgCompat.DEVICE_TESTED.length);
-        assertEquals("https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-459-0-0-47-68-release/",
-                ExportBrand.apkMirrorUrl(ExportBrand.STABLE_INSTAGRAM));
-        assertEquals("https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-459-0-0-47-68-release/",
+        // Only the builds 1.0.0 really ran on with a phone: 460 (rooted) and 459 (no-root copies).
+        assertEquals(java.util.Arrays.asList("460.0.0.30.74", "459.0.0.39.68"), java.util.Arrays.asList(IgCompat.DEVICE_TESTED));
+        assertEquals("https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-460-0-0-30-74-release/",
                 ExportBrand.apkMirrorUrl(ExportBrand.TARGET_INSTAGRAM));
     }
 

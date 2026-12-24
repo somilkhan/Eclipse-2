@@ -87,9 +87,19 @@ public final class UnsentRetentionState {
      */
     public synchronized int reconcile(Object threadEntry, List<Object> live,
             List<? extends List<Object>> deltas, Validator validator) {
+        return reconcile(threadEntry, live, deltas, validator, null);
+    }
+
+    /**
+     * @param only when {@code live} is just a part of the thread: the ids that belong to that part.
+     *             A kept message outside it is still in the thread and must not be added again.
+     */
+    public synchronized int reconcile(Object threadEntry, List<Object> live, List<? extends List<Object>> deltas,
+            Validator validator, java.util.Set<String> only) {
         if (live == null || validator == null) { clearOwner(threadEntry); return 0; }
         int added = 0;
         for (Record record : snapshot(threadEntry)) {
+            if (only != null && !only.contains(record.messageId)) continue;
             boolean present = false, valid = true;
             int insertionIndex = -1;
             IdentityHashMap<Object, Boolean> receivedDeltas = new IdentityHashMap<>();
@@ -158,6 +168,14 @@ public final class UnsentRetentionState {
     }
 
     public synchronized int size() { return messageCount; }
+
+    /** True when a message with this id is retained in any thread entry. */
+    public synchronized boolean containsMessage(String messageId) {
+        if (messageId == null || messageCount == 0) return false;
+        for (LinkedHashMap<String, Record> records : byEntry.values())
+            if (records.containsKey(messageId)) return true;
+        return false;
+    }
 
     /** Feature-off must revoke session-only protection without deleting saved history. */
     public synchronized void clear() {

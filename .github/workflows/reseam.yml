@@ -1,7 +1,7 @@
 name: Reseam bundle
 
 # Builds the reseam bundle and the module APK it embeds. This is the only CI coverage for
-# reseam/ — the root Gradle build does not include that separate project.
+# reseam/: the root Gradle build does not include that separate project.
 #
 # Required for a signed bundle (optional on pull requests from forks):
 #   secret BUNDLE_SIGNING_KEY_B64       reseam bundle key, base64 of ~/.reseam/bundle-signing.key
@@ -31,19 +31,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      # The module's patcher jar (app/libs/lspatch-v1.2-487-patcher.jar) is Java 21
+      # The module's patcher jar (app/libs/lspatch-v1.2-492-patcher.jar) is Java 21
       # bytecode, so the module build needs JDK 21 too, not just the LSPatch step below.
       - name: Set up JDK 21 (module + bundle)
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: 'zulu'
           java-version: '21'
           cache: 'gradle'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.2
         with:
           packages: 'platform-tools'
 
@@ -71,6 +71,8 @@ jobs:
       # Keep the CLI in step with the plugin version declared in reseam/settings.gradle.kts.
       - name: Install reseam CLI
         id: reseam
+        env:
+          HAS_KEYS: ${{ secrets.BUNDLE_SIGNING_KEY_B64 != '' && '1' || '' }}
         run: |
           version=$(sed -n 's/.*id("app.reseam.workspace") version "\(.*\)".*/\1/p' reseam/settings.gradle.kts)
           [ -n "$version" ] || { echo "::error::could not read the reseam plugin version"; exit 1; }
@@ -79,6 +81,13 @@ jobs:
           if ! curl -fsSL --retry 3 --retry-all-errors -o "$bin" "https://cdn.reseam.app/engine/v$version/reseam-linux-x64"; then
             echo "::error::https://cdn.reseam.app/engine/v$version/reseam-linux-x64 is not downloadable. The CDN prunes old releases; bump id(\"app.reseam.workspace\") in reseam/settings.gradle.kts to a current one."
             exit 1
+          fi
+          if want=$(bash .github/scripts/reseam-cli-hash.sh "$version"); then
+            echo "$want  $bin" | sha256sum -c -
+          elif [ -n "$HAS_KEYS" ]; then
+            echo "::error::reseam/cli.sha256 has no hash for $version. See RELEASING.md."; exit 1
+          else
+            echo "::warning::reseam/cli.sha256 has no hash for $version; running it unchecked, without any key."
           fi
           chmod +x "$bin"
           got=$("$bin" --version | awk '{print $2}')
@@ -120,9 +129,9 @@ jobs:
           BUNDLE_FILE: reseam/${{ steps.bundle.outputs.file }}
         run: |
           unzip -p "$BUNDLE_FILE" manifest.toml > "$RUNNER_TEMP/manifest.toml"
-          grep -Fq 'id = "app.eclipse2.patches.instagram.embeddedEclipse2"' "$RUNNER_TEMP/manifest.toml" \
-            || { echo "::error::embeddedEclipse2 is missing from $BUNDLE_FILE"; cat "$RUNNER_TEMP/manifest.toml"; exit 1; }
-          echo "ok: embeddedEclipse2 is declared in $BUNDLE_FILE"
+          grep -Fq 'id = "app.instaeclipse.patches.instagram.embeddedInstaEclipse"' "$RUNNER_TEMP/manifest.toml" \
+            || { echo "::error::embeddedInstaEclipse is missing from $BUNDLE_FILE"; cat "$RUNNER_TEMP/manifest.toml"; exit 1; }
+          echo "ok: embeddedInstaEclipse is declared in $BUNDLE_FILE"
 
       # The patched APK cannot be built from repository contents: Instagram itself is not
       # redistributable. Set IG_APK_URL (or pass workflow_dispatch.instagram_apk_url) to run the
@@ -141,7 +150,7 @@ jobs:
       # module's own patcher jar; the job already runs JDK 21 (see the first setup step).
       - name: Set up JDK 21 for LSPatch
         if: steps.ig.outputs.url != '' && steps.bundle.outputs.signed == 'true'
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: 'zulu'
           java-version: '21'
@@ -174,27 +183,27 @@ jobs:
             --bundle "$BUNDLE_FILE" \
             --trust "$trust" \
             --preset none \
-            --enable app.eclipse2.patches.instagram.embeddedEclipse2 \
-            --option "app.eclipse2.patches.instagram.embeddedEclipse2.module=$module" \
+            --enable app.instaeclipse.patches.instagram.embeddedInstaEclipse \
+            --option "app.instaeclipse.patches.instagram.embeddedInstaEclipse.module=$module" \
             --keystore "$keystore" \
             --keystore-password "$KEYSTORE_PASSWORD" \
-            --output "$RUNNER_TEMP/eclipse2-reseam.apks"
-          ls -l "$RUNNER_TEMP/eclipse2-reseam.apks"
-          echo "file=$RUNNER_TEMP/eclipse2-reseam.apks" >> "$GITHUB_OUTPUT"
+            --output "$RUNNER_TEMP/instaeclipse-reseam.apks"
+          ls -l "$RUNNER_TEMP/instaeclipse-reseam.apks"
+          echo "file=$RUNNER_TEMP/instaeclipse-reseam.apks" >> "$GITHUB_OUTPUT"
 
       - name: Skip patched APK for an unsigned bundle
         if: steps.ig.outputs.url != '' && steps.bundle.outputs.signed != 'true'
         run: echo "::warning title=Patched APK skipped::Set BUNDLE_SIGNING_KEY_B64; reseam patch refuses an unsigned bundle."
 
       - name: Upload module APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: reseam-module-apk
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
       - name: Upload reseam bundle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: reseam-bundle
           path: reseam/${{ steps.bundle.outputs.file }}
@@ -202,9 +211,9 @@ jobs:
 
       - name: Upload patched Instagram APK
         if: steps.patched.outputs.file != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: eclipse2-reseam-apks
+          name: instaeclipse-reseam-apks
           path: ${{ steps.patched.outputs.file }}
           if-no-files-found: error
 

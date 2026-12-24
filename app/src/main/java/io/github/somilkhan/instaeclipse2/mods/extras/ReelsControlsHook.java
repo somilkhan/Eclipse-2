@@ -56,7 +56,10 @@ public class ReelsControlsHook {
             }
             return null;
         });
-        if (gate == null) return;
+        if (gate == null) {
+            FeatureStatusTracker.setMissing("reelsAutoScroll");
+            return;
+        }
         XposedBridge.hookMethod(gate, new XC_MethodHook() {
             @Override
             protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
@@ -90,7 +93,7 @@ public class ReelsControlsHook {
                     if (!(pager.get(param.thisObject) instanceof View vp)) return;
                     // A main-thread cache miss inside setEnabled kicks a background
                     // resolve and returns false this bind (LazyScanGuard); only count
-                    // it as a failure when the lock is actually on — with it off the
+                    // it as a failure when the lock is actually on - with it off the
                     // flag is already in its default state and nothing was attempted.
                     if (!ViewPager2Input.setEnabled(vp, !FeatureFlags.reelsLockScroll) && !failLogged) {
                         failLogged = true;
@@ -102,6 +105,8 @@ public class ReelsControlsHook {
             });
             FeatureStatusTracker.setHooked("reelsLockScroll");
             ModuleLog.line(TAG + "✅ pager " + bind.getDeclaringClass().getName() + "." + pager.getName());
+        } else {
+            FeatureStatusTracker.setMissing("reelsLockScroll");
         }
 
         // Pull-to-refresh on top of the Reels pager would still reload the feed.
@@ -114,7 +119,7 @@ public class ReelsControlsHook {
                 }
             });
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "refresh layout hook failed: " + t);
+            ModuleLog.error(TAG + "refresh layout hook failed: " + t);
         }
     }
 

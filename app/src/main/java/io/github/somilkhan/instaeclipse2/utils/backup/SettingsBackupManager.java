@@ -64,6 +64,11 @@ public class SettingsBackupManager {
                 : io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.ALL) {
             s.put(ce.key, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.value(ce));
         }
+        // Per-design story ring speeds (Sync off): kept in RingArt.SPEEDS, not FeatureFlags fields.
+        int[] speeds = io.github.somilkhan.instaeclipse2.ui.seekbar.RingArt.SPEEDS;
+        for (int i = 0; i < speeds.length; i++) {
+            if (speeds[i] >= 0) s.put(io.github.somilkhan.instaeclipse2.utils.ipc.ModuleReplies.RING_SPEED_PREFIX + i, speeds[i]);
+        }
         JSONObject root = new JSONObject();
         root.put("version", VERSION);
         root.put("settings", s);
@@ -82,9 +87,23 @@ public class SettingsBackupManager {
         Map<String, Object> parsed = SettingsRestore.parse(json);
         boolean locked = SettingsRestore.isLocked(FeatureFlags.isExtremeMode, FeatureFlags.focusLockUntil,
                 System.currentTimeMillis());
-        Map<String, Object> staged = stage(SettingsRestore.filterLocked(parsed, locked));
+        // A backup never switches a passcode lock off: that needs the passcode, in the Lock menu.
+        boolean passcode = FeatureFlags.lockDirectPasscode != null && !FeatureFlags.lockDirectPasscode.isEmpty();
+        Map<String, Object> kept = io.github.somilkhan.instaeclipse2.utils.core.LockGuard.keepLocksOn(
+                SettingsRestore.filterLocked(parsed, locked), SettingsBackupManager::lockOn, passcode);
+        Map<String, Object> staged = stage(kept);
         apply(staged);
         return staged.size();
+    }
+
+    /** The lock switch as it is now (FeatureFlags field, else catalog switch). */
+    private static boolean lockOn(String key) {
+        switch (key) {
+            case "lockWholeApp": return FeatureFlags.lockWholeApp;
+            case "lockDirectMessages": return FeatureFlags.lockDirectMessages;
+            case "lockSavedCollections": return FeatureFlags.lockSavedCollections;
+            default: return io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.raw(key);
+        }
     }
 
     /**
@@ -97,6 +116,11 @@ public class SettingsBackupManager {
         for (Map.Entry<String, Object> e : parsed.entrySet()) {
             String key = e.getKey();
             Field f = fields.get(key);
+            if (f == null && io.github.somilkhan.instaeclipse2.utils.ipc.ModuleReplies.ringSpeedDesign(key) >= 0) {
+                // parse() already checked the type and range
+                if (e.getValue() instanceof Integer) out.put(key, e.getValue());
+                continue;
+            }
             if (f == null) {
                 Object cv = stageCatalog(key, e.getValue());
                 if (cv != null) out.put(key, cv);
@@ -151,6 +175,11 @@ public class SettingsBackupManager {
     private static void apply(Map<String, Object> staged) {
         Map<String, Field> fields = backupFields();
         for (Map.Entry<String, Object> e : staged.entrySet()) {
+            int design = io.github.somilkhan.instaeclipse2.utils.ipc.ModuleReplies.ringSpeedDesign(e.getKey());
+            if (design >= 0) {
+                setRingSpeed(design, (Integer) e.getValue());
+                continue;
+            }
             if (!fields.containsKey(e.getKey())) {
                 io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.set(e.getKey(), e.getValue());
                 continue;
@@ -161,5 +190,14 @@ public class SettingsBackupManager {
                 // stage() only returns values of the field's type
             }
         }
+    }
+
+    /** One design's ring speed into RingArt.SPEEDS (grown when needed), saved by saveAllFlags. */
+    static void setRingSpeed(int design, int speed) {
+        int[] now = io.github.somilkhan.instaeclipse2.ui.seekbar.RingArt.SPEEDS;
+        int[] next = java.util.Arrays.copyOf(now, Math.max(now.length, design + 1));
+        for (int i = now.length; i < next.length; i++) next[i] = -1;
+        next[design] = speed;
+        io.github.somilkhan.instaeclipse2.ui.seekbar.RingArt.SPEEDS = next;
     }
 }

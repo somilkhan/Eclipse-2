@@ -1,366 +1,106 @@
 # Changelog
 
-## Unreleased
+## 1.0.2 (versionCode 103), for Instagram 460.0.0.30.74 and 459.0.0.39.68
 
-## 1.0.1 (versionCode 28) — for Instagram 457.0.0.55.73
+Built on InstaEclipse 1.0. Eclipse 2 now follows the upstream InstaEclipse (IE) releases directly.
 
-Patch release with fixes only.
+### New
+- **Liquid Glass everywhere.** Glass search and profile bars, Explore and Profile top bars, story reply bar, pop-up menus and sheets, glass call screen, and a Bar size control in Liquid glass settings.
+- **Cosmetics.** One menu for characters, like animations, story rings, fonts and emoji, with live previews. Characters on the story bar and double-tap like, typing pearls, chat scenes and more (Duck, Cat, Koi, Reaper and the countries are built in, 25 more come as hosted packs).
+- **Chat wallpapers.** Live shader wallpapers from a hosted catalog, or your own picture, for DMs.
+- **Reels seek bar** designs and like animations, including country designs.
+- **Unsent messages, Instants and History** menus, message box upgrades and a fuller unsent options set.
+- **Fonts and emoji** from the server, with free downloads.
+- **Patch Instagram as a separate app** (no root): a copy under its own name next to the official one, with its own signing key backup.
+- **Home** shows the hosted Instagram list, tells you when a newer supported Instagram is out, and gets the glass dashboard card.
 
-### Fixes
+### Fixed
+- Seek bar studio: tapping the Like chip no longer crashes.
+- Links opened from the people strip no longer crash.
+- Settings restore with a passcode set no longer fails on number settings.
+- Online status hiding covers the start of Instagram too.
 
-- **Feed:** following-only mode installs its hook earlier, shows at runtime whether it is active, and retries a failed lookup after a short cache instead of staying missing.
-- **Feed:** suggested rows are hidden correctly in wrapped and follow-button units. (#95)
-- **Comments:** comment media downloads work again, including photos and GIFs, and no longer depend on the copy option. (#83)
-- **Comments:** the comment popup opens in the right activity, and profile pictures stay out of comment media downloads. (#96)
-- **Appearance:** turning rounded corners off restores every clipped media view. (#84)
-- **Appearance:** color and preset picks are saved immediately, so custom colors persist. (#82)
-- **Developer options:** the screen no longer crashes when DexKit fails to initialize. (#85)
-- **Backup:** JSON override imports work again. (#79)
+### Thanks
+- Built on [InstaEclipse](https://git.eclipsemods.com/eclipse/InstaEclipse) by [ReSo7200](https://discord.com/users/921662483712864306) (`reso7200` on Discord) and Abdul.
 
-## 1.0.0 (versionCode 27) — for Instagram 457.0.0.55.73
+## 1.0.0 (versionCode 102), for Instagram 460.0.0.30.74 and 459.0.0.39.68
 
-First stable release, built on libxposed API 102.
+The first stable release. It installs over 0.8.3 and keeps your settings.
 
-### Highlights
+### Before you update
+- With root you need **Vector 2.2 or newer**. Frameworks that only support the classic Xposed API stay on 0.8.3-L.
+- Without root, patch Instagram once more after updating the app. It installs over your patched Instagram. Until then, downloads and settings sync are paused in it.
+- Get Instagram from APKMirror, not the Play Store. Home shows which Instagram versions are supported and links to the right one.
 
-- **Xposed framework:** moved to libxposed API 102. You need an LSPosed build with API 102 support.
-- **Eclipse menu:** now full-page, with search, List/Grid view, section descriptions and counts, plus pinned Backup, About and Advanced actions.
-- **New options:** privacy, feed, profile, messaging and gesture switches. All new switches are off by default.
-- **Companion app updater:** you can check releases from Help → About, read release notes before downloading, choose stable or pre-release updates, and track or cancel downloads. The app checks integrity, package, version and signing certificate before Android asks you to confirm the install.
-- **Home shortcut:** a "No root?" card on Home opens the in-app patcher (Glass and Material homes).
-- **Community links:** GitHub repository and Telegram group links from Help.
+### The app and setup
+- **New look.** The app and the menu inside Instagram share one design, in light and dark. Search finds every row inside each page, in your language and in English, and opens it.
+- **Guided setup.** The app checks your phone and shows the way that fits it: Vector, Shizuku or neither. Home says honestly whether Eclipse 2 is active in Instagram.
+- **Home knows your Instagram.** It shows if your version is supported, tells you when a newer supported one is out and has a Get Instagram button.
+- **Patching on the phone**, without downloading anything, in clear steps. It continues in the background with a progress pill, checks free space first and explains what went wrong. Afterwards it can clean up, and later it tells you when the patched Instagram needs patching again.
+- **Instagram as a separate app** (no root): a second Instagram under its own name next to the official one. Patching again updates the same copy and keeps its login.
+- **Your own signing key** for the patched Instagram, made on your phone, with a password-protected backup.
+- **Small updates without a new install.** Fixes can arrive when Instagram starts. They are signed, the Updates page shows the one in use, and you can turn them off.
+- **Backup and restore** keep everything, also your lock, ring speeds and chosen looks.
+- **Honest switches.** A feature that doesn't work on your Instagram version is greyed out and says so.
+- **Quick buttons** for the Analyzer and Media Center at the top of the menu, New labels that go away once seen, and a Fix problems group.
+- **Clearer logs.** The release only records errors. Share sends the log with the app version and build, Instagram version, Android version and phone at the top.
+- **18 languages**, a Support page, and contributors with links to their pages.
 
-### Compatibility
+### Liquid glass
+- A **Glass menu** with a live preview and a choice of glass styles. Each surface has its own switch.
+- Glass for the **tab bar** and the **top bars** of Home, Explore and Profile, the search field, and the buttons on profiles.
+- Glass in **chats**: the header, the message bar and the messages, with blur, tint and readable text.
+- Glass **sheets, pop-up menus and share sheet**, the **call screen**, the Reels side buttons, the story reply bar and your own story's buttons.
+- **Bar size**: change the height and width of the tab bar and the size of the selected tab's bubble, with Reset.
 
-- Instagram **457.0.0.55.73**
-- Requires an LSPosed build that supports **libxposed API 102** (Vector 2.2+, LSPosed 2.1+, or LSPatch 1.0+ for the no-root path).
-- 764 unit tests pass in CI (762 passed, 2 skipped).
+### Cosmetics and themes
+- **Characters** for the Reels and feed video seek bar, double-tap like, pull to refresh, story rings, the story progress bar, typing dots and the voice recording wave. Use one for everything or pick one for each place, see it play before you choose, or use your own picture or GIF.
+- **Story ring speed**, from 0.25x to 3x, or still.
+- **Chat wallpapers**: live, moving, characters and countries, or your own picture or video, also from the chat's own menu.
+- **Get more store** with more characters, rings, scenes and wallpapers to download.
+- **Fonts and emoji**: built-in text fonts and emoji packs, and free ones to download.
+- **Themes** for light and dark mode, picked from preview cards. A Restart button instead of a restart on its own.
+- **Edge to edge**: Instagram uses the whole screen, also behind the clock and the navigation buttons. Off by default.
 
-### Good to know
+### Messages
+- **Unsent messages** stay in the chat with an Unsent label, also those unsent while you were offline. Choose which kinds to keep (text, photos, videos, voice messages, GIFs, stickers, shared posts), how many and for how long. Optional: your own unsent messages, saved media, a notification and a lock.
+- **Ghost mode** in one place, with a badge on the DM button while it is on, and separate mark-as-read switches.
+- **Exact active time** and a more accurate active status.
+- **Typing and online alerts**, for everyone or only for people you choose.
+- **Pin more chats** (on your phone only) and **conversation sounds**.
+- **Hide buttons in the message box**: camera, gallery, sticker, voice message. Also hide the call buttons, sharing as a note and Hidden requests.
+- **Turn off** double tap reactions, and the swipe up that turns on vanish mode.
+- **Eclipse 2 button in chats**: choose where it sits.
 
-- **No-root patcher:** patching inside the app works. Installing the patched build over the official Instagram needs the official app uninstalled first, because the patched build carries a different signature.
-- A few edge shapes (some thread types, some feed layouts) can behave differently across Instagram builds. If something looks broken, please report it.
-- A feature showing "not found" right after an Instagram update usually goes away after you clear the DexKit cache (Features → Root → Clear DexKit cache).
+### Downloads, Media Center, Instants and History
+- **Download buttons** on posts, Reels, Stories and in View Once, each with its own switch.
+- **Select posts on a profile** to download them together, and quick carousel download.
+- **Split media by type**, keep the original post date, save to a collection, and a progress notification with Retry.
+- **Media Center**: everything Eclipse 2 downloaded in one place, with who posted it and when, collections, a locked folder and a mini player.
+- **Instants**: keep the ones you open, swipe to the next one, pinch to zoom, a save button, a preview before sending, and allowing screenshots only there.
+- **History** of the posts, Reels, stories, highlights and profiles you looked at. You choose what is kept, after how many seconds, for how long and how much space it uses, with an optional lock. It stays on your phone.
 
-### Report a problem
+### Feed, Reels, stories and profiles
+- **Home on Following** and **full screen Home**. Keep Home in place when you tap its tab again.
+- **Hide Repost and Save**, separately on Home and on other posts.
+- **Turn off gestures** one by one: pull to refresh, swipes between tabs, double tap on comments, pinch to zoom, hold to preview.
+- **Comments** open without the keyboard, and comment GIFs show their name.
+- **Select text** in posts, Reels, comments and bios.
+- **Reels**: resume where you left off, Data saver on mobile data, hold for quality, and normal brightness for HDR videos.
+- **Reels limit**: Reels close after a number of Reels or minutes you type, then open again after a break.
+- **Focus schedule**: pick days and times when only messages work. It can't be changed while it runs.
+- **Stories**: hide the Suggested page between stories.
+- **Analyzer**, much bigger: who's new, who left, who doesn't follow back, a 14-day chart, a keep list, an update log and a lock. It only notes what Instagram already shows you and stays on your phone.
+- **Profiles**: "Follows you" on its own line that also shows when you follow each other, and copy the username with a long press.
 
-Something broken? Open a [GitHub issue](https://github.com/somilkhan/Eclipse-2/issues/new) or report it in the [Telegram group](https://t.me/Eclipse2discussion). Your Instagram version, framework (Vector/LSPosed/LSPatch + version) and a screenshot or logs help a lot.
+### Safer
+- Names, chat titles and ids are kept out of the log, so it is safer to share. Still look through it first.
+- An app lock needs a passcode before it can go on, and turning it off needs the passcode.
+- The patcher checks that every part of the Instagram you picked was made by Meta, and refuses a file made to fill your storage.
+- Another app can't pose as Eclipse 2 to read or change your settings.
+- Downloaded looks and updates are checked before they are used.
+- The raw crash file, which can hold private data, is only saved when you allow it, for one report at a time.
 
-## 0.10.0 (versionCode 25) — for Instagram 457.0.0.55.73
+## 0.8.3
 
-> **Beta release.** CI build and offline compatibility checks passed (776 unit tests). On-device validation is still in progress: the Help → About updater entry and Update Manager screen have been verified on a POCO device; Instagram-side hooks and the updater's download/install flow still need testing.
-
-### Highlights
-
-- **Modern Xposed framework:** migrated to libxposed API 102. Requires an LSPosed build with API 102 support.
-- **Redesigned Eclipse menu:** full-page layout, search, List/Grid view, section descriptions and counts, plus pinned Backup, About and Advanced actions.
-- **More control over Instagram:** new privacy, feed, profile, messaging and gesture options. All new switches are off by default.
-- **Companion app updater:** check releases from Help → About, read release notes before downloading, choose stable or pre-release updates, and track or cancel downloads. Downloads are checked for integrity, package, version and signing certificate before Android's install confirmation.
-- **Community links:** quick access to the GitHub repository and Telegram group from Help.
-
-### New features
-
-- **Themes:** Porcelain, Ocean, Midnight, Pastel, Forest, Earth, Amber and Slate, each with light and dark palettes.
-- **Feed and profile decluttering:** hide selected Follow/Like controls, activity bubbles, audio and “Made with Edits” labels, captions, profile song, bio links, interests/category and banners.
-- **Privacy and messaging:** confirm follow, unfollow and request cancellation; hide selected DM composer controls; show more precise active-time information; avoid saving new recent searches.
-- **Navigation and gestures:** optional full-screen Home/Reels, disable selected swipes, pull-to-refresh, pinch zoom and long-press previews; keep Home's scroll position on re-tap; optionally confirm before refreshing.
-- **Profile and content controls:** hide selected profile tabs and note bubbles, hide interest prompts, and open comments without automatically showing the keyboard.
-- **Downloads:** sort saved media by type and add the missing Download action to the Instagram 457 reel menu.
-
-### Improvements and fixes
-
-- Fixed missing Eclipse icons in module and Instagram media-menu rows.
-- Improved menu navigation, search, section expansion and scroll-position restoration.
-- Improved startup hook installation and caching to avoid repeating lookups for unavailable Instagram properties.
-- Prevented app restarts or memory kills from being treated as hook crashes during installation.
-- Improved hook isolation, diagnostics and feature-state reporting so one failing hook is less likely to affect other features.
-- Added Instagram developer-options access and clearer downloader quality handling under API 102.
-- Improved accessibility: larger touch targets, stronger text contrast and TalkBack support for shortcut rows.
-
-### Compatibility
-
-- Instagram **457.0.0.55.73**
-- Requires an LSPosed build that supports **libxposed API 102**.
-- This release does not claim full MyInsta feature parity. See the parity document for scope and remaining work.
-
-### Testing status
-
-- **CI:** 776 unit tests passed in the release build.
-- **Offline checks:** compatibility and hook-point checks were performed against the target Instagram build.
-- **Device checked:** Help → About updater entry and Update Manager screen.
-- **Still to verify on device:** Instagram hook behavior, injected menu actions, diagnostics and the updater's download, verification and installation flow.
-
-### Not included
-
-Relationship labels (“Follows you”), Media Center, Analyzer 2, Like Protection, History, Security locks, Alerts, Foldable, Browse, in-Instagram download buttons and the remaining MyInsta-only items are not part of this beta.
- 
-## 0.9.1 - 2026-11-28
-
-### Features
-- Root access (opt-in): Features → Tools → Root access. "Use root (if available)" is off by
-  default and is not included in backups. The status shows not rooted / denied / granted, and the
-  check runs off the main thread with a 30 s timeout. When root is on and granted, three actions use
-  it: restart Instagram (`am force-stop`), clear the DexKit hooks cache in every installed supported
-  Instagram, and collect crash reports Instagram could not deliver. The Logs tab can also read the
-  module log straight from Instagram's data folder when its own copy is missing. Every action keeps
-  the old non-root path as a fallback, and the result message says which path was used and whether
-  root was tried and failed. Package names come from a fixed whitelist and are quoted, file names
-  are checked against a strict pattern, and there is no root IPC for other apps. Not tested on a
-  device yet.
-
-### App fixes
-- Home → Restart Instagram ran `su` on every device, even unrooted ones without asking, ignored its
-  result and waited a fixed 400 ms. It now uses root only when opted in, and otherwise opens App info.
-- Features → Tools → Restart App only showed a toast. It now restarts Instagram with root, or opens
-  App info so you can force stop it.
-- Resetting the download or crash report folder kept the old folder's permission forever. It is now
-  released unless the other setting still uses the same folder.
-- Crash reports: a failed write left an empty report file in the folder and failures were not logged.
-  The empty file is removed and every failure is logged. Very long reports are no longer cut in the
-  middle of an emoji.
-- Logs → Clear logs was sent to any app with an Instagram package name, also untrusted ones. It now
-  only goes to trusted Instagram builds, like every other command.
-- Logs showed a 3 second spinner even when no Instagram was asked for logs.
-- Home: the enabled features count missed features that are on by default (e.g. fingerprint
-  unlock), and pinned distraction shortcuts stayed locked after a Focus Lock had run out.
-
-### Fixes
-- Stories → Loop story did nothing on Instagram 458.0.0.0.67 ("expected 1 story completion
-  method, found 0"). Disable swipe for disappearing messages gets a fallback lookup for the
-  458.0.0.0.67 build seen on a device. Both now show as failed in the load toast when they miss.
-- Features that failed to find their Instagram code without saying so now show as failed in the load
-  toast: whole-app lock (it could open unlocked), chat Translate, Hide stories tray and Fancy bio font.
-  Developer options now shows as hooked. Caption copy and custom font log when their setup fails.
-- Ghost mode: the DM and channel Mark as read buttons switched Ghost seen back on if it had been
-  turned off with the quick toggle while the chat was open, and could overwrite a toggle made in
-  the same moment. They now open a short "let seen through" window without touching the setting,
-  and the window closes by itself after 2 seconds if anything goes wrong.
-- Reels → Force reel seek bar did nothing on Instagram 458 ("reel scrubber gate not found").
-  On 458 the `(config, duration, isLong)` wrapper that picked the "show scrubber" flag was inlined
-  into its callers, so there was nothing left to hook. The module now finds the config's
-  show-flags (the booleans every inlined caller reads beyond the shared duration check) and sets
-  them on every config Instagram builds. 457 keeps the old gate hook. Checked offline on
-  458.0.0.0.57; device-tested by maintainer. Reels opened before the switch is turned on keep the
-  old config.
-- Download log on 458 reported `isVideo=not found` although video detection works there through
-  the hashed `video_versions` accessor. The log now names the path that is used.
-- Story follow button (FollowButtons) and the story tray filter failed to install on 457.0.0.55.73
-  (one component's name lookup, one enum `toString()` that throws). Both now resolve offline.
-- Feed → Custom like animation did nothing. Only `LikeActionView` was hooked, but Instagram picks
-  the like animation from `XDTUserActivationMetadataImpl(animation, Boolean enabled, ...)` and
-  plays the plain heart when it is missing or disabled. Its constructor now gets the picked
-  animation and `enabled = TRUE`, as in Piko, and the view uses Instagram's own metadata → render
-  mapping so both agree. Random picks one animation per app start for both. The plain heart
-  (`ARES_LIKE_ACTIVATION`) is no longer offered as a "custom" pick, and names spelled differently
-  in the two enums (AKI_KOICHI / AKI_KOCHI) are matched. The log now shows which layers hooked and
-  the first animation applied.
-
-## 0.9.0 (versionCode 23), for Instagram 458.0.0.0.67
-
-Clone app support, automatic crash reports, the story download fix for Instagram 458 and 19
-new switches ported from Piko. Every new Piko switch is off by default.
-
-> Not yet tested on a device. All of this passed CI (unit tests and build) and the hook points were
-> checked against Instagram 458.0.0.0.57 bytecode. If something breaks, attach the report from the
-> `Crash reports` folder (on by default) to an issue.
-
-### Fixes
-- Story download crash on 458: the Story photo lookup walked up to 7 levels of the selected
-  Media's object graph on the main thread and called every no-arg String/int/long method it met.
-  On 458 those are JNI-backed Pando getters, and Instagram crashed at the Download tap (posts and
-  reels never used this walk). Story and highlight lookups now read fields only; the method probe
-  stays for voice-message thumbnails, where it is still needed.
-
-### Supported apps
-- Added InstaAlpha (`com.instaalpha.android`) next to Instafel (`com.instafel.android`). The
-  unclone builds of both use `com.instagram.android` and were already covered.
-- LSPosed scope (`xposedscope`) now lists every supported package instead of only
-  `com.instagram.android`, so clones are pre-selected when the module is enabled.
-- DM conversation menu hook no longer checks for `com.instagram.android` only.
-- Trusted clones: App settings → "Clone apps" lists installed clones. Trusting one pins its
-  current signing key (SHA-256) in the companion's private prefs (not synced, not backed up).
-  A trusted clone gets live settings sync both ways, downloads into the companion folder and
-  config import; before, all of these were official-Instagram-only ("Companion request denied").
-  A different signer under the same package name is denied until trusted again.
-
-### Crash reports
-- New "Crash reports" section (App settings, default on). When a hooked Instagram crashes, the
-  module writes a report (type, time, app/module/device/Android versions, stack trace, last 400
-  Eclipse 2 log lines) and the companion saves it as `Crash reports/crash_<pkg>_<time>_<kind>.txt`
-  in the chosen folder, else the download folder, else `Download/Eclipse 2/Crash reports`.
-- Java crashes are caught live (`Thread.dispatchUncaughtException`). Native crashes and ANRs are
-  read on the next start from `ApplicationExitInfo` (Android 11+); on Android 12+ the native
-  tombstone is decoded (signal, abort message, crashing-thread backtrace) and the raw
-  `.tombstone.pb` is saved next to it. Undelivered reports stay pending and are retried.
-
-### Settings
-- Ghost Mode master switch: `isGhostModeEnabled` was never tied to the "Enable/disable all"
-  switch, so it was always saved and synced as `false`, even with every Ghost Mode feature on. It
-  now mirrors that switch (on only while all eight Ghost Mode features are on), is recomputed on
-  every settings load and save, and a stale stored value from older builds is corrected.
-
-### Ported from Piko
-Features from [Piko](https://github.com/crimera/piko) (GPL-3.0) that Eclipse 2 did not already
-have, rewritten as Xposed hooks. The hook points were checked against the bytecode of
-Instagram 458.0.0.0.57 (arm64). They have not been tested on a device yet. All switches are off
-by default, and each hook installs nothing and logs a reason when its target is missing.
-- Feed → Hide share button / save button / repost button / like count on posts. These clear the
-  matching flags in the feed post state (`MediaUfiUiState`, X.04d9 on 458) after its constructor
-  runs. The obfuscated fields are matched to their `toString` labels on the first post by
-  flipping each boolean once and restoring it. A label that does not map to exactly one field is
-  left alone. Feed only: on 458 the reels checks are inlined into larger methods. "Hide repost
-  button" only hides the button; "Disable repost" still blocks the repost action.
-- Feed → Hide highlights on profiles: hides `highlights_tray` after
-  `ProfileHeaderBinderGroup.bindView`, and gives back Instagram's own visibility before the next
-  bind.
-- Messages → Hide "Hidden requests": collapses the `pending_threads_spam_folder_row` row when it
-  is inflated.
-- Navigation → Remove empty space under the tab bar: the nav bar size method (strings
-  `config_showNavigationBar` + `_hasNavigationBar_notFound`, one caller, the insets listener)
-  returns 0, Instagram's own "no nav bar" value. Takes effect after Instagram restarts.
-- Not ported, already in Eclipse 2: copy comment, custom font, share domain, nav bar
-  customisation, reels scroll lock, ads, comments, discover people, double-tap like, explore,
-  screenshot detection, stories, story flipping, swipe to camera, typing, autoplay, downloads,
-  follows-you label, hidden chats, feed, create group on share sheet, notes tray, stories tray,
-  suggested content, high-res images, inbox lock, following-only feed, permanent view-once,
-  mark as read, links externally, tracking links, Instants, unsent messages, comment media,
-  theme, dev options, ghost mode, story mentions, build-expired popup, notification fix,
-  exact timestamps.
-- Not ported: reels share/save/like. On 458 those checks are inlined into larger methods.
-
-### Ported from Piko (batch 2)
-The features the first batch skipped, done with method hooks instead of bytecode edits. Hook
-points come from Instagram 458.0.0.0.57 (arm64). They are not device-tested yet, are off by
-default, and each one logs and skips when its target is missing.
-- Stories → Hide Follow button: hides the follow holders in the story header binder and the
-  `StoryFollowButtonViewComponent` views.
-- Reels → Hide Follow button: `FollowButtonBase` views inside a `clips_*` container stay hidden.
-- Stories → Loop stories: the "end of scene" path replays the current item, and the video player
-  seeks to 0 and resumes, instead of moving on.
-- Messages → Disable swipe up for disappearing messages: the swipe gate returns false unless
-  vanish mode is already on, so you can still swipe out of it.
-- Messages → Hide audio and video call buttons: removes the call kinds (`*_CALL`,
-  `COMBINED_CALL_*`, `COLLAPSED_CALL`) from the thread header button list.
-- Stories → Filter stories tray: drops tray items by reel type and by verified or unverified
-  account. Piko's min/max media count filter is not ported.
-- Feed → Custom like animation: `LikeActionView.setUpCustomLikesAnimation` with a picked style or
-  a random one each time. `UNRECOGNIZED` is never used.
-- Stories → Custom story ring size (40–160%): replaces the 66/100 dp sizes in the tray item
-  constructor. Needs an Instagram restart.
-- Reels → Resume where you left off: saves the position when a reel goes out of view and seeks
-  there on the next prepare. Positions under 1 s are not saved.
-- Post menu → Open in external downloader: a post/reel menu row (`SHOP_LANE_DEBUG` carrier,
-  `DEBUG_AD` fallback) that sends the `instagram.com/p/` or `/reel/` link to the set app, or to
-  the share chooser when none is set or that app is missing.
-- Messages → Mark chat as read when you reply: with Ghost seen on, the newest blocked read
-  receipt per chat is held and sent with Instagram's own sender once a message you sent in that
-  chat is confirmed. It does nothing with Ghost seen off.
-- Distraction-free → Focus Lock: Extreme Mode with an end time (1 minute to 3 months), in the
-  in-app dialog and the companion app. When the time is up, the switches unlock and keep their
-  state. Moving the device clock forward ends the lock early.
-
-### Known limits
-- Reels share/save/like hiding and Piko's story-count tray filter are not ported (see #8).
-- Native crash and ANR reports need Android 11+ and are saved on the next Instagram start.
-- New settings text is English only for now.
-
-## 0.8.4 (versionCode 22), for Instagram 457.0.0.55.73
-
-First release of Eclipse 2, the maintained continuation at `somilkhan/Eclipse-2` (original author: ReSo7200).
-Built on 0.8.1 (`contribute/remaining-fork-improvements`).
-
-### Instagram 458 (458.0.0.0.67) hook fixes
-- Instagram 458 deleted the typed per-field getters on its models (Media went from 1368 to 502
-  methods) and renamed `com.instagram.user.model.User` to an obfuscated class. Each model still has
-  one generic `Object x(int)` accessor keyed by the JSON field name's `String.hashCode()`. New
-  `IgModels` helper finds the User class by its `XDTUserDict` type name and reads fields by hash.
-- Fallbacks on top of the old lookups for: hide liked posts, "Follows you" badge, story mentions,
-  story links, story info, caption copy, feed/reel download (carousel, audio, DASH, username,
-  video_versions), HD profile picture, force reel quality, following-only feed, story auto-advance,
-  hero playback speed. All User checks now go through `IgModels`.
-- Post/reel menu download, copy link and media info: on 458 the menu creator no longer holds a
-  Media field, so taps showed "Media not found". The click handler is now read the way Instagram
-  reads it: its own `static Media x(Handler)` accessor (the reel handler's "clipsItem" path), a
-  direct Media field, or an already-initialized `Lazy<Media>`. A Lazy is never forced, and two
-  different Media values still fail closed.
-- Download capture on 458: Media has no `getId()` and no typed field getters any more, so the
-  snapshot stopped at "Media identity unavailable". Fields the adapter cannot bind now fall back to
-  the model's own hashed accessor (id, user, video_versions, image_versions2, candidates, ...).
-  `IgModels` also accepts the synthetic `x(int)` accessor that Pando models (image info, video
-  versions) declare, but never on a List or Map. The capture error log now includes its reason.
-- First launch after an install or update: the background DexKit pass used every core while
-  Instagram was still starting, and Android killed it with "failed to complete startup" (ANR). It
-  now starts after Instagram's startup has finished, 1.5 s later, at minimum priority, using half
-  the cores.
-- Cached launches: hook installation ran inside `Application.attach` on the main thread and took
-  about 22 s on 458, because some lookups cannot be cached (media adapter, lookups with no result).
-  It now runs on a background thread. Instagram waits at most 1.5 s for it, so the main-activity
-  and startup-tab hooks still go in first, and the rest finish while the feed loads.
-- Hide suggested posts: the FeedItem parser lookup matched Instagram's shared string table
-  (`X.0000`) on 458 and hooked nothing. It now goes through `StringTables` and only accepts a class
-  that has the parser bridge.
-- Offline checker on 458 build 386405730: OK=71 / PARTIAL=2 / FAIL=1 / NO-HOOK=5 (baseline was
-  OK=60 / PARTIAL=6 / FAIL=8). Remaining: reel scrubber gate (PlaybackSpeed, optional) and two
-  harness-only stubs. 457 is unchanged at OK=72 / PARTIAL=1 / FAIL=1.
-- The "first launch for this Instagram version" log line now says why (cache reset vs. previous run
-  unfinished), and a hook that throws out of the background pass no longer keeps the cache from
-  being marked complete.
-
-### Home screen
-- Instagram compatibility row: shows whether the installed Instagram is the tested build, another
-  build of the same version, newer, an alpha/beta, or older, with a link to the tested APK.
-- Credits: maintained by @somilkhan, original by @reso7200 (About dialog, footer, in-app menu,
-  contributors list).
-
-### Instagram 457 hook fixes
-- New offline hook checker (`tools/hook-verify/`) that runs every hook lookup against an IG APK with DexKit.
-  On 457: baseline OK=53 / PARTIAL=10 / FAIL=11, and after these fixes OK=57 / PARTIAL=8 / FAIL=9
-  (`docs/hook-verify/`). Re-run on build 386314291 after Hooks B: OK=72 / PARTIAL=1 / FAIL=1 / NO-HOOK=5,
-  both remaining failures are harness stubs (`docs/hook-verify/report-457.0.0.55.73-386314291.md`).
-- Shared `StringTables` / `DexSwitchTable` helpers for 457's shared string tables.
-- Undo like, Reels auto-scroll / scroll lock, playback speed and reel scrubber, reel download menu row,
-  Meta AI rows in the reel ⋮ sheet.
-- Video-version model classes that moved to `api.schemas`, Saved button on profile, Save Instants
-  (one save per long press), follow-list export, hide notes tray, high-res images.
-- All fixes are fallbacks after the old lookups, so older Instagram versions keep working.
-
-### Features
-- Logs: "Save to storage" (full log with a diagnostic header), live incremental view, no cut-off.
-- Safe pacing for bulk actions (random delays, on by default).
-- Repo links point at `somilkhan/Eclipse-2` through one `BuildConfig.GITHUB_REPO` constant.
-- Maintainer docs: README credit, NOTICE, MAINTAINERS.md, CONTRIBUTING.md, RELEASING.md.
-- Release automation: signed APK + GitHub Release on `vX.Y.Z` tags.
-
-### Bug fixes
-- 15+ fixes across downloads, backup/restore, lifecycle, location picker, root restart and i18n,
-  with new unit tests. Full list: `docs/BUGFIXES-0.8.4.md`.
-
-### UI
-- New companion app look: glass tab bar and top bar, solid grouped cards, iOS-style switches, Inter font, thin line icons, eight theme presets and a rebuilt Home screen.
-
-### Performance (companion app)
-- Tabs are created once and then shown or hidden instead of being rebuilt on every tap. The other
-  tabs are built in the background after the first frame, so the first switch doesn't stutter.
-- Tab switch uses a short 180 ms fade on a hardware layer (skipped when animations are reduced).
-- Glass tab bar: the glass library redrew the whole screen behind the pill on every frame, even at
-  rest. The backdrop is now refreshed only when the content behind it actually changes, and the
-  sliding droplet no longer triggers a window layout on every spring frame.
-- Home auto-scroll runs on `Choreographer` frames with sub-pixel steps, so it's smooth at 90/120 Hz.
-
-### Old module conflict
-- The log now uses its own file (`eclipse2_module.log`). Before, it read `instaeclipse_module.log`,
-  which the original InstaEclipse also writes inside Instagram, so old failures showed up in our log.
-- Each Instagram start writes a session line with the module and Instagram version.
-- If the old module is still active in the same Instagram process, the log says so. The companion
-  app shows a dialog when `ps.reso.instaeclipse` is installed.
-- Post menu Download: when the strict media lookup misses, it falls back to the tapped menu's own
-  Media, and the log line says why the lookup missed.
-
-### Rename and branding
-- The project is now Eclipse 2. The package name changed from `ps.reso.instaeclipse` to `io.github.somilkhan.instaeclipse2`, so it installs beside the original and settings do not migrate.
-- New app icon and logo. The old ones copied Instagram's look and were removed, along with the Instagram glyph inside the app.
-- Disclaimer now states that no Instagram code or files are included.
-
-### Known limits
-- See "Things that cannot be fixed client-side on 457" in `docs/HANDOFF.md`.
-- Not yet tested on a real device.
+Earlier versions were announced in the [Telegram group](https://t.me/Eclipse2discussion).

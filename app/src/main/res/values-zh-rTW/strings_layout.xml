@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="feat_group_social">社交</string>
     <string name="menu_feed">動態</string>
     <string name="menu_navigation">導覽</string>
     <string name="menu_messages">訊息</string>

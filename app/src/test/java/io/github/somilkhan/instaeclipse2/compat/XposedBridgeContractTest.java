@@ -25,7 +25,7 @@ import java.util.List;
 import io.github.libxposed.api.XposedInterface;
 
 /**
- * Callback contract of the API-102-backed {@link XposedBridge} (handoff A10 "Callback tests").
+ * Callback contract of the API-102-backed {@link XposedBridge} (Callback tests).
  *
  * <p>A fake framework (built from {@link Proxy}) records what the adapter registers and then
  * runs registered interceptors the way libxposed nests them: higher priority outermost, the

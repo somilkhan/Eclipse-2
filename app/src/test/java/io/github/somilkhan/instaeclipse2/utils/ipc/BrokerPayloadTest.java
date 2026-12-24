@@ -30,15 +30,15 @@ public class BrokerPayloadTest {
         assertFalse(validated.options.allowFallback);
         assertEquals(DownloadRequest.AudioExpectation.PRESENT, validated.audio);
     }
-    @Test public void frameActionUsesBestWithoutMutatingVideoPreferencesOrSelection() {
+    @Test public void frameActionPrefersH264WithoutMutatingVideoPreferencesOrSelection() {
         DownloadRequest original = request("fixture.mp4", URL);
         String json = original.toJson();
         Map<String, String> payload = BrokerPayload.activity(BrokerPayload.FRAME,
                 entry(BrokerPayload.FRAME_REQUEST, json));
         DownloadRequest frame = BrokerPayload.request(payload.get(BrokerPayload.FRAME_REQUEST));
         assertEquals(0, frame.options.maxShortSide);
-        assertFalse(frame.options.compatibility);
-        assertFalse(frame.options.allowFallback);
+        assertTrue(frame.options.compatibility);
+        assertTrue(frame.options.allowFallback);
         assertEquals(json, original.toJson());
         assertEquals(original.mediaId, frame.mediaId);
         assertEquals(original.direct.get(0).url, frame.direct.get(0).url);
@@ -52,6 +52,16 @@ public class BrokerPayloadTest {
         bad.put("localFile", "/private/file");
         rejects(() -> BrokerPayload.activity(BrokerPayload.FRAME, bad));
     }
+    @Test public void analyzerAcceptsAPersonAndRejectsBadOnes() {
+        Map<String, String> ok = entry("person", "123456");
+        ok.put("person_name", "some.user_1");
+        ok.put("account", "42");
+        assertEquals("123456", BrokerPayload.activity(BrokerPayload.ANALYZER, ok).get("person"));
+        rejects(() -> BrokerPayload.activity(BrokerPayload.ANALYZER, entry("person", "12a")));
+        rejects(() -> BrokerPayload.activity(BrokerPayload.ANALYZER, entry("person_name", "../x")));
+        rejects(() -> BrokerPayload.activity(BrokerPayload.MEDIA_CENTER, entry("person", "1")));
+    }
+
     @Test public void selectedRequestRejectsTraversalForeignUrlAndEmptyCandidates() {
         rejects(() -> BrokerPayload.request(request("../fixture.mp4", URL).toJson()));
         rejects(() -> BrokerPayload.request(request("fixture.mp4", "https://example.org/file").toJson()));
@@ -69,18 +79,40 @@ public class BrokerPayloadTest {
         Map<String, String> validated = BrokerPayload.activity(BrokerPayload.IMPORT, Collections.emptyMap());
         assertEquals(BrokerPayload.HOST, validated.get("target_package"));
         assertEquals(BuildConfig.APPLICATION_ID + ".ACTION_IMPORT_CONFIG", validated.get("broadcast_action"));
-        rejects(() -> BrokerPayload.activity(BrokerPayload.IMPORT, entry("target_package", "com.instagram.clone")));
+        // A copy under its own name may ask; the broker swaps in the verified caller anyway.
+        assertEquals("com.instagram.clone", BrokerPayload.activity(BrokerPayload.IMPORT,
+                entry("target_package", "com.instagram.clone")).get("target_package"));
+        rejects(() -> BrokerPayload.activity(BrokerPayload.IMPORT, entry("target_package", "not a package")));
+        rejects(() -> BrokerPayload.activity(BrokerPayload.IMPORT, entry("target_package", BuildConfig.APPLICATION_ID)));
         assertEquals("com.instaalpha.android", BrokerPayload.activity(BrokerPayload.IMPORT,
                 entry("target_package", "com.instaalpha.android")).get("target_package"));
         rejects(() -> BrokerPayload.activity(BrokerPayload.IMPORT, entry("broadcast_action", "arbitrary.action")));
         Map<String, String> restore = entry("broadcast_action", BuildConfig.APPLICATION_ID + ".ACTION_RESTORE_SETTINGS");
         assertEquals(restore.get("broadcast_action"), BrokerPayload.activity(BrokerPayload.IMPORT, restore).get("broadcast_action"));
     }
+    @Test public void dataRestoreOnlyTakesAnInstagramToReturnTo() {
+        assertEquals(BrokerPayload.HOST, BrokerPayload.activity(BrokerPayload.DATA_IMPORT, Map.of()).get("target_package"));
+        assertEquals(Map.of("target_package", BrokerPayload.HOST), BrokerPayload.activity(BrokerPayload.DATA_IMPORT, Map.of("target_package", BrokerPayload.HOST)));
+        rejects(() -> BrokerPayload.activity(BrokerPayload.DATA_IMPORT, Map.of("target_package", "../evil")));
+        rejects(() -> BrokerPayload.activity(BrokerPayload.DATA_IMPORT, Map.of("broadcast_action", "x")));
+        assertEquals(io.github.somilkhan.instaeclipse2.mods.devops.config.DataImportActivity.class.getName(), BrokerPayload.DATA_IMPORT);
+    }
+
+    @Test public void photoPickerOpensWithoutExtras() {
+        assertTrue(BrokerPayload.activity(BrokerPayload.PROFILE_PHOTO, Map.of()).isEmpty());
+        rejects(() -> BrokerPayload.activity(BrokerPayload.PROFILE_PHOTO, Map.of("x", "y")));
+        assertEquals(io.github.somilkhan.instaeclipse2.ui.ProfilePhotoPickerActivity.class.getName(), BrokerPayload.PROFILE_PHOTO);
+    }
+
     @Test public void activityRejectsUnlistedComponentsAndExtras() {
         rejects(() -> BrokerPayload.activity("android.app.Activity", Collections.emptyMap()));
         rejects(() -> BrokerPayload.activity(BrokerPayload.THEME, entry("target_package", BrokerPayload.HOST)));
         rejects(() -> BrokerPayload.activity(BrokerPayload.EXPORT, entry("unknown", "value")));
         assertTrue(BrokerPayload.activity(BrokerPayload.THEME, Collections.emptyMap()).isEmpty());
+        assertTrue(BrokerPayload.activity(BrokerPayload.GLASS, Collections.emptyMap()).isEmpty());
+        rejects(() -> BrokerPayload.activity(BrokerPayload.GLASS, entry("x", "y")));
+        assertTrue(BrokerPayload.activity(BrokerPayload.PATCHER, Collections.emptyMap()).isEmpty());
+        rejects(() -> BrokerPayload.activity(BrokerPayload.PATCHER, entry("package", BrokerPayload.HOST)));
     }
     @Test public void locationRequiresFiniteBoundedCoordinates() {
         assertEquals("90", BrokerPayload.activity(BrokerPayload.LOCATION, entry("lat", "90")).get("lat"));
@@ -136,34 +168,5 @@ public class BrokerPayloadTest {
             try { BrokerPayload.readConfig(new java.io.ByteArrayInputStream(bytes)); fail("Invalid stream accepted"); }
             catch (java.io.IOException expected) { }
         }
-    }
-
-    private static java.io.InputStream stream(String json) {
-        return new java.io.ByteArrayInputStream(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-    }
-
-    @Test public void largeOverridesStayOutOfInlineAndSettingsPayloads() throws Exception {
-        String json = "{\"x\":\"" + repeated("界", BrokerPayload.MAX_OVERRIDE_CHARS - 8) + "\"}";
-        assertEquals(json, BrokerPayload.readOverrides(stream(json)));
-        rejects(() -> BrokerPayload.validateInlineOverrides(json));
-        assertThrows(BrokerPayload.ConfigTooLargeException.class, () -> BrokerPayload.readConfig(stream(json)));
-        assertThrows(BrokerPayload.ConfigTooLargeException.class, () -> BrokerPayload.readOverrides(stream(json + " ")));
-    }
-
-    @Test public void denseOverridesSurviveBothImportChecks() throws Exception {
-        String json = "{\"values\":[" + repeated("1,", 20_000) + "0]}";
-        assertEquals(json, BrokerPayload.readOverrides(stream("\ufeff" + json)));
-        BrokerPayload.validateInlineOverrides(json);
-        rejects(() -> BrokerPayload.validateConfig(json));
-    }
-
-    @Test public void overridesRejectCorruptionAndExcessiveComplexity() {
-        for (String json : new String[]{"[]", "{\"x\":\"" + repeated("x", 220_000),
-                "{\"x\":" + repeated("[", 33) + "0" + repeated("]", 33) + "}",
-                "{\"x\":[" + repeated("1,", 262_144) + "0]}"}) {
-            assertThrows(IllegalArgumentException.class, () -> BrokerPayload.readOverrides(stream(json)));
-        }
-        assertThrows(java.io.IOException.class, () -> BrokerPayload.readOverrides(
-                new java.io.ByteArrayInputStream(new byte[]{'{', (byte) 0xff, '}'})));
     }
 }

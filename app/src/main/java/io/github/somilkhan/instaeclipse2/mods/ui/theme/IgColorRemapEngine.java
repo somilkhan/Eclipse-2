@@ -41,6 +41,30 @@ public final class IgColorRemapEngine {
         return BYPASS_DEPTH.get() > 0;
     }
 
+    public static void withBypass(Runnable action) {
+        int depth = BYPASS_DEPTH.get() + 1;
+        BYPASS_DEPTH.set(depth);
+        try {
+            action.run();
+        } finally {
+            BYPASS_DEPTH.set(depth - 1);
+        }
+    }
+
+    public static <T> T withBypass(java.util.function.Supplier<T> action) {
+        int depth = BYPASS_DEPTH.get() + 1;
+        BYPASS_DEPTH.set(depth);
+        try {
+            return action.get();
+        } finally {
+            BYPASS_DEPTH.set(depth - 1);
+        }
+    }
+
+    public static void markModuleDialogView(View view) {
+        if (view != null) view.setTag(R.id.tag_module_dialog_root, Boolean.TRUE);
+    }
+
     public static boolean isModuleUiView(View view) {
         for (View current = view; current != null; current = parentView(current)) {
             if (Boolean.TRUE.equals(current.getTag(R.id.tag_module_dialog_root))) return true;
@@ -53,11 +77,11 @@ public final class IgColorRemapEngine {
         return parent instanceof View ? (View) parent : null;
     }
 
-    private static void enterBypass() {
+    static void enterBypass() {
         BYPASS_DEPTH.set(BYPASS_DEPTH.get() + 1);
     }
 
-    private static void exitBypass() {
+    static void exitBypass() {
         BYPASS_DEPTH.set(BYPASS_DEPTH.get() - 1);
     }
 
@@ -125,6 +149,8 @@ public final class IgColorRemapEngine {
         if (mappedRgb != CACHE_MISS) {
             return (0xFF000000 & color) | (0x00FFFFFF & mappedRgb);
         }
+        // Accent-only recolor never classifies by luminance/hue - a table miss means "leave stock".
+        if (IgThemeEngine.isAccentOnlyMode()) return color;
         SparseIntArray fuzzy = fuzzyCache;
         if (fuzzy != null) {
             synchronized (fuzzy) {
@@ -166,6 +192,8 @@ public final class IgColorRemapEngine {
         int g = (color >> 8) & 0xFF;
         int b = color & 0xFF;
         double lum = ((r * 0.299d) + (g * 0.587d) + (b * 0.114d)) / 255.0d;
+        // Saturated green means close friends / active now / success: keep Instagram's color.
+        if (isStatusGreen(r, g, b)) return color;
         int target;
         if (isAccentBlue(r, g, b)) target = fuzzyButton;
         else if (isDestructiveRed(r, g, b)) target = fuzzyDestructive;
@@ -205,11 +233,19 @@ public final class IgColorRemapEngine {
         return b > 120 && b >= r && g < b && b - Math.min(r, g) > 60;
     }
 
+    private static boolean isStatusGreen(int r, int g, int b) {
+        return g > 100 && g > r + 50 && g > b + 30;
+    }
+
     private static boolean isDestructiveRed(int r, int g, int b) {
         return r > 180 && r > g + 60 && r > b + 60;
     }
 
     private static void buildTable(Context context) {
+        if (IgThemeEngine.isAccentOnlyMode()) {
+            buildAccentOnlyTable(context);
+            return;
+        }
         SparseIntArray exact = new SparseIntArray(128);
         SparseIntArray rgb = new SparseIntArray(512);
         IgThemePalette palette = IgThemeEngine.getActivePalette();
@@ -237,6 +273,33 @@ public final class IgColorRemapEngine {
         exactTable = exact;
         rgbTable = rgb;
         fuzzyCache = new SparseIntArray(256);
+    }
+
+    /**
+     * Accent-only recolor: map just Instagram's blue accent/button/link source colors to the chosen
+     * accent. Everything else has no table entry and (with fuzzy classification skipped in this mode)
+     * passes through {@link #remap} unchanged, so backgrounds, text and icons stay stock.
+     */
+    private static void buildAccentOnlyTable(Context context) {
+        SparseIntArray exact = new SparseIntArray(64);
+        SparseIntArray rgb = new SparseIntArray(128);
+        int accent = ThemeExtras.accentColor();
+        // The same accent-blue constants mapCanonical assigns to the button / link / accent slots.
+        int[] blues = {-16738826, -15173646, -11903495, -11219201, -16763029, -10960094, -9360, -217321};
+        for (int blue : blues) put(exact, rgb, blue, accent);
+        // Instagram's accent-family color resources (bds_blue_*, primary_button, text_link, …).
+        Resources res = context.getResources();
+        SparseIntArray colorResToSlot = IgThemeEngine.getColorResToSlot();
+        if (colorResToSlot != null) {
+            for (int i = 0; i < colorResToSlot.size(); i++) {
+                if (!IgThemeEngine.isAccentSlot(colorResToSlot.valueAt(i))) continue;
+                int original = sampleColor(res, colorResToSlot.keyAt(i));
+                if (original != 0) put(exact, rgb, original, accent);
+            }
+        }
+        exactTable = exact;
+        rgbTable = rgb;
+        fuzzyCache = new SparseIntArray(64);
     }
 
     private static void mapAllResourceColors(SparseIntArray exact, SparseIntArray rgb, Resources res, ClassLoader cl, IgThemePalette palette) {
@@ -305,7 +368,6 @@ public final class IgColorRemapEngine {
         put(exact, rgb, 872415231, IgThemePalette.withAlpha(palette.primaryText, 0.2f));
         put(exact, rgb, -7434610, palette.secondaryText);
         put(exact, rgb, -6710887, palette.secondaryText);
-        put(exact, rgb, -13882324, palette.secondaryText);
     }
 
     private static void mapResourceNames(SparseIntArray exact, SparseIntArray rgb, Resources res, String pkg, IgThemePalette palette) {
@@ -337,7 +399,7 @@ public final class IgColorRemapEngine {
 
     /**
      * Light theme in light mode: an original and its replacement must stay on the same side of the
-     * light/dark line — dark ink stays ink, light paper stays paper. Entries that flip (dark text
+     * light/dark line - dark ink stays ink, light paper stays paper. Entries that flip (dark text
      * mapped to a light surface, or a white surface mapped to dark text) are re-pointed at the
      * matching slot of the light palette. Accent/link/destructive colors aren't gray, so they are
      * left alone.

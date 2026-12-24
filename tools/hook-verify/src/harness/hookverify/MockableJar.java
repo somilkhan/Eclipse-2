@@ -20,7 +20,7 @@ import java.util.zip.ZipOutputStream;
 
 /**
  * Turns the SDK's android.jar (every body is {@code throw new RuntimeException("Stub!")}) into a
- * jar whose methods return default values — the same idea as AGP's mockable-android.jar
+ * jar whose methods return default values - the same idea as AGP's mockable-android.jar
  * ({@code unitTests.returnDefaultValues = true}). Constructors keep their super() call.
  *
  * Usage: MockableJar &lt;android.jar&gt; &lt;out.jar&gt;

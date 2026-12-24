@@ -18,7 +18,6 @@ import org.robolectric.annotation.Config;
 
 import io.github.somilkhan.instaeclipse2.R;
 import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
-import io.github.somilkhan.instaeclipse2.ui.glass.GlassNavPill;
 
 /**
  * Appearance studio plumbing: defaults reproduce the original look, palette
@@ -55,11 +54,11 @@ public class AppearanceThemeTest {
     }
 
     @Test
-    public void defaultsMatchOriginalLook() {
+    public void defaults() {
         assertEquals(Appearance.Palette.ECLIPSE, Appearance.palette(base));
-        assertEquals(Appearance.Style.GLASS, Appearance.style(base));
+        assertEquals(Appearance.Style.MATERIAL3, Appearance.style(base));
         assertTrue(Appearance.glassOutlines(base));
-        assertEquals(Appearance.ThemeMode.DARK, Appearance.themeMode(base));
+        assertEquals(Appearance.ThemeMode.SYSTEM, Appearance.themeMode(base));
         assertTrue(Appearance.screenAnimations(base));
         assertEquals(50, Appearance.glassClarity(base));
         assertEquals(1.0f, Appearance.glassBlurFactor(base), 0.001f);
@@ -103,6 +102,7 @@ public class AppearanceThemeTest {
     public void wallpaperPaletteGeneratesDarkScheme() {
         // Dynamic color is a separate switch now, not a palette swatch.
         Appearance.setDynamicColor(base, true);
+        Appearance.setThemeMode(base, Appearance.ThemeMode.DARK);
         Context ctx = themed(Appearance.Palette.ECLIPSE, Appearance.Style.MATERIAL3, false);
         assertTrue(Appearance.dynamicColor(base));
         int primary = Appearance.color(ctx, R.attr.iePrimary);
@@ -139,67 +139,23 @@ public class AppearanceThemeTest {
     }
 
     @Test
-    public void material3SwitchUsesStockDrawables() {
-        Context glass = themed(Appearance.Palette.ECLIPSE, Appearance.Style.GLASS, false);
-        io.github.somilkhan.instaeclipse2.ui.glass.IosSwitch glassSwitch =
-                new io.github.somilkhan.instaeclipse2.ui.glass.IosSwitch(glass);
-        assertEquals(null, glassSwitch.getThumbDrawable());
-
-        Context material = themed(Appearance.Palette.ECLIPSE, Appearance.Style.MATERIAL3, false);
-        io.github.somilkhan.instaeclipse2.ui.glass.IosSwitch materialSwitch =
-                new io.github.somilkhan.instaeclipse2.ui.glass.IosSwitch(material);
-        assertTrue(materialSwitch.getThumbDrawable() != null);
-        assertTrue(materialSwitch.getTrackDrawable() != null);
+    public void aStoredGlassStyleStaysReadableButIsNotUsed() {
+        Appearance.setStyle(base, Appearance.Style.GLASS);
+        assertEquals("GLASS", base.getSharedPreferences("ie_appearance", Context.MODE_PRIVATE).getString("style", null));
+        assertEquals(Appearance.Style.MATERIAL3, Appearance.style(base));
     }
 
     @Test
-    public void material3StyleShowsSolidNavPill() {
-        Appearance.setStyle(base, Appearance.Style.MATERIAL3);
+    public void theNavigationBarFollowsTheTab() {
         org.robolectric.android.controller.ActivityController<io.github.somilkhan.instaeclipse2.MainActivity> controller =
-                org.robolectric.Robolectric.buildActivity(io.github.somilkhan.instaeclipse2.MainActivity.class);
-        io.github.somilkhan.instaeclipse2.MainActivity activity = controller.create().get();
-        // Unified nav: the same pill view in both styles; Material renders
-        // it solid, Glass keeps the frosted finish.
-        GlassNavPill pill = activity.findViewById(R.id.bottom_navigation);
-        assertEquals(android.view.View.VISIBLE, pill.getVisibility());
-        assertTrue("Material style must use the solid finish", pill.isSolid());
+                org.robolectric.Robolectric.buildActivity(io.github.somilkhan.instaeclipse2.MainActivity.class).setup();
+        io.github.somilkhan.instaeclipse2.MainActivity activity = controller.get();
+        com.google.android.material.bottomnavigation.BottomNavigationView nav = activity.findViewById(R.id.bottom_navigation);
+        assertEquals(android.view.View.VISIBLE, nav.getVisibility());
         activity.selectTab(R.id.nav_help);
         org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
-        assertEquals(R.id.nav_help, pill.getSelectedItemId());
+        assertEquals(R.id.nav_help, nav.getSelectedItemId());
         controller.pause().stop().destroy();
-    }
-
-    @Test
-    public void appearancePageUsesMaterialRadioButtonsInMaterial3() {
-        Appearance.setStyle(base, Appearance.Style.MATERIAL3);
-        org.robolectric.android.controller.ActivityController<io.github.somilkhan.instaeclipse2.ui.glass.AppearanceActivity> controller =
-                org.robolectric.Robolectric.buildActivity(
-                        io.github.somilkhan.instaeclipse2.ui.glass.AppearanceActivity.class);
-        io.github.somilkhan.instaeclipse2.ui.glass.AppearanceActivity activity =
-                controller.create().start().resume().get();
-        // Mornye-style page: two Material segmented groups (Theme mode, Features view).
-        java.util.List<com.google.android.material.button.MaterialButtonToggleGroup> groups =
-                new java.util.ArrayList<>();
-        collectGroups(activity.findViewById(android.R.id.content), groups);
-        assertEquals(2, groups.size());
-        // Theme segmented defaults to Dark (third button checked).
-        assertTrue(groups.get(0).getCheckedButtonIds().contains(groups.get(0).getChildAt(2).getId()));
-        // Features segmented defaults to List (first button checked).
-        assertTrue(groups.get(1).getCheckedButtonIds().contains(groups.get(1).getChildAt(0).getId()));
-        controller.pause().stop().destroy();
-    }
-
-    private static void collectGroups(android.view.View v,
-            java.util.List<com.google.android.material.button.MaterialButtonToggleGroup> out) {
-        if (v instanceof com.google.android.material.button.MaterialButtonToggleGroup) {
-            out.add((com.google.android.material.button.MaterialButtonToggleGroup) v);
-        }
-        if (v instanceof android.view.ViewGroup) {
-            android.view.ViewGroup group = (android.view.ViewGroup) v;
-            for (int i = 0; i < group.getChildCount(); i++) {
-                collectGroups(group.getChildAt(i), out);
-            }
-        }
     }
 
     @Test
@@ -223,7 +179,7 @@ public class AppearanceThemeTest {
                 .putString("palette", "NOPE").putString("style", "NOPE2")
                 .putInt("anim_speed", 9999).putInt("interface_size", 1).commit();
         assertEquals(Appearance.Palette.ECLIPSE, Appearance.palette(base));
-        assertEquals(Appearance.Style.GLASS, Appearance.style(base));
+        assertEquals(Appearance.Style.MATERIAL3, Appearance.style(base));
         assertEquals(150, Appearance.animationSpeed(base));
         assertEquals(85, Appearance.interfaceSize(base));
     }

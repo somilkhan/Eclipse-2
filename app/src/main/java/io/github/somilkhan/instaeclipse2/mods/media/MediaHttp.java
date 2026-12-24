@@ -30,7 +30,7 @@ final class MediaHttp {
         ThreadPoolExecutor pool = new ThreadPoolExecutor(threads, threads, 30, TimeUnit.SECONDS,
                 new LinkedBlockingQueue<>(),
                 r -> {
-                    Thread t = new Thread(r, "InstaEclipse-DL-" + n.incrementAndGet());
+                    Thread t = new Thread(r, "Eclipse 2-DL-" + n.incrementAndGet());
                     t.setDaemon(true);
                     return t;
                 });

@@ -116,21 +116,25 @@ public class FollowConfirmHook {
                 }
                 if (sender == null) {
                     ModuleLog.line(TAG + "❌ follow sender not found");
+                    FeatureStatusTracker.setMissing("ConfirmFollows");
                     return;
                 }
                 DexKitCache.saveMethod(SENDER_KEY, sender);
                 if (statusSetter != null) DexKitCache.saveMethod(SETTER_KEY, statusSetter);
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "❌ " + t);
+                ModuleLog.error(TAG + "❌ " + t);
                 return;
             }
         }
         XposedBridge.hookMethod(sender, new XC_MethodHook() {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                if (!FeatureFlags.confirmFollows || REPLAYING.get() == Boolean.TRUE || !isFollow(param.args)) return;
-                Activity act = UIHookManager.getCurrentActivity();
-                if (act == null) return;
+                if (!FeatureFlags.confirmFollows || REPLAYING.get() == Boolean.TRUE || !isFollow(param.args)) {
+                    OwnAnalyzer.action(param.args); // sent as is (a held follow is noted when it is replayed)
+                    return;
+                }
+                Activity act = UIHookManager.getLastResumedActivity(); // the screen in front (a reel opened from a profile is its own activity)
+                if (act == null) { OwnAnalyzer.action(param.args); return; }
                 param.setResult(null);
                 Member method = param.method;
                 Object[] args = param.args.clone();
@@ -150,7 +154,7 @@ public class FollowConfirmHook {
                     break;
                 }
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ reset lookup: " + t);
+                ModuleLog.error(TAG + "⚠️ reset lookup: " + t);
             }
         }
         hookDataSource(sender.getDeclaringClass());
@@ -165,7 +169,7 @@ public class FollowConfirmHook {
                     }
                 }
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ status getter: " + t);
+                ModuleLog.error(TAG + "⚠️ status getter: " + t);
             }
         }
         hookProfileButton();
@@ -214,7 +218,7 @@ public class FollowConfirmHook {
             if (c instanceof Activity a) return a;
             c = w.getBaseContext();
         }
-        return UIHookManager.getCurrentActivity();
+        return UIHookManager.getLastResumedActivity();
     }
 
     /** True only when the profile's User says you follow it or asked to; unknown counts as not. */
@@ -243,13 +247,16 @@ public class FollowConfirmHook {
                 XposedBridge.hookMethod(m, new XC_MethodHook() {
                     @Override
                     protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                        if (!FeatureFlags.confirmFollows || REPLAYING.get() == Boolean.TRUE || !isFollow(param.args)) return;
-                        Activity act = UIHookManager.getCurrentActivity();
-                        if (act == null) return;
+                        if (!FeatureFlags.confirmFollows || REPLAYING.get() == Boolean.TRUE || !isFollow(param.args)) {
+                            OwnAnalyzer.action(param.args);
+                            return;
+                        }
+                        Activity act = UIHookManager.getLastResumedActivity(); // the screen in front (a reel opened from a profile is its own activity)
+                        if (act == null) { OwnAnalyzer.action(param.args); return; }
                         Method method = (Method) param.method;
                         Object self = param.thisObject;
                         Object[] args = param.args.clone();
-                        param.setThrowable(new java.util.concurrent.CancellationException("follow held by InstaEclipse"));
+                        param.setThrowable(new java.util.concurrent.CancellationException("follow held by Eclipse 2"));
                         MAIN.post(() -> confirm(act, io.github.somilkhan.instaeclipse2.mods.ui.ProfileMenuHook.profileUsername(act), () -> resend(method, self, args),
                                 () -> reset(self, args, managerClass)));
                     }
@@ -259,7 +266,7 @@ public class FollowConfirmHook {
             }
             ModuleLog.line(TAG + "⚠️ profile follow method not found");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ profile follow: " + t);
+            ModuleLog.error(TAG + "⚠️ profile follow: " + t);
         }
     }
 
@@ -285,7 +292,7 @@ public class FollowConfirmHook {
                 switch (m.getName()) {
                     case "equals": return proxy == a[0];
                     case "hashCode": return System.identityHashCode(proxy);
-                    default: return "InstaEclipse follow";
+                    default: return "Eclipse 2 follow";
                 }
             }
             if (m.getParameterCount() == 0) return m.invoke(original); // the coroutine context
@@ -298,7 +305,7 @@ public class FollowConfirmHook {
             XposedBridge.invokeOriginalMethod(method, self, again);
             ModuleLog.line(TAG + "profile follow sent");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ profile follow: " + t);
+            ModuleLog.error(TAG + "⚠️ profile follow: " + t);
         } finally {
             REPLAYING.remove();
         }
@@ -330,7 +337,7 @@ public class FollowConfirmHook {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ reset: " + t);
+            ModuleLog.error(TAG + "⚠️ reset: " + t);
         }
     }
 
@@ -387,7 +394,7 @@ public class FollowConfirmHook {
             dlg.onDismiss(() -> { if (!followed[0]) onCancel.run(); });
             dlg.show();
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ confirm: " + t);
+            ModuleLog.error(TAG + "⚠️ confirm: " + t);
             onCancel.run();
         }
     }
@@ -398,7 +405,7 @@ public class FollowConfirmHook {
             XposedBridge.invokeOriginalMethod(method, null, args);
             ModuleLog.line(TAG + "follow sent");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ send failed: " + t);
+            ModuleLog.error(TAG + "⚠️ send failed: " + t);
         } finally {
             REPLAYING.remove();
         }
@@ -421,7 +428,7 @@ public class FollowConfirmHook {
             setter.invoke(manager, notFollowing, user, true);
             announce(manager, user, notFollowing);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ undo: " + t);
+            ModuleLog.error(TAG + "⚠️ undo: " + t);
         }
     }
 
@@ -455,7 +462,7 @@ public class FollowConfirmHook {
             }
             ModuleLog.line(TAG + "⚠️ status event not found");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ status event: " + t);
+            ModuleLog.error(TAG + "⚠️ status event: " + t);
         }
     }
 
@@ -476,7 +483,7 @@ public class FollowConfirmHook {
             busPost.setAccessible(true);
             busPost.invoke(bus, statusEvent.newInstance(status, id));
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ announce: " + t);
+            ModuleLog.error(TAG + "⚠️ announce: " + t);
         }
     }
 

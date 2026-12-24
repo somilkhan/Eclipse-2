@@ -2,9 +2,9 @@
 <resources>
     <!-- Logs tab (0.8) -->
     <string name="logs_filter_all">Tutti</string>
-    <string name="logs_filter_hooked">Riusciti ✅</string>
-    <string name="logs_filter_errors">Errori ❌</string>
-    <string name="logs_filter_warnings">Avvisi ⚠️</string>
+    <string name="logs_filter_hooked">Riusciti</string>
+    <string name="logs_filter_errors">Errori</string>
+    <string name="logs_filter_warnings">Avvisi</string>
     <string name="logs_filter_count">%1$s · %2$d</string>
     <string name="logs_refresh">Aggiorna</string>
     <string name="logs_copy">Copia</string>
@@ -15,7 +15,7 @@
     <string name="logs_status_saved">Log salvato · Instagram non in esecuzione</string>
     <string name="logs_status_none">Nessuna app Instagram supportata installata</string>
     <string name="logs_empty_title">Ancora nessun log</string>
-    <string name="logs_empty_body">Apri Instagram una volta con Eclipse 2 abilitato in LSPosed, poi torna qui e tocca Aggiorna. Il log di Instagram viene salvato qui automaticamente, anche dopo la chiusura di Instagram.</string>
+    <string name="logs_empty_body">Apri Instagram una volta con Eclipse 2 abilitato in Vector, poi torna qui e tocca Aggiorna. Il log di Instagram viene salvato qui automaticamente, anche dopo la chiusura di Instagram.</string>
     <string name="logs_empty_filter_title">Nessun risultato per questo filtro</string>
     <string name="logs_empty_filter_body">Torna a Tutti per vedere ogni voce.</string>
     <string name="logs_nothing_to_copy">Nessun log da copiare</string>
@@ -27,4 +27,8 @@
     <string name="logs_saving">Salvataggio del log completo…</string>
     <string name="logs_saved">Log salvato</string>
     <string name="logs_save_failed">Impossibile salvare il log</string>
+    <string name="logs_status_updated">Aggiornato · %1$s</string>
+    <string name="logs_status_updated_only">Aggiornato</string>
+    <string name="logs_empty_release_title">Nessun problema registrato</string>
+    <string name="logs_empty_release_body">Questa versione registra solo gli errori. Se qualcosa va storto in Instagram, apparirà qui. Tocca Aggiorna per controllare di nuovo.</string>
 </resources>

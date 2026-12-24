@@ -6,7 +6,6 @@
     <string name="ie_view_deleted_for_chat">הצג הודעות שנמחקו בשיחה זו</string>
     <string name="ie_show_hide_button">הצג כפתור להסתרת שיחה</string>
     <string name="ie_show_deleted_button">הצג כפתור להודעות שנמחקו</string>
-    <string name="ie_downloader_use_original">השתמש בבחירת ההורדה המקורית</string>
     <string name="ie_downloader_original">מקורי</string>
     <string name="ie_downloader_custom">מותאם</string>
     <string name="ie_downloader_mode">שיטת הורדה: %1$s</string>

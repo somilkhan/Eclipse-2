@@ -1,32 +1,81 @@
 package io.github.somilkhan.instaeclipse2.utils.core;
 
+import androidx.annotation.Nullable;
+
 import io.github.somilkhan.instaeclipse2.BuildConfig;
 
 /**
- * All links to this project's GitHub repository. The owner/name lives in exactly one place,
- * {@code BuildConfig.GITHUB_REPO} (set in app/build.gradle); everything else is derived here.
- *
- * <p>InstaEclipse was created by ReSo7200; credit links to the original author stay literal
- * and must not be routed through this class.
+ * Links to this project's public GitHub repository. Its "owner/name" lives in one place,
+ * {@code GITHUB_REPO} in app/build.gradle, and may be empty while the project has no public home.
+ * Then every repository link is null: no update request is made, the rows that would open one are
+ * left out, and problems are reported in the Telegram group.
  */
 public final class RepoLinks {
 
-    /** "owner/name", e.g. somilkhan/Eclipse-2. */
-    public static final String REPO = BuildConfig.GITHUB_REPO;
-
-    public static final String REPO_URL = "https://github.com/" + REPO;
-    public static final String ISSUES_URL = REPO_URL + "/issues";
-    public static final String NEW_ISSUE_URL = REPO_URL + "/issues/new/choose";
-    public static final String CONTRIBUTORS_URL = REPO_URL + "/graphs/contributors";
-    public static final String RELEASES_LATEST_URL = REPO_URL + "/releases/latest";
-    public static final String RELEASES_URL = REPO_URL + "/releases";
-    /** GitHub REST endpoint for this repo's releases (A11: api.github.com, hard-coded repo only). */
-    public static final String API_RELEASES_URL = "https://api.github.com/repos/" + REPO + "/releases?per_page=10";
-    /** Official community (Requirement #5). */
+    /** Official Eclipse 2 community group. */
     public static final String TELEGRAM_URL = "https://t.me/Eclipse2discussion";
-    /** Update checker manifest, served from the default branch. */
-    public static final String VERSION_JSON_URL =
-            "https://raw.githubusercontent.com/" + REPO + "/refs/heads/main/version.json";
+
+    /**
+     * Announcements channel: the Eclipse 2 Telegram group, where announcements are posted.
+     * About and Help open it from their channel row.
+     */
+    public static final String CHANNEL_URL = "https://t.me/Eclipse2discussion";
+
+    /** Tips for hosting and tools. */
+    public static final String SUPPORT_URL = "https://www.thankyouverymuch.co/zehen";
+
+    /** The project Eclipse 2 is built on, by ReSo7200 and Abdul. */
+    public static final String UPSTREAM_URL = "https://git.eclipsemods.com/eclipse/InstaEclipse";
+
+    /**
+     * Invite to the Discord server. Empty until the owner opens the server; the Discord rows stay
+     * hidden (or say "Coming soon") until then.
+     */
+    public static final String DISCORD_URL = BuildConfig.DISCORD_URL;
+
+    public static boolean hasDiscord() { return !DISCORD_URL.isEmpty(); }
+
+    private static String repo = clean(BuildConfig.GITHUB_REPO);
 
     private RepoLinks() {}
+
+    /** False while the project has no public repository. */
+    public static boolean hasRepo() { return !repo.isEmpty(); }
+
+    /** "owner/name", or empty. */
+    public static String repo() { return repo; }
+
+    @Nullable public static String repoUrl() { return page(""); }
+
+    @Nullable public static String contributorsUrl() { return page("/graphs/contributors"); }
+
+    @Nullable public static String releasesUrl() { return page("/releases"); }
+
+    @Nullable public static String latestReleaseUrl() { return page("/releases/latest"); }
+
+    /** Where "Report a problem" goes: a new issue, or the Telegram group without a repository. */
+    public static String reportUrl() { return hasRepo() ? page("/issues/new/choose") : TELEGRAM_URL; }
+
+    /** GitHub's list of this repository's releases. */
+    @Nullable public static String releasesApiUrl() {
+        return hasRepo() ? "https://api.github.com/repos/" + repo + "/releases?per_page=10" : null;
+    }
+
+    /** Update manifest on the default branch, for when the releases list can't be read. */
+    @Nullable public static String versionJsonUrl() {
+        return hasRepo() ? "https://raw.githubusercontent.com/" + repo + "/refs/heads/main/version.json" : null;
+    }
+
+    @Nullable private static String page(String path) {
+        return hasRepo() ? "https://github.com/" + repo + path : null;
+    }
+
+    /** Anything that isn't a plain "owner/name" counts as no repository. */
+    private static String clean(String value) {
+        String v = value == null ? "" : value.trim();
+        return v.matches("[A-Za-z0-9-]+/[A-Za-z0-9._-]+") ? v : "";
+    }
+
+    /** Tests only: what a build with another GITHUB_REPO would do. Null goes back to this build's. */
+    static void setForTest(@Nullable String value) { repo = clean(value == null ? BuildConfig.GITHUB_REPO : value); }
 }

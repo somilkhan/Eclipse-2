@@ -31,7 +31,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Persistent, size-bounded ring buffer of log lines, used to power the in-app log viewer
- * (LoggingFragment). Runs independently in whichever process calls init() — Instagram's
+ * (LoggingFragment). Runs independently in whichever process calls init() - Instagram's
  * hooked process and the companion app each keep their own buffer/file, since a hooked
  * process can't directly read another process's memory.
  *
@@ -82,7 +82,8 @@ public final class Logging {
     private static int lastBodyRepeat = 1;
 
     // Mirror into the companion app's storage (Instagram process only).
-    private static final Uri MIRROR_URI = Uri.parse("content://io.github.somilkhan.instaeclipse2.logmirror/log");
+    private static final String MIRROR = "io.github.somilkhan.instaeclipse2.logmirror";
+    private static final Uri MIRROR_URI = Uri.parse("content://" + MIRROR + "/log");
     private static Context mirrorContext;
     private static ParcelFileDescriptor mirrorPfd;
     // Mirror and log-file state is only touched on the IO thread; LOCK guards LINES alone, so
@@ -150,6 +151,10 @@ public final class Logging {
         h.post(() -> {
             ParcelFileDescriptor fresh = null;
             try {
+                android.content.pm.ProviderInfo owner = app.getPackageManager().resolveContentProvider(MIRROR, 0);
+                if (owner == null || !io.github.somilkhan.instaeclipse2.BuildConfig.APPLICATION_ID.equals(owner.packageName)
+                        || !io.github.somilkhan.instaeclipse2.utils.ipc.CompanionTrust.isGenuine(app))
+                    throw new SecurityException("not the companion's");
                 ParcelFileDescriptor pfd = app.getContentResolver().openFileDescriptor(MIRROR_URI, "wa");
                 if (pfd != null) {
                     // dup() + close(): the PFD from ContentResolver pins a stable provider
@@ -159,7 +164,7 @@ public final class Logging {
                     try { pfd.close(); } catch (Throwable ignored) {}
                 }
             } catch (Throwable t) {
-                Log.w("Eclipse2", "[Logging] log mirror unavailable (" + t.getClass().getSimpleName() + ")");
+                Log.w("Eclipse 2", "[Logging] log mirror unavailable (" + t.getClass().getSimpleName() + ")");
             }
             closeMirror();
             if (fresh != null) {
@@ -200,6 +205,7 @@ public final class Logging {
             mirrorOut.write(data);
             mirrorBytes += data.length;
         } catch (Throwable t) {
+            Log.w("InstaEclipse", "[Logging] mirror write failed: " + t.getClass().getSimpleName());
             // EBADF/EPIPE etc.: drop it; the companion's next request re-attaches.
             closeMirror();
             return;
@@ -233,20 +239,23 @@ public final class Logging {
 
     private static void rewriteMirror(java.util.List<String> lines) {
         if (mirrorPfd == null) return;
+        // Build the full UTF-8 payload BEFORE truncating so the file is never left at 0 bytes
+        // while encoding thousands of lines (prevents empty exports when racing a reader).
+        byte[] payload = mirrorPayload(lines);
         try {
             Os.ftruncate(mirrorPfd.getFileDescriptor(), 0);
         } catch (Throwable t) {
+            Log.w("InstaEclipse", "[Logging] mirror ftruncate failed: " + t.getClass().getSimpleName());
             closeMirror();
             return;
         }
         mirrorBytes = 0;
-        byte[] payload = mirrorPayload(lines);
         if (payload.length > 0) writeMirror(payload);
     }
 
     private static void ensureIoThread() {
         if (ioThread != null) return;
-        ioThread = new HandlerThread("InstaEclipse-Logging-IO");
+        ioThread = new HandlerThread("Eclipse 2-Logging-IO");
         ioThread.start();
         ioHandler = new Handler(ioThread.getLooper());
     }
@@ -264,7 +273,7 @@ public final class Logging {
             while ((line = readBoundedLine(br)) != null) {
                 if (tail.size() == MAX_LINES) tail.removeFirst();
                 // History written by older builds may predate redaction.
-                tail.addLast(LogRedact.text(line));
+                tail.addLast(LogRedact.line(line));
             }
             history.addAll(tail);
         } catch (Throwable ignored) {}
@@ -288,7 +297,7 @@ public final class Logging {
         if (line == null || line.isEmpty()) return;
         // Safety net: no URL (signed CDN links, share links) reaches the buffer, file, mirror,
         // export or crash-report tail with its path/query intact. Call sites redact ids too.
-        line = LogExport.clampEntry(LogRedact.text(line), MAX_LINE_CHARS);
+        line = LogExport.clampEntry(LogRedact.line(line), MAX_LINE_CHARS);
         String time = TS.get().format(new Date());
         synchronized (LOCK) {
             if (line.equals(lastBody) && !LINES.isEmpty()) {
@@ -463,6 +472,6 @@ public final class Logging {
         for (String s : LINES) sb.append(s).append('\n');
         String snap = sb.toString();
         if (!forIpc || snap.length() <= IPC_MAX_CHARS) return snap;
-        return "(truncated — older lines omitted)\n\n" + snap.substring(snap.length() - IPC_MAX_CHARS + 40);
+        return "(truncated: older lines omitted)\n\n" + snap.substring(snap.length() - IPC_MAX_CHARS + 40);
     }
 }

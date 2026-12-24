@@ -51,6 +51,24 @@ final class UnsentMessageResolver {
         String identity() { return messageId != null ? messageId : clientContext; }
     }
 
+    static final class LatestIncoming {
+        final String itemId, senderId;
+
+        LatestIncoming(String itemId, String senderId) {
+            this.itemId = itemId;
+            this.senderId = senderId;
+        }
+    }
+
+    private static volatile UnsentMessageResolver cachedInstance;
+    private static volatile boolean storeHooksInstalled;
+    private static final Map<Object, Object> STORES_BY_SESSION =
+            Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    static UnsentMessageResolver current() {
+        return cachedInstance;
+    }
+
     private final Method entryLookup, byId, byClient, idGetter, clientGetter, sessionId, sessionEnded;
     private final Field sender, storeSession, entrySession;
     private final List<Field> messageLists;
@@ -77,10 +95,16 @@ final class UnsentMessageResolver {
     }
 
     static UnsentMessageResolver resolve(DexKitBridge bridge, ClassLoader loader) {
+        UnsentMessageResolver existing = cachedInstance;
+        if (existing != null) return existing;
+        // 458+ renamed the User model; this hook installs before anything else resolves it.
+        IgModels.ensure(bridge, loader);
         if (DexKitCache.isCacheValid()) {
             UnsentMessageResolver restored = restore(loader);
             if (restored != null) {
-                ModuleLog.line("(Eclipse2|UnsentBinding-v1) restored from cache");
+                ModuleLog.line("(Eclipse 2 | UnsentBinding-v1) restored from cache");
+                restored.installStoreTracker();
+                cachedInstance = restored;
                 return restored;
             }
         }
@@ -165,18 +189,90 @@ final class UnsentMessageResolver {
             if (resolved.size() != 1) return null;
             UnsentMessageResolver single = resolved.get(0);
             single.persist();
+            single.installStoreTracker();
+            cachedInstance = single;
             return single;
         } catch (Throwable failure) {
-            ModuleLog.line("(Eclipse2|UnsentBinding-v1) stage=" + stage + " failure=" + failure.getClass().getSimpleName());
+            ModuleLog.error("(Eclipse 2 | UnsentBinding-v1) stage=" + stage + " failure=" + failure.getClass().getSimpleName());
             return null;
         }
     }
 
     private static void diagnostic(String stage, int candidates, int matches) {
-        ModuleLog.line("(Eclipse2|UnsentBinding-v1) stage=" + stage + " candidates=" + candidates + " matches=" + matches);
+        ModuleLog.line("(Eclipse 2 | UnsentBinding-v1) stage=" + stage + " candidates=" + candidates + " matches=" + matches);
     }
 
     Class<?> entryType() { return entryLookup.getReturnType(); }
+
+    /** Records live DirectThreadStoreImpl instances keyed by their UserSession. */
+    private void installStoreTracker() {
+        if (storeHooksInstalled) return;
+        storeHooksInstalled = true;
+        try {
+            Class<?> storeClass = entryLookup.getDeclaringClass();
+            io.github.somilkhan.instaeclipse2.compat.XC_MethodHook record = new io.github.somilkhan.instaeclipse2.compat.XC_MethodHook() {
+                @Override
+                protected void afterHookedMethod(MethodHookParam param) {
+                    recordStore(param.thisObject);
+                }
+            };
+            io.github.somilkhan.instaeclipse2.compat.XposedBridge.hookAllConstructors(storeClass, record);
+            io.github.somilkhan.instaeclipse2.compat.XposedBridge.hookMethod(entryLookup, new io.github.somilkhan.instaeclipse2.compat.XC_MethodHook() {
+                @Override
+                protected void beforeHookedMethod(MethodHookParam param) {
+                    recordStore(param.thisObject);
+                }
+            });
+        } catch (Throwable ignored) {}
+    }
+
+    private void recordStore(Object store) {
+        if (store == null) return;
+        Object session = ownerOf(store);
+        if (session != null) STORES_BY_SESSION.put(session, store);
+    }
+
+    /**
+     * Returns the newest incoming (non-self) message in {@code threadKey} for {@code session},
+     * or null when the thread store is unavailable or has no incoming messages loaded.
+     */
+    LatestIncoming latestIncoming(Object session, Object threadKey) {
+        if (session == null || threadKey == null) return null;
+        Object store = STORES_BY_SESSION.get(session);
+        if (store == null) return null;
+        try {
+            synchronized (store) {
+                Object entry = entryLookup.invoke(store, threadKey);
+                if (entry == null) return null;
+                synchronized (entry) {
+                    String selfId = liveAccount(store, entry);
+                    if (selfId == null) return null;
+                    String bestId = null;
+                    String bestSender = null;
+                    for (Field listField : messageLists) {
+                        Object value = listField.get(entry);
+                        if (!(value instanceof List<?> list)) continue;
+                        int count = 0;
+                        for (Object msg : list) {
+                            if (msg == null || !messageClass.isInstance(msg)) continue;
+                            if (++count > MAX_MESSAGES) break;
+                            String msgId = identifier(idGetter.invoke(msg));
+                            if (msgId == null || msgId.startsWith("local_")) continue;
+                            String from = accountId(sender.get(msg));
+                            if (from == null || selfId.equals(from)) continue;
+                            if (io.github.somilkhan.instaeclipse2.utils.ghost.GhostPolicy.isNewerItemId(msgId, bestId)) {
+                                bestId = msgId;
+                                bestSender = from;
+                            }
+                        }
+                    }
+                    return bestId != null ? new LatestIncoming(bestId, bestSender) : null;
+                }
+            }
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
 
     Selection lookup(Object store, Object threadKey, String messageId, String clientContext) {
         String id = identifier(messageId), client = identifier(clientContext);
@@ -216,6 +312,8 @@ final class UnsentMessageResolver {
             }
         } catch (Throwable ignored) { return null; }
     }
+
+    Class<?> messageType() { return messageClass; }
 
     String identityOf(Object message) {
         if (!messageClass.isInstance(message)) return null;
@@ -272,8 +370,46 @@ final class UnsentMessageResolver {
         } catch (Throwable ignored) { return false; }
     }
 
+    /** The account session behind a native store (or that session itself): one owner for both ways a message goes. */
+    Object ownerOf(Object store) {
+        try { return storeSession.getDeclaringClass().isInstance(store) ? storeSession.get(store) : store; }
+        catch (Throwable ignored) { return null; }
+    }
+
+    /** The id of the account a thread entry belongs to, null once that session has ended. */
+    String accountOf(Object entry) {
+        try { return liveAccount(ownerOfEntry(entry), entry); } catch (Throwable ignored) { return null; }
+    }
+
+    /** The account session a thread entry belongs to. */
+    Object ownerOfEntry(Object entry) {
+        try { return entrySession.get(entry); } catch (Throwable ignored) { return null; }
+    }
+
+    /** All messages a thread entry holds now. */
+    List<Object> messagesOf(Object entry) throws IllegalAccessException {
+        List<Object> messages = new ArrayList<>();
+        synchronized (entry) {
+            for (Field list : messageLists) if (list.get(entry) instanceof List<?> held) messages.addAll(held);
+        }
+        return messages;
+    }
+
+    /** Instagram's own order of messages. */
+    Comparator<Object> order() { return messageOrder; }
+
+    /** Who wrote a message of this entry. For messages Instagram has already taken out of its lists. */
+    Selection describe(Object entry, Object message) {
+        if (entry == null || !messageClass.isInstance(message)) return null;
+        try {
+            String account = liveAccount(ownerOfEntry(entry), entry), from = accountId(sender.get(message));
+            String id = identifier(idGetter.invoke(message)), client = identifier(clientGetter.invoke(message));
+            return account == null || from == null || id == null ? null : new Selection(entry, message, account, id, client, from);
+        } catch (Throwable ignored) { return null; }
+    }
+
     private String liveAccount(Object store, Object entry) throws Exception {
-        Object session = storeSession.get(store);
+        Object session = ownerOf(store);
         if (session == null || entrySession.get(entry) != session
                 || !Boolean.FALSE.equals(sessionEnded.invoke(session))) return null;
         return accountId(sessionId.invoke(session));
@@ -396,7 +532,7 @@ final class UnsentMessageResolver {
             if (comparatorField != null) o.put("comparator", DexKitCache.encodeField(comparatorField));
             DexKitCache.saveString("Unsent.resolved", o.toString());
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|UnsentBinding-v1) cache save failed: " + t);
+            ModuleLog.error("(Eclipse 2 | UnsentBinding-v1) cache save failed: " + t);
         }
     }
 
@@ -433,7 +569,7 @@ final class UnsentMessageResolver {
             restored.comparatorField = comparatorField;
             return restored;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|UnsentBinding-v1) cache restore failed: " + t);
+            ModuleLog.error("(Eclipse 2 | UnsentBinding-v1) cache restore failed: " + t);
             return null;
         }
     }

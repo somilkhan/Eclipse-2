@@ -21,7 +21,7 @@ public class VibrationUtil {
                 }
             }
         } catch (Exception e) {
-            ModuleLog.line("Eclipse 2 (vibrate error): " + e.getMessage());
+            ModuleLog.error("Eclipse 2 (vibrate error): " + e.getMessage());
         }
     }
 }

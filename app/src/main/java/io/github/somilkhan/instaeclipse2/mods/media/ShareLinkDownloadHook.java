@@ -23,7 +23,7 @@ import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 /**
- * Download a post/reel from a link shared to InstaEclipse in another app (#236).
+ * Download a post/reel from a link shared to Eclipse 2 in another app (#236).
  *
  * The companion app's share target ({@code ShareDownloadActivity}) opens the link in Instagram
  * with {@link #EXTRA}. Here, once Instagram has loaded that post into its session MediaCache, its
@@ -32,7 +32,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * module to make authenticated API calls of its own.)
  */
 public class ShareLinkDownloadHook {
-    private static final String TAG = "(Eclipse2|ShareDL) ";
+    private static final String TAG = "(Eclipse 2 | ShareDL) ";
     private static final Pattern SHORTCODE = Pattern.compile("/(?:p|reel|reels|tv)/([A-Za-z0-9_-]+)");
     private static final String ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
     private static final long TIMEOUT_MS = 25_000, STEP_MS = 500;
@@ -52,7 +52,7 @@ public class ShareLinkDownloadHook {
                 }
             });
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ session hook: " + t);
+            ModuleLog.error(TAG + "⚠️ session hook: " + t);
         }
         XC_MethodHook onIntent = new XC_MethodHook() {
             @Override
@@ -60,7 +60,7 @@ public class ShareLinkDownloadHook {
                 Activity a = (Activity) param.thisObject;
                 Intent i = param.args.length > 0 && param.args[0] instanceof Intent in ? in : a.getIntent();
                 if (i == null || !i.hasExtra(io.github.somilkhan.instaeclipse2.share.ShareProof.EXTRA)) return;
-                boolean fromCompanion = io.github.somilkhan.instaeclipse2.share.ShareProof.isFromCompanion(i);
+                boolean fromCompanion = io.github.somilkhan.instaeclipse2.share.ShareProof.isFromCompanion(a, i);
                 i.removeExtra(io.github.somilkhan.instaeclipse2.share.ShareProof.EXTRA); // once (not again on recreation)
                 if (!fromCompanion) {
                     ModuleLog.line(TAG + "⚠️ ignored a share-download request that didn't come from the companion");
@@ -74,7 +74,7 @@ public class ShareLinkDownloadHook {
             XposedHelpers.findAndHookMethod(Activity.class, "onNewIntent", Intent.class, onIntent);
             ModuleLog.line(TAG + "✅ installed");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ activity hooks: " + t);
+            ModuleLog.error(TAG + "⚠️ activity hooks: " + t);
         }
     }
 
@@ -127,7 +127,7 @@ public class ShareLinkDownloadHook {
                 if (act instanceof Activity a && !a.isFinishing()) return a;
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "resumed activity: " + t);
+            ModuleLog.error(TAG + "resumed activity: " + t);
         }
         return null;
     }
@@ -166,7 +166,7 @@ public class ShareLinkDownloadHook {
                     }
                 }
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "cache: " + t);
+                ModuleLog.error(TAG + "cache: " + t);
             }
         }
         return null;
@@ -192,7 +192,7 @@ public class ShareLinkDownloadHook {
                             FeedVideoDownloadHook.buildFilename(user, vid ? "video" : "photo", id, vid), vid, user);
                 }
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "❌ save: " + t);
+                ModuleLog.error(TAG + "❌ save: " + t);
             }
         });
     }

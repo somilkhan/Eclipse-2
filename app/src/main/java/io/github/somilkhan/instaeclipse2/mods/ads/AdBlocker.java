@@ -71,17 +71,19 @@ public class AdBlocker {
                         return; // Stop after first successful hook
 
                     } catch (Throwable hookEx) {
-                        ModuleLog.line("(Eclipse 2 | AdBlocker): ❌ Failed to hook: " +
+                        ModuleLog.error("(Eclipse 2 | AdBlocker): ❌ Failed to hook: " +
                                 method.getName() + " → " + hookEx.getMessage());
+                        FeatureStatusTracker.setBroken("AdBlocker");
                     }
                 }
             }
 
             ModuleLog.line("(Eclipse 2 | AdBlocker): ❌ No valid methods hooked (all markers exhausted).");
-            if (FeatureFlags.isAdBlockEnabled) FeatureStatusTracker.setBroken("AdBlocker");
+            FeatureStatusTracker.setMissing("AdBlocker");
+            FeatureStatusTracker.setBroken("AdBlocker");
 
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | AdBlocker): ❌ Exception: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | AdBlocker): ❌ Exception: " + t.getMessage());
         }
     }
 }

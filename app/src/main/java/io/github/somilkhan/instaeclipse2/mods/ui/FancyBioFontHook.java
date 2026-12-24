@@ -44,8 +44,8 @@ public final class FancyBioFontHook {
             if (bioId == 0 || cardId == 0) {
                 if (!missingLogged) {
                     missingLogged = true;
-                    ModuleLog.line("(Eclipse2|FancyBioFont) ⚠️ edit-profile view ids not found: bio=" + bioId + " card=" + cardId);
-                    if (FeatureFlags.fancyBioFont) FeatureStatusTracker.setBroken("FancyBioFont");
+                    ModuleLog.line("(Eclipse 2 | FancyBioFont) ⚠️ edit-profile view ids not found: bio=" + bioId + " card=" + cardId);
+                    FeatureStatusTracker.setMissing("FancyBioFont");
                 }
                 return;
             }

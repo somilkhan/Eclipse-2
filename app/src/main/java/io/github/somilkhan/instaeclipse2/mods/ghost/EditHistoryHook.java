@@ -41,7 +41,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public class EditHistoryHook {
 
-    private static final String TAG = "(Eclipse2|EditHistory) ";
+    private static final String TAG = "(Eclipse 2 | EditHistory) ";
     private static final String HISTORY = "com.instagram.direct.model.json.DirectMessageEditHistory";
     private static final Map<Object, List<Object[]>> RECORDED = Collections.synchronizedMap(new WeakHashMap<>());
     private static final ThreadLocal<Map<Field, String>> BEFORE = new ThreadLocal<>();
@@ -59,7 +59,7 @@ public class EditHistoryHook {
             Field cf = history.getDeclaredField("CREATOR");
             cf.setAccessible(true);
             creator = (Parcelable.Creator<?>) cf.get(null);
-            if (msgClass == null) { ModuleLog.line(TAG + "❌ message class not found"); return; }
+            if (msgClass == null) { ModuleLog.line(TAG + "❌ message class not found"); FeatureStatusTracker.setMissing("EditHistory"); return; }
 
             // getter: ()List of the message class invoked by readers of DirectMessageEditHistory fields
             Method getter = null;
@@ -90,6 +90,8 @@ public class EditHistoryHook {
             }
             if (getter == null || merge == null) {
                 ModuleLog.line(TAG + "❌ getter=" + getter + " merge=" + merge);
+                if (getter == null && merge == null) FeatureStatusTracker.setMissing("EditHistory");
+                else FeatureStatusTracker.setBroken("EditHistory", "only a part of it was found in this Instagram version");
                 return;
             }
 
@@ -150,7 +152,7 @@ public class EditHistoryHook {
             ModuleLog.line(TAG + "✅ merge " + merge.getName() + ", history getter " + getter.getName());
             FeatureStatusTracker.setHooked("EditHistory");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 
@@ -162,7 +164,7 @@ public class EditHistoryHook {
             p.setDataPosition(0);
             return creator.createFromParcel(p);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ make: " + t);
+            ModuleLog.error(TAG + "⚠️ make: " + t);
             return null;
         } finally {
             p.recycle();

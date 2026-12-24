@@ -2,9 +2,9 @@
 <resources>
     <!-- Logs tab (0.8) -->
     <string name="logs_filter_all">הכל</string>
-    <string name="logs_filter_hooked">הצליחו ✅</string>
-    <string name="logs_filter_errors">שגיאות ❌</string>
-    <string name="logs_filter_warnings">אזהרות ⚠️</string>
+    <string name="logs_filter_hooked">הצליחו</string>
+    <string name="logs_filter_errors">שגיאות</string>
+    <string name="logs_filter_warnings">אזהרות</string>
     <string name="logs_filter_count">%1$s · %2$d</string>
     <string name="logs_refresh">רענן</string>
     <string name="logs_copy">העתק</string>
@@ -15,7 +15,7 @@
     <string name="logs_status_saved">יומן שמור · Instagram לא פועל</string>
     <string name="logs_status_none">לא מותקנת אפליקציית Instagram נתמכת</string>
     <string name="logs_empty_title">אין עדיין יומנים</string>
-    <string name="logs_empty_body">פתח את Instagram פעם אחת כש-Eclipse 2 מופעל ב-LSPosed, ואז חזור לכאן והקש על רענן. היומן של Instagram נשמר כאן אוטומטית, גם אחרי ש-Instagram נסגר.</string>
+    <string name="logs_empty_body">פתח את Instagram פעם אחת כש-Eclipse 2 מופעל ב-Vector, ואז חזור לכאן והקש על רענן. היומן של Instagram נשמר כאן אוטומטית, גם אחרי ש-Instagram נסגר.</string>
     <string name="logs_empty_filter_title">אין תוצאות למסנן הזה</string>
     <string name="logs_empty_filter_body">חזור אל הכל כדי לראות את כל הרשומות.</string>
     <string name="logs_nothing_to_copy">אין יומנים להעתקה</string>
@@ -27,4 +27,8 @@
     <string name="logs_saving">שומר את היומן המלא…</string>
     <string name="logs_saved">היומן נשמר</string>
     <string name="logs_save_failed">לא ניתן לשמור את היומן</string>
+    <string name="logs_status_updated">עודכן · %1$s</string>
+    <string name="logs_status_updated_only">עודכן</string>
+    <string name="logs_empty_release_title">לא נרשמו בעיות</string>
+    <string name="logs_empty_release_body">גרסה זו רושמת שגיאות בלבד. אם משהו משתבש באינסטגרם, זה יופיע כאן. הקש על רענון כדי לבדוק שוב.</string>
 </resources>

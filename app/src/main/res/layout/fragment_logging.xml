@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Logs: large title, filter chips, toolbar (count/status + actions), and the log console on a
-     glass card. Insets: ie_inset_top / ie_inset_bottom (MainActivity). -->
+<!-- Logs: title, filter chips, count and actions, then the entries. Insets: ie_inset_top /
+     ie_inset_bottom (MainActivity). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -8,20 +8,75 @@
     android:orientation="vertical"
     android:tag="ie_inset_top">
 
-    <TextView
-        android:id="@+id/logs_large_title"
+    <!-- Title, then the actions as 48dp icon buttons. With large text the actions get a line of
+         their own (LoggingFragment). -->
+    <LinearLayout
+        android:id="@+id/logs_header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/space_20"
-        android:layout_marginTop="@dimen/space_12"
-        android:layout_marginEnd="@dimen/space_20"
-        android:accessibilityHeading="true"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:minHeight="44dp"
+        android:layout_marginTop="9dp"
         android:gravity="center_vertical"
-        android:text="@string/logging"
-        android:textAppearance="?attr/textAppearanceHeadlineLarge" />
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/space_20"
+        android:paddingEnd="@dimen/space_4">
+
+        <TextView
+            android:id="@+id/logs_large_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:minHeight="48dp"
+            android:gravity="start|center_vertical"
+            android:text="@string/logging"
+            android:textAlignment="viewStart"
+            android:textAppearance="?attr/textAppearanceHeadlineLarge" />
+
+        <LinearLayout
+            android:id="@+id/logs_actions"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/logs_refresh"
+                style="@style/Widget.IE.IconButton"
+                android:contentDescription="@string/logs_refresh"
+                android:tooltipText="@string/logs_refresh"
+                android:src="@drawable/m3_restart_spin" />
+
+            <ImageButton
+                android:id="@+id/logs_copy"
+                style="@style/Widget.IE.IconButton"
+                android:contentDescription="@string/logs_copy"
+                android:tooltipText="@string/logs_copy"
+                android:src="@drawable/m3_copy" />
+
+            <ImageButton
+                android:id="@+id/logs_save"
+                style="@style/Widget.IE.IconButton"
+                android:contentDescription="@string/logs_save"
+                android:tooltipText="@string/logs_save"
+                android:src="@drawable/m3_down" />
+
+            <ImageButton
+                android:id="@+id/logs_share"
+                style="@style/Widget.IE.IconButton"
+                android:contentDescription="@string/logs_share"
+                android:tooltipText="@string/logs_share"
+                android:src="@drawable/m3_share" />
+
+            <ImageButton
+                android:id="@+id/logs_clear"
+                style="@style/Widget.IE.IconButton"
+                android:contentDescription="@string/logs_clear"
+                android:tooltipText="@string/logs_clear"
+                android:src="@drawable/m3_broom" />
+        </LinearLayout>
+    </LinearLayout>
 
     <HorizontalScrollView
         android:layout_width="match_parent"
@@ -84,108 +139,52 @@
         </com.google.android.material.chip.ChipGroup>
     </HorizontalScrollView>
 
-    <!-- Toolbar: count + status take the remaining width, actions are 48dp glass buttons. -->
+    <!-- Count and status. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_4"
-        android:gravity="center_vertical"
-        android:minHeight="56dp"
-        android:orientation="horizontal"
         android:paddingStart="@dimen/space_20"
-        android:paddingEnd="@dimen/space_16">
+        android:paddingEnd="@dimen/space_16"
+        android:orientation="vertical">
 
-        <LinearLayout
-            android:layout_width="0dp"
+        <TextView
+            android:id="@+id/logs_count"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/logs_loading"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurface" />
 
-            <TextView
-                android:id="@+id/logs_count"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@string/logs_loading"
-                android:textAppearance="?attr/textAppearanceTitleSmall"
-                android:textColor="?attr/colorOnSurface" />
-
-            <TextView
-                android:id="@+id/logs_status"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="2"
-                android:textAppearance="?attr/textAppearanceBodySmall"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                android:visibility="gone" />
-        </LinearLayout>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/logs_refresh"
-                style="@style/Widget.IE.Button.GlassIcon"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/space_4"
-                android:contentDescription="@string/logs_refresh"
-                android:tooltipText="@string/logs_refresh"
-                app:icon="@drawable/ic_ui_refresh" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/logs_copy"
-                style="@style/Widget.IE.Button.GlassIcon"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/space_4"
-                android:contentDescription="@string/logs_copy"
-                android:tooltipText="@string/logs_copy"
-                app:icon="@drawable/ic_ui_content_copy" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/logs_save"
-                style="@style/Widget.IE.Button.GlassIcon"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/space_4"
-                android:contentDescription="@string/logs_save"
-                android:tooltipText="@string/logs_save"
-                app:icon="@drawable/ic_ui_download" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/logs_clear"
-                style="@style/Widget.IE.Button.GlassIcon"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/space_4"
-                android:contentDescription="@string/logs_clear"
-                android:tooltipText="@string/logs_clear"
-                app:icon="@drawable/ic_ui_delete" />
-
+        <TextView
+            android:id="@+id/logs_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:visibility="gone" />
     </LinearLayout>
 
     <!-- Log console -->
-    <io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginStart="@dimen/space_16"
-        android:layout_marginTop="@dimen/space_4"
-        android:layout_marginEnd="@dimen/space_16"
+        android:layout_marginTop="@dimen/space_8"
         android:layout_weight="1"
         android:tag="ie_inset_bottom_margin">
-
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent">
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/logs_list"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
-                android:paddingStart="@dimen/space_10"
-                android:paddingTop="@dimen/space_12"
-                android:paddingEnd="@dimen/space_10"
+                android:paddingStart="@dimen/space_16"
+                android:paddingTop="@dimen/space_4"
+                android:paddingEnd="@dimen/space_16"
                 android:paddingBottom="@dimen/space_12"
                 android:scrollbarStyle="outsideOverlay"
                 android:scrollbars="vertical" />
@@ -199,22 +198,6 @@
                 android:orientation="vertical"
                 android:padding="@dimen/space_28"
                 android:visibility="gone">
-
-                <FrameLayout
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:background="@drawable/bg_empty_glyph"
-                    android:importantForAccessibility="no">
-
-                    <ImageView
-                        android:id="@+id/logs_empty_icon"
-                        android:layout_width="30dp"
-                        android:layout_height="30dp"
-                        android:layout_gravity="center"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_ui_terminal"
-                        app:tint="?attr/colorPrimary" />
-                </FrameLayout>
 
                 <TextView
                     android:id="@+id/logs_empty_title"
@@ -239,14 +222,14 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/logs_empty_refresh"
-                    style="@style/Widget.IE.Button.Tonal"
+                    style="@style/Widget.IE.M3.Button.Tonal"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_20"
                     android:paddingStart="@dimen/space_20"
                     android:paddingEnd="@dimen/space_20"
                     android:text="@string/logs_refresh"
-                    app:icon="@drawable/ic_ui_refresh" />
+                    app:icon="@drawable/m3_restart" />
             </LinearLayout>
 
             <com.google.android.material.progressindicator.LinearProgressIndicator
@@ -257,6 +240,5 @@
                 android:layout_gravity="top"
                 android:indeterminate="true"
                 android:visibility="gone" />
-        </FrameLayout>
-    </io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView>
+    </FrameLayout>
 </LinearLayout>

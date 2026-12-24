@@ -71,7 +71,36 @@ public final class Main {
         System.out.println();
         System.out.println(summaryTable(steps));
         System.out.println("[hook-verify] report written to " + out.toAbsolutePath());
+        // The machine-readable result only speaks for a run of every step (see gate.py).
+        Path result = out.resolveSibling("result.json");
+        Files.deleteIfExists(result);
+        if (filter.isEmpty()) Files.writeString(result, json(apk, module), StandardCharsets.UTF_8);
         System.exit(0);
+    }
+
+    /** What gate.py compares: the Instagram build, the module's commit, and the state of every feature. */
+    private static String json(String apk, ClassLoader module) throws Exception {
+        java.util.regex.Matcher v = Pattern.compile("(\\S+) \\((\\d+)\\)").matcher(System.getProperty("hookverify.apkVersion", ""));
+        boolean known = v.matches();
+        java.security.MessageDigest sha = java.security.MessageDigest.getInstance("SHA-256");
+        try (java.io.InputStream in = Files.newInputStream(Path.of(apk))) {
+            byte[] buf = new byte[1 << 16];
+            for (int n; (n = in.read(buf)) > 0; ) sha.update(buf, 0, n);
+        }
+        Object commit = Class.forName("io.github.somilkhan.instaeclipse2.BuildConfig", false, module).getField("GIT_SHA").get(null);
+        java.util.TreeMap<String, String> features = new java.util.TreeMap<>();
+        for (String[] f : Recorder.features) features.put(f[0], f[1]);
+        StringBuilder sb = new StringBuilder("{\n");
+        sb.append("  \"version\": \"").append(known ? v.group(1) : "").append("\",\n");
+        sb.append("  \"versionCode\": ").append(known ? v.group(2) : "0").append(",\n");
+        sb.append("  \"instagramSha256\": \"").append(java.util.HexFormat.of().formatHex(sha.digest())).append("\",\n");
+        sb.append("  \"moduleCommit\": \"").append(commit).append("\",\n  \"features\": {");
+        String sep = "\n";
+        for (java.util.Map.Entry<String, String> f : features.entrySet()) {
+            sb.append(sep).append("    \"").append(f.getKey()).append("\": \"").append(f.getValue()).append('"');
+            sep = ",\n";
+        }
+        return sb.append("\n  }\n}\n").toString();
     }
 
     private static String req(String k) {
@@ -111,7 +140,7 @@ public final class Main {
         sb.append("# hook-verify report\n\n");
         String ver = System.getProperty("hookverify.apkVersion", "");
         sb.append("APK: `").append(new File(apk).getName()).append("`");
-        if (!ver.isEmpty()) sb.append(" — Instagram ").append(ver);
+        if (!ver.isEmpty()) sb.append(": Instagram ").append(ver);
         sb.append("\n\nResults hold for this exact build only; a device running another build of the same ")
           .append("major version can resolve different classes.\n\n");
         sb.append("Status legend: **OK** = hooks installed and no failure lines; **PARTIAL** = some hooks installed but ")
@@ -122,20 +151,21 @@ public final class Main {
           .append("mockable android.jar), not from a lookup; confirm on a device.\n\n");
         sb.append("```\n").append(summaryTable(steps)).append("```\n\n");
         if (!Recorder.features.isEmpty()) {
-            int h = 0, b = 0, q = 0;
-            for (String[] f : Recorder.features) { if ("HOOKED".equals(f[1])) h++; else if ("BROKEN".equals(f[1])) b++; else q++; }
+            int h = 0, b = 0, q = 0, n = 0;
+            for (String[] f : Recorder.features) { if ("HOOKED".equals(f[1])) h++; else if ("BROKEN".equals(f[1])) b++; else if ("MISSING".equals(f[1])) n++; else q++; }
             sb.append("## Feature status (FeatureStatusTracker)\n\n")
               .append("Every feature registered by `FeatureManager.refreshFeatureStatus()` with all flags on, after all steps. ")
               .append("**HOOKED** = the feature reported its hook; **BROKEN** = it reported a failed lookup (shown red in ")
-              .append("the load toast); **SILENT** = it reported neither, so on a device the load toast cannot say whether it ")
+              .append("the load toast); **MISSING** = nothing of it exists in this Instagram version (greyed out in both ")
+              .append("menus); **SILENT** = it reported neither, so on a device the load toast cannot say whether it ")
               .append("works. SILENT is not proof of a failure: runtime-only hooks report later.\n\n")
-              .append(String.format(Locale.ROOT, "HOOKED=%d BROKEN=%d SILENT=%d%n%n", h, b, q))
+              .append(String.format(Locale.ROOT, "HOOKED=%d BROKEN=%d MISSING=%d SILENT=%d%n%n", h, b, n, q))
               .append("| Feature key | State |\n|---|---|\n");
             for (String[] f : Recorder.features) sb.append("| `").append(f[0]).append("` | ").append(f[1]).append(" |\n");
             sb.append('\n');
         }
         for (Recorder.Step s : steps) {
-            sb.append("## ").append(status(s)).append(" — ").append(s.key).append("\n\n");
+            sb.append("## ").append(status(s)).append(": ").append(s.key).append("\n\n");
             sb.append("`").append(s.call).append("` (").append(s.millis).append(" ms)\n\n");
             if (s.error != null) {
                 sb.append("Error:\n```\n").append(trace(s.error)).append("```\n\n");

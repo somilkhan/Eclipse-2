@@ -12,8 +12,12 @@ import io.github.somilkhan.instaeclipse2.utils.log.LogRedact;
 
 /** UrlPolicy, ApkCheck, ReminderPolicy, SafeMarkdown and log redaction of new update log lines. */
 public class UpdatePolicyTest {
+    @org.junit.Before public void withRepo() { io.github.somilkhan.instaeclipse2.utils.core.RepoForTests.set("example/app"); UpdateSource.setForTest(""); }
+
+    @org.junit.After public void thisBuildsRepo() { io.github.somilkhan.instaeclipse2.utils.core.RepoForTests.reset(); UpdateSource.setForTest(null); }
+
     @Test public void urlPolicy() {
-        assertTrue(UrlPolicy.isAllowed("https://api.github.com/repos/somilkhan/Eclipse-2/releases"));
+        assertTrue(UrlPolicy.isAllowed("https://api.github.com/repos/example/app/releases"));
         assertTrue(UrlPolicy.isAllowed("https://objects.githubusercontent.com/x"));
         assertTrue(UrlPolicy.isAllowed("https://release-assets.githubusercontent.com/x"));
         assertFalse(UrlPolicy.isAllowed("http://github.com/x"));
@@ -22,8 +26,8 @@ public class UpdatePolicyTest {
         assertFalse(UrlPolicy.isAllowed("https://github.com:8443/x"));
         assertFalse(UrlPolicy.isAllowed("javascript:alert(1)"));
         assertFalse(UrlPolicy.isAllowed(null));
-        assertTrue(UrlPolicy.isRepoLink("https://github.com/somilkhan/Eclipse-2/releases/latest"));
-        assertFalse(UrlPolicy.isRepoLink("https://github.com/someone-else/Eclipse-2/releases"));
+        assertTrue(UrlPolicy.isOwnLink("https://github.com/example/app/releases/latest"));
+        assertFalse(UrlPolicy.isOwnLink("https://github.com/someone-else/InstaEclipse/releases"));
         assertTrue(UrlPolicy.isSafeExternalLink("https://t.me/Eclipse2discussion"));
         assertFalse(UrlPolicy.isSafeExternalLink("intent://x#Intent;end"));
         assertFalse(UrlPolicy.isSafeExternalLink("file:///sdcard/x"));
@@ -112,12 +116,12 @@ public class UpdatePolicyTest {
 
     @Test public void newUpdateLogLinesAreRedacted() {
         String e = "Unable to resolve host \"objects.githubusercontent.com\": https://objects.githubusercontent.com/github-production-release-asset/1?X-Amz-Signature=abc123&token=zzz";
-        String line = LogRedact.text("(Eclipse2 | Update) releases check failed: " + e);
+        String line = LogRedact.text("(Eclipse 2 | Update) releases check failed: " + e);
         assertFalse(line, line.contains("X-Amz-Signature=abc123"));
         assertFalse(line, line.contains("token=zzz"));
-        assertEquals("(Eclipse2 | Update) releases API returned 403 (rate limited)",
-                LogRedact.text("(Eclipse2 | Update) releases API returned 403 (rate limited)"));
-        assertEquals("(Eclipse2 | Update) downloaded APK rejected: SIGNATURE_MISMATCH",
-                LogRedact.text("(Eclipse2 | Update) downloaded APK rejected: SIGNATURE_MISMATCH"));
+        assertEquals("(Eclipse 2 | Update) releases API returned 403 (rate limited)",
+                LogRedact.text("(Eclipse 2 | Update) releases API returned 403 (rate limited)"));
+        assertEquals("(Eclipse 2 | Update) downloaded APK rejected: SIGNATURE_MISMATCH",
+                LogRedact.text("(Eclipse 2 | Update) downloaded APK rejected: SIGNATURE_MISMATCH"));
     }
 }

@@ -5,7 +5,7 @@ import java.util.Date;
 import java.util.Locale;
 
 /**
- * InstaEclipse branding shared by every export (chat HTML, comments HTML, follow-list CSV):
+ * Eclipse 2 branding shared by every export (chat HTML, comments HTML, follow-list CSV):
  * a banner at the top and a footer at the end of HTML pages, a trailing line in CSV files.
  * Inline styles only, so it looks the same whatever page it is put in.
  */
@@ -28,20 +28,13 @@ public final class ExportBrand {
                 + "<span style=\"opacity:.9;font-weight:500\">" + escape(what) + " · " + escape(now()) + "</span></div>";
     }
 
-    public static final String GITHUB   = RepoLinks.REPO_URL;
     public static final String TELEGRAM = RepoLinks.TELEGRAM_URL;
 
     /**
-     * Main Instagram target of this release. Hooks were checked on it offline with
-     * tools/hook-verify; it has not been tested on a device. See docs/COMPATIBILITY_MATRIX.md and
-     * {@link IgCompat}.
+     * The Instagram version this release is made for, as in the CHANGELOG heading. Others that were
+     * checked are in {@link IgCompat} and docs/COMPATIBILITY_MATRIX.md.
      */
-    public static final String TARGET_INSTAGRAM = "459.0.0.47.68";
-    /**
-     * Newest stable (non-alpha) build checked offline; offered to users outside the alpha channel.
-     * 459.0.0.47.68 is a stable-channel build, so it is also the main target.
-     */
-    public static final String STABLE_INSTAGRAM = "459.0.0.47.68";
+    public static final String TARGET_INSTAGRAM = "460.0.0.30.74";
 
     /** APKMirror release page for an Instagram version name, e.g. ".../instagram-457-0-0-55-73-release/". */
     public static String apkMirrorUrl(String versionName) {
@@ -54,13 +47,13 @@ public final class ExportBrand {
     private static final String TELEGRAM_SVG =
             "<svg width=15 height=15 viewBox=\"0 0 24 24\" fill=\"currentColor\" style=\"vertical-align:-2px\"><path d=\"M23.95 2.9 20.3 20.6c-.27 1.22-1 1.52-2.02.95l-5.58-4.12-2.69 2.59c-.3.3-.55.55-1.12.55l.4-5.68L19.6 4.98c.45-.4-.1-.63-.69-.23L5.7 13.03.26 11.33c-1.18-.37-1.2-1.18.25-1.75L22.43 1.2c.98-.37 1.84.22 1.52 1.7z\"/></svg>";
 
-    /** End-of-page footer: gradient wordmark + GitHub / Telegram buttons. */
+    /** End-of-page footer: gradient wordmark + Telegram and, when there is a public repository, GitHub buttons. */
     public static String htmlFooter() {
         return "<div style=\"margin:30px 0 10px;text-align:center;font:500 12px/1.5 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;color:#8a8a92\">"
                 + "<div style=\"font-weight:800;font-size:16px;letter-spacing:.3px;margin-bottom:10px;"
                 + "background:linear-gradient(135deg,#4f5bd5,#962fbf 40%,#d62976 72%,#fa7e1e);-webkit-background-clip:text;background-clip:text;color:transparent\">◐ " + NAME + "</div>"
                 + "<div style=\"display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px\">"
-                + button(GITHUB, GITHUB_SVG, "GitHub") + button(TELEGRAM, TELEGRAM_SVG, "Telegram")
+                + (RepoLinks.hasRepo() ? button(RepoLinks.repoUrl(), GITHUB_SVG, "GitHub") : "") + button(TELEGRAM, TELEGRAM_SVG, "Telegram")
                 + "</div>"
                 + "Exported " + escape(now()) + "</div>";
     }

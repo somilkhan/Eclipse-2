@@ -50,15 +50,15 @@ public class StartupTabHook {
         XC_MethodHook hook = new XC_MethodHook() {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                if (FeatureFlags.startupTab.isEmpty() || !(param.args[0] instanceof Activity)) return;
+                if (io.github.somilkhan.instaeclipse2.utils.feature.FocusSchedule.startupTab().isEmpty() || !(param.args[0] instanceof Activity)) return;
                 if (param.args.length > 1 && param.args[1] != null) return; // recreated: keep the user's tab
                 Activity activity = (Activity) param.args[0];
                 if (!isMainActivity(activity)) return;
                 Intent intent = activity.getIntent();
                 if (intent == null || intent.hasExtra(EXTRA) || intent.hasExtra(ENTRANCE_EXTRA)) return;
                 if (!Intent.ACTION_MAIN.equals(intent.getAction())) return; // deep links pick their own tab
-                intent.putExtra(EXTRA, FeatureFlags.startupTab);
-                intent.putExtra(ENTRANCE_EXTRA, FeatureFlags.startupTab);
+                intent.putExtra(EXTRA, io.github.somilkhan.instaeclipse2.utils.feature.FocusSchedule.startupTab());
+                intent.putExtra(ENTRANCE_EXTRA, io.github.somilkhan.instaeclipse2.utils.feature.FocusSchedule.startupTab());
                 intent.putExtra(MARK, true);
             }
         };
@@ -82,14 +82,14 @@ public class StartupTabHook {
                     new XC_MethodHook() {
                         @Override
                         protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                            if (FeatureFlags.startupTab.isEmpty()) return;
+                            if (io.github.somilkhan.instaeclipse2.utils.feature.FocusSchedule.startupTab().isEmpty()) return;
                             if (coldStart.contains(param.args[0]) && ((Intent) param.thisObject).hasExtra(MARK)) {
                                 param.setResult(false);
                             }
                         }
                     });
         } catch (NoSuchMethodException e) {
-            ModuleLog.line(TAG + "Intent.getBooleanExtra missing");
+            ModuleLog.error(TAG + "Intent.getBooleanExtra missing");
         }
         // The extras can be read while the tab controller is still null, so the pick is dropped;
         // switch tabs through the controller once the activity first resumes.
@@ -98,13 +98,13 @@ public class StartupTabHook {
             XposedBridge.hookMethod(m, new XC_MethodHook() {
                 @Override
                 protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                    if (FeatureFlags.startupTab.isEmpty() || !(param.args[0] instanceof Activity)) return;
+                    if (io.github.somilkhan.instaeclipse2.utils.feature.FocusSchedule.startupTab().isEmpty() || !(param.args[0] instanceof Activity)) return;
                     Activity activity = (Activity) param.args[0];
                     if (!isMainActivity(activity)) return;
                     Intent intent = activity.getIntent();
                     if (intent == null || !intent.hasExtra(MARK) || intent.hasExtra(APPLIED)) return;
                     intent.putExtra(APPLIED, true);
-                    String tab = FeatureFlags.startupTab;
+                    String tab = io.github.somilkhan.instaeclipse2.utils.feature.FocusSchedule.startupTab();
                     activity.getWindow().getDecorView().post(() -> switchTab(activity, tab));
                 }
             });
@@ -140,7 +140,7 @@ public class StartupTabHook {
                     } catch (IllegalArgumentException notThisEnum) {
                         // enum without that constant: not the tab enum
                     } catch (Throwable t) {
-                        ModuleLog.line(TAG + "switch failed: " + t);
+                        ModuleLog.error(TAG + "switch failed: " + t);
                         return;
                     }
                 }

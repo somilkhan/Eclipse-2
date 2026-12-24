@@ -343,6 +343,28 @@ public class PatchInputInspectorTest {
     }
 
     @Test
+    public void refusesABundleThatUnpacksTooLarge() throws IOException {
+        File bundle = zipFixture("bomb.apkm", "base.apk", new byte[600], "split_config.en.apk", new byte[600]);
+        try (ZipFile zip = new ZipFile(bundle)) {
+            PatchInputInspector.checkUnpackedSize(zip, 1200);
+            IOException e = org.junit.Assert.assertThrows(IOException.class, () -> PatchInputInspector.checkUnpackedSize(zip, 1199));
+            assertTrue(e.getMessage(), e.getMessage().contains("more than 1199"));
+        }
+    }
+
+    @Test
+    public void extractEntryStopsAtTheDeclaredSize() throws IOException {
+        File bundle = zipFixture("liar.apkm", "base.apk", new byte[5000]);
+        byte[] raw = java.nio.file.Files.readAllBytes(bundle.toPath());
+        for (int i = 0; i + 46 < raw.length; i++) // central directory: uncompressed size at +24
+            if (raw[i] == 'P' && raw[i + 1] == 'K' && raw[i + 2] == 1 && raw[i + 3] == 2) { raw[i + 24] = 10; raw[i + 25] = 0; }
+        java.nio.file.Files.write(bundle.toPath(), raw);
+        File dest = new File(folder.getRoot(), "out.apk");
+        org.junit.Assert.assertThrows(IOException.class, () -> PatchInputInspector.extractEntry(bundle, "base.apk", dest));
+        assertTrue(dest.length() <= 10);
+    }
+
+    @Test
     public void extractEntryRoundTripsBytes() throws IOException {
         byte[] payload = zipBytes("AndroidManifest.xml", "m", "classes.dex", "d");
         File bundle = zipFixture("ig.xapk", "base.apk", payload);
@@ -351,5 +373,20 @@ public class PatchInputInspectorTest {
         assertEquals(2, readZip(dest).size());
         List<String> names = PatchInputInspector.entryNames(dest);
         assertEquals(Arrays.asList("AndroidManifest.xml", "classes.dex"), names);
+    }
+    @Test
+    public void damagedDataIsRecognised() {
+        IOException wrapped = new IOException("could not read base.apk: invalid stored block lengths",
+                new java.util.zip.ZipException("invalid stored block lengths"));
+        assertTrue(PatchInputInspector.isDamagedData(wrapped));
+        assertTrue(PatchInputInspector.isDamagedData(
+                new RuntimeException(new java.util.zip.DataFormatException("x"))));
+        assertTrue(PatchInputInspector.isDamagedData(
+                new IOException("the copy is incomplete: 10 of 20 bytes")));
+        assertTrue(PatchInputInspector.isDamagedData(
+                new IOException("bundle entry is larger than declared: base.apk")));
+        assertFalse(PatchInputInspector.isDamagedData(new IOException("No space left on device")));
+        assertFalse(PatchInputInspector.isDamagedData(new IOException((String) null)));
+        assertFalse(PatchInputInspector.isDamagedData(null));
     }
 }

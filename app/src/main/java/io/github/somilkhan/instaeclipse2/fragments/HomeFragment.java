@@ -1,89 +1,90 @@
 package io.github.somilkhan.instaeclipse2.fragments;
 
-import io.github.somilkhan.instaeclipse2.ui.glass.AppearanceActivity;
-import io.github.somilkhan.instaeclipse2.ui.glass.GlassDashboardTheme;
-import io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs;
-
-import android.annotation.SuppressLint;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
-import android.content.res.ColorStateList;
-import android.graphics.drawable.GradientDrawable;
-import android.net.Uri;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
-import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.ViewTreeObserver;
-import android.widget.FrameLayout;
-import android.widget.HorizontalScrollView;
 import android.widget.ImageButton;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
+import androidx.annotation.StringRes;
+import androidx.core.view.ViewCompat;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.color.MaterialColors;
-import com.google.android.material.materialswitch.MaterialSwitch;
 
-import org.json.JSONException;
-import org.json.JSONObject;
-
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
+import io.github.somilkhan.instaeclipse2.BuildConfig;
+import io.github.somilkhan.instaeclipse2.MainActivity;
 import io.github.somilkhan.instaeclipse2.R;
-import io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView;
+import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassDashboardTheme;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs;
 import io.github.somilkhan.instaeclipse2.ui.glass.GlassPress;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassStyle;
+import io.github.somilkhan.instaeclipse2.ui.kit.PeopleStrip;
+import io.github.somilkhan.instaeclipse2.ui.kit.Row;
+import io.github.somilkhan.instaeclipse2.ui.kit.RowGroup;
+import io.github.somilkhan.instaeclipse2.ui.kit.ScreenHeader;
+import io.github.somilkhan.instaeclipse2.ui.kit.TabPage;
+import io.github.somilkhan.instaeclipse2.ui.kit.Ui;
+import io.github.somilkhan.instaeclipse2.ui.screens.DefaultLinksActivity;
+import io.github.somilkhan.instaeclipse2.ui.screens.GetInstagramActivity;
+import io.github.somilkhan.instaeclipse2.utils.backup.SettingsRestore;
 import io.github.somilkhan.instaeclipse2.utils.core.CommonUtils;
-import io.github.somilkhan.instaeclipse2.utils.core.Contributor;
+import io.github.somilkhan.instaeclipse2.utils.core.CompanionPrefs;
+import io.github.somilkhan.instaeclipse2.utils.core.CompanionPrefs;
+import io.github.somilkhan.instaeclipse2.utils.core.Credits;
+import io.github.somilkhan.instaeclipse2.utils.core.ExportBrand;
+import io.github.somilkhan.instaeclipse2.utils.core.IgCompat;
+import io.github.somilkhan.instaeclipse2.utils.core.InstagramCopies;
+import io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity;
+import io.github.somilkhan.instaeclipse2.utils.core.PeopleList;
+import io.github.somilkhan.instaeclipse2.utils.core.SupportMemory;
+import io.github.somilkhan.instaeclipse2.utils.feature.DiagnosticReport;
+import io.github.somilkhan.instaeclipse2.utils.feature.HomeStatus;
+import io.github.somilkhan.instaeclipse2.utils.feature.ExtrasFeatures;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
+import io.github.somilkhan.instaeclipse2.utils.ipc.ModuleReplies;
+import io.github.somilkhan.instaeclipse2.utils.links.AppLinks;
+import io.github.somilkhan.instaeclipse2.utils.patcher.OutdatedCopies;
+import io.github.somilkhan.instaeclipse2.utils.patcher.PatcherActivity;
+import io.github.somilkhan.instaeclipse2.utils.update.UpdateManagerActivity;
+import io.github.somilkhan.instaeclipse2.utils.update.UpdateSource;
 
+/** Is it working, the switches used most, and the things to set up once. */
 public class HomeFragment extends Fragment {
 
-    // px/s scroll speed — feels like a gentle conveyor belt
-    private static final float SCROLL_SPEED_DP_PER_SEC = 48f;
-    /** Carousels rest on the content margin for a moment before drifting. */
-    private static final long AUTO_SCROLL_DELAY_MS = 3000L;
-    /** Screenshot tests turn the drift off so cards are captured at their resting position. */
-    @androidx.annotation.VisibleForTesting
-    public static boolean autoScrollEnabled = true;
-
-    private static final String PREFS_NAME = "instaeclipse_cache";
     private static final String PREF_PINNED = "homePinnedShortcuts";
-    /** Package the user explicitly picked in the detected-apps dialog; wins over the official-first default. */
-    private static final String PREF_CHOSEN_PACKAGE = "homeChosenInstagramPackage";
+    /** Package the user picked when several are installed; wins over the official-first default. */
+    private static final String PREF_CHOSEN_PACKAGE = CompanionPrefs.CHOSEN_INSTAGRAM;
     private static final String DEFAULT_PINNED = "isGhostSeen,isGhostTyping,isGhostStory,isAdBlockEnabled";
     private static final int MAX_PINNED = 8;
 
     /**
-     * Boolean pref keys that represent user-facing features (mirrors the switches in
-     * FeaturesFragment). Quick-toggle menu config (quickToggle*), Extreme Mode and derived flags
-     * are deliberately excluded so the hero count reflects actual enabled features.
+     * Switches that count as features in the status row. Quick-toggle choices (quickToggle*),
+     * Extreme Mode and derived flags are left out.
      */
     private static final String[] FEATURE_KEYS = {
             // Ghost mode
-            "isGhostSeen", "isGhostTyping", "isGhostStory", "isGhostLive", "allowScreenshots",
-            "isGhostScreenshot", "isGhostViewOnce", "permanentViewMode", "keepEphemeralMessages",
+            "isGhostSeen", "isGhostTyping", "isGhostStory", "storySeenAfterInteraction", "isGhostLive", "allowScreenshots",
+            "isGhostScreenshot", "isGhostViewOnce", "unlimitedViewOnceReplays", "permanentViewMode", "keepEphemeralMessages",
+            "markReadAfterReply", "seenAfterReacting", "markChatRead", "markReadEyeButton", "secretVoiceNotes", "hideBlendVisits",
             "keepUnsentMessages", "keepEditHistory", "jumpToFirstMessage", "translateMessages", "bulkUnsend", "chatExport",
             // Ads & analytics
             "isAdBlockEnabled", "isAnalyticsBlocked", "disableTrackingLinks", "openLinksExternally",
@@ -103,7 +104,6 @@ public class HomeFragment extends Fragment {
             "externalDownloader", "enableStickerDownload", "profileSpoofer", "profileMenuTools", "postCountSpoof", "profileAnalyzer",
             "exactTimestamps", "likeUndo", "profileFollowsYouLabel", "fancyBioFont", "savedOnProfile",
             "storyViewerSearch", "storyLinks", "storyInfo", "commentSearch", "followListExport", "followersHistory",
-            "hideReelsCommentBar",
             // Lock / hide chats
             "lockDirectMessages", "lockWholeApp", "lockSavedCollections", "lockUseFingerprint",
             "hideSpecificChats",
@@ -113,1195 +113,352 @@ public class HomeFragment extends Fragment {
             "enablePostDownload", "enableStoryDownload", "enableReelDownload", "enableProfileDownload",
             "downloaderUsernameFolder", "downloaderAddTimestamp", "copyMediaLink", "offerAudioDownload",
             "enableVoiceDownload", "enableDmMediaDownload", "offerCopyImage", "offerMediaInfo", "offerPlaybackSpeed",
-            "forceReelScrubber", "holdLeftSlowMotion", "maxUploadQuality", "saveInstants", "keepViewedInstants", "uploadInstants", "cacheStories",
+            "forceReelScrubber", "holdLeftSlowMotion", "maxUploadQuality", "saveInstants", "uploadInstants", "cacheStories",
             // Developer
-            "isDevEnabled", "removeBuildExpiredPopup"
+            "isDevEnabled", "removeBuildExpiredPopup",
+            // Brought over from 0.8.3
+            "keepVideoPlayingBackground", "videoPictureInPicture", "hideReelsByCaption", "hideReelsByLanguage", "hideLowViewReels",
+            "hideSuggestionsInReels", "hideStorySuggestions", "hidePaidPartnerships", "hideFeedFollowButton", "hideFeedLikeButton", "hideFeedCaptions", "hideFeedActivityBubbles", "feedVideoSeekBar", "feedVideoHold2x",
+            "feedVideoDoubleTapSkip", "hideExploreGrid", "exploreNoPersonalization", "hideSearchSuggestions", "hideUnsentLabel",
+            "markSeenReadLocally", "voiceMessagesList", "stopBackgroundHeartbeat", "stopUploadAlarm", "stopBackgroundPrefetch",
+            "groupNotifications", "groupNotificationsByType", "hideProfileHighlights", "hideProfileBioLinks", "copyProfileUsername", "hideProfileBanners", "freeAppIcons",
+            "hideStoryFollowButton", "filterStoryTray", "customStoryRingSize", "hideReelsFollowButton", "resumeReels",
+            "disableDisappearingSwipe", "hideHiddenRequests",
+            "glassTabBar", "floatingTabBar", "glassSheets", "glassTopBar", "glassChats", "glassChatBubbles", "glassReelsButtons", "glassExploreBar", "glassProfileBar", "glassStoryBar", "glassMenus", "edgeToEdge", "themeDynamicAccent", "themeOledSurfaces", "themeAccentOnly", "keepInstantHistory"
     };
 
+    /** Locked while Extreme Mode is on, as in the Features tab. */
+    private static final List<String> EXTREME_LOCKED = Arrays.asList("disableStories", "disableFeed",
+            "disableReels", "disableReelsExceptDM", "disableExplore", "disableComments");
 
-    /** Distraction keys FeaturesFragment locks while Extreme Mode is on. */
-    private static final List<String> EXTREME_LOCKED = Arrays.asList(
-            "disableStories", "disableFeed", "disableReels", "disableReelsExceptDM",
-            "disableExplore", "disableComments");
-
-    /** A pinnable toggle on the Home dashboard. */
-    private static final class Shortcut {
+    private static final class Quick {
         final String key;
-        final int labelRes;
-        final int iconRes;
-        final int accent;
+        @StringRes final int label;
+        final int icon;
 
-        Shortcut(String key, int labelRes, int iconRes, int accent) {
+        Quick(String key, int label, int icon) {
             this.key = key;
-            this.labelRes = labelRes;
-            this.iconRes = iconRes;
-            this.accent = accent;
+            this.label = label;
+            this.icon = icon;
         }
     }
 
-    // Same icons / accent colours FeaturesFragment uses for these rows.
-    private static final List<Shortcut> CATALOG = Arrays.asList(
-            new Shortcut("isGhostSeen", R.string.ig_dialog_ghost_hide_dm_seen, R.drawable.ic_ui_eye_off, 0xFF5E5CE6),
-            new Shortcut("isGhostTyping", R.string.ig_dialog_ghost_hide_typing, R.drawable.ic_ui_chat, 0xFF5E5CE6),
-            new Shortcut("isGhostStory", R.string.ig_dialog_ghost_hide_story_views, R.drawable.ic_ui_story_ring, 0xFF5E5CE6),
-            new Shortcut("isGhostViewOnce", R.string.ig_dialog_ghost_hide_view_once, R.drawable.ic_ui_eye_off, 0xFF5E5CE6),
-            new Shortcut("isGhostScreenshot", R.string.ig_dialog_ghost_bypass_screenshot, R.drawable.ic_ui_camera, 0xFF5E5CE6),
-            new Shortcut("enablePostDownload", R.string.ig_dialog_downloader_posts, R.drawable.ic_ui_download, 0xFFFF9F0A),
-            new Shortcut("enableReelDownload", R.string.ig_dialog_downloader_reels, R.drawable.ic_ui_download, 0xFFFF9F0A),
-            new Shortcut("enableStoryDownload", R.string.ig_dialog_downloader_stories, R.drawable.ic_ui_download, 0xFFFF9F0A),
-            new Shortcut("isAdBlockEnabled", R.string.ig_dialog_ad_block_ads, R.drawable.ic_ui_shield, 0xFFFF453A),
-            new Shortcut("customThemeEnabled", R.string.theme_enable, R.drawable.ic_ui_palette, 0xFFFF375F),
-            new Shortcut("disableReels", R.string.ig_dialog_distraction_disable_reels, R.drawable.ic_ui_movie, 0xFF30D158),
-            new Shortcut("disableStories", R.string.ig_dialog_distraction_disable_stories, R.drawable.ic_ui_story_ring, 0xFF30D158),
-            new Shortcut("disableExplore", R.string.ig_dialog_distraction_disable_explore, R.drawable.ic_ui_search, 0xFF30D158),
-            new Shortcut("maxUploadQuality", R.string.ig_dialog_max_upload_quality, R.drawable.ic_ui_upload, 0xFFFF9F0A),
-            new Shortcut("confirmCalls", R.string.ig_call_confirm, R.drawable.ic_ui_phone_check, 0xFF5E5CE6),
-            new Shortcut("enableStickerDownload", R.string.ig_feat_sticker_download, R.drawable.ic_ui_sticker_face, 0xFFFF9F0A),
-            new Shortcut("profileAnalyzer", R.string.ig_profile_analyzer, R.drawable.ic_ui_chart_analyzer, 0xFFBF5AF2),
-            new Shortcut("confirmFeedRefresh", R.string.ig_confirm_refresh, R.drawable.ic_ui_sparkle, 0xFF64D2FF)
-    );
+    private static final List<Quick> QUICK = Arrays.asList(
+            new Quick("isGhostSeen", R.string.home_quick_seen, R.drawable.m3_eye),
+            new Quick("isGhostTyping", R.string.home_quick_typing, R.drawable.m3_chat),
+            new Quick("isGhostStory", R.string.home_quick_story, R.drawable.m3_story),
+            new Quick("isAdBlockEnabled", R.string.home_quick_ads, R.drawable.m3_block),
+            new Quick("isGhostViewOnce", R.string.ig_dialog_ghost_hide_view_once, R.drawable.m3_eye),
+            new Quick("isGhostScreenshot", R.string.ig_dialog_ghost_bypass_screenshot, R.drawable.m3_eye),
+            new Quick("enablePostDownload", R.string.ig_dialog_downloader_posts, R.drawable.m3_down),
+            new Quick("enableReelDownload", R.string.ig_dialog_downloader_reels, R.drawable.m3_down),
+            new Quick("enableStoryDownload", R.string.ig_dialog_downloader_stories, R.drawable.m3_down),
+            new Quick("customThemeEnabled", R.string.theme_enable, R.drawable.m3_paint),
+            new Quick("disableReels", R.string.ig_dialog_distraction_disable_reels, R.drawable.m3_reel),
+            new Quick("disableStories", R.string.ig_dialog_distraction_disable_stories, R.drawable.m3_story),
+            new Quick("disableExplore", R.string.ig_dialog_distraction_disable_explore, R.drawable.m3_search),
+            new Quick("maxUploadQuality", R.string.ig_dialog_max_upload_quality, R.drawable.m3_share),
+            new Quick("confirmCalls", R.string.ig_call_confirm, R.drawable.m3_phone),
+            new Quick("enableStickerDownload", R.string.ig_feat_sticker_download, R.drawable.m3_down),
+            new Quick("profileAnalyzer", R.string.ig_profile_analyzer, R.drawable.m3_user),
+            new Quick("confirmFeedRefresh", R.string.ig_confirm_refresh, R.drawable.m3_restart));
 
-    private SharedPreferences localCache;
-    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private SharedPreferences prefs;
+    private boolean glass;
+    private LinearLayout screen;
+    private TextView statusTitle, statusText;
+    private ImageButton restart;
+    private TextView open;
+    /** v6 Glass KPI card: the Instagram card's big version, progress and meta lines. */
+    private TextView igLabel, versionMajor, versionFull, checkedOn;
+    private View progressFill, progressSpacer;
+    private LinearLayout broken;
+    private TextView brokenTitle;
+    /** A newer checked Instagram than the installed one, and the card that offers it. */
+    private Notice newer;
+    /** A released Instagram nothing supports yet, and the card that says so. */
+    private Notice out;
+    /** The installed Instagram, how it stands, and the newest supported build. */
+    private Row igRow;
+    /** Patched copies with an older InstaEclipse inside, and the notice about them. */
+    private LinearLayout stale;
+    private TextView staleTitle, staleBody;
+    /** An outdated copy still has LSPatch's public key and isn't allowed: no settings or downloads for it. */
+    private boolean staleShared;
+    private List<String> outdated = new ArrayList<>(), patchedCopies = new ArrayList<>();
+    private RowGroup quick;
+    private Row downloader, links, which, trust, repatch, repatchNow, patch, updates;
+    private android.content.SharedPreferences.OnSharedPreferenceChangeListener otaWatch;
 
-    private View launchInstagramButton;
-    private View restartInstagramButton;
-    private android.animation.ObjectAnimator launchBlobAnimator;
-    private GlassCardView instagramStatusCard;
-    private TextView instagramStatusText;
-    private TextView versionText;
-    private TextView instagramVariantText;
-    private MaterialButton instagramMultiButton;
-    private ImageView instagramLogo;
-    private ImageButton instagramInfoIcon;
-    private View logoContainer;
-    private View statusPill;
-    private ImageView statusDot;
-    private TextView statusPillText;
-    private View statusPillDivider;
-    private TextView statusPillMulti;
-    private TextView featuresCountText;
-
-    // ---- v6 Glass dashboard (friend design) -------------------------------
-    // The v4/v5 Glass dashboard (status card, Module pill, two-tiles panel,
-    // Launch/Get APK row, moon-circle header) is replaced in Glass mode by
-    // the friend-design dashboard: palette-gradient background, white
-    // Instagram card, non-root patch + Updates cards, four toggles,
-    // Backup/Restart pills. The old views stay inflated (hidden) so their
-    // existing binds keep running without null checks.
-    private View v6Root;
-    private TextView v6IgLabel;
-    private TextView v6VersionMajor;
-    private TextView v6VersionFull;
-    private TextView v6CheckedOn;
-    private View v6ProgressFill;
-    private View v6ProgressSpacer;
-    private View v6OpenButton;
-    private View v6RestartButton;
-    private TextView v6ModuleStatus;
-    /** Re-equalizes the paired patch/updates cards; re-run from onResume. */
-    private Runnable v6EqualizeUpdatesCard;
-    private ViewTreeObserver.OnGlobalLayoutListener v6EqualizeGlobalListener;
-    private View v6EqualizeRow;
-    private int v6UpdatesMinHeightPx;
-    private int v6PatchMinHeightPx;
-    private final ImageView[] v6ToggleCircles = new ImageView[4];
-    private ActivityResultLauncher<String[]> v6RestoreFileLauncher;
-
-    /** The four v6 toggles, in picture order: DM seen, Typing, Stories, Ads. */
-    private static final String[] V6_TOGGLE_KEYS = {
-            "isGhostSeen", "isGhostTyping", "isGhostStory", "isAdBlockEnabled"};
-    private static final int[] V6_TOGGLE_ICONS = {
-            R.drawable.ic_eye_off, R.drawable.ic_chat,
-            R.drawable.ic_story_ring, R.drawable.ic_shield};
-    private static final int[] V6_TOGGLE_COLUMNS = {
-            R.id.glass_v6_toggle_0, R.id.glass_v6_toggle_1,
-            R.id.glass_v6_toggle_2, R.id.glass_v6_toggle_3};
-    private static final int[] V6_TOGGLE_CIRCLES = {
-            R.id.glass_v6_toggle_circle_0, R.id.glass_v6_toggle_circle_1,
-            R.id.glass_v6_toggle_circle_2, R.id.glass_v6_toggle_circle_3};
-    private static final int[] V6_TOGGLE_LABELS = {
-            R.id.glass_v6_toggle_label_0, R.id.glass_v6_toggle_label_1,
-            R.id.glass_v6_toggle_label_2, R.id.glass_v6_toggle_label_3};
-    private String installedInstagramVersion;
-    private LinearLayout shortcutsContainer;
-    private TextView shortcutsEmpty;
-    private TextView shortcutsHint;
-
-    private String activePackage;
-    private List<String> installedPackages;
-    private boolean moduleConfirmed;
-    private boolean pingReceiverRegistered;
-
-    private AutoScroller contributorsScroller;
-    private View compatRow, compatDivider;
-    private ImageView compatDot;
-    private TextView compatText, compatValue;
-    private AutoScroller specialThanksScroller;
-
-    /**
-     * Liveness ping: the module answers ACTION_REQUEST_PREFS with ACTION_SEND_PREFS from inside a
-     * running Instagram process. A reply proves the module is loaded; no reply just means
-     * Instagram isn't running, so we fall back to the plain install state. We only use the reply
-     * as a signal — FeaturesFragment remains the one that syncs its contents into the cache.
-     */
-    private String pingNonce;
-    private io.github.somilkhan.instaeclipse2.utils.ipc.ModuleReplies.Pending pingReply;
-
-    /** True when the prefs reply carried framework=legacy-unsupported (C-18). */
-    private boolean frameworkUnsupported;
-    /** In-memory once-per-cold-start guard for the framework warning dialog. */
-    private static boolean frameworkWarningShown;
-
-    private final BroadcastReceiver pingReceiver = new BroadcastReceiver() {
-        @Override
-        public void onReceive(Context context, Intent intent) {
-            if ("io.github.somilkhan.instaeclipse2.ACTION_SEND_PREFS".equals(intent.getAction())
-                    && io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.nonceMatches(pingNonce, intent)) {
-                String framework = intent.getStringExtra(
-                        io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.EXTRA_FRAMEWORK);
-                if (io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.FRAMEWORK_LEGACY_UNSUPPORTED.equals(framework)) {
-                    // Module answered but installed nothing: never show "active".
-                    frameworkUnsupported = true;
-                    moduleConfirmed = false;
-                    showFrameworkWarningOnce();
-                } else {
-                    if (io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.FRAMEWORK_MODERN.equals(framework)) {
-                        frameworkUnsupported = false;
-                    }
-                    moduleConfirmed = true;
-                }
-                if (isAdded() && getView() != null) updateStatusPill();
-            }
+    private List<String> installed = new ArrayList<>();
+    private String instagram, version;
+    private boolean checked;
+    private boolean confirmed, frameworkTooOld;
+    private HomeStatus status = HomeStatus.CHECKING;
+    private DiagnosticReport health;
+    /** What the phone says when Instagram doesn't answer; see HomeStatus. */
+    private boolean framework, metaInstagram, answeredBefore, openedNoAnswer, hasCopy;
+    @Nullable private Boolean inScope;
+    /** When Instagram was last opened or restarted from here (elapsedRealtime), 0 for never. */
+    private static long openedAt;
+    /** The Instagram that was opened then. */
+    @Nullable private static String openedPkg;
+    /** The framework connects a moment after this app starts: no "not set up" before then. */
+    private static final long FRAMEWORK_GRACE_MS = 3000;
+    private static final String PREF_ANSWERED = "home_answered:";
+    /** Instagram had this long to start before its silence counts. */
+    private static final long ANSWER_WAIT_MS = 5000;
+    private static final long OPENED_RECENTLY_MS = 30L * 60 * 1000;
+    private final Runnable onFramework = () -> {
+        View v = getView();
+        if (v != null) v.post(() -> { if (isResumed()) readPhone(); });
+    };
+    private final Runnable silence = () -> {
+        if (!isAdded() || getView() == null || confirmed) return;
+        long since = android.os.SystemClock.elapsedRealtime() - openedAt;
+        if (openedAt > 0 && since >= ANSWER_WAIT_MS && since < OPENED_RECENTLY_MS
+                && instagram != null && instagram.equals(openedPkg)) {
+            openedNoAnswer = true;
+            showStatus();
         }
     };
-
-    /** C-18: one framework-unsupported warning per cold start (in-memory only). */
-    private void showFrameworkWarningOnce() {
-        if (frameworkWarningShown || !isAdded()) return;
-        frameworkWarningShown = true;
-        try {
-            io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs.builder(requireContext())
-                    .setTitle(R.string.home_framework_unsupported_title)
-                    .setMessage(R.string.home_framework_unsupported_message)
-                    .setPositiveButton(android.R.string.ok, null)
-                    .show();
-        } catch (Throwable ignored) {
-            // Activity finishing/destroyed: the status label still carries the state.
-        }
-    }
-
-    @Override
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        // v6: restore-settings picker for the "Backup & restore" pill — the
-        // same bounded read + parse + broadcast as FeaturesFragment's restore.
-        v6RestoreFileLauncher = registerForActivityResult(
-                new ActivityResultContracts.OpenDocument(), uri -> {
-                    if (uri == null || !isAdded()) return;
-                    onV6RestorePicked(uri);
-                });
-    }
+    private ModuleReplies.Pending ping, diagnostics;
+    /** Once per process. */
+    private static boolean frameworkWarningShown;
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_home, container, false);
-        localCache = io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.companionCache(requireContext());
-
-        launchInstagramButton = view.findViewById(R.id.launch_instagram_button);
-        restartInstagramButton = view.findViewById(R.id.restart_instagram_button);
-        View downloadButton = view.findViewById(R.id.download_instagram_button);
-        startLaunchBlobRotation(view);
-        styleHomeActions(view);
-        monochromeGlassAccents(view);
-
-        instagramStatusCard = view.findViewById(R.id.instagram_status_card);
-        if (io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isMaterial3(requireContext())) {
-            // Filled-card tone (repo filled variant) so the status card
-            // separates from the page background in Material mode.
-            instagramStatusCard.setCardBackgroundColor(
-                    io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(requireContext(),
-                            com.google.android.material.R.attr.colorSurfaceContainerHighest));
+        Context ctx = requireContext();
+        prefs = CompanionPrefs.get(ctx);
+        glass = GlassStyle.enabled(ctx);
+        Context pageCtx = glass ? GlassDashboardTheme.paletteContext(ctx) : ctx;
+        TabPage page = new TabPage(pageCtx, getString(R.string.app_name));
+        screen = page.screen;
+        if (glass) {
+            // The dashboard follows the selected palette and night mode, not the flat surface.
+            page.root.setBackground(GlassDashboardTheme.backgroundGradient(ctx));
         }
-        instagramStatusText = view.findViewById(R.id.instagram_status_text);
-        versionText = view.findViewById(R.id.home_version_text);
-        instagramVariantText = view.findViewById(R.id.instagram_variant_text);
-        instagramMultiButton = view.findViewById(R.id.instagram_multi_button);
-        instagramLogo = view.findViewById(R.id.instagram_logo);
-        instagramInfoIcon = view.findViewById(R.id.instagram_info_icon);
-        logoContainer = view.findViewById(R.id.home_logo_container);
-        statusPill = view.findViewById(R.id.home_status_pill);
-        statusDot = view.findViewById(R.id.home_status_dot);
-        statusPillText = view.findViewById(R.id.home_status_pill_text);
-        statusPillDivider = view.findViewById(R.id.home_status_pill_divider);
-        statusPillMulti = view.findViewById(R.id.home_status_pill_multi);
-        compatRow = view.findViewById(R.id.home_compat_row);
-        compatDivider = view.findViewById(R.id.home_compat_divider);
-        compatDot = view.findViewById(R.id.home_compat_dot);
-        compatText = view.findViewById(R.id.home_compat_text);
-        compatValue = view.findViewById(R.id.home_compat_value);
-        featuresCountText = view.findViewById(R.id.home_features_count);
-        if (!io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isMaterial3(requireContext())) {
-            // v6: the friend-design dashboard replaces the v4/v5 Glass
-            // dashboard (status card, Module pill, two-tiles panel,
-            // Launch/Get APK row, moon-circle header, v1.0 pill). The old
-            // sections stay inflated but hidden, so their binds keep running.
-            setupGlassV6Dashboard(view);
+        buildStatus(ctx);
+        newer = buildNotice(ctx, PREF_NEWER_DISMISSED);
+        out = buildNotice(ctx, PREF_OUT_DISMISSED);
+        buildBroken(ctx);
+        buildStale(ctx);
+        buildUpdates(ctx);
+        if (BuildConfig.VERBOSE_LOG) { // for testers
+            Ui.section(screen, null).addView(new Row(ctx).icon(R.drawable.m3_share).title(R.string.home_send_log)
+                    .support(BuildConfig.VERSION_NAME).tap(this::sendLog));
         }
-        shortcutsContainer = view.findViewById(R.id.home_shortcuts_container);
-        shortcutsEmpty = view.findViewById(R.id.home_shortcuts_empty);
-        shortcutsHint = view.findViewById(R.id.home_shortcuts_hint);
-        bindGlassKpis(view);
-        // v5: the top-right "Official Version v1.0" chip is gone in Glass
-        // (Material keeps its "v1.0" chip). The header keeps the moon
-        // circle, "Eclipse 2" title and "Version 0.10.0" subtitle.
-        String appVersion = "v" + io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_NAME.split(" ")[0];
-        TextView appVersionView = view.findViewById(R.id.home_app_version);
-        if (appVersionView != null) {
-            if (io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isMaterial3(requireContext())) {
-                appVersionView.setText(appVersion);
-            } else {
-                appVersionView.setVisibility(View.GONE);
-            }
-        }
-
-        int primary = primary();
-        applyTonalSquare(view.findViewById(R.id.home_features_icon_container),
-                view.findViewById(R.id.home_features_icon), primary);
-        applyTonalSquare(view.findViewById(R.id.home_howto_icon_container),
-                view.findViewById(R.id.search_icon), primary);
-
-        View logsRow = view.findViewById(R.id.home_logs_row);
-        if (logsRow != null) logsRow.setOnClickListener(v -> {
-            if (getActivity() instanceof io.github.somilkhan.instaeclipse2.MainActivity) {
-                ((io.github.somilkhan.instaeclipse2.MainActivity) getActivity()).selectTab(R.id.nav_logs);
-            }
-        });
-        View updateRow = view.findViewById(R.id.home_update_row);
-        if (updateRow != null) updateRow.setOnClickListener(v -> {
-            try {
-                startActivity(new Intent(requireContext(), io.github.somilkhan.instaeclipse2.utils.update.UpdateManagerActivity.class));
-            } catch (Throwable ignored) {}
-        });
-
-        View patchRow = view.findViewById(R.id.home_patch_row);
-        if (patchRow != null) {
-            markAsButton(patchRow);
-            patchRow.setOnClickListener(v -> openPatcher());
-        }
-
-        View backupRow = view.findViewById(R.id.home_backup_row);
-        if (backupRow != null) backupRow.setOnClickListener(v -> {
-            if (getActivity() instanceof io.github.somilkhan.instaeclipse2.MainActivity) {
-                ((io.github.somilkhan.instaeclipse2.MainActivity) getActivity()).selectTab(R.id.nav_features);
-            }
-        });
-
-        checkInstagramStatus();
-
-        restartInstagramButton.setOnClickListener(v -> restartInstagram());
-        downloadButton.setOnClickListener(v -> {
-            String url = io.github.somilkhan.instaeclipse2.utils.core.ExportBrand.apkMirrorUrl(
-                    io.github.somilkhan.instaeclipse2.utils.core.ExportBrand.STABLE_INSTAGRAM);
-            safeStart(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-        });
-        view.findViewById(R.id.home_shortcuts_edit).setOnClickListener(v -> showEditShortcutsDialog());
-
-        // Inflating ~70 contributor cards synchronously here stalls the
-        // first frame; the strips are far below the fold, so fill them (and
-        // the backdrop blobs) after the first layout instead.
-        view.post(() -> {
-            if (!isAdded() || getView() != view) return;
-            // Glass: the v6 dashboard replaced the old sections — skip the
-            // hidden contributors carousels entirely (no inflating ~680
-            // invisible views or avatar fetches on every Home creation).
-            if (v6Root == null) setupContributorsAndSpecialThanks(view);
-            addDashboardDecor(view);
-        });
-
-        return view;
-    }
-
-    /** Non-root patcher: the same destination as Help's LSPatch row. */
-    private void openPatcher() {
-        try {
-            startActivity(new Intent(requireContext(),
-                    io.github.somilkhan.instaeclipse2.utils.patcher.PatcherActivity.class));
-        } catch (Throwable ignored) {}
+        buildQuick(ctx);
+        buildSetup(ctx);
+        org.json.JSONObject people = PeopleList.load(ctx);
+        PeopleStrip.add(screen, getString(R.string.contributors), Credits.everyone(people));
+        PeopleStrip.add(screen, getString(R.string.about_thanks), Credits.thanks(people));
+        PeopleList.refresh(ctx);
+        io.github.somilkhan.instaeclipse2.utils.core.IgSupportList.loadCached(ctx);
+        releasedOverride();
+        showStatus();
+        return page.root;
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        if (contributorsScroller != null) contributorsScroller.start();
-        if (specialThanksScroller != null) specialThanksScroller.start();
-        // The launch blob only rotates while Home is actually resumed;
-        // an infinite animator left running on a hidden tab just burns frames.
-        if (launchBlobAnimator != null) {
-            if (!launchBlobAnimator.isRunning()) launchBlobAnimator.start();
-        } else if (getView() != null) {
-            startLaunchBlobRotation(getView());
-        }
-        // Prefs may have changed in the Features tab or from inside Instagram.
-        updateFeatureCount();
-        renderShortcuts();
-        pingModule();
-        // Navigate-back re-equalize: the Updates card can come back at its
-        // wrap-content height (see setupGlassV6Dashboard); re-run equalize
-        // once on resume. The row's global-layout listener covers the case
-        // where this posted run still precedes the layout pass.
-        if (v6EqualizeUpdatesCard != null && v6Root != null) {
-            v6Root.post(v6EqualizeUpdatesCard);
-        }
+        // Settings may have changed in the Features tab or inside Instagram, and apps may have
+        // been installed or removed.
+        showSettings();
+        showTrust();
+        showUpdates();
+        // Instagram's answer can change the update in use while this screen is open.
+        otaWatch = CompanionPrefs.watchOta(requireContext(), this::showUpdates);
+        io.github.somilkhan.instaeclipse2.utils.core.RemotePrefsMirror.addConnectListener(onFramework);
+        readPhone();
+    }
+
+    /** The parts that show settings, besides the number in the status row. */
+    private void showSettings() {
+        showQuick();
+        downloader.support(getString(R.string.home_saving_to, CompanionPrefs.downloadFolder(requireContext())));
     }
 
     @Override
     public void onPause() {
         super.onPause();
-        if (contributorsScroller != null) contributorsScroller.stop();
-        if (specialThanksScroller != null) specialThanksScroller.stop();
-        if (launchBlobAnimator != null) launchBlobAnimator.pause();
-        if (pingReceiverRegistered) {
-            if (pingReply != null) { pingReply.cancel(); pingReply = null; }
-            pingReceiverRegistered = false;
-        }
+        if (ping != null) ping.cancel();
+        if (diagnostics != null) diagnostics.cancel();
+        ping = diagnostics = null;
+        io.github.somilkhan.instaeclipse2.utils.core.RemotePrefsMirror.removeConnectListener(onFramework);
+        CompanionPrefs.unwatchOta(requireContext(), otaWatch);
+        otaWatch = null;
+        View v = getView();
+        if (v != null) v.removeCallbacks(silence);
     }
 
-    @Override
-    public void onDestroyView() {
-        // Drop the equalize global-layout listener with the view tree so a
-        // recreated Home never accumulates listeners on a kept tree.
-        if (v6EqualizeRow != null && v6EqualizeGlobalListener != null
-                && v6EqualizeRow.getViewTreeObserver().isAlive()) {
-            v6EqualizeRow.getViewTreeObserver()
-                    .removeOnGlobalLayoutListener(v6EqualizeGlobalListener);
-        }
-        v6EqualizeGlobalListener = null;
-        v6EqualizeRow = null;
-        v6EqualizeUpdatesCard = null;
-        v6UpdatesMinHeightPx = 0;
-        v6PatchMinHeightPx = 0;
-        // Glass KPI panel lives in the destroyed view; drop the references so
-        // the next bind rebuilds it instead of updating the old panel.
-        v6Root = null;
-        v6IgLabel = null;
-        v6VersionMajor = null;
-        v6VersionFull = null;
-        v6CheckedOn = null;
-        v6ProgressFill = null;
-        v6ProgressSpacer = null;
-        v6OpenButton = null;
-        v6RestartButton = null;
-        v6ModuleStatus = null;
-        Arrays.fill(v6ToggleCircles, null);
-        removeDashboardDecor();
-        if (launchBlobAnimator != null) {
-            launchBlobAnimator.cancel();
-            launchBlobAnimator = null;
-        }
-        super.onDestroyView();
-        if (contributorsScroller != null) contributorsScroller.stop();
-        if (specialThanksScroller != null) specialThanksScroller.stop();
-        mainHandler.removeCallbacksAndMessages(null);
-    }
+    // ------------------------------------------------------------------ views
 
-    // =========================================================
-    // STATUS HERO
-    // =========================================================
-
-    private void checkInstagramStatus() {
-        // ~20 PackageManager binder queries on the inflation path stall the
-        // first frame. Query off the main thread (the layout already shows
-        // "checking" placeholders) and bind the results back on main.
-        // Robustness: any failure still binds partial results, and a 3s
-        // main-thread fallback guarantees the card can never sit on
-        // "Checking Instagram" forever (the old view-identity guard could
-        // silently drop the bind after a view recreation).
-        final Context appContext = requireContext().getApplicationContext();
-        // Read the persisted choice up front: the query runs off-thread.
-        final String chosenPackage = localCache != null
-                ? localCache.getString(PREF_CHOSEN_PACKAGE, null) : null;
-        final java.util.concurrent.atomic.AtomicBoolean bound =
-                new java.util.concurrent.atomic.AtomicBoolean(false);
-        final Runnable fallback = () -> {
-            if (bound.get() || !isAdded() || getView() == null) return;
-            PackageManager pm = appContext.getPackageManager();
-            List<String> installed = queryInstalledPackages(pm);
-            String active = pickActivePackage(installed, chosenPackage);
-            bound.set(true);
-            bindInstagramStatus(pm, installed, active, queryVersionName(pm, active));
-            if (isResumed()) pingModule();
-        };
-        mainHandler.postDelayed(fallback, 3000);
-        new Thread(() -> {
-            PackageManager pm = appContext.getPackageManager();
-            List<String> installed = new ArrayList<>();
-            String active = null;
-            String versionName = null;
-            try {
-                installed = queryInstalledPackages(pm);
-                active = pickActivePackage(installed, chosenPackage);
-                versionName = queryVersionName(pm, active);
-            } catch (Throwable ignored) {
-                // Bind whatever was collected (possibly nothing) below.
-            }
-            final List<String> installedFinal = installed;
-            final String activeFinal = active;
-            final String activeVersion = versionName;
-            mainHandler.post(() -> {
-                if (bound.getAndSet(true)) return;
-                mainHandler.removeCallbacks(fallback);
-                if (!isAdded() || getView() == null) return;
-                bindInstagramStatus(pm, installedFinal, activeFinal, activeVersion);
-                if (isResumed()) pingModule();
-            });
-        }, "ie-home-status").start();
-    }
-
-    private static List<String> queryInstalledPackages(PackageManager pm) {
-        List<String> installed = new ArrayList<>();
-        for (String pkg : CommonUtils.SUPPORTED_PACKAGES) {
-            try {
-                pm.getPackageInfo(pkg, 0);
-                installed.add(pkg);
-            } catch (Throwable ignored) {
-            }
-        }
-        return installed;
-    }
-
-    private static String pickActivePackage(List<String> installed, @Nullable String chosen) {
-        if (installed.isEmpty()) return null;
-        // A previously picked package (still installed) beats the official-first default.
-        if (chosen != null && installed.contains(chosen)) return chosen;
-        return installed.contains(CommonUtils.IG_PACKAGE_NAME)
-                ? CommonUtils.IG_PACKAGE_NAME : installed.get(0);
-    }
-
-    /** Remembers an explicit pick so relaunch/rotation keeps it instead of reverting. */
-    private void persistChosenPackage(String pkg) {
-        if (localCache == null || pkg == null) return;
-        localCache.edit().putString(PREF_CHOSEN_PACKAGE, pkg).commit();
-    }
-
-    private static String queryVersionName(PackageManager pm, String active) {
-        if (active == null) return null;
-        try {
-            return pm.getPackageInfo(active, 0).versionName;
-        } catch (Throwable ignored) {
-            return null;
-        }
-    }
-
-    private void bindInstagramStatus(PackageManager pm, List<String> installed,
-                                     @Nullable String active, @Nullable String versionName) {
-        installedPackages = installed;
-        if (installedPackages.isEmpty()) {
-            activePackage = null;
-            installedInstagramVersion = null;
-            instagramStatusText.setText(getString(R.string.not_installed_instagram));
-            versionText.setText(getString(R.string.home_status_no_version));
-            instagramLogo.setImageResource(R.drawable.ic_ui_cancel);
-            applyTonalSquare(logoContainer, instagramLogo, colorAttr(R.attr.ieError));
-            instagramVariantText.setVisibility(View.GONE);
-            instagramMultiButton.setVisibility(View.GONE);
-            instagramInfoIcon.setVisibility(View.GONE);
-            setActionEnabled(launchInstagramButton, false);
-            setActionEnabled(restartInstagramButton, false);
-            bindCompat(null, false);
-            updateStatusPill();
-            bindGlassKpis();
+    private void buildStatus(Context ctx) {
+        if (glass) {
+            buildGlassStatus(ctx);
             return;
         }
-
-        // The user's persisted pick wins; otherwise prefer the official package,
-        // falling back to the first found mod (chosen off-thread).
-        activePackage = active;
-
-        // Hero identity is just the app name; the install/module state lives in the status row below.
-        instagramStatusText.setText(getString(R.string.installed_instagram_version));
-        instagramStatusText.setContentDescription(getString(R.string.installed_instagram_version));
-        instagramLogo.setImageResource(R.drawable.ic_ui_instagram);
-        applyTonalSquare(logoContainer, instagramLogo, primary());
-        instagramVariantText.setVisibility(View.VISIBLE);
-        instagramInfoIcon.setVisibility(View.VISIBLE);
-
-        if (installedPackages.size() > 1) {
-            instagramMultiButton.setVisibility(View.VISIBLE);
-            instagramMultiButton.setOnClickListener(v -> showDetectedVersionsDialog(pm));
+        int onColor = Appearance.color(ctx, com.google.android.material.R.attr.colorOnPrimaryContainer);
+        LinearLayout status = new LinearLayout(ctx);
+        status.setGravity(Gravity.CENTER_VERTICAL);
+        status.setPaddingRelative(Ui.dp(ctx, 20), Ui.dp(ctx, 12), Ui.dp(ctx, 12), Ui.dp(ctx, 12));
+        RowGroup.shape(status, Appearance.color(ctx, com.google.android.material.R.attr.colorPrimaryContainer),
+                Ui.ripple(ctx), true, true);
+        LinearLayout words = new LinearLayout(ctx);
+        words.setOrientation(LinearLayout.VERTICAL);
+        statusTitle = Ui.text(ctx, R.style.TextAppearance_IE_M3_Status, "");
+        statusText = Ui.text(ctx, R.style.TextAppearance_IE_M3_Support, "");
+        statusTitle.setTextColor(onColor);
+        statusText.setTextColor(onColor);
+        words.addView(statusTitle, Ui.matchWrap());
+        words.addView(statusText, Ui.matchWrap());
+        LinearLayout buttons = status;
+        if (Ui.largeText(ctx)) { // no room for words beside two buttons
+            status.setOrientation(LinearLayout.VERTICAL);
+            status.addView(words, Ui.matchWrap());
+            buttons = new LinearLayout(ctx);
+            buttons.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
+            status.addView(buttons, Ui.matchWrap());
         } else {
-            instagramMultiButton.setVisibility(View.GONE);
+            status.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         }
-
-        bindPackageActions(activePackage, versionName);
-        updateStatusPill();
-        bindGlassKpis();
-        if (!io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isMaterial3(requireContext())) {
-            // v4 de-dup: the status pill already carries the variant ("Official")
-            // and the multi-install state, so the separate variant chip and the
-            // "Multiple versions detected" button do not repeat them.
-            instagramVariantText.setVisibility(View.GONE);
-            instagramMultiButton.setVisibility(View.GONE);
-        }
-    }
-
-    private void bindPackageActions(String pkg, @Nullable String versionName) {
-        activePackage = pkg;
-        installedInstagramVersion = versionName;
-
-        if (versionName != null) {
-            versionText.setText(getString(R.string.home_status_version, versionName));
-            bindCompat(versionName, true);
-        } else {
-            versionText.setText("");
-            bindCompat(null, false);
-        }
-        setActionEnabled(launchInstagramButton, true);
-
-        instagramVariantText.setText(CommonUtils.getVariantLabel(pkg));
-
-        instagramInfoIcon.setOnClickListener(v -> {
-            Intent intent = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-            intent.setData(Uri.parse("package:" + pkg));
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            safeStart(intent);
-        });
-
-        launchInstagramButton.setOnClickListener(v -> launchPackage(pkg));
-        bindGlassKpis();
-    }
-
-    /** No browser / restricted Settings (work profile, kiosk ROMs) must not crash the app. */
-    private void safeStart(Intent intent) {
-        if (!isAdded()) return;
-        try {
-            startActivity(intent);
-        } catch (android.content.ActivityNotFoundException | SecurityException e) {
-            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(),
-                    getString(R.string.ig_toast_no_app_to_open), Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    private void launchPackage(String pkg) {
-        if (!isAdded()) return;
-        Intent launchIntent = requireContext().getPackageManager().getLaunchIntentForPackage(pkg);
-        if (launchIntent != null) {
-            safeStart(launchIntent);
-        } else {
-            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), getString(R.string.not_installed_instagram), Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    /** Compatibility row: tested / untested / alpha / older, with a dialog that explains it. */
-    private void bindCompat(@Nullable String versionName, boolean installed) {
-        if (compatRow == null) return;
-        compatRow.setVisibility(installed ? View.VISIBLE : View.GONE);
-        compatDivider.setVisibility(installed ? View.VISIBLE : View.GONE);
-        if (!installed) return;
-
-        io.github.somilkhan.instaeclipse2.utils.core.IgCompat.Status st =
-                io.github.somilkhan.instaeclipse2.utils.core.IgCompat.classify(versionName);
-        // The checked build to offer: alpha users get the checked alpha, others the checked stable build.
-        String tested = io.github.somilkhan.instaeclipse2.utils.core.IgCompat.recommendedFor(versionName);
-        int label, msg, color;
-        switch (st) {
-            case TESTED:         label = R.string.home_compat_tested;         msg = R.string.home_compat_msg_tested;         color = colorAttr(R.attr.ieOk); break;
-            case CHECKED_OFFLINE: label = R.string.home_compat_checked_offline; msg = R.string.home_compat_msg_checked_offline; color = colorAttr(R.attr.ieOk); break;
-            case UNTESTED_BUILD: label = R.string.home_compat_untested_build; msg = R.string.home_compat_msg_untested_build; color = colorAttr(R.attr.ieWarn); break;
-            case NEWER:          label = R.string.home_compat_newer;          msg = R.string.home_compat_msg_newer;          color = colorAttr(R.attr.ieWarn); break;
-            case NEWER_ALPHA:    label = R.string.home_compat_newer_alpha;    msg = R.string.home_compat_msg_newer_alpha;    color = colorAttr(R.attr.ieWarn); break;
-            case OLDER:          label = R.string.home_compat_older;          msg = R.string.home_compat_msg_older;          color = colorAttr(R.attr.ieWarn); break;
-            default:             label = R.string.home_compat_unknown;        msg = R.string.home_compat_msg_unknown;        color = colorAttr(R.attr.ieWarn); break;
-        }
-        compatDot.setImageTintList(ColorStateList.valueOf(
-                // Monochrome Glass: the compat dot is ink; the label text
-                // ("Tested", "Untested build", …) already states the status.
-                // Material keeps the green/amber semantic dot.
-                io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isMaterial3(requireContext())
-                        ? color : colorAttr(R.attr.ieOnSurface)));
-        compatText.setText(label);
-        boolean ok = io.github.somilkhan.instaeclipse2.utils.core.IgCompat.isVerified(st);
-        // Tested: the version is already in the hero, so no trailing value. Otherwise show the target.
-        compatValue.setText(ok ? "" : getString(R.string.home_compat_value_short, tested));
-        compatValue.setVisibility(ok ? View.GONE : View.VISIBLE);
-        String shown = versionName == null ? "?" : versionName;
-        compatRow.setContentDescription(getString(label) + ". " + (ok ? "" : getString(R.string.home_compat_value, tested)));
-        if (!io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isMaterial3(requireContext())) {
-            // v4 Glass: ONE clean row — clock icon + label ("Older than
-            // checked"), no version number, no chevron, no trailing value,
-            // no dialog. The version lives only in the Instagram KPI card.
-            compatValue.setVisibility(View.GONE);
-            View chevron = getView() == null ? null : getView().findViewById(R.id.home_compat_chevron);
-            if (chevron != null) chevron.setVisibility(View.GONE);
-            View dotBox = (View) compatDot.getParent();
-            if (dotBox != null) {
-                ViewGroup.LayoutParams boxLp = dotBox.getLayoutParams();
-                boxLp.width = dp(20);
-                boxLp.height = dp(20);
-                dotBox.setLayoutParams(boxLp);
-            }
-            ViewGroup.LayoutParams dotLp = compatDot.getLayoutParams();
-            dotLp.width = dp(20);
-            dotLp.height = dp(20);
-            compatDot.setLayoutParams(dotLp);
-            compatDot.setImageResource(R.drawable.ic_ui_timer);
-            compatDot.setImageTintList(ColorStateList.valueOf(colorAttr(R.attr.ieOnSurface)));
-            compatRow.setOnClickListener(null);
-            compatRow.setClickable(false);
-            compatRow.setContentDescription(getString(label));
-            return;
-        }
-        compatRow.setOnClickListener(v -> {
-            if (!isAdded()) return;
-            com.google.android.material.dialog.MaterialAlertDialogBuilder b =
-                    GlassDialogs.builder(requireContext())
-                            .setTitle(getString(R.string.home_compat_dialog_title, shown))
-                            .setMessage(getString(msg, shown, tested, io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_NAME))
-                            .setPositiveButton(android.R.string.ok, null);
-            if (!ok) b.setNeutralButton(getString(R.string.home_compat_get_tested, tested), (d, w) ->
-                    safeStart(new Intent(Intent.ACTION_VIEW,
-                            Uri.parse(io.github.somilkhan.instaeclipse2.utils.core.ExportBrand.apkMirrorUrl(tested)))));
-            b.show();
-        });
-    }
-
-    private void updateStatusPill() {
-        int color;
-        String label;
-        boolean installed = installedPackages != null && !installedPackages.isEmpty();
-        if (!io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isMaterial3(requireContext())) {
-            // v4 Glass: the pill carries the install variant, not the module
-            // state — module state lives in the Module dialog. One pill:
-            // "Official" (+ "| Multiple versions detected" when several
-            // builds are installed; tapping it opens the version picker).
-            // De-dup: the variant chip and the multi-install button are gone
-            // in Glass, so the pill is the only place this reads.
-            if (statusPill != null) statusPill.setBackgroundResource(R.drawable.bg_chip_glass);
-            int ink = colorAttr(R.attr.ieOnSurface);
-            if (!installed) {
-                statusDot.setImageResource(R.drawable.ic_blob);
-                statusDot.setImageTintList(ColorStateList.valueOf(ink));
-                statusPillText.setText(R.string.home_status_not_installed_short);
-                if (statusPillDivider != null) statusPillDivider.setVisibility(View.GONE);
-                if (statusPillMulti != null) statusPillMulti.setVisibility(View.GONE);
-                if (statusPill != null) {
-                    statusPill.setOnClickListener(null);
-                    statusPill.setClickable(false);
-                }
-            } else {
-                statusDot.setImageResource(R.drawable.ic_ui_shield);
-                statusDot.setImageTintList(ColorStateList.valueOf(ink));
-                statusPillText.setText(io.github.somilkhan.instaeclipse2.utils.core.CommonUtils
-                        .getVariantLabel(activePackage));
-                boolean multi = installedPackages != null && installedPackages.size() > 1;
-                if (statusPillDivider != null) {
-                    statusPillDivider.setVisibility(multi ? View.VISIBLE : View.GONE);
-                }
-                if (statusPillMulti != null) {
-                    statusPillMulti.setVisibility(multi ? View.VISIBLE : View.GONE);
-                }
-                if (statusPill != null) {
-                    if (multi) {
-                        statusPill.setOnClickListener(v -> showDetectedVersionsDialog(
-                                requireContext().getPackageManager()));
-                    } else {
-                        statusPill.setOnClickListener(null);
-                        statusPill.setClickable(false);
-                    }
-                }
-            }
-            statusPillText.setTextColor(MaterialColors.getColor(statusPillText,
-                    com.google.android.material.R.attr.colorOnSurface));
-            return;
-        }
-        if (!installed) {
-            color = colorAttr(R.attr.ieError);
-            label = getString(R.string.home_status_not_installed_short);
-        } else if (frameworkUnsupported) {
-            color = colorAttr(R.attr.ieWarn);
-            label = getString(R.string.home_status_framework_unsupported_short);
-        } else if (moduleConfirmed) {
-            color = colorAttr(R.attr.ieOk);
-            label = getString(R.string.home_status_module_active_short);
-        } else {
-            color = colorAttr(R.attr.ieWarn);
-            label = getString(R.string.home_status_module_unconfirmed_short);
-        }
-        if (statusPill != null) {
-            android.content.Context ctx = requireContext();
-            if (io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isMaterial3(ctx)) {
-                // Material: tonal container pill (semantic blend over surface).
-                int container;
-                if (!installed) {
-                    container = io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(
-                            ctx, com.google.android.material.R.attr.colorErrorContainer);
-                } else {
-                    int surface = io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(
-                            ctx, com.google.android.material.R.attr.colorSurfaceContainer);
-                    container = androidx.core.graphics.ColorUtils.blendARGB(surface, color, 0.30f);
-                }
-                GradientDrawable bg = new GradientDrawable();
-                bg.setColor(container);
-                bg.setCornerRadius(dp(20));
-                statusPill.setBackground(bg);
-            } else {
-                // Glass: translucent pill, semantic color only on the dot.
-                statusPill.setBackgroundResource(R.drawable.bg_chip_glass);
-            }
-        }
-        // Grouped-row style: semantic colour only on the status dot, label stays primary text.
-        // Monochrome Glass: the dot is ink; the label text ("Not installed",
-        // "Module active", "Module unconfirmed") already states the status.
-        // Material keeps the red/green/amber dot.
-        statusDot.setImageTintList(ColorStateList.valueOf(
-                io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isMaterial3(requireContext())
-                        ? color : colorAttr(R.attr.ieOnSurface)));
-        statusPillText.setTextColor(MaterialColors.getColor(statusPillText, com.google.android.material.R.attr.colorOnSurface));
-        statusPillText.setText(label);
-    }
-
-    private void updateFeatureCount() {
-        if (featuresCountText == null) return;
-        int count = countEnabledFeatures();
-        featuresCountText.setText(getResources().getQuantityString(R.plurals.home_features_enabled, count, count));
-        bindGlassKpis();
-        // Keep the dock's Features badge in sync (MainActivity.updateNavBadge).
-        if (getActivity() instanceof io.github.somilkhan.instaeclipse2.MainActivity) {
-            ((io.github.somilkhan.instaeclipse2.MainActivity) getActivity()).updateNavBadge();
-        }
-    }
-
-    /** Public accessor for the dock badge: 0 when the prefs cache is not loaded yet. */
-    public int getEnabledFeatureCount() {
-        if (localCache == null) return 0;
-        return countEnabledFeatures();
-    }
-
-    /** Shared hero count (same defaults as the old inline loop): enabled FEATURE_KEYS
-     * + ExtrasFeatures flags + top-level BOOL catalog entries. This counts switches
-     * that are on in settings — not hooks installed inside Instagram (see
-     * docs/audit/b4-count-definition.md). */
-    private int countEnabledFeatures() {
-        int count = 0;
-        for (String key : FEATURE_KEYS) {
-            // Unset keys are at their default, and a few default to on (e.g. lockUseFingerprint).
-            if (localCache.getBoolean(key, io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags.defaultOn(key))) count++;
-        }
-        for (String key : io.github.somilkhan.instaeclipse2.utils.feature.ExtrasFeatures.flags()) {
-            if (localCache.getBoolean(key, false)) count++;
-        }
-        for (io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.Entry e
-                : io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.ALL) {
-            if (e.type == io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.Type.BOOL && e.parent == null
-                    && localCache.getBoolean(e.key, e.def == 1)) count++;
-        }
-        return count;
-    }
-
-    private boolean isFeatureEnabled(String key) {
-        return localCache.getBoolean(key,
-                io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags.defaultOn(key));
-    }
-
-    // ---- Glass KPI panel refresh (v6 dashboard values) -----------------------
-    // Glass only: Material mode keeps the segment + panel GONE, so the layout
-    // is identical there. The segment switches the same two panel tiles
-    // between Overview / Ghost / Media (prototype renderKpis, first two items
-    // of each segment's old four-item binding).
-
-    private void bindGlassKpis() {
-        if (!isAdded() || getView() == null) return;
-        bindGlassKpis(getView());
-    }
-
-    private void bindGlassKpis(View root) {
-        if (localCache == null) return;
-        if (io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isMaterial3(requireContext())) {
-            return;
-        }
-        if (v6Root != null) refreshGlassV6Dashboard();
+        restart = ScreenHeader.iconButton(ctx, R.drawable.m3_restart, R.string.home_restart_instagram, this::askRestart);
+        restart.setImageTintList(android.content.res.ColorStateList.valueOf(onColor));
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(Ui.dp(ctx, 48), Ui.dp(ctx, 48));
+        rlp.setMarginStart(Ui.dp(ctx, 4));
+        buttons.addView(restart, rlp);
+        open = Ui.button(ctx, getString(R.string.ui_open), true, this::statusAction);
+        open.setContentDescription(getString(R.string.home_open_instagram));
+        LinearLayout.LayoutParams olp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        olp.setMarginStart(Ui.dp(ctx, 4));
+        buttons.addView(open, olp);
+        status.setOnClickListener(v -> explainStatus());
+        screen.addView(status, Ui.matchWrap());
     }
 
     /**
-
-    // ---- v6 Glass dashboard (friend design) -------------------------------
-    // Every control is wired to a real existing backend — no dead buttons.
-    // Colours come from the active palette's dark variant (see
-    // GlassDashboardTheme); nothing here is a hardcoded hex.
-
-    /**
-     * Builds the v6 dashboard once: hides every v4/v5 section (they stay
-     * inflated so their binds keep running), paints the palette gradient on
-     * the scroller, inflates the v6 layout with the dark palette variant,
-     * and wires every control.
+     * v6 Glass dashboard's Instagram card, adapted to IE 1.0 Home: the big version
+     * number, a progress line towards the tested build, the checked-on and module
+     * status lines, and the same Open / Restart / details actions IE Home has always
+     * had. Every colour and size comes from the palette tokens and glass dimens.
      */
-    private void setupGlassV6Dashboard(View root) {
-        if (!(root instanceof ViewGroup)) return;
-        ViewGroup content = null;
-        for (int i = 0; i < ((ViewGroup) root).getChildCount(); i++) {
-            View child = ((ViewGroup) root).getChildAt(i);
-            if (child instanceof LinearLayout) { content = (ViewGroup) child; break; }
-        }
-        if (content == null) return;
-        for (int i = 0; i < content.getChildCount(); i++) {
-            content.getChildAt(i).setVisibility(View.GONE);
-        }
-        // The old "Dashboard" title still carries the ie_large_title tag;
-        // the v6 "Eclipse" title takes that role so the compact bar shows
-        // Eclipse on scroll.
-        View oldTitle = root.findViewById(R.id.home_large_title);
-        if (oldTitle != null) oldTitle.setTag(null);
-        // Palette gradient on the scroller: it runs to the bottom of the
-        // screen, behind the dock area too.
-        root.setBackground(GlassDashboardTheme.backgroundGradient(requireContext()));
-        // Inflate with the active palette variant (dark or light per the
-        // selected theme mode) so every ?attr/ie* colour in the layout and
-        // its drawables matches the rest of the app.
-        Context paletteCtx = GlassDashboardTheme.paletteContext(requireContext());
-        LayoutInflater darkInflater = LayoutInflater.from(requireContext()).cloneInContext(paletteCtx);
-        v6Root = darkInflater.inflate(R.layout.fragment_home_glass_v6, content, false);
-        content.addView(v6Root);
-        View v6Title = v6Root.findViewById(R.id.glass_v6_title);
-        if (v6Title != null) v6Title.setTag("ie_large_title");
+    private void buildGlassStatus(Context ctx) {
+        android.content.res.Resources res = ctx.getResources();
+        int ink = GlassDashboardTheme.color(ctx, R.attr.ieSurface);
+        int card = GlassDashboardTheme.color(ctx, R.attr.ieOnSurface);
+        int pad = res.getDimensionPixelSize(R.dimen.glass_v6_card_padding);
 
-        v6IgLabel = v6Root.findViewById(R.id.glass_v6_ig_label);
-        v6VersionMajor = v6Root.findViewById(R.id.glass_v6_version_major);
-        v6VersionFull = v6Root.findViewById(R.id.glass_v6_version_full);
-        v6CheckedOn = v6Root.findViewById(R.id.glass_v6_checked_on);
-        v6ProgressFill = v6Root.findViewById(R.id.glass_v6_progress_fill);
-        v6ProgressSpacer = v6Root.findViewById(R.id.glass_v6_progress_spacer);
-        v6OpenButton = v6Root.findViewById(R.id.glass_v6_open);
-        v6RestartButton = v6Root.findViewById(R.id.glass_v6_restart);
-        v6ModuleStatus = v6Root.findViewById(R.id.glass_v6_module_status);
-        // Info icon -> the install's App details page (same as the shared
-        // dashboard's info button).
-        View infoIcon = v6Root.findViewById(R.id.glass_v6_info);
-        if (infoIcon != null) infoIcon.setOnClickListener(v -> {
-            if (activePackage == null) return;
-            Intent intent = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-            intent.setData(Uri.parse("package:" + activePackage));
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            safeStart(intent);
-        });
-        // "Checked on …" -> the compat dialog (classification + tested build).
-        if (v6CheckedOn != null) v6CheckedOn.setOnClickListener(v -> showV6CompatDialog());
-        // Contributors credit card -> maintainer's GitHub profile.
-        View contributors = v6Root.findViewById(R.id.glass_v6_contributors);
-        if (contributors != null) contributors.setOnClickListener(v ->
-                safeStart(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/somilkhan"))));
+        LinearLayout status = new LinearLayout(ctx);
+        status.setOrientation(LinearLayout.VERTICAL);
+        status.setPadding(pad, pad, pad, pad);
+        android.graphics.drawable.GradientDrawable background = new android.graphics.drawable.GradientDrawable();
+        background.setColor(card);
+        background.setCornerRadius(res.getDimensionPixelSize(R.dimen.glass_v6_card_radius));
+        status.setBackground(background);
+        status.setOnClickListener(v -> explainStatus());
+        GlassPress.attach(status, GlassPress.SCALE_KPI);
 
-        // Progress bar: palette-accent fill on a light-grey track (built
-        // here because the track needs an alpha the XML drawables can't
-        // express).
-        int progressRadius = getResources().getDimensionPixelSize(R.dimen.glass_v6_progress_radius);
-        GradientDrawable track = new GradientDrawable();
-        track.setColor(GlassDashboardTheme.trackOnLight(requireContext()));
+        LinearLayout top = new LinearLayout(ctx);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        igLabel = Ui.text(ctx, R.style.TextAppearance_IE_M3_Row, getString(R.string.setup_instagram));
+        igLabel.setTextColor(ink);
+        top.addView(igLabel, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        ImageButton info = ScreenHeader.iconButton(ctx, R.drawable.m3_info, R.string.info, this::explainStatus);
+        info.setImageTintList(android.content.res.ColorStateList.valueOf(ink));
+        top.addView(info, new LinearLayout.LayoutParams(Ui.dp(ctx, 48), Ui.dp(ctx, 48)));
+        restart = ScreenHeader.iconButton(ctx, R.drawable.m3_restart, R.string.home_restart_instagram, this::askRestart);
+        restart.setImageTintList(android.content.res.ColorStateList.valueOf(ink));
+        top.addView(restart, new LinearLayout.LayoutParams(Ui.dp(ctx, 48), Ui.dp(ctx, 48)));
+        status.addView(top, Ui.matchWrap());
+
+        LinearLayout versionLine = new LinearLayout(ctx);
+        versionLine.setGravity(Gravity.BOTTOM);
+        versionMajor = Ui.text(ctx, R.style.TextAppearance_IE_M3_Status, "");
+        versionMajor.setTextColor(ink);
+        versionMajor.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
+                res.getDimensionPixelSize(R.dimen.glass_v6_version_major_text_size));
+        versionMajor.setTypeface(android.graphics.Typeface.create("sans-serif-light", android.graphics.Typeface.NORMAL));
+        versionLine.addView(versionMajor, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView openPill = Ui.text(ctx, R.style.TextAppearance_IE_M3_Row, getString(R.string.ui_open));
+        openPill.setTextColor(GlassDashboardTheme.color(ctx, R.attr.ieOnSurface));
+        openPill.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
+                res.getDimensionPixelSize(R.dimen.glass_v6_pill_text_size));
+        android.graphics.drawable.GradientDrawable pill = new android.graphics.drawable.GradientDrawable();
+        pill.setColor(ink);
+        pill.setCornerRadius(res.getDimensionPixelSize(R.dimen.glass_v6_card_radius));
+        openPill.setBackground(pill);
+        int ph = res.getDimensionPixelSize(R.dimen.glass_v6_pill_padding_h);
+        int pv = res.getDimensionPixelSize(R.dimen.glass_v6_pill_padding_v);
+        openPill.setPadding(ph, pv, ph, pv);
+        openPill.setGravity(Gravity.CENTER);
+        openPill.setMinHeight(res.getDimensionPixelSize(R.dimen.touch_target_min));
+        openPill.setClickable(true);
+        openPill.setFocusable(true);
+        openPill.setContentDescription(getString(R.string.home_open_instagram));
+        openPill.setOnClickListener(v -> openInstagram());
+        markAsButton(openPill);
+        open = openPill;
+        versionLine.addView(openPill, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout.LayoutParams vlp = Ui.matchWrap();
+        vlp.topMargin = res.getDimensionPixelSize(R.dimen.glass_v6_space_4);
+        status.addView(versionLine, vlp);
+
+        LinearLayout progress = new LinearLayout(ctx);
+        progress.setOrientation(LinearLayout.HORIZONTAL);
+        int progressHeight = res.getDimensionPixelSize(R.dimen.glass_v6_progress_height);
+        float progressRadius = res.getDimensionPixelSize(R.dimen.glass_v6_progress_radius);
+        android.graphics.drawable.GradientDrawable track = new android.graphics.drawable.GradientDrawable();
+        track.setColor(GlassDashboardTheme.trackOnLight(ctx));
         track.setCornerRadius(progressRadius);
-        View progressTrack = v6Root.findViewById(R.id.glass_v6_progress_track);
-        if (progressTrack != null) progressTrack.setBackground(track);
-        GradientDrawable fill = new GradientDrawable();
-        fill.setColor(GlassDashboardTheme.color(requireContext(), R.attr.iePrimary));
+        progress.setBackground(track);
+        progressFill = new View(ctx);
+        progressSpacer = new View(ctx);
+        android.graphics.drawable.GradientDrawable fill = new android.graphics.drawable.GradientDrawable();
+        fill.setColor(GlassDashboardTheme.color(ctx, R.attr.iePrimary));
         fill.setCornerRadius(progressRadius);
-        if (v6ProgressFill != null) v6ProgressFill.setBackground(fill);
+        progressFill.setBackground(fill);
+        progress.addView(progressFill, new LinearLayout.LayoutParams(0, progressHeight, 1f));
+        progress.addView(progressSpacer, new LinearLayout.LayoutParams(0, progressHeight, 0f));
+        LinearLayout.LayoutParams plp = Ui.matchWrap();
+        plp.topMargin = res.getDimensionPixelSize(R.dimen.glass_v6_section_gap);
+        status.addView(progress, plp);
 
-        // "Eclipse v1.0" — the app version, not a hardcoded string.
-        TextView updatesVersion = v6Root.findViewById(R.id.glass_v6_updates_version);
-        if (updatesVersion != null) {
-            updatesVersion.setText(getString(R.string.glass_v6_updates_version,
-                    io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_NAME.split(" ")[0]));
-        }
+        LinearLayout meta = new LinearLayout(ctx);
+        meta.setGravity(Gravity.CENTER_VERTICAL);
+        versionFull = Ui.text(ctx, R.style.TextAppearance_IE_M3_Support, "");
+        versionFull.setTextColor(ink);
+        versionFull.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
+                res.getDimensionPixelSize(R.dimen.glass_v6_version_meta_text_size));
+        meta.addView(versionFull, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        checkedOn = Ui.text(ctx, R.style.TextAppearance_IE_M3_Support, "");
+        checkedOn.setTextColor(ink);
+        checkedOn.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
+                res.getDimensionPixelSize(R.dimen.glass_v6_version_meta_text_size));
+        checkedOn.setMinHeight(res.getDimensionPixelSize(R.dimen.touch_target_min));
+        checkedOn.setGravity(Gravity.CENTER_VERTICAL);
+        checkedOn.setOnClickListener(v -> explainStatus());
+        meta.addView(checkedOn, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout.LayoutParams mlp = Ui.matchWrap();
+        mlp.topMargin = res.getDimensionPixelSize(R.dimen.glass_v6_space_8);
+        status.addView(meta, mlp);
 
-        // Equal-height row: inside the wrap_content row, fill_vertical
-        // alone does not stretch either card to the other's measured
-        // height (the accent card ended higher, gradient showing below
-        // the patch card). So both cards share one minimum height: the
-        // taller card's measured height (never below either card's own
-        // intrinsic height, so a wrapped version line cannot clip),
-        // set as the exact height of both cards — their weighted
-        // spacers then push the patch texts and the Check pill to the
-        // shared bottom. The XML pair min-height token is the floor
-        // before the first equalize pass runs.
-        //
-        // The patch card's layout-change listener alone lost the flush on
-        // navigate-back (Features -> Home): the kept/recreated view can
-        // pass through a layout where the patch card bounds do not change
-        // (so OnLayoutChangeListener never fires) while the Updates
-        // height is back at its wrap-content value. So equalize is also
-        // driven by a global-layout listener on the row container (it
-        // fires on every layout pass, including reattach, not only on
-        // bounds changes) and re-run once from onResume. Loop guard:
-        // setLayoutParams is called only when the target actually
-        // changes, so the extra layout pass the change itself causes
-        // re-runs equalize as a no-op instead of looping.
-        View patchCard = v6Root.findViewById(R.id.glass_v6_patch_card);
-        View updatesCard = v6Root.findViewById(R.id.glass_v6_updates_card);
-        if (patchCard != null) {
-            markAsButton(patchCard);
-            patchCard.setOnClickListener(v -> openPatcher());
-        }
-        if (patchCard != null && updatesCard != null) {
-            v6UpdatesMinHeightPx = 0;
-            v6PatchMinHeightPx = 0;
-            Runnable equalize = () -> {
-                if (!updatesCard.isAttachedToWindow()) return;
-                if (v6PatchMinHeightPx == 0) {
-                    // First run happens before we set either exact height
-                    // (both layout heights are still wrap_content then),
-                    // so the measured heights are the intrinsic floors.
-                    // Captured once into the fields, so later runs never
-                    // re-read a raised height as the floor.
-                    int intrinsic = patchCard.getMeasuredHeight();
-                    if (intrinsic > 0) v6PatchMinHeightPx = intrinsic;
-                }
-                if (v6UpdatesMinHeightPx == 0) {
-                    int intrinsic = updatesCard.getMeasuredHeight();
-                    if (intrinsic > 0) v6UpdatesMinHeightPx = intrinsic;
-                }
-                int target = Math.max(Math.max(v6PatchMinHeightPx, v6UpdatesMinHeightPx),
-                        Math.max(patchCard.getMeasuredHeight(), updatesCard.getMeasuredHeight()));
-                if (target <= 0) return;
-                // Exact height, not setMinimumHeight: a vertical
-                // LinearLayout measured under AT_MOST does not raise its
-                // measured height to its minimum, so only an exact
-                // layout height makes the pair measure alike.
-                ViewGroup.LayoutParams patchLp = patchCard.getLayoutParams();
-                if (patchLp != null && patchLp.height != target) {
-                    patchLp.height = target;
-                    patchCard.setLayoutParams(patchLp);
-                }
-                ViewGroup.LayoutParams updatesLp = updatesCard.getLayoutParams();
-                if (updatesLp != null && updatesLp.height != target) {
-                    updatesLp.height = target;
-                    updatesCard.setLayoutParams(updatesLp);
-                }
-            };
-            v6EqualizeUpdatesCard = equalize;
-            patchCard.addOnLayoutChangeListener(
-                    (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) ->
-                            equalize.run());
-            updatesCard.addOnLayoutChangeListener(
-                    (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) ->
-                            equalize.run());
-            View row = patchCard.getParent() instanceof View
-                    ? (View) patchCard.getParent() : v6Root;
-            v6EqualizeRow = row;
-            v6EqualizeGlobalListener = () -> equalize.run();
-            row.getViewTreeObserver().addOnGlobalLayoutListener(v6EqualizeGlobalListener);
-        }
+        statusTitle = Ui.text(ctx, R.style.TextAppearance_IE_M3_Status, "");
+        statusText = Ui.text(ctx, R.style.TextAppearance_IE_M3_Support, "");
+        statusTitle.setTextColor(ink);
+        statusText.setTextColor(ink);
+        LinearLayout.LayoutParams slp = Ui.matchWrap();
+        slp.topMargin = res.getDimensionPixelSize(R.dimen.glass_v6_space_8);
+        status.addView(statusTitle, slp);
+        status.addView(statusText, Ui.matchWrap());
 
-        // The four toggles: whole column (circle + label) is the tap target.
-        for (int i = 0; i < V6_TOGGLE_KEYS.length; i++) {
-            final int index = i;
-            v6ToggleCircles[i] = v6Root.findViewById(V6_TOGGLE_CIRCLES[i]);
-            View column = v6Root.findViewById(V6_TOGGLE_COLUMNS[i]);
-            if (column != null) {
-                TextView label = v6Root.findViewById(V6_TOGGLE_LABELS[i]);
-                if (label != null) column.setContentDescription(label.getText());
-                bindToggleState(column, isFeatureEnabled(V6_TOGGLE_KEYS[index]));
-                column.setOnClickListener(v -> {
-                    if (localCache == null) return;
-                    putV6BoolPref(V6_TOGGLE_KEYS[index], !isFeatureEnabled(V6_TOGGLE_KEYS[index]));
-                });
-            }
-        }
-
-        // The dashboard's TextViews act as buttons: give TalkBack the right role.
-        for (int id : new int[]{R.id.glass_v6_avatar, R.id.glass_v6_open, R.id.glass_v6_checked_on,
-                R.id.glass_v6_check_now, R.id.glass_v6_backup,
-                R.id.glass_v6_restart, R.id.glass_v6_get_apk}) {
-            markAsButton(v6Root.findViewById(id));
-        }
-
-        // Open -> launch the active Instagram install (same as Launch).
-        if (v6OpenButton != null) {
-            v6OpenButton.setOnClickListener(v -> {
-                if (activePackage != null) launchPackage(activePackage);
-            });
-        }
-        // App version under the brand name, from the build (never hard-coded).
-        TextView appVersion = v6Root.findViewById(R.id.glass_v6_app_version);
-        if (appVersion != null) {
-            appVersion.setText(getString(R.string.home_app_version_format,
-                    io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_NAME));
-        }
-        // Avatar chip -> the two things the old Edit pill reached plus About.
-        View avatar = v6Root.findViewById(R.id.glass_v6_avatar);
-        if (avatar != null) {
-            avatar.setOnClickListener(v -> {
-                android.widget.PopupMenu menu = new android.widget.PopupMenu(requireContext(), v);
-                menu.getMenu().add(0, 1, 0, getString(R.string.appearance_title));
-                menu.getMenu().add(0, 2, 1, getString(R.string.ig_dialog_menu_about));
-                menu.setOnMenuItemClickListener(item -> {
-                    if (item.getItemId() == 1) {
-                        try {
-                            startActivity(new Intent(requireContext(), AppearanceActivity.class));
-                        } catch (Throwable ignored) { }
-                    } else {
-                        io.github.somilkhan.instaeclipse2.fragments.FeaturesFragment
-                                .showAboutDialog(HomeFragment.this);
-                    }
-                    return true;
-                });
-                menu.show();
-            });
-        }
-        // Check now -> the Eclipse update check (same as the update row).
-        View checkNow = v6Root.findViewById(R.id.glass_v6_check_now);
-        if (checkNow != null) {
-            checkNow.setOnClickListener(v -> {
-                try {
-                    startActivity(new Intent(requireContext(),
-                            io.github.somilkhan.instaeclipse2.utils.update.UpdateManagerActivity.class));
-                } catch (Throwable ignored) {}
-            });
-        }
-        // Backup & restore -> chooser over the existing backup/restore flows.
-        View backup = v6Root.findViewById(R.id.glass_v6_backup);
-        if (backup != null) backup.setOnClickListener(v -> showV6BackupRestoreDialog());
-        // Restart Instagram -> the existing restartInstagram().
-        if (v6RestartButton != null) v6RestartButton.setOnClickListener(v -> restartInstagram());
-        // Get APK -> the checked Instagram build on APKMirror (same intent
-        // as the shared dashboard's download button).
-        View getApk = v6Root.findViewById(R.id.glass_v6_get_apk);
-        if (getApk != null) getApk.setOnClickListener(v -> safeStart(new Intent(Intent.ACTION_VIEW,
-                Uri.parse(io.github.somilkhan.instaeclipse2.utils.core.ExportBrand.apkMirrorUrl(
-                        io.github.somilkhan.instaeclipse2.utils.core.ExportBrand.STABLE_INSTAGRAM)))));
-        // v7: tapping the Instagram card lists every detected Instagram
-        // install + version and lets him pick the active one. The card is
-        // the single touch target for this (its content description is the
-        // "Detected Instagram apps" label); the matching text line inside
-        // is static text, so taps on it reach the card. The Open pill is a
-        // clickable child, so its tap still launches instead of opening
-        // this list.
-        View igCard = v6Root.findViewById(R.id.glass_v6_ig_card);
-        if (igCard != null) igCard.setOnClickListener(v -> showGlassDetectedAppsDialog());
-
-        refreshGlassV6Dashboard();
-    }
-
-    /** Compat dialog for the v6 card's "Checked on …" line: same IgCompat
-     * classification and tested-build offer as the shared dashboard's
-     * compat row (which is hidden under the v6 dashboard in Glass). */
-    private void showV6CompatDialog() {
-        if (!isAdded() || installedInstagramVersion == null) return;
-        io.github.somilkhan.instaeclipse2.utils.core.IgCompat.Status st =
-                io.github.somilkhan.instaeclipse2.utils.core.IgCompat.classify(installedInstagramVersion);
-        String tested = io.github.somilkhan.instaeclipse2.utils.core.IgCompat.recommendedFor(installedInstagramVersion);
-        int msg;
-        switch (st) {
-            case TESTED: msg = R.string.home_compat_msg_tested; break;
-            case CHECKED_OFFLINE: msg = R.string.home_compat_msg_checked_offline; break;
-            case UNTESTED_BUILD: msg = R.string.home_compat_msg_untested_build; break;
-            case NEWER: msg = R.string.home_compat_msg_newer; break;
-            case NEWER_ALPHA: msg = R.string.home_compat_msg_newer_alpha; break;
-            case OLDER: msg = R.string.home_compat_msg_older; break;
-            default: msg = R.string.home_compat_msg_unknown; break;
-        }
-        boolean ok = io.github.somilkhan.instaeclipse2.utils.core.IgCompat.isVerified(st);
-        com.google.android.material.dialog.MaterialAlertDialogBuilder b =
-                GlassDialogs.builder(requireContext())
-                        .setTitle(getString(R.string.home_compat_dialog_title, installedInstagramVersion))
-                        .setMessage(getString(msg, installedInstagramVersion, tested,
-                                io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_NAME))
-                        .setPositiveButton(android.R.string.ok, null);
-        if (!ok) b.setNeutralButton(getString(R.string.home_compat_get_tested, tested), (d, w) ->
-                safeStart(new Intent(Intent.ACTION_VIEW,
-                        Uri.parse(io.github.somilkhan.instaeclipse2.utils.core.ExportBrand.apkMirrorUrl(tested)))));
-        b.show();
-    }
-
-    /** Re-reads install state + prefs into the v6 views. Called from
-     * bindGlassKpis on every status/count refresh. */
-    private void refreshGlassV6Dashboard() {
-        if (v6Root == null || localCache == null || !isAdded()) return;
-        // Instagram card.
-        boolean installed = activePackage != null;
-        String version = installedInstagramVersion;
-        String major = majorOf(version);
-        if (v6VersionMajor != null) v6VersionMajor.setText(major != null ? major
-                : getString(R.string.glass_kpi_no_value));
-        if (v6VersionFull != null) {
-            v6VersionFull.setText(version != null ? version : getString(R.string.home_status_no_version));
-        }
-        if (v6IgLabel != null) {
-            String label = activePackage != null
-                    ? io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.getVariantLabel(activePackage) : "";
-            v6IgLabel.setText(label.isEmpty()
-                    ? getString(R.string.glass_v6_ig_plain)
-                    : getString(R.string.glass_v6_ig_label, label));
-        }
-        // "Checked on 457": the latest checked STABLE build (IgCompat's
-        // reference). The progress fill is installed-major / latest-major,
-        // clamped to [0,1] — how current the install is vs the checked build.
-        String latestMajor = majorOf(
-                io.github.somilkhan.instaeclipse2.utils.core.ExportBrand.STABLE_INSTAGRAM);
-        if (v6CheckedOn != null) {
-            v6CheckedOn.setText(getString(R.string.glass_v6_checked_on,
-                    latestMajor != null ? latestMajor : "?"));
-        }
-        if (v6ModuleStatus != null) {
-            String state = !installed ? getString(R.string.home_status_not_installed_short)
-                    : frameworkUnsupported ? getString(R.string.home_status_framework_unsupported_short)
-                    : moduleConfirmed ? getString(R.string.home_status_module_active_short)
-                    : getString(R.string.home_status_module_unconfirmed_short);
-            int enabled = countEnabledFeatures();
-            v6ModuleStatus.setText(state + " · " + getResources().getQuantityString(
-                    R.plurals.home_features_enabled, enabled, enabled));
-        }
-        if (v6ProgressFill != null && v6ProgressSpacer != null) {
-            float fill = 0f;
-            try {
-                int inst = major != null ? Integer.parseInt(major) : 0;
-                int lat = latestMajor != null ? Integer.parseInt(latestMajor) : 0;
-                if (inst > 0 && lat > 0) fill = Math.max(0f, Math.min(1f, (float) inst / lat));
-            } catch (NumberFormatException ignored) {}
-            LinearLayout.LayoutParams fillLp =
-                    (LinearLayout.LayoutParams) v6ProgressFill.getLayoutParams();
-            LinearLayout.LayoutParams spacerLp =
-                    (LinearLayout.LayoutParams) v6ProgressSpacer.getLayoutParams();
-            fillLp.weight = fill;
-            spacerLp.weight = 1f - fill;
-            v6ProgressFill.setLayoutParams(fillLp);
-            v6ProgressSpacer.setLayoutParams(spacerLp);
-        }
-        // The four toggles: rebind each circle/state from its pref.
-        for (int i = 0; i < V6_TOGGLE_KEYS.length; i++) {
-            bindV6Toggle(i);
-        }
-        // Open / Restart are only usable with an install.
-        setActionEnabled(v6OpenButton, installed);
-        setActionEnabled(v6RestartButton, installed);
-    }
-
-    /** One toggle's circle: ON = inverse circle + palette-accent icon,
-     * OFF = surface circle + ink icon (both from the active palette). */
-    private void bindV6Toggle(int index) {
-        ImageView circle = v6ToggleCircles[index];
-        if (circle == null) return;
-        boolean on = isFeatureEnabled(V6_TOGGLE_KEYS[index]);
-        View column = v6Root != null ? v6Root.findViewById(V6_TOGGLE_COLUMNS[index]) : null;
-        if (column != null) bindToggleState(column, on);
-        Context paletteCtx = GlassDashboardTheme.paletteContext(requireContext());
-        int circleColor = on
-                ? GlassDashboardTheme.colorOnPalette(paletteCtx, R.attr.ieOnSurface)
-                : GlassDashboardTheme.colorOnPalette(paletteCtx, R.attr.ieSurfaceHighest);
-        int iconColor = on
-                ? GlassDashboardTheme.colorOnPalette(paletteCtx, R.attr.iePrimary)
-                : GlassDashboardTheme.colorOnPalette(paletteCtx, R.attr.ieOnSurface);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setShape(GradientDrawable.OVAL);
-        bg.setColor(circleColor);
-        circle.setBackground(bg);
-        circle.setImageResource(V6_TOGGLE_ICONS[index]);
-        circle.setImageTintList(ColorStateList.valueOf(iconColor));
-    }
-
-    /** On/off state for TalkBack on the four dashboard toggles. */
-    private void bindToggleState(View column, boolean on) {
-        androidx.core.view.ViewCompat.setStateDescription(column,
-                getString(on ? R.string.feat_status_on : R.string.feat_status_off));
+        screen.addView(status, Ui.matchWrap());
     }
 
     /** Exposes a clickable TextView as a Button to accessibility services. */
@@ -1317,1140 +474,881 @@ public class HomeFragment extends Fragment {
         });
     }
 
-    /** Writes a v6 toggle straight to the cache and pushes it to Instagram —
-     * the same path as FeaturesFragment.putBoolPref (outside the staged Save
-     * flow), plus the cached Ghost Mode master update when a ghost key moves. */
-    private void putV6BoolPref(String key, boolean value) {
-        if (localCache == null || !isAdded()) return;
-        localCache.edit().putBoolean(key, value).commit();
-        makeLocalCacheWorldReadable();
-        Intent b = new Intent("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF");
-        b.putExtra("key", key);
-        b.putExtra("value", value);
-        io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), b);
-        if (io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags.GHOST_MASTER_KEYS.contains(key)) {
-            boolean master = io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags
-                    .ghostMasterState(this::isFeatureEnabled);
-            localCache.edit().putBoolean("isGhostModeEnabled", master).commit();
-            makeLocalCacheWorldReadable();
-        }
-        refreshGlassV6Dashboard();
-        updateFeatureCount();
-    }
-
-    /** "Backup & restore" pill: a chooser over the existing backup flow
-     * (export settings JSON) and restore flow (pick a JSON backup). Both are
-     * the same implementations FeaturesFragment's backup rows run. */
-    private void showV6BackupRestoreDialog() {
-        if (!isAdded()) return;
-        GlassDialogs.builder(requireContext())
-                .setTitle(getString(R.string.home_backup_row))
-                .setItems(new CharSequence[]{
-                        getString(R.string.glass_v6_backup_choice),
-                        getString(R.string.glass_v6_restore_choice)}, (d, which) -> {
-                    if (which == 0) backupV6Settings();
-                    else if (v6RestoreFileLauncher != null) {
-                        v6RestoreFileLauncher.launch(new String[]{"application/json"});
-                    }
-                })
-                .show();
-    }
-
-    private void backupV6Settings() {
-        if (localCache == null || !isAdded()) return;
-        try {
-            JSONObject settings = new JSONObject();
-            for (Map.Entry<String, Object> entry : io.github.somilkhan.instaeclipse2.utils.backup.SettingsRestore
-                    .backupEntries(localCache.getAll()).entrySet()) {
-                settings.put(entry.getKey(), entry.getValue());
-            }
-            JSONObject root = new JSONObject();
-            root.put("version", 1);
-            root.put("settings", settings);
-            Intent exportIntent = new Intent();
-            exportIntent.setComponent(new android.content.ComponentName(requireContext(),
-                    "io.github.somilkhan.instaeclipse2.mods.devops.config.JsonExportActivity"));
-            exportIntent.putExtra("json_content", root.toString(2));
-            exportIntent.putExtra("file_name", "instaeclipse_settings.json");
-            startActivity(exportIntent);
-        } catch (JSONException e) {
-            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(),
-                    e.getMessage(), Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    /** Restore result: same bounded read + parse as FeaturesFragment, then a
-     *  confirm-with-count dialog. Nothing is written or broadcast until the user
-     *  confirms; cancelling the dialog changes nothing. */
-    private void onV6RestorePicked(Uri uri) {
-        if (localCache == null || !isAdded()) return;
-        try (InputStream is = requireContext().getContentResolver().openInputStream(uri)) {
-            String json = io.github.somilkhan.instaeclipse2.utils.ipc.BrokerPayload.readConfig(is);
-            Map<String, Object> parsed = io.github.somilkhan.instaeclipse2.utils.backup.SettingsRestore.parse(json);
-            Map<String, Object> local = io.github.somilkhan.instaeclipse2.utils.backup.SettingsRestore.parseCompanionLocal(json);
-            if (parsed.isEmpty() && local.isEmpty()) {
-                throw new IllegalArgumentException(getString(R.string.json_not_valid));
-            }
-            boolean locked = io.github.somilkhan.instaeclipse2.utils.backup.SettingsRestore.isLocked(
-                    localCache.getBoolean("isExtremeMode", false),
-                    localCache.getString("focusLockUntil", ""), System.currentTimeMillis());
-            Map<String, Object> restored = io.github.somilkhan.instaeclipse2.utils.backup.SettingsRestore.filterLocked(parsed, locked);
-            // Keys Extreme Mode / Focus Lock kept out of the restore are reported
-            // in the confirm dialog, before anything is applied.
-            int lockedSkipped = parsed.size() - restored.size();
-            String message = getString(R.string.restore_confirm_message, restored.size() + local.size());
-            if (lockedSkipped > 0) {
-                message += " " + getString(R.string.restore_locked_skipped, lockedSkipped);
-            }
-            io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs.builder(requireContext())
-                    .setTitle(R.string.restore_confirm_title)
-                    .setMessage(message)
-                    .setPositiveButton(android.R.string.ok, (dialog, which) -> applyV6Restore(local, restored))
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .show();
-        } catch (Exception e) {
-            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(),
-                    e.getMessage(), Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    /** Applies a confirmed restore: writes first, then tells Instagram. The
-     *  broadcasts are queued while editing and only sent after commit()
-     *  succeeds, so Instagram is never told about values the cache rejected. */
-    private void applyV6Restore(Map<String, Object> local, Map<String, Object> restored) {
-        try {
-            if (!isAdded() || localCache == null) return;
-            SharedPreferences.Editor editor = localCache.edit();
-            for (Map.Entry<String, Object> entry : local.entrySet()) {
-                if (entry.getValue() instanceof Boolean) editor.putBoolean(entry.getKey(), (Boolean) entry.getValue());
-                else editor.putString(entry.getKey(), (String) entry.getValue());
-            }
-            java.util.List<Intent> toBroadcast = new java.util.ArrayList<>();
-            for (Map.Entry<String, Object> entry : restored.entrySet()) {
-                String key = entry.getKey();
-                Object val = entry.getValue();
-                Intent intent = new Intent(io.github.somilkhan.instaeclipse2.utils.backup.SettingsRestore.actionFor(val));
-                intent.putExtra("key", key);
-                if (val instanceof Boolean) {
-                    editor.putBoolean(key, (Boolean) val);
-                    intent.putExtra("value", (boolean) (Boolean) val);
-                } else if (val instanceof Integer) {
-                    editor.putInt(key, (Integer) val);
-                    intent.putExtra("value", (int) (Integer) val);
-                } else {
-                    editor.putString(key, (String) val);
-                    intent.putExtra("value", (String) val);
-                }
-                toBroadcast.add(intent);
-            }
-            if (!editor.commit()) {
-                io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(),
-                        getString(R.string.restore_save_failed), Toast.LENGTH_SHORT).show();
-                return;
-            }
-            makeLocalCacheWorldReadable();
-            for (Intent intent : toBroadcast) {
-                io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), intent);
-            }
-            refreshGlassV6Dashboard();
-            updateFeatureCount();
-            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(),
-                    getString(R.string.ig_toast_settings_restored), Toast.LENGTH_SHORT).show();
-        } catch (Exception e) {
-            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(),
-                    e.getMessage(), Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    /** Leading numeric segment of a dotted version ("457" from
-     * "457.0.0.55.73"); null when the version has no numeric major. */
+    /** First part of a version name ("459.0.0.39.68" -> "459"), or null. */
+    @Nullable
     private static String majorOf(@Nullable String version) {
-        if (version == null) return null;
-        String trimmed = version.trim();
-        if (trimmed.isEmpty()) return null;
-        int dot = trimmed.indexOf('.');
-        String major = (dot < 0 ? trimmed : trimmed.substring(0, dot)).trim();
-        if (major.isEmpty()) return null;
-        for (int i = 0; i < major.length(); i++) {
-            if (!Character.isDigit(major.charAt(i))) return null;
-        }
-        return major;
+        if (version == null || version.isEmpty()) return null;
+        int dot = version.indexOf('.');
+        return dot > 0 ? version.substring(0, dot) : version;
     }
-
-    private void openFeaturesTab() {
-        if (getActivity() instanceof io.github.somilkhan.instaeclipse2.MainActivity) {
-            ((io.github.somilkhan.instaeclipse2.MainActivity) getActivity())
-                    .selectTab(R.id.nav_features);
-        }
-    }
-
-
-    private void pingModule() {
-        if (installedPackages == null || installedPackages.isEmpty() || pingReceiverRegistered) return;
-        IntentFilter filter = new IntentFilter("io.github.somilkhan.instaeclipse2.ACTION_SEND_PREFS");
-        try {
-            // Same registration as FeaturesFragment: the reply comes from the Instagram process.
-            if (pingReply != null) pingReply.cancel();
-            pingNonce = io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.newNonce();
-            pingReply = io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.requestReply(requireContext(),
-                    new Intent("io.github.somilkhan.instaeclipse2.ACTION_REQUEST_PREFS").setPackage(activePackage)
-                            .putExtra(io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.EXTRA_NONCE, pingNonce),
-                    "io.github.somilkhan.instaeclipse2.ACTION_SEND_PREFS", pingReceiver);
-            pingReceiverRegistered = true;
-        } catch (Throwable ignored) {
-            // A failed registration must not latch the guard forever.
-            pingReply = null;
-            pingReceiverRegistered = false;
-        }
-    }
-
-    // =========================================================
-    // QUICK ACTIONS
-    // =========================================================
 
     /**
-     * Force stop + reopen with root when "Use root" is on and granted; otherwise Instagram's App
-     * info page, where the Force stop button lives (RootUi). su is never started unless the user
-     * opted in.
+     * v6 KPI values: big installed major, progress towards the tested build, full
+     * version, checked-on line and the variant label. Called from showStatus so it
+     * refreshes whenever the install or the settings change.
      */
-    private void restartInstagram() {
-        final String pkg = activePackage;
-        if (pkg == null) {
-            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), getString(R.string.not_installed_instagram), Toast.LENGTH_SHORT).show();
-            return;
-        }
-        // Restarting kills the running app: confirm instead of doing it on one tap.
-        io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs.builder(requireContext())
-                .setTitle(R.string.home_action_restart)
-                .setMessage(R.string.home_restart_confirm)
-                .setPositiveButton(android.R.string.ok, (dialog, which) -> doRestartInstagram(pkg))
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+    private void showGlassKpis() {
+        if (!glass || versionMajor == null) return;
+        Context ctx = requireContext();
+        String major = majorOf(version);
+        String latest = majorOf(ExportBrand.TARGET_INSTAGRAM);
+        igLabel.setText(instagram != null ? CommonUtils.getVariantLabel(instagram)
+                : getString(R.string.setup_instagram));
+        versionMajor.setText(major != null ? major : getString(R.string.glass_kpi_no_value));
+        versionFull.setText(!checked ? getString(R.string.home_checking)
+                : version != null ? getString(R.string.home_instagram_version, version)
+                : getString(R.string.home_no_instagram));
+        checkedOn.setText(getString(R.string.glass_v6_checked_on,
+                latest != null ? latest : getString(R.string.glass_kpi_no_value)));
+        float fill = 0f;
+        try {
+            int installed = major != null ? Integer.parseInt(major) : 0;
+            int target = latest != null ? Integer.parseInt(latest) : 0;
+            if (installed > 0 && target > 0) fill = Math.max(0f, Math.min(1f, (float) installed / target));
+        } catch (NumberFormatException ignored) { }
+        LinearLayout.LayoutParams fillLp = (LinearLayout.LayoutParams) progressFill.getLayoutParams();
+        LinearLayout.LayoutParams spacerLp = (LinearLayout.LayoutParams) progressSpacer.getLayoutParams();
+        fillLp.weight = fill;
+        spacerLp.weight = 1f - fill;
+        progressFill.setLayoutParams(fillLp);
+        progressSpacer.setLayoutParams(spacerLp);
     }
 
-    private void doRestartInstagram(String pkg) {
-        setActionEnabled(restartInstagramButton, false);
-        setActionEnabled(v6RestartButton, false);
-        // The module is not confirmed in the new process until it answers the next ping.
-        moduleConfirmed = false;
-        updateStatusPill();
-        io.github.somilkhan.instaeclipse2.utils.root.RootUi.restartInstagram(this, pkg, () -> {
-            if (isAdded() && getView() != null) {
-                setActionEnabled(restartInstagramButton, true);
-                setActionEnabled(v6RestartButton, true);
+    /** A small card under the status: a title, a line of text, a button and a way to dismiss it. */
+    private static final class Notice {
+        LinearLayout card;
+        TextView title, body;
+        MaterialButton get;
+        /** The Instagram version it is about; dismissing remembers this one. */
+        String version;
+        /** What the button opens. */
+        String target;
+    }
+
+    private Notice buildNotice(Context ctx, String dismissKey) {
+        Notice n = new Notice();
+        n.card = new LinearLayout(ctx);
+        n.card.setOrientation(LinearLayout.VERTICAL);
+        n.card.setPaddingRelative(Ui.dp(ctx, 20), Ui.dp(ctx, 8), Ui.dp(ctx, 8), Ui.dp(ctx, 16));
+        RowGroup.shape(n.card, Appearance.color(ctx, com.google.android.material.R.attr.colorSurfaceContainerHigh),
+                0, true, true);
+        LinearLayout top = new LinearLayout(ctx);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        n.title = Ui.text(ctx, R.style.TextAppearance_IE_M3_Row, "");
+        ViewCompat.setAccessibilityHeading(n.title, true);
+        top.addView(n.title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        ImageButton close = ScreenHeader.iconButton(ctx, R.drawable.m3_close, R.string.home_newer_dismiss, () -> {
+            if (n.version != null) notices(ctx).edit().putString(dismissKey, n.version).apply();
+            showNotices();
+        });
+        close.setImageTintList(android.content.res.ColorStateList.valueOf(
+                Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurfaceVariant)));
+        top.addView(close, new LinearLayout.LayoutParams(Ui.dp(ctx, 48), Ui.dp(ctx, 48)));
+        n.card.addView(top, Ui.matchWrap());
+        n.body = Ui.text(ctx, R.style.TextAppearance_IE_M3_Support, "");
+        n.body.setTextColor(Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurfaceVariant));
+        LinearLayout.LayoutParams blp = Ui.matchWrap();
+        blp.setMarginEnd(Ui.dp(ctx, 12));
+        n.card.addView(n.body, blp);
+        n.get = Ui.button(ctx, "", true, () -> {
+            if (n.target != null) Ui.openUrl(ctx, ExportBrand.apkMirrorUrl(n.target));
+        });
+        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        glp.topMargin = Ui.dp(ctx, 12);
+        glp.setMarginEnd(Ui.dp(ctx, 12));
+        glp.gravity = Gravity.END;
+        n.card.addView(n.get, glp);
+        LinearLayout.LayoutParams lp = Ui.matchWrap();
+        lp.topMargin = Ui.dp(ctx, 16);
+        n.card.setVisibility(View.GONE);
+        screen.addView(n.card, lp);
+        return n;
+    }
+
+    private static final String PREF_NEWER_DISMISSED = "newerSupportedDismissed";
+    private static final String PREF_OUT_DISMISSED = "newerReleasedDismissed";
+
+    /** Home's own notes (what was dismissed). Kept out of the settings that go to Instagram. */
+    private static SharedPreferences notices(Context ctx) {
+        return ctx.getSharedPreferences("home_notices", Context.MODE_PRIVATE);
+    }
+
+    /**
+     * The two cards and the Instagram row. "Now supported" when a newer checked build exists;
+     * otherwise "X is out" when a released build is newer than anything supported and this phone
+     * is on the newest supported build or past it. A dismissed card stays away until the version
+     * it names changes.
+     */
+    private void showNotices() {
+        Context ctx = getContext();
+        if (ctx == null) return;
+        boolean has = checked && instagram != null;
+        SharedPreferences seen = notices(ctx);
+        String v = has ? IgCompat.newerSupported(version) : null;
+        newer.version = newer.target = v;
+        boolean show = v != null && !v.equals(seen.getString(PREF_NEWER_DISMISSED, null));
+        newer.card.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (show) {
+            newer.title.setText(getString(R.string.home_newer_title, v));
+            newer.body.setText(R.string.home_newer_body);
+            newer.get.setText(getString(R.string.home_compat_get_tested, v));
+        }
+        String x = has && v == null ? IgCompat.releasedUnsupported(version) : null;
+        String stay = x == null ? null : IgCompat.newestSupported(IgCompat.isAlpha(version));
+        out.version = x;
+        out.target = stay;
+        boolean showOut = x != null && stay != null && !x.equals(seen.getString(PREF_OUT_DISMISSED, null));
+        out.card.setVisibility(showOut ? View.VISIBLE : View.GONE);
+        if (showOut) {
+            boolean onIt = IgCompat.compare(version, stay) > 0;
+            out.title.setText(getString(R.string.home_out_title, x));
+            out.body.setText(onIt ? getString(R.string.home_out_body_on, version, stay)
+                    : getString(R.string.home_out_body, stay));
+            out.get.setText(getString(R.string.home_compat_get_tested, stay));
+            // Someone already on it may go back; someone on the supported build needs no button.
+            out.get.setVisibility(onIt ? View.VISIBLE : View.GONE);
+        }
+        showInstagramRow();
+    }
+
+    /** "460.0.0.30.74 · Supported" and the newest supported build under it. */
+    private void showInstagramRow() {
+        if (igRow == null) return;
+        String newest = IgCompat.newestSupported(checked && version != null && IgCompat.isAlpha(version));
+        String latest = newest == null ? null : getString(R.string.home_ig_newest, newest);
+        if (!checked) {
+            igRow.support(getString(R.string.home_checking));
+            return;
+        }
+        if (instagram == null) {
+            igRow.support(latest == null ? getString(R.string.home_ig_not_installed)
+                    : getString(R.string.home_ig_not_installed) + "\n" + latest);
+            return;
+        }
+        int state;
+        switch (IgCompat.classify(version)) {
+            case TESTED: state = R.string.home_ig_state_supported; break;
+            case CHECKED_OFFLINE: state = R.string.home_ig_state_offline; break;
+            case NEWER: case NEWER_ALPHA: state = R.string.home_ig_state_newer; break;
+            case OLDER: state = R.string.home_ig_state_older; break;
+            case UNTESTED_BUILD: state = R.string.home_ig_state_unchecked; break;
+            default: state = R.string.home_ig_state_unknown;
+        }
+        String line = getString(R.string.home_ig_state, version, getString(state));
+        // Someone on the newest build needs no second line saying the same number again.
+        igRow.support(latest == null || version.equals(newest) ? line : line + "\n" + latest);
+    }
+
+    /**
+     * Test builds only: "adb shell setprop debug.ie.igversion 455.0.0.8.72" makes Home act as if
+     * that Instagram were installed (Set up reads it too). Empty (the default) means the real version.
+     */
+    @Nullable
+    public static String versionOverride() {
+        if (!BuildConfig.VERBOSE_LOG) return null;
+        try {
+            String v = (String) Class.forName("android.os.SystemProperties")
+                    .getMethod("get", String.class).invoke(null, "debug.ie.igversion");
+            return v == null || v.trim().isEmpty() ? null : v.trim();
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /**
+     * Test builds only: "adb shell setprop debug.ie.igreleased 461.0.0.10.70" makes Home act as if
+     * the hosted list named that as the newest released Instagram, to see the "is out" card.
+     */
+    private static void releasedOverride() {
+        if (!BuildConfig.VERBOSE_LOG) return;
+        try {
+            String v = (String) Class.forName("android.os.SystemProperties")
+                    .getMethod("get", String.class).invoke(null, "debug.ie.igreleased");
+            if (v != null && !v.trim().isEmpty()) IgCompat.setReleasedForTest(v.trim());
+        } catch (Throwable ignored) { }
+    }
+
+    private void buildBroken(Context ctx) {
+        broken = new LinearLayout(ctx);
+        broken.setOrientation(LinearLayout.VERTICAL);
+        int p = Ui.dp(ctx, 18);
+        broken.setPadding(p, p, p, p);
+        RowGroup.shape(broken, glass
+                        ? Appearance.color(ctx, R.attr.ieGlassFill)
+                        : Appearance.color(ctx, com.google.android.material.R.attr.colorSurfaceContainerHigh),
+                0, glass ? Appearance.color(ctx, R.attr.ieGlassRim) : 0, true, true);
+        brokenTitle = Ui.text(ctx, R.style.TextAppearance_IE_M3_Status, "");
+        ViewCompat.setAccessibilityHeading(brokenTitle, true);
+        broken.addView(brokenTitle, Ui.matchWrap());
+        TextView body = Ui.text(ctx, R.style.TextAppearance_IE_M3_Note, getString(R.string.home_broken_body));
+        body.setTextColor(Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurfaceVariant));
+        LinearLayout.LayoutParams blp = Ui.matchWrap();
+        blp.topMargin = Ui.dp(ctx, 6);
+        broken.addView(body, blp);
+
+        boolean updates = UpdateSource.available();
+        // Without updates to look for, the log is the only button and takes the whole row.
+        boolean large = !updates || Ui.largeText(ctx);
+        LinearLayout buttons = new LinearLayout(ctx);
+        buttons.setOrientation(large ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+        if (updates) buttons.addView(Ui.button(ctx, getString(R.string.home_check_update), true,
+                        () -> startActivity(new Intent(ctx, UpdateManagerActivity.class))),
+                large ? Ui.matchWrap() : new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        LinearLayout.LayoutParams llp = large ? Ui.matchWrap() : new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        if (large) llp.topMargin = updates ? Ui.dp(ctx, 8) : 0;
+        else llp.setMarginStart(Ui.dp(ctx, 8));
+        buttons.addView(Ui.button(ctx, getString(R.string.home_send_log), false, this::sendLog), llp);
+        LinearLayout.LayoutParams slp = Ui.matchWrap();
+        slp.topMargin = Ui.dp(ctx, 14);
+        broken.addView(buttons, slp);
+
+        LinearLayout.LayoutParams lp = Ui.matchWrap();
+        lp.topMargin = Ui.dp(ctx, 16);
+        broken.setVisibility(View.GONE);
+        screen.addView(broken, lp);
+    }
+
+    private void buildStale(Context ctx) {
+        stale = new LinearLayout(ctx);
+        stale.setOrientation(LinearLayout.VERTICAL);
+        int p = Ui.dp(ctx, 18);
+        stale.setPadding(p, p, p, p);
+        RowGroup.shape(stale, glass
+                        ? Appearance.color(ctx, R.attr.ieGlassFill)
+                        : Appearance.color(ctx, com.google.android.material.R.attr.colorTertiaryContainer),
+                0, glass ? Appearance.color(ctx, R.attr.ieGlassRim) : 0, true, true);
+        int onColor = Appearance.color(ctx, glass
+                ? com.google.android.material.R.attr.colorOnSurface
+                : com.google.android.material.R.attr.colorOnTertiaryContainer);
+        staleTitle = Ui.text(ctx, R.style.TextAppearance_IE_M3_Status, "");
+        staleTitle.setTextColor(onColor);
+        ViewCompat.setAccessibilityHeading(staleTitle, true);
+        stale.addView(staleTitle, Ui.matchWrap());
+        TextView body = staleBody = Ui.text(ctx, R.style.TextAppearance_IE_M3_Note, getString(R.string.home_repatch_body));
+        body.setTextColor(glass
+                ? Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurfaceVariant) : onColor);
+        LinearLayout.LayoutParams blp = Ui.matchWrap();
+        blp.topMargin = Ui.dp(ctx, 6);
+        stale.addView(body, blp);
+        LinearLayout.LayoutParams bt = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        bt.topMargin = Ui.dp(ctx, 14);
+        bt.gravity = Gravity.END;
+        stale.addView(Ui.button(ctx, getString(R.string.clone_patch_again), true, () -> patchAgain(outdated)), bt);
+        LinearLayout.LayoutParams lp = Ui.matchWrap();
+        lp.topMargin = Ui.dp(ctx, 16);
+        stale.setVisibility(View.GONE);
+        screen.addView(stale, lp);
+    }
+
+    /** Where updates are, and how the menu inside Instagram opens. */
+    private void buildUpdates(Context ctx) {
+        RowGroup group = Ui.section(screen, null);
+        igRow = new Row(ctx).icon(R.drawable.ic_ui_instagram).title(R.string.home_ig_row)
+                .opens(this::showCompat);
+        group.addView(igRow);
+        // How Instagram is installed or upgraded, so it sits with the first actions.
+        group.addView(new Row(ctx).icon(R.drawable.m3_phone).title(R.string.get_title).support(R.string.home_get_sub)
+                .opens(() -> startActivity(new Intent(ctx, GetInstagramActivity.class))));
+        if (UpdateSource.available()) {
+            updates = new Row(ctx).icon(R.drawable.m3_down).title(R.string.update_title)
+                    .opens(() -> startActivity(new Intent(ctx, UpdateManagerActivity.class)));
+            group.addView(updates);
+        }
+        group.addView(new Row(ctx).icon(R.drawable.m3_menu).title(R.string.qa_menu_title).support(R.string.qa_menu_sub));
+    }
+
+    /** The installed version, and when updates were last looked for if they have been. */
+    private void showUpdates() {
+        if (updates == null || getContext() == null) return;
+        Context ctx = requireContext();
+        String version = CompanionPrefs.version(ctx);
+        long checked = io.github.somilkhan.instaeclipse2.utils.update.UpdateRepository.prefs(ctx).getLong("fetchedAt", 0);
+        updates.support(checked <= 0 ? getString(R.string.qa_updates_version, version)
+                : getString(R.string.qa_updates_checked, version, android.text.format.DateUtils.getRelativeTimeSpanString(
+                        checked, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS)));
+    }
+
+    private void buildQuick(Context ctx) {
+        LinearLayout header = new LinearLayout(ctx);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        TextView label = Ui.label(ctx, getString(R.string.home_quick));
+        label.setPaddingRelative(label.getPaddingStart(), 0, 0, 0);
+        header.addView(label, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        MaterialButton change = new MaterialButton(ctx, null, androidx.appcompat.R.attr.borderlessButtonStyle);
+        change.setText(R.string.ui_change);
+        change.setContentDescription(getString(R.string.home_quick_edit));
+        change.setMinHeight(Ui.dp(ctx, 48));
+        if (glass) GlassPress.attach(change);
+        change.setOnClickListener(v -> chooseQuick());
+        header.addView(change);
+        LinearLayout.LayoutParams lp = Ui.matchWrap();
+        lp.topMargin = glass
+                ? ctx.getResources().getDimensionPixelSize(R.dimen.glass_v6_section_gap) : Ui.dp(ctx, 4);
+        screen.addView(header, lp);
+        quick = Ui.group(ctx);
+        screen.addView(Ui.card(ctx, quick), Ui.matchWrap());
+    }
+
+    private void buildSetup(Context ctx) {
+        RowGroup setup = Ui.section(screen, getString(R.string.home_setup));
+        setup.addView(new Row(ctx).icon(R.drawable.m3_tune).title(R.string.setup_title).support(R.string.setup_home_sub)
+                .opens(() -> startActivity(new Intent(ctx, io.github.somilkhan.instaeclipse2.ui.screens.SetupActivity.class))));
+        // Only without the framework and without a patched Instagram yet; see showStale().
+        patch = new Row(ctx).icon(R.drawable.m3_lock).title(R.string.patch_title).support(R.string.home_patch_sub)
+                .opens(() -> startActivity(new Intent(ctx, PatcherActivity.class)));
+        patch.setVisibility(View.GONE);
+        setup.addView(patch);
+        // Only with a patched Instagram: put this InstaEclipse into it, outdated or not.
+        // Up to date it is a quiet row; the filled button is for copies with an older InstaEclipse.
+        repatch = new Row(ctx).icon(R.drawable.m3_restart).title(R.string.setup_again).support(R.string.home_repatch_sub)
+                .opens(() -> patchAgain(patchedCopies));
+        repatch.setVisibility(View.GONE);
+        setup.addView(repatch);
+        repatchNow = new Row(ctx).icon(R.drawable.m3_restart).title(R.string.setup_again).support(R.string.home_repatch_sub);
+        repatchNow.button(getString(R.string.clone_patch_again), true, () -> patchAgain(outdated));
+        repatchNow.setVisibility(View.GONE);
+        setup.addView(repatchNow);
+        // Only with more than one Instagram on the phone.
+        which = new Row(ctx).icon(R.drawable.m3_phone).title(R.string.home_which).opens(this::explainStatus);
+        which.setVisibility(View.GONE);
+        setup.addView(which);
+        downloader = new Row(ctx).icon(R.drawable.m3_down).title(R.string.ig_dialog_menu_downloader)
+                .opens(() -> {
+                    if (getActivity() instanceof MainActivity) {
+                        ((MainActivity) getActivity()).openFeatureSection("downloader");
+                    }
+                });
+        setup.addView(downloader);
+        trust = new Row(ctx).icon(R.drawable.m3_shield).title(R.string.clone_home).opens(() -> { }); // see showTrust()
+        trust.setVisibility(View.GONE);
+        setup.addView(trust);
+        links = new Row(ctx).icon(R.drawable.m3_link).title(R.string.links_title).support(R.string.get_links_sub)
+                .opens(() -> startActivity(new Intent(ctx, DefaultLinksActivity.class)));
+        setup.addView(links);
+    }
+
+    /** An Instagram the user hasn't approved yet, or one still signed with the shared key. */
+    private void showTrust() {
+        Context ctx = requireContext();
+        trust.setVisibility(View.GONE);
+        for (String pkg : io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.installedClones(ctx)) {
+            if (io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.isTrusted(ctx, pkg)) continue;
+            boolean sharedKey = io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.hasSharedKey(ctx, pkg);
+            trust.title(sharedKey ? R.string.setup_new_key : R.string.clone_home)
+                    .support(sharedKey ? R.string.clone_shared_key : R.string.clone_untrusted)
+                    // Instagram copies: patch it again, or allow it anyway (shared key), or approve it.
+                    .tap(() -> {
+                        if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).openFeatureSection("app", getString(R.string.clone_section));
+                    });
+            trust.setVisibility(View.VISIBLE);
+            return;
+        }
+    }
+
+    // ------------------------------------------------------------------ status
+
+    /** Which Instagram is installed and what opens its links. Kept off the first frame. */
+    private void readPhone() {
+        Context app = requireContext().getApplicationContext();
+        String chosen = prefs.getString(PREF_CHOSEN_PACKAGE, null);
+        View view = requireView();
+        new Thread(() -> {
+            // Another one may have been picked, or the picked one removed.
+            boolean otherSettings = InstagramCopies.showPicked(app) > 0;
+            PackageManager pm = app.getPackageManager();
+            List<String> found = new ArrayList<>();
+            for (String pkg : io.github.somilkhan.instaeclipse2.utils.core.KnownInstagrams.all(app)) {
+                if (versionOf(pm, pkg) != null) found.add(pkg);
             }
+            String active = found.isEmpty() ? null : found.contains(chosen) ? chosen
+                    : found.contains(CommonUtils.IG_PACKAGE_NAME) ? CommonUtils.IG_PACKAGE_NAME : found.get(0);
+            String override = active == null ? null : versionOverride();
+            String v = active == null ? null : override != null ? override : versionOf(pm, active);
+            Map<String, Boolean> hosts = active == null ? null : AppLinks.state(app, active);
+            List<String> old = OutdatedCopies.find(app);
+            List<String> mine = OutdatedCopies.patched(app);
+            boolean sharedOld = false;
+            for (String pkg : old) {
+                if (io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.hasSharedKey(app, pkg)
+                        && !io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.isTrusted(app, pkg)) sharedOld = true;
+            }
+            boolean sharedPaused = sharedOld;
+            boolean fw = io.github.somilkhan.instaeclipse2.utils.core.RemotePrefsMirror.isConnected();
+            long early = FRAMEWORK_GRACE_MS - (android.os.SystemClock.elapsedRealtime()
+                    - android.os.Process.getStartElapsedRealtime());
+            Boolean scope = active == null || !fw ? null : io.github.somilkhan.instaeclipse2.utils.core.RemotePrefsMirror.inScope(active);
+            boolean meta = active != null && io.github.somilkhan.instaeclipse2.utils.patcher.InstalledInstagram.read(app, active).maker
+                    == io.github.somilkhan.instaeclipse2.utils.patcher.InstalledInstagram.Maker.META;
+            boolean answered = active != null && answeredSinceInstall(app, active);
+            // Any other Instagram that isn't Meta's may carry InstaEclipse (patched here or elsewhere).
+            boolean copy = !mine.isEmpty();
+            for (String pkg : found) {
+                if (!copy && !pkg.equals(active) && io.github.somilkhan.instaeclipse2.utils.patcher.InstalledInstagram.read(app, pkg).maker
+                        != io.github.somilkhan.instaeclipse2.utils.patcher.InstalledInstagram.Maker.META) copy = true;
+            }
+            boolean otherCopy = copy;
+            view.post(() -> {
+                if (!isAdded() || getView() != view) return;
+                installed = found;
+                outdated = old;
+                patchedCopies = mine;
+                staleShared = sharedPaused;
+                showStale();
+                if (active == null || !active.equals(instagram)) {
+                    confirmed = false;
+                    health = null;
+                    openedNoAnswer = false;
+                }
+                instagram = active;
+                version = v;
+                framework = fw;
+                inScope = scope;
+                // Right after this app started the framework may still be connecting: wait for it.
+                metaInstagram = meta && (fw || early <= 0);
+                if (!fw && early > 0) view.postDelayed(() -> {
+                    if (isResumed() && getView() == view) readPhone();
+                }, early);
+                answeredBefore = answered;
+                hasCopy = otherCopy;
+                checked = true;
+                if (otherSettings) showSettings();
+                if (hosts != null) {
+                    links.support(!hosts.containsValue(false) ? R.string.home_links_on
+                            : hosts.containsValue(true) ? R.string.home_links_some : R.string.home_links_off);
+                }
+                showStatus();
+                if (isResumed()) askInstagram();
+                io.github.somilkhan.instaeclipse2.utils.core.IgSupportList.refresh(app, () -> view.post(() -> {
+                    if (!isAdded() || getView() != view) return;
+                    releasedOverride();
+                    showStatus();
+                }));
+            });
+        }, "ie-home-status").start();
+    }
+
+    /** The notice about outdated copies, the "patch again" rows and the patch row. */
+    private void showStale() {
+        stale.setVisibility(outdated.isEmpty() ? View.GONE : View.VISIBLE);
+        if (outdated.size() == 1) {
+            staleTitle.setText(getString(R.string.home_repatch_one, io.github.somilkhan.instaeclipse2.utils.core.KnownInstagrams.label(getContext(), outdated.get(0))));
+        } else if (!outdated.isEmpty()) {
+            staleTitle.setText(getString(R.string.home_repatch_many, outdated.size()));
+        }
+        staleBody.setText(staleShared ? R.string.home_repatch_body_shared : R.string.home_repatch_body);
+        repatch.setVisibility(patchedCopies.isEmpty() || !outdated.isEmpty() ? View.GONE : View.VISIBLE);
+        repatchNow.setVisibility(outdated.isEmpty() ? View.GONE : View.VISIBLE);
+        patch.setVisibility(patchedCopies.isEmpty() && !io.github.somilkhan.instaeclipse2.utils.core.RemotePrefsMirror.isConnected()
+                ? View.VISIBLE : View.GONE);
+    }
+
+    /**
+     * One copy: straight to patching it again. Several: the list of Instagram copies, where each
+     * one can be patched again, and a note of which ones need it.
+     */
+    private void patchAgain(List<String> copies) {
+        Context ctx = requireContext();
+        if (copies.size() == 1) {
+            startActivity(new Intent(ctx, PatcherActivity.class)
+                    .putExtra(PatcherActivity.EXTRA_USE_INSTALLED, true)
+                    .putExtra(PatcherActivity.EXTRA_PACKAGE, copies.get(0)));
+            return;
+        }
+        if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).openFeatureSection("app", getString(R.string.clone_section));
+        if (!outdated.isEmpty()) {
+            List<String> names = new ArrayList<>();
+            for (String pkg : outdated) names.add(io.github.somilkhan.instaeclipse2.utils.core.KnownInstagrams.label(getContext(), pkg));
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx,
+                    getString(R.string.home_repatch_pick, String.join(", ", names)), android.widget.Toast.LENGTH_LONG).show();
+        }
+    }
+
+    @Nullable
+    private static String versionOf(PackageManager pm, String pkg) {
+        try {
+            String v = pm.getPackageInfo(pkg, 0).versionName;
+            return v == null ? "?" : v;
+        } catch (PackageManager.NameNotFoundException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** The Instagram picked on Home, else the official one, else any supported copy; null without one. */
+    @Nullable
+    static String chosenInstagram(Context ctx) {
+        String active = CommonUtils.activeInstagramPackage(ctx);
+        return versionOf(ctx.getPackageManager(), active) == null ? null : active;
+    }
+
+    private void showStatus() {
+        which.setVisibility(instagram != null && installed.size() > 1 ? View.VISIBLE : View.GONE);
+        if (instagram != null) which.support(getString(R.string.home_which_now, io.github.somilkhan.instaeclipse2.utils.core.KnownInstagrams.label(getContext(), instagram), installed.size()));
+        boolean has = instagram != null;
+        HomeStatus.Facts facts = new HomeStatus.Facts();
+        facts.checked = checked;
+        facts.hasInstagram = has;
+        facts.frameworkTooOld = frameworkTooOld;
+        facts.confirmed = confirmed;
+        facts.health = confirmed ? health : null;
+        facts.framework = framework;
+        facts.inScope = inScope;
+        facts.metaInstagram = metaInstagram;
+        facts.patchedCopy = hasCopy;
+        facts.answeredBefore = answeredBefore;
+        facts.openedNoAnswer = openedNoAnswer;
+        status = HomeStatus.of(facts);
+        int failed = status == HomeStatus.SOME_FAILED ? health.failed.size() : 0;
+        restart.setVisibility(has && status != HomeStatus.NOT_SET_UP && status != HomeStatus.FRAMEWORK_TOO_OLD
+                ? View.VISIBLE : View.GONE);
+        open.setVisibility(has ? View.VISIBLE : View.GONE);
+        open.setText(status == HomeStatus.NOT_SET_UP ? R.string.home_set_up
+                : status == HomeStatus.FRAMEWORK_TOO_OLD ? R.string.home_get_vector : R.string.ui_open);
+        open.setContentDescription(status == HomeStatus.NOT_SET_UP || status == HomeStatus.FRAMEWORK_TOO_OLD
+                ? null : getString(R.string.home_open_instagram));
+        String shown = has ? IgCompat.isVerified(IgCompat.classify(version)) ? version
+                : getString(R.string.home_untested, version) : null;
+        switch (status) {
+            case CHECKING:
+                statusTitle.setText(R.string.home_checking);
+                statusText.setText("");
+                break;
+            case NO_INSTAGRAM:
+                statusTitle.setText(R.string.home_no_instagram);
+                statusText.setText(R.string.home_no_instagram_sub);
+                break;
+            case FRAMEWORK_TOO_OLD:
+                statusTitle.setText(R.string.home_framework_unsupported_title);
+                statusText.setText(R.string.home_needs_framework);
+                break;
+            case PAUSED_AFTER_CRASHES:
+                statusTitle.setText(R.string.home_paused);
+                statusText.setText(getString(R.string.home_paused_sub) + "\n" + getString(R.string.home_instagram_version, shown));
+                break;
+            case SOME_FAILED:
+                statusTitle.setText(getString(R.string.home_some_working, health.total - failed, health.total));
+                statusText.setText(getString(R.string.home_instagram_version, shown));
+                break;
+            case NOT_SET_UP:
+                statusTitle.setText(R.string.home_not_set_up);
+                statusText.setText(R.string.home_not_set_up_sub);
+                break;
+            case NOT_ACTIVE:
+                statusTitle.setText(R.string.home_not_active);
+                statusText.setText(getString(R.string.home_not_active_sub) + "\n" + getString(R.string.home_instagram_version, shown));
+                break;
+            default:
+                statusTitle.setText(status == HomeStatus.WORKING ? R.string.home_working : R.string.home_not_seen);
+                statusText.setText(getString(R.string.home_instagram_version, shown) + "\n" + featuresOn());
+        }
+        showNotices();
+        broken.setVisibility(failed > 0 ? View.VISIBLE : View.GONE);
+        if (failed > 0) {
+            String first = health.failed.get(0);
+            brokenTitle.setText(failed == 1 ? first : getResources().getQuantityString(
+                    R.plurals.home_broken_more, failed - 1, first, failed - 1));
+        }
+        showGlassKpis();
+    }
+
+    /** This Instagram reported to the app (at its start, or to Home) since it was installed or updated. */
+    @androidx.annotation.WorkerThread
+    private static boolean answeredSinceInstall(Context app, String pkg) {
+        long installed;
+        try {
+            installed = app.getPackageManager().getPackageInfo(pkg, 0).lastUpdateTime;
+        } catch (PackageManager.NameNotFoundException | RuntimeException e) {
+            return false;
+        }
+        long at = Math.max(io.github.somilkhan.instaeclipse2.utils.core.DiagnosticsMemory.sentAt(app, pkg),
+                CompanionPrefs.get(app).getLong(PREF_ANSWERED + pkg, 0));
+        return at > installed;
+    }
+
+    /**
+     * A running Instagram with InstaEclipse loaded answers; silence only means it isn't running.
+     * The answer proves the module works. After that it is asked which features failed.
+     */
+    private void askInstagram() {
+        if (instagram == null || ping != null) return;
+        String asked = instagram;
+        ping = request("io.github.somilkhan.instaeclipse2.ACTION_REQUEST_PREFS", "io.github.somilkhan.instaeclipse2.ACTION_SEND_PREFS", intent -> {
+            frameworkTooOld = CommonUtils.FRAMEWORK_LEGACY_UNSUPPORTED.equals(
+                    intent.getStringExtra(CommonUtils.EXTRA_FRAMEWORK));
+            confirmed = !frameworkTooOld;
+            openedNoAnswer = false;
+            Context c = getContext();
+            if (c != null && confirmed) {
+                CompanionPrefs.get(c).edit().putLong(PREF_ANSWERED + asked, System.currentTimeMillis()).apply();
+                answeredBefore = true;
+            }
+            if (c != null) {
+                CompanionPrefs.setOta(c, intent.getIntExtra(CommonUtils.EXTRA_OTA, 0),
+                        intent.getStringExtra(CommonUtils.EXTRA_TESTED));
+                PeopleList.refresh(c);
+                boolean support = SupportMemory.remember(c, asked, intent.getExtras());
+                if (InstagramCopies.received(c, asked, intent.getExtras()) > 0 || support) showSettings();
+            }
+            showStatus();
+            if (frameworkTooOld) warnAboutFramework();
+            else if (isResumed()) askHealth();
+        });
+        View v = getView();
+        if (v != null && ping != null) {
+            v.removeCallbacks(silence);
+            v.postDelayed(silence, ANSWER_WAIT_MS);
+        }
+    }
+
+    private void askHealth() {
+        if (diagnostics != null) return;
+        diagnostics = request(CommonUtils.ACTION_REQUEST_DIAGNOSTICS, CommonUtils.ACTION_DIAGNOSTICS_REPLY, intent -> {
+            health = DiagnosticReport.parse(intent.getStringExtra(CommonUtils.EXTRA_DIAGNOSTICS_REPORT));
+            showStatus();
         });
     }
 
-    // =========================================================
-    // QUICK SHORTCUTS
-    // =========================================================
+    private interface Reply { void on(Intent intent); }
 
-    private List<String> getPinnedKeys() {
-        String raw = localCache.getString(PREF_PINNED, null);
-        if (raw == null) raw = DEFAULT_PINNED;
+    @Nullable
+    private ModuleReplies.Pending request(String action, String replyAction, Reply reply) {
+        String nonce = IpcSecurity.newNonce();
+        try {
+            return IpcSecurity.requestReply(requireContext(),
+                    new Intent(action).setPackage(instagram).putExtra(IpcSecurity.EXTRA_NONCE, nonce),
+                    replyAction, new BroadcastReceiver() {
+                        @Override public void onReceive(Context context, Intent intent) {
+                            if (replyAction.equals(intent.getAction()) && IpcSecurity.nonceMatches(nonce, intent)
+                                    && isAdded() && getView() != null) reply.on(intent);
+                        }
+                    });
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    private void warnAboutFramework() {
+        if (frameworkWarningShown) return;
+        frameworkWarningShown = true;
+        GlassDialogs.builder(requireContext()).setTitle(R.string.home_framework_unsupported_title)
+                .setMessage(R.string.home_framework_unsupported_message)
+                .setPositiveButton(R.string.home_get_vector, (d, w) ->
+                        Ui.openUrl(requireContext(), io.github.somilkhan.instaeclipse2.ui.screens.SetupActivity.VECTOR_URL))
+                .setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    /** Tapping the status: pick another Instagram when there are several, else how well this one is tested. */
+    private void explainStatus() {
+        if (status == HomeStatus.NOT_SET_UP && installed.size() <= 1) {
+            startActivity(new Intent(requireContext(), io.github.somilkhan.instaeclipse2.ui.screens.SetupActivity.class));
+            return;
+        }
+        if (instagram == null) {
+            startActivity(new Intent(requireContext(), GetInstagramActivity.class));
+            return;
+        }
+        if (installed.size() > 1) {
+            PackageManager pm = requireContext().getPackageManager();
+            String[] names = new String[installed.size()];
+            for (int i = 0; i < names.length; i++) {
+                names[i] = io.github.somilkhan.instaeclipse2.utils.core.KnownInstagrams.label(getContext(), installed.get(i)) + " " + versionOf(pm, installed.get(i));
+            }
+            GlassDialogs.builder(requireContext()).setTitle(R.string.glass_v7_detected_title)
+                    .setSingleChoiceItems(names, installed.indexOf(instagram), (d, which) -> {
+                        prefs.edit().putString(PREF_CHOSEN_PACKAGE, installed.get(which)).commit();
+                        d.dismiss();
+                        if (ping != null) ping.cancel();
+                        if (diagnostics != null) diagnostics.cancel();
+                        ping = diagnostics = null;
+                        readPhone();
+                    })
+                    .setNegativeButton(android.R.string.cancel, null).show();
+            return;
+        }
+        showCompat();
+    }
+
+    /** How the installed Instagram stands against the checked builds, and which one to get. */
+    private void showCompat() {
+        if (instagram == null || version == null) {
+            startActivity(new Intent(requireContext(), GetInstagramActivity.class));
+            return;
+        }
+        IgCompat.Status st = IgCompat.classify(version);
+        int message;
+        switch (st) {
+            case TESTED: message = R.string.home_compat_msg_tested; break;
+            case CHECKED_OFFLINE: message = R.string.home_compat_msg_checked_offline; break;
+            case UNTESTED_BUILD: message = R.string.home_compat_msg_untested_build; break;
+            case NEWER: message = R.string.home_compat_msg_newer; break;
+            case NEWER_ALPHA: message = R.string.home_compat_msg_newer_alpha; break;
+            case OLDER: message = R.string.home_compat_msg_older; break;
+            default: message = R.string.home_compat_msg_unknown;
+        }
+        String tested = IgCompat.recommendedFor(version);
+        String newerOne = IgCompat.newerSupported(version);
+        String text = getString(message, version, tested, BuildConfig.VERSION_NAME);
+        if (newerOne != null) text += "\n\n" + getString(R.string.home_compat_newer_supported, newerOne);
+        com.google.android.material.dialog.MaterialAlertDialogBuilder b = GlassDialogs.builder(requireContext())
+                .setTitle(getString(R.string.home_compat_dialog_title, version))
+                .setMessage(text)
+                .setPositiveButton(android.R.string.ok, null);
+        if (newerOne != null && IgCompat.isVerified(st)) {
+            // The installed build is checked too, but a newer one is: offer that one.
+            b.setNeutralButton(getString(R.string.home_compat_get_tested, newerOne),
+                    (d, w) -> Ui.openUrl(requireContext(), ExportBrand.apkMirrorUrl(newerOne)));
+        } else if (!IgCompat.isVerified(st)) {
+            b.setNeutralButton(getString(R.string.home_compat_get_tested, tested),
+                    (d, w) -> Ui.openUrl(requireContext(), ExportBrand.apkMirrorUrl(tested)));
+        }
+        b.show();
+    }
+
+    /** The status block's button: set up, get Vector, or open Instagram. */
+    private void statusAction() {
+        if (status == HomeStatus.NOT_SET_UP) {
+            startActivity(new Intent(requireContext(), io.github.somilkhan.instaeclipse2.ui.screens.SetupActivity.class));
+        } else if (status == HomeStatus.FRAMEWORK_TOO_OLD) {
+            Ui.openUrl(requireContext(), io.github.somilkhan.instaeclipse2.ui.screens.SetupActivity.VECTOR_URL);
+        } else {
+            openInstagram();
+        }
+    }
+
+    private void openInstagram() {
+        openedAt = android.os.SystemClock.elapsedRealtime();
+        openedPkg = instagram;
+        openedNoAnswer = false;
+        Intent launch = instagram == null ? null
+                : requireContext().getPackageManager().getLaunchIntentForPackage(instagram);
+        if (launch != null) Ui.start(requireContext(), launch);
+        else Ui.toast(requireContext(), R.string.not_installed_instagram);
+    }
+
+    private void askRestart() {
+        String pkg = instagram;
+        if (pkg == null) return;
+        GlassDialogs.builder(requireContext()).setTitle(R.string.home_restart_instagram)
+                .setMessage(R.string.home_restart_confirm)
+                .setPositiveButton(R.string.home_action_restart, (d, w) -> {
+                    restart.setEnabled(false);
+                    // Not confirmed in the new process until it answers again.
+                    confirmed = false;
+                    health = null;
+                    openedAt = android.os.SystemClock.elapsedRealtime();
+                    openedPkg = pkg;
+                    openedNoAnswer = false;
+                    showStatus();
+                    InstagramTools.restart(requireContext(), pkg, () -> {
+                        if (isAdded() && getView() != null) restart.setEnabled(true);
+                    });
+                })
+                .setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    private void sendLog() {
+        if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).sendLog();
+    }
+
+    private String featuresOn() {
+        int on = countEnabledFeatures();
+        return getResources().getQuantityString(R.plurals.home_features_on, on, on);
+    }
+
+    /** Switches that are on in the settings, not hooks installed inside Instagram. */
+    private int countEnabledFeatures() {
+        int count = 0;
+        Set<String> unsupported = unsupported();
+        for (String key : FEATURE_KEYS) {
+            // A few default to on, e.g. lockUseFingerprint.
+            if (prefs.getBoolean(key, FeatureFlags.defaultOn(key)) && !unsupported.contains(key)) count++;
+        }
+        for (String key : ExtrasFeatures.flags()) {
+            if (prefs.getBoolean(key, false) && !unsupported.contains(key)) count++;
+        }
+        for (FeatureCatalog.Entry e : FeatureCatalog.ALL) {
+            if (e.type == FeatureCatalog.Type.BOOL && e.parent == null && prefs.getBoolean(e.key, e.def == 1)
+                    && !unsupported.contains(e.key)) count++;
+        }
+        return count;
+    }
+
+    // ------------------------------------------------------------------ quick switches
+
+    private List<String> pinned() {
         List<String> out = new ArrayList<>();
-        for (String k : raw.split(",")) {
-            String key = k.trim();
-            if (!key.isEmpty() && findShortcut(key) != null && !out.contains(key)) out.add(key);
-            if (out.size() >= MAX_PINNED) break;
+        for (String part : prefs.getString(PREF_PINNED, DEFAULT_PINNED).split(",")) {
+            String key = part.trim();
+            if (find(key) != null && !out.contains(key) && out.size() < MAX_PINNED) out.add(key);
         }
         return out;
     }
 
     @Nullable
-    private static Shortcut findShortcut(String key) {
-        for (Shortcut s : CATALOG) if (s.key.equals(key)) return s;
+    private static Quick find(String key) {
+        for (Quick q : QUICK) if (q.key.equals(key)) return q;
         return null;
     }
 
-    private void renderShortcuts() {
-        if (shortcutsContainer == null) return;
-        // Glass: shortcuts live in the hidden shared layout; the v6 toggles
-        // read prefs directly. Skip rebuilding invisible rows every resume.
-        if (v6Root != null) return;
-        shortcutsContainer.removeAllViews();
-        List<String> pinned = getPinnedKeys();
-        // Same rule as restore and the Features tab: a Focus Lock whose time is up no longer locks.
-        boolean extreme = io.github.somilkhan.instaeclipse2.utils.backup.SettingsRestore.isLocked(
-                localCache.getBoolean("isExtremeMode", false),
-                localCache.getString("focusLockUntil", ""), System.currentTimeMillis());
-        for (String key : pinned) {
-            Shortcut s = findShortcut(key);
-            if (s == null) continue;
-            if (shortcutsContainer.getChildCount() > 0) {
-                // Inset hairline aligned with the row titles (grouped-list rhythm).
-                View sep = new View(requireContext());
-                sep.setBackgroundColor(colorAttr(R.attr.ieSeparator));
-                LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Math.round(dp(1) / 2f)));
-                slp.setMarginStart(dp(60));
-                shortcutsContainer.addView(sep, slp);
+    private void showQuick() {
+        quick.removeAllViews();
+        Set<String> unsupported = unsupported();
+        // A Focus Lock whose time is up no longer locks, as in the Features tab.
+        boolean locked = SettingsRestore.isLocked(prefs.getBoolean("isExtremeMode", false),
+                prefs.getString("focusLockUntil", ""), System.currentTimeMillis());
+        for (String key : pinned()) {
+            Quick q = find(key);
+            Row row = new Row(requireContext()).icon(q.icon).title(q.label)
+                    .toggle(prefs.getBoolean(key, FeatureFlags.defaultOn(key)), on -> {
+                        CompanionPrefs.setFeature(requireContext(), key, on);
+                        showStatus();
+                    });
+            if (locked && EXTREME_LOCKED.contains(key)) {
+                row.support(R.string.home_shortcuts_locked_extreme).setEnabled(false);
             }
-            shortcutsContainer.addView(buildShortcutRow(s, extreme && EXTREME_LOCKED.contains(s.key)));
+            if (unsupported.contains(key)) row.unsupported(R.string.feature_unsupported);
+            quick.addView(row);
         }
-        boolean empty = shortcutsContainer.getChildCount() == 0;
-        shortcutsEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
-        shortcutsHint.setVisibility(empty ? View.GONE : View.VISIBLE);
+        if (quick.getChildCount() == 0) quick.addView(new Row(requireContext()).title(R.string.home_quick_none));
     }
 
-    private View buildShortcutRow(Shortcut s, boolean locked) {
-        Context ctx = requireContext();
+    /** Settings this Instagram has nothing for: greyed, and neither counted as on nor as broken. */
+    private Set<String> unsupported() {
+        return SupportMemory.unsupported(requireContext(), chosenInstagram(requireContext()));
+    }
 
-        LinearLayout row = new LinearLayout(ctx);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setMinimumHeight(dp(52));
-        row.setPadding(dp(16), dp(6), dp(16), dp(6));
-        TypedValue ripple = new TypedValue();
-        ctx.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, ripple, true);
-        row.setBackgroundResource(ripple.resourceId);
-
-        boolean glassRow = !io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isMaterial3(ctx);
-        FrameLayout iconBox = new FrameLayout(ctx);
-        ImageView icon = new ImageView(ctx);
-        icon.setImageResource(s.iconRes);
-        icon.setContentDescription(null);
-        int glyphSize = glassRow
-                ? ctx.getResources().getDimensionPixelSize(R.dimen.glass_row_icon_glyph_size)
-                : dp(18);
-        FrameLayout.LayoutParams iconLp = new FrameLayout.LayoutParams(glyphSize, glyphSize, Gravity.CENTER);
-        iconBox.addView(icon, iconLp);
-        applyTonalSquare(iconBox, icon, s.accent);
-        int boxSize = glassRow
-                ? ctx.getResources().getDimensionPixelSize(R.dimen.glass_row_icon_size)
-                : dp(30);
-        row.addView(iconBox, new LinearLayout.LayoutParams(boxSize, boxSize));
-
-        LinearLayout texts = new LinearLayout(ctx);
-        texts.setOrientation(LinearLayout.VERTICAL);
-        TextView title = new TextView(ctx);
-        title.setText(s.labelRes);
-        title.setTextAppearance(R.style.TextAppearance_IE_Body);
-        title.setTextColor(MaterialColors.getColor(row, com.google.android.material.R.attr.colorOnSurface));
-        // The row is the single accessibility node for this control (see the
-        // delegate below); its label comes from the row's content
-        // description, so the child texts stay out of the a11y tree.
-        title.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        texts.addView(title);
-        if (locked) {
-            TextView sub = new TextView(ctx);
-            sub.setText(R.string.home_shortcuts_locked_extreme);
-            sub.setTextAppearance(R.style.TextAppearance_IE_Footnote);
-            sub.setTextColor(MaterialColors.getColor(row, com.google.android.material.R.attr.colorOnSurfaceVariant));
-            sub.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            texts.addView(sub);
+    private void chooseQuick() {
+        List<String> before = pinned();
+        String[] names = new String[QUICK.size()];
+        boolean[] on = new boolean[names.length];
+        for (int i = 0; i < names.length; i++) {
+            names[i] = getString(QUICK.get(i).label);
+            on[i] = before.contains(QUICK.get(i).key);
         }
-        LinearLayout.LayoutParams textLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        textLp.setMarginStart(dp(14));
-        row.setMinimumHeight(dp(52));
-        textLp.setMarginEnd(dp(12));
-        row.addView(texts, textLp);
-
-        MaterialSwitch sw = new io.github.somilkhan.instaeclipse2.ui.glass.IosSwitch(ctx);
-        sw.setChecked(localCache.getBoolean(s.key, false));
-        sw.setContentDescription(getString(s.labelRes));
-        row.addView(sw, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        if (locked) {
-            sw.setEnabled(false);
-            row.setEnabled(false);
-            row.setAlpha(0.4f);
-        } else {
-            sw.setOnCheckedChangeListener((btn, checked) -> {
-                setFeature(s.key, checked);
-                updateFeatureCount();
-            });
-            row.setOnClickListener(v -> sw.toggle());
-        }
-        row.setContentDescription(locked
-                ? getString(s.labelRes) + ", " + getString(R.string.home_shortcuts_locked_extreme)
-                : getString(s.labelRes));
-        // A10: the whole >=52dp row is the touch target; the 31dp switch is visual only, and
-        // the row is announced as a switch with its checked state (one accessibility node).
-        sw.setClickable(false);
-        sw.setFocusable(false);
-        sw.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        row.setAccessibilityDelegate(new View.AccessibilityDelegate() {
-            @Override public void onInitializeAccessibilityNodeInfo(View host, android.view.accessibility.AccessibilityNodeInfo info) {
-                super.onInitializeAccessibilityNodeInfo(host, info);
-                info.setClassName(android.widget.Switch.class.getName());
-                info.setCheckable(true);
-                info.setChecked(sw.isChecked());
-            }
-        });
-        return row;
-    }
-
-    /**
-     * Writes a boolean feature pref exactly like FeaturesFragment does: commit() to the
-     * companion's cache, make the file world-readable for XSharedPreferences on a cold IG start,
-     * and broadcast ACTION_UPDATE_PREF so a running Instagram applies it live.
-     */
-    private void setFeature(String key, boolean value) {
-        SharedPreferences.Editor editor = localCache.edit();
-        editor.putBoolean(key, value);
-        // Mirror FeaturesFragment's cascade: turning Reels back on also clears "except in DMs".
-        boolean cascade = !value && "disableReels".equals(key)
-                && localCache.getBoolean("disableReelsExceptDM", false);
-        if (cascade) editor.putBoolean("disableReelsExceptDM", false);
-        editor.commit();
-        makeLocalCacheWorldReadable();
-
-        sendPrefBroadcast(key, value);
-        if (cascade) sendPrefBroadcast("disableReelsExceptDM", false);
-    }
-
-    private void sendPrefBroadcast(String key, boolean value) {
-        Intent intent = new Intent("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF");
-        intent.putExtra("key", key);
-        intent.putExtra("value", value);
-        io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), intent);
-    }
-
-    private void makeLocalCacheWorldReadable() {
-        try {
-            java.io.File prefsFile = new java.io.File(
-                    requireContext().getApplicationInfo().dataDir + "/shared_prefs/" + PREFS_NAME + ".xml");
-            prefsFile.setReadable(true, false);
-        } catch (Throwable ignored) { }
-    }
-
-    private void showEditShortcutsDialog() {
-        final List<String> current = getPinnedKeys();
-        final boolean[] checked = new boolean[CATALOG.size()];
-        for (int i = 0; i < CATALOG.size(); i++) checked[i] = current.contains(CATALOG.get(i).key);
-
-        final android.content.Context ctx = requireContext();
-        final io.github.somilkhan.instaeclipse2.ui.glass.IosSwitch[] switches =
-                new io.github.somilkhan.instaeclipse2.ui.glass.IosSwitch[CATALOG.size()];
-        LinearLayout rows = new LinearLayout(ctx);
-        rows.setOrientation(LinearLayout.VERTICAL);
-        for (int i = 0; i < CATALOG.size(); i++) {
-            final int idx = i;
-            LinearLayout row = new LinearLayout(ctx);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(android.view.Gravity.CENTER_VERTICAL);
-            row.setMinimumHeight(dp(52));
-            row.setPadding(dp(20), 0, dp(20), 0);
-
-            TextView label = new TextView(ctx);
-            label.setText(CATALOG.get(i).labelRes);
-            label.setTextAppearance(R.style.TextAppearance_IE_Body);
-            label.setTextColor(MaterialColors.getColor(row, com.google.android.material.R.attr.colorOnSurface));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            lp.setMarginEnd(dp(12));
-            label.setLayoutParams(lp);
-
-            final io.github.somilkhan.instaeclipse2.ui.glass.IosSwitch sw =
-                    new io.github.somilkhan.instaeclipse2.ui.glass.IosSwitch(ctx);
-            sw.setChecked(checked[i]);
-            sw.setContentDescription(ctx.getString(CATALOG.get(i).labelRes));
-            sw.setOnCheckedChangeListener((btn, on) -> {
-                int count = 0;
-                for (boolean b : checked) if (b) count++;
-                if (on && count >= MAX_PINNED) {
-                    sw.setChecked(false);
-                    io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx,
-                            ctx.getString(R.string.home_shortcuts_limit, MAX_PINNED), Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                checked[idx] = on;
-            });
-            switches[i] = sw;
-
-            row.addView(label);
-            row.addView(sw);
-            rows.addView(row);
-        }
-
-        androidx.core.widget.NestedScrollView scroll = new androidx.core.widget.NestedScrollView(ctx);
-        scroll.addView(rows);
-        // Fixed-height holder: the dialog keeps its title, buttons and footer on screen and
-        // only the row list scrolls.
-        int maxList = (int) Math.min(dp(360), getResources().getDisplayMetrics().heightPixels * 0.45f);
-        android.widget.FrameLayout holder = new android.widget.FrameLayout(ctx);
-        holder.addView(scroll, new android.widget.FrameLayout.LayoutParams(
-                android.view.ViewGroup.LayoutParams.MATCH_PARENT, maxList));
-
-        GlassDialogs.builder(ctx)
-                .setTitle(R.string.home_shortcuts_dialog_title)
-                .setMessage(getString(R.string.home_shortcuts_limit, MAX_PINNED))
-                .setView(holder)
-                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
-                    // Keep the existing order for shortcuts that stay pinned, append new ones.
-                    List<String> result = new ArrayList<>();
-                    for (String key : current) {
-                        int idx = indexOfShortcut(key);
-                        if (idx >= 0 && checked[idx]) result.add(key);
-                    }
-                    for (int i = 0; i < CATALOG.size(); i++) {
-                        String key = CATALOG.get(i).key;
-                        if (checked[i] && !result.contains(key) && result.size() < MAX_PINNED) result.add(key);
-                    }
-                    localCache.edit().putString(PREF_PINNED, String.join(",", result)).commit();
-                    makeLocalCacheWorldReadable();
-                    renderShortcuts();
+        GlassDialogs.builder(requireContext()).setTitle(R.string.home_quick_edit)
+                .setMultiChoiceItems(names, on, (d, which, isChecked) -> {
+                    on[which] = isChecked;
+                    int count = 0;
+                    for (boolean b : on) if (b) count++;
+                    if (count <= MAX_PINNED) return;
+                    on[which] = false;
+                    ((androidx.appcompat.app.AlertDialog) d).getListView().setItemChecked(which, false);
+                    io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(),
+                            getString(R.string.home_shortcuts_limit, MAX_PINNED), android.widget.Toast.LENGTH_SHORT).show();
                 })
-                .setNegativeButton(R.string.ig_dialog_cancel, null)
-                .show();
-    }
-
-    private static int indexOfShortcut(String key) {
-        for (int i = 0; i < CATALOG.size(); i++) if (CATALOG.get(i).key.equals(key)) return i;
-        return -1;
-    }
-
-    // =========================================================
-    // STYLE HELPERS
-    // =========================================================
-
-    /** Pill action rows are plain layouts: dim visually when disabled. */
-    private static void setActionEnabled(View row, boolean enabled) {
-        if (row == null) return;
-        row.setEnabled(enabled);
-        row.setAlpha(enabled ? 1f : 0.38f);
-    }
-
-    /** Running icon animation: the Launch badge blob slowly rotates (M3E shape motion). */
-    private void startLaunchBlobRotation(View root) {
-        View blob = root.findViewById(R.id.home_launch_blob);
-        if (blob == null || launchBlobAnimator != null) return;
-        // Glass action pills are plain (prototype .action): no badge blob to rotate.
-        if (!io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isMaterial3(requireContext())) return;
-        if (!io.github.somilkhan.instaeclipse2.ui.glass.Appearance.screenAnimations(requireContext())
-                || io.github.somilkhan.instaeclipse2.ui.glass.Motion.reduceMotion()) return;
-        if (blob.getWidth() > 0) {
-            blob.setPivotX(blob.getWidth() / 2f);
-            blob.setPivotY(blob.getHeight() / 2f);
-        } else {
-            blob.post(() -> {
-                blob.setPivotX(blob.getWidth() / 2f);
-                blob.setPivotY(blob.getHeight() / 2f);
-            });
-        }
-        launchBlobAnimator = android.animation.ObjectAnimator.ofFloat(blob, View.ROTATION, 0f, 360f);
-        launchBlobAnimator.setDuration(
-                io.github.somilkhan.instaeclipse2.ui.glass.Motion.scaledDuration(14000));
-        launchBlobAnimator.setRepeatCount(android.animation.ValueAnimator.INFINITE);
-        launchBlobAnimator.setRepeatMode(android.animation.ValueAnimator.RESTART);
-        launchBlobAnimator.setInterpolator(new android.view.animation.LinearInterpolator());
-        launchBlobAnimator.start();
-    }
-
-    /**
-     * Dashboard background decor: two soft expressive blobs fixed behind the
-     * scrolling content (repo preview backdrop pattern), palette-tinted.
-     */
-    private final java.util.List<View> dashboardBlobs = new java.util.ArrayList<>();
-
-    private void removeDashboardDecor() {
-        for (View blob : dashboardBlobs) {
-            if (blob.getParent() instanceof ViewGroup) {
-                ((ViewGroup) blob.getParent()).removeView(blob);
-            }
-        }
-        dashboardBlobs.clear();
-    }
-
-    @Override
-    public void onHiddenChanged(boolean hidden) {
-        super.onHiddenChanged(hidden);
-        // Decor lives on the shared content stage: hide (not remove) it with
-        // Home so other tabs never see it and stage child counts stay stable.
-        if (hidden) {
-            for (View blob : dashboardBlobs) blob.setVisibility(View.INVISIBLE);
-        } else if (!dashboardBlobs.isEmpty()) {
-            for (View blob : dashboardBlobs) blob.setVisibility(View.VISIBLE);
-        } else if (getView() != null) {
-            addDashboardDecor(getView());
-        }
-    }
-
-    private void addDashboardDecor(View root) {
-        // v5: the two decorative background blobs (260dp top-right behind
-        // the version pill, 200dp bottom-left corner) are removed — the
-        // dashboard background stays flat in both themes. Kept as a no-op
-        // so the existing remove/hide calls stay valid; dashboardBlobs
-        // stays empty and removeDashboardDecor() is a harmless no-op.
-    }
-
-    /**
-     * Quick-action pills differ by interface style (shared layout): Glass gets
-     * translucent glass pills with saturated badges (layout defaults),
-     * Material keeps tonal pills with container-tone badges.
-     */
-    private void styleHomeActions(View root) {
-        android.content.Context ctx = requireContext();
-        boolean material = io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isMaterial3(ctx);
-        int[] rowIds = {R.id.launch_instagram_button, R.id.restart_instagram_button,
-                R.id.download_instagram_button};
-        if (!material) {
-            for (int id : rowIds) {
-                View row = root.findViewById(id);
-                if (row != null) {
-                    row.setBackgroundResource(R.drawable.bg_pill_glass);
-                    GlassPress.attach(row, GlassPress.SCALE);
-                }
-            }
-            // Prototype .action pills: plain glyph + label, centered; Get APK solid.
-            styleGlassActionPill(root, R.id.home_launch_blob, R.id.home_launch_glyph,
-                    R.id.home_launch_eyebrow, R.id.home_launch_chevron, R.id.home_launch_label,
-                    R.id.home_launch_text_container, false);
-            styleGlassActionPill(root, R.id.home_restart_blob, R.id.home_restart_glyph,
-                    R.id.home_restart_eyebrow, 0, R.id.home_restart_label,
-                    R.id.home_restart_text_container, false);
-            styleGlassActionPill(root, R.id.home_download_blob, R.id.home_download_glyph,
-                    R.id.home_download_eyebrow, 0, R.id.home_download_label,
-                    R.id.home_download_text_container, true);
-        } else {
-            tintActionBadge(root, R.id.home_launch_blob, R.id.home_launch_glyph,
-                    com.google.android.material.R.attr.colorPrimaryContainer,
-                    com.google.android.material.R.attr.colorOnPrimaryContainer);
-            tintActionBadge(root, R.id.home_restart_blob, R.id.home_restart_glyph,
-                    com.google.android.material.R.attr.colorSecondaryContainer,
-                    com.google.android.material.R.attr.colorOnSecondaryContainer);
-            tintActionBadge(root, R.id.home_download_blob, R.id.home_download_glyph,
-                    com.google.android.material.R.attr.colorTertiaryContainer,
-                    com.google.android.material.R.attr.colorOnTertiaryContainer);
-        }
-    }
-
-    /** Glass-only plain action pill: hide badge blob / eyebrow / chevron, center glyph + label. */
-    private void styleGlassActionPill(View root, int blobId, int glyphId, int eyebrowId,
-                                      int chevronId, int labelId, int textContainerId, boolean solid) {
-        android.content.Context ctx = requireContext();
-        int fgAttr = solid ? R.attr.ieSurface : R.attr.ieOnSurface;
-        View blob = root.findViewById(blobId);
-        if (blob != null) blob.setVisibility(View.GONE);
-        View glyph = root.findViewById(glyphId);
-        if (glyph instanceof ImageView) {
-            ((ImageView) glyph).setImageTintList(ColorStateList.valueOf(
-                    io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(ctx, fgAttr)));
-            // Collapse the (now blob-less) badge wrapper to the glyph size so
-            // the glyph-to-label gap matches the other pills.
-            ViewGroup.LayoutParams glyphLp = glyph.getLayoutParams();
-            if (glyphLp != null && glyph.getParent() instanceof ViewGroup) {
-                ViewGroup parent = (ViewGroup) glyph.getParent();
-                ViewGroup.LayoutParams wrapperLp = parent.getLayoutParams();
-                if (wrapperLp != null) {
-                    wrapperLp.width = glyphLp.width;
-                    wrapperLp.height = glyphLp.height;
-                    parent.setLayoutParams(wrapperLp);
-                }
-            }
-        }
-        View eyebrow = root.findViewById(eyebrowId);
-        if (eyebrow != null) eyebrow.setVisibility(View.GONE);
-        if (chevronId != 0) {
-            View chevron = root.findViewById(chevronId);
-            if (chevron != null) chevron.setVisibility(View.GONE);
-        }
-        View label = root.findViewById(labelId);
-        if (label instanceof TextView) {
-            ((TextView) label).setTextColor(
-                    io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(ctx, fgAttr));
-        }
-        View textBox = root.findViewById(textContainerId);
-        if (textBox instanceof LinearLayout) {
-            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) textBox.getLayoutParams();
-            if (lp != null) {
-                lp.width = ViewGroup.LayoutParams.WRAP_CONTENT;
-                lp.weight = 0f;
-                lp.setMarginStart(getResources().getDimensionPixelSize(R.dimen.glass_kpi_gap));
-                textBox.setLayoutParams(lp);
-            }
-        }
-        LinearLayout row = textBox != null && textBox.getParent() instanceof LinearLayout
-                ? (LinearLayout) textBox.getParent() : null;
-        if (row != null) {
-            row.setGravity(Gravity.CENTER);
-            row.setBackground(glassPillBackground(ctx, solid));
-        }
-    }
-
-    /** Pill fill built from code-resolved palette colors, so fill and glyph/label
-     *  foreground always come from the same resolver (dynamic color included). */
-    private android.graphics.drawable.Drawable glassPillBackground(android.content.Context ctx, boolean solid) {
-        GradientDrawable shape = new GradientDrawable();
-        shape.setCornerRadius(getResources().getDimension(R.dimen.glass_card_radius));
-        if (solid) {
-            shape.setColor(io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(ctx, R.attr.ieOnSurface));
-        } else {
-            shape.setColor(io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(ctx, R.attr.ieGlassFillRaised));
-            float d = getResources().getDisplayMetrics().density;
-            shape.setStroke(Math.max(1, Math.round(0.75f * d)),
-                    io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(ctx, R.attr.ieGlassOutline));
-        }
-        TypedValue ripple = new TypedValue();
-        ctx.getTheme().resolveAttribute(android.R.attr.colorControlHighlight, ripple, true);
-        int rippleColor = ripple.resourceId != 0
-                ? ContextCompat.getColor(ctx, ripple.resourceId)
-                : io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(ctx, R.attr.ieOnSurface);
-        return new android.graphics.drawable.RippleDrawable(
-                ColorStateList.valueOf(rippleColor), shape, null);
-    }
-
-    private void tintActionBadge(View root, int blobId, int glyphId, int badgeAttr, int glyphAttr) {
-        android.content.Context ctx = requireContext();
-        View blob = root.findViewById(blobId);
-        if (blob instanceof ImageView) {
-            ((ImageView) blob).setImageTintList(ColorStateList.valueOf(
-                    io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(ctx, badgeAttr)));
-        }
-        View glyph = root.findViewById(glyphId);
-        if (glyph instanceof ImageView) {
-            ((ImageView) glyph).setImageTintList(ColorStateList.valueOf(
-                    io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(ctx, glyphAttr)));
-        }
-    }
-
-    /**
-     * Monochrome Glass: the static XML accent tints this layout ships with
-     * (header tile, shortcuts-edit pencil, manage-row glyphs) are coral in
-     * the XML; in Glass mode they are re-tinted to ink here, on every view
-     * creation (the view is re-inflated on rotation/tab switch). Material
-     * keeps the XML tints untouched. The launch/restart/download action blobs
-     * are already hidden by styleGlassActionPill in Glass; the info-icon and
-     * edit blobs are muted container tones and stay palette-driven.
-     */
-    private void monochromeGlassAccents(View root) {
-        if (io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isMaterial3(requireContext())) return;
-        android.content.Context ctx = requireContext();
-        int ink = io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(ctx, R.attr.ieOnSurface);
-        int inverse = io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(ctx, R.attr.ieSurface);
-        // Header tile: solid ink blob (the splash glyph flies into this tile,
-        // so MainActivity's morph target tint matches — see there).
-        View headerTile = root.findViewById(R.id.home_header_tile);
-        if (headerTile != null) {
-            // v4: the moon sits in a PLAIN CIRCLE, not the ic_blob flower/gear
-            // badge (Glass only; Material keeps the blob tile).
-            headerTile.setBackgroundResource(R.drawable.bg_home_logo_circle);
-            headerTile.setBackgroundTintList(ColorStateList.valueOf(ink));
-            if (headerTile instanceof ViewGroup && ((ViewGroup) headerTile).getChildCount() > 0) {
-                View glyph = ((ViewGroup) headerTile).getChildAt(0);
-                if (glyph instanceof ImageView) {
-                    ((ImageView) glyph).setImageTintList(ColorStateList.valueOf(inverse));
-                }
-            }
-        }
-        // Plain glyphs with no tile: ink.
-        for (int id : new int[]{R.id.home_shortcuts_edit_icon, R.id.home_logs_row_icon,
-                R.id.home_backup_row_icon}) {
-            View v = root.findViewById(id);
-            if (v instanceof ImageView) {
-                ((ImageView) v).setImageTintList(ColorStateList.valueOf(ink));
-            }
-        }
-    }
-
-    /** Settings-style icon tile: soft tint of one accent (or a semantic colour) with a glyph in that colour. */
-    private void applyTonalSquare(View container, ImageView icon, int accent) {
-        if (container == null) return;
-        GradientDrawable bg = new GradientDrawable();
-        android.content.Context ctx = container.getContext();
-        if (io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isMaterial3(ctx)) {
-            // Material 3 media tile: saturated blob badge. Primary accent gets
-            // primary fill + onPrimary glyph; semantics keep a tonal blend.
-            android.graphics.drawable.Drawable blob =
-                    androidx.core.content.ContextCompat.getDrawable(ctx, R.drawable.ic_blob);
-            if (blob != null) {
-                blob = blob.mutate();
-                if (accent == primary()) {
-                    blob.setTint(io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(
-                            ctx, com.google.android.material.R.attr.colorPrimary));
-                    accent = io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(
-                            ctx, com.google.android.material.R.attr.colorOnPrimary);
-                } else {
-                    int surface = io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(
-                            ctx, com.google.android.material.R.attr.colorSurfaceContainer);
-                    blob.setTint(androidx.core.graphics.ColorUtils.blendARGB(surface, accent, 0.18f));
-                }
-                container.setBackground(blob);
-                if (icon != null) icon.setImageTintList(ColorStateList.valueOf(accent));
-                return;
-            }
-        } else {
-            // Monochrome Glass: every tonal square is an ink tint (translucent
-            // ieOnSurface) with an ink glyph — the coral primary, green/blue
-            // shortcut accents and red not-installed tile all become ink. The
-            // text next to the tile already states the state (installed /
-            // not installed / tested / untested), so no meaning is lost.
-            // Material keeps its blob badge above and never reaches this branch.
-            accent = io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(ctx, R.attr.ieOnSurface);
-            boolean night = io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isNight(ctx);
-            bg.setColor((accent & 0x00FFFFFF) | (night ? 0x29000000 : 0x1A000000));
-        }
-        int w = container.getLayoutParams() != null ? container.getLayoutParams().width : dp(30);
-        bg.setCornerRadius(w > 0 ? w * 0.27f : dp(10));
-        container.setBackground(bg);
-        if (icon != null) icon.setImageTintList(ColorStateList.valueOf(accent));
-    }
-
-    private int primary() {
-        // Fallback only fires when colorPrimary is undefined; the companion
-        // theme always defines it (?attr/iePrimary), so this token is the
-        // brand primary rather than the stray indigo literal it replaces.
-        return MaterialColors.getColor(requireContext(), androidx.appcompat.R.attr.colorPrimary,
-                ContextCompat.getColor(requireContext(), R.color.ie_primary));
-    }
-
-    private int colorAttr(int attr) {
-        return io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(requireContext(), attr);
-    }
-
-    private int dp(float v) {
-        return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics()));
-    }
-
-    // =========================================================
-    // CONTRIBUTORS
-    // =========================================================
-
-    private void setupContributorsAndSpecialThanks(View rootView) {
-        HorizontalScrollView contributorsScroll = rootView.findViewById(R.id.contributors_scroll);
-        HorizontalScrollView specialThanksScroll = rootView.findViewById(R.id.special_thanks_scroll);
-        LinearLayout contributorsContainer = rootView.findViewById(R.id.contributors_container);
-        LinearLayout specialThanksContainer = rootView.findViewById(R.id.special_thanks_container);
-
-        List<Contributor> contributors = Arrays.asList(
-                // Eclipse 2 maintainer, then the original InstaEclipse author.
-                new Contributor("somilkhan", "https://github.com/somilkhan", null, null),
-                new Contributor("ReSo7200", "https://github.com/ReSo7200", "https://linkedin.com/in/abdalhaleem-altamimi", null),
-                new Contributor("swakwork", "https://github.com/swakwork", null, null),
-                new Contributor("isma3iloiso", "https://github.com/isma3iloiso", null, null),
-                new Contributor("Placeholder6", "https://github.com/Placeholder6", null, null),
-                new Contributor("frknkrc44", "https://github.com/frknkrc44", null, null),
-                new Contributor("BrianML", "https://github.com/brianml31", null, "https://t.me/instamoon_channel"),
-                new Contributor("silvzr", "https://github.com/silvzr", null, null),
-                new Contributor("oct", "https://github.com/oct888", null, null),
-                new Contributor("HalfManBear", "https://github.com/halfmanbear", null, null),
-                new Contributor("ar5to", "https://github.com/ar5to", null, "https://t.me/ar5to"),
-                new Contributor("particle-box", "https://github.com/particle-box", null, null),
-                new Contributor("rsr", null, null, "https://t.me/rsr1337"),
-                // Merged-PR authors that were missing from this list.
-                new Contributor("akifakif32", "https://github.com/akifakif32", null, null),
-                new Contributor("HackZy01", "https://github.com/HackZy01", null, null),
-                new Contributor("Xiddoc", "https://github.com/Xiddoc", null, null),
-                new Contributor("GlitchDaBest", "https://github.com/GlitchDaBest", null, null),
-                new Contributor("NicKz101", "https://github.com/NicKz101", null, null),
-                new Contributor("HcNguyen111", "https://github.com/HcNguyen111", null, null),
-                new Contributor("Lxchoooo", "https://github.com/Lxchoooo", null, null),
-                new Contributor("EscapeA", "https://github.com/EscapeA", null, null),
-                new Contributor("Figim", "https://github.com/Figim", null, null),
-                new Contributor("oka1da", "https://github.com/oka1da", null, null),
-                new Contributor("uurcan7", "https://github.com/uurcan7", null, null),
-                new Contributor("zarzet", "https://github.com/zarzet", null, null),
-                new Contributor("xxOrdulu52xx", "https://github.com/xxOrdulu52xx", null, null),
-                new Contributor("dpwbusr", "https://github.com/dpwbusr", null, null),
-                new Contributor("d9k6s", "https://github.com/d9k6s", null, null),
-                new Contributor("izadiegizabal", "https://github.com/izadiegizabal", null, null),
-                new Contributor("b4lol", "https://github.com/b4lol", null, null)
-        );
-
-        List<Contributor> specialThanks = Arrays.asList(
-                new Contributor("xHookman", "https://github.com/xHookman", null, null),
-                new Contributor("Bluepapilte", null, null, "https://t.me/instasmashrepo"),
-                new Contributor("BdrcnAYYDIN", null, null, "https://t.me/BdrcnAYYDIN"),
-                new Contributor("Amàzing World", null, null, null)
-        );
-
-        // Inflate each list twice so the loop restarts seamlessly
-        inflateCards(contributors, contributorsContainer);
-        inflateCards(contributors, contributorsContainer);
-        inflateCards(specialThanks, specialThanksContainer);
-        inflateCards(specialThanks, specialThanksContainer);
-
-        // Start infinite scroll once layout is complete
-        contributorsContainer.getViewTreeObserver().addOnGlobalLayoutListener(
-                new ViewTreeObserver.OnGlobalLayoutListener() {
-                    @Override
-                    public void onGlobalLayout() {
-                        contributorsContainer.getViewTreeObserver().removeOnGlobalLayoutListener(this);
-                        if (!isAdded()) return;
-                        int halfWidth = contributorsContainer.getWidth() / 2;
-                        contributorsScroller = new AutoScroller(contributorsScroll, halfWidth);
-                        contributorsScroller.attachTouchPause();
-                        if (isResumed()) contributorsScroller.start();
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    // Ones that stay keep their order, new ones go to the end.
+                    List<String> now = new ArrayList<>();
+                    for (String key : before) if (on[QUICK.indexOf(find(key))]) now.add(key);
+                    for (int i = 0; i < on.length; i++) {
+                        if (on[i] && !now.contains(QUICK.get(i).key)) now.add(QUICK.get(i).key);
                     }
-                });
-
-        specialThanksContainer.getViewTreeObserver().addOnGlobalLayoutListener(
-                new ViewTreeObserver.OnGlobalLayoutListener() {
-                    @Override
-                    public void onGlobalLayout() {
-                        specialThanksContainer.getViewTreeObserver().removeOnGlobalLayoutListener(this);
-                        if (!isAdded()) return;
-                        int halfWidth = specialThanksContainer.getWidth() / 2;
-                        specialThanksScroller = new AutoScroller(specialThanksScroll, halfWidth);
-                        specialThanksScroller.attachTouchPause();
-                        if (isResumed()) specialThanksScroller.start();
-                    }
-                });
-    }
-
-    /**
-     * Continuous, seamless loop scroller for a duplicated-content HorizontalScrollView. It advances
-     * the scroll by a fixed speed every animation frame, reading the LIVE scroll position and
-     * wrapping it modulo one copy's width — so after a user drag it simply continues from wherever
-     * the finger left off (the content is duplicated, so the wrap is invisible). Momentum fling is
-     * disabled on the view (LoopScrollView), which is what removes the old snap-back / random jump.
-     */
-    private final class AutoScroller implements android.view.Choreographer.FrameCallback {
-        /** Off-screen (scrolled away, other tab, screen off): check again at this low rate. */
-        private static final long OFFSCREEN_POLL_MS = 300L;
-        private final HorizontalScrollView sv;
-        private final int halfWidth;
-        private final float stepPxPerNs;
-        private final android.graphics.Rect visible = new android.graphics.Rect();
-        private boolean running;
-        private boolean paused;
-        private long lastFrameNs;
-        /** Exact (sub-pixel) loop position; scrollX is its integer part. */
-        private float pos = -1f;
-
-        AutoScroller(HorizontalScrollView sv, int halfWidth) {
-            this.sv = sv;
-            this.halfWidth = halfWidth;
-            // Density from the view's context, never the fragment: this runs
-            // from a layout callback that can fire after detach (recreate).
-            this.stepPxPerNs = SCROLL_SPEED_DP_PER_SEC
-                    * sv.getContext().getResources().getDisplayMetrics().density / 1e9f;
-        }
-
-        void start() {
-            if (running || halfWidth <= 0 || !autoScrollEnabled) return;
-            // Reduce motion / TalkBack: the strip stays still and scrolls only by hand.
-            if (io.github.somilkhan.instaeclipse2.ui.glass.Motion.reduceMotion() || touchExploring()) return;
-            running = true;
-            lastFrameNs = 0;
-            pos = -1f;
-            android.view.Choreographer.getInstance().postFrameCallbackDelayed(this,
-                    sv.getScrollX() == 0 ? AUTO_SCROLL_DELAY_MS : 0L);
-        }
-
-        private boolean touchExploring() {
-            android.view.accessibility.AccessibilityManager am = (android.view.accessibility.AccessibilityManager)
-                    sv.getContext().getSystemService(Context.ACCESSIBILITY_SERVICE);
-            return am != null && am.isTouchExplorationEnabled();
-        }
-
-        void stop() {
-            running = false;
-            android.view.Choreographer.getInstance().removeFrameCallback(this);
-            setFraction(0f);
-        }
-
-        private void setFraction(float f) {
-            View child = sv.getChildCount() > 0 ? sv.getChildAt(0) : null;
-            if (child != null && child.getTranslationX() != -f) child.setTranslationX(-f);
-        }
-
-        @Override
-        public void doFrame(long now) {
-            if (!running) return;
-            android.view.Choreographer ch = android.view.Choreographer.getInstance();
-            // Nothing to animate while the strip is off screen: don't keep the app drawing at the
-            // display's full refresh rate (120 Hz on most phones) for an invisible carousel.
-            if (!sv.isShown() || !sv.getGlobalVisibleRect(visible)) {
-                lastFrameNs = 0;
-                ch.postFrameCallbackDelayed(this, OFFSCREEN_POLL_MS);
-                return;
-            }
-            if (lastFrameNs == 0) lastFrameNs = now;
-            // Clamp so a long pause (GC, background) doesn't make the strip jump.
-            long dt = Math.min(now - lastFrameNs, 50_000_000L);
-            lastFrameNs = now;
-            if (!paused && halfWidth > 0) {
-                if (pos < 0f || Math.abs(pos - sv.getScrollX()) >= 1f) pos = sv.getScrollX();
-                pos = (pos + stepPxPerNs * dt) % halfWidth;
-                int x = (int) pos;
-                if (sv.getScrollX() != x) sv.scrollTo(x, 0);
-                // Sub-pixel remainder as a translation: a constant-speed glide instead of the
-                // 0/1/2 px steps integer scrolling produces at high refresh rates.
-                setFraction(pos - x);
-            }
-            ch.postFrameCallback(this);
-        }
-
-        @SuppressLint("ClickableViewAccessibility")
-        void attachTouchPause() {
-            sv.setOnTouchListener((v, event) -> {
-                switch (event.getAction()) {
-                    case MotionEvent.ACTION_DOWN:
-                    case MotionEvent.ACTION_MOVE:
-                        paused = true;      // let the user drag freely
-                        setFraction(0f);
-                        pos = -1f;
-                        break;
-                    case MotionEvent.ACTION_UP:
-                    case MotionEvent.ACTION_CANCEL:
-                        paused = false;     // resume from the live position (no fling to fight)
-                        lastFrameNs = 0;
-                        pos = -1f;
-                        break;
-                }
-                return false; // keep normal drag handling
-            });
-        }
-    }
-
-    private void inflateCards(List<Contributor> list, LinearLayout container) {
-        for (Contributor c : list) {
-            View v = LayoutInflater.from(getContext()).inflate(R.layout.contributor_card, container, false);
-            setupContributorCard(v, c);
-            container.addView(v);
-        }
-    }
-
-    private void setupContributorCard(View view, Contributor contributor) {
-        TextView nameTextView = view.findViewById(R.id.contributor_name);
-        nameTextView.setText(contributor.name());
-
-        // Monogram avatar: first letter on a per-name coloured circle.
-        TextView avatar = view.findViewById(R.id.contributor_avatar);
-        if (avatar != null) {
-            String name = contributor.name() == null ? "" : contributor.name().trim();
-            String initial = "?";
-            for (int i = 0; i < name.length(); i++) {
-                char ch = name.charAt(i);
-                if (Character.isLetterOrDigit(ch)) { initial = String.valueOf(Character.toUpperCase(ch)); break; }
-            }
-            // Neutral monogram (one-accent palette): tertiary fill + secondary-label initial.
-            int color = colorAttr(R.attr.ieFillTertiary);
-            avatar.setTextColor(colorAttr(R.attr.ieOnSurfaceVariant));
-            android.graphics.drawable.GradientDrawable circle = new android.graphics.drawable.GradientDrawable();
-            circle.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-            circle.setColor(color);
-            avatar.setText(initial);
-            avatar.setBackground(circle);
-        }
-
-        // Overlay the GitHub profile photo when the contributor has a GitHub link — github.com/<user>.png
-        // resolves to their avatar. On no-link/failure the monogram above stays visible.
-        ImageView avatarImg = view.findViewById(R.id.contributor_avatar_img);
-        if (avatarImg != null) {
-            avatarImg.setVisibility(View.GONE); // reset (fresh inflate, but be safe)
-            String gh = contributor.githubUrl();
-            if (gh != null && !gh.trim().isEmpty()) {
-                String u = gh.trim();
-                if (u.endsWith("/")) u = u.substring(0, u.length() - 1);
-                io.github.somilkhan.instaeclipse2.utils.ui.AvatarLoader.loadCircular(u + ".png?size=144", avatarImg);
-            }
-        }
-
-        ImageButton githubButton = view.findViewById(R.id.github_button);
-        if (contributor.githubUrl() != null) {
-            githubButton.setVisibility(View.VISIBLE);
-            githubButton.setOnClickListener(v -> openLink(contributor.githubUrl()));
-        } else {
-            githubButton.setVisibility(View.GONE);
-        }
-
-        ImageButton linkedinButton = view.findViewById(R.id.linkedin_button);
-        if (contributor.linkedinUrl() != null) {
-            linkedinButton.setVisibility(View.VISIBLE);
-            linkedinButton.setOnClickListener(v -> openLink(contributor.linkedinUrl()));
-        } else {
-            linkedinButton.setVisibility(View.GONE);
-        }
-
-        ImageButton telegramButton = view.findViewById(R.id.telegram_button);
-        if (contributor.telegramUrl() != null) {
-            telegramButton.setVisibility(View.VISIBLE);
-            telegramButton.setOnClickListener(v -> openLink(contributor.telegramUrl()));
-        } else {
-            telegramButton.setVisibility(View.GONE);
-        }
-    }
-
-    /**
-     * v7 Glass: detected Instagram apps + versions, opened from the white
-     * Instagram card. Re-queries the existing detection
-     * ({@link #queryInstalledPackages}: every
-     * {@code CommonUtils.SUPPORTED_PACKAGES} entry PackageManager can see —
-     * official + clones) so the list is never stale, shows variant label,
-     * package name and version per install, and picking one makes it the
-     * active package through the same {@link #bindPackageActions} path the
-     * Material "Multiple versions detected" dialog uses (Open / Restart /
-     * version card all follow). With no install it says so instead of
-     * showing an empty list. Glass-only; the Material dialog below is
-     * untouched.
-     */
-    private void showGlassDetectedAppsDialog() {
-        if (!isAdded()) return;
-        PackageManager pm = requireContext().getPackageManager();
-        List<String> detected = queryInstalledPackages(pm);
-        installedPackages = detected;
-        if (detected.isEmpty()) {
-            GlassDialogs.builder(requireContext())
-                    .setTitle(R.string.glass_v7_detected_title)
-                    .setMessage(R.string.glass_v7_detected_none)
-                    .setPositiveButton(android.R.string.ok, null)
-                    .show();
-            return;
-        }
-        String[] labels = new String[detected.size()];
-        for (int i = 0; i < detected.size(); i++) {
-            String pkg = detected.get(i);
-            String version = queryVersionName(pm, pkg);
-            labels[i] = getString(R.string.glass_v7_detected_entry,
-                    CommonUtils.getVariantLabel(pkg), pkg,
-                    version != null ? version : "?");
-        }
-        int currentIndex = detected.indexOf(activePackage);
-        final int[] selectedIndex = {currentIndex};
-        GlassDialogs.builder(requireContext())
-                .setTitle(R.string.glass_v7_detected_title)
-                .setSingleChoiceItems(labels, currentIndex,
-                        (dialog, which) -> selectedIndex[0] = which)
-                .setPositiveButton(R.string.glass_v7_detected_use, (dialog, which) -> {
-                    int chosenIndex = selectedIndex[0];
-                    if (chosenIndex < 0 || chosenIndex >= detected.size()) return;
-                    String chosen = detected.get(chosenIndex);
-                    persistChosenPackage(chosen);
-                    if (!chosen.equals(activePackage)) {
-                        bindPackageActions(chosen, queryVersionName(pm, chosen));
-                        updateStatusPill();
-                    }
+                    prefs.edit().putString(PREF_PINNED, String.join(",", now)).commit();
+                    CompanionPrefs.makeReadable(requireContext());
+                    showQuick();
                 })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
-    }
-
-    private void showDetectedVersionsDialog(PackageManager pm) {
-        String[] labels = new String[installedPackages.size()];
-        for (int i = 0; i < installedPackages.size(); i++) {
-            String pkg = installedPackages.get(i);
-            String version = "?";
-            try { version = pm.getPackageInfo(pkg, 0).versionName; }
-            catch (PackageManager.NameNotFoundException ignored) { }
-            labels[i] = CommonUtils.getVariantLabel(pkg) + "  —  v" + version;
-        }
-
-        int currentIndex = installedPackages.indexOf(activePackage);
-        final int[] selectedIndex = {currentIndex};
-
-        GlassDialogs.builder(requireContext())
-                .setTitle(R.string.glass_v7_detected_title)
-                .setSingleChoiceItems(labels, currentIndex, (dialog, which) -> selectedIndex[0] = which)
-                .setPositiveButton(R.string.glass_v7_detected_use, (dialog, which) -> {
-                    int chosenIndex = selectedIndex[0];
-                    if (chosenIndex < 0 || chosenIndex >= installedPackages.size()) return;
-                    String chosen = installedPackages.get(chosenIndex);
-                    persistChosenPackage(chosen);
-                    if (!chosen.equals(activePackage)) {
-                        String chosenVersion = null;
-                        try { chosenVersion = pm.getPackageInfo(chosen, 0).versionName; }
-                        catch (PackageManager.NameNotFoundException ignored) { }
-                        bindPackageActions(chosen, chosenVersion);
-                    }
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
-    }
-
-    private void openLink(String url) {
-        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                .setNegativeButton(android.R.string.cancel, null).show();
     }
 }
