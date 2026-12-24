@@ -90,9 +90,12 @@ REPORT="$BUILD/report.md"
 AAPT="$(ls -d "${ANDROID_HOME:-$HOME/sdk}"/build-tools/*/aapt 2>/dev/null | tail -1)"
 APKVER=""
 [ -n "$AAPT" ] && APKVER="$("$AAPT" dump badging "$APK" 2>/dev/null | sed -n "s/^package: .*versionCode='\([0-9]*\)' versionName='\([^']*\)'.*/\2 (\1)/p" | head -1 || true)"
+# Resource ids of the checked APK for the context's getIdentifier ("type/name hexid").
+RESIDS="$BUILD/resids.txt"; : > "$RESIDS"
+[ -n "$AAPT" ] && { "$AAPT" dump resources "$APK" 2>/dev/null | sed -n 's/^ *spec resource 0x\([0-9a-f]*\) [^:]*:\([^:]*\):.*/\2 \1/p' > "$RESIDS" || true; }
 heavy java -Xmx"${HOOKVERIFY_XMX:-3g}" -XX:+UnlockDiagnosticVMOptions -XX:-BytecodeVerificationRemote -XX:-BytecodeVerificationLocal \
   -cp "$FW:$MOCK:$ASM:$DEXLIB" \
-  -Dhookverify.apk="$APK" -Dhookverify.dexkit="$LIB" -Dhookverify.moduleCp="$MODULE_CP" \
+  -Dhookverify.apk="$APK" -Dhookverify.resIds="$RESIDS" -Dhookverify.dexkit="$LIB" -Dhookverify.moduleCp="$MODULE_CP" \
   -Dhookverify.moduleJava="$REPO/app/src/main/java/ps/reso/instaeclipse/Xposed/Module.java" \
   -Dhookverify.report="$REPORT" -Dhookverify.apkVersion="$APKVER" -Dhookverify.filter="$FILTER" -Dhookverify.echo="$ECHO" \
   hookverify.Main

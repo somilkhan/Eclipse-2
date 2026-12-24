@@ -133,6 +133,18 @@ public final class IgClassLoader extends ClassLoader {
             try { realEnum = EnumSupport.register(def); }
             catch (RuntimeException e) { System.err.println("[hook-verify] enum decode " + def.getType() + ": " + e); }
         }
+        boolean singleton = false;
+        if (!realEnum && !isInterface && (access & ACC_ABSTRACT) == 0)
+            for (Field f : def.getStaticFields()) if (f.getType().equals(def.getType())) { singleton = true; break; }
+        if (singleton) {
+            MethodVisitor ci = cw.visitMethod(ACC_STATIC, "<clinit>", "()V", null, null);
+            ci.visitCode();
+            ci.visitLdcInsn(org.objectweb.asm.Type.getObjectType(internal));
+            ci.visitMethodInsn(INVOKESTATIC, "hookverify/SingletonSupport", "init", "(Ljava/lang/Class;)V", false);
+            ci.visitInsn(RETURN);
+            ci.visitMaxs(1, 0);
+            ci.visitEnd();
+        }
         if (realEnum) {
             MethodVisitor ci = cw.visitMethod(ACC_STATIC, "<clinit>", "()V", null, null);
             ci.visitCode();
