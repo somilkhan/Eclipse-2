@@ -7,8 +7,8 @@ the versions with a baseline is lost (`tools/hook-verify/gate.py`, [OTA.md](OTA.
 
 | Version | Hooked features | Greyed out as not supported | Baseline |
 |---|---|---|---|
-| 459.0.0.39.68 | 139 | Hide feed captions, Hide bio links (not found offline on 2026-12-24) | yes |
-| 460.0.0.30.74 | 138 | Hide feed captions, Hide bio links (not found offline on 2026-12-24) | yes |
+| 459.0.0.39.68 | 139 | none (Hide feed captions and Hide bio links hook on the phone; the offline check can't see them) | yes |
+| 460.0.0.30.74 | 138 | none (Hide feed captions and Hide bio links hook on the phone; the offline check can't see them) | yes |
 | 455.0.0.8.72 | 122 | Hide suggestions in Reels | yes |
 | 452.0.0.33.64 | 123 | none | yes |
 | 451.0.0.20.80 | 123 | none | yes |
