@@ -54,6 +54,7 @@ public class UIHookManager {
      *  their own activities), so dialogs open on the screen the user is looking at. */
     public static void noteResumed(Activity a) {
         lastResumedActivity = new java.lang.ref.WeakReference<>(a);
+        watchMainFallback(a);
         // Glass sheets and pop-up menus in every Instagram activity, not only the main and modal
         // ones setupHooks() runs for (both calls are cheap and repeat-safe).
         try {
@@ -61,6 +62,57 @@ public class UIHookManager {
             io.github.somilkhan.instaeclipse2.mods.ui.GlassMenuHook.watchActivity(a);
             // Glass call screen: the call activity and the minimised call pill over Instagram.
             io.github.somilkhan.instaeclipse2.mods.ui.GlassCallHook.watchActivity(a);
+        } catch (Throwable ignored) {}
+    }
+
+    /** The main activity's resume as seen by the onResume hook, to tell whether it ran. */
+    private static java.lang.ref.WeakReference<Activity> hookResumed = new java.lang.ref.WeakReference<>(null);
+    private static long hookResumedAt;
+    private static boolean fallbackLogged;
+    private static final java.util.Set<String> seenActivities = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+
+    private static void onMainResumed(Activity activity) {
+        currentActivity = activity;
+        lastResumedActivity = new java.lang.ref.WeakReference<>(activity);
+        hookResumed = new java.lang.ref.WeakReference<>(activity);
+        hookResumedAt = android.os.SystemClock.uptimeMillis();
+        activity.runOnUiThread(() -> {
+            try {
+                io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeHook.onResume(activity);
+                setupHooks(activity);
+            } catch (Exception e) {
+                ModuleLog.line("(Eclipse 2) UI Error: " + e);
+            }
+        });
+    }
+
+    private static boolean isMainActivity(Activity a) {
+        for (Class<?> c = a.getClass(); c != null; c = c.getSuperclass())
+            if (INSTAGRAM_MAIN_ACTIVITY.equals(c.getName())) return true;
+        return false;
+    }
+
+    /**
+     * Some Instagram starts never call the hooked main onCreate / onResume (seen on IG 460.0.0.45
+     * with a root module: every other restart showed the chat without glass, the eye out of the
+     * tab bar, nothing from setupHooks in the log). Android's own activity callback still comes,
+     * so when the hook stayed silent for this resume, run the same setup from here.
+     */
+    private static void watchMainFallback(Activity a) {
+        try {
+            boolean main = isMainActivity(a);
+            if (seenActivities.add(a.getClass().getName()))
+                ModuleLog.line("(Eclipse 2): screen opened: " + a.getClass().getName() + (main ? " (main)" : ""));
+            if (!main) return;
+            new Handler(Looper.getMainLooper()).post(() -> {
+                if (a.isFinishing() || a.isDestroyed()) return;
+                if (hookResumed.get() == a && android.os.SystemClock.uptimeMillis() - hookResumedAt < 3000) return;
+                if (!fallbackLogged) {
+                    fallbackLogged = true;
+                    ModuleLog.line("(Eclipse 2): ⚠️ main onResume hook didn't run, setting up from the activity callback");
+                }
+                onMainResumed(a);
+            });
         } catch (Throwable ignored) {}
     }
 
@@ -249,7 +301,10 @@ public class UIHookManager {
         // hooks, feature toast - never ran from the main activity. LifecycleHookUtil hooks the
         // class that actually declares the method and filters by instance, so it resolves on old
         // builds (declared override, same as before) and new ones alike.
-        try {
+        // Debug builds: `setprop debug.instaeclipse.skip MainLifecycleHook` leaves both out, to test
+        // the activity-callback fallback (watchMainFallback) on a phone where the hooks work.
+        boolean skipMain = io.github.somilkhan.instaeclipse2.Xposed.Module.skip("MainLifecycleHook");
+        if (!skipMain) try {
             String where = LifecycleHookUtil.hookAfter(classLoader, INSTAGRAM_MAIN_ACTIVITY, "onCreate",
                     (activity, param) -> onMainActivityCreated(activity), Bundle.class);
             ModuleLog.line("(Eclipse 2): ✅ main onCreate hooked via " + where);
@@ -257,20 +312,9 @@ public class UIHookManager {
             ModuleLog.line("(Eclipse 2): ❌ main onCreate hook failed: " + t);
         }
 
-        try {
+        if (!skipMain) try {
             String where = LifecycleHookUtil.hookAfter(classLoader, INSTAGRAM_MAIN_ACTIVITY, "onResume",
-                    (activity, param) -> {
-                        currentActivity = activity;
-                        lastResumedActivity = new java.lang.ref.WeakReference<>(activity);
-                        activity.runOnUiThread(() -> {
-                            try {
-                                io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeHook.onResume(activity);
-                                setupHooks(activity);
-                            } catch (Exception e) {
-                                ModuleLog.line("(Eclipse 2) UI Error: " + e);
-                            }
-                        });
-                    });
+                    (activity, param) -> onMainResumed(activity));
             ModuleLog.line("(Eclipse 2): ✅ main onResume hooked via " + where);
         } catch (Throwable t) {
             ModuleLog.line("(Eclipse 2): ❌ main onResume hook failed: " + t);

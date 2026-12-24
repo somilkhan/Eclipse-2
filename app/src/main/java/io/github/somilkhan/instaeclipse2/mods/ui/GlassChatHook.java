@@ -1433,7 +1433,11 @@ public final class GlassChatHook {
                 pullMisses = 0;
                 return;
             }
-            if (++pullMisses < 2) return;
+            if (++pullMisses < 2) {
+                // no further layout may come once the chat has settled, so look again shortly instead of waiting for one
+                content.postDelayed(this::keep, 300);
+                return;
+            }
             pullFailed = true;
             ModuleLog.line(TAG + "chat content didn't grow with the pull-up (" + gap + "px short, bottom margin "
                     + ((ViewGroup.MarginLayoutParams) content.getLayoutParams()).bottomMargin + ", height "
@@ -1616,7 +1620,10 @@ public final class GlassChatHook {
             boolean areaVisible = area != null && area.isShown()
                     && area.getWidth() > 0 && area.getHeight() > 0 && area.getAlpha() > 0.01f;
             View target = areaVisible ? area : findVisibleComposerRow(content, area);
-            if (target == null) return;
+            if (target == null) {
+                dumpNoComposer(content);
+                return;
+            }
 
             View current = pillTargetRef.get();
             if (current != target || pill == null) {
@@ -1652,6 +1659,38 @@ public final class GlassChatHook {
         private boolean chainLogged;
 
         /** One-time log of what sits under the message bar, to find what paints (or misses) the bottom strip. */
+        private boolean noComposerLogged;
+
+        /** Once per session: which views sit in the bottom part of the chat when no composer was found. */
+        private void dumpNoComposer(View content) {
+            if (noComposerLogged || content.getWidth() <= 0 || content.getHeight() <= 0) return;
+            noComposerLogged = true;
+            try {
+                StringBuilder sb = new StringBuilder("no composer found, bottom views:");
+                int[] cnt = {0};
+                int[] top = new int[2];
+                content.getLocationInWindow(top);
+                collectBottom(content, top[1] + content.getHeight() * 0.7f, sb, cnt, 0);
+                ModuleLog.line(TAG + sb);
+            } catch (Throwable ignored) {
+            }
+        }
+
+        private void collectBottom(View v, float minY, StringBuilder sb, int[] cnt, int depth) {
+            if (cnt[0] >= 30 || depth > 7) return;
+            int[] at = new int[2];
+            v.getLocationInWindow(at);
+            if (v.getWidth() > 0 && at[1] + v.getHeight() > minY && v.getHeight() < 600) {
+                sb.append(" | ").append(viewName(v)).append(" ").append(v.getWidth()).append("x").append(v.getHeight())
+                        .append(" y=").append(at[1]).append(" bg=")
+                        .append(v.getBackground() == null ? "-" : v.getBackground().getClass().getSimpleName());
+                cnt[0]++;
+            }
+            if (v instanceof ViewGroup g) {
+                for (int i = 0; i < g.getChildCount(); i++) collectBottom(g.getChildAt(i), minY, sb, cnt, depth + 1);
+            }
+        }
+
         private void dumpBottomChain(View target) {
             if (chainLogged || target.getWidth() <= 0) return;
             chainLogged = true;

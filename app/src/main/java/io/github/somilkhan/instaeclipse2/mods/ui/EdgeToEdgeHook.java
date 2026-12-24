@@ -320,6 +320,8 @@ public final class EdgeToEdgeHook {
         final Map<View, Integer> lifted = new WeakHashMap<>();
         /** The margin each of them had before. */
         final Map<View, Integer> liftBase = new WeakHashMap<>();
+        /** Extra bottom margin for a taller glass bar: {amount, the margin it left}. */
+        final Map<View, int[]> grown = new WeakHashMap<>();
         /** Those of them raised while the tab bar was hidden. */
         final java.util.Set<View> alone = java.util.Collections.newSetFromMap(new WeakHashMap<>());
         final int[] at = new int[2];
@@ -540,6 +542,7 @@ public final class EdgeToEdgeHook {
             View[] holders = {a.findViewById(id(a, "swipeable_tab_view_pager")), a.findViewById(id(a, "layout_container_main"))};
             if (bar == null || bar.getVisibility() != View.VISIBLE) {
                 navColor = Color.TRANSPARENT;
+                for (View v : holders) if (v != null) grow(v, 0);
                 // A reel or post opened without the tab bar has its comment box at the very bottom.
                 for (View v : holders) {
                     if (v == null || !v.isShown() || !v.isLaidOut() || bottom == 0) continue;
@@ -557,8 +560,17 @@ public final class EdgeToEdgeHook {
             // Hidden, its position is an old one: nothing to go by.
             if (!bar.isShown() || !bar.isLaidOut() || bar.getHeight() == 0) return;
             int screen = window.getDecorView().getHeight();
-            bar.getLocationInWindow(at);
-            int start = at[1] - Math.round(bar.getTranslationY()), end = start + bar.getHeight();
+            // Where the bar's box is, without the glass bar's translation and scale (Compact, Bar size):
+            // read through those, a taller bar looked higher and a shorter one lower, and was lifted wrong.
+            int start;
+            if (bar.getParent() instanceof View parent) {
+                parent.getLocationInWindow(at);
+                start = at[1] + bar.getTop();
+            } else {
+                bar.getLocationInWindow(at);
+                start = at[1] - Math.round(bar.getTranslationY()) - Math.round(bar.getPivotY() * (1f - bar.getScaleY()));
+            }
+            int end = start + bar.getHeight();
             if (padsForButtons(bar.getPaddingBottom(), bottom)) {
                 // Instagram (459+ on Android 15+) keeps its icons above the buttons by itself with
                 // this padding. Lifting the bar as well counted the buttons twice: a tall box with
@@ -582,7 +594,7 @@ public final class EdgeToEdgeHook {
                     reelsNow ? Color.BLACK : pageColor, reelsNow);
             navColor = floating ? Color.TRANSPARENT : fill(bar.getBackground());
             if (floating) {
-                for (View v : holders) if (v != null) drop(v);
+                for (View v : holders) if (v != null) { grow(v, 0); drop(v); }
                 return;
             }
             // The video's touch strip reaches a little over the bar. Without this it covers the tabs.
@@ -601,6 +613,41 @@ public final class EdgeToEdgeHook {
                 if (over != bottom || over == 0) continue;
                 lift(v, over);
             }
+            // A taller glass bar (Bar size) reaches above its own box: pages that end at the box end above the bar.
+            int growth = barGrowth(bar);
+            for (View v : holders) {
+                if (v == null || !v.isShown() || !v.isLaidOut()) continue;
+                int[] g = grown.get(v);
+                int was = g != null && g[1] == margin(v).bottomMargin ? g[0] : 0;
+                if (growth > 0) {
+                    v.getLocationInWindow(at);
+                    if (Math.abs(at[1] + v.getHeight() + was - start) > 2) {
+                        grow(v, 0);
+                        continue;
+                    }
+                }
+                grow(v, growth);
+            }
+        }
+
+        private int barGrowth(View bar) {
+            if (!FeatureFlags.glassTabBar || GlassTabBarHook.isTopPosition()) return 0;
+            float h = GlassNavSizePanel.clampHeight(FeatureFlags.glassNavHeight) / 100f;
+            return h > 1f ? Math.round(bar.getHeight() * (h - 1f)) : 0;
+        }
+
+        /** Sets the extra margin for a taller bar, keeping {@link #lift}'s bookkeeping in step. */
+        void grow(View v, int want) {
+            ViewGroup.MarginLayoutParams m = margin(v);
+            int[] g = grown.get(v);
+            int was = g != null && g[1] == m.bottomMargin ? g[0] : 0;
+            if (was == want) return;
+            int before = m.bottomMargin;
+            m.bottomMargin = Math.max(0, before + want - was);
+            Integer ours = lifted.get(v);
+            if (ours != null && ours == before) lifted.put(v, m.bottomMargin);
+            if (want == 0) grown.remove(v); else grown.put(v, new int[]{want, m.bottomMargin});
+            move(v);
         }
 
         /** Adds to the bottom margin, once: never again on top of a margin that is already ours. */

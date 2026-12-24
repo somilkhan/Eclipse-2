@@ -3249,6 +3249,33 @@ public class FeaturesFragment extends Fragment {
                 + ", " + getString(R.string.ig_glass_chat_blur) + " " + localCache.getInt("glassChatBlur", 60);
     }
 
+    /** Glass bar height, width and selected tab size; saved and sent to Instagram on OK. */
+    private void chooseGlassNavSize() {
+        Context ctx = requireContext();
+        io.github.somilkhan.instaeclipse2.mods.ui.GlassNavSizePanel.State st = new io.github.somilkhan.instaeclipse2.mods.ui.GlassNavSizePanel.State(
+                localCache.getInt("glassNavHeight", 100), localCache.getInt("glassNavWidth", 100), localCache.getInt("glassNavLens", 100));
+        int text = com.google.android.material.color.MaterialColors.getColor(ctx, com.google.android.material.R.attr.colorOnSurface, Color.WHITE);
+        int accent = com.google.android.material.color.MaterialColors.getColor(ctx, androidx.appcompat.R.attr.colorPrimary, 0xFF9A3D58);
+        View panel = io.github.somilkhan.instaeclipse2.mods.ui.GlassNavSizePanel.build(ctx, st, text, accent, s -> {});
+        int pad = Math.round(20 * getResources().getDisplayMetrics().density);
+        panel.setPadding(pad, pad / 2, pad, 0);
+        GlassDialogs.builder(ctx).setTitle(R.string.ig_glass_nav_size)
+                .setView(panel)
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    putIntPref("glassNavHeight", st.height);
+                    putIntPref("glassNavWidth", st.width);
+                    putIntPref("glassNavLens", st.lens);
+                    loadGlassMenu();
+                })
+                .setNeutralButton(R.string.ig_glass_nav_reset, (d, w) -> {
+                    putIntPref("glassNavHeight", 100);
+                    putIntPref("glassNavWidth", 100);
+                    putIntPref("glassNavLens", 100);
+                    loadGlassMenu();
+                })
+                .setNegativeButton(android.R.string.cancel, null).show();
+    }
+
     /** Glass messages look: preview, blur strength and tint; saved and sent to Instagram on OK. */
     private void chooseGlassChatLook() {
         Context ctx = requireContext();
@@ -3295,7 +3322,10 @@ public class FeaturesFragment extends Fragment {
         FeatureItem floating = createSwitchWithDependency(R.drawable.ic_tune, getString(R.string.ig_glass_floating), "floatingTabBar", "glassTabBar");
         floating.cascadeOffKey = "glassReelsBehind";
         FeatureItem reelsBehind = createSwitchWithDependency(R.drawable.ic_tune, getString(R.string.ig_glass_reels_behind), "glassReelsBehind", "floatingTabBar");
-        defs.add(Arrays.asList(tabBar, floating, reelsBehind));
+        FeatureItem navSize = createNav(getString(R.string.ig_glass_nav_size), this::chooseGlassNavSize);
+        navSize.subtitle = io.github.somilkhan.instaeclipse2.mods.ui.GlassNavSizePanel.summary(requireContext(),
+                localCache.getInt("glassNavHeight", 100), localCache.getInt("glassNavWidth", 100), localCache.getInt("glassNavLens", 100));
+        defs.add(Arrays.asList(tabBar, floating, reelsBehind, navSize));
 
         defs.add(getString(R.string.ig_glass_section_top_bars));
         defs.add(Arrays.asList(

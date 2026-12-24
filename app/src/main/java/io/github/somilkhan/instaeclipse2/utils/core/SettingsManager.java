@@ -364,6 +364,9 @@ public class SettingsManager {
         editor.putBoolean("glassTopBar", FeatureFlags.glassTopBar);
         editor.putBoolean("glassChats", FeatureFlags.glassChats);
         editor.putBoolean("glassChatBubbles", FeatureFlags.glassChatBubbles);
+        editor.putInt("glassNavHeight", FeatureFlags.glassNavHeight);
+        editor.putInt("glassNavWidth", FeatureFlags.glassNavWidth);
+        editor.putInt("glassNavLens", FeatureFlags.glassNavLens);
         editor.putInt("glassChatBlur", FeatureFlags.glassChatBlur);
         editor.putString("glassChatTint", FeatureFlags.glassChatTint);
         editor.putInt("glassChatTintColor", FeatureFlags.glassChatTintColor);
@@ -772,6 +775,9 @@ public class SettingsManager {
         FeatureFlags.glassTopBar = prefs.getBoolean("glassTopBar", false);
         FeatureFlags.glassChats = prefs.getBoolean("glassChats", false);
         FeatureFlags.glassChatBubbles = prefs.getBoolean("glassChatBubbles", false);
+        FeatureFlags.glassNavHeight = io.github.somilkhan.instaeclipse2.mods.ui.GlassNavSizePanel.clampHeight(prefs.getInt("glassNavHeight", 100));
+        FeatureFlags.glassNavWidth = io.github.somilkhan.instaeclipse2.mods.ui.GlassNavSizePanel.clampWidth(prefs.getInt("glassNavWidth", 100));
+        FeatureFlags.glassNavLens = io.github.somilkhan.instaeclipse2.mods.ui.GlassNavSizePanel.clampLens(prefs.getInt("glassNavLens", 100));
         FeatureFlags.glassChatBlur = Math.max(0, Math.min(100, prefs.getInt("glassChatBlur", 60)));
         FeatureFlags.glassChatTint = "custom".equals(prefs.getString("glassChatTint", "theme")) ? "custom" : "theme";
         FeatureFlags.glassChatTintColor = prefs.getInt("glassChatTintColor", 0xFF7B4DFF) | 0xFF000000;

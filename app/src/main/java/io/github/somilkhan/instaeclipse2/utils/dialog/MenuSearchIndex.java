@@ -241,6 +241,7 @@ final class MenuSearchIndex {
         {R.string.ig_glass_tab_bar, "glassTabBar", "showGlassOptions"},
         {R.string.ig_glass_floating, "floatingTabBar", "showGlassOptions"},
         {R.string.ig_glass_reels_behind, "glassReelsBehind", "showGlassOptions"},
+        {R.string.ig_glass_nav_size, "", "showGlassOptions"},
         {R.string.ig_glass_top_bar, "glassTopBar", "showGlassOptions"},
         {R.string.ig_glass_explore_bar, "glassExploreBar", "showGlassOptions"},
         {R.string.ig_glass_profile_bar, "glassProfileBar", "showGlassOptions"},

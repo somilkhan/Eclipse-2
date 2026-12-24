@@ -571,10 +571,31 @@ public final class GlassTabBarHook {
 
             boolean topPos = snap.navPosition == GlassConfig.NavPosition.TOP;
             float scale = 1f - 0.14f * compactProgress; // 1.0 -> 0.86 sleek compact pill
+            // Bar size from the menu: the pill grows or shrinks around the icons, the icons and
+            // the badges keep their size (their scale is undone below).
+            float sizeH = GlassNavSizePanel.clampHeight(FeatureFlags.glassNavHeight) / 100f;
+            float sizeW = GlassNavSizePanel.clampWidth(FeatureFlags.glassNavWidth) / 100f;
+            // A new height changes how far pages must end above the bar: let the edge-to-edge pass run again.
+            if (sizeH != laidOutSizeH) {
+                laidOutSizeH = sizeH;
+                bar.getRootView().requestLayout();
+            }
+            float pivotY = topPos ? 0f : bar.getHeight();
             bar.setPivotX(bar.getWidth() / 2f);
-            bar.setPivotY(topPos ? 0f : bar.getHeight());
-            if (Math.abs(bar.getScaleX() - scale) > 0.001f) bar.setScaleX(scale);
-            if (Math.abs(bar.getScaleY() - scale) > 0.001f) bar.setScaleY(scale);
+            bar.setPivotY(pivotY);
+            float sx = scale * sizeW, sy = scale * sizeH;
+            if (Math.abs(bar.getScaleX() - sx) > 0.001f) bar.setScaleX(sx);
+            if (Math.abs(bar.getScaleY() - sy) > 0.001f) bar.setScaleY(sy);
+            // Height scales about the bottom (or top) like Compact: first move it back so the pill
+            // grows around the icon row, then by half the growth so its outer edge stays where
+            // Instagram put it (a taller bar grows away from the gesture line, not into it).
+            float sizeShift = 0f;
+            if (sizeH != 1f) {
+                float[] row = iconRow(bar);
+                float half = scale * row[1] * (sizeH - 1f);
+                sizeShift = scale * (row[0] - pivotY) * (1f - sizeH) + (topPos ? half : -half);
+            }
+            keepIconSize(bar, sizeW, sizeH);
 
             float tuck = 3f * density * compactProgress;
             float wantTy;
@@ -587,7 +608,7 @@ public final class GlassTabBarHook {
                 }
                 float topMargin = snap.navMode == GlassConfig.NavMode.CLASSIC ? 0f : 4f * density;
                 float wantTopInParent = Math.max(0, statusTop - parentWinY) + topMargin;
-                wantTy = (wantTopInParent - bar.getTop()) - tuck;
+                wantTy = (wantTopInParent - bar.getTop()) - tuck + sizeShift;
                 if (!appliedTopZ) {
                     savedZ = bar.getTranslationZ();
                     appliedTopZ = true;
@@ -595,9 +616,9 @@ public final class GlassTabBarHook {
                 float targetZ = Math.max(savedZ, 12f * density);
                 if (bar.getTranslationZ() < targetZ) bar.setTranslationZ(targetZ);
                 setShadowVisible(bar, false);
-                shiftHomeTopBar(bar, Math.round(bar.getHeight() + 4f * density));
+                shiftHomeTopBar(bar, Math.round(bar.getHeight() + Math.max(0f, 2f * scale * row[1] * (sizeH - 1f)) + 4f * density));
             } else {
-                wantTy = tuck;
+                wantTy = tuck + sizeShift;
                 if (appliedTopZ) {
                     bar.setTranslationZ(Float.isNaN(savedZ) ? 0f : savedZ);
                     appliedTopZ = false;
@@ -617,7 +638,55 @@ public final class GlassTabBarHook {
             }
         }
 
+        private final float[] row = new float[2];
+        private float laidOutSizeH = 1f;
+
+        /** Middle and half height of the tab buttons, in the bar's own coordinates. */
+        private float[] iconRow(View bar) {
+            row[0] = bar.getHeight() / 2f;
+            row[1] = bar.getHeight() / 4f;
+            if (bar instanceof ViewGroup g) {
+                for (int i = 0; i < g.getChildCount(); i++) {
+                    View c = g.getChildAt(i);
+                    if (c.getVisibility() == View.VISIBLE && c.getHeight() > 0) {
+                        row[0] = c.getTop() + c.getHeight() / 2f;
+                        row[1] = c.getHeight() / 2f;
+                        break;
+                    }
+                }
+            }
+            return row;
+        }
+
+        // What we set on each tab's content, so Instagram's own press animations are left alone.
+        private final Map<View, float[]> iconScale = new WeakHashMap<>();
+
+        /** Undo the bar's height/width stretch on what each tab shows (icon, avatar, badge). */
+        private void keepIconSize(View bar, float sizeW, float sizeH) {
+            if (!(bar instanceof ViewGroup g)) return;
+            float wantX = 1f / sizeW, wantY = 1f / sizeH;
+            if (sizeW == 1f && sizeH == 1f && iconScale.isEmpty()) return;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                if (!(g.getChildAt(i) instanceof ViewGroup tab)) continue;
+                for (int j = 0; j < tab.getChildCount(); j++) {
+                    View v = tab.getChildAt(j);
+                    float[] ours = iconScale.get(v);
+                    float sx = v.getScaleX(), sy = v.getScaleY();
+                    // Only touch it at rest (1) or where we left it: a press bounce runs untouched.
+                    boolean ownX = sx == 1f || (ours != null && sx == ours[0]);
+                    boolean ownY = sy == 1f || (ours != null && sy == ours[1]);
+                    if (!ownX || !ownY) continue;
+                    if (sx != wantX) v.setScaleX(wantX);
+                    if (sy != wantY) v.setScaleY(wantY);
+                    if (wantX == 1f && wantY == 1f) iconScale.remove(v);
+                    else if (ours == null) iconScale.put(v, new float[]{wantX, wantY});
+                    else { ours[0] = wantX; ours[1] = wantY; }
+                }
+            }
+        }
+
         private void restore(View bar) {
+            keepIconSize(bar, 1f, 1f);
             if (bar.getScaleX() != 1f) bar.setScaleX(1f);
             if (bar.getScaleY() != 1f) bar.setScaleY(1f);
             if (bar.getTranslationY() != 0f) bar.setTranslationY(0f);
@@ -877,8 +946,21 @@ public final class GlassTabBarHook {
 
     private static int restingBarTop(View bar, int[] at) {
         bar.getLocationInWindow(at);
-        int scaleDrop = Math.round(bar.getHeight() * Math.max(0f, 1f - bar.getScaleY()));
-        return at[1] - Math.round(bar.getTranslationY()) - scaleDrop;
+        // The top moves by pivot * (1 - scale): down while Compact shrinks it, up when the bar is taller.
+        int scaleDrop = Math.round(bar.getPivotY() * (1f - bar.getScaleY()));
+        return at[1] - Math.round(bar.getTranslationY()) - scaleDrop - sizeGrowth(bar);
+    }
+
+    /** How far a taller bar (Bar size) reaches above Instagram's own pill, so reels end above it. */
+    private static int sizeGrowth(View bar) {
+        if (!FeatureFlags.glassTabBar || !(bar instanceof ViewGroup g)) return 0;
+        float h = GlassNavSizePanel.clampHeight(FeatureFlags.glassNavHeight) / 100f;
+        if (h <= 1f) return 0;
+        for (int i = 0; i < g.getChildCount(); i++) {
+            View c = g.getChildAt(i);
+            if (c.getVisibility() == View.VISIBLE && c.getHeight() > 0) return Math.round(c.getHeight() * (h - 1f));
+        }
+        return 0;
     }
 
     private static boolean hasAncestorIn(View v, View stopAt, Set<View> set) {
@@ -1255,6 +1337,15 @@ public final class GlassTabBarHook {
         if (sel == null) return false;
         float v = 4f * density, h = 2f * density;
         tabRect.set(sel.getLeft() + h, sel.getTop() + v, sel.getRight() - h, sel.getBottom() - v);
+        // Selected tab size from Bar size: the bubble grows or shrinks about its centre, never
+        // taller than the bar itself.
+        float lens = GlassNavSizePanel.clampLens(FeatureFlags.glassNavLens) / 100f;
+        if (lens != 1f) {
+            float cx = tabRect.centerX(), cy = tabRect.centerY();
+            float hw = tabRect.width() * lens / 2f;
+            float hh = Math.min(tabRect.height() * lens, g.getHeight() - 2f * h) / 2f;
+            tabRect.set(cx - hw, cy - hh, cx + hw, cy + hh);
+        }
         boolean pressed = false;
         for (int i = 0; i < g.getChildCount(); i++) if (g.getChildAt(i).isPressed()) { pressed = true; break; }
         LiquidMotion m = motions.get(bar);
