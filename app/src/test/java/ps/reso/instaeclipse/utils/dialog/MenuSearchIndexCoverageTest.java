@@ -48,6 +48,11 @@ public class MenuSearchIndexCoverageTest {
             {"showDevOptions", "@ig_dialog_dev_import"},
             {"showBackupRestoreOptions", "@ig_dialog_backup_settings"},
             {"showBackupRestoreOptions", "@ig_dialog_restore_settings"},
+            // 0.8.3 switches kept as "older switch" rows (legacySwitch), missed until 1.0.0
+            {"showMessagesOptions", "hideChatCallButtons"},
+            {"showFeedOptions", "hideFeedSaveButton"},
+            {"showFeedOptions", "hideFeedRepostButton"},
+            {"showProfilesOptions", "disableHighlights"},
     };
 
     private static Map<Integer, String> stringNames() throws Exception {
@@ -121,6 +126,8 @@ public class MenuSearchIndexCoverageTest {
         assertTrue(search("reels quality", "values").contains("showReelsOptions/forceReelQuality"));
         assertTrue(search("developer mode", "values").contains("showDevOptions/isDevEnabled"));
         assertTrue(search("backup settings", "values").contains("showBackupRestoreOptions/@ig_dialog_backup_settings"));
+        assertTrue(search("highlights", "values").contains("showProfilesOptions/disableHighlights"));
+        assertTrue(search("hide save", "values").contains("showFeedOptions/hideFeedSaveButton"));
     }
 
     @Test public void searchFindsThemByTheTranslatedLabel() throws Exception {
@@ -132,6 +139,66 @@ public class MenuSearchIndexCoverageTest {
         assertTrue(search("reels qualitat", "values-de").contains("showReelsOptions/forceReelQuality"));
         assertTrue(search("entwicklermodus", "values-de").contains("showDevOptions/isDevEnabled"));
         assertTrue(search("einstellungen sichern", "values-de").contains("showBackupRestoreOptions/@ig_dialog_backup_settings"));
+        assertTrue(search("alterer schalter", "values-de").contains("showProfilesOptions/disableHighlights"));
+        assertTrue(search("مفتاح قديم", "values-ar").contains("showMessagesOptions/hideChatCallButtons"));
+        // the English name works in any language
+        assertTrue(search("older switch", "values-ar").contains("showProfilesOptions/disableHighlights"));
+    }
+
+    /**
+     * Switches that are not on a menu page but inside a small dialog a page row opens; that row
+     * is found instead. Everything else must be searchable.
+     */
+    private static boolean inSubDialog(String flag) {
+        return flag.startsWith("quickToggle"); // Ghost mode > Customize quick toggle
+    }
+
+    private static String source(String path) throws Exception {
+        File f = new File("src/main/java/" + path);
+        if (!f.exists()) f = new File("app/" + f.getPath());
+        return new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
+    }
+
+    /**
+     * Every switch the in-Instagram menu builds for a saved setting is in the search index, however
+     * the row is made: any DialogUtils method returning a ToggleRow counts, so a new kind of switch
+     * row (as the "older switch" rows were) fails here until the generator lists it. Run
+     * tools/menu/gen_menu_index.py after adding rows.
+     */
+    @Test public void everyMenuSwitchIsSearchable() throws Exception {
+        String s = source("ps/reso/instaeclipse/utils/dialog/DialogUtils.java");
+        java.util.Set<String> flags = new java.util.HashSet<>();
+        Matcher fm = Pattern.compile("public static volatile boolean (\\w+)")
+                .matcher(source("ps/reso/instaeclipse/utils/feature/FeatureFlags.java"));
+        while (fm.find()) flags.add(fm.group(1));
+        java.util.Set<String> helpers = new java.util.HashSet<>();
+        Matcher hm = Pattern.compile("static ToggleRow (\\w+)\\(").matcher(s);
+        while (hm.find()) helpers.add(hm.group(1));
+        assertTrue("no switch helpers found, DialogUtils changed", helpers.contains("createSwitch"));
+        java.util.Set<String> indexed = new java.util.HashSet<>();
+        for (Object[] r : MenuSearchIndex.ROWS) indexed.add((String) r[1]);
+
+        List<String> missing = new ArrayList<>();
+        int checked = 0;
+        Matcher call = Pattern.compile("\\b(" + String.join("|", helpers) + ")\\(context,").matcher(s);
+        Pattern flag = Pattern.compile("\"(\\w+)\"|FeatureFlags\\.(\\w+)\\b(?!\\s*=[^=])");
+        while (call.find()) {
+            int i = call.end(), depth = 1;
+            while (depth > 0 && i < s.length()) {
+                char c = s.charAt(i++);
+                if (c == '(') depth++;
+                else if (c == ')') depth--;
+            }
+            Matcher m = flag.matcher(s.substring(call.start(), i));
+            while (m.find()) {
+                String f = m.group(1) != null ? m.group(1) : m.group(2);
+                if (!flags.contains(f) || inSubDialog(f)) continue;
+                checked++;
+                if (!indexed.contains(f) && !missing.contains(f)) missing.add(f);
+            }
+        }
+        assertTrue("found too few switches (" + checked + "), the scan broke", checked > 150);
+        assertEquals("menu switches search can't find", new ArrayList<String>(), missing);
     }
 
     @Test public void rowsShowingTheirValueStillMatchTheirLabel() {

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate MenuSearchIndex.java (in-Instagram menu search) from DialogUtils.java and DownloaderLayout.java.
 
-Each flagSwitch/glassSurface/extraSwitch/createSwitch/createActionRow row becomes
+Each switch helper row (see switch_helpers), createSwitch and createActionRow row becomes
 (label, flag, section). The section is the show*Options
 method that builds it; its title and icon come from the main-menu row that opens it.
 --check fails when the checked-in index is stale (run in CI).
@@ -74,6 +74,31 @@ def method_body(s, name):
     return s[m.end(): m.end() + nxt.start() if nxt else len(s)]
 
 
+def switch_helpers(s):
+    """Every DialogUtils method that returns a ToggleRow for one saved flag, by name and argument count.
+
+    A helper qualifies when it takes "String flag" and either "int labelRes" (the row's label) or no
+    label at all while reading ExtrasFeatures (an Extras row, label 0). Wrappers that take a finished
+    ToggleRow (ifSupported, needsSdk, withSummary) don't qualify: the row inside them is found itself.
+    New switch helpers are picked up by this, so their rows are searchable without touching this script.
+    """
+    sigs = [(m.group(1), ["Context context"] + [p.strip() for p in m.group(2).split(",")], m.end())
+            for m in re.finditer(r"\n    (?:private |public )?static ToggleRow (\w+)\(Context context, ([^)]*)\)\s*\{", s)]
+    extras = {n for n, _, end in sigs if "ExtrasFeatures" in s[end: end + 400]}  # any overload reads it
+    out = {}
+    for name, params, _ in sigs:
+        if any(p.startswith("ToggleRow ") for p in params) or "String flag" not in params:
+            continue
+        if "int labelRes" in params:
+            li = params.index("int labelRes")
+        elif name in extras:
+            li = None
+        else:
+            continue
+        out.setdefault(name, {})[len(params)] = (li, params.index("String flag"))
+    return out
+
+
 def build():
     s = open(SRC, encoding="utf-8").read()
     sigs = [(m.start(), m.group(2), m.group(1).endswith(" void")) for m in
@@ -116,15 +141,17 @@ def build():
         return "R.string." + lr.group(1) if lr else None
 
     # One pass in source order over every way a page builds a row:
-    #   flagSwitch(context, icon, accent, R.string.L, "flag"[, after])
-    #   glassSurface(context, R.string.L, "flag")
+    #   any ToggleRow helper with an "int labelRes" and a "String flag" parameter (flagSwitch,
+    #   glassSurface, legacySwitch, and any new one), found by switch_helpers()
     #   extraSwitch(context, accent, "flag"[, after])  label resolved from ExtrasFeatures at runtime
     #   createSwitch(context, icon, accent, ...R.string.L..., FeatureFlags.flag)
     #   createActionRow(context, icon, ...R.string.L..., accent, onClick): opens a picker, a page or
     #   an action (lock code, call blocker, backup, developer tools). It has no on/off state, so its
     #   flag is "" (found by its label), or the key it is tagged with (tagRowFlag(row, "key")).
     entries, seen, seen_actions = [], set(), set()
-    for m in re.finditer(r"\b(flagSwitch|glassSurface|extraSwitch|createSwitch|createActionRow)\(context,", s):
+    helpers = switch_helpers(s)
+    kinds = "|".join(sorted(set(helpers) | {"createSwitch", "createActionRow"}))
+    for m in re.finditer(r"\b(%s)\(context," % kinds, s):
         kind = m.group(1)
         sec = section_of(m.start())
         if sec is None:
@@ -133,18 +160,12 @@ def build():
         end = call_end(s, start)
         args = split_args(s[start + 1: end - 1])
         quoted = lambda a: (re.fullmatch(r'\s*"(\w+)"\s*', a) or [None, None])[1]
-        if kind == "flagSwitch":
-            if len(args) < 5:
+        if kind in helpers:
+            at = helpers[kind].get(len(args))
+            if at is None:
                 continue
-            label, flag = string_of(args[3]), quoted(args[4])
-        elif kind == "glassSurface":
-            if len(args) < 3:
-                continue
-            label, flag = string_of(args[1]), quoted(args[2])
-        elif kind == "extraSwitch":
-            if len(args) < 3:
-                continue
-            label, flag = "0", quoted(args[2])
+            li, fi = at
+            label, flag = ("0" if li is None else string_of(args[li])), quoted(args[fi])
         elif kind == "createSwitch":
             if len(args) < 5:
                 continue  # createSwitch(context, label, state): a page's own "all" switch
