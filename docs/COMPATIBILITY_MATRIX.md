@@ -1,13 +1,14 @@
 # Instagram compatibility matrix
 
-Which Instagram versions InstaEclipse **1.0.0** was checked on. Last updated 2026-12-17.
+Which Instagram versions InstaEclipse **1.0.0** was checked on. Last updated 2026-12-24.
 
 **Made for Instagram 459.0.0.39.68** (APKMirror beta). An over-the-air update is refused if a feature that worked on one of
 the versions with a baseline is lost (`tools/hook-verify/gate.py`, [OTA.md](OTA.md)).
 
 | Version | Hooked features | Greyed out as not supported | Baseline |
 |---|---|---|---|
-| 459.0.0.39.68 | 123 | none | yes |
+| 459.0.0.39.68 | 139 | Hide feed captions, Hide bio links (not found offline on 2026-12-24) | yes |
+| 460.0.0.30.74 | 138 | Hide feed captions, Hide bio links (not found offline on 2026-12-24) | yes |
 | 455.0.0.8.72 | 122 | Hide suggestions in Reels | yes |
 | 452.0.0.33.64 | 123 | none | yes |
 | 451.0.0.20.80 | 123 | none | yes |
@@ -15,7 +16,7 @@ the versions with a baseline is lost (`tools/hook-verify/gate.py`, [OTA.md](OTA.
 
 458.0.0.0.67, 458.0.0.0.57 and 457.0.0.55.73 were checked with an earlier build of this code. We no longer have their APKs, so they have no baseline.
 
-These numbers say that the hooks find their place in Instagram, not that every feature was used. Only 459 ran on a phone.
+These numbers say that the hooks find their place in Instagram, not that every feature was used. 459 and 460 ran on a phone.
 
 ## Terms
 

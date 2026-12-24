@@ -40,6 +40,7 @@ public final class IgCompat {
     /** Builds every hook lookup was checked on with tools/hook-verify. The first one is the main target. */
     public static final String[] CHECKED_OFFLINE = {
             ExportBrand.TARGET_INSTAGRAM,
+            "460.0.0.30.74",
             "455.0.0.8.72", "452.0.0.33.64", "451.0.0.20.80", "447.0.0.1.81",
             // Checked with earlier builds of the module; there is no baseline for them (no APK at hand).
             "458.0.0.0.67", "458.0.0.0.57", "457.0.0.55.73",
