@@ -942,7 +942,19 @@ public final class GlassTabBarHook {
         bar.getLocationInWindow(at);
         // The top moves by pivot * (1 - scale): down while Compact shrinks it, up when the bar is taller.
         int scaleDrop = Math.round(bar.getPivotY() * (1f - bar.getScaleY()));
-        return at[1] - Math.round(bar.getTranslationY()) - scaleDrop;
+        return at[1] - Math.round(bar.getTranslationY()) - scaleDrop - sizeGrowth(bar);
+    }
+
+    /** How far a taller bar (Bar size) reaches above Instagram's own pill, so reels end above it. */
+    private static int sizeGrowth(View bar) {
+        if (!FeatureFlags.glassTabBar || !(bar instanceof ViewGroup g)) return 0;
+        float h = GlassNavSizePanel.clampHeight(FeatureFlags.glassNavHeight) / 100f;
+        if (h <= 1f) return 0;
+        for (int i = 0; i < g.getChildCount(); i++) {
+            View c = g.getChildAt(i);
+            if (c.getVisibility() == View.VISIBLE && c.getHeight() > 0) return Math.round(c.getHeight() * (h - 1f));
+        }
+        return 0;
     }
 
     private static boolean hasAncestorIn(View v, View stopAt, Set<View> set) {
