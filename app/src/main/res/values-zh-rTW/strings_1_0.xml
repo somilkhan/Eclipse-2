@@ -242,8 +242,8 @@
     <string name="ig_focus_lock_none">請先至少開啟一個開關</string>
     <string name="ig_focus_lock_confirm">鎖定 %1$s？在時間結束前無法復原。</string>
     <string name="ig_focus_lock_locked_toast">專注鎖定還會持續 %1$s</string>
-    <string name="home_framework_unsupported_title">不支援的框架</string>
-    <string name="home_framework_unsupported_message">InstaEclipse 1.0.0 需要新版框架（libxposed API 102）。請更新你的框架應用程式，然後重新開啟 Instagram。目前 Instagram 中沒有任何功能處於啟用狀態。</string>
+    <string name="home_framework_unsupported_title">Vector 版本太舊</string>
+    <string name="home_framework_unsupported_message">InstaEclipse 需要 Vector 2.2 或更新版本。請更新它，然後重新啟動手機。</string>
     <string name="glass_v7_detected_title">偵測到的 Instagram 應用程式</string>
     <string name="home_restart_confirm">立即重新啟動 Instagram？應用程式中任何未儲存的內容（草稿、進行中的上傳）可能會遺失。</string>
     <string name="logs_empty_no_target_body">請安裝支援的 Instagram 應用程式，在 Vector 中啟用 InstaEclipse 的情況下開啟一次，然後回到這裡點一下「重新整理」。</string>
@@ -265,7 +265,7 @@
     <string name="patch_diagnostics_running">正在 Instagram 內測試修補…</string>
     <string name="patch_diagnostics_no_instagram">請先安裝或啟動 Instagram，再重新執行診斷。</string>
     <string name="patch_diagnostics_no_reply">Instagram 沒有回應。它可能已關閉，或被 Android 在背景暫停。</string>
-    <string name="patch_diagnostics_never_heard">Instagram 沒有回應，而且 InstaEclipse 從未收到它的訊息。如果它已開啟，InstaEclipse 可能未在其中啟用：請在 LSPosed 中為 Instagram 啟用它（Root），或在 InstaEclipse 中修補 Instagram（不需 Root）。</string>
+    <string name="patch_diagnostics_never_heard">Instagram 沒有回應，而且 InstaEclipse 從未收到它的訊息。如果它已開啟，InstaEclipse 可能未在其中啟用：請在 Vector 中為 Instagram 啟用它（Root），或在 InstaEclipse 中修補 Instagram（不需 Root）。</string>
     <string name="patch_diagnostics_last_report">它上次傳送報告的時間是 %1$s。</string>
     <string name="patch_diagnostics_other_copy">%1$s 傳送報告的時間比 %2$s 更近。如果你使用的是它，請在首頁中選擇它。</string>
     <string name="patch_diagnostics_untrusted">在你於 Instagram 副本中核准之前，InstaEclipse 不會與這個 Instagram 副本通訊。</string>
@@ -382,7 +382,7 @@
     <string name="home_not_working">無法使用</string>
     <string name="home_no_instagram">未安裝 Instagram</string>
     <string name="home_no_instagram_sub">請在下方取得已測試的版本</string>
-    <string name="home_needs_framework">你的 Xposed 框架版本太舊</string>
+    <string name="home_needs_framework">InstaEclipse 需要 Vector 2.2 或更新版本。請更新它，然後重新啟動手機。</string>
     <string name="home_instagram_version">Instagram %1$s</string>
     <string name="home_untested">%1$s，尚未測試</string>
     <string name="home_open_instagram">開啟 Instagram</string>
@@ -558,7 +558,7 @@
     <string name="patch_before_body">第一次使用時必須移除你現有的 Instagram，因為已修補的版本簽章不同。之後你需要重新登入。以後再修補會保留你的登入狀態。完成後請開啟預設連結。</string>
     <string name="help_wrong">有問題嗎？</string>
     <string name="help_crash">Instagram 當機或無法開啟</string>
-    <string name="help_crash_body">請先重新啟動 Instagram。反覆當機後，InstaEclipse 會暫停自身功能，讓 Instagram 能再次開啟。\n\n如果仍然當機，請在 Vector 中關閉 InstaEclipse。如果此時 Instagram 能開啟，請回報問題並附上日誌。</string>
+    <string name="help_crash_body">請先重新啟動 Instagram。反覆當機後，InstaEclipse 會暫停自身功能，讓 Instagram 能再次開啟，首頁也會顯示這一點。\n\n有 Root：如果仍然當機，請在 Vector 中關閉 InstaEclipse。\n\n無 Root：InstaEclipse 內建在修補後的 Instagram 中。如果仍然當機，請移除修補後的 Instagram，然後從「取得 Instagram」安裝 Instagram（需要重新登入）。\n\n如果此時 Instagram 能開啟，請回報問題並傳送日誌。</string>
     <string name="help_not_loading">InstaEclipse 沒有載入</string>
     <string name="help_not_loading_body">有 Root：開啟 Vector，開啟 InstaEclipse，勾選 Instagram，然後重新啟動 Instagram。\n\n無 Root：一般的 Instagram 無法載入 InstaEclipse。請使用「修補 Instagram」。</string>
     <string name="help_one">某個功能停止運作</string>

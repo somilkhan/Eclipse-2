@@ -242,8 +242,8 @@
     <string name="ig_focus_lock_none">Önce en az bir anahtarı açın</string>
     <string name="ig_focus_lock_confirm">%1$s süreyle kilitlensin mi? Süre dolana kadar bunu geri alamazsınız.</string>
     <string name="ig_focus_lock_locked_toast">Odak kilidi %1$s daha açık</string>
-    <string name="home_framework_unsupported_title">Desteklenmeyen çerçeve</string>
-    <string name="home_framework_unsupported_message">InstaEclipse 1.0.0 için modern bir çerçeve (libxposed API 102) gerekir. Çerçeve uygulamanızı güncelleyin, ardından Instagram\'ı yeniden açın. Şu anda Instagram içinde hiçbir özellik etkin değil.</string>
+    <string name="home_framework_unsupported_title">Vector çok eski</string>
+    <string name="home_framework_unsupported_message">InstaEclipse için Vector 2.2 veya daha yenisi gerekir. Güncelleyin, sonra telefonunuzu yeniden başlatın.</string>
     <string name="glass_v7_detected_title">Algılanan Instagram uygulamaları</string>
     <string name="home_restart_confirm">Instagram şimdi yeniden başlatılsın mı? Uygulamada kaydedilmemiş her şey (taslaklar, devam eden yüklemeler) kaybolabilir.</string>
     <string name="logs_empty_no_target_body">Desteklenen bir Instagram uygulaması yükleyin, Vector\'da InstaEclipse etkinken bir kez açın, sonra buraya dönüp Yenile\'ye dokunun.</string>
@@ -265,7 +265,7 @@
     <string name="patch_diagnostics_running">Yamalar Instagram içinde test ediliyor…</string>
     <string name="patch_diagnostics_no_instagram">Önce Instagram\'ı yükleyin veya başlatın, sonra tanılamayı tekrar çalıştırın.</string>
     <string name="patch_diagnostics_no_reply">Instagram yanıt vermedi. Kapalı olabilir ya da Android onu arka planda duraklatmış olabilir.</string>
-    <string name="patch_diagnostics_never_heard">Instagram yanıt vermedi ve InstaEclipse ondan hiç haber almadı. Açıksa InstaEclipse içinde etkin olmayabilir: LSPosed\'da Instagram için etkinleştirin (root) ya da Instagram\'ı InstaEclipse\'te yamalayın (root olmadan).</string>
+    <string name="patch_diagnostics_never_heard">Instagram yanıt vermedi ve InstaEclipse ondan hiç haber almadı. Açıksa InstaEclipse içinde etkin olmayabilir: Vector\'da Instagram için etkinleştirin (root) ya da Instagram\'ı InstaEclipse\'te yamalayın (root olmadan).</string>
     <string name="patch_diagnostics_last_report">Son raporunu %1$s tarihinde gönderdi.</string>
     <string name="patch_diagnostics_other_copy">%1$s, %2$s kopyasından daha yeni bir rapor gönderdi. Kullandığınız buysa Ana Sayfa\'dan onu seçin.</string>
     <string name="patch_diagnostics_untrusted">Siz Instagram kopyaları bölümünde onaylayana kadar InstaEclipse bu Instagram kopyasıyla iletişim kurmaz.</string>
@@ -382,7 +382,7 @@
     <string name="home_not_working">Çalışmıyor</string>
     <string name="home_no_instagram">Instagram yüklü değil</string>
     <string name="home_no_instagram_sub">Test edilmiş sürümü aşağıdan indirin</string>
-    <string name="home_needs_framework">Xposed çerçeveniz çok eski</string>
+    <string name="home_needs_framework">InstaEclipse için Vector 2.2 veya daha yenisi gerekir. Güncelleyin, sonra telefonunuzu yeniden başlatın.</string>
     <string name="home_instagram_version">Instagram %1$s</string>
     <string name="home_untested">%1$s, henüz test edilmedi</string>
     <string name="home_open_instagram">Instagram\'ı aç</string>
@@ -558,7 +558,7 @@
     <string name="patch_before_body">İlk seferde sizdeki Instagram kaldırılmalıdır, çünkü yamalı olanın imzası farklıdır. Sonra tekrar giriş yaparsınız. Sonraki yamalarda girişiniz korunur. Sonrasında Varsayılan bağlantılar seçeneğini açın.</string>
     <string name="help_wrong">Bir sorun mu var?</string>
     <string name="help_crash">Instagram çöküyor veya açılmıyor</string>
-    <string name="help_crash_body">Önce Instagram\'ı yeniden başlatın. Tekrarlanan çökmelerden sonra InstaEclipse kendi özelliklerini duraklatır, böylece Instagram yeniden açılabilir.\n\nHâlâ çöküyorsa Vector\'da InstaEclipse\'i kapatın. Instagram o zaman açılıyorsa sorunu bildirin ve günlüğü ekleyin.</string>
+    <string name="help_crash_body">Önce Instagram\'ı yeniden başlatın. Tekrarlanan çökmelerden sonra InstaEclipse kendi özelliklerini duraklatır, böylece Instagram yeniden açılabilir, Ana Sayfa da bunu gösterir.\n\nRoot ile: hâlâ çöküyorsa Vector\'da InstaEclipse\'i kapatın.\n\nRoot olmadan: InstaEclipse yamalanmış Instagram\'ın içindedir. Hâlâ çöküyorsa yamalanmış Instagram\'ı kaldırın ve Instagram\'ı indir bölümünden Instagram\'ı yükleyin (yeniden giriş yaparsınız).\n\nInstagram o zaman açılıyorsa sorunu bildirin ve günlüğü gönderin.</string>
     <string name="help_not_loading">InstaEclipse yüklenmiyor</string>
     <string name="help_not_loading_body">Root ile: Vector\'u açın, InstaEclipse\'i açın, Instagram\'ı işaretleyin, sonra Instagram\'ı yeniden başlatın.\n\nRoot olmadan: normal Instagram InstaEclipse\'i yükleyemez. Instagram\'ı yamala seçeneğini kullanın.</string>
     <string name="help_one">Bir özellik çalışmayı bıraktı</string>

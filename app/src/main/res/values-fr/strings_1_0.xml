@@ -243,8 +243,8 @@
     <string name="ig_focus_lock_none">Activez d\'abord au moins une option</string>
     <string name="ig_focus_lock_confirm">Verrouiller pour %1$s ? Vous ne pourrez pas annuler avant la fin du délai.</string>
     <string name="ig_focus_lock_locked_toast">Verrou de concentration actif encore %1$s</string>
-    <string name="home_framework_unsupported_title">Framework non pris en charge</string>
-    <string name="home_framework_unsupported_message">InstaEclipse 1.0.0 nécessite un framework moderne (API libxposed 102). Mettez à jour votre application de framework, puis rouvrez Instagram. Aucune fonctionnalité n\'est active dans Instagram pour le moment.</string>
+    <string name="home_framework_unsupported_title">Vector est trop ancien</string>
+    <string name="home_framework_unsupported_message">InstaEclipse a besoin de Vector 2.2 ou plus récent. Mettez-le à jour, puis redémarrez votre téléphone.</string>
     <string name="glass_v7_detected_title">Applications Instagram détectées</string>
     <string name="home_restart_confirm">Redémarrer Instagram maintenant ? Tout ce qui n\'est pas enregistré dans l\'application (brouillons, envois en cours) peut être perdu.</string>
     <string name="logs_empty_no_target_body">Installez une application Instagram prise en charge, ouvrez-la une fois avec InstaEclipse activé dans Vector, puis revenez ici et touchez Actualiser.</string>
@@ -266,7 +266,7 @@
     <string name="patch_diagnostics_running">Test des patchs dans Instagram…</string>
     <string name="patch_diagnostics_no_instagram">Installez ou lancez d\'abord Instagram, puis relancez le diagnostic.</string>
     <string name="patch_diagnostics_no_reply">Instagram n\'a pas répondu. Il est peut-être fermé, ou Android l\'a mis en pause en arrière-plan.</string>
-    <string name="patch_diagnostics_never_heard">Instagram n\'a pas répondu, et InstaEclipse n\'a jamais eu de ses nouvelles. S\'il est ouvert, InstaEclipse n\'y est peut-être pas actif : activez-le pour Instagram dans LSPosed (root), ou patchez Instagram dans InstaEclipse (sans root).</string>
+    <string name="patch_diagnostics_never_heard">Instagram n\'a pas répondu, et InstaEclipse n\'a jamais eu de ses nouvelles. S\'il est ouvert, InstaEclipse n\'y est peut-être pas actif : activez-le pour Instagram dans Vector (root), ou patchez Instagram dans InstaEclipse (sans root).</string>
     <string name="patch_diagnostics_last_report">Son dernier rapport date du %1$s.</string>
     <string name="patch_diagnostics_other_copy">%1$s a envoyé un rapport plus récent que %2$s. Si c\'est celle que vous utilisez, choisissez-la dans Accueil.</string>
     <string name="patch_diagnostics_untrusted">InstaEclipse ne communique pas avec cette copie d\'Instagram tant que vous ne l\'avez pas approuvée dans Copies d\'Instagram.</string>
@@ -383,7 +383,7 @@
     <string name="home_not_working">Ne fonctionne pas</string>
     <string name="home_no_instagram">Instagram n\'est pas installé</string>
     <string name="home_no_instagram_sub">Obtenez la version testée ci-dessous</string>
-    <string name="home_needs_framework">Votre framework Xposed est trop ancien</string>
+    <string name="home_needs_framework">InstaEclipse a besoin de Vector 2.2 ou plus récent. Mettez-le à jour, puis redémarrez votre téléphone.</string>
     <string name="home_instagram_version">Instagram %1$s</string>
     <string name="home_untested">%1$s, pas encore testée</string>
     <string name="home_open_instagram">Ouvrir Instagram</string>
@@ -561,7 +561,7 @@
     <string name="patch_before_body">La première fois, l\'Instagram actuel doit être supprimé, car celui patché a une signature différente. Vous vous reconnectez ensuite. Les patchs suivants conservent votre connexion. Activez ensuite les liens par défaut.</string>
     <string name="help_wrong">Un problème ?</string>
     <string name="help_crash">Instagram plante ou ne s\'ouvre pas</string>
-    <string name="help_crash_body">Redémarrez d\'abord Instagram. Après des plantages répétés, InstaEclipse met en pause ses propres fonctionnalités pour qu\'Instagram puisse s\'ouvrir à nouveau.\n\nS\'il plante encore, désactivez InstaEclipse dans Vector. Si Instagram s\'ouvre alors, signalez le problème et joignez le journal.</string>
+    <string name="help_crash_body">Redémarrez d\'abord Instagram. Après des plantages répétés, InstaEclipse met en pause ses propres fonctionnalités pour qu\'Instagram puisse s\'ouvrir à nouveau, et Accueil l\'indique.\n\nAvec root : s\'il plante encore, désactivez InstaEclipse dans Vector.\n\nSans root : InstaEclipse est intégré à l\'Instagram patché. S\'il plante encore, supprimez l\'Instagram patché et installez Instagram depuis Obtenir Instagram (vous devrez vous reconnecter).\n\nSi Instagram s\'ouvre alors, signalez le problème et envoyez le journal.</string>
     <string name="help_not_loading">InstaEclipse ne se charge pas</string>
     <string name="help_not_loading_body">Avec root : ouvrez Vector, activez InstaEclipse, cochez Instagram, puis redémarrez Instagram.\n\nSans root : l\'Instagram normal ne peut pas charger InstaEclipse. Utilisez Patcher Instagram.</string>
     <string name="help_one">Une fonctionnalité ne marche plus</string>

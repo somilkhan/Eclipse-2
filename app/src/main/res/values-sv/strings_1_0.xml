@@ -381,8 +381,8 @@
     <string name="ig_focus_lock_confirm">Låsa i %1$s? Du kan inte ångra det förrän tiden är slut.</string>
     <string name="ig_focus_lock_start">Lås</string>
     <string name="ig_focus_lock_locked_toast">Fokuslåset är på i %1$s till</string>
-    <string name="home_framework_unsupported_title">Ramverket stöds inte</string>
-    <string name="home_framework_unsupported_message">InstaEclipse kräver ett modernt ramverk (libxposed API 102) i 1.0.0. Uppdatera din ramverksapp och öppna sedan Instagram igen. Inga funktioner är aktiva i Instagram just nu.</string>
+    <string name="home_framework_unsupported_title">Vector är för gammalt</string>
+    <string name="home_framework_unsupported_message">InstaEclipse behöver Vector 2.2 eller senare. Uppdatera det och starta sedan om telefonen.</string>
     <string name="glass_v7_detected_title">Identifierade Instagram-appar</string>
     <string name="home_restart_confirm">Starta om Instagram nu? Allt osparat i appen (utkast, pågående uppladdningar) kan gå förlorat.</string>
     <string name="logs_empty_no_target_body">Installera en Instagram-app som stöds, öppna den en gång med InstaEclipse aktiverat i Vector, kom sedan tillbaka hit och tryck på Uppdatera.</string>
@@ -405,7 +405,7 @@
     <string name="patch_diagnostics_running">Testar patchar i Instagram…</string>
     <string name="patch_diagnostics_no_instagram">Installera eller starta Instagram först och kör sedan diagnostiken igen.</string>
     <string name="patch_diagnostics_no_reply">Instagram svarade inte. Den kan vara stängd, eller så har Android pausat den i bakgrunden.</string>
-    <string name="patch_diagnostics_never_heard">Instagram svarade inte, och InstaEclipse har aldrig hört av den. Om den är öppen kanske InstaEclipse inte är aktivt i den: slå på det för Instagram i LSPosed (root), eller patcha Instagram i InstaEclipse (utan root).</string>
+    <string name="patch_diagnostics_never_heard">Instagram svarade inte, och InstaEclipse har aldrig hört av den. Om den är öppen kanske InstaEclipse inte är aktivt i den: slå på det för Instagram i Vector (root), eller patcha Instagram i InstaEclipse (utan root).</string>
     <string name="patch_diagnostics_last_report">Den skickade senast en rapport %1$s.</string>
     <string name="patch_diagnostics_other_copy">%1$s skickade en rapport senare än %2$s. Om det är den du använder, välj den på Hem.</string>
     <string name="patch_diagnostics_untrusted">InstaEclipse pratar inte med den här Instagram-kopian förrän du godkänner den under Instagram-kopior.</string>
@@ -587,7 +587,7 @@
     <string name="home_not_working">Fungerar inte</string>
     <string name="home_no_instagram">Instagram är inte installerat</string>
     <string name="home_no_instagram_sub">Hämta den testade versionen nedan</string>
-    <string name="home_needs_framework">Ditt Xposed-ramverk är för gammalt</string>
+    <string name="home_needs_framework">InstaEclipse behöver Vector 2.2 eller senare. Uppdatera det och starta sedan om telefonen.</string>
     <string name="home_instagram_version">Instagram %1$s</string>
     <string name="home_untested">%1$s, inte testad än</string>
     <string name="home_checking">Kontrollerar Instagram</string>
@@ -769,7 +769,7 @@
     <string name="patch_before_body">Första gången måste det Instagram du har tas bort, eftersom det patchade har en annan signatur. Sedan loggar du in igen. Senare patchar behåller din inloggning. Aktivera standardlänkar efteråt.</string>
     <string name="help_wrong">Är något fel?</string>
     <string name="help_crash">Instagram kraschar eller öppnas inte</string>
-    <string name="help_crash_body">Starta om Instagram först. Efter upprepade krascher pausar InstaEclipse sina egna funktioner så att Instagram kan öppnas igen.\n\nOm det fortfarande kraschar, stäng av InstaEclipse i Vector. Om Instagram då öppnas, rapportera problemet och bifoga loggen.</string>
+    <string name="help_crash_body">Starta om Instagram först. Efter upprepade krascher pausar InstaEclipse sina egna funktioner så att Instagram kan öppnas igen, och Hem visar det.\n\nMed root: om det fortfarande kraschar, stäng av InstaEclipse i Vector.\n\nUtan root: InstaEclipse är inbyggt i det patchade Instagram. Om det fortfarande kraschar, ta bort det patchade Instagram och installera Instagram från Hämta Instagram (du loggar in igen).\n\nOm Instagram då öppnas, rapportera problemet och skicka loggen.</string>
     <string name="help_not_loading">InstaEclipse laddas inte</string>
     <string name="help_not_loading_body">Med root: öppna Vector, slå på InstaEclipse, kryssa i Instagram och starta sedan om Instagram.\n\nUtan root: Det vanliga Instagram kan inte ladda InstaEclipse. Använd Patcha Instagram.</string>
     <string name="help_one">En funktion slutade fungera</string>

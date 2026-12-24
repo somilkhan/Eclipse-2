@@ -240,7 +240,7 @@
     <string name="patch_diagnostics_running">جارٍ اختبار الرقعات داخل Instagram…</string>
     <string name="patch_diagnostics_no_instagram">ثبّت Instagram أو شغّله أولًا ثم أعد تشغيل التشخيص.</string>
     <string name="patch_diagnostics_no_reply">لم يردّ Instagram. ربما يكون مغلقًا، أو أوقفه Android مؤقتًا في الخلفية.</string>
-    <string name="patch_diagnostics_never_heard">لم يردّ Instagram، ولم يتلقَّ InstaEclipse منه أي شيء من قبل. إذا كان مفتوحًا، فربما لا يعمل InstaEclipse داخله: فعّله لـ Instagram في LSPosed (روت)، أو رقّع Instagram في InstaEclipse (بدون روت).</string>
+    <string name="patch_diagnostics_never_heard">لم يردّ Instagram، ولم يتلقَّ InstaEclipse منه أي شيء من قبل. إذا كان مفتوحًا، فربما لا يعمل InstaEclipse داخله: فعّله لـ Instagram في Vector (روت)، أو رقّع Instagram في InstaEclipse (بدون روت).</string>
     <string name="patch_diagnostics_last_report">آخر تقرير أرسله كان في %1$s.</string>
     <string name="patch_diagnostics_other_copy">أرسل %1$s تقريرًا أحدث من %2$s. إذا كان هذا هو الذي تستخدمه، فاختره في الرئيسية.</string>
     <string name="patch_diagnostics_untrusted">لا يتواصل InstaEclipse مع نسخة Instagram هذه حتى توافق عليها في نسخ Instagram.</string>
@@ -357,7 +357,7 @@
     <string name="home_not_working">لا يعمل</string>
     <string name="home_no_instagram">Instagram غير مثبّت</string>
     <string name="home_no_instagram_sub">احصل على الإصدار المختبَر أدناه</string>
-    <string name="home_needs_framework">إطار Xposed لديك قديم جدًا</string>
+    <string name="home_needs_framework">يحتاج InstaEclipse إلى Vector 2.2 أو أحدث. حدّثه ثم أعد تشغيل هاتفك.</string>
     <string name="home_instagram_version">Instagram %1$s</string>
     <string name="home_untested">%1$s، لم يُختبر بعد</string>
     <string name="home_open_instagram">فتح Instagram</string>
@@ -533,7 +533,7 @@
     <string name="patch_before_body">في المرة الأولى يجب إزالة Instagram الذي لديك، لأن للنسخة المرقّعة توقيعًا مختلفًا. ثم تسجّل الدخول مرة أخرى. أما الترقيعات اللاحقة فتحتفظ بتسجيل دخولك. فعّل الروابط الافتراضية بعد ذلك.</string>
     <string name="help_wrong">هناك مشكلة؟</string>
     <string name="help_crash">Instagram يتعطل أو لا يفتح</string>
-    <string name="help_crash_body">أعد تشغيل Instagram أولًا. بعد تعطلات متكررة يوقف InstaEclipse ميزاته مؤقتًا ليتمكن Instagram من الفتح مجددًا.\n\nإذا استمر التعطل، فأوقف InstaEclipse في Vector. فإذا فتح Instagram حينها، فأبلغ عن المشكلة وأرفق السجل.</string>
+    <string name="help_crash_body">أعد تشغيل Instagram أولًا. بعد تعطلات متكررة يوقف InstaEclipse ميزاته مؤقتًا ليتمكن Instagram من الفتح مجددًا، وتُظهر الرئيسية ذلك.\n\nمع الروت: إذا استمر التعطل، فأوقف InstaEclipse في Vector.\n\nبدون روت: InstaEclipse مدمج في Instagram المرقّع. إذا استمر التعطل، فاحذف Instagram المرقّع وثبّت Instagram من الحصول على Instagram (ستسجّل الدخول من جديد).\n\nإذا فتح Instagram حينها، فأبلغ عن المشكلة وأرسل السجل.</string>
     <string name="help_not_loading">InstaEclipse لا يُحمَّل</string>
     <string name="help_not_loading_body">مع الروت: افتح Vector وفعّل InstaEclipse وحدّد Instagram ثم أعد تشغيل Instagram.\n\nدون روت: لا يستطيع Instagram العادي تحميل InstaEclipse. استخدم ترقيع Instagram.</string>
     <string name="help_one">توقفت ميزة واحدة عن العمل</string>
@@ -644,8 +644,8 @@
     <string name="ig_focus_lock_none">فعّل مفتاحًا واحدًا على الأقل أولًا</string>
     <string name="ig_focus_lock_confirm">القفل لمدة %1$s؟ لا يمكنك التراجع عن ذلك حتى ينتهي الوقت.</string>
     <string name="ig_focus_lock_locked_toast">قفل التركيز مفعّل لـ %1$s إضافية</string>
-    <string name="home_framework_unsupported_title">إطار عمل غير مدعوم</string>
-    <string name="home_framework_unsupported_message">يحتاج InstaEclipse في الإصدار 1.0.0 إلى إطار عمل حديث (libxposed API 102). حدّث تطبيق إطار العمل ثم أعد فتح Instagram. لا توجد ميزات مفعّلة داخل Instagram حاليًا.</string>
+    <string name="home_framework_unsupported_title">إصدار Vector قديم جدًا</string>
+    <string name="home_framework_unsupported_message">يحتاج InstaEclipse إلى Vector 2.2 أو أحدث. حدّثه ثم أعد تشغيل هاتفك.</string>
     <string name="glass_v7_detected_title">تطبيقات Instagram المكتشفة</string>
     <string name="home_restart_confirm">هل تريد إعادة تشغيل Instagram الآن؟ قد يضيع أي شيء غير محفوظ في التطبيق (المسودات وعمليات الرفع الجارية).</string>
     <string name="logs_empty_no_target_body">ثبّت تطبيق Instagram مدعومًا وافتحه مرة واحدة مع تفعيل InstaEclipse في Vector، ثم عُد إلى هنا واضغط تحديث.</string>
