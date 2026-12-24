@@ -626,4 +626,17 @@
     <string name="sb_look_plain_note">إنستغرام يرسم هذا بنفسه، لذلك لا تعمل أي شخصية هنا. اختر ثلاثي الأبعاد أو مسطّح لاختيار واحدة.</string>
     <string name="sb_pack_open">مفتوح</string>
     <string name="sb_pack_closed">مغلق</string>
+    <string name="patch_clone">تثبيت كتطبيق منفصل</string>
+    <string name="patch_clone_sub">يبقى Instagram الرسمي وتُضاف نسخة ثانية</string>
+    <string name="patch_clone_limits">النسخة باسم آخر قد لا تصلها الإشعارات، وقد لا يعمل فيها تسجيل الدخول بفيسبوك أو كلمات المرور المحفوظة أو مفاتيح المرور، والروابط من التطبيقات الأخرى تفتح Instagram الرسمي.</string>
+    <string name="patch_clone_pkg">اسم الحزمة</string>
+    <string name="patch_clone_label">الاسم على الشاشة الرئيسية</string>
+    <string name="patch_clone_label_hint">Instagram 2</string>
+    <string name="patch_clone_label_sub">اتركه فارغًا ليبقى اسم Instagram</string>
+    <string name="patch_clone_err_empty">أدخل اسم الحزمة</string>
+    <string name="patch_clone_err_invalid">استخدم حروفًا وأرقامًا ونقاطًا، مثل com.example.instagram</string>
+    <string name="patch_clone_err_official">هذا هو Instagram الرسمي. اختر اسمًا آخر.</string>
+    <string name="patch_clone_err_ours">هذا الاسم يخص InstaEclipse.</string>
+    <string name="patch_clone_err_taken">تطبيق آخر على هذا الهاتف يستخدم هذا الاسم.</string>
+    <string name="patch_clone_update">يحدّث نسختك التي تحمل هذا الاسم. يبقى تسجيل دخولك.</string>
 </resources>

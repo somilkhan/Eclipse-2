@@ -922,4 +922,17 @@ Stay on this screen until it finishes.</string>
     <string name="sb_look_plain_note">Instagram draws this one, so no characters run here. Choose 3D or Flat to pick one.</string>
     <string name="sb_pack_open">Open</string>
     <string name="sb_pack_closed">Closed</string>
+    <string name="patch_clone">Install as a separate app</string>
+    <string name="patch_clone_sub">Keeps the official Instagram and adds a second one</string>
+    <string name="patch_clone_limits">A copy under another name may not get push notifications, Facebook login, saved passwords or passkeys, and links from other apps open the official Instagram.</string>
+    <string name="patch_clone_pkg">Package name</string>
+    <string name="patch_clone_label">Name on the home screen</string>
+    <string name="patch_clone_label_hint">Instagram 2</string>
+    <string name="patch_clone_label_sub">Leave empty to keep Instagram\'s name</string>
+    <string name="patch_clone_err_empty">Enter a package name</string>
+    <string name="patch_clone_err_invalid">Use letters, numbers and dots, like com.example.instagram</string>
+    <string name="patch_clone_err_official">That\'s the official Instagram. Pick another name.</string>
+    <string name="patch_clone_err_ours">That name belongs to InstaEclipse.</string>
+    <string name="patch_clone_err_taken">Another app on this phone already uses that name.</string>
+    <string name="patch_clone_update">Updates your copy with this name. Your login stays.</string>
 </resources>

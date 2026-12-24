@@ -653,4 +653,17 @@
     <string name="sb_look_plain_note">Αυτό το σχεδιάζει το Instagram, οπότε δεν τρέχει κανένας χαρακτήρας εδώ. Διάλεξε 3D ή Επίπεδο για να επιλέξεις έναν.</string>
     <string name="sb_pack_open">Ανοιχτό</string>
     <string name="sb_pack_closed">Κλειστό</string>
+    <string name="patch_clone">Εγκατάσταση ως ξεχωριστή εφαρμογή</string>
+    <string name="patch_clone_sub">Κρατά το επίσημο Instagram και προσθέτει ένα δεύτερο</string>
+    <string name="patch_clone_limits">Ένα αντίγραφο με άλλο όνομα μπορεί να μην παίρνει ειδοποιήσεις, σύνδεση με Facebook, αποθηκευμένους κωδικούς ή κλειδιά πρόσβασης, και οι σύνδεσμοι από άλλες εφαρμογές ανοίγουν το επίσημο Instagram.</string>
+    <string name="patch_clone_pkg">Όνομα πακέτου</string>
+    <string name="patch_clone_label">Όνομα στην αρχική οθόνη</string>
+    <string name="patch_clone_label_hint">Instagram 2</string>
+    <string name="patch_clone_label_sub">Αφήστε το κενό για να μείνει το όνομα του Instagram</string>
+    <string name="patch_clone_err_empty">Γράψτε ένα όνομα πακέτου</string>
+    <string name="patch_clone_err_invalid">Χρησιμοποιήστε γράμματα, αριθμούς και τελείες, π.χ. com.example.instagram</string>
+    <string name="patch_clone_err_official">Αυτό είναι το επίσημο Instagram. Διαλέξτε άλλο όνομα.</string>
+    <string name="patch_clone_err_ours">Αυτό το όνομα ανήκει στο InstaEclipse.</string>
+    <string name="patch_clone_err_taken">Άλλη εφαρμογή σε αυτό το τηλέφωνο χρησιμοποιεί ήδη αυτό το όνομα.</string>
+    <string name="patch_clone_update">Ενημερώνει το αντίγραφό σας με αυτό το όνομα. Μένετε συνδεδεμένοι.</string>
 </resources>

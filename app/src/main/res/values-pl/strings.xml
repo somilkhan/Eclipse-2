@@ -669,4 +669,17 @@ Pozostań na tym ekranie do zakończenia.</string>
     <string name="sb_look_plain_note">To rysuje sam Instagram, więc nie działa tu żadna postać. Wybierz 3D lub Płaski, aby ją wybrać.</string>
     <string name="sb_pack_open">Otwarte</string>
     <string name="sb_pack_closed">Zamknięte</string>
+    <string name="patch_clone">Zainstaluj jako osobną aplikację</string>
+    <string name="patch_clone_sub">Zostawia oficjalny Instagram i dodaje drugi</string>
+    <string name="patch_clone_limits">Kopia pod inną nazwą może nie dostawać powiadomień, logowania przez Facebooka, zapisanych haseł ani kluczy dostępu, a linki z innych aplikacji otwierają oficjalny Instagram.</string>
+    <string name="patch_clone_pkg">Nazwa pakietu</string>
+    <string name="patch_clone_label">Nazwa na ekranie głównym</string>
+    <string name="patch_clone_label_hint">Instagram 2</string>
+    <string name="patch_clone_label_sub">Zostaw puste, by zachować nazwę Instagrama</string>
+    <string name="patch_clone_err_empty">Wpisz nazwę pakietu</string>
+    <string name="patch_clone_err_invalid">Użyj liter, cyfr i kropek, np. com.example.instagram</string>
+    <string name="patch_clone_err_official">To oficjalny Instagram. Wybierz inną nazwę.</string>
+    <string name="patch_clone_err_ours">Ta nazwa należy do InstaEclipse.</string>
+    <string name="patch_clone_err_taken">Inna aplikacja na tym telefonie już używa tej nazwy.</string>
+    <string name="patch_clone_update">Aktualizuje Twoją kopię o tej nazwie. Pozostajesz zalogowany.</string>
 </resources>

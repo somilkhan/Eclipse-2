@@ -629,4 +629,17 @@ Stanna på den här skärmen tills det är klart.</string>
     <string name="sb_look_plain_note">Instagram ritar den här själv, så ingen figur körs här. Välj 3D eller Platt för att välja en.</string>
     <string name="sb_pack_open">Öppen</string>
     <string name="sb_pack_closed">Stängd</string>
+    <string name="patch_clone">Installera som separat app</string>
+    <string name="patch_clone_sub">Behåller officiella Instagram och lägger till ett till</string>
+    <string name="patch_clone_limits">En kopia med ett annat namn kanske inte får aviseringar, Facebook-inloggning, sparade lösenord eller nycklar, och länkar från andra appar öppnar officiella Instagram.</string>
+    <string name="patch_clone_pkg">Paketnamn</string>
+    <string name="patch_clone_label">Namn på hemskärmen</string>
+    <string name="patch_clone_label_hint">Instagram 2</string>
+    <string name="patch_clone_label_sub">Lämna tomt för att behålla Instagrams namn</string>
+    <string name="patch_clone_err_empty">Ange ett paketnamn</string>
+    <string name="patch_clone_err_invalid">Använd bokstäver, siffror och punkter, som com.example.instagram</string>
+    <string name="patch_clone_err_official">Det är officiella Instagram. Välj ett annat namn.</string>
+    <string name="patch_clone_err_ours">Det namnet tillhör InstaEclipse.</string>
+    <string name="patch_clone_err_taken">En annan app på telefonen använder redan det namnet.</string>
+    <string name="patch_clone_update">Uppdaterar din kopia med det här namnet. Du förblir inloggad.</string>
 </resources>

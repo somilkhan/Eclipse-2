@@ -628,4 +628,17 @@
     <string name="sb_look_plain_note">這裡由 Instagram 自己繪製，所以不會執行任何角色。選擇 3D 或平面即可挑選角色。</string>
     <string name="sb_pack_open">已展開</string>
     <string name="sb_pack_closed">已收合</string>
+    <string name="patch_clone">安裝為獨立應用程式</string>
+    <string name="patch_clone_sub">保留官方 Instagram，再新增一個</string>
+    <string name="patch_clone_limits">以其他名稱安裝的副本可能收不到推播通知，也可能無法用 Facebook 登入、使用已儲存的密碼或密碼金鑰，其他應用程式中的連結會開啟官方 Instagram。</string>
+    <string name="patch_clone_pkg">套件名稱</string>
+    <string name="patch_clone_label">主畫面上的名稱</string>
+    <string name="patch_clone_label_hint">Instagram 2</string>
+    <string name="patch_clone_label_sub">留空則沿用 Instagram 的名稱</string>
+    <string name="patch_clone_err_empty">請輸入套件名稱</string>
+    <string name="patch_clone_err_invalid">請使用字母、數字和點，例如 com.example.instagram</string>
+    <string name="patch_clone_err_official">這是官方 Instagram 的套件名稱，請換一個。</string>
+    <string name="patch_clone_err_ours">這個名稱屬於 InstaEclipse。</string>
+    <string name="patch_clone_err_taken">此手機上已有其他應用程式使用這個名稱。</string>
+    <string name="patch_clone_update">將更新使用此名稱的副本，登入狀態會保留。</string>
 </resources>

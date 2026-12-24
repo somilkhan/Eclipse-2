@@ -651,4 +651,17 @@
     <string name="sb_look_plain_note">אינסטגרם מצייר את זה בעצמו, אז אף דמות לא פועלת כאן. בחרו תלת־ממד או שטוח כדי לבחור אחת.</string>
     <string name="sb_pack_open">פתוח</string>
     <string name="sb_pack_closed">סגור</string>
+    <string name="patch_clone">התקנה כאפליקציה נפרדת</string>
+    <string name="patch_clone_sub">Instagram הרשמי נשאר ונוסף עותק שני</string>
+    <string name="patch_clone_limits">עותק בשם אחר עלול לא לקבל התראות, התחברות עם Facebook, סיסמאות שמורות או מפתחות גישה, וקישורים מאפליקציות אחרות נפתחים ב-Instagram הרשמי.</string>
+    <string name="patch_clone_pkg">שם החבילה</string>
+    <string name="patch_clone_label">השם במסך הבית</string>
+    <string name="patch_clone_label_hint">Instagram 2</string>
+    <string name="patch_clone_label_sub">השאר ריק כדי לשמור על השם של Instagram</string>
+    <string name="patch_clone_err_empty">הזן שם חבילה</string>
+    <string name="patch_clone_err_invalid">השתמש באותיות, מספרים ונקודות, כמו com.example.instagram</string>
+    <string name="patch_clone_err_official">זה Instagram הרשמי. בחר שם אחר.</string>
+    <string name="patch_clone_err_ours">השם הזה שייך ל-InstaEclipse.</string>
+    <string name="patch_clone_err_taken">אפליקציה אחרת בטלפון כבר משתמשת בשם הזה.</string>
+    <string name="patch_clone_update">מעדכן את העותק שלך בשם הזה. ההתחברות נשמרת.</string>
 </resources>

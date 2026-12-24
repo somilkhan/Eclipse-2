@@ -667,4 +667,17 @@
     <string name="sb_look_plain_note">Bunu Instagram kendisi çiziyor, bu yüzden burada hiçbir karakter çalışmaz. Birini seçmek için 3D veya Düz\'ü seçin.</string>
     <string name="sb_pack_open">Açık</string>
     <string name="sb_pack_closed">Kapalı</string>
+    <string name="patch_clone">Ayrı uygulama olarak yükle</string>
+    <string name="patch_clone_sub">Resmi Instagram kalır, ikinci bir tane eklenir</string>
+    <string name="patch_clone_limits">Başka adla yüklenen kopya bildirim almayabilir, Facebook ile giriş, kayıtlı şifreler veya geçiş anahtarları çalışmayabilir ve diğer uygulamalardan gelen bağlantılar resmi Instagram\'ı açar.</string>
+    <string name="patch_clone_pkg">Paket adı</string>
+    <string name="patch_clone_label">Ana ekrandaki ad</string>
+    <string name="patch_clone_label_hint">Instagram 2</string>
+    <string name="patch_clone_label_sub">Instagram\'ın kendi adı kalsın diye boş bırak</string>
+    <string name="patch_clone_err_empty">Bir paket adı gir</string>
+    <string name="patch_clone_err_invalid">Harf, rakam ve nokta kullan, örneğin com.example.instagram</string>
+    <string name="patch_clone_err_official">Bu resmi Instagram. Başka bir ad seç.</string>
+    <string name="patch_clone_err_ours">Bu ad InstaEclipse\'e ait.</string>
+    <string name="patch_clone_err_taken">Bu telefondaki başka bir uygulama bu adı zaten kullanıyor.</string>
+    <string name="patch_clone_update">Bu adlı kopyanı günceller. Oturumun açık kalır.</string>
 </resources>
