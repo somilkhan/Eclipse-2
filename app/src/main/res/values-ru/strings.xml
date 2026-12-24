@@ -632,6 +632,7 @@
     <string name="patch_clone">Установить как отдельное приложение</string>
     <string name="patch_clone_sub">Официальный Instagram остаётся, добавляется второй</string>
     <string name="patch_clone_limits">Кое-что остаётся за официальным приложением: вход через Facebook и ключи доступа не работают (входите по имени пользователя и паролю), а менеджер паролей может попросить выбрать пароль Instagram вручную. Для ссылок после установки нужно включить один переключатель.</string>
+    <string name="patch_clone_root">На телефоне с root копия использует встроенный в неё InstaEclipse, поэтому в LSPosed ничего менять не нужно.</string>
     <string name="patch_clone_pkg">Имя пакета</string>
     <string name="patch_clone_label">Название на главном экране</string>
     <string name="patch_clone_label_hint">Instagram 2</string>

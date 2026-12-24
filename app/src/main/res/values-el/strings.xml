@@ -656,6 +656,7 @@
     <string name="patch_clone">Εγκατάσταση ως ξεχωριστή εφαρμογή</string>
     <string name="patch_clone_sub">Κρατά το επίσημο Instagram και προσθέτει ένα δεύτερο</string>
     <string name="patch_clone_limits">Κάποια πράγματα μένουν στην επίσημη εφαρμογή: η σύνδεση με Facebook και τα passkeys δεν λειτουργούν (χρησιμοποίησε όνομα χρήστη και κωδικό), και η διαχείριση κωδικών μπορεί να σου ζητήσει να διαλέξεις μόνος σου τον κωδικό του Instagram. Οι σύνδεσμοι θέλουν έναν διακόπτη μετά την εγκατάσταση.</string>
+    <string name="patch_clone_root">Σε τηλέφωνο με root το αντίγραφο χρησιμοποιεί το ενσωματωμένο InstaEclipse, οπότε τίποτα δεν αλλάζει στο LSPosed.</string>
     <string name="patch_clone_pkg">Όνομα πακέτου</string>
     <string name="patch_clone_label">Όνομα στην αρχική οθόνη</string>
     <string name="patch_clone_label_hint">Instagram 2</string>

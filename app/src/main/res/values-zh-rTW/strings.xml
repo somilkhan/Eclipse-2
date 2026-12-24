@@ -631,6 +631,7 @@
     <string name="patch_clone">安裝為獨立應用程式</string>
     <string name="patch_clone_sub">保留官方 Instagram，再新增一個</string>
     <string name="patch_clone_limits">有些功能仍屬於官方應用程式：「使用 Facebook 登入」和密碼金鑰無法使用（請用使用者名稱和密碼登入），密碼管理工具可能需要你自行選擇 Instagram 密碼。連結需要在安裝後開啟一個開關。</string>
+    <string name="patch_clone_root">在已 root 的手機上，副本使用其內建的 InstaEclipse，因此 LSPosed 中不需要任何變更。</string>
     <string name="patch_clone_pkg">套件名稱</string>
     <string name="patch_clone_label">主畫面上的名稱</string>
     <string name="patch_clone_label_hint">Instagram 2</string>

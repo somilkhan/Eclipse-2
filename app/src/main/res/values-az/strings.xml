@@ -633,6 +633,7 @@
     <string name="patch_clone">Ayrı tətbiq kimi quraşdır</string>
     <string name="patch_clone_sub">Rəsmi Instagram qalır, ikincisi əlavə olunur</string>
     <string name="patch_clone_limits">Bəzi şeylər rəsmi tətbiqdə qalır: Facebook ilə giriş və giriş açarları işləmir (istifadəçi adı və şifrədən istifadə edin), şifrə meneceriniz Instagram şifrəsini özünüz seçməyinizi istəyə bilər. Keçidlər üçün quraşdırmadan sonra bir seçimi yandırmaq lazımdır.</string>
+    <string name="patch_clone_root">Root olunmuş telefonda nüsxə öz içindəki InstaEclipse-dən istifadə edir, ona görə LSPosed-də heç nə dəyişmir.</string>
     <string name="patch_clone_pkg">Paket adı</string>
     <string name="patch_clone_label">Əsas ekrandakı ad</string>
     <string name="patch_clone_label_hint">Instagram 2</string>

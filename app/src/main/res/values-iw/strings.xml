@@ -654,6 +654,7 @@
     <string name="patch_clone">התקנה כאפליקציה נפרדת</string>
     <string name="patch_clone_sub">Instagram הרשמי נשאר ונוסף עותק שני</string>
     <string name="patch_clone_limits">חלק מהדברים נשארים עם האפליקציה הרשמית: התחברות עם פייסבוק ומפתחות גישה לא עובדים (השתמש בשם משתמש וסיסמה), ומנהל הסיסמאות עשוי לבקש ממך לבחור בעצמך את סיסמת Instagram. קישורים דורשים הפעלה של מתג אחד אחרי ההתקנה.</string>
+    <string name="patch_clone_root">בטלפון עם רוט העותק משתמש ב-InstaEclipse שמובנה בו, כך ששום דבר לא משתנה ב-LSPosed.</string>
     <string name="patch_clone_pkg">שם החבילה</string>
     <string name="patch_clone_label">השם במסך הבית</string>
     <string name="patch_clone_label_hint">Instagram 2</string>

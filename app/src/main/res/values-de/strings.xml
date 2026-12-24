@@ -634,6 +634,7 @@ Bleibe auf diesem Bildschirm, bis es fertig ist.</string>
     <string name="patch_clone">Als separate App installieren</string>
     <string name="patch_clone_sub">Das offizielle Instagram bleibt, ein zweites kommt dazu</string>
     <string name="patch_clone_limits">Manches bleibt bei der offiziellen App: Mit Facebook anmelden und Passkeys gehen nicht (nimm Benutzername und Passwort), und dein Passwortmanager lässt dich das Instagram-Passwort eventuell selbst auswählen. Für Links musst du nach der Installation einen Schalter umlegen.</string>
+    <string name="patch_clone_root">Auf einem gerooteten Handy nutzt die Kopie das eingebaute InstaEclipse, in LSPosed ändert sich also nichts.</string>
     <string name="patch_clone_pkg">Paketname</string>
     <string name="patch_clone_label">Name auf dem Startbildschirm</string>
     <string name="patch_clone_label_hint">Instagram 2</string>

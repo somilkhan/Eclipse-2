@@ -670,6 +670,7 @@
     <string name="patch_clone">Ayrı uygulama olarak yükle</string>
     <string name="patch_clone_sub">Resmi Instagram kalır, ikinci bir tane eklenir</string>
     <string name="patch_clone_limits">Bazı şeyler resmi uygulamada kalır: Facebook ile giriş ve geçiş anahtarları çalışmaz (kullanıcı adı ve şifrenizi kullanın), şifre yöneticiniz Instagram şifresini kendiniz seçmenizi isteyebilir. Bağlantılar için kurulumdan sonra bir anahtarı açmak gerekir.</string>
+    <string name="patch_clone_root">Root\'lu telefonda kopya kendi içindeki InstaEclipse\'i kullanır, bu yüzden LSPosed\'de hiçbir şey değişmez.</string>
     <string name="patch_clone_pkg">Paket adı</string>
     <string name="patch_clone_label">Ana ekrandaki ad</string>
     <string name="patch_clone_label_hint">Instagram 2</string>

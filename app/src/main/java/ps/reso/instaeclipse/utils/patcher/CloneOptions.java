@@ -52,7 +52,8 @@ final class CloneOptions {
                 });
         group.addView(toggle);
 
-        TextView limits = Ui.text(ctx, R.style.TextAppearance_IE_M3_Support, ctx.getString(R.string.patch_clone_limits));
+        TextView limits = Ui.text(ctx, R.style.TextAppearance_IE_M3_Support, ctx.getString(R.string.patch_clone_limits)
+                + " " + ctx.getString(R.string.patch_clone_root));
         int p = Ui.dp(ctx, 16);
         limits.setPadding(p, Ui.dp(ctx, 12), p, Ui.dp(ctx, 12));
         group.addView(limits, Ui.matchWrap());

@@ -635,6 +635,7 @@
     <string name="patch_clone">Instalar como app aparte</string>
     <string name="patch_clone_sub">Mantiene el Instagram oficial y añade un segundo</string>
     <string name="patch_clone_limits">Algunas cosas se quedan con la app oficial: Iniciar sesión con Facebook y las llaves de acceso no funcionan (usa tu usuario y contraseña) y tu gestor de contraseñas puede pedirte que elijas tú la contraseña de Instagram. Los enlaces necesitan activar una opción tras instalar.</string>
+    <string name="patch_clone_root">En un teléfono con root, la copia usa el InstaEclipse que lleva dentro, así que no cambia nada en LSPosed.</string>
     <string name="patch_clone_pkg">Nombre del paquete</string>
     <string name="patch_clone_label">Nombre en la pantalla de inicio</string>
     <string name="patch_clone_label_hint">Instagram 2</string>

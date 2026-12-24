@@ -632,6 +632,7 @@ Stanna på den här skärmen tills det är klart.</string>
     <string name="patch_clone">Installera som separat app</string>
     <string name="patch_clone_sub">Behåller officiella Instagram och lägger till ett till</string>
     <string name="patch_clone_limits">Vissa saker stannar hos den officiella appen: Logga in med Facebook och nyckelkoder fungerar inte (använd användarnamn och lösenord), och din lösenordshanterare kan be dig välja Instagram-lösenordet själv. Länkar kräver ett reglage efter installationen.</string>
+    <string name="patch_clone_root">På en rootad telefon använder kopian sitt inbyggda InstaEclipse, så inget ändras i LSPosed.</string>
     <string name="patch_clone_pkg">Paketnamn</string>
     <string name="patch_clone_label">Namn på hemskärmen</string>
     <string name="patch_clone_label_hint">Instagram 2</string>
