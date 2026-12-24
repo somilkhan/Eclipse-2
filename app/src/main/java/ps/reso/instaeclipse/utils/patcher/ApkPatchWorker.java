@@ -186,6 +186,21 @@ public final class ApkPatchWorker {
         return this;
     }
 
+    private volatile String clonePkg;
+    private volatile String cloneLabel;
+
+    /**
+     * Installs as a separate app: the patched Instagram gets package name {@code pkg} and,
+     * when {@code label} isn't blank, that name on the launcher. Null {@code pkg} patches
+     * Instagram as itself.
+     */
+    public ApkPatchWorker cloneAs(@androidx.annotation.Nullable String pkg,
+                                  @androidx.annotation.Nullable String label) {
+        clonePkg = pkg == null ? null : pkg.trim();
+        cloneLabel = label;
+        return this;
+    }
+
     /**
      * Stops as soon as it is safe: between steps and parts, and inside the patch library's long
      * file write, which is cut short (its half-written files are deleted afterwards).
@@ -352,7 +367,11 @@ public final class ApkPatchWorker {
                 postFailure(rejectionRes(verdict.rejection));
                 return;
             }
-            if (!versionAllowed(parsed)) {
+            String clone = clonePkg;
+            String label = cloneLabel;
+            // The package the patched app is installed under: the clone's name when making one.
+            String targetPkg = clone != null ? clone : pkg;
+            if (!versionAllowed(parsed, targetPkg)) {
                 postCancelled();
                 return;
             }
@@ -365,6 +384,27 @@ public final class ApkPatchWorker {
                 return;
             }
             if (!trustedSource(pkg, isBundle ? stagedFiles : Collections.singletonList(input))) return;
+            if (clone != null) {
+                // Only after the checks above, which judge the file as Instagram made it.
+                CloneRename.Problem problem = CloneRename.checkName(clone);
+                if (problem != CloneRename.Problem.NONE) {
+                    log("clone rename refused: " + problem + " pkg=" + clone);
+                    postFailure(ps.reso.instaeclipse.R.string.patcher_status_failed, "bad package name");
+                    return;
+                }
+                int changes = 0;
+                List<File> parts = isBundle ? stagedFiles : Collections.singletonList(input);
+                for (File part : parts) {
+                    if (cancelled.get()) { postCancelled(); return; }
+                    CloneRename.Result renamed = CloneRename.renameApk(part, pkg, clone, label);
+                    changes += renamed.changes.size();
+                    if (!renamed.foreignPermissions.isEmpty()) {
+                        log("clone renamed permissions defined outside the package: "
+                                + renamed.foreignPermissions);
+                    }
+                }
+                log("clone rename to " + clone + " parts=" + parts.size() + " changes=" + changes);
+            }
 
             File module = ownApkFile();
             if (module == null || !module.isFile()) {
@@ -374,7 +414,7 @@ public final class ApkPatchWorker {
             }
 
             step(PatchSteps.Step.PATCH);
-            log("patch start inputBytes=" + input.length() + " pkg=" + pkg
+            log("patch start inputBytes=" + input.length() + " pkg=" + targetPkg
                     + " bundle=" + isBundle);
             File assetsDir = new File(workDir, ASSETS_DIR_NAME);
             //noinspection ResultOfMethodCallIgnored
@@ -458,7 +498,7 @@ public final class ApkPatchWorker {
             File patched = outputs.get(0);
 
             step(PatchSteps.Step.PATCH, context.getString(ps.reso.instaeclipse.R.string.patcher_status_verifying), -1);
-            String verifyDetail = verifyResult(patched, pkg, metaLoaderBytes);
+            String verifyDetail = verifyResult(patched, targetPkg, metaLoaderBytes);
             if (verifyDetail != null) {
                 log("verify failed: " + verifyDetail
                         + " file=" + patched.getAbsolutePath());
@@ -467,7 +507,7 @@ public final class ApkPatchWorker {
                 return;
             }
             step(PatchSteps.Step.SIGN, null, 0);
-            String signDetail = sign(outputs, pkg);
+            String signDetail = sign(outputs, targetPkg);
             if (signDetail != null) {
                 log("signing check failed: " + signDetail);
                 postFailure(ps.reso.instaeclipse.R.string.patcher_status_verify_failed, signDetail);
@@ -520,7 +560,7 @@ public final class ApkPatchWorker {
             long code = parsed.getLongVersionCode();
             PatchedCopy.Result saved = copy;
             ok = true;
-            main.post(() -> listener.onSuccess(success, pkg, version, code, saved));
+            main.post(() -> listener.onSuccess(success, targetPkg, version, code, saved));
         } catch (PatchCancelled e) {
             postCancelled();
         } catch (Throwable e) {
@@ -555,15 +595,16 @@ public final class ApkPatchWorker {
 
     /**
      * Reads the version from the file itself and, when InstaEclipse wasn't checked on it or it is
-     * older than the Instagram on the phone, waits for the user's answer. False when they stop.
+     * older than the copy on the phone it would replace ({@code installedPkg}, the clone's name
+     * when making one), waits for the user's answer. False when they stop.
      */
-    private boolean versionAllowed(PackageInfo parsed) {
+    private boolean versionAllowed(PackageInfo parsed, String installedPkg) {
         String version = parsed.versionName;
         long code = parsed.getLongVersionCode();
         String installedVersion = null;
         long installedCode = -1;
         try {
-            PackageInfo have = context.getPackageManager().getPackageInfo(parsed.packageName, 0);
+            PackageInfo have = context.getPackageManager().getPackageInfo(installedPkg, 0);
             installedVersion = have.versionName;
             installedCode = have.getLongVersionCode();
         } catch (PackageManager.NameNotFoundException ignored) {
