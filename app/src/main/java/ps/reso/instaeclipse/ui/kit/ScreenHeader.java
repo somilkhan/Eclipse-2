@@ -59,7 +59,8 @@ public final class ScreenHeader {
             if (room <= 0 || r - l == or - ol) return;
             float size = shrunkSize(t.getText().toString(), room, full, t.getPaint());
             if (Math.abs(size - t.getTextSize()) > 0.5f) {
-                t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size);
+                // After this layout pass: a size change inside it keeps the old two-line height.
+                t.post(() -> t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size));
             }
         });
     }
