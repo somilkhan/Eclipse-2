@@ -41,6 +41,8 @@ public final class StoryBarHook {
     private static final List<RectF> FILLED = new ArrayList<>();
     private static final Map<View, Boolean> ROOMY = Collections.synchronizedMap(new WeakHashMap<>());
     private static volatile boolean loggedDraw, loggedFailure, loggedRoom;
+    /** True while our own recorded draw runs: some frameworks run the hook again for it, which must not touch the shared recorder. */
+    private static boolean recording;
 
     public void install(ClassLoader cl) {
         try {
@@ -51,9 +53,11 @@ public final class StoryBarHook {
                 protected void beforeHookedMethod(MethodHookParam param) {
                     int style = FeatureFlags.seekBarDesign(FeatureFlags.seekBarStory);
                     if (style <= 0 || FeatureFlags.storyBarLook == StoryBarArt.LOOK_PLAIN || !(param.args[0] instanceof Canvas)) return;
+                    if (recording || param.args[0] == REC) return;   // re-entered from our own replay: let the original run
                     JitGuard.tick(param.method);
                     View v = (View) param.thisObject;
                     Canvas real = (Canvas) param.args[0];
+                    recording = true;
                     try {
                         REC.begin(real);
                         XposedBridge.invokeOriginalMethod(param.method, v, new Object[]{REC});
@@ -66,6 +70,7 @@ public final class StoryBarHook {
                         }
                     } finally {
                         REC.end();
+                        recording = false;
                     }
                 }
             });
