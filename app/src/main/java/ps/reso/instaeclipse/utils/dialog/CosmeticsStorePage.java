@@ -238,7 +238,7 @@ public final class CosmeticsStorePage {
                     if (iv.getDrawable() == null) iv.setImageBitmap(b);
                 } else if (!loading.contains(id) && !failed.contains(id)) {
                     CosmeticCatalog.Item it = itemById(id);
-                    if (it != null) loadPreview(it, minSide);
+                    if (it != null && it.preview() != null) loadPreview(it, minSide);
                 }
             } else if (iv.getDrawable() != null || previews.containsKey(id)) {
                 iv.setImageDrawable(null);          // far away: let the bitmap go
@@ -462,7 +462,7 @@ public final class CosmeticsStorePage {
                 btn.setContentDescription(t(R.string.cos_store_cancel));
                 btn.setOnClickListener(v -> run.set(true));
                 btn.setTag("btn:" + it.id);
-            } else if (tooNew || needs13 && !installed) {
+            } else if (tooNew || needs13 && !installed && !it.isWallpaper()) {   // a live wallpaper still shows as a picture
                 btn = null;                          // the line under the name says why
             } else if (!installed) {
                 btn = button(t(R.string.cos_btn_download), true);
@@ -598,7 +598,7 @@ public final class CosmeticsStorePage {
 
     /** The preview at full size (from the cache, or fetched once) in a dialog with the details. */
     private void showPreview(CosmeticCatalog.Item it) {
-        PREVIEWS.execute(() -> {
+        new Thread(() -> {               // not behind the list's queue: the tapped picture comes first
             Bitmap full = null;
             try {
                 full = CosmeticCatalog.preview(act, it);
@@ -609,7 +609,7 @@ public final class CosmeticsStorePage {
             act.runOnUiThread(() -> {
                 if (sheet.isShowing()) showPreview(it, b);
             });
-        });
+        }, "ie-cosmetics-preview").start();
     }
 
     private void showPreview(CosmeticCatalog.Item it, Bitmap b) {

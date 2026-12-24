@@ -532,9 +532,16 @@ public final class CosmeticCatalog {
         long age = f.isFile() ? System.currentTimeMillis() - f.lastModified() : Long.MAX_VALUE;
         if ((now || age >= (fresh ? FRESH_MS : DAY_MS)) && available()) {
             try {
-                byte[] body = CosmeticsHttp.get(CosmeticsHttp.base() + "catalog.json", CATALOG_MAX);
-                Catalog c = parse(new String(body, StandardCharsets.UTF_8));
-                lastFetchFailed = false;
+                byte[] body;
+                Catalog c;
+                try {
+                    body = CosmeticsHttp.get(CosmeticsHttp.base() + "catalog.json", CATALOG_MAX);
+                    c = parse(new String(body, StandardCharsets.UTF_8));
+                    lastFetchFailed = false;
+                } catch (Throwable t) {
+                    lastFetchFailed = true;
+                    throw t;
+                }
                 if (c.version == 1) {
                     write(f, body);
                     return c;
@@ -544,7 +551,6 @@ public final class CosmeticCatalog {
                 //noinspection ResultOfMethodCallIgnored
                 if (f.isFile()) f.setLastModified(System.currentTimeMillis());
             } catch (Throwable t) {
-                lastFetchFailed = true;
                 ModuleLog.line(TAG + "catalog fetch: " + t);
             }
         }
@@ -618,13 +624,18 @@ public final class CosmeticCatalog {
         String[] names = dir.list();
         if (names == null) return;
         Set<String> keep = new HashSet<>();
-        for (Item it : c.items) {
+        List<Item> named = new ArrayList<>(c.items);
+        named.addAll(CosmeticStore.installedItems(ctx));    // downloads the catalog dropped still show theirs
+        for (Item it : named) {
             FileRef p = it.preview();
             if (p != null) keep.add(p.path.replace('/', '_'));
         }
+        long now = System.currentTimeMillis();
         for (String n : stalePreviews(names, keep)) {
+            File f = new File(dir, n);
+            if (n.endsWith(".tmp") && now - f.lastModified() < 10 * 60 * 1000L) continue;   // may be being written
             //noinspection ResultOfMethodCallIgnored
-            new File(dir, n).delete();
+            f.delete();
         }
     }
 

@@ -846,6 +846,12 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
     }
 
     private final java.util.Set<Integer> fetching = new java.util.HashSet<>();
+    /** Get more's pictures, apart from PACK_BG so downloads don't wait behind them. */
+    private static final java.util.concurrent.ExecutorService PICS = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "ie-pack-pictures");
+        t.setDaemon(true);
+        return t;
+    });
     private static final android.util.SparseArray<android.graphics.Bitmap> PACK_PREVIEWS = new android.util.SparseArray<>();
     private static final java.util.concurrent.ExecutorService PACK_BG = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "ie-pack-studio");
@@ -1073,34 +1079,31 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
                     offline = !net;
                     fill();
                 });
-                boolean missing = false;
+                // one task per picture on their own thread, so a Download tapped meanwhile isn't kept waiting
                 for (int st : styles) {
                     ps.reso.instaeclipse.ui.cosmetics.CosmeticCatalog.Item it = found.get(st);
                     if (it == null) continue;
-                    if (!dialog.isShowing()) return;
-                    android.graphics.Bitmap b = null;
-                    try {
-                        b = ps.reso.instaeclipse.ui.cosmetics.CosmeticCatalog.previewThumb(app, it, side, true);
-                    } catch (Throwable ignored) {
-                    }
-                    if (b == null) {
-                        missing = true;
-                        continue;
-                    }
-                    android.graphics.Bitmap done = b;
-                    runOnUiThread(() -> {
-                        if (isDestroyed() || !dialog.isShowing()) return;
-                        pictures.put(st, done);
-                        View r = rows.findViewWithTag("gm:" + st);
-                        if (r != null && r.findViewWithTag("pic") instanceof ImageView iv) iv.setImageBitmap(done);
+                    PICS.execute(() -> {
+                        if (!dialog.isShowing()) return;
+                        android.graphics.Bitmap b = null;
+                        try {
+                            b = ps.reso.instaeclipse.ui.cosmetics.CosmeticCatalog.previewThumb(app, it, side, true);
+                        } catch (Throwable ignored) {
+                        }
+                        android.graphics.Bitmap done = b;
+                        runOnUiThread(() -> {
+                            if (isDestroyed() || !dialog.isShowing()) return;
+                            if (done == null) {
+                                offline = true;
+                                showNote();
+                                return;
+                            }
+                            pictures.put(st, done);
+                            View r = rows.findViewWithTag("gm:" + st);
+                            if (r != null && r.findViewWithTag("pic") instanceof ImageView iv) iv.setImageBitmap(done);
+                        });
                     });
                 }
-                boolean anyMissing = missing;
-                runOnUiThread(() -> {
-                    if (isDestroyed() || !dialog.isShowing()) return;
-                    if (anyMissing) offline = true;
-                    showNote();
-                });
             });
         }
 
