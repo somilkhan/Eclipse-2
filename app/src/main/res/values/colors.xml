@@ -9,6 +9,8 @@
     <color name="green">#4CAF50</color>
     <color name="bottom_nav_icon">@color/ie_on_surface_variant</color>
     <color name="bottom_nav_icon_active">@color/ie_primary</color>
+    <!-- Notification round behind our status icon; one value, Android adjusts it for dark. -->
+    <color name="ie_notification">#9A3D58</color>
 
     <!-- Companion colours, dark. themes_light.xml holds the light values. Instagram's
          own theme engine is separate and never reads these. -->

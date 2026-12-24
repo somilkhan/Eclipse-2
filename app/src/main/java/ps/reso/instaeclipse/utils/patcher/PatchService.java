@@ -192,7 +192,8 @@ public final class PatchService extends Service {
     private static Notification.Builder builder(Context ctx) {
         Notification.Builder b = Build.VERSION.SDK_INT >= 26
                 ? new Notification.Builder(ctx, CHANNEL) : new Notification.Builder(ctx);
-        return b.setSmallIcon(R.drawable.ic_notification);
+        return b.setSmallIcon(R.drawable.ic_stat_instaeclipse)
+                .setColor(ctx.getColor(R.color.ie_notification));
     }
 
     private static void channel(Context ctx) {
