@@ -1447,8 +1447,15 @@ public final class PatcherActivity extends SubScreenActivity {
     /** Android won't replace it, and only the user may remove it: here first, then Android asks again. */
     private void askToRemove(int why) {
         String pkg = targetPackage();
-        // A separate copy never removes the official Instagram (its name can't be the official one).
-        if (cloneOn() && InstagramSignature.PACKAGE.equals(pkg)) return;
+        // A separate copy never removes the official Instagram, nor an app we can't see: Android hides
+        // most apps from us, so a name that looked free may belong to one. Only our own earlier copy
+        // (installed by us, so visible) may be removed.
+        if (cloneOn() && !mayRemoveClone(pkg)) {
+            problem(R.string.patch_clone, getString(R.string.patch_clone_err_taken), InstallProblem.Next.NONE);
+            ModuleLog.line("[patcher] separate app: not removing " + pkg + ", the name is taken");
+            show(Stage.OPTIONS);
+            return;
+        }
         com.google.android.material.dialog.MaterialAlertDialogBuilder b = GlassDialogs.builder(this)
                 .setTitle(R.string.get_remove_title).setMessage(why)
                 .setPositiveButton(R.string.get_remove, (d, w) -> {
@@ -1526,7 +1533,12 @@ public final class PatcherActivity extends SubScreenActivity {
             afterInstall();
         } else {
             flow.step(getString(R.string.patch_not_installed));
-            problem(R.string.patch_not_installed, problem.text(this), problem.kind.next);
+            if (cloneOn() && problem.kind.next == InstallProblem.Next.REMOVE_OLD
+                    && !mayRemoveClone(targetPackage())) {
+                // Another app (hidden from us) already has this name: pick another one, remove nothing.
+                problem(R.string.patch_not_installed, getString(R.string.patch_clone_err_taken),
+                        InstallProblem.Next.NONE);
+            } else problem(R.string.patch_not_installed, problem.text(this), problem.kind.next);
             announce(getString(R.string.patch_not_installed));
         }
         readPhone(() -> {
@@ -1535,6 +1547,18 @@ public final class PatcherActivity extends SubScreenActivity {
                     && CloneTrust.trust(this, phone.pkg)) refresh();
         });
         refresh();
+    }
+
+    /** Our own earlier copy under this name, installed by us and still visible: the only one we may remove. */
+    private boolean mayRemoveClone(String pkg) {
+        if (pkg == null || InstagramSignature.PACKAGE.equals(pkg)) return false;
+        if (!ps.reso.instaeclipse.utils.core.KnownInstagrams.clones(this).contains(pkg)) return false;
+        try {
+            getPackageManager().getPackageInfo(pkg, 0);
+            return true;
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            return false;
+        }
     }
 
     /** A copy under its own name was installed: patching a newer Instagram later updates the same one. */
@@ -1567,6 +1591,10 @@ public final class PatcherActivity extends SubScreenActivity {
                 ? View.GONE : View.VISIBLE);
         switch (next) {
             case REMOVE_OLD:
+                if (cloneOn() && !mayRemoveClone(targetPackage())) {
+                    button.setVisibility(View.GONE);
+                    break;
+                }
                 button.setText(R.string.get_remove);
                 button.setOnClickListener(v -> askToRemove(removeReason()));
                 break;
