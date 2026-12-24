@@ -862,6 +862,7 @@ public final class ProfileSpoofHook {
         bubble.setBackground(bg);
         bubble.setMaxWidth(Math.round(84 * d));
         bubble.setMinWidth(Math.round(84 * d));
+        fitLongestWord(bubble, 84 * d - 28 * d);
         android.view.ViewGroup.MarginLayoutParams lp = new android.view.ViewGroup.MarginLayoutParams(
                 android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.leftMargin = Math.round(18 * d);
@@ -869,6 +870,22 @@ public final class ProfileSpoofHook {
         row.setClipChildren(false);
         row.addView(bubble, lp);
         bubble.setTranslationY(-34 * d);
+    }
+
+    /** Shrinks the text (down to 9sp) until its longest word fits on one line, so "Stimmung" doesn't break mid-word. */
+    private static void fitLongestWord(android.widget.TextView tv, float width) {
+        String text = String.valueOf(tv.getText());
+        android.text.TextPaint p = new android.text.TextPaint(tv.getPaint());
+        float sp = 13f;
+        while (sp > 9f) {
+            p.setTextSize(android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, sp,
+                    tv.getResources().getDisplayMetrics()));
+            float longest = 0;
+            for (String w : text.split("\\s+")) longest = Math.max(longest, p.measureText(w));
+            if (longest <= width) break;
+            sp -= 0.5f;
+        }
+        tv.setTextSize(sp);
     }
 
     private static android.widget.ImageView icon(android.content.Context ctx, android.graphics.drawable.Drawable d, String tag) {
