@@ -138,7 +138,7 @@ public class DownloadSaveService extends Service {
         try {
             if (intent.hasExtra(EXTRA_REQUEST)) request = DownloadRequest.fromJson(intent.getStringExtra(EXTRA_REQUEST));
         } catch (RuntimeException invalid) {
-            showToast(getString(R.string.ig_toast_download_failed, "Invalid selected media request"));
+            showToast(getString(R.string.ig_toast_download_failed, getString(R.string.qa_dl_bad_request)));
             if (cancellations.isEmpty()) stopSelfResult(latestStartId);
             return START_NOT_STICKY;
         }
@@ -235,7 +235,7 @@ public class DownloadSaveService extends Service {
                 ModuleLog.line("(Eclipse 2 | Download) SAF published type=" + saved.mimeType);
             } catch (Throwable e) {
                 boolean cancelled = cancellation.isCancelled();
-                String reason = DownloadNotifier.reason(this, e, cancelled, "Could not save download");
+                String reason = DownloadNotifier.reason(this, e, cancelled, getString(R.string.qa_dl_save_failed));
                 DownloadRequest lower = captured != null && !captured.options.allowFallback
                         && e instanceof DownloadEngine.Failure failure && failure.canOfferFallback
                         && !cancelled ? new DownloadRequest(captured.mediaId, captured.owner, captured.filename, captured.manifest, captured.direct, new DownloadRequest.Options(captured.options.maxShortSide, captured.options.compatibility, true, captured.options.originalSelection), captured.audio) : null;
@@ -557,9 +557,9 @@ public class DownloadSaveService extends Service {
                 ModuleLog.line("(Eclipse 2 | ChatExport | Service) failed type=" + e.getClass().getSimpleName());
                 boolean cancelled = cancellation.isCancelled();
                 if (cancelled) note.cancelled();
-                else note.failed(DownloadNotifier.reason(this, e, false, "Export failed"), null, null);
+                else note.failed(DownloadNotifier.reason(this, e, false, getString(R.string.qa_export_failed)), null, null);
                 showToast(getString(R.string.ig_toast_download_failed,
-                        DownloadNotifier.reason(this, e, cancelled, "Export failed")));
+                        DownloadNotifier.reason(this, e, cancelled, getString(R.string.qa_export_failed))));
             } finally {
                 active = null;
                 Logging.flush();

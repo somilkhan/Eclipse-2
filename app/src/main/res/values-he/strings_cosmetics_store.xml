@@ -48,4 +48,12 @@
     <string name="cos_get_download">הורדה</string>
     <string name="cos_get_later">אחר כך</string>
     <string name="wp_get_more">עוד רקעים</string>
+    <string name="cos_store_retry">נסו שוב</string>
+    <string name="cos_store_pictures_offline">חלק מהתמונות לא נטענות בלי חיבור.</string>
+    <string name="cos_store_preview_of">תצוגה מקדימה של %1$s</string>
+    <string name="cos_store_done">%1$s הורד</string>
+    <string name="cos_studio_offline_pictures">אין חיבור, לכן חלק מהתמונות לא נטענות. הן יופיעו כשתתחברו.</string>
+    <string name="cos_studio_offline_list">אין חיבור, לכן הרשימה לא נטענת. התחברו ונסו שוב.</string>
+    <string name="cos_studio_downloading">מוריד</string>
+    <string name="cos_studio_more_count">להורדה: %1$d</string>
 </resources>

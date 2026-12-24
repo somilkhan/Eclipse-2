@@ -34,12 +34,16 @@ public final class IgCompat {
         UNKNOWN
     }
 
-    /** Builds this release was run on with a device. None for 0.9.0, 0.10.0 or 1.0.0. */
-    public static final String[] DEVICE_TESTED = {};
+    /**
+     * Builds this release was run on with a phone (Home, Reels, Search, chats, downloads, the menu
+     * and the patcher). Keep it to builds that really were; the first one is the main target.
+     */
+    public static final String[] DEVICE_TESTED = {ExportBrand.TARGET_INSTAGRAM, "459.0.0.39.68"};
 
     /** Builds every hook lookup was checked on with tools/hook-verify. The first one is the main target. */
     public static final String[] CHECKED_OFFLINE = {
             ExportBrand.TARGET_INSTAGRAM,
+            "459.0.0.39.68",
             "455.0.0.8.72", "452.0.0.33.64", "451.0.0.20.80", "447.0.0.1.81",
             // Checked with earlier builds of the module; there is no baseline for them (no APK at hand).
             "458.0.0.0.67", "458.0.0.0.57", "457.0.0.55.73",

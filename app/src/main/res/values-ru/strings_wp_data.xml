@@ -2,7 +2,6 @@
 <resources>
     <string name="wp_pick_title">Выберите фото, GIF или короткое видео</string>
     <string name="wp_picker_failed">Не удалось открыть галерею</string>
-    <string name="wp_importing">Добавление обоев…</string>
     <string name="wp_too_big_image">Изображение слишком большое (больше %1$d МБ)</string>
     <string name="wp_too_big_gif">GIF слишком большой (больше %1$d МБ)</string>
     <string name="wp_too_big_video">Видео слишком большое (больше %1$d МБ)</string>

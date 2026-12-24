@@ -323,7 +323,14 @@ public final class PatchInputInspector {
                  OutputStream out = new FileOutputStream(dest)) {
                 byte[] buffer = new byte[256 * 1024];
                 int read;
-                while ((read = in.read(buffer)) != -1) {
+                while (true) {
+                    try {
+                        read = in.read(buffer);
+                    } catch (IOException e) {
+                        // Name the broken part, so a log shows where the file is damaged.
+                        throw new IOException("could not read " + entryName + ": " + e.getMessage(), e);
+                    }
+                    if (read == -1) break;
                     if ((left -= read) < 0) throw new IOException("bundle entry is larger than declared: " + entryName);
                     out.write(buffer, 0, read);
                 }
@@ -390,6 +397,36 @@ public final class PatchInputInspector {
      * opposed to an unrelated I/O failure such as a full disk. Walks the cause
      * chain so wrapped forms match too.
      */
+    /**
+     * True when a part of the file can't be unpacked: the zip table is fine but the compressed
+     * bytes behind it are damaged (a broken download or copy), for example "invalid stored block
+     * lengths". Downloading the file again is the fix, so it gets its own message.
+     */
+    public static boolean isDamagedData(Throwable error) {
+        Throwable current = error;
+        while (current != null && current != current.getCause()) {
+            if (current instanceof java.util.zip.DataFormatException) return true;
+            String message = current.getMessage();
+            if (message != null) {
+                String lower = message.toLowerCase(Locale.ROOT);
+                for (String sign : DAMAGED_DATA) {
+                    if (lower.contains(sign)) return true;
+                }
+            }
+            current = current.getCause();
+        }
+        return false;
+    }
+
+    /** zlib and zip-stream messages for compressed data that doesn't match its zip table. */
+    private static final String[] DAMAGED_DATA = {
+            "invalid stored block lengths", "invalid block type", "invalid distance",
+            "invalid code lengths", "invalid literal", "invalid bit length",
+            "too many length or distance symbols", "incorrect data check", "incorrect length check",
+            "invalid entry crc", "invalid entry size", "invalid entry compressed size",
+            "unexpected end of zlib input stream", "header checksum", "the copy is incomplete", "is larger than declared",
+    };
+
     public static boolean isZipCorruption(Throwable error) {
         Throwable current = error;
         while (current != null && current != current.getCause()) {

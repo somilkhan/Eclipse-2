@@ -21,6 +21,7 @@ public final class FrameTrace {
     }
 
     public static boolean on() {
+        if (!io.github.somilkhan.instaeclipse2.BuildConfig.VERBOSE_LOG) return false;
         if (on == null) on = "1".equals(io.github.somilkhan.instaeclipse2.Xposed.Module.debugProp("debug.instaeclipse.frametrace"));
         return on;
     }

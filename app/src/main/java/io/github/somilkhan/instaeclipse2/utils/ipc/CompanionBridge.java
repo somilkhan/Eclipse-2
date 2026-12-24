@@ -201,7 +201,12 @@ public final class CompanionBridge {
     }
     private static void errorToast(Context context, String error) {
         if (context == null) return;
-        MAIN.post(() -> io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context, error, Toast.LENGTH_LONG).show());
+        MAIN.post(() -> io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context, userMessage(context, error), Toast.LENGTH_LONG).show());
+    }
+
+    /** What to show the user for a {@link Callback} error (see {@link CompanionErrors}). */
+    public static String userMessage(Context context, String error) {
+        return CompanionErrors.userMessage(context, error);
     }
 
     private static void log(String what) {

@@ -4,7 +4,13 @@ import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
+import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
 import android.os.Build;
 
 import androidx.annotation.NonNull;
@@ -98,6 +104,34 @@ public final class SessionInstaller {
         return true;
     }
 
+    /**
+     * Gives the session the app's own name and icon, so Android's question and its progress don't
+     * fall back to a plain robot. Read from the base apk being installed; nothing needs a permission.
+     */
+    private static void describe(Context app, List<File> apks, PackageInstaller.SessionParams params) {
+        try {
+            PackageManager pm = app.getPackageManager();
+            for (File apk : apks) {
+                PackageInfo info = pm.getPackageArchiveInfo(apk.getPath(), 0);
+                if (info == null || info.applicationInfo == null) continue;
+                ApplicationInfo ai = info.applicationInfo;
+                ai.sourceDir = apk.getPath();
+                ai.publicSourceDir = apk.getPath();
+                CharSequence label = ai.loadLabel(pm);
+                if (label != null) params.setAppLabel(label);
+                Drawable icon = ai.loadIcon(pm);
+                int size = Math.round(48 * app.getResources().getDisplayMetrics().density);
+                Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+                icon.setBounds(0, 0, size, size);
+                icon.draw(new Canvas(bitmap));
+                params.setAppIcon(bitmap);
+                return;
+            }
+        } catch (Throwable ignored) {
+            // Only cosmetic: Android shows its own fallback.
+        }
+    }
+
     private static void tell(@Nullable InstallProblem problem) {
         Listener l = listener;
         if (l != null) l.onResult(problem);
@@ -111,6 +145,7 @@ public final class SessionInstaller {
         PackageInstaller.SessionParams params =
                 new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
         params.setSize(total);
+        describe(app, apks, params);
         int id = installer.createSession(params);
         current = id;
         boolean committed = false;

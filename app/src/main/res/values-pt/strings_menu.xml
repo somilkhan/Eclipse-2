@@ -9,4 +9,5 @@
     <string name="ig_dialog_unsent_clear_all">Limpar todas as mensagens anuladas</string>
     <string name="ig_dialog_unsent_clear_all_confirm">Apagar as mensagens anuladas salvas de todas as conversas? Isso não pode ser desfeito.</string>
     <string name="ig_menu_open_full_settings">Abrir todas as configurações</string>
+    <string name="menu_health_title">Saúde dos recursos</string>
 </resources>

@@ -390,7 +390,7 @@ public class LockDirectMessagesHook {
 
     /** True when the device has biometric hardware with something enrolled. */
     @android.annotation.SuppressLint("MissingPermission") // runs in Instagram, which holds USE_BIOMETRIC
-    static boolean canAuthenticate(Activity a) {
+    public static boolean canAuthenticate(Activity a) {
         try {
             if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q) return false;
             android.hardware.biometrics.BiometricManager bm =
@@ -411,7 +411,7 @@ public class LockDirectMessagesHook {
 
     /** Shows the system biometric prompt; runs onSuccess on the UI thread when auth succeeds. */
     @android.annotation.SuppressLint("MissingPermission") // runs in Instagram, which holds USE_BIOMETRIC
-    static void promptBiometric(Activity a, Runnable onSuccess) {
+    public static void promptBiometric(Activity a, Runnable onSuccess) {
         try {
             // Strings via I18n.t (module resources) - a.getString(R.string...) would miss our
             // resource table in IG's process. English fallbacks live in I18n.fallbackLabel.
@@ -485,6 +485,12 @@ public class LockDirectMessagesHook {
             if (file != null) file.edit().putInt("failures", f).putLong("until", u).commit();
         }
     });
+
+    /** True while the whole-app lock screen is up (or about to be): nothing else should ask over it. */
+    public static boolean appLocked() {
+        return FeatureFlags.lockWholeApp && !appUnlockedThisSession
+                && FeatureFlags.lockDirectPasscode != null && !FeatureFlags.lockDirectPasscode.isEmpty();
+    }
 
     /** Seconds left in the lockout after too many wrong passcodes, or 0. */
     public static int lockoutSecondsLeft() {

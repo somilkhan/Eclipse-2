@@ -9,4 +9,5 @@
     <string name="ig_dialog_unsent_clear_all">Borrar todos los mensajes anulados</string>
     <string name="ig_dialog_unsent_clear_all_confirm">¿Borrar los mensajes anulados guardados de todos los chats? No se puede deshacer.</string>
     <string name="ig_menu_open_full_settings">Abrir todos los ajustes</string>
+    <string name="menu_health_title">Estado de las funciones</string>
 </resources>

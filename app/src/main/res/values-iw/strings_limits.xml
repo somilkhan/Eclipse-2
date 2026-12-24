@@ -28,7 +28,6 @@
     <string name="ig_glass_floating">דפים מאחורי סרגל הזכוכית (צף)</string>
     <string name="ig_glass_reels_behind">רילס מאחורי סרגל הזכוכית</string>
     <string name="ig_glass_liquid">זכוכית נוזלית</string>
-    <string name="ig_glass_frosted">זכוכית חלבית</string>
     <string name="ig_glass_style_note">הקישו על אחד כדי להשתמש בו. הסרגל משתנה מיד.</string>
     <string name="ig_glass_style_note_old">הקישו על אחד כדי להשתמש בו. הכיפוף בקצוות דורש Android 13 ומעלה, לכן כאן זכוכית נוזלית שקופה בלעדיו.</string>
 </resources>

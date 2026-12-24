@@ -28,7 +28,6 @@
     <string name="ig_glass_floating">Pages behind the glass bar (floating)</string>
     <string name="ig_glass_reels_behind">Reels behind the glass bar</string>
     <string name="ig_glass_liquid">Liquid glass</string>
-    <string name="ig_glass_frosted">Frosted glass</string>
     <string name="ig_glass_style_note">Tap one to use it. The bar changes right away.</string>
     <string name="ig_glass_style_note_old">Tap one to use it. The bending at the edges needs Android 13 or newer, so here Liquid is clear glass without it.</string>
 </resources>

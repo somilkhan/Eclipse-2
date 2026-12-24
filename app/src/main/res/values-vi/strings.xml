@@ -27,7 +27,6 @@
     <string name="feat_features">Tính năng:</string>
     <string name="feat_config">Cấu hình:</string>
     <string name="feat_options">Tùy chọn:</string>
-    <string name="feat_quick_toggle">Bật / Tắt nhanh:</string>
     <string name="feat_danger_zone">Vùng nguy hiểm:</string>
     <string name="feat_download_folder">Thư mục tải xuống:</string>
     <string name="feat_downloader_set_folder">Chọn vị trí lưu thư mục tải xuống</string>
@@ -96,7 +95,6 @@
     <string name="theme_section_presets">Bộ màu mẫu (Presets)</string>
     <string name="theme_section_custom">Tùy chỉnh màu chi tiết</string>
     <string name="theme_reset_custom">Khôi phục mặc định</string>
-    <string name="theme_saved">Đã lưu giao diện</string>
     <string name="theme_pick_color">Chọn màu sắc</string>
     <string name="theme_apply_color">Áp dụng</string>
     <string name="theme_rgba_format">R %1$d  G %2$d  B %3$d  A %4$d</string>
@@ -127,7 +125,6 @@
     <string name="loc_picker_search_failed">Không tìm thấy vị trí</string>
     <string name="loc_picker_search_error">Tìm kiếm thất bại: %1$s</string>
     <string name="ig_dialog_section_downloader">Trình tải xuống</string>
-    <string name="ig_dialog_section_downloader_settings">Cài đặt Trình tải xuống</string>
     <string name="ig_dialog_section_backup_restore">Sao lưu &amp; Khôi phục</string>
     <string name="ig_dialog_section_about">Giới thiệu</string>
     <string name="ig_dialog_section_restart">Khởi động lại Instagram</string>
@@ -141,7 +138,6 @@
     <string name="ig_dialog_dev_restore_default_config_confirm">Thao tác này sẽ ghi đè cấu hình Dev hiện tại bằng cấu hình mặc định. Tiếp tục?</string>
     <string name="ig_toast_default_config_restored">Đã khôi phục cấu hình mặc định.</string>
     <string name="ig_dialog_dev_remove_build_expired">Chặn thông báo hết hạn bản Build</string>
-    <string name="ig_dialog_clear_cache">Xóa bộ nhớ đệm Hooks</string>
     <string name="ig_dialog_section_clear_cache">Xóa bộ nhớ đệm Hooks</string>
     <string name="ig_dialog_clear_cache_message">Thao tác này sẽ buộc InstaEclipse quét lại Instagram ở lần mở tiếp theo. Ứng dụng sẽ tự khởi động lại.</string>
     <string name="ig_dialog_clear_cache_now">Xóa bộ nhớ đệm &amp; Khởi động lại</string>
@@ -161,7 +157,6 @@
     <string name="json_target_not_specified">Chưa xác định ứng dụng mục tiêu.</string>
     <string name="json_sent">Đã gửi tới Instagram.</string>
     <string name="json_not_valid">Tệp JSON không hợp lệ.</string>
-    <string name="json_read_failed">Không thể đọc tệp: %1$s</string>
     <string name="json_cancelled">Đã hủy hoặc không có tệp nào được chọn.</string>
 
     <!-- Ghost Mode options -->
@@ -260,7 +255,6 @@
     <string name="ig_dialog_restart_failed">Khởi động lại thất bại: %1$s</string>
 
     <!-- Toast: Ghost mode quick toggle -->
-    <string name="ig_toast_ghost_no_options">Chưa chọn tùy chọn Chế độ Ẩn danh nào!</string>
     <string name="ig_toast_ghost_pick">Chọn những gì chế độ ẩn danh áp dụng, rồi nhấn giữ nút tin nhắn lần nữa để bật hoặc tắt.</string>
     <string name="ig_toast_ghost_enabled">Đã bật Chế độ Ẩn danh</string>
     <string name="ig_toast_ghost_disabled">Đã tắt Chế độ Ẩn danh</string>
@@ -342,8 +336,6 @@
     <string name="ie_pacing_stop">Dừng</string>
     <string name="ie_pacing_hide">Ẩn</string>
     <string name="ie_pacing_stopped">Đã dừng sau %1$d/%2$d</string>
-    <string name="ig_dialog_confirm_follow">Hỏi trước khi theo dõi</string>
-    <string name="ig_dialog_confirm_unfollow">Hỏi trước khi bỏ theo dõi hoặc hủy yêu cầu</string>
     <string name="ig_confirm_follow_title">Theo dõi trang cá nhân này?</string>
     <string name="mc_menu_people_all">Hiện tất cả %1$d người</string>
     <string name="mc_menu_people_fewer">Ẩn bớt</string>
@@ -416,4 +408,15 @@
     <string name="sb_look_plain_note">Instagram tự vẽ phần này, nên không có nhân vật nào chạy ở đây. Chọn 3D hoặc Phẳng để chọn một nhân vật.</string>
     <string name="sb_pack_open">Đang mở</string>
     <string name="sb_pack_closed">Đã đóng</string>
+    <string name="discord_soon">Sắp mở</string>
+    <string name="nav_theme_switch_dark">Switch to dark theme</string>
+    <string name="nav_theme_switch_light">Switch to light theme</string>
+    <string name="glass_kpi_no_value">\u2014</string>
+    <string name="glass_v6_checked_on">Checked on %1$s</string>
+    <string name="about_telegram_channel">Telegram channel</string>
+    <string name="about_upstream">Built on InstaEclipse</string>
+    <string name="about_upstream_sub">The upstream project, by ReSo7200 and Abdul</string>
+    <string name="look_style">Style</string>
+    <string name="glass_design">Glass design (Eclipse 2 style)</string>
+    <string name="glass_design_sub">Brings back the old Eclipse 2 glass look: glass cards, a floating glass navigation pill, backdrop blur, iOS-style switches and glass dialogs. Off keeps the stock Eclipse 2 interface.</string>
 </resources>

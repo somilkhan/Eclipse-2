@@ -174,7 +174,8 @@ public class AdvancedColorPickerView extends View {
     @Override
     public void onInitializeAccessibilityNodeInfo(android.view.accessibility.AccessibilityNodeInfo info) {
         super.onInitializeAccessibilityNodeInfo(info);
-        info.setContentDescription("Hue, #" + String.format(java.util.Locale.ROOT, "%06X", getColor() & 0xFFFFFF));
+        info.setContentDescription(getContext().getString(io.github.somilkhan.instaeclipse2.R.string.qa_hue_a11y,
+                "#" + String.format(java.util.Locale.ROOT, "%06X", getColor() & 0xFFFFFF)));
         info.setRangeInfo(android.view.accessibility.AccessibilityNodeInfo.RangeInfo.obtain(
                 android.view.accessibility.AccessibilityNodeInfo.RangeInfo.RANGE_TYPE_FLOAT,
                 0f, 360f, hue));

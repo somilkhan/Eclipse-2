@@ -146,7 +146,6 @@
     <string name="ui_open">Открыть</string>
     <string name="home_checking">Проверка Instagram</string>
     <string name="get_remove">Удалить</string>
-    <string name="patch_go">Пропатчить и установить</string>
     <string name="patch_progress">Ход выполнения</string>
     <string name="patch_allow_button">Разрешить</string>
     <string name="patch_cancel">Остановить</string>

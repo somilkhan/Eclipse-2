@@ -34,12 +34,10 @@
     <string name="patch_storage_ok">继续</string>
     <string name="patch_storage_denied">不允许的话，请改为给副本选择一个文件夹。</string>
     <string name="patch_log">显示日志</string>
-    <string name="patch_log_sub">实时显示每一步</string>
     <string name="patch_stop_title">停止修补？</string>
     <string name="patch_stop_body">目前已完成的部分将被丢弃。你的 Instagram 保持不变。</string>
     <string name="patch_stop_ok">停止</string>
     <string name="patch_keep_going">继续修补</string>
-    <string name="patch_stage_copy">正在保存副本…</string>
     <string name="patch_ready_size">%1$s，可以安装</string>
     <string name="patch_saved_to">已保存到 %1$s</string>
     <string name="patch_saved_sub">%1$s。点按打开文件夹。</string>

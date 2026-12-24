@@ -48,4 +48,12 @@
     <string name="cos_get_download">Unduh</string>
     <string name="cos_get_later">Nanti</string>
     <string name="wp_get_more">Dapatkan wallpaper lainnya</string>
+    <string name="cos_store_retry">Coba lagi</string>
+    <string name="cos_store_pictures_offline">Beberapa gambar tidak bisa dimuat tanpa koneksi.</string>
+    <string name="cos_store_preview_of">Pratinjau %1$s</string>
+    <string name="cos_store_done">%1$s sudah diunduh</string>
+    <string name="cos_studio_offline_pictures">Kamu sedang offline, jadi beberapa gambar tidak bisa dimuat. Gambar akan muncul saat terhubung.</string>
+    <string name="cos_studio_offline_list">Kamu sedang offline, jadi daftar ini tidak bisa dimuat. Sambungkan lalu coba lagi.</string>
+    <string name="cos_studio_downloading">Mengunduh</string>
+    <string name="cos_studio_more_count">Untuk diunduh: %1$d</string>
 </resources>

@@ -61,6 +61,8 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * worst case under a fill is known without reading pixels, for any wallpaper or living background.
  * Notes (DM inbox) are never touched: only the open chat's list is.
  */
+// Every RenderNode, RenderEffect and BlendMode call here runs only while on() is true (Android 12+).
+@android.annotation.SuppressLint("NewApi")
 public final class GlassBubbleHook {
     private static final String TAG = "(Eclipse 2 | GlassBubbles) ";
 
@@ -434,7 +436,7 @@ public final class GlassBubbleHook {
                 lastTint = tintKey;
                 if ((restyle || tintChanged) && h.getChildCount() > 0) redrawRows(h.getChildAt(0));
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "backdrop: " + t);
+                ModuleLog.once(TAG + "backdrop: " + t);
             }
             return true;
         }
@@ -583,7 +585,7 @@ public final class GlassBubbleHook {
                         ModuleLog.line(TAG + "backdrop drawn " + w + "x" + hh + " dark=" + dark);
                     }
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "backdrop draw: " + t);
+                    ModuleLog.once(TAG + "backdrop draw: " + t);
                     restore();
                 }
             }

@@ -83,7 +83,7 @@ public final class PatcherActivity extends SubScreenActivity {
     private static final String KEY_BACKED_UP = "keyBackedUp";
     /** After install: delete the work files and the patched file. */
     private static final String KEY_CLEAN = "cleanAfterInstall";
-    /** After install: delete the Instagram file the user picked. */
+    /** After install: delete the Instagram file the user picked. Off unless the user turned it on. */
     private static final String KEY_DELETE_ORIGINAL = "deleteOriginal";
     /** The folder picked for the copy, when it goes to a folder. */
     private static final String KEY_KEEP_FOLDER = "keepFolder";
@@ -91,6 +91,8 @@ public final class PatcherActivity extends SubScreenActivity {
     private static final String KEY_KEEP = "keepCopy";
     /** "downloads" or "folder". */
     private static final String KEY_KEEP_WHERE = "keepWhere";
+    /** Notifications were asked for once, at the first patch. */
+    private static final String KEY_ASKED_NOTIFY = "askedNotify";
     private static final String WHERE_DOWNLOADS = "downloads", WHERE_FOLDER = "folder";
     private static final Pattern VERSION = Pattern.compile("(\\d{2,4}(?:\\.\\d{1,6}){3,5})");
     private static final int[] STEP_NAMES = {R.string.patch_step_source, R.string.patch_step_options,
@@ -102,7 +104,7 @@ public final class PatcherActivity extends SubScreenActivity {
     private TextView stepTitle;
 
     // Source
-    private Row chosenRow, phoneRow, fileRow;
+    private Row chosenRow, earlierRow, phoneRow, fileRow;
     private MaterialButton phoneButton, pickButton;
     // Options
     private Row whatRow, cleanRow, originalRow, keepRow, whereRow, clearRow, keyRow, restoreRow;
@@ -110,6 +112,11 @@ public final class PatcherActivity extends SubScreenActivity {
     private TextView beforeNote;
     // Patch
     private TextView steps;
+    private PatchChecklist checklist;
+    /** The open "patch this version anyway?" question, so it is asked once. */
+    @Nullable private androidx.appcompat.app.AlertDialog askDialog;
+    /** Runs once the notification question was answered (whatever the answer). */
+    @Nullable private Runnable afterNotify;
     private Row patchProblemRow;
     // Log: a fixed button in the bottom bar opens it in a sheet
     private android.widget.ImageButton logButton;
@@ -135,6 +142,8 @@ public final class PatcherActivity extends SubScreenActivity {
     /** The Instagram on this phone; null until it was read. */
     @Nullable private InstalledInstagram phone;
     private boolean phoneUsable;
+    /** A patched file from an earlier visit that isn't installed yet; null when there is none. */
+    @Nullable private LeftoverPatch earlier;
     @Nullable private String keySha;
     private boolean keyBroken;
     @Nullable private char[] keyPassword;
@@ -148,6 +157,14 @@ public final class PatcherActivity extends SubScreenActivity {
                     FilePick.wrongFile(this, ".apk / .apkm / .apks / .xapk");
                     return;
                 }
+                // Kept readable after Android closes the app, so a stopped patch can run again.
+                Uri before = flow.sourceUri;
+                try {
+                    getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    if (before != null && !before.equals(uri)) {
+                        getContentResolver().releasePersistableUriPermission(before, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    }
+                } catch (RuntimeException ignored) { }
                 flow.sourceUri = uri;
                 flow.sourceName = nameOf(uri);
                 flow.fromPhone = false;
@@ -189,6 +206,15 @@ public final class PatcherActivity extends SubScreenActivity {
                 else if (!granted) Ui.toast(this, R.string.patch_storage_denied);
             });
 
+    private final ActivityResultLauncher<String> notifyPermission = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), granted -> {
+                // Patching goes on either way; without it only the notification is missing.
+                Runnable then = afterNotify;
+                afterNotify = null;
+                ModuleLog.line("[patcher] notifications " + (granted ? "allowed" : "refused"));
+                if (then != null) then.run();
+            });
+
     private final PatchFlow.Screen patching = new PatchFlow.Screen() {
         @Override public void changed() {
             refresh();
@@ -202,7 +228,7 @@ public final class PatcherActivity extends SubScreenActivity {
             installResult(problem);
         }
 
-        @Override public void onProgress(int statusRes, float fraction) {
+        @Override public void onStep(PatchSteps.Step step, @Nullable String detail, int percent) {
             refresh();
         }
 
@@ -216,18 +242,10 @@ public final class PatcherActivity extends SubScreenActivity {
         }
 
         @Override public void onFailure(int statusRes, String detail) {
+            // The flow put the reason on the failed step and chose what to do next.
             flow.step(getString(R.string.patch_stopped));
-            boolean space = statusRes == R.string.patcher_err_space;
-            problem(R.string.patch_stopped, space ? getString(statusRes, detail)
-                            : detail == null || detail.isEmpty() ? getString(statusRes)
-                            : getString(R.string.patcher_status_failed_detail, getString(statusRes), detail),
-                    space ? InstallProblem.Next.FREE_SPACE
-                            : statusRes == R.string.patcher_status_failed
-                            || statusRes == R.string.patcher_status_verify_failed ? InstallProblem.Next.TRY_AGAIN
-                            : statusRes == R.string.patcher_status_module_missing ? InstallProblem.Next.NONE
-                            : InstallProblem.Next.OTHER_FILE);
             refresh();
-            announce(getString(R.string.patch_stopped));
+            announce(getString(R.string.patch_stopped) + ". " + flow.problemText);
         }
 
         @Override public void onMod(String packageName, String signer) {
@@ -289,6 +307,75 @@ public final class PatcherActivity extends SubScreenActivity {
         });
         refresh();
         if (flow.showLog) openLog();
+        // Also after Android restores this screen from its saved state, the usual case after a kill.
+        askAfterKill();
+    }
+
+    /**
+     * A patch was running when Android closed InstaEclipse (memory, battery saving, or a crash):
+     * say so, then patch the same file again or start over.
+     */
+    private void askAfterKill() {
+        if (PatchFlow.busy()) return;
+        PatchFlow.Interrupted was = PatchFlow.interrupted(this);
+        if (was == null) return;
+        PatchFlow.forgetInterrupted(this);
+        ModuleLog.line("[patcher] a patch was running when Android closed the app");
+        if (flow.fresh() || flow.stage == Stage.OPTIONS || flow.stage == Stage.SOURCE) {
+            if (was.fromPhone) {
+                flow.fromPhone = true;
+            } else if (was.uri != null && flow.sourceUri == null) {
+                flow.sourceUri = was.uri;
+                flow.sourceName = was.name;
+            }
+        }
+        flow.logLine("Android closed InstaEclipse while it was patching");
+        refresh();
+        GlassDialogs.builder(this).setTitle(R.string.patch_killed_title)
+                .setMessage(R.string.patch_killed_body)
+                .setPositiveButton(R.string.patch_killed_again, (d, w) -> {
+                    if (flow.fromPhone) {
+                        readPhone(this::patchWithStorage);
+                    } else if (flow.sourceUri != null && readable(flow.sourceUri)) {
+                        show(Stage.OPTIONS);
+                        patchWithStorage();
+                    } else {
+                        // The file can't be read any more: pick it again.
+                        flow.sourceUri = null;
+                        flow.sourceName = null;
+                        show(Stage.SOURCE);
+                        Ui.toast(this, R.string.patch_killed_pick);
+                    }
+                })
+                .setNegativeButton(R.string.patch_killed_over, (d, w) -> {
+                    flow.sourceUri = null;
+                    flow.sourceName = null;
+                    flow.fromPhone = false;
+                    forgetPatched();
+                    show(Stage.SOURCE);
+                })
+                .show();
+    }
+
+    private boolean readable(Uri uri) {
+        try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
+            return in != null;
+        } catch (IOException | RuntimeException e) {
+            return false;
+        }
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (flow != null) flow.visible = true;
+        PatchService.seen(this);
+    }
+
+    @Override
+    protected void onStop() {
+        if (flow != null) flow.visible = false;
+        super.onStop();
     }
 
     private android.content.SharedPreferences prefs() {
@@ -330,6 +417,8 @@ public final class PatcherActivity extends SubScreenActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        attachAgain();
+        flow.visible = true;
         refresh();
         readFilesSize();
         boolean removed = waitingForRemoval;
@@ -349,6 +438,32 @@ public final class PatcherActivity extends SubScreenActivity {
         });
     }
 
+    /** Opened again while this screen is on top (single top): the same flow, the new wishes. */
+    @Override
+    protected void onNewIntent(@NonNull Intent intent) {
+        super.onNewIntent(intent);
+        // The notification opens the screen with no wishes: keep the ones it was opened with.
+        if (intent.hasExtra(EXTRA_USE_INSTALLED) || intent.hasExtra(EXTRA_PACKAGE)) setIntent(intent);
+        if (flow != null && flow.fresh() && intent.getBooleanExtra(EXTRA_USE_INSTALLED, false)) flow.fromPhone = true;
+    }
+
+    /**
+     * Back on top: this screen shows the flow again. Another patcher screen may have been opened on
+     * top of it (Get Instagram's patch row) and ended the flow; then this one starts a fresh one.
+     */
+    private void attachAgain() {
+        if (flow == null) return;
+        if (PatchFlow.peek() != flow) {
+            flow.detach(patching);
+            flow = PatchFlow.get(this);
+            if (flow.stage == Stage.INSTALL && flow.patchedApk == null) flow.stage = Stage.OPTIONS;
+            flow.attach(patching);
+            readFilesSize();
+        } else if (!flow.attached(patching)) {
+            flow.attach(patching);
+        }
+    }
+
     @Override
     public void onConfigurationChanged(@NonNull Configuration config) {
         super.onConfigurationChanged(config);
@@ -357,6 +472,12 @@ public final class PatcherActivity extends SubScreenActivity {
 
     @Override
     protected void onDestroy() {
+        if (askDialog != null) {
+            // Asked again by the next screen: the flow keeps the question until it is answered.
+            androidx.appcompat.app.AlertDialog d = askDialog;
+            askDialog = null;
+            d.dismiss();
+        }
         if (logSheet != null) {
             // Gone with the screen, not closed by the user: it opens again after a rotation.
             BottomSheetDialog sheet = logSheet;
@@ -366,26 +487,61 @@ public final class PatcherActivity extends SubScreenActivity {
         // Left for good: a later visit starts with the log closed.
         if (isFinishing()) flow.showLog = false;
         flow.detach(patching);
-        if (isFinishing() && !PatchFlow.busy()) {
-            // Leaving the patcher: the patched file (several hundred MB) isn't needed any more.
-            if (!flow.saving && flow.patchedApk != null && !flow.installFailed
-                    && prefs().getBoolean(KEY_CLEAN, true)) {
-                //noinspection ResultOfMethodCallIgnored
-                flow.patchedApk.delete();
-            }
-            PatchFlow.end();
-        }
+        // A patched file that isn't installed stays (the user was asked when leaving): the next
+        // visit offers it. It goes after a good install (when the user asked for that) or on delete.
+        // Only the screen that showed the flow last ends it, never a second one opened on top.
+        if (isFinishing() && !PatchFlow.busy() && PatchFlow.peek() == flow) PatchFlow.end(patching);
         super.onDestroy();
     }
 
-    /** The header's back button: never leaves a running patch without asking. */
+    /**
+     * The header's back button: never leaves a running patch without asking, nor a patched file
+     * that isn't installed yet.
+     */
     @Override
     public void finish() {
         if (flow != null && flow.worker != null) {
             askToStop();
             return;
         }
+        if (flow != null && askToLeave()) return;
         super.finish();
+    }
+
+    /** True when a dialog asks what happens to the patched file waiting to be installed. */
+    private boolean askToLeave() {
+        File f = flow.patchedApk;
+        boolean there = f != null && f.isFile();
+        if (!LeftoverPatch.askBeforeLeaving(there, flow.installed,
+                flow.installing || flow.saving || flow.clearing)) {
+            return false;
+        }
+        GlassDialogs.builder(this).setTitle(R.string.patch_leave_title)
+                .setMessage(getString(R.string.patch_leave_body, Formatter.formatShortFileSize(this, f.length())))
+                .setPositiveButton(R.string.patch_leave_keep, (d, w) -> {
+                    LeftoverPatch left = LeftoverPatch.read(this);
+                    if (left == null || !left.is(f)) {
+                        LeftoverPatch.remember(this, f, flow.patchedPackage, flow.patchedVersion, flow.patchedCode);
+                    }
+                    super.finish();
+                })
+                .setNegativeButton(R.string.patch_leave_delete, (d, w) -> {
+                    deletePatched(f);
+                    super.finish();
+                })
+                .setNeutralButton(R.string.patch_leave_stay, null).show();
+        return true;
+    }
+
+    /** The user chose to delete the patched file that wasn't installed. */
+    private void deletePatched(File f) {
+        LeftoverPatch left = LeftoverPatch.read(this);
+        if (left == null || left.is(f)) LeftoverPatch.forget(this);
+        //noinspection ResultOfMethodCallIgnored
+        f.delete();
+        if (f.equals(flow.patchedApk)) forgetPatched();
+        if (earlier != null && earlier.is(f)) earlier = null;
+        ModuleLog.line("[patcher] the user deleted the patched file that wasn't installed");
     }
 
     /** Android's back: the page before, or out of the patcher from the first and last page. */
@@ -399,20 +555,14 @@ public final class PatcherActivity extends SubScreenActivity {
             case OPTIONS: show(Stage.SOURCE); break;
             case PATCH:
             case INSTALL: show(Stage.OPTIONS); break;
-            default: super.finish();
+            default: finish();
         }
     }
 
     private void askToStop() {
         if (flow.stopping) return;
         GlassDialogs.builder(this).setTitle(R.string.patch_stop_title).setMessage(R.string.patch_stop_body)
-                .setPositiveButton(R.string.patch_stop_ok, (d, w) -> {
-                    if (flow.worker == null) return;
-                    flow.stopping = true;
-                    flow.worker.cancel();
-                    flow.step(getString(R.string.patcher_status_cancelling));
-                    refresh();
-                })
+                .setPositiveButton(R.string.patch_stop_ok, (d, w) -> flow.stopNow())
                 .setNegativeButton(R.string.patch_keep_going, null).show();
     }
 
@@ -422,6 +572,11 @@ public final class PatcherActivity extends SubScreenActivity {
         RowGroup chosen = Ui.section(page, getString(R.string.patch_source_label));
         chosenRow = new Row(this).title(R.string.patch_source_none);
         chosen.addView(chosenRow);
+        earlierRow = new Row(this).title(R.string.patch_ready_earlier);
+        earlierRow.tap(this::askEarlier);
+        earlierRow.button(getString(R.string.patch_install_again), true, this::useEarlier);
+        earlierRow.setVisibility(View.GONE);
+        chosen.addView(earlierRow);
 
         RowGroup pick = Ui.section(page, getString(R.string.patch_pick_label));
         phoneRow = new Row(this).title(R.string.patch_use_phone);
@@ -433,11 +588,26 @@ public final class PatcherActivity extends SubScreenActivity {
         pick.addView(phoneRow);
         Row get = new Row(this).title(R.string.patch_pick_download).support(R.string.patch_no_file_sub);
         get.button(getString(R.string.patch_get), false,
-                () -> startActivity(new Intent(this, GetInstagramActivity.class)));
+                () -> startActivity(new Intent(this, GetInstagramActivity.class)
+                        .putExtra(GetInstagramActivity.EXTRA_FROM_PATCHER, true)));
         pick.addView(get);
         fileRow = new Row(this).title(R.string.patch_pick_file).support(R.string.patch_file_none);
         pickButton = fileRow.button(getString(R.string.ui_choose), false, this::pickFile);
         pick.addView(fileRow);
+
+        // On the first page so it can be restored before choosing a file (an update needs it).
+        RowGroup keys = Ui.section(page, getString(R.string.key_section));
+        keyRow = new Row(this).title(R.string.key_title);
+        keyButton = keyRow.button(getString(R.string.key_back_up), false, () ->
+                askPassword(R.string.key_title, R.string.key_password_new, PatchKey.MIN_PASSWORD, pw -> {
+                    keyPassword = pw;
+                    launch(keySaver, "Eclipse 2-key.p12");
+                }));
+        keys.addView(keyRow);
+        restoreRow = new Row(this).title(R.string.key_restore).support(R.string.key_restore_sub);
+        restoreButton = restoreRow.button(getString(R.string.ui_choose), false,
+                () -> launch(keyPicker, FilePick.KEY_MIMES));
+        keys.addView(restoreRow);
     }
 
     private void buildOptions(LinearLayout page) {
@@ -453,7 +623,7 @@ public final class PatcherActivity extends SubScreenActivity {
                 .toggle(prefs().getBoolean(KEY_CLEAN, true), on -> prefs().edit().putBoolean(KEY_CLEAN, on).apply());
         after.addView(cleanRow);
         originalRow = new Row(this).title(R.string.patch_delete_original).support(R.string.patch_delete_original_sub)
-                .toggle(prefs().getBoolean(KEY_DELETE_ORIGINAL, true),
+                .toggle(prefs().getBoolean(KEY_DELETE_ORIGINAL, false),
                         on -> prefs().edit().putBoolean(KEY_DELETE_ORIGINAL, on).apply());
         after.addView(originalRow);
         keepRow = new Row(this).title(R.string.patch_keep_copy).support(R.string.patch_keep_copy_any)
@@ -471,18 +641,6 @@ public final class PatcherActivity extends SubScreenActivity {
         clearButton = clearRow.button(getString(R.string.patch_clear), false, this::clearFiles);
         after.addView(clearRow);
 
-        RowGroup keys = Ui.section(page, getString(R.string.key_section));
-        keyRow = new Row(this).title(R.string.key_title);
-        keyButton = keyRow.button(getString(R.string.key_back_up), false, () ->
-                askPassword(R.string.key_title, R.string.key_password_new, PatchKey.MIN_PASSWORD, pw -> {
-                    keyPassword = pw;
-                    launch(keySaver, "Eclipse 2-key.p12");
-                }));
-        keys.addView(keyRow);
-        restoreRow = new Row(this).title(R.string.key_restore).support(R.string.key_restore_sub);
-        restoreButton = restoreRow.button(getString(R.string.ui_choose), false,
-                () -> launch(keyPicker, FilePick.KEY_MIMES));
-        keys.addView(restoreRow);
     }
 
     private void buildPatch(LinearLayout page) {
@@ -492,9 +650,11 @@ public final class PatcherActivity extends SubScreenActivity {
         int p = Ui.dp(this, 16);
         box.setPadding(p, p, p, p);
         steps = Ui.text(this, R.style.TextAppearance_IE_M3_Note, "");
-        steps.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         box.addView(steps, Ui.matchWrap());
         progress.addView(box, Ui.matchWrap());
+        checklist = new PatchChecklist(this);
+        checklist.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        progress.addView(checklist, Ui.matchWrap());
         patchProblemRow = new Row(this);
         patchProblemRow.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         patchProblemButton = patchProblemRow.button("", true, () -> { });
@@ -529,6 +689,9 @@ public final class PatcherActivity extends SubScreenActivity {
         resultRow = new Row(this).title(R.string.patch_installed);
         resultRow.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         result.addView(resultRow);
+        // Where the features are once Instagram is open (the Search tab hold, see UIHookManager).
+        result.addView(new Row(this).icon(R.drawable.m3_menu).title(R.string.patch_done_menu)
+                .support(R.string.patch_done_menu_sub));
         doneCopyRow = new Row(this).title(R.string.patch_copy_label);
         doneCopyRow.tap(this::openCopyFolder);
         doneShareButton = doneCopyRow.button(getString(R.string.patch_share), false, this::shareCopy);
@@ -655,7 +818,7 @@ public final class PatcherActivity extends SubScreenActivity {
     private void barBack() {
         if (flow.stage == Stage.DONE) {
             // Start over with a clean page; the choices stay in the settings.
-            PatchFlow.end();
+            PatchFlow.end(patching);
             flow.detach(patching);
             flow = PatchFlow.get(this);
             flow.attach(patching);
@@ -777,11 +940,36 @@ public final class PatcherActivity extends SubScreenActivity {
     }
 
     private void patchWithStorage() {
+        // A key that can't be read would fail at the end: say it before the long part.
+        if (keyBroken) {
+            GlassDialogs.builder(this).setTitle(R.string.patch_key_broken_title).setMessage(R.string.patch_err_key)
+                    .setPositiveButton(R.string.key_restore, (d, w) -> launch(keyPicker, FilePick.KEY_MIMES))
+                    .setNegativeButton(R.string.ui_cancel, null).show();
+            return;
+        }
         PatchedCopy.Target t = copyTarget();
         if (t != null && t.where == PatchedCopy.Where.DOWNLOADS && PatchedCopy.needsPermission(this)) {
-            withStorage(() -> startPatching(null));
+            withStorage(() -> withNotifications(() -> startPatching(null)));
         } else {
-            startPatching(null);
+            withNotifications(() -> startPatching(null));
+        }
+    }
+
+    /** The first patch asks once for notifications (progress and "ready to install"); a no changes nothing. */
+    private void withNotifications(Runnable then) {
+        if (Build.VERSION.SDK_INT < 33 || prefs().getBoolean(KEY_ASKED_NOTIFY, false)
+                || checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            then.run();
+            return;
+        }
+        prefs().edit().putBoolean(KEY_ASKED_NOTIFY, true).apply();
+        afterNotify = then;
+        try {
+            notifyPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS);
+        } catch (RuntimeException e) {
+            afterNotify = null;
+            then.run();
         }
     }
 
@@ -895,17 +1083,98 @@ public final class PatcherActivity extends SubScreenActivity {
             }
             String mine = sha;
             boolean bad = broken;
+            LeftoverPatch left = LeftoverPatch.read(app);
+            LeftoverPatch.Offer offer = judgeLeftover(app, left, ig);
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 phone = ig;
                 phoneUsable = usable;
                 keySha = mine;
                 keyBroken = bad;
+                leftover(left, offer);
                 if (flow.fromPhone && !usable && flow.worker == null) flow.fromPhone = false;
                 refresh();
                 if (then != null) then.run();
             });
         }, "ie-patch-phone").start();
+    }
+
+    /** Whether the patched file kept from earlier is still to be installed. Off the main thread. */
+    private static LeftoverPatch.Offer judgeLeftover(android.content.Context app, @Nullable LeftoverPatch left,
+                                                     InstalledInstagram read) {
+        if (left == null) return LeftoverPatch.Offer.NONE;
+        boolean there = left.file.isFile();
+        if (!there) return LeftoverPatch.Offer.NONE;
+        InstalledInstagram ig = left.pkg.equals(read.pkg) ? read : InstalledInstagram.read(app, left.pkg);
+        long at = 0;
+        try {
+            at = app.getPackageManager().getPackageInfo(left.pkg, 0).lastUpdateTime;
+        } catch (android.content.pm.PackageManager.NameNotFoundException ignored) { }
+        return LeftoverPatch.judge(left, true, ig.versionCode, ig.patched(), at);
+    }
+
+    private void leftover(@Nullable LeftoverPatch left, LeftoverPatch.Offer offer) {
+        if (offer == LeftoverPatch.Offer.INSTALLED && left != null) {
+            // Installed while the app was closed: clean up as after any install.
+            LeftoverPatch.forget(this);
+            boolean ours = left.is(flow.patchedApk);
+            if (!ours && prefs().getBoolean(KEY_CLEAN, true)) {
+                //noinspection ResultOfMethodCallIgnored
+                left.file.delete();
+                readFilesSize();
+            }
+            ModuleLog.line("[patcher] the patched file from earlier was installed meanwhile");
+            earlier = null;
+            return;
+        }
+        earlier = offer == LeftoverPatch.Offer.OFFER ? left : null;
+    }
+
+    /** The earlier patched file: install it or delete it. */
+    private void askEarlier() {
+        LeftoverPatch e = earlier;
+        if (e == null || !e.file.isFile()) {
+            earlier = null;
+            refresh();
+            return;
+        }
+        GlassDialogs.builder(this).setTitle(R.string.patch_earlier_title)
+                .setMessage(getString(R.string.patch_earlier_body,
+                        e.version == null ? "" : e.version, Formatter.formatShortFileSize(this, e.file.length())))
+                .setPositiveButton(R.string.patch_install_again, (d, w) -> useEarlier())
+                .setNegativeButton(R.string.patch_leave_delete, (d, w) -> {
+                    if (flow.installing || flow.worker != null) return;
+                    deletePatched(e.file);
+                    io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(this, getString(R.string.patch_earlier_deleted),
+                            android.widget.Toast.LENGTH_SHORT).show();
+                    readFilesSize();
+                    refresh();
+                })
+                .setNeutralButton(R.string.ui_cancel, null).show();
+    }
+
+    /** Goes to the Install page with the patched file from earlier. */
+    private void useEarlier() {
+        LeftoverPatch e = earlier;
+        if (e == null || !e.file.isFile() || flow.worker != null || flow.installing) {
+            earlier = null;
+            refresh();
+            return;
+        }
+        if (!e.is(flow.patchedApk)) {
+            flow.patchedApk = e.file;
+            flow.patchedPackage = e.pkg;
+            flow.patchedVersion = e.version;
+            flow.patchedCode = e.code;
+            flow.copy = null;
+            flow.installed = false;
+            flow.installFailed = false;
+            flow.noProblem();
+            flow.say(getString(R.string.patch_ready_earlier));
+        }
+        ModuleLog.line("[patcher] using the patched file from earlier: " + e.pkg + " " + e.version);
+        readPhone(null);
+        show(Stage.INSTALL);
     }
 
     private void forgetPatched() {
@@ -946,12 +1215,19 @@ public final class PatcherActivity extends SubScreenActivity {
         flow.percent = -1;
         flow.noProblem();
         flow.log.clear();
-        flow.say(getString(R.string.patcher_status_copying));
-        ApkPatchWorker worker = new ApkPatchWorker(this, flow).allow(allowed);
-        flow.worker = worker;
+        flow.say(null);
+        // Patching again after the "made by someone else" question: the version was answered already.
+        PatchVersion.Check answered = allowed != null ? flow.versionYes : null;
+        ApkPatchWorker worker = new ApkPatchWorker(this, flow).allow(allowed).allowVersion(answered);
+        PatchedCopy.Target copy = copyTarget();
+        boolean phoneSource = flow.fromPhone && phone != null;
+        String what = phoneSource ? phone.pkg + " " + phone.version + " (from the phone)" : flow.sourceName;
+        flow.begin(worker, phoneSource || flow.sourceName != null
+                && PatchTargetValidator.isBundleFileName(flow.sourceName), copy != null,
+                PatchReport.header(this, what, phone));
+        flow.step(getString(R.string.patch_check_copy));
         show(Stage.PATCH);
         announce(getString(R.string.patch_started));
-        PatchedCopy.Target copy = copyTarget();
         if (flow.fromPhone && phone != null) worker.startInstalled(phone.pkg, phone.version, copy);
         else worker.start(flow.sourceUri, flow.sourceName, copy);
     }
@@ -985,12 +1261,17 @@ public final class PatcherActivity extends SubScreenActivity {
 
     /** Android won't replace it, and only the user may remove it: here first, then Android asks again. */
     private void askToRemove(int why) {
-        GlassDialogs.builder(this).setTitle(R.string.get_remove_title).setMessage(why)
+        com.google.android.material.dialog.MaterialAlertDialogBuilder b = GlassDialogs.builder(this)
+                .setTitle(R.string.get_remove_title).setMessage(why)
                 .setPositiveButton(R.string.get_remove, (d, w) -> {
                     waitingForRemoval = true;
                     Ui.start(this, new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + flow.patchedPackage)));
                 })
-                .setNegativeButton(R.string.ui_cancel, null).show();
+                .setNegativeButton(R.string.ui_cancel, null);
+        if (why == R.string.patch_remove_other) {
+            b.setNeutralButton(R.string.key_restore, (d, w) -> launch(keyPicker, FilePick.KEY_MIMES));
+        }
+        b.show();
     }
 
     private void install() {
@@ -1012,9 +1293,12 @@ public final class PatcherActivity extends SubScreenActivity {
                         }
                     });
                 }
-            } catch (IOException | RuntimeException e) {
+            } catch (Throwable e) {
+                // The real reason: space, memory, or Android's own words (not "no space" for all).
                 ModuleLog.line("[patcher] could not hand the patched Instagram to Android", e);
-                flow.onResult(new InstallProblem(InstallProblem.Kind.NO_SPACE, e.getMessage()));
+                InstallProblem problem = InstallProblem.ofHandOver(e);
+                flow.logLine("Install hand-over failed: " + problem.kind + " | " + problem.detail);
+                flow.onResult(problem);
             }
             InstagramFile.clear(parts);
         }, "ie-patch-install").start();
@@ -1043,6 +1327,9 @@ public final class PatcherActivity extends SubScreenActivity {
         flow.installed = problem == null;
         flow.installFailed = problem != null;
         if (problem == null) {
+            // Installed: nothing left to offer next time.
+            LeftoverPatch.forget(this);
+            earlier = null;
             String done = getString(flow.wasPatched ? R.string.patch_updated : R.string.patch_installed);
             flow.step(done);
             show(Stage.DONE);
@@ -1073,7 +1360,9 @@ public final class PatcherActivity extends SubScreenActivity {
         boolean has = here && flow.problemTitle != 0 && flow.problemText != null;
         row.setVisibility(has ? View.VISIBLE : View.GONE);
         if (!has) return;
-        row.title(flow.problemTitle).support(flow.problemText);
+        // On the Patch page the reason is on the failed step already.
+        row.title(flow.problemTitle).support(row == patchProblemRow && flow.checks.failed() != null
+                ? null : flow.problemText);
         InstallProblem.Next next = flow.problemNext == null ? InstallProblem.Next.NONE : flow.problemNext;
         button.setVisibility(next == InstallProblem.Next.NONE || next == InstallProblem.Next.TRY_AGAIN
                 ? View.GONE : View.VISIBLE);
@@ -1088,6 +1377,10 @@ public final class PatcherActivity extends SubScreenActivity {
                     show(Stage.SOURCE);
                     pickFile();
                 });
+                break;
+            case RESTORE_KEY:
+                button.setText(R.string.key_restore);
+                button.setOnClickListener(v -> launch(keyPicker, FilePick.KEY_MIMES));
                 break;
             case FREE_SPACE:
                 button.setText(R.string.patch_next_space);
@@ -1191,7 +1484,11 @@ public final class PatcherActivity extends SubScreenActivity {
         getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(KEY_BACKED_UP, key.sha256()).apply();
         Ui.toast(this, R.string.key_restored);
         // Anything patched before carries the other key.
-        if (!key.sha256().equals(keySha)) forgetPatched();
+        if (!key.sha256().equals(keySha)) {
+            forgetPatched();
+            // The file waiting to install carries the old key: patch it again with this one.
+            if (flow.stage == Stage.INSTALL) show(Stage.OPTIONS);
+        }
         readPhone(null);
     }
 
@@ -1211,6 +1508,8 @@ public final class PatcherActivity extends SubScreenActivity {
     /** The version of the picked Instagram, from the phone or the file's name; null when unknown. */
     @Nullable
     private String sourceVersion() {
+        // Read from the file itself once patching got that far.
+        if (flow.version != null && flow.version.version != null) return flow.version.version;
         if (flow.fromPhone && phone != null) return phone.version;
         if (flow.sourceName == null) return null;
         Matcher m = VERSION.matcher(flow.sourceName);
@@ -1264,6 +1563,13 @@ public final class PatcherActivity extends SubScreenActivity {
                     && phone.maker == InstalledInstagram.Maker.SHARED_KEY ? getString(R.string.patch_old_key)
                     : getString(R.string.patch_source_none_sub));
         }
+        LeftoverPatch e = earlier;
+        boolean offerEarlier = e != null && !busy && !flow.installed && e.file.isFile();
+        earlierRow.setVisibility(offerEarlier ? View.VISIBLE : View.GONE);
+        if (offerEarlier) {
+            earlierRow.support(getString(R.string.patch_earlier_sub, e.version == null ? "" : e.version,
+                    Formatter.formatShortFileSize(this, e.file.length())));
+        }
         phoneRow.setVisibility(phoneUsable && !flow.fromPhone ? View.VISIBLE : View.GONE);
         if (phone != null) {
             phoneRow.support(getString(phone.maker == InstalledInstagram.Maker.META
@@ -1294,7 +1600,12 @@ public final class PatcherActivity extends SubScreenActivity {
         restoreButton.setEnabled(!busy);
 
         // Patch
-        steps.setText(flow.steps.isEmpty() ? getString(R.string.patch_idle) : String.join("\n", flow.steps));
+        boolean listed = flow.checks.started();
+        ((View) steps.getParent()).setVisibility(listed ? View.GONE : View.VISIBLE);
+        steps.setText(R.string.patch_idle);
+        checklist.setVisibility(listed ? View.VISIBLE : View.GONE);
+        if (listed) checklist.show(flow.checks);
+        askVersion();
         showProblem(patchProblemRow, patchProblemButton, stage == Stage.PATCH && !running);
         refreshLog();
 
@@ -1412,11 +1723,7 @@ public final class PatcherActivity extends SubScreenActivity {
                     nextButton.setText(R.string.patch_cancel);
                     nextButton.setEnabled(!flow.stopping);
                     // One bar for the whole run; the stage it is in shows under it.
-                    String now = flow.nowDoing != null ? flow.nowDoing
-                            : flow.steps.isEmpty() ? getString(R.string.patch_pill_wait)
-                            : flow.steps.get(flow.steps.size() - 1);
-                    status = flow.stopping ? getString(R.string.patcher_status_cancelling)
-                            : flow.percent < 0 ? now : getString(R.string.patch_bar_stage, now, flow.percent);
+                    status = flow.ask != null ? getString(R.string.patch_note_waiting) : flow.nowText(this);
                 } else if (flow.patchedApk != null) {
                     nextButton.setText(R.string.patch_next);
                     status = getString(R.string.patch_state_install);
@@ -1463,6 +1770,8 @@ public final class PatcherActivity extends SubScreenActivity {
         head.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48));
         head.addView(ScreenHeader.iconButton(this, R.drawable.m3_copy, R.string.logs_copy, this::copyLog), ilp);
+        head.addView(ScreenHeader.iconButton(this, R.drawable.m3_share, R.string.patch_share, this::shareLog),
+                new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48)));
         head.addView(ScreenHeader.iconButton(this, R.drawable.m3_close, R.string.cos_store_close, sheet::dismiss),
                 new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48)));
         box.addView(head, Ui.matchWrap());
@@ -1525,12 +1834,57 @@ public final class PatcherActivity extends SubScreenActivity {
         }
     }
 
+    /** Sends the log as text to the app the user picks (no account names or personal data in it). */
+    private void shareLog() {
+        Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain")
+                .putExtra(Intent.EXTRA_SUBJECT, getString(R.string.patch_log_title))
+                .putExtra(Intent.EXTRA_TEXT, String.join("\n", flow.log));
+        Ui.start(this, Intent.createChooser(send, getString(R.string.patch_share)));
+    }
+
+    /** The worker waits: patch a version InstaEclipse wasn't checked on, or an older one, anyway? */
+    private void askVersion() {
+        PatchVersion.Check c = flow.ask;
+        if (c == null) {
+            if (askDialog != null) {
+                androidx.appcompat.app.AlertDialog d = askDialog;
+                askDialog = null;
+                d.dismiss();
+            }
+            return;
+        }
+        if (askDialog != null && askDialog.isShowing()) return;
+        String v = c.version == null || c.version.isEmpty() ? getString(R.string.patch_version_unknown_name) : c.version;
+        StringBuilder body = new StringBuilder();
+        switch (c.support) {
+            case NEWER: body.append(getString(R.string.patch_ask_newer, v)); break;
+            case OLDER: body.append(getString(R.string.patch_ask_older, v)); break;
+            case UNKNOWN: body.append(getString(R.string.patch_ask_unknown)); break;
+            default: break;
+        }
+        if (c.olderThanInstalled()) {
+            if (body.length() > 0) body.append("\n\n");
+            body.append(getString(R.string.patch_ask_below_installed, v, c.installedVersion));
+        }
+        askDialog = GlassDialogs.builder(this).setTitle(R.string.patch_ask_title).setMessage(body)
+                .setCancelable(false)
+                .setPositiveButton(R.string.patch_ask_go, (d, w) -> {
+                    askDialog = null;
+                    flow.answer(true);
+                })
+                .setNegativeButton(R.string.patch_cancel, (d, w) -> {
+                    askDialog = null;
+                    flow.answer(false);
+                })
+                .show();
+    }
+
     // ------------------------------------------------------------------ clean-up
 
     /** Installed: removes what the user asked to remove, then says how much room it gave back. */
     private void afterInstall() {
         boolean clean = prefs().getBoolean(KEY_CLEAN, true);
-        Uri original = prefs().getBoolean(KEY_DELETE_ORIGINAL, true) && !flow.fromPhone ? flow.sourceUri : null;
+        Uri original = prefs().getBoolean(KEY_DELETE_ORIGINAL, false) && !flow.fromPhone ? flow.sourceUri : null;
         if (!clean && original == null) {
             readFilesSize();
             return;

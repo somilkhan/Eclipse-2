@@ -12,7 +12,7 @@ format; it only fills in details the spec leaves open.
 | catalog | `https://get.eclipsemods.com/instaeclipse/cosmetics/catalog.json` (UPDATE_URL + `/cosmetics/`) |
 | app code | `ui/cosmetics/` (CosmeticCatalog, CosmeticStore, CosmeticShader, Cosmetics), `utils/update/CosmeticsHttp`, `utils/dialog/CosmeticsStorePage` |
 | downloads | Instagram's `filesDir/ie_cosmetics/` (`files/<kind-folder>/<name>`, packs unpacked in `pack/<id>-<sha8>/`, `installed.json`) |
-| catalog cache | Instagram's `cacheDir/ie_cosmetics/` (catalog.json refreshed after 5 minutes when the store is open, else once a day; previews kept a day) |
+| catalog cache | Instagram's `cacheDir/ie_cosmetics/` (catalog.json refreshed after 5 minutes when the store is open, else once a day; a preview is kept as long as the catalog names the same path, and previews it no longer names are removed) |
 | submissions | `tools/cosmetics-repo/` (ready folder for the private Eclipse Git repo, validator, publish script) |
 
 ## catalog.json

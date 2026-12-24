@@ -204,7 +204,7 @@ public final class HistoryCapture {
         }
         if (!(where instanceof View v)) return null;
         boolean reel = v.getParent() instanceof View list && list.getParent() instanceof View pager
-                && pager.getId() == ResIds.id(v.getContext(), "clips_viewer_view_pager") && pager.getId() != View.NO_ID;
+                && pager.getId() == ResIds.id(v.getContext(), "clips_viewer_view_pager") && pager.getId() != 0 && pager.getId() != View.NO_ID;
         return of(reel ? HistoryRules.REEL : HistoryRules.POST, PostReelDownloadButtons.mediaNear(v, reel ? 5 : 4), null, null);
     }
 

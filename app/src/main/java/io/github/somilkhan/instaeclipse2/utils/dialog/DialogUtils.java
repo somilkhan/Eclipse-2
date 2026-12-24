@@ -353,7 +353,7 @@ public class DialogUtils {
             d.getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                     android.window.OnBackInvokedDispatcher.PRIORITY_OVERLAY, () -> go.accept(d));
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Menu) back: " + t);
+            ModuleLog.line("(Eclipse 2 | Menu) back: " + t);
         }
     }
 
@@ -573,7 +573,7 @@ public class DialogUtils {
             dlg.primary(I18n.t(context, R.string.ig_dialog_ok), null);
             dlg.show();
         } catch (Throwable t) {
-            ModuleLog.line("InstaEclipse: info dialog failed to show", t);
+            ModuleLog.line("Eclipse 2: info dialog failed to show", t);
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context,
                     I18n.t(context, R.string.ig_dialog_unable_open_ui), Toast.LENGTH_LONG).show();
         }
@@ -955,7 +955,8 @@ public class DialogUtils {
             String flag = (String) r[0];
             String section = (String) r[1];
             String label = labels.get(i);
-            String sub = flag == null ? null : secTitles.get(i) + "  ·  "
+            // A row that opens something ("" flag: lock code, call blocker, backup) has no on/off.
+            String sub = flag == null ? null : flag.isEmpty() ? secTitles.get(i) : secTitles.get(i) + "  ·  "
                     + (searchValue(flag) ? I18n.t(context, R.string.feat_status_on) : I18n.t(context, R.string.feat_count_off));
             // Section-opened rows keep their menu key (currentMenu, DEV-3(c)
             // regression guard); a setting row also arms scroll+highlight for its target row.
@@ -1084,7 +1085,7 @@ public class DialogUtils {
             case "showUnsentOptions": showUnsentOptions(context); break;
             case "showInstantsOptions": showInstantsOptions(context); break;
             case "showHistoryOptions": showHistoryOptions(context); break;
-            default: ModuleLog.line("(InstaEclipse | Menu): unknown section " + name);
+            default: ModuleLog.line("(Eclipse 2 | Menu): unknown section " + name);
         }
     }
 
@@ -1185,7 +1186,7 @@ public class DialogUtils {
                 currentDialog = null;
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Menu): couldn't open the app -> " + t.getMessage());
+            ModuleLog.line("(Eclipse 2 | Menu): couldn't open the app -> " + t.getMessage());
         }
     }
 
@@ -1645,6 +1646,14 @@ public class DialogUtils {
         return flagSwitch(context, iconRes, accentHex, labelRes, flag, null);
     }
 
+    /** A 0.8.3 switch that still works, with a second line saying how it relates to the newer rows. */
+    private static ToggleRow legacySwitch(Context context, int iconRes, String accentHex, int labelRes, int subRes, String flag) {
+        ToggleRow row = flagSwitch(context, iconRes, accentHex, labelRes, flag, null);
+        // Greyed rows already carry the "not on this Instagram" line.
+        if (FeatureSupport.isSupported(flag)) row.setSummary(I18n.t(context, subRes));
+        return row;
+    }
+
     /** Greys {@code row} out with a reason when this Android version is older than {@code minSdk}. */
     private static ToggleRow needsSdk(Context context, ToggleRow row, int minSdk, int reason) {
         if (android.os.Build.VERSION.SDK_INT < minSdk) {
@@ -2013,7 +2022,7 @@ public class DialogUtils {
             }
         } catch (Exception e) {
             String packageName = context.getPackageName();
-            ModuleLog.line("InstaEclipse: Restart failed for " + packageName + " - " + e.getMessage());
+            ModuleLog.line("Eclipse 2: Restart failed for " + packageName + " - " + e.getMessage());
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context, I18n.t(context, R.string.ig_dialog_restart_failed, e.getMessage()), Toast.LENGTH_LONG).show();
         }
     }
@@ -2028,12 +2037,12 @@ public class DialogUtils {
             File cacheDir = context.getCacheDir();
             if (cacheDir != null && cacheDir.isDirectory()) {
                 deleteRecursive(cacheDir);
-                ModuleLog.line("InstaEclipse: Cache cleared for " + context.getPackageName());
+                ModuleLog.line("Eclipse 2: Cache cleared for " + context.getPackageName());
             } else {
-                ModuleLog.line("InstaEclipse: Cache directory not found for " + context.getPackageName());
+                ModuleLog.line("Eclipse 2: Cache directory not found for " + context.getPackageName());
             }
         } catch (Exception e) {
-            ModuleLog.line("InstaEclipse: Failed to clear cache for " + context.getPackageName() + " - " + e.getMessage());
+            ModuleLog.line("Eclipse 2: Failed to clear cache for " + context.getPackageName() + " - " + e.getMessage());
         }
     }
 
@@ -2078,13 +2087,13 @@ public class DialogUtils {
             return;
         }
         try {
-            ModuleLog.line("(InstaEclipse | DevOptionsLaunch): falling back to instagram://settings_devoptions");
+            ModuleLog.line("(Eclipse 2 | DevOptionsLaunch): falling back to instagram://settings_devoptions");
             Intent i = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("instagram://settings_devoptions"));
             i.setPackage(activity.getPackageName());
             activity.startActivity(i);
             dismissMenuForInstagramScreen();
         } catch (Throwable t) {
-            ModuleLog.line("InstaEclipse | ❌ Failed to open Instagram developer options: " + t);
+            ModuleLog.line("Eclipse 2 | ❌ Failed to open Instagram developer options: " + t);
             showSimpleDialog(context, I18n.t(context, R.string.ig_dialog_error), I18n.t(context, R.string.ig_dialog_unable_open_ui));
         }
     }
@@ -2126,7 +2135,7 @@ public class DialogUtils {
                 try {
                     io.github.somilkhan.instaeclipse2.utils.ipc.CompanionBridge.launchActivity(instagramActivity, importIntent);
                 } catch (Exception e) {
-                    ModuleLog.line("InstaEclipse | ❌ Failed to start JsonImportActivity: " + e.getMessage());
+                    ModuleLog.line("Eclipse 2 | ❌ Failed to start JsonImportActivity: " + e.getMessage());
                     showSimpleDialog(context, I18n.t(context, R.string.ig_dialog_error), I18n.t(context, R.string.ig_dialog_unable_open_ui));
                 }
             } else {
@@ -2404,7 +2413,7 @@ public class DialogUtils {
             }
             return null;
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | UnsentExport) ❌ " + t.getMessage());
+            ModuleLog.line("(Eclipse 2 | UnsentExport) ❌ " + t.getMessage());
             return null;
         }
     }
@@ -2766,7 +2775,7 @@ public class DialogUtils {
             dlg.primary(context.getString(android.R.string.ok), () -> saveStoryRingColor(context, picked[0], label));
             dlg.show();
         } catch (Throwable t) {
-            ModuleLog.line("InstaEclipse: story ring colour picker failed to open", t);
+            ModuleLog.line("Eclipse 2: story ring colour picker failed to open", t);
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context,
                     I18n.t(context, R.string.ig_dialog_unable_open_ui), Toast.LENGTH_LONG).show();
         }
@@ -2814,7 +2823,7 @@ public class DialogUtils {
             dlg.primary(I18n.t(context, R.string.ig_profile_spoofer_save), () -> saveProfileSpoof(editor[0].values()));
             dlg.show();
         } catch (Throwable t) {
-            ModuleLog.line("InstaEclipse: profile spoofer editor failed to open", t);
+            ModuleLog.line("Eclipse 2: profile spoofer editor failed to open", t);
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context,
                     I18n.t(context, R.string.ig_dialog_unable_open_ui), Toast.LENGTH_LONG).show();
         }
@@ -3036,6 +3045,7 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_ui_phone_check, A_PRIVACY, R.string.ig_call_confirm, "confirmCalls"),
                 actionIfSupported(context, createActionRow(context, R.drawable.ic_block, I18n.t(context, R.string.ig_call_block_title), A_PRIVACY,
                         v -> showCallBlockerOptions(context)), "callBlockMode"),
+                legacySwitch(context, R.drawable.ic_eye_off, A_PRIVACY, R.string.qa_legacy_chat_calls, R.string.qa_legacy_chat_calls_sub, "hideChatCallButtons"),
                 flagSwitch(context, R.drawable.ic_chat, A_PRIVACY, R.string.ig_dialog_translate_messages, "translateMessages"),
                 flagSwitch(context, R.drawable.ic_chat, A_PRIVACY, R.string.ig_dialog_bulk_unsend, "bulkUnsend"),
                 flagSwitch(context, R.drawable.ic_download, A_PRIVACY, R.string.ig_dialog_ghost_chat_export, "chatExport"),
@@ -3686,6 +3696,8 @@ public class DialogUtils {
         declutter.add(flagSwitch(context, R.drawable.ic_eye_off, A_FEED, R.string.ig_feat_hide_feed_captions, "hideFeedCaptions"));
         declutter.add(flagSwitch(context, R.drawable.ic_eye_off, A_FEED, R.string.ig_feat_hide_feed_activity_bubbles, "hideFeedActivityBubbles"));
         java.util.Collections.addAll(declutter, feedCatalogRows(context, "hide_repost_home", "hide_repost_other", "hide_save_home", "hide_save_other"));
+        declutter.add(legacySwitch(context, R.drawable.ic_save, A_FEED, R.string.qa_legacy_hide_save, R.string.qa_legacy_hide_save_sub, "hideFeedSaveButton"));
+        declutter.add(legacySwitch(context, R.drawable.ic_eye_off, A_FEED, R.string.qa_legacy_hide_repost, R.string.qa_legacy_hide_repost_sub, "hideFeedRepostButton"));
         layout.addView(cardOf(context, declutter.toArray(new View[0])));
 
         layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_dialog_feed_video_controls)));
@@ -4023,35 +4035,15 @@ public class DialogUtils {
         // 2. Lock whole app - gate the ENTIRE app (independent of Lock DMs).
         ToggleRow lockApp = createSwitch(context, R.drawable.ic_shield, A_SOCIAL,
                 I18n.t(context, R.string.ig_dialog_misc_lock_whole_app), FeatureFlags.lockWholeApp);
-        lockApp.setOnCheckedChangeListener((b, checked) -> {
-            if (suppressLockToggle) return;
-            if (!checked && FeatureFlags.lockDirectPasscode != null && !FeatureFlags.lockDirectPasscode.isEmpty()) {
-                suppressLockToggle = true;
-                lockApp.setChecked(true);
-                suppressLockToggle = false;
-                promptDisableLock(context, lockApp, true);
-            } else {
-                FeatureFlags.lockWholeApp = checked;
-                SettingsManager.saveAllFlags();
-            }
-        });
+        lockApp.setOnCheckedChangeListener((b, checked) ->
+                lockToggled(context, lockApp, checked, on -> FeatureFlags.lockWholeApp = on));
         cardView.addView(lockApp);
 
         // 3. Lock DMs - gate just the DM inbox.
         ToggleRow lockDms = createSwitch(context, R.drawable.ic_shield, A_SOCIAL,
                 I18n.t(context, R.string.ig_dialog_misc_lock_dms), FeatureFlags.lockDirectMessages);
-        lockDms.setOnCheckedChangeListener((b, checked) -> {
-            if (suppressLockToggle) return;
-            if (!checked && FeatureFlags.lockDirectPasscode != null && !FeatureFlags.lockDirectPasscode.isEmpty()) {
-                suppressLockToggle = true;
-                lockDms.setChecked(true);
-                suppressLockToggle = false;
-                promptDisableLock(context, lockDms, false);
-            } else {
-                FeatureFlags.lockDirectMessages = checked;
-                SettingsManager.saveAllFlags();
-            }
-        });
+        lockDms.setOnCheckedChangeListener((b, checked) ->
+                lockToggled(context, lockDms, checked, on -> FeatureFlags.lockDirectMessages = on));
         cardView.addView(lockDms);
 
         // 4. Re-lock every time - re-prompt whenever you leave the locked surface (not just on close).
@@ -4075,10 +4067,8 @@ public class DialogUtils {
         // 6. Lockable Saved collections (#219) - 🔒 button in a collection; uses the code above.
         ToggleRow lockColl = createSwitch(context, R.drawable.ic_shield, A_SOCIAL,
                 I18n.t(context, R.string.ig_locked_coll_setting), FeatureFlags.lockSavedCollections);
-        lockColl.setOnCheckedChangeListener((b, checked) -> {
-            FeatureFlags.lockSavedCollections = checked;
-            SettingsManager.saveAllFlags();
-        });
+        lockColl.setOnCheckedChangeListener((b, checked) ->
+                lockToggled(context, lockColl, checked, on -> FeatureFlags.lockSavedCollections = on));
         cardView.addView(lockColl);
 
         return cardView;
@@ -4113,6 +4103,7 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_eye, A_SOCIAL, R.string.ig_feat_followers_history, "followersHistory"),
                 flagSwitch(context, R.drawable.ic_save, A_SOCIAL, R.string.ig_saved_on_profile, "savedOnProfile"),
                 flagSwitch(context, R.drawable.ic_story_ring, A_SOCIAL, R.string.ig_dialog_hide_profile_highlights, "hideProfileHighlights"),
+                legacySwitch(context, R.drawable.ic_story_ring, A_SOCIAL, R.string.qa_legacy_highlights, R.string.qa_legacy_highlights_sub, "disableHighlights"),
                 flagSwitch(context, R.drawable.ic_link, A_SOCIAL, R.string.ig_feat_hide_profile_bio_links, "hideProfileBioLinks"),
                 flagSwitch(context, R.drawable.ic_content_copy, A_SOCIAL, R.string.ig_feat_copy_profile_username, "copyProfileUsername"),
                 // Song and interests have no row: Instagram draws them in Compose, so they can't be hidden by view id.
@@ -4569,51 +4560,108 @@ public class DialogUtils {
                 : I18n.t(context, R.string.ig_dialog_misc_lock_dms_wrong), Toast.LENGTH_SHORT).show();
     }
 
-    /** Turning the Lock-DMs toggle OFF requires the current passcode. */
-    private static void promptDisableLock(Context context, ToggleRow lockSwitch) {
-        promptDisableLock(context, lockSwitch, false);
+    private static boolean hasLockPasscode() {
+        return FeatureFlags.lockDirectPasscode != null && !FeatureFlags.lockDirectPasscode.isEmpty();
     }
 
-    /** Turning a lock toggle OFF requires the current passcode; on success disable + save, otherwise
-     *  the toggle stays on. wholeApp=true disables the whole-app lock, else the DM lock.
-     *  Cancel / ✕ leave the toggle on. */
-    private static void promptDisableLock(Context context, ToggleRow lockSwitch, boolean wholeApp) {
+    private static void setLockSwitch(ToggleRow lockSwitch, boolean on) {
+        suppressLockToggle = true;
+        lockSwitch.setChecked(on);
+        suppressLockToggle = false;
+    }
+
+    /**
+     * A lock switch of the Lock card. Off needs the current passcode. On needs a passcode to exist
+     * (a lock without one protects nothing): with none set, the set-passcode dialog opens first and
+     * the switch only goes on once one is saved; Cancel leaves it off.
+     */
+    private static void lockToggled(Context context, ToggleRow lockSwitch, boolean checked,
+                                    java.util.function.Consumer<Boolean> flag) {
+        if (suppressLockToggle) return;
+        if (!checked && hasLockPasscode()) {
+            setLockSwitch(lockSwitch, true);
+            promptDisableLock(context, lockSwitch, () -> flag.accept(false));
+        } else if (checked && !hasLockPasscode()) {
+            setLockSwitch(lockSwitch, false);
+            promptSetNewDmPasscode(context, I18n.t(context, R.string.lock_safety_set_first), () -> {
+                flag.accept(true);
+                setLockSwitch(lockSwitch, true);
+                SettingsManager.saveAllFlags();
+            });
+        } else {
+            flag.accept(checked);
+            SettingsManager.saveAllFlags();
+        }
+    }
+
+    /** Turning a lock toggle OFF requires the current passcode; on success {@code off} runs and it
+     *  is saved, otherwise the toggle stays on. Cancel / ✕ leave the toggle on. */
+    private static void promptDisableLock(Context context, ToggleRow lockSwitch, Runnable off) {
         try {
             IeDialog dlg = new IeDialog(context).title(I18n.t(context, R.string.ig_dialog_misc_lock_dms_disable));
             final android.widget.EditText cur = pinInput(dlg, I18n.t(context, R.string.ig_dialog_misc_lock_dms_current));
+            final boolean[] done = {false};
+            Runnable allowed = () -> {
+                if (done[0]) return;
+                done[0] = true;
+                off.run();
+                suppressLockToggle = true;
+                lockSwitch.setChecked(false);
+                suppressLockToggle = false;
+                SettingsManager.saveAllFlags();
+            };
             dlg.secondary(context.getString(android.R.string.cancel), null);
             dlg.primary(context.getString(android.R.string.ok), () -> {
                 if (io.github.somilkhan.instaeclipse2.mods.ui.LockDirectMessagesHook.checkPass(cur.getText().toString())) {
-                    if (wholeApp) FeatureFlags.lockWholeApp = false;
-                    else          FeatureFlags.lockDirectMessages = false;
-                    suppressLockToggle = true;
-                    lockSwitch.setChecked(false);
-                    suppressLockToggle = false;
-                    SettingsManager.saveAllFlags();
+                    allowed.run();
                 } else {
                     toastWrongPass(context);
                 }
             });
             dlg.show();
+            offerFingerprint(context, dlg, allowed);
         } catch (Throwable ignored) {}
     }
 
-    /** If a DM passcode already exists, require the current one before changing it. */
+    /**
+     * The fingerprint counts as the passcode here, as on the lock screen, when "Use fingerprint" is
+     * on and the phone has one: someone who only ever unlocks by fingerprint isn't locked out.
+     */
+    private static void offerFingerprint(Context context, IeDialog dlg, Runnable allowed) {
+        if (!FeatureFlags.lockUseFingerprint) return;
+        Activity a = null;
+        for (Context c = context; c instanceof android.content.ContextWrapper; c = ((android.content.ContextWrapper) c).getBaseContext())
+            if (c instanceof Activity) { a = (Activity) c; break; }
+        if (a == null || !io.github.somilkhan.instaeclipse2.mods.ui.LockDirectMessagesHook.canAuthenticate(a)) return;
+        io.github.somilkhan.instaeclipse2.mods.ui.LockDirectMessagesHook.promptBiometric(a, () -> {
+            dlg.dismiss();
+            allowed.run();
+        });
+    }
+
+    /** If a DM passcode already exists, require the current one (or the fingerprint) before changing it. */
     private static void promptChangeDmPasscode(Context context) {
         String existing = FeatureFlags.lockDirectPasscode;
         if (existing == null || existing.isEmpty()) { promptSetNewDmPasscode(context); return; }
         try {
             IeDialog dlg = new IeDialog(context).title(I18n.t(context, R.string.ig_dialog_misc_lock_dms_current));
             final android.widget.EditText cur = pinInput(dlg, I18n.t(context, R.string.ig_dialog_misc_lock_dms_current));
+            final boolean[] done = {false};
+            Runnable allowed = () -> {
+                if (done[0]) return;
+                done[0] = true;
+                promptSetNewDmPasscode(context);
+            };
             dlg.secondary(context.getString(android.R.string.cancel), null);
             dlg.primary(context.getString(android.R.string.ok), () -> {
                 if (io.github.somilkhan.instaeclipse2.mods.ui.LockDirectMessagesHook.checkPass(cur.getText().toString())) {
-                    promptSetNewDmPasscode(context);
+                    allowed.run();
                 } else {
                     toastWrongPass(context);
                 }
             });
             dlg.show();
+            offerFingerprint(context, dlg, allowed);
         } catch (Throwable ignored) {}
     }
 
@@ -4666,7 +4714,7 @@ public class DialogUtils {
                     names.add(c.getString(android.media.RingtoneManager.TITLE_COLUMN_INDEX));
                     sounds.add(all.getRingtoneUri(c.getPosition()));
                 }
-            } catch (Throwable t) { ModuleLog.line("(InstaEclipse | ChatSounds): list: " + t.getClass().getSimpleName()); }
+            } catch (Throwable t) { ModuleLog.line("(Eclipse 2 | ChatSounds): list: " + t.getClass().getSimpleName()); }
             android.net.Uri now = io.github.somilkhan.instaeclipse2.utils.ghost.ChatSounds.get(a, threadId);
             new IeDialog(a).title(I18n.t(a, R.string.chat_sound))
                     .choices(names.toArray(new CharSequence[0]), Math.max(0, now == null ? 0 : sounds.indexOf(now)), which -> {
@@ -4803,12 +4851,22 @@ public class DialogUtils {
 
     /** Prompt for a new passcode (empty clears it). */
     private static void promptSetNewDmPasscode(Context context) {
+        promptSetNewDmPasscode(context, null, null);
+    }
+
+    /**
+     * Prompt for a new passcode (empty clears it). With {@code onSet}: shows {@code message} and
+     * runs {@code onSet} once a passcode was saved (not on Cancel, not when left empty).
+     */
+    private static void promptSetNewDmPasscode(Context context, String message, Runnable onSet) {
         try {
             IeDialog dlg = new IeDialog(context).title(I18n.t(context, R.string.ig_dialog_misc_lock_dms_set));
+            if (message != null) dlg.message(message);
             final android.widget.EditText input = pinInput(dlg, I18n.t(context, R.string.ig_dialog_misc_lock_dms_hint));
             dlg.secondary(context.getString(android.R.string.cancel), null);
             dlg.primary(context.getString(android.R.string.ok), () -> {
                 String pass = input.getText().toString();
+                if (pass.isEmpty() && onSet != null) return; // nothing set: the lock stays off
                 if (pass.isEmpty()) {
                     FeatureFlags.lockDirectPasscode = "";
                     FeatureFlags.lockDirectSalt = "";
@@ -4820,6 +4878,7 @@ public class DialogUtils {
                     io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context, I18n.t(context, R.string.ig_dialog_misc_lock_dms_saved), Toast.LENGTH_SHORT).show();
                 }
                 SettingsManager.saveAllFlags();
+                if (onSet != null && !pass.isEmpty()) onSet.run();
             });
             dlg.show();
         } catch (Throwable ignored) {}
@@ -4999,7 +5058,7 @@ public class DialogUtils {
             });
             dlg.show();
         } catch (Throwable t) {
-            ModuleLog.line("InstaEclipse: glass messages look failed to open", t);
+            ModuleLog.line("Eclipse 2: glass messages look failed to open", t);
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context,
                     I18n.t(context, R.string.ig_dialog_unable_open_ui), Toast.LENGTH_LONG).show();
         }
@@ -6084,7 +6143,7 @@ public class DialogUtils {
         java.util.List<Runnable> todo;
         synchronized (AFTER_MENU) { todo = new java.util.ArrayList<>(AFTER_MENU); AFTER_MENU.clear(); }
         for (Runnable r : todo) {
-            try { r.run(); } catch (Throwable t) { ModuleLog.line("(InstaEclipse) after menu: " + t); }
+            try { r.run(); } catch (Throwable t) { ModuleLog.line("(Eclipse 2) after menu: " + t); }
         }
     }
 
@@ -6503,6 +6562,7 @@ public class DialogUtils {
         private final boolean customColors;
         private final int offTrack, offOutline, onTrack, onKnob;
         private float knobT; // 0 = off, 1 = on
+        private float knobTarget; // where the knob is heading
         private ValueAnimator animator;
 
         PillSwitch(Context context, boolean checked) {
@@ -6527,6 +6587,7 @@ public class DialogUtils {
             setMinHeight(0);
             super.setChecked(checked);
             knobT = checked ? 1f : 0f;
+            knobTarget = knobT;
         }
 
         @Override public CharSequence getAccessibilityClassName() {
@@ -6539,12 +6600,15 @@ public class DialogUtils {
         }
 
         @Override public void setChecked(boolean checked) {
-            boolean changed = isChecked() != checked;
             super.setChecked(checked);
-            if (changed) animateKnob(checked ? 1f : 0f);
+            // A change listener may flip the switch back while super runs (a lock that needs the
+            // passcode first): draw the state it ended in, not the one asked for.
+            float target = isChecked() ? 1f : 0f;
+            if (target != knobTarget) animateKnob(target);
         }
 
         private void animateKnob(float target) {
+            knobTarget = target;
             if (animator != null) animator.cancel();
             if (Motion.reduceMotion()) {
                 knobT = target;
@@ -6671,7 +6735,7 @@ public class DialogUtils {
             } catch (Throwable second) {
                 if (!iconFailureLogged) {
                     iconFailureLogged = true;
-                    ModuleLog.line("(InstaEclipse | Menu): module icons unavailable: " + first
+                    ModuleLog.line("(Eclipse 2 | Menu): module icons unavailable: " + first
                             + " / " + second);
                 }
             }

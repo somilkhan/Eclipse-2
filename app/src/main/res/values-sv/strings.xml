@@ -65,7 +65,6 @@
     <string name="ig_dialog_section_ghost_mode">Spökläge</string>
     <string name="ig_dialog_section_distraction_free">Instagram utan distraktioner</string>
     <string name="ig_dialog_section_downloader">Nedladdare</string>
-    <string name="ig_dialog_section_downloader_settings">Nedladdningsinställningar</string>
     <string name="ig_dialog_section_backup_restore">Säkerhetskopiering och återställning</string>
     <string name="ig_dialog_section_about">Om</string>
     <string name="ig_dialog_section_restart">Starta om Instagram</string>
@@ -93,7 +92,6 @@
     <string name="json_target_not_specified">Målpaket ej angivet.</string>
     <string name="json_sent">Skickat till Instagram.</string>
     <string name="json_not_valid">Inte en giltig JSON-fil.</string>
-    <string name="json_read_failed">Det gick inte att läsa filen: %1$s</string>
     <string name="json_cancelled">Avbrutet eller ingen fil vald.</string>
     <string name="ig_dialog_ghost_hide_dm_seen">Dölj läst i direktmeddelanden</string>
     <string name="ig_dialog_ghost_hide_typing">Dölj skrivindikator</string>
@@ -169,7 +167,6 @@
     <string name="ig_dialog_misc_viewer_search">Sök bland dina Story-tittare</string>
     <string name="ig_viewer_search_hint">Sök tittare</string>
     <string name="ig_dialog_misc_like_undo">Ångra-fönster för gillningar (4 s)</string>
-    <string name="ig_like_undo_bar">Gillat · ÅNGRA</string>
     <string name="ig_like_undo_cancelled">Gillning avbruten: uppdatera för att uppdatera hjärtat</string>
     <string name="ig_dialog_misc_exact_timestamps">Visa exakta datum i stället för \"för 2 tim sedan\"</string>
     <string name="ig_timestamp_format">Datumformat</string>
@@ -204,7 +201,6 @@
     <string name="ig_dialog_restore_settings">Återställ inställningar</string>
     <string name="ig_dialog_backup_failed">Det gick inte att skapa säkerhetskopia: %1$s</string>
     <string name="ig_dialog_restart_message">Rensa appcachen och starta om?</string>
-    <string name="ig_dialog_clear_cache">Rensa Hooks-cache</string>
     <string name="ig_dialog_section_clear_cache">Rensa Hooks-cache</string>
     <string name="ig_dialog_clear_cache_message">Detta tvingar InstaEclipse att skanna om Instagram vid nästa start. Appen startas om.</string>
     <string name="ig_dialog_clear_cache_now">Rensa cache &amp; starta om</string>
@@ -213,7 +209,6 @@
     <string name="ig_dialog_restart_failed">Omstart misslyckades: %1$s</string>
 
     <!-- Toast: Ghost mode -->
-    <string name="ig_toast_ghost_no_options">Inga spöklägealternativ valda!</string>
     <string name="ig_toast_ghost_pick">Välj vad spökläget ska omfatta och håll sedan in DM-knappen igen för att slå på eller av det.</string>
     <string name="ig_toast_ghost_enabled">Spökläge aktiverat</string>
     <string name="ig_toast_ghost_disabled">Spökläge inaktiverat</string>
@@ -278,7 +273,6 @@
     <string name="feat_features">Funktioner:</string>
     <string name="feat_config">Konfiguration:</string>
     <string name="feat_options">Alternativ:</string>
-    <string name="feat_quick_toggle">Snabbväxling:</string>
     <string name="feat_danger_zone">Farlig zon:</string>
     <string name="feat_download_folder">Nedladdningsmapp:</string>
     <string name="feat_downloader_set_folder">Ange nedladdningsmapp</string>
@@ -311,7 +305,6 @@
     <string name="theme_section_presets">Förinställningar</string>
     <string name="theme_section_custom">Anpassade Färger</string>
     <string name="theme_reset_custom">Återställ till Standard</string>
-    <string name="theme_saved">Tema sparat</string>
     <string name="theme_pick_color">Välj en färg</string>
     <string name="theme_apply_color">Tillämpa</string>
     <string name="theme_rgba_format">R %1$d  G %2$d  B %3$d  A %4$d</string>
@@ -371,7 +364,6 @@
     <string name="ig_dialog_unsent_export">Exportera som JSON</string>
     <string name="ig_dialog_unsent_exported">Sparat till %1$s</string>
     <string name="ig_dialog_auto_clear_cache">Rensa cache automatiskt när den är stor</string>
-    <string name="ig_dialog_auto_clear_cache_size">Rensa över: %1$d MB (tryck för att ändra)</string>
     <string name="ig_dialog_section_auto_clear_cache">Rensa cache automatiskt</string>
     <string name="ig_dialog_auto_clear_cache_desc">Rensar Instagrams mediacache när du lämnar appen, om den överstiger den valda storleken. Endast cachen rensas (Instagram bygger upp den igen): dina data, inloggningar och nedladdningar rörs aldrig.</string>
     <string name="ig_dialog_misc_remove_meta_ai">Ta bort Meta AI</string>
@@ -385,7 +377,6 @@
     <string name="ig_dialog_misc_lock_dms_disable">Ange kod för att inaktivera låset</string>
     <string name="ig_dialog_misc_lock_dms_always">Lås igen varje gång du lämnar</string>
     <string name="ig_dialog_misc_lock_whole_app">Lås hela appen</string>
-    <string name="ig_dialog_misc_lock_section">Lås</string>
     <string name="ig_dialog_misc_lock_fingerprint">Använd fingeravtryck för att låsa upp</string>
     <string name="ig_hide_chats_title">Dölj specifika chattar</string>
     <string name="ig_translate_text">Översätt</string>
@@ -481,7 +472,6 @@
     <string name="ig_dialog_ghost_chat_export">\"Exportera chatt\"-knapp i chattar</string>
     <string name="ig_chat_export">Exportera chatt</string>
     <string name="ig_locked_coll_setting">Låsbara sparade samlingar</string>
-    <string name="ig_locked_coll_setting_short">Låsbara sparade samlingar (🔒 i en samling)</string>
     <string name="ig_locked_coll_title">Låst samling</string>
     <string name="ig_locked_coll_open">Öppna</string>
     <string name="ig_locked_coll_hint">Kod</string>
@@ -565,8 +555,6 @@ Stanna på den här skärmen tills det är klart.</string>
     <string name="ie_pacing_stop">Stoppa</string>
     <string name="ie_pacing_hide">Dölj</string>
     <string name="ie_pacing_stopped">Stoppad efter %1$d av %2$d</string>
-    <string name="ig_dialog_confirm_follow">Fråga innan du följer</string>
-    <string name="ig_dialog_confirm_unfollow">Fråga innan du slutar följa eller avbryter en förfrågan</string>
     <string name="ig_confirm_follow_title">Följ den här profilen?</string>
     <string name="mc_menu_people_all">Visa alla %1$d personer</string>
     <string name="mc_menu_people_fewer">Visa färre</string>
@@ -637,4 +625,15 @@ Stanna på den här skärmen tills det är klart.</string>
     <string name="sb_look_plain_note">Instagram ritar den här själv, så ingen figur körs här. Välj 3D eller Platt för att välja en.</string>
     <string name="sb_pack_open">Öppen</string>
     <string name="sb_pack_closed">Stängd</string>
+    <string name="discord_soon">Öppnar snart</string>
+    <string name="nav_theme_switch_dark">Switch to dark theme</string>
+    <string name="nav_theme_switch_light">Switch to light theme</string>
+    <string name="glass_kpi_no_value">\u2014</string>
+    <string name="glass_v6_checked_on">Checked on %1$s</string>
+    <string name="about_telegram_channel">Telegram channel</string>
+    <string name="about_upstream">Built on InstaEclipse</string>
+    <string name="about_upstream_sub">The upstream project, by ReSo7200 and Abdul</string>
+    <string name="look_style">Style</string>
+    <string name="glass_design">Glass design (Eclipse 2 style)</string>
+    <string name="glass_design_sub">Brings back the old Eclipse 2 glass look: glass cards, a floating glass navigation pill, backdrop blur, iOS-style switches and glass dialogs. Off keeps the stock Eclipse 2 interface.</string>
 </resources>

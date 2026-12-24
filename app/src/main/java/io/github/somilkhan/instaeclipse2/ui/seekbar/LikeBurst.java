@@ -62,6 +62,7 @@ public final class LikeBurst {
     }
 
     /** Draws the burst centred on (cx, cy) for a heart about {@code size} wide; false once it has ended. */
+    @android.annotation.SuppressLint("NewApi") // gpu is only true on Android 13+
     public boolean draw(Canvas c, float cx, float cy, float size, long nowMs) {
         float t = (nowMs - start) / (float) DURATION_MS;
         if (t < 0f) t = 0f;

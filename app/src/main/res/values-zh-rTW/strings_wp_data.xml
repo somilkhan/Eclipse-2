@@ -2,7 +2,6 @@
 <resources>
     <string name="wp_pick_title">選擇相片、GIF 或短影片</string>
     <string name="wp_picker_failed">無法開啟相簿</string>
-    <string name="wp_importing">正在新增桌布…</string>
     <string name="wp_too_big_image">圖片太大（超過 %1$d MB）</string>
     <string name="wp_too_big_gif">GIF 太大（超過 %1$d MB）</string>
     <string name="wp_too_big_video">影片太大（超過 %1$d MB）</string>

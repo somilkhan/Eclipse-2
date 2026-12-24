@@ -150,17 +150,25 @@ public final class InstagramCopies {
      * null. Call with {@link #LOCK} held.
      */
     static void sent(Context ctx, String key, Object value, long ts, @Nullable String to) {
+        sentAll(ctx, java.util.Collections.singletonMap(key, value), ts, to);
+    }
+
+    /** {@link #sent} for many settings, in one write per file. Call with {@link #LOCK} held. */
+    static void sentAll(Context ctx, Map<String, Object> values, long ts, @Nullable String to) {
         SharedPreferences.Editor e = store(ctx).edit();
         // Also in the shown set: an Instagram that can't ask the companion reads that file itself.
         SharedPreferences.Editor shown = CommonUtils.companionCache(ctx).edit();
-        if (to == null) {
-            put(e, SENT + key, value);
-            put(shown, PrefsMerge.SENT + key, value);
-            shown.remove(PrefsMerge.TO + key);
-        } else {
-            put(e, TO + to + "|" + key, value);
-            e.putLong(TO + to + "|" + PrefsMerge.TS + key, ts);
-            shown.putString(PrefsMerge.TO + key, to);
+        for (Map.Entry<String, Object> v : values.entrySet()) {
+            String key = v.getKey();
+            if (to == null) {
+                put(e, SENT + key, v.getValue());
+                put(shown, PrefsMerge.SENT + key, v.getValue());
+                shown.remove(PrefsMerge.TO + key);
+            } else {
+                put(e, TO + to + "|" + key, v.getValue());
+                e.putLong(TO + to + "|" + PrefsMerge.TS + key, ts);
+                shown.putString(PrefsMerge.TO + key, to);
+            }
         }
         e.commit();
         shown.commit();

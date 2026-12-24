@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ig_glass_customize">Görünümü özelleştir</string>
-    <string name="ig_glass_customize_sub">Canlı önizleme, stil, bulanıklık, renk tonu ve düzen</string>
     <string name="ig_glass_menu_desc">Gezinme çubuğu, üst çubuklar, paneller, menüler, sohbetler ve hikâyeler</string>
     <string name="ig_glass_studio_title">Sıvı cam</string>
-    <string name="ig_glass_studio_note">Değişiklikler Instagram’da anında uygulanır</string>
     <string name="ig_glass_reset">Sıfırla</string>
     <string name="ig_glass_reset_confirm_title">Sıvı cam sıfırlansın mı?</string>
     <string name="ig_glass_reset_confirm_body">Cam stili, kaydırıcılar ve ekran başına özel ayarlar varsayılana döner.</string>
@@ -35,7 +33,6 @@
     <string name="ig_glass_turn_on_hint">Instagram’da kullanmak için önceki menüden cam ekranları açın.</string>
     <string name="ig_glass_section_style">Cam stili</string>
     <string name="ig_glass_section_nav">Gezinme çubuğu</string>
-    <string name="ig_glass_section_surfaces">Diğer ekranlar</string>
     <string name="ig_glass_section_basics">Bulanıklık ve ton</string>
     <string name="ig_glass_section_advanced">Cam ve hareket ince ayarı</string>
     <string name="ig_glass_section_advanced_sub">Kırılma, parıltı, kenar ve seçim lensi</string>
@@ -83,7 +80,6 @@
     <string name="ig_glass_tint_custom">Özel</string>
     <string name="ig_glass_tint_pick_desc">Özel ton rengi seç</string>
     <string name="ig_glass_override_toggle">%1$s ekranını ayrı özelleştir</string>
-    <string name="ig_glass_override_following">Ortak ayarlar kullanılıyor. Bu ekranı ayrı ayarlamak için açın.</string>
     <string name="ig_glass_override_reset">Ortak ayarları kullan</string>
     <string name="ig_glass_lens_api_note">Optik kırılma ve renk sapması Android 13 ve üzeri sürümlerde çalışır. Bulanıklık, ton, parıltı, gölge ve animasyonlar burada da çalışır.</string>
     <string name="ig_glass_percent">%1$d%%</string>

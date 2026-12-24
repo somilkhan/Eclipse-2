@@ -48,4 +48,12 @@
     <string name="cos_get_download">Ladda ned</string>
     <string name="cos_get_later">Senare</string>
     <string name="wp_get_more">Hämta fler bakgrunder</string>
+    <string name="cos_store_retry">Försök igen</string>
+    <string name="cos_store_pictures_offline">Vissa bilder laddas inte utan anslutning.</string>
+    <string name="cos_store_preview_of">Förhandsvisning av %1$s</string>
+    <string name="cos_store_done">%1$s är nedladdad</string>
+    <string name="cos_studio_offline_pictures">Du är offline, så vissa bilder laddas inte. De visas när du är ansluten.</string>
+    <string name="cos_studio_offline_list">Du är offline, så listan laddas inte. Anslut och försök igen.</string>
+    <string name="cos_studio_downloading">Laddar ned</string>
+    <string name="cos_studio_more_count">Att ladda ned: %1$d</string>
 </resources>

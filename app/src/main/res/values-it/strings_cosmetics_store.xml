@@ -48,4 +48,12 @@
     <string name="cos_get_download">Scarica</string>
     <string name="cos_get_later">Più tardi</string>
     <string name="wp_get_more">Scarica altri sfondi</string>
+    <string name="cos_store_retry">Riprova</string>
+    <string name="cos_store_pictures_offline">Alcune immagini non si caricano senza connessione.</string>
+    <string name="cos_store_preview_of">Anteprima di %1$s</string>
+    <string name="cos_store_done">%1$s è scaricato</string>
+    <string name="cos_studio_offline_pictures">Sei offline, quindi alcune immagini non si caricano. Appariranno quando sarai connesso.</string>
+    <string name="cos_studio_offline_list">Sei offline, quindi questo elenco non si carica. Connettiti e riprova.</string>
+    <string name="cos_studio_downloading">Download in corso</string>
+    <string name="cos_studio_more_count">Da scaricare: %1$d</string>
 </resources>

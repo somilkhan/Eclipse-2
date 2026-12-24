@@ -113,4 +113,30 @@ public class HistoryStoreTest {
         assertTrue(HistoryRules.storyGone(HistoryRules.STORY, pk, T + 25 * 60 * MIN));
         assertFalse(HistoryRules.storyGone(HistoryRules.HIGHLIGHT, pk, T + 25 * 60 * MIN));
     }
+
+    @Test public void backupRowsMergeWithWhatIsOnThePhone() throws Exception {
+        store.note("1", HistoryRules.POST, "55", null, null, T + 10 * MIN);
+        store.note("2", HistoryRules.PROFILE, "77", "goose", null, T);
+        org.json.JSONArray rows = store.exportRows();
+        assertEquals(2, rows.length());
+
+        java.io.File other = dir.newFolder("other");
+        HistoryStore phone = new HistoryStore(other);
+        try {
+            phone.note("1", HistoryRules.POST, "55", "duck", null, T + 60 * MIN);
+            phone.note("1", HistoryRules.POST, "99", null, null, T);
+            assertEquals(2, phone.importRows(rows));
+            List<HistoryStore.Item> one = phone.all("1");
+            assertEquals(2, one.size());                     // nothing on the phone went away
+            assertEquals("55", one.get(0).pk);
+            assertEquals(T + 10 * MIN, one.get(0).firstSeen); // earliest first visit
+            assertEquals(T + 60 * MIN, one.get(0).lastSeen);  // latest last visit
+            assertEquals("duck", one.get(0).user);
+            assertEquals(1, phone.all("2").size());
+            assertEquals("goose", phone.all("2").get(0).user);
+            assertEquals(0, phone.importRows(new org.json.JSONArray("[{\"a\":\"\"},null,{\"a\":\"1\",\"k\":\"post\"}]")));
+        } finally {
+            phone.close();
+        }
+    }
 }

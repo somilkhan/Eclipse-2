@@ -169,11 +169,11 @@ public final class StoryTrayHook {
             return;
         }
         if (arg < 0 || arg >= param.args.length || !(param.args[arg] instanceof int[] colors) || colors.length == 0) {
-            logTrayDiag("colors-shape", label + " arg=" + arg + " value=" + shapeOf(arg >= 0 && arg < param.args.length ? param.args[arg] : null));
+            if (!trayDiagSeen.contains("colors-shape")) logTrayDiag("colors-shape", label + " arg=" + arg + " value=" + shapeOf(arg >= 0 && arg < param.args.length ? param.args[arg] : null));
             return;
         }
         if (isCloseFriends(colors)) {
-            logTrayDiag("close-friends", label + " count=" + colors.length);
+            if (!trayDiagSeen.contains("close-friends")) logTrayDiag("close-friends", label + " count=" + colors.length);
             return;
         }
         param.args[arg] = spread(custom, colors.length);
@@ -654,12 +654,12 @@ public final class StoryTrayHook {
         Field specField = brushSpecField;
         Class<?> brushClass = nodeBrushClass;
         if (brush == null || specField == null || brushClass == null) {
-            logNodeDiag("shader-unresolved", "brush=" + (brush != null)
+            if (!nodeDiagSeen.contains("shader-unresolved")) logNodeDiag("shader-unresolved", "brush=" + (brush != null)
                     + " specField=" + (specField != null) + " brushClass=" + (brushClass != null));
             return;
         }
         if (brush.getClass() != brushClass) {
-            logNodeDiag("shader-other-brush", "brush=" + brush.getClass().getSimpleName()
+            if (!nodeDiagSeen.contains("shader-other-brush")) logNodeDiag("shader-other-brush", "brush=" + brush.getClass().getSimpleName()
                     + " want=" + brushClass.getSimpleName());
             return;
         }
@@ -672,7 +672,7 @@ public final class StoryTrayHook {
             return;
         }
         if (spec == null) {
-            logNodeDiag("shader-spec-null", "brush=" + brush.getClass().getSimpleName());
+            if (!nodeDiagSeen.contains("shader-spec-null")) logNodeDiag("shader-spec-null", "brush=" + brush.getClass().getSimpleName());
             return;
         }
         applyBrushColors(brush, spec, false);
@@ -694,7 +694,7 @@ public final class StoryTrayHook {
         Field brushField = nodeBrushField;
         Field specField = brushSpecField;
         if (node == null || brushField == null || specField == null) {
-            logNodeDiag("unresolved", "node=" + (node != null)
+            if (!nodeDiagSeen.contains("unresolved")) logNodeDiag("unresolved", "node=" + (node != null)
                     + " brushField=" + (brushField != null) + " specField=" + (specField != null));
             return;
         }
@@ -708,7 +708,7 @@ public final class StoryTrayHook {
             return;
         }
         if (brush == null) {
-            logNodeDiag("brush-null", "node=" + node.getClass().getSimpleName());
+            if (!nodeDiagSeen.contains("brush-null")) logNodeDiag("brush-null", "node=" + node.getClass().getSimpleName());
             return;
         }
         try {
@@ -719,10 +719,10 @@ public final class StoryTrayHook {
             return;
         }
         if (spec == null) {
-            logNodeDiag("spec-null", "brush=" + brush.getClass().getSimpleName());
+            if (!nodeDiagSeen.contains("spec-null")) logNodeDiag("spec-null", "brush=" + brush.getClass().getSimpleName());
             return;
         }
-        logNodeDiag("entry", "brush=" + brush.getClass().getSimpleName()
+        if (!nodeDiagSeen.contains("entry")) logNodeDiag("entry", "brush=" + brush.getClass().getSimpleName()
                 + " spec=" + spec.getClass().getSimpleName());
         applyBrushColors(brush, spec, true);
     }
@@ -738,7 +738,7 @@ public final class StoryTrayHook {
         if (colorsField == null) {
             colorsField = resolveSpecColorsField(spec);
             if (colorsField == null) {
-                logNodeDiag("colors-field", "spec=" + spec.getClass().getSimpleName()
+                if (!nodeDiagSeen.contains("colors-field")) logNodeDiag("colors-field", "spec=" + spec.getClass().getSimpleName()
                         + " lists=" + listShapesOf(spec));
                 return;
             }
@@ -752,12 +752,12 @@ public final class StoryTrayHook {
             return;
         }
         if (!(colorsValue instanceof List<?> colors) || colors.isEmpty()) {
-            logNodeDiag("colors-value", "value=" + shapeOf(colorsValue));
+            if (!nodeDiagSeen.contains("colors-value")) logNodeDiag("colors-value", "value=" + shapeOf(colorsValue));
             return;
         }
         int[] custom = customColors();
         if (custom == null) {
-            logNodeDiag("custom-null", "count=" + colors.size());
+            if (!nodeDiagSeen.contains("custom-null")) logNodeDiag("custom-null", "count=" + colors.size());
             restoreNodeColors(brush, colors, invalidateCaches);
             return;
         }
@@ -796,11 +796,11 @@ public final class StoryTrayHook {
             if (current != wanted[i]) same = false;
         }
         if (isCloseFriends(originalArgb)) {
-            logNodeDiag("close-friends", "count=" + count);
+            if (!nodeDiagSeen.contains("close-friends")) logNodeDiag("close-friends", "count=" + count);
             return;
         }
         if (same) {
-            logNodeDiag("already-custom", "count=" + count);
+            if (!nodeDiagSeen.contains("already-custom")) logNodeDiag("already-custom", "count=" + count);
             return;
         }
         for (int i = 0; i < count; i++) {

@@ -65,6 +65,7 @@ public final class CardStills {
      * the view {@code make} builds (a detached preview of that size). Drawing waits behind the
      * shader compiles on the shared background thread, so programs are ready when it records.
      */
+    @android.annotation.SuppressLint("NewApi") // SeekBarGpu.background is a plain thread, fine on every Android
     public static void show(ImageView into, String key, int w, int h, Supplier<View> make) {
         if (w <= 0 || h <= 0) return;
         String full = key + "_" + w + "x" + h + "_" + buildStamp(into.getContext());

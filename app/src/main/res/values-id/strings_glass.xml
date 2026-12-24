@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ig_glass_customize">Sesuaikan tampilan</string>
-    <string name="ig_glass_customize_sub">Pratinjau langsung, gaya, buram, warna, dan tata letak</string>
     <string name="ig_glass_menu_desc">Bilah navigasi, bilah atas, panel, menu, chat dan cerita</string>
     <string name="ig_glass_studio_title">Kaca cair</string>
-    <string name="ig_glass_studio_note">Perubahan langsung diterapkan di Instagram</string>
     <string name="ig_glass_reset">Reset</string>
     <string name="ig_glass_reset_confirm_title">Reset Liquid glass?</string>
     <string name="ig_glass_reset_confirm_body">Mengembalikan gaya kaca, slider, dan pengaturan tiap layar ke default.</string>
@@ -35,7 +33,6 @@
     <string name="ig_glass_turn_on_hint">Aktifkan layar kaca di menu sebelumnya untuk menggunakannya di Instagram.</string>
     <string name="ig_glass_section_style">Gaya kaca</string>
     <string name="ig_glass_section_nav">Bilah navigasi</string>
-    <string name="ig_glass_section_surfaces">Layar lainnya</string>
     <string name="ig_glass_section_basics">Buram &amp; warna</string>
     <string name="ig_glass_section_advanced">Atur detail kaca &amp; animasi</string>
     <string name="ig_glass_section_advanced_sub">Refraksi, kilau, tepian, dan lensa pilihan</string>
@@ -83,7 +80,6 @@
     <string name="ig_glass_tint_custom">Kustom</string>
     <string name="ig_glass_tint_pick_desc">Pilih warna tint khusus</string>
     <string name="ig_glass_override_toggle">Sesuaikan %1$s terpisah</string>
-    <string name="ig_glass_override_following">Menggunakan pengaturan bersama. Aktifkan untuk menyesuaikan layar ini sendiri.</string>
     <string name="ig_glass_override_reset">Gunakan pengaturan bersama</string>
     <string name="ig_glass_lens_api_note">Refraksi optik dan aberasi kromatik berjalan di Android 13 atau lebih baru. Blur, warna, kilau, bayangan, dan animasi tetap berfungsi di sini.</string>
     <string name="ig_glass_percent">%1$d%%</string>

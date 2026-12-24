@@ -9,4 +9,5 @@
     <string name="ig_dialog_unsent_clear_all">Очистить все отменённые сообщения</string>
     <string name="ig_dialog_unsent_clear_all_confirm">Удалить сохранённые отменённые сообщения всех чатов? Это нельзя отменить.</string>
     <string name="ig_menu_open_full_settings">Открыть все настройки</string>
+    <string name="menu_health_title">Состояние функций</string>
 </resources>

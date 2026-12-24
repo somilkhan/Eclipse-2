@@ -192,14 +192,32 @@ public class FeaturesFragment extends Fragment {
                 boolean locked = io.github.somilkhan.instaeclipse2.utils.backup.SettingsRestore.isLocked(
                         localCache.getBoolean("isExtremeMode", false),
                         localCache.getString("focusLockUntil", ""), System.currentTimeMillis());
-                Map<String, Object> restored = io.github.somilkhan.instaeclipse2.utils.backup.SettingsRestore.filterLocked(parsed, locked);
+                Map<String, Object> unlocked = io.github.somilkhan.instaeclipse2.utils.backup.SettingsRestore.filterLocked(parsed, locked);
                 // Keys kept out by Extreme Mode / Focus Lock are reported in the
                 // confirm dialog, before anything is applied.
-                int lockedSkipped = parsed.size() - restored.size();
+                int lockedSkipped = parsed.size() - unlocked.size();
+                // A restore never switches a passcode lock off: that needs the passcode, in Instagram.
+                boolean keepLocks = installedInstagram() != null && Boolean.TRUE.equals(lockPasscodeSet());
+                Map<String, Object> restored = io.github.somilkhan.instaeclipse2.utils.core.LockGuard.keepLocksOn(
+                        unlocked, this::getCurrentState, keepLocks);
                 String restoreMessage = getString(R.string.restore_confirm_message, restored.size() + local.size());
                 if (lockedSkipped > 0) {
                     restoreMessage += " " + getString(R.string.restore_locked_skipped, lockedSkipped);
                 }
+                if (restored.size() < unlocked.size()) {
+                    restoreMessage += "\n\n" + getString(R.string.lock_safety_restore_kept);
+                }
+                // The passcode never travels in a backup: a restored lock needs one set in Instagram.
+                boolean restoresLock = false;
+                for (Map.Entry<String, Object> en : restored.entrySet())
+                    if (io.github.somilkhan.instaeclipse2.utils.core.LockGuard.isGuarded(en.getKey()) && Boolean.TRUE.equals(en.getValue()))
+                        restoresLock = true;
+                if (restoresLock && !Boolean.TRUE.equals(lockPasscodeSet())) {
+                    restoreMessage += "\n\n" + getString(R.string.lock_safety_restore_not_active);
+                }
+                // A backup has no files: say which restored choices need their file picked again.
+                String repick = repickNote(restored);
+                if (repick != null) restoreMessage += "\n\n" + repick;
                 io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs.builder(requireContext())
                         .setTitle(R.string.restore_confirm_title)
                         .setMessage(restoreMessage)
@@ -695,6 +713,12 @@ public class FeaturesFragment extends Fragment {
                 String note = getString(R.string.ig_feat_restart_needed);
                 subtitle = subtitle == null || subtitle.isEmpty() ? note : subtitle + "\n" + note;
             }
+            // A lock that is on while Instagram has no passcode protects nothing: say so.
+            if (supported && item.prefKey != null && io.github.somilkhan.instaeclipse2.utils.core.LockGuard.notActive(
+                    item.prefKey, getCurrentState(item.prefKey), lockPasscodeSet())) {
+                String note = getString(R.string.lock_safety_not_active);
+                subtitle = subtitle == null || subtitle.isEmpty() ? note : subtitle + "\n" + note;
+            }
             row.tvSubtitle.setText(subtitle);
             row.tvSubtitle.setVisibility(subtitle == null || subtitle.isEmpty() ? View.GONE : View.VISIBLE);
             row.tvEnd.setText(item.end);
@@ -1161,7 +1185,7 @@ public class FeaturesFragment extends Fragment {
     }
 
     /**
-     * Instagram didn't answer: says whether it ever ran Eclipse 2 (it leaves a report with the
+     * Instagram didn't answer: says whether it ever ran InstaEclipse (it leaves a report with the
      * app when it starts), offers that last report, and a restart that tries again by itself.
      */
     private void showNoReply(String target) {
@@ -1257,7 +1281,7 @@ public class FeaturesFragment extends Fragment {
                     android.content.ClipboardManager clipboard = (android.content.ClipboardManager)
                             requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
                     if (clipboard != null) {
-                        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Eclipse 2 diagnostics", finalReport));
+                        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("InstaEclipse diagnostics", finalReport));
                         IeToast.makeText(requireContext(), R.string.patch_diagnostics_copied, Toast.LENGTH_SHORT).show();
                     }
                 })
@@ -2026,6 +2050,7 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_jump_first, getString(R.string.ig_dialog_ghost_jump_first), "jumpToFirstMessage"),
                 withInfo(createSwitch(R.drawable.ic_ui_phone_check, getString(R.string.ig_call_confirm), "confirmCalls"), R.string.ie_info_confirm_calls),
                 callBlocker,
+                legacySwitch(R.drawable.ic_eye_off, R.string.qa_legacy_chat_calls, R.string.qa_legacy_chat_calls_sub, "hideChatCallButtons"),
                 createSwitch(R.drawable.ic_chat, getString(R.string.ig_dialog_translate_messages), "translateMessages"),
                 createSwitch(R.drawable.ic_chat, getString(R.string.ig_dialog_bulk_unsend), "bulkUnsend"),
                 createSwitch(R.drawable.ic_ui_save, getString(R.string.ig_dialog_ghost_chat_export), "chatExport"),
@@ -2218,6 +2243,8 @@ public class FeaturesFragment extends Fragment {
                 catalogSwitch("hide_repost_other"),
                 catalogSwitch("hide_save_home"),
                 catalogSwitch("hide_save_other"),
+                legacySwitch(R.drawable.ic_save, R.string.qa_legacy_hide_save, R.string.qa_legacy_hide_save_sub, "hideFeedSaveButton"),
+                legacySwitch(R.drawable.ic_eye_off, R.string.qa_legacy_hide_repost, R.string.qa_legacy_hide_repost_sub, "hideFeedRepostButton"),
                 createSwitch(R.drawable.ic_eye_off, getString(R.string.ig_feat_hide_feed_like), "hideFeedLikeButton"),
                 createSwitch(R.drawable.ic_eye_off, getString(R.string.ig_feat_hide_feed_captions), "hideFeedCaptions"),
                 createSwitch(R.drawable.ic_eye_off, getString(R.string.ig_feat_hide_feed_activity_bubbles), "hideFeedActivityBubbles")
@@ -2589,6 +2616,13 @@ public class FeaturesFragment extends Fragment {
     }
 
 
+    /** A 0.8.3 switch that still works, with a second line saying how it relates to the newer rows. */
+    private FeatureItem legacySwitch(int iconRes, int titleRes, int subRes, String prefKey) {
+        FeatureItem item = createSwitch(iconRes, getString(titleRes), prefKey);
+        item.subtitle = getString(subRes);
+        return item;
+    }
+
     /** The switch of one catalog entry, placed by hand on a page (same row as under "More"). */
     private FeatureItem catalogSwitch(String key) {
         io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.Entry e = io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.entry(key);
@@ -2685,6 +2719,7 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_eye, getString(R.string.ig_feat_followers_history), "followersHistory"),
                 createSwitch(R.drawable.ic_save, getString(R.string.ig_saved_on_profile), "savedOnProfile"),
                 createSwitch(R.drawable.ic_story_ring, getString(R.string.ig_dialog_hide_profile_highlights), "hideProfileHighlights"),
+                legacySwitch(R.drawable.ic_story_ring, R.string.qa_legacy_highlights, R.string.qa_legacy_highlights_sub, "disableHighlights"),
                 createSwitch(R.drawable.ic_link, getString(R.string.ig_feat_hide_profile_bio_links), "hideProfileBioLinks"),
                 createSwitch(R.drawable.ic_content_copy, getString(R.string.ig_feat_copy_profile_username), "copyProfileUsername"),
                 createSwitch(R.drawable.ic_block, getString(R.string.ig_dialog_hide_profile_banners), "hideProfileBanners")
@@ -2800,7 +2835,7 @@ public class FeaturesFragment extends Fragment {
                 .setNegativeButton(ownKey ? android.R.string.ok : android.R.string.cancel, null);
         if (ownKey) {
             // Nothing to approve: this phone's own key made it. It can still be patched again,
-            // to get the Eclipse 2 of this app into it.
+            // to get the InstaEclipse of this app into it.
             b.setPositiveButton(R.string.clone_patch_again, (d, w) -> startActivity(
                     new Intent(ctx, io.github.somilkhan.instaeclipse2.utils.patcher.PatcherActivity.class)
                             .putExtra(io.github.somilkhan.instaeclipse2.utils.patcher.PatcherActivity.EXTRA_USE_INSTALLED, true)
@@ -4261,7 +4296,9 @@ public class FeaturesFragment extends Fragment {
                 if (activity == null || activity.isFinishing()) return;
                 String error = intent.getStringExtra("error");
                 if (error != null) {
-                    io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(activity, error, Toast.LENGTH_SHORT).show();
+                    // Instagram's reason is English; say it in plain words here.
+                    io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(activity, getString(error.contains("not found")
+                            ? R.string.qa_config_none : R.string.qa_config_export_failed), Toast.LENGTH_LONG).show();
                     return;
                 }
                 String json = intent.getStringExtra("json_content");
@@ -4281,6 +4318,16 @@ public class FeaturesFragment extends Fragment {
         request.putExtra(io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.EXTRA_NONCE, nonce);
         request.setPackage(io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.activeInstagramPackage(requireContext()));
         configReply = io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.requestReply(requireContext(), request, "io.github.somilkhan.instaeclipse2.ACTION_SEND_CONFIG", configReceiver);
+        // A closed Instagram never answers: say so instead of waiting silently.
+        final io.github.somilkhan.instaeclipse2.utils.ipc.ModuleReplies.Pending mine = configReply;
+        Context app = requireContext().getApplicationContext();
+        Runnable noAnswer = () -> {
+            if (mine != null && configReply != mine) return;
+            if (mine != null) { mine.cancel(); configReply = null; }
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(app, app.getString(R.string.qa_ig_no_answer), Toast.LENGTH_LONG).show();
+        };
+        if (mine == null) noAnswer.run();
+        else new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(noAnswer, 6000);
     }
 
     private void restoreDefaultConfig() {
@@ -4301,8 +4348,13 @@ public class FeaturesFragment extends Fragment {
                         // Instagram restores its own copy: an over-the-air update may carry newer defaults than
                         // this app. Older module code ignores the flag and takes json_content.
                         broadcast.putExtra(io.github.somilkhan.instaeclipse2.mods.devops.config.ConfigManager.EXTRA_RESTORE_DEFAULT, true);
-                        io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), broadcast);
-                        io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), getString(R.string.ig_toast_default_config_restored), Toast.LENGTH_SHORT).show();
+                        // Success only once Instagram confirms it; a closed Instagram never received it.
+                        Context app = requireContext().getApplicationContext();
+                        io.github.somilkhan.instaeclipse2.utils.ipc.HostCommands.sendConfig(app, broadcast, applied ->
+                                io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(app, app.getString(
+                                        applied == io.github.somilkhan.instaeclipse2.utils.ipc.HostCommands.Applied.DONE ? R.string.ig_toast_default_config_restored
+                                                : applied == io.github.somilkhan.instaeclipse2.utils.ipc.HostCommands.Applied.FAILED ? R.string.ig_toast_config_import_failed
+                                                : R.string.qa_ig_no_answer), Toast.LENGTH_LONG).show());
                     } catch (Exception e) {
                         io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), e.getMessage(), Toast.LENGTH_SHORT).show();
                     }
@@ -4346,11 +4398,22 @@ public class FeaturesFragment extends Fragment {
     /** A switch takes effect at once: saved here first, then sent to Instagram. */
     private void applySwitches(boolean isChecked, String... keys) {
         Map<String, Boolean> changed = new java.util.LinkedHashMap<>();
+        boolean askedInstagram = false;
         for (String key : keys) {
             // A greyed switch keeps its saved state, also when "enable all" is used.
-            if (getCurrentState(key) != isChecked && !unsupported.contains(key)) changed.put(key, isChecked);
+            if (getCurrentState(key) == isChecked || unsupported.contains(key)) continue;
+            // A passcode lock goes off only after the passcode, which only Instagram can check.
+            if (lockNeedsInstagram(key, isChecked)) {
+                if (!askedInstagram) askInstagramLockOff(key);
+                askedInstagram = true;
+                continue;
+            }
+            changed.put(key, isChecked);
         }
-        if (changed.isEmpty()) return;
+        if (changed.isEmpty()) {
+            if (askedInstagram) refreshVisibleMenu(); // the switch goes back on
+            return;
+        }
         SharedPreferences.Editor editor = localCache.edit();
         for (String key : changed.keySet()) editor.putBoolean(key, isChecked);
         // Instagram derives the Ghost Mode master state on its own, so it is only cached here.
@@ -4368,50 +4431,119 @@ public class FeaturesFragment extends Fragment {
         refreshVisibleMenu();
     }
 
-    /** Applies a confirmed restore: writes first, then tells Instagram. */
-    private void applyRestore(Map<String, Object> local, Map<String, Object> restored) {
+    /** What Instagram said about its passcode: true / false, or null before it said anything. */
+    @Nullable
+    private Boolean lockPasscodeSet() {
+        if (localCache == null || !localCache.contains(io.github.somilkhan.instaeclipse2.utils.core.LockGuard.PASSCODE_SET)) return null;
         try {
-            if (!isAdded() || localCache == null) return;
-            SharedPreferences.Editor editor = localCache.edit();
-            // Companion-only prefs (crash reports, pinned shortcuts): stored here, never broadcast.
-            for (Map.Entry<String, Object> entry : local.entrySet()) {
-                if (entry.getValue() instanceof Boolean) editor.putBoolean(entry.getKey(), (Boolean) entry.getValue());
-                else editor.putString(entry.getKey(), (String) entry.getValue());
-            }
-            java.util.List<Intent> toBroadcast = new java.util.ArrayList<>();
-            for (Map.Entry<String, Object> entry : restored.entrySet()) {
-                String key = entry.getKey();
-                Object val = entry.getValue();
-                Intent intent = new Intent(io.github.somilkhan.instaeclipse2.utils.backup.SettingsRestore.actionFor(val));
-                intent.putExtra("key", key);
-                if (val instanceof Boolean) {
-                    editor.putBoolean(key, (Boolean) val);
-                    intent.putExtra("value", (boolean) (Boolean) val);
-                } else if (val instanceof Integer) {
-                    editor.putInt(key, (Integer) val);
-                    intent.putExtra("value", (int) (Integer) val);
-                } else {
-                    editor.putString(key, (String) val);
-                    intent.putExtra("value", (String) val);
-                }
-                toBroadcast.add(intent);
-            }
-            // Write first, then tell Instagram: if the process dies right after, the
-            // cache must already match what Instagram was told. No broadcast is
-            // sent unless the write succeeded.
-            if (!editor.commit()) {
-                io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), getString(R.string.restore_save_failed), Toast.LENGTH_SHORT).show();
-                return;
-            }
-            for (Intent intent : toBroadcast) {
-                io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), intent);
-            }
-            refreshVisibleMenu();
-            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), getString(R.string.ig_toast_settings_restored), Toast.LENGTH_SHORT).show();
-        } catch (Exception e) {
-            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), e.getMessage(), Toast.LENGTH_SHORT).show();
+            return localCache.getBoolean(io.github.somilkhan.instaeclipse2.utils.core.LockGuard.PASSCODE_SET, false);
+        } catch (ClassCastException e) {
+            return null;
         }
     }
+
+    /** The Instagram whose settings are shown, when it is installed; else null. */
+    @Nullable
+    private String installedInstagram() {
+        return io.github.somilkhan.instaeclipse2.utils.ipc.LockCommands.targetInstagram(requireContext());
+    }
+
+    /** True when switching {@code key} to {@code on} must go through Instagram's passcode prompt. */
+    private boolean lockNeedsInstagram(String key, boolean on) {
+        if (!io.github.somilkhan.instaeclipse2.utils.core.LockGuard.isGuarded(key)) return false;
+        return io.github.somilkhan.instaeclipse2.utils.core.LockGuard.companion(key, on, getCurrentState(key),
+                installedInstagram() != null, lockPasscodeSet())
+                == io.github.somilkhan.instaeclipse2.utils.core.LockGuard.Companion.ASK_INSTAGRAM;
+    }
+
+    /** Asks Instagram to turn the lock off after its own passcode prompt; the switch stays on here. */
+    private void askInstagramLockOff(String key) {
+        String pkg = installedInstagram();
+        if (pkg == null) return;
+        Context app = requireContext().getApplicationContext();
+        io.github.somilkhan.instaeclipse2.utils.ipc.LockCommands.askLockOff(app, pkg, key, outcome -> {
+            Context ui = isAdded() ? requireContext() : app;
+            switch (outcome) {
+                case DONE:
+                    // Instagram had no passcode to check and turned it off itself.
+                    if (localCache != null) localCache.edit().putBoolean(key, false).commit();
+                    if (isAdded()) refreshVisibleMenu();
+                    break;
+                case ASKING:
+                    io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ui,
+                            ui.getString(R.string.lock_safety_confirm_in_ig), Toast.LENGTH_LONG).show();
+                    break;
+                default:
+                    io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ui,
+                            ui.getString(R.string.lock_safety_open_ig), Toast.LENGTH_LONG).show();
+                    break;
+            }
+        });
+    }
+
+    /** Applies a confirmed restore: writes first, then tells Instagram. */
+    private void applyRestore(Map<String, Object> local, Map<String, Object> restored) {
+        if (!isAdded() || localCache == null) return;
+        Context app = requireContext().getApplicationContext();
+        SharedPreferences cache = localCache;
+        android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+        // Hundreds of settings: the write and the sending (one batch, not one broadcast each) run
+        // off the main thread, so a restore can't freeze the app.
+        new Thread(() -> {
+            String error = null;
+            boolean saved = false;
+            try {
+                SharedPreferences.Editor editor = cache.edit();
+                // Companion-only prefs (crash reports, pinned shortcuts): stored here, never broadcast.
+                for (Map.Entry<String, Object> entry : local.entrySet()) {
+                    if (entry.getValue() instanceof Boolean) editor.putBoolean(entry.getKey(), (Boolean) entry.getValue());
+                    else editor.putString(entry.getKey(), (String) entry.getValue());
+                }
+                for (Map.Entry<String, Object> entry : restored.entrySet()) {
+                    String key = entry.getKey();
+                    Object val = entry.getValue();
+                    if (val instanceof Boolean) editor.putBoolean(key, (Boolean) val);
+                    else if (val instanceof Integer) editor.putInt(key, (Integer) val);
+                    else editor.putString(key, (String) val);
+                }
+                // Write first, then tell Instagram: if the process dies right after, the
+                // cache must already match what Instagram was told. Nothing is sent
+                // unless the write succeeded.
+                saved = editor.commit();
+                if (saved) io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastBatchToInstagram(app, restored);
+            } catch (Exception e) {
+                error = e.getMessage();
+            }
+            String message = error != null ? error
+                    : app.getString(saved ? R.string.ig_toast_settings_restored : R.string.restore_save_failed);
+            main.post(() -> {
+                if (isAdded()) refreshVisibleMenu();
+                io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(isAdded() ? requireContext() : app, message, Toast.LENGTH_SHORT).show();
+            });
+        }, "ie-restore").start();
+    }
+
+    /**
+     * The restored choices whose picked file isn't here (fonts, own wallpaper, "Your picture"), as
+     * one line for the confirm dialog, or null when nothing needs picking again. Fonts and own
+     * wallpapers live in Instagram: they count as here when this app knows Instagram has them now.
+     */
+    @Nullable
+    private String repickNote(Map<String, Object> restored) {
+        Map<String, ?> now = localCache.getAll();
+        java.util.Set<String> ownNow = io.github.somilkhan.instaeclipse2.utils.backup.RestoreRepick.ownWallpapers(now);
+        java.io.File picture = new java.io.File(requireContext().getFilesDir(), io.github.somilkhan.instaeclipse2.ui.seekbar.CustomCharacter.FILE);
+        java.util.List<io.github.somilkhan.instaeclipse2.utils.backup.RestoreRepick.Item> missing = io.github.somilkhan.instaeclipse2.utils.backup.RestoreRepick.missing(restored,
+                new io.github.somilkhan.instaeclipse2.utils.backup.RestoreRepick.Files() {
+                    @Override public boolean font() { return now.get("customFontPath") instanceof String && !((String) now.get("customFontPath")).isEmpty(); }
+                    @Override public boolean emoji() { return now.get("customEmojiPath") instanceof String && !((String) now.get("customEmojiPath")).isEmpty(); }
+                    @Override public boolean ownWallpaper(String name) { return ownNow.contains(name); }
+                    @Override public boolean picture() { return picture.isFile() && picture.length() > 0; }
+                });
+        if (missing.isEmpty()) return null;
+        return getString(R.string.restore_repick_message, io.github.somilkhan.instaeclipse2.utils.backup.RestoreRepick.names(requireContext(), missing));
+    }
+
 
     private boolean getCurrentState(String prefKey) {
         if (prefKey == null) return false;

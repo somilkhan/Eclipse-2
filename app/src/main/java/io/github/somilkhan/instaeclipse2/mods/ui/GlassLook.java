@@ -1255,7 +1255,7 @@ public final class GlassLook {
      */
     private static void drawLeaf(Canvas rc, View v) {
         Drawable bg = v.getBackground();
-        if (bg == null || !bg.isProjected() || v instanceof ViewGroup) {
+        if (bg == null || Build.VERSION.SDK_INT < 29 || !bg.isProjected() || v instanceof ViewGroup) {
             v.draw(rc);
             return;
         }

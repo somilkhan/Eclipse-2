@@ -474,7 +474,7 @@ public class CommentCopyHook {
                 // Show comment GIF names: the GIF / sticker title, shown as its own row that copies it
                 String gif = gifName ? io.github.somilkhan.instaeclipse2.mods.media.CommentMedia.gifTitle(comment) : null;
                 if (gifName) ModuleLog.line("(Eclipse 2 | CommentGifName): long-press media=" + media.size()
-                        + " title=" + (gif == null ? "none" : "\"" + gif + "\""));
+                        + " title=" + (gif == null ? "none" : gif.length() + " chars")); // never the words: they can be what someone wrote
                 if (gif != null && gif.equals(text == null ? null : text.trim())) text = null; // the title, not what they wrote
                 if (!copy) media = java.util.Collections.emptyList(); // download rows belong to Copy comment
                 if (!copy && !select) text = null;
@@ -623,7 +623,7 @@ public class CommentCopyHook {
         if (gif != null && gif.equals(text == null ? null : text.trim())) text = null; // the title, not what they wrote
         final String body = text == null ? "" : text.trim();
         if (gifName) ModuleLog.line("(Eclipse 2 | CommentGifName): menu media=" + media.size()
-                + " title=" + (gif == null ? "none" : "\"" + gif + "\""));
+                + " title=" + (gif == null ? "none" : gif.length() + " chars")); // never the words: they can be what someone wrote
 
         if (copy && !media.isEmpty()) {
             String[] names = io.github.somilkhan.instaeclipse2.mods.media.CommentMedia.names(comment, null, fragment, comment);
@@ -685,7 +685,7 @@ public class CommentCopyHook {
             switch (m.getName()) {
                 case "equals": return a != null && a.length == 1 && proxy == a[0];
                 case "hashCode": return System.identityHashCode(proxy);
-                case "toString": return "Eclipse 2 comment row";
+                case "toString": return "InstaEclipse comment row";
             }
             Class<?> r = m.getReturnType();
             if (r == boolean.class) return true;

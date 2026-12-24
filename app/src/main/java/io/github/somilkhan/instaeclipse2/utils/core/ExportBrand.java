@@ -34,7 +34,7 @@ public final class ExportBrand {
      * The Instagram version this release is made for, as in the CHANGELOG heading. Others that were
      * checked are in {@link IgCompat} and docs/COMPATIBILITY_MATRIX.md.
      */
-    public static final String TARGET_INSTAGRAM = "459.0.0.39.68";
+    public static final String TARGET_INSTAGRAM = "460.0.0.30.74";
 
     /** APKMirror release page for an Instagram version name, e.g. ".../instagram-457-0-0-55-73-release/". */
     public static String apkMirrorUrl(String versionName) {

@@ -27,4 +27,6 @@
     <string name="logs_saving">Сохранение полного журнала…</string>
     <string name="logs_saved">Журнал сохранён</string>
     <string name="logs_save_failed">Не удалось сохранить журнал</string>
+    <string name="logs_status_updated">Обновлено · %1$s</string>
+    <string name="logs_status_updated_only">Обновлено</string>
 </resources>

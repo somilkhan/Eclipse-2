@@ -48,4 +48,12 @@
     <string name="cos_get_download">Скачать</string>
     <string name="cos_get_later">Позже</string>
     <string name="wp_get_more">Скачать ещё обои</string>
+    <string name="cos_store_retry">Повторить</string>
+    <string name="cos_store_pictures_offline">Некоторые картинки не загружаются без подключения.</string>
+    <string name="cos_store_preview_of">Предпросмотр: %1$s</string>
+    <string name="cos_store_done">%1$s загружено</string>
+    <string name="cos_studio_offline_pictures">Нет подключения, поэтому некоторые картинки не загружаются. Они появятся после подключения.</string>
+    <string name="cos_studio_offline_list">Нет подключения, поэтому список не загружается. Подключитесь и повторите.</string>
+    <string name="cos_studio_downloading">Загрузка</string>
+    <string name="cos_studio_more_count">Для загрузки: %1$d</string>
 </resources>

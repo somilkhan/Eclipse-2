@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="feat_group_social">Xã hội</string>
     <string name="menu_feed">Bảng feed</string>
     <string name="menu_navigation">Điều hướng</string>
     <string name="menu_messages">Tin nhắn</string>

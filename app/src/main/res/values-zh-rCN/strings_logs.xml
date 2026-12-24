@@ -27,4 +27,6 @@
     <string name="logs_saving">正在保存完整日志…</string>
     <string name="logs_saved">日志已保存</string>
     <string name="logs_save_failed">无法保存日志</string>
+    <string name="logs_status_updated">已更新 · %1$s</string>
+    <string name="logs_status_updated_only">已更新</string>
 </resources>

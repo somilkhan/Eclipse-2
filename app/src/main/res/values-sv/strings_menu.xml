@@ -9,4 +9,5 @@
     <string name="ig_dialog_unsent_clear_all">Rensa alla ångrade meddelanden</string>
     <string name="ig_dialog_unsent_clear_all_confirm">Radera de sparade ångrade meddelandena i alla chattar? Det går inte att ångra.</string>
     <string name="ig_menu_open_full_settings">Öppna alla inställningar</string>
+    <string name="menu_health_title">Funktionsstatus</string>
 </resources>

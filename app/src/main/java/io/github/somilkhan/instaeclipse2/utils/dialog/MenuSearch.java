@@ -104,6 +104,9 @@ public final class MenuSearch {
         if (r.equals(t)) return true;
         if (!r.startsWith(t) || r.length() <= t.length()) return false;
         String tail = r.substring(t.length());
+        String lead = tail.stripLeading();
+        // rows that show their current value: "Dark mode: Midnight", "Story ring colour  ·  Blue"
+        if (lead.startsWith(":") || lead.startsWith("\u00B7")) return true;
         return tail.startsWith(" (") || tail.startsWith("(") || tail.startsWith(" \uFF08")
                 || tail.startsWith("\uFF08") || tail.startsWith(" \u00B7")
                 || tail.startsWith("\u00B7") || tail.startsWith("\n");

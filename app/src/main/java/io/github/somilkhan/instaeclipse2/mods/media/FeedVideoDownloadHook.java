@@ -2339,7 +2339,7 @@ public class FeedVideoDownloadHook {
         }
 
         // 4. Legacy API < 29: direct file write
-        File dir = new File(Environment.getExternalStorageDirectory(), "Eclipse 2");
+        File dir = new File(Environment.getExternalStorageDirectory(), "InstaEclipse");
         if (nestFolder && username != null && !username.isEmpty()) {
             dir = new File(dir, username);
         }
@@ -2431,11 +2431,11 @@ public class FeedVideoDownloadHook {
      * - If the custom path falls under a known MediaStore root (Download, Pictures, …),
      *   it is used directly (e.g. Pictures/IG).
      * - Otherwise the path is nested under Download/ (e.g. /sdcard/Test55 → Download/Test55).
-     * - Falls back to Download/Eclipse 2 when no custom path is set.
+     * - Falls back to Download/InstaEclipse when no custom path is set.
      */
     private static String buildMediaStoreRelPath(String username, boolean nestFolder) {
         String customPath = FeatureFlags.downloaderCustomPath;
-        String base = "Download/Eclipse 2"; // default
+        String base = "Download/InstaEclipse"; // default
 
         if (!customPath.isEmpty() && !customPath.startsWith("content://")) {
             String extBase = Environment.getExternalStorageDirectory().getAbsolutePath();
@@ -2675,7 +2675,8 @@ public class FeedVideoDownloadHook {
             return;
         }
         mainHandler.post(() -> io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx,
-                I18n.t(ctx, R.string.ig_toast_download_failed, error), Toast.LENGTH_SHORT).show());
+                I18n.t(ctx, R.string.ig_toast_download_failed,
+                        io.github.somilkhan.instaeclipse2.utils.ipc.CompanionBridge.userMessage(ctx, error)), Toast.LENGTH_SHORT).show());
     }
 
     /**
@@ -2756,7 +2757,7 @@ public class FeedVideoDownloadHook {
         String videoUrl = bestVideoUrlFromMedia(media);
         if (videoUrl != null) return new ArrayList<>(List.of(videoUrl));
 
-        ModuleLog.line("(Eclipse 2 | Post | DEBUG) carousel check: mutableMediaDictIntfClass=" +
+        ModuleLog.probe("(Eclipse 2 | Post | DEBUG) carousel check: mutableMediaDictIntfClass=" +
                 (mutableMediaDictIntfClass == null ? "null" : mutableMediaDictIntfClass.getName()) +
                 " carouselCandidates=" + carouselCandidates.size());
 
@@ -2764,14 +2765,14 @@ public class FeedVideoDownloadHook {
         if ((mutableMediaDictIntfClass != null || liveTreeMediaDictClass != null)
                 && !carouselCandidates.isEmpty()) {
             Object dictIntf = findMediaDictionary(media);
-            ModuleLog.line("(Eclipse 2 | Post | DEBUG) dictIntf=" +
+            ModuleLog.probe("(Eclipse 2 | Post | DEBUG) dictIntf=" +
                     (dictIntf == null ? "null" : dictIntf.getClass().getName()));
             if (dictIntf != null) {
                 for (Method candidate : carouselCandidates) {
                     try {
                         Object listObj = candidate.invoke(dictIntf);
                         int sz = (listObj instanceof List<?> l) ? l.size() : -1;
-                        ModuleLog.line("(Eclipse 2 | Post | DEBUG)   candidate=" + candidate.getName() +
+                        ModuleLog.probe("(Eclipse 2 | Post | DEBUG)   candidate=" + candidate.getName() +
                                 " resultType=" + (listObj == null ? "null" : listObj.getClass().getName()) +
                                 " size=" + sz);
                         if (!(listObj instanceof List<?> items) || items.size() < 2) continue;
@@ -2821,7 +2822,7 @@ public class FeedVideoDownloadHook {
         }
 
         // Step C: single photo
-        ModuleLog.line("(Eclipse 2 | Post | DEBUG) single photo: asking Instagram for its URL");
+        ModuleLog.probe("(Eclipse 2 | Post | DEBUG) single photo: asking Instagram for its URL");
         String imageUrl = imageUrlFromMedia(ctx, media);
         if (imageUrl != null) return new ArrayList<>(List.of(imageUrl));
 
@@ -3202,7 +3203,7 @@ public class FeedVideoDownloadHook {
         mainHandler.postDelayed(() -> {
             try {
                 ClipboardManager cb = (ClipboardManager) ctx.getSystemService(Context.CLIPBOARD_SERVICE);
-                cb.setPrimaryClip(ClipData.newPlainText("Eclipse 2", url));
+                cb.setPrimaryClip(ClipData.newPlainText("InstaEclipse", url));
                 io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_copy_link_copied), Toast.LENGTH_SHORT).show();
             } catch (Throwable t) {
                 ModuleLog.line("(Eclipse 2 | Post) ❌ copyLinkToClipboard: " + t);
@@ -3236,7 +3237,7 @@ public class FeedVideoDownloadHook {
                 mainHandler.postDelayed(() -> {
                     try {
                         ClipboardManager cb = (ClipboardManager) ctx.getSystemService(Context.CLIPBOARD_SERVICE);
-                        cb.setPrimaryClip(ClipData.newPlainText("Eclipse 2", allText));
+                        cb.setPrimaryClip(ClipData.newPlainText("InstaEclipse", allText));
                         io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_copy_link_copied_all, n), Toast.LENGTH_SHORT).show();
                     } catch (Throwable t) {
                         ModuleLog.line("(Eclipse 2 | Post) ❌ copy all links: " + t);

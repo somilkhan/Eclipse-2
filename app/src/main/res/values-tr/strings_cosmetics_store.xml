@@ -48,4 +48,12 @@
     <string name="cos_get_download">İndir</string>
     <string name="cos_get_later">Sonra</string>
     <string name="wp_get_more">Daha fazla duvar kağıdı al</string>
+    <string name="cos_store_retry">Tekrar dene</string>
+    <string name="cos_store_pictures_offline">Bazı resimler bağlantı olmadan yüklenmez.</string>
+    <string name="cos_store_preview_of">%1$s önizlemesi</string>
+    <string name="cos_store_done">%1$s indirildi</string>
+    <string name="cos_studio_offline_pictures">Çevrimdışısın, bu yüzden bazı resimler yüklenmiyor. Bağlandığında görünecekler.</string>
+    <string name="cos_studio_offline_list">Çevrimdışısın, bu yüzden bu liste yüklenmiyor. Bağlan ve tekrar dene.</string>
+    <string name="cos_studio_downloading">İndiriliyor</string>
+    <string name="cos_studio_more_count">İndirilecek: %1$d</string>
 </resources>

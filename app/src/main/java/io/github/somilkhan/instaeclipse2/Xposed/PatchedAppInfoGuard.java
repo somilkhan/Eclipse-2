@@ -25,7 +25,7 @@ final class PatchedAppInfoGuard {
 
     private PatchedAppInfoGuard() {}
 
-    @android.annotation.SuppressLint({"PrivateApi", "DiscouragedPrivateApi"}) // Open to us once the framework has loaded the module.
+    @android.annotation.SuppressLint({"PrivateApi", "DiscouragedPrivateApi", "SoonBlockedPrivateApi"}) // Open to us once the framework has loaded the module; runs in Instagram, not under our target SDK.
     static void install(XposedInterface api) {
         try {
             Class<?> loadedApk = Class.forName("android.app.LoadedApk");

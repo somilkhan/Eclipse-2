@@ -30,8 +30,6 @@ import io.github.somilkhan.instaeclipse2.utils.patcher.PatcherActivity;
 /** Answers to the usual problems, how to set things up, and where to ask. */
 public class HelpFragment extends Fragment {
 
-    /** JingMatrix's LSPosed, now called Vector. */
-    private static final String VECTOR_URL = "https://github.com/JingMatrix/Vector/releases/latest";
 
     @Nullable
     @Override
@@ -45,17 +43,17 @@ public class HelpFragment extends Fragment {
                 .support(R.string.qa_menu_sub));
 
         RowGroup wrong = Ui.section(page.screen, getString(R.string.help_wrong));
-        question(wrong, R.string.help_crash, R.string.help_crash_body, R.string.help_open_logs, this::openLogs);
+        question(wrong, R.string.help_crash, R.string.help_crash_body, R.string.help_open_logs, this::openLogs, true);
         question(wrong, R.string.help_not_loading, R.string.help_not_loading_body, R.string.patch_title,
                 () -> open(PatcherActivity.class));
         question(wrong, R.string.help_one, R.string.help_one_body, 0, null);
         question(wrong, R.string.help_text, R.string.help_text_body, 0, null);
         question(wrong, R.string.help_stuck, R.string.help_stuck_body, R.string.help_telegram,
-                () -> Ui.openUrl(ctx, RepoLinks.TELEGRAM_URL));
+                () -> Ui.openUrl(ctx, RepoLinks.TELEGRAM_URL), true);
 
         RowGroup setup = Ui.section(page.screen, getString(R.string.help_setup));
         setup.addView(new Row(ctx).icon(R.drawable.m3_help).title(R.string.help_vector)
-                .support(R.string.help_vector_sub).opens(() -> Ui.openUrl(ctx, VECTOR_URL)));
+                .support(R.string.help_vector_sub).opens(() -> io.github.somilkhan.instaeclipse2.ui.screens.SetupActivity.showRootSteps(ctx)));
         setup.addView(new Row(ctx).icon(R.drawable.m3_lock).title(R.string.help_patch)
                 .support(R.string.help_patch_sub).opens(() -> open(PatcherActivity.class)));
         setup.addView(new Row(ctx).icon(R.drawable.m3_link).title(R.string.links_title)
@@ -95,14 +93,28 @@ public class HelpFragment extends Fragment {
 
     private void question(RowGroup group, @StringRes int question, @StringRes int answer,
                           @StringRes int action, @Nullable Runnable run) {
+        question(group, question, answer, action, run, false);
+    }
+
+    /** @param sendLog the answer also offers to send the log, as Home's Send log row does */
+    private void question(RowGroup group, @StringRes int question, @StringRes int answer,
+                          @StringRes int action, @Nullable Runnable run, boolean sendLog) {
         group.addView(new Row(requireContext()).title(question)
-                .opens(() -> answer(question, answer, action, run)));
+                .opens(() -> answer(question, answer, action, run, sendLog)));
     }
 
     private void answer(@StringRes int title, @StringRes int body, @StringRes int action, @Nullable Runnable run) {
+        answer(title, body, action, run, false);
+    }
+
+    private void answer(@StringRes int title, @StringRes int body, @StringRes int action, @Nullable Runnable run,
+                        boolean sendLog) {
         MaterialAlertDialogBuilder b = GlassDialogs.builder(requireContext()).setTitle(title).setMessage(body)
                 .setPositiveButton(android.R.string.ok, null);
         if (run != null) b.setNeutralButton(action, (d, w) -> run.run());
+        if (sendLog) b.setNegativeButton(R.string.home_send_log, (d, w) -> {
+            if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).sendLog();
+        });
         b.show();
     }
 

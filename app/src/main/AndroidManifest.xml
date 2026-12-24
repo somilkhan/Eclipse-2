@@ -199,6 +199,12 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:label="@string/patch_title"
             android:theme="@style/Theme.InstaEclipse" />
+        <!-- Keeps a patch going in the background or with the screen off (dataSync, the type
+             and permission the downloads already use), with progress, Stop and a "ready" note. -->
+        <service
+            android:name=".utils.patcher.PatchService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.patched"

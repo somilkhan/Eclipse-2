@@ -56,6 +56,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity;
 import io.github.somilkhan.instaeclipse2.utils.core.PeopleList;
 import io.github.somilkhan.instaeclipse2.utils.core.SupportMemory;
 import io.github.somilkhan.instaeclipse2.utils.feature.DiagnosticReport;
+import io.github.somilkhan.instaeclipse2.utils.feature.HomeStatus;
 import io.github.somilkhan.instaeclipse2.utils.feature.ExtrasFeatures;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
@@ -167,7 +168,7 @@ public class HomeFragment extends Fragment {
     private LinearLayout screen;
     private TextView statusTitle, statusText;
     private ImageButton restart;
-    private View open;
+    private TextView open;
     /** v6 Glass KPI card: the Instagram card's big version, progress and meta lines. */
     private TextView igLabel, versionMajor, versionFull, checkedOn;
     private View progressFill, progressSpacer;
@@ -181,16 +182,46 @@ public class HomeFragment extends Fragment {
     private Row igRow;
     /** Patched copies with an older InstaEclipse inside, and the notice about them. */
     private LinearLayout stale;
-    private TextView staleTitle;
+    private TextView staleTitle, staleBody;
+    /** An outdated copy still has LSPatch's public key and isn't allowed: no settings or downloads for it. */
+    private boolean staleShared;
     private List<String> outdated = new ArrayList<>(), patchedCopies = new ArrayList<>();
     private RowGroup quick;
     private Row downloader, links, which, trust, repatch, repatchNow, patch, updates;
+    private android.content.SharedPreferences.OnSharedPreferenceChangeListener otaWatch;
 
     private List<String> installed = new ArrayList<>();
     private String instagram, version;
     private boolean checked;
     private boolean confirmed, frameworkTooOld;
+    private HomeStatus status = HomeStatus.CHECKING;
     private DiagnosticReport health;
+    /** What the phone says when Instagram doesn't answer; see HomeStatus. */
+    private boolean framework, metaInstagram, answeredBefore, openedNoAnswer, hasCopy;
+    @Nullable private Boolean inScope;
+    /** When Instagram was last opened or restarted from here (elapsedRealtime), 0 for never. */
+    private static long openedAt;
+    /** The Instagram that was opened then. */
+    @Nullable private static String openedPkg;
+    /** The framework connects a moment after this app starts: no "not set up" before then. */
+    private static final long FRAMEWORK_GRACE_MS = 3000;
+    private static final String PREF_ANSWERED = "home_answered:";
+    /** Instagram had this long to start before its silence counts. */
+    private static final long ANSWER_WAIT_MS = 5000;
+    private static final long OPENED_RECENTLY_MS = 30L * 60 * 1000;
+    private final Runnable onFramework = () -> {
+        View v = getView();
+        if (v != null) v.post(() -> { if (isResumed()) readPhone(); });
+    };
+    private final Runnable silence = () -> {
+        if (!isAdded() || getView() == null || confirmed) return;
+        long since = android.os.SystemClock.elapsedRealtime() - openedAt;
+        if (openedAt > 0 && since >= ANSWER_WAIT_MS && since < OPENED_RECENTLY_MS
+                && instagram != null && instagram.equals(openedPkg)) {
+            openedNoAnswer = true;
+            showStatus();
+        }
+    };
     private ModuleReplies.Pending ping, diagnostics;
     /** Once per process. */
     private static boolean frameworkWarningShown;
@@ -239,6 +270,9 @@ public class HomeFragment extends Fragment {
         showSettings();
         showTrust();
         showUpdates();
+        // Instagram's answer can change the update in use while this screen is open.
+        otaWatch = CompanionPrefs.watchOta(requireContext(), this::showUpdates);
+        io.github.somilkhan.instaeclipse2.utils.core.RemotePrefsMirror.addConnectListener(onFramework);
         readPhone();
     }
 
@@ -254,6 +288,11 @@ public class HomeFragment extends Fragment {
         if (ping != null) ping.cancel();
         if (diagnostics != null) diagnostics.cancel();
         ping = diagnostics = null;
+        io.github.somilkhan.instaeclipse2.utils.core.RemotePrefsMirror.removeConnectListener(onFramework);
+        CompanionPrefs.unwatchOta(requireContext(), otaWatch);
+        otaWatch = null;
+        View v = getView();
+        if (v != null) v.removeCallbacks(silence);
     }
 
     // ------------------------------------------------------------------ views
@@ -292,7 +331,7 @@ public class HomeFragment extends Fragment {
         LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(Ui.dp(ctx, 48), Ui.dp(ctx, 48));
         rlp.setMarginStart(Ui.dp(ctx, 4));
         buttons.addView(restart, rlp);
-        open = Ui.button(ctx, getString(R.string.ui_open), true, this::openInstagram);
+        open = Ui.button(ctx, getString(R.string.ui_open), true, this::statusAction);
         open.setContentDescription(getString(R.string.home_open_instagram));
         LinearLayout.LayoutParams olp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -603,10 +642,10 @@ public class HomeFragment extends Fragment {
 
     /**
      * Test builds only: "adb shell setprop debug.ie.igversion 455.0.0.8.72" makes Home act as if
-     * that Instagram were installed. Empty (the default) means the real version.
+     * that Instagram were installed (Set up reads it too). Empty (the default) means the real version.
      */
     @Nullable
-    private static String versionOverride() {
+    public static String versionOverride() {
         if (!BuildConfig.VERBOSE_LOG) return null;
         try {
             String v = (String) Class.forName("android.os.SystemProperties")
@@ -687,7 +726,7 @@ public class HomeFragment extends Fragment {
         staleTitle.setTextColor(onColor);
         ViewCompat.setAccessibilityHeading(staleTitle, true);
         stale.addView(staleTitle, Ui.matchWrap());
-        TextView body = Ui.text(ctx, R.style.TextAppearance_IE_M3_Note, getString(R.string.home_repatch_body));
+        TextView body = staleBody = Ui.text(ctx, R.style.TextAppearance_IE_M3_Note, getString(R.string.home_repatch_body));
         body.setTextColor(glass
                 ? Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurfaceVariant) : onColor);
         LinearLayout.LayoutParams blp = Ui.matchWrap();
@@ -710,6 +749,9 @@ public class HomeFragment extends Fragment {
         igRow = new Row(ctx).icon(R.drawable.ic_ui_instagram).title(R.string.home_ig_row)
                 .opens(this::showCompat);
         group.addView(igRow);
+        // How Instagram is installed or upgraded, so it sits with the first actions.
+        group.addView(new Row(ctx).icon(R.drawable.m3_phone).title(R.string.get_title).support(R.string.home_get_sub)
+                .opens(() -> startActivity(new Intent(ctx, GetInstagramActivity.class))));
         if (UpdateSource.available()) {
             updates = new Row(ctx).icon(R.drawable.m3_down).title(R.string.update_title)
                     .opens(() -> startActivity(new Intent(ctx, UpdateManagerActivity.class)));
@@ -720,7 +762,7 @@ public class HomeFragment extends Fragment {
 
     /** The installed version, and when updates were last looked for if they have been. */
     private void showUpdates() {
-        if (updates == null) return;
+        if (updates == null || getContext() == null) return;
         Context ctx = requireContext();
         String version = CompanionPrefs.version(ctx);
         long checked = io.github.somilkhan.instaeclipse2.utils.update.UpdateRepository.prefs(ctx).getLong("fetchedAt", 0);
@@ -783,8 +825,6 @@ public class HomeFragment extends Fragment {
         trust = new Row(ctx).icon(R.drawable.m3_shield).title(R.string.clone_home).opens(() -> { }); // see showTrust()
         trust.setVisibility(View.GONE);
         setup.addView(trust);
-        setup.addView(new Row(ctx).icon(R.drawable.m3_phone).title(R.string.get_title).support(R.string.home_get_sub)
-                .opens(() -> startActivity(new Intent(ctx, GetInstagramActivity.class))));
         links = new Row(ctx).icon(R.drawable.m3_link).title(R.string.links_title).support(R.string.get_links_sub)
                 .opens(() -> startActivity(new Intent(ctx, DefaultLinksActivity.class)));
         setup.addView(links);
@@ -830,18 +870,49 @@ public class HomeFragment extends Fragment {
             Map<String, Boolean> hosts = active == null ? null : AppLinks.state(app, active);
             List<String> old = OutdatedCopies.find(app);
             List<String> mine = OutdatedCopies.patched(app);
+            boolean sharedOld = false;
+            for (String pkg : old) {
+                if (io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.hasSharedKey(app, pkg)
+                        && !io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.isTrusted(app, pkg)) sharedOld = true;
+            }
+            boolean sharedPaused = sharedOld;
+            boolean fw = io.github.somilkhan.instaeclipse2.utils.core.RemotePrefsMirror.isConnected();
+            long early = FRAMEWORK_GRACE_MS - (android.os.SystemClock.elapsedRealtime()
+                    - android.os.Process.getStartElapsedRealtime());
+            Boolean scope = active == null || !fw ? null : io.github.somilkhan.instaeclipse2.utils.core.RemotePrefsMirror.inScope(active);
+            boolean meta = active != null && io.github.somilkhan.instaeclipse2.utils.patcher.InstalledInstagram.read(app, active).maker
+                    == io.github.somilkhan.instaeclipse2.utils.patcher.InstalledInstagram.Maker.META;
+            boolean answered = active != null && answeredSinceInstall(app, active);
+            // Any other Instagram that isn't Meta's may carry InstaEclipse (patched here or elsewhere).
+            boolean copy = !mine.isEmpty();
+            for (String pkg : found) {
+                if (!copy && !pkg.equals(active) && io.github.somilkhan.instaeclipse2.utils.patcher.InstalledInstagram.read(app, pkg).maker
+                        != io.github.somilkhan.instaeclipse2.utils.patcher.InstalledInstagram.Maker.META) copy = true;
+            }
+            boolean otherCopy = copy;
             view.post(() -> {
                 if (!isAdded() || getView() != view) return;
                 installed = found;
                 outdated = old;
                 patchedCopies = mine;
+                staleShared = sharedPaused;
                 showStale();
                 if (active == null || !active.equals(instagram)) {
                     confirmed = false;
                     health = null;
+                    openedNoAnswer = false;
                 }
                 instagram = active;
                 version = v;
+                framework = fw;
+                inScope = scope;
+                // Right after this app started the framework may still be connecting: wait for it.
+                metaInstagram = meta && (fw || early <= 0);
+                if (!fw && early > 0) view.postDelayed(() -> {
+                    if (isResumed() && getView() == view) readPhone();
+                }, early);
+                answeredBefore = answered;
+                hasCopy = otherCopy;
                 checked = true;
                 if (otherSettings) showSettings();
                 if (hosts != null) {
@@ -867,6 +938,7 @@ public class HomeFragment extends Fragment {
         } else if (!outdated.isEmpty()) {
             staleTitle.setText(getString(R.string.home_repatch_many, outdated.size()));
         }
+        staleBody.setText(staleShared ? R.string.home_repatch_body_shared : R.string.home_repatch_body);
         repatch.setVisibility(patchedCopies.isEmpty() || !outdated.isEmpty() ? View.GONE : View.VISIBLE);
         repatchNow.setVisibility(outdated.isEmpty() ? View.GONE : View.VISIBLE);
         patch.setVisibility(patchedCopies.isEmpty() && !io.github.somilkhan.instaeclipse2.utils.core.RemotePrefsMirror.isConnected()
@@ -915,28 +987,61 @@ public class HomeFragment extends Fragment {
         which.setVisibility(instagram != null && installed.size() > 1 ? View.VISIBLE : View.GONE);
         if (instagram != null) which.support(getString(R.string.home_which_now, CommonUtils.getVariantLabel(instagram), installed.size()));
         boolean has = instagram != null;
-        restart.setVisibility(has ? View.VISIBLE : View.GONE);
+        HomeStatus.Facts facts = new HomeStatus.Facts();
+        facts.checked = checked;
+        facts.hasInstagram = has;
+        facts.frameworkTooOld = frameworkTooOld;
+        facts.confirmed = confirmed;
+        facts.health = confirmed ? health : null;
+        facts.framework = framework;
+        facts.inScope = inScope;
+        facts.metaInstagram = metaInstagram;
+        facts.patchedCopy = hasCopy;
+        facts.answeredBefore = answeredBefore;
+        facts.openedNoAnswer = openedNoAnswer;
+        status = HomeStatus.of(facts);
+        int failed = status == HomeStatus.SOME_FAILED ? health.failed.size() : 0;
+        restart.setVisibility(has && status != HomeStatus.NOT_SET_UP && status != HomeStatus.FRAMEWORK_TOO_OLD
+                ? View.VISIBLE : View.GONE);
         open.setVisibility(has ? View.VISIBLE : View.GONE);
-        int failed = confirmed && health != null ? health.failed.size() : 0;
-        if (!checked) {
-            statusTitle.setText(R.string.home_checking);
-            statusText.setText("");
-        } else if (!has) {
-            statusTitle.setText(R.string.home_no_instagram);
-            statusText.setText(R.string.home_no_instagram_sub);
-        } else {
-            String shown = IgCompat.isVerified(IgCompat.classify(version)) ? version
-                    : getString(R.string.home_untested, version);
-            if (frameworkTooOld) {
-                statusTitle.setText(R.string.home_not_working);
+        open.setText(status == HomeStatus.NOT_SET_UP ? R.string.home_set_up
+                : status == HomeStatus.FRAMEWORK_TOO_OLD ? R.string.home_get_vector : R.string.ui_open);
+        open.setContentDescription(status == HomeStatus.NOT_SET_UP || status == HomeStatus.FRAMEWORK_TOO_OLD
+                ? null : getString(R.string.home_open_instagram));
+        String shown = has ? IgCompat.isVerified(IgCompat.classify(version)) ? version
+                : getString(R.string.home_untested, version) : null;
+        switch (status) {
+            case CHECKING:
+                statusTitle.setText(R.string.home_checking);
+                statusText.setText("");
+                break;
+            case NO_INSTAGRAM:
+                statusTitle.setText(R.string.home_no_instagram);
+                statusText.setText(R.string.home_no_instagram_sub);
+                break;
+            case FRAMEWORK_TOO_OLD:
+                statusTitle.setText(R.string.home_framework_unsupported_title);
                 statusText.setText(R.string.home_needs_framework);
-            } else if (failed > 0) {
+                break;
+            case PAUSED_AFTER_CRASHES:
+                statusTitle.setText(R.string.home_paused);
+                statusText.setText(getString(R.string.home_paused_sub) + "\n" + getString(R.string.home_instagram_version, shown));
+                break;
+            case SOME_FAILED:
                 statusTitle.setText(getString(R.string.home_some_working, health.total - failed, health.total));
                 statusText.setText(getString(R.string.home_instagram_version, shown));
-            } else {
-                statusTitle.setText(confirmed ? R.string.home_working : R.string.home_not_seen);
+                break;
+            case NOT_SET_UP:
+                statusTitle.setText(R.string.home_not_set_up);
+                statusText.setText(R.string.home_not_set_up_sub);
+                break;
+            case NOT_ACTIVE:
+                statusTitle.setText(R.string.home_not_active);
+                statusText.setText(getString(R.string.home_not_active_sub) + "\n" + getString(R.string.home_instagram_version, shown));
+                break;
+            default:
+                statusTitle.setText(status == HomeStatus.WORKING ? R.string.home_working : R.string.home_not_seen);
                 statusText.setText(getString(R.string.home_instagram_version, shown) + "\n" + featuresOn());
-            }
         }
         showNotices();
         broken.setVisibility(failed > 0 ? View.VISIBLE : View.GONE);
@@ -948,8 +1053,22 @@ public class HomeFragment extends Fragment {
         showGlassKpis();
     }
 
+    /** This Instagram reported to the app (at its start, or to Home) since it was installed or updated. */
+    @androidx.annotation.WorkerThread
+    private static boolean answeredSinceInstall(Context app, String pkg) {
+        long installed;
+        try {
+            installed = app.getPackageManager().getPackageInfo(pkg, 0).lastUpdateTime;
+        } catch (PackageManager.NameNotFoundException | RuntimeException e) {
+            return false;
+        }
+        long at = Math.max(io.github.somilkhan.instaeclipse2.utils.core.DiagnosticsMemory.sentAt(app, pkg),
+                CompanionPrefs.get(app).getLong(PREF_ANSWERED + pkg, 0));
+        return at > installed;
+    }
+
     /**
-     * A running Instagram with Eclipse 2 loaded answers; silence only means it isn't running.
+     * A running Instagram with InstaEclipse loaded answers; silence only means it isn't running.
      * The answer proves the module works. After that it is asked which features failed.
      */
     private void askInstagram() {
@@ -959,7 +1078,12 @@ public class HomeFragment extends Fragment {
             frameworkTooOld = CommonUtils.FRAMEWORK_LEGACY_UNSUPPORTED.equals(
                     intent.getStringExtra(CommonUtils.EXTRA_FRAMEWORK));
             confirmed = !frameworkTooOld;
+            openedNoAnswer = false;
             Context c = getContext();
+            if (c != null && confirmed) {
+                CompanionPrefs.get(c).edit().putLong(PREF_ANSWERED + asked, System.currentTimeMillis()).apply();
+                answeredBefore = true;
+            }
             if (c != null) {
                 CompanionPrefs.setOta(c, intent.getIntExtra(CommonUtils.EXTRA_OTA, 0),
                         intent.getStringExtra(CommonUtils.EXTRA_TESTED));
@@ -971,6 +1095,11 @@ public class HomeFragment extends Fragment {
             if (frameworkTooOld) warnAboutFramework();
             else if (isResumed()) askHealth();
         });
+        View v = getView();
+        if (v != null && ping != null) {
+            v.removeCallbacks(silence);
+            v.postDelayed(silence, ANSWER_WAIT_MS);
+        }
     }
 
     private void askHealth() {
@@ -1005,11 +1134,17 @@ public class HomeFragment extends Fragment {
         frameworkWarningShown = true;
         GlassDialogs.builder(requireContext()).setTitle(R.string.home_framework_unsupported_title)
                 .setMessage(R.string.home_framework_unsupported_message)
-                .setPositiveButton(android.R.string.ok, null).show();
+                .setPositiveButton(R.string.home_get_vector, (d, w) ->
+                        Ui.openUrl(requireContext(), io.github.somilkhan.instaeclipse2.ui.screens.SetupActivity.VECTOR_URL))
+                .setNegativeButton(android.R.string.cancel, null).show();
     }
 
     /** Tapping the status: pick another Instagram when there are several, else how well this one is tested. */
     private void explainStatus() {
+        if (status == HomeStatus.NOT_SET_UP && installed.size() <= 1) {
+            startActivity(new Intent(requireContext(), io.github.somilkhan.instaeclipse2.ui.screens.SetupActivity.class));
+            return;
+        }
         if (instagram == null) {
             startActivity(new Intent(requireContext(), GetInstagramActivity.class));
             return;
@@ -1071,7 +1206,21 @@ public class HomeFragment extends Fragment {
         b.show();
     }
 
+    /** The status block's button: set up, get Vector, or open Instagram. */
+    private void statusAction() {
+        if (status == HomeStatus.NOT_SET_UP) {
+            startActivity(new Intent(requireContext(), io.github.somilkhan.instaeclipse2.ui.screens.SetupActivity.class));
+        } else if (status == HomeStatus.FRAMEWORK_TOO_OLD) {
+            Ui.openUrl(requireContext(), io.github.somilkhan.instaeclipse2.ui.screens.SetupActivity.VECTOR_URL);
+        } else {
+            openInstagram();
+        }
+    }
+
     private void openInstagram() {
+        openedAt = android.os.SystemClock.elapsedRealtime();
+        openedPkg = instagram;
+        openedNoAnswer = false;
         Intent launch = instagram == null ? null
                 : requireContext().getPackageManager().getLaunchIntentForPackage(instagram);
         if (launch != null) Ui.start(requireContext(), launch);
@@ -1088,6 +1237,9 @@ public class HomeFragment extends Fragment {
                     // Not confirmed in the new process until it answers again.
                     confirmed = false;
                     health = null;
+                    openedAt = android.os.SystemClock.elapsedRealtime();
+                    openedPkg = pkg;
+                    openedNoAnswer = false;
                     showStatus();
                     InstagramTools.restart(requireContext(), pkg, () -> {
                         if (isAdded() && getView() != null) restart.setEnabled(true);

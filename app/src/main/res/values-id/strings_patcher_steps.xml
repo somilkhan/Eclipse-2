@@ -34,12 +34,10 @@
     <string name="patch_storage_ok">Lanjutkan</string>
     <string name="patch_storage_denied">Tanpa izin ini, pilih folder untuk salinannya.</string>
     <string name="patch_log">Tampilkan log</string>
-    <string name="patch_log_sub">Setiap langkah saat terjadi</string>
     <string name="patch_stop_title">Hentikan patching?</string>
     <string name="patch_stop_body">Yang sudah dikerjakan dibuang. Instagram Anda tetap seperti semula.</string>
     <string name="patch_stop_ok">Hentikan</string>
     <string name="patch_keep_going">Lanjutkan patching</string>
-    <string name="patch_stage_copy">Menyimpan salinan…</string>
     <string name="patch_ready_size">%1$s, siap dipasang</string>
     <string name="patch_saved_to">Disimpan ke %1$s</string>
     <string name="patch_saved_sub">%1$s. Ketuk untuk membuka folder.</string>

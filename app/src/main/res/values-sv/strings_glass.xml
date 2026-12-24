@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ig_glass_customize">Anpassa utseende</string>
-    <string name="ig_glass_customize_sub">Liveförhandsvisning, stil, oskärpa, ton och layout</string>
     <string name="ig_glass_menu_desc">Navigeringsfält, övre fält, paneler, menyer, chattar och berättelser</string>
     <string name="ig_glass_studio_title">Flytande glas</string>
-    <string name="ig_glass_studio_note">Ändringar syns direkt i Instagram</string>
     <string name="ig_glass_reset">Återställ</string>
     <string name="ig_glass_reset_confirm_title">Återställ Liquid glass?</string>
     <string name="ig_glass_reset_confirm_body">Återställer glasstil, reglage och separata skärminställningar till standard.</string>
@@ -35,7 +33,6 @@
     <string name="ig_glass_turn_on_hint">Slå på glasvyer i föregående meny för att använda dem i Instagram.</string>
     <string name="ig_glass_section_style">Glasstil</string>
     <string name="ig_glass_section_nav">Navigeringsfält</string>
-    <string name="ig_glass_section_surfaces">Andra vyer</string>
     <string name="ig_glass_section_basics">Oskärpa &amp; ton</string>
     <string name="ig_glass_section_advanced">Finjustera glas &amp; rörelse</string>
     <string name="ig_glass_section_advanced_sub">Brytning, lyster, kant och val-lins</string>
@@ -83,7 +80,6 @@
     <string name="ig_glass_tint_custom">Anpassad</string>
     <string name="ig_glass_tint_pick_desc">Välj egen tonfärg</string>
     <string name="ig_glass_override_toggle">Anpassa %1$s separat</string>
-    <string name="ig_glass_override_following">Använder gemensamma inställningar. Slå på för att anpassa denna vy separat.</string>
     <string name="ig_glass_override_reset">Använd gemensamma inställningar</string>
     <string name="ig_glass_lens_api_note">Optisk ljusbrytning och kromatisk aberration kräver Android 13 eller nyare. Oskärpa, ton, glöd, skuggor och animationer fungerar även här.</string>
     <string name="ig_glass_percent">%1$d%%</string>

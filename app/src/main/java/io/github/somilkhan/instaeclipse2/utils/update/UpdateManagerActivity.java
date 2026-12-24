@@ -44,6 +44,14 @@ public class UpdateManagerActivity extends SubScreenActivity implements UpdateCo
     private TextView installed, latest, status, detail, changelog, changelogTitle;
     private RowGroup changelogCard;
     private Row channelRow;
+    private Row fixRow;
+    private android.content.SharedPreferences.OnSharedPreferenceChangeListener otaWatch;
+
+    @Override protected void onPause() {
+        CompanionPrefs.unwatchOta(this, otaWatch);
+        otaWatch = null;
+        super.onPause();
+    }
     private LinearProgressIndicator progress;
     /** Glass design: the wavy indeterminate bar, shown instead of the stock one while a
      *  download's total size is unknown. Null when Glass design is off. */
@@ -139,11 +147,9 @@ public class UpdateManagerActivity extends SubScreenActivity implements UpdateCo
                     .support(R.string.ie_auto_fixes_hint)
                     .toggle(prefs.getBoolean(AUTO_FIXES, FeatureFlags.defaultOn(AUTO_FIXES)),
                             on -> CompanionPrefs.setFeature(this, AUTO_FIXES, on)), Ui.matchWrap());
-            int fix = fixInUse();
-            actions.addView(new Row(this)
-                    .title(R.string.qa_fix_in_use)
-                    .end(fix > 0 ? io.github.somilkhan.instaeclipse2.ota.OtaVersion.name(fix) : getString(R.string.qa_fix_none)),
-                    Ui.matchWrap());
+            fixRow = new Row(this).title(R.string.qa_fix_in_use);
+            showFixInUse();
+            actions.addView(fixRow, Ui.matchWrap());
         }
         actions.addView(new Row(this)
                 .icon(R.drawable.m3_open)
@@ -190,6 +196,8 @@ public class UpdateManagerActivity extends SubScreenActivity implements UpdateCo
 
     @Override protected void onResume() {
         super.onResume();
+        showFixInUse();
+        otaWatch = CompanionPrefs.watchOta(this, this::showFixInUse);
         if (awaitingPermission && controller != null && controller.state == UpdateController.State.READY) {
             awaitingPermission = false;
             if (UpdateInstaller.canInstall(this)) install();
@@ -360,9 +368,11 @@ public class UpdateManagerActivity extends SubScreenActivity implements UpdateCo
      * The fix (over-the-air update) Instagram last said it runs on top of this app version, or 0.
      * Read the way {@link CompanionPrefs#version} reads it.
      */
-    private int fixInUse() {
-        android.content.SharedPreferences p = getSharedPreferences("ota_seen", MODE_PRIVATE);
-        return p.getInt("app", 0) == io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_CODE ? p.getInt("ota", 0) : 0;
+    /** The same number the Home row shows, from the same place. */
+    private void showFixInUse() {
+        if (fixRow == null) return;
+        int fix = CompanionPrefs.otaInUse(this);
+        fixRow.end(fix > 0 ? io.github.somilkhan.instaeclipse2.ota.OtaVersion.name(fix) : getString(R.string.qa_fix_none));
     }
 
     private static String mb(long bytes) { return String.format(java.util.Locale.getDefault(), "%.1f MB", bytes / 1048576.0); }

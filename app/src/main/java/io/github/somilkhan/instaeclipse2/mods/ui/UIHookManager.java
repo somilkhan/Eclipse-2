@@ -179,7 +179,7 @@ public class UIHookManager {
         ensureIdsCached(activity);
 
         // Always re-apply the search long-press listener. Instagram may overwrite it after
-        // a config change (e.g. when Eclipse 2 settings are toggled), so we cannot skip
+        // a config change (e.g. when InstaEclipse settings are toggled), so we cannot skip
         // this on resume - we just avoid the expensive getIdentifier() call via the cache.
         boolean anySearchFound = false;
         if (sSearchTabId != 0) {
@@ -433,17 +433,20 @@ public class UIHookManager {
             protected void onCommand(android.content.Context ctx, Intent intent) {
                 if (intent.getBooleanExtra(ConfigManager.EXTRA_RESTORE_DEFAULT, false) && io.github.somilkhan.instaeclipse2.Xposed.Module.moduleSourceDir != null) {
                     // The defaults of the code running here, which may be an over-the-air update.
-                    ConfigManager.restoreDefaultConfig(ctx, io.github.somilkhan.instaeclipse2.Xposed.Module.moduleSourceDir);
+                    ConfigManager.restoreDefaultConfig(ctx, io.github.somilkhan.instaeclipse2.Xposed.Module.moduleSourceDir, intent);
                     return;
                 }
                 String json = intent.getStringExtra("json_content");
                 try { io.github.somilkhan.instaeclipse2.utils.ipc.BrokerPayload.validateConfig(json); }
                 catch (IllegalArgumentException malformed) {
                     ModuleLog.line("(Eclipse 2 | Config) Invalid or oversized configuration rejected");
+                    io.github.somilkhan.instaeclipse2.utils.ipc.HostCommands.answerConfig(intent, false);
                     return;
                 }
                 if (json != null && !json.isEmpty()) {
-                    ConfigManager.importConfigFromJson(ctx, json);
+                    ConfigManager.importConfigFromJson(ctx, json, intent);
+                } else {
+                    io.github.somilkhan.instaeclipse2.utils.ipc.HostCommands.answerConfig(intent, false);
                 }
             }
         };
@@ -451,7 +454,7 @@ public class UIHookManager {
                 new IntentFilter("io.github.somilkhan.instaeclipse2.ACTION_IMPORT_CONFIG"));
     }
 
-    /** Shows the companion app's download toasts in Instagram, in the Eclipse 2 style. */
+    /** Shows the companion app's download toasts in Instagram, in the InstaEclipse style. */
     public static void registerToastRelayReceiver(android.content.Context context) {
         io.github.somilkhan.instaeclipse2.utils.ipc.CompanionReceiver receiver = new io.github.somilkhan.instaeclipse2.utils.ipc.CompanionReceiver() {
             @Override
@@ -471,6 +474,31 @@ public class UIHookManager {
         } catch (Throwable e) {
             ModuleLog.line("(Eclipse 2 | ToastRelay): ❌ " + e.getMessage());
         }
+    }
+
+    /** The picked files as Instagram has them (fonts and own wallpapers here, "Your picture" in the app). Blocking. */
+    static io.github.somilkhan.instaeclipse2.utils.backup.RestoreRepick.Files instagramFiles(android.content.Context ctx) {
+        return new io.github.somilkhan.instaeclipse2.utils.backup.RestoreRepick.Files() {
+            @Override public boolean font() { return isFile(io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags.customFontPath); }
+            @Override public boolean emoji() { return isFile(io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags.customEmojiPath); }
+            @Override public boolean ownWallpaper(String name) {
+                java.io.File f = io.github.somilkhan.instaeclipse2.ui.wallpaper.WallpaperStore.ownFile(ctx, name);
+                return f != null && f.isFile();
+            }
+            @Override public boolean picture() {
+                try (android.os.ParcelFileDescriptor pfd = ctx.getContentResolver().openFileDescriptor(
+                        android.net.Uri.withAppendedPath(io.github.somilkhan.instaeclipse2.utils.core.PrefsSyncProvider.URI,
+                                io.github.somilkhan.instaeclipse2.ui.seekbar.CustomCharacter.FILE), "r")) {
+                    return pfd != null && pfd.getStatSize() != 0;
+                } catch (Throwable unreadable) {
+                    return false;
+                }
+            }
+        };
+    }
+
+    private static boolean isFile(String path) {
+        return path != null && !path.isEmpty() && new java.io.File(path).isFile();
     }
 
     /** Registers a receiver in the Instagram process to restore settings from a backup JSON. */
@@ -495,9 +523,16 @@ public class UIHookManager {
                         io.github.somilkhan.instaeclipse2.utils.backup.SettingsBackupManager.fromJson(json);
                         SettingsManager.saveAllFlags();
                         io.github.somilkhan.instaeclipse2.utils.feature.FeatureManager.refreshFeatureStatus();
+                        // A backup has no files: name the restored choices whose file must be picked again.
+                        String done = I18n.t(ctx, R.string.ig_toast_settings_restored);
+                        java.util.List<io.github.somilkhan.instaeclipse2.utils.backup.RestoreRepick.Item> missing =
+                                io.github.somilkhan.instaeclipse2.utils.backup.RestoreRepick.missing(
+                                        io.github.somilkhan.instaeclipse2.utils.backup.SettingsRestore.parse(json), instagramFiles(ctx));
+                        String message = missing.isEmpty() ? done : done + "\n" + I18n.t(ctx, R.string.restore_repick_message,
+                                io.github.somilkhan.instaeclipse2.utils.backup.RestoreRepick.names(ctx, missing));
                         Handler mainHandler = new Handler(Looper.getMainLooper());
                         mainHandler.post(() -> io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx.getApplicationContext(),
-                                I18n.t(ctx, R.string.ig_toast_settings_restored), Toast.LENGTH_SHORT).show());
+                                message, missing.isEmpty() ? Toast.LENGTH_SHORT : Toast.LENGTH_LONG).show());
                     } catch (Exception e) {
                         Handler mainHandler = new Handler(Looper.getMainLooper());
                         mainHandler.post(() -> io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx.getApplicationContext(),

@@ -172,11 +172,14 @@ public final class CosmeticCatalog {
             return n;
         }
 
-        /** Changes when any file changes: main sha256, then key:sha of the others in key order. */
+        /**
+         * Changes when a file the look uses changes: main sha256, then key:sha of the others in key
+         * order. The preview is left out: a new picture in the list is not an update of the look.
+         */
         public String version() {
             StringBuilder sb = new StringBuilder(main().sha256);
             for (Map.Entry<String, FileRef> e : new TreeMap<>(files).entrySet()) {
-                if ("main".equals(e.getKey())) continue;
+                if ("main".equals(e.getKey()) || "preview".equals(e.getKey())) continue;
                 sb.append('|').append(e.getKey()).append(':').append(e.getValue().sha256);
             }
             return sb.toString();
@@ -516,12 +519,29 @@ public final class CosmeticCatalog {
      */
     @Nullable
     public static Catalog load(Context ctx, boolean fresh) {
+        return load(ctx, fresh, false);
+    }
+
+    /** True when the last catalog download that was tried failed (offline); a cached list was used. */
+    public static volatile boolean lastFetchFailed;
+
+    /** {@link #load(Context, boolean)}; {@code now}: ask the server even when the cache is new (Try again). */
+    @Nullable
+    public static Catalog load(Context ctx, boolean fresh, boolean now) {
         File f = new File(cacheDir(ctx), "catalog.json");
         long age = f.isFile() ? System.currentTimeMillis() - f.lastModified() : Long.MAX_VALUE;
-        if (age >= (fresh ? FRESH_MS : DAY_MS) && available()) {
+        if ((now || age >= (fresh ? FRESH_MS : DAY_MS)) && available()) {
             try {
-                byte[] body = CosmeticsHttp.get(CosmeticsHttp.base() + "catalog.json", CATALOG_MAX);
-                Catalog c = parse(new String(body, StandardCharsets.UTF_8));
+                byte[] body;
+                Catalog c;
+                try {
+                    body = CosmeticsHttp.get(CosmeticsHttp.base() + "catalog.json", CATALOG_MAX);
+                    c = parse(new String(body, StandardCharsets.UTF_8));
+                    lastFetchFailed = false;
+                } catch (Throwable t) {
+                    lastFetchFailed = true;
+                    throw t;
+                }
                 if (c.version == 1) {
                     write(f, body);
                     return c;
@@ -545,16 +565,37 @@ public final class CosmeticCatalog {
     }
 
     /**
-     * The item's preview at most 512 px a side: from the cache (a day; paths never change, so the
-     * path is the key) or fetched and checked against its sha256. Null when there is none.
+     * The item's preview at most 512 px a side (the full picture), or null. See {@link #previewFile}.
      */
     @Nullable
     public static Bitmap preview(Context ctx, Item it) {
+        File f = previewFile(ctx, it, true);
+        return f == null ? null : decodeSampled(f, PREVIEW_PX);
+    }
+
+    /** The item's preview for a list row: scaled so its shorter side is about {@code minSidePx}. */
+    @Nullable
+    public static Bitmap previewThumb(Context ctx, Item it, int minSidePx, boolean fetch) {
+        File f = previewFile(ctx, it, fetch);
+        return f == null ? null : decodeThumb(f, minSidePx);
+    }
+
+    /** Where the preview of {@code path} is kept in the cache. */
+    static File previewCache(Context ctx, String path) {
+        return new File(new File(cacheDir(ctx), "preview"), path.replace('/', '_'));
+    }
+
+    /**
+     * The item's preview file. A path carries the start of its sha256 and was checked when it was
+     * saved, so a cached file is used for as long as the catalog names the same path: it is never
+     * downloaded again (a new picture is a new path). {@code fetch} false: only the cache.
+     */
+    @Nullable
+    public static File previewFile(Context ctx, Item it, boolean fetch) {
         FileRef p = it.preview();
         if (p == null || !SAFE.matcher(p.path).matches()) return null;
-        File f = new File(new File(cacheDir(ctx), "preview"), p.path.replace('/', '_'));
-        boolean fresh = f.isFile() && System.currentTimeMillis() - f.lastModified() < DAY_MS;
-        if (!fresh && available()) {
+        File f = previewCache(ctx, p.path);
+        if (!usableCached(f.isFile(), f.length(), p.size) && fetch && available()) {
             try {
                 byte[] body = CosmeticsHttp.get(CosmeticsHttp.base() + p.path, (int) Math.min(PREVIEW_MAX, p.size));
                 if (body.length == p.size && hex(sha256(body)).equals(p.sha256)) {
@@ -566,8 +607,71 @@ public final class CosmeticCatalog {
                 // offline or not there: use what we have
             }
         }
-        if (!f.isFile() || f.length() > PREVIEW_MAX) return null;
-        return decodeSampled(f, PREVIEW_PX);
+        return usableCached(f.isFile(), f.length(), p.size) ? f : null;
+    }
+
+    /** A cached preview is used when it is there with the size the catalog gives (sha checked on save). */
+    static boolean usableCached(boolean exists, long length, long catalogSize) {
+        return exists && length > 0 && length <= PREVIEW_MAX && length == catalogSize;
+    }
+
+    /**
+     * Removes cached previews the catalog no longer names (pictures that were replaced), so the
+     * cache doesn't keep growing now that kept previews never expire. Only call with a fresh catalog.
+     */
+    public static void prunePreviews(Context ctx, Catalog c) {
+        File dir = new File(cacheDir(ctx), "preview");
+        String[] names = dir.list();
+        if (names == null) return;
+        Set<String> keep = new HashSet<>();
+        List<Item> named = new ArrayList<>(c.items);
+        named.addAll(CosmeticStore.installedItems(ctx));    // downloads the catalog dropped still show theirs
+        for (Item it : named) {
+            FileRef p = it.preview();
+            if (p != null) keep.add(p.path.replace('/', '_'));
+        }
+        long now = System.currentTimeMillis();
+        for (String n : stalePreviews(names, keep)) {
+            File f = new File(dir, n);
+            if (n.endsWith(".tmp") && now - f.lastModified() < 10 * 60 * 1000L) continue;   // may be being written
+            //noinspection ResultOfMethodCallIgnored
+            f.delete();
+        }
+    }
+
+    /** The cache names that are not in {@code keep} (left-over .tmp files too). */
+    static List<String> stalePreviews(String[] names, Set<String> keep) {
+        List<String> out = new ArrayList<>();
+        for (String n : names) if (!keep.contains(n)) out.add(n);
+        return out;
+    }
+
+    /** The power-of-two sample that keeps the shorter side at or above {@code minSide} (1 = none). */
+    static int thumbSample(int w, int h, int minSide) {
+        int sample = 1;
+        if (minSide <= 0) return 1;
+        while (Math.min(w, h) / (sample * 2) >= minSide) sample *= 2;
+        return sample;
+    }
+
+    /** Decodes {@code f} for a list row: sampled, then scaled so the shorter side is {@code minSide}. */
+    @Nullable
+    static Bitmap decodeThumb(File f, int minSide) {
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inJustDecodeBounds = true;
+        BitmapFactory.decodeFile(f.getAbsolutePath(), o);
+        if (o.outWidth <= 0 || o.outHeight <= 0) return null;
+        BitmapFactory.Options d = new BitmapFactory.Options();
+        d.inSampleSize = thumbSample(o.outWidth, o.outHeight, minSide);
+        Bitmap b = BitmapFactory.decodeFile(f.getAbsolutePath(), d);
+        if (b == null) return null;
+        int shorter = Math.min(b.getWidth(), b.getHeight());
+        if (minSide <= 0 || shorter <= minSide) return b;
+        float s = minSide / (float) shorter;
+        Bitmap scaled = Bitmap.createScaledBitmap(b, Math.max(1, Math.round(b.getWidth() * s)),
+                Math.max(1, Math.round(b.getHeight() * s)), true);
+        if (scaled != b) b.recycle();
+        return scaled;
     }
 
     /** Decodes {@code f} with a power-of-two sample so neither side is above {@code maxPx}. */

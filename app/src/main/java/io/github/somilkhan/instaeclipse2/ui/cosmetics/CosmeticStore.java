@@ -373,7 +373,7 @@ public final class CosmeticStore {
      * expect a wrong sha256, to see on a phone that a mismatch is refused.
      */
     private static boolean testBadSha(String id) {
-        if (!io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_NAME.endsWith(" Debug")) return false;
+        if (!io.github.somilkhan.instaeclipse2.BuildConfig.VERBOSE_LOG) return false; // compiled out of the stable build
         try {
             Object v = Class.forName("android.os.SystemProperties").getMethod("get", String.class).invoke(null, "debug.instaeclipse.cosbadsha");
             return id.equals(v);

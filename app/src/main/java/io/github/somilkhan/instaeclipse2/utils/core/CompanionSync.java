@@ -64,6 +64,7 @@ public final class CompanionSync {
             SharedPreferences ig = context.getSharedPreferences(io.github.somilkhan.instaeclipse2.utils.core.SettingsManager.PREF_NAME, Context.MODE_PRIVATE);
             SharedPreferences.Editor e = ig.edit();
             int applied = 0;
+            boolean stampsOnly = false;
             boolean airplaneChanged = false;
             boolean themeChanged = false;
             boolean glassChanged = false;
@@ -72,6 +73,18 @@ public final class CompanionSync {
                 if (!tsKey.startsWith(TS) || !(entry.getValue() instanceof Long)) continue;
                 String key = tsKey.substring(TS.length());
                 long ts = (Long) entry.getValue();
+                // Never taken from the app: Instagram derives it from its own passcode.
+                if (LockGuard.PASSCODE_SET.equals(key)) continue;
+                if (LockGuard.ASK_KEY.equals(key)) {
+                    // The app asked to turn a lock off while this Instagram wasn't listening.
+                    if (ts <= ig.getLong(APPLIED + key, 0)) continue;
+                    e.putLong(APPLIED + key, ts);
+                    stampsOnly = true;
+                    Object v = all.get(key);
+                    if (v instanceof String && LockGuard.isFresh(ts, System.currentTimeMillis()))
+                        io.github.somilkhan.instaeclipse2.mods.ui.LockOffPrompt.request(context, (String) v);
+                    continue;
+                }
                 if (io.github.somilkhan.instaeclipse2.utils.feature.NewSeen.KEY.equals(key)) {
                     // Seen "New" pills: always a union, never replaced (see NewSeen).
                     Object v = all.get(key);
@@ -83,6 +96,12 @@ public final class CompanionSync {
                 }
                 if (ts <= ig.getLong(APPLIED + key, 0) || ts <= ig.getLong(IG_TS + key, 0)) continue;
                 Object v = all.get(key);
+                // A lock switched off in the app only goes off after the passcode here.
+                if (!io.github.somilkhan.instaeclipse2.mods.ui.LockOffPrompt.allowFromCompanion(context, key, v, ts)) {
+                    e.putLong(APPLIED + key, ts);
+                    stampsOnly = true;
+                    continue;
+                }
                 if (v instanceof Boolean) e.putBoolean(key, (Boolean) v);
                 else if (v instanceof Integer) e.putInt(key, (Integer) v);
                 else if (v instanceof String) e.putString(key, (String) v);
@@ -93,7 +112,10 @@ public final class CompanionSync {
                 if (io.github.somilkhan.instaeclipse2.mods.ui.GlassLive.isGlassKey(key)) glassChanged = true;
                 applied++;
             }
-            if (applied == 0) return false;
+            if (applied == 0) {
+                if (stampsOnly) e.commit();
+                return false;
+            }
             e.commit();
             SettingsManager.loadAllFlags(context);
             FeatureManager.refreshFeatureStatus();
@@ -260,10 +282,10 @@ public final class CompanionSync {
         boolean sharedKey = msg.contains(IpcSecurity.DENIAL_MARK + "shared_key");
         // Pulls repeat on every screen resume: say it once per Instagram start.
         if (!NOTICE_SHOWN.compareAndSet(false, true)) return;
-        ModuleLog.line("(Eclipse 2) Sync: the Eclipse 2 app did not let this Instagram (" + context.getPackageName()
+        ModuleLog.line("(Eclipse 2) Sync: the InstaEclipse app did not let this Instagram (" + context.getPackageName()
                 + ") " + what + " it: " + (sharedKey
-                ? "it was patched with LSPatch's default key, which anyone can use. Patch it again in the Eclipse 2 app."
-                : "this copy isn't approved yet. Approve it in the Eclipse 2 app (App & account > Instagram copies)."));
+                ? "it was patched with LSPatch's default key, which anyone can use. Patch it again in the InstaEclipse app."
+                : "this copy isn't approved yet. Approve it in the InstaEclipse app (App & account > Instagram copies)."));
         // Startup push runs before the first screen, and Android drops toasts from an app that
         // isn't in front: show it on the next resumed screen (or the one in front now).
         android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
@@ -314,6 +336,12 @@ public final class CompanionSync {
     }
 
     /** Live broadcast applied: remember its stamp so the next pull doesn't apply it again. */
+    /** {@link #markApplied} into an open editor, for many settings in one write. */
+    public static void markApplied(SharedPreferences.Editor editor, String key, long ts) {
+        if (key == null || ts <= 0) return;
+        editor.putLong(APPLIED + key, ts);
+    }
+
     public static void markApplied(Context context, String key, long ts) {
         if (key == null || ts <= 0) return;
         context.getSharedPreferences(io.github.somilkhan.instaeclipse2.utils.core.SettingsManager.PREF_NAME, Context.MODE_PRIVATE)

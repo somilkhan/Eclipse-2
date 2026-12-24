@@ -26,7 +26,6 @@
     <string name="feat_features">Λειτουργίες:</string>
     <string name="feat_config">Ρυθμίσεις:</string>
     <string name="feat_options">Επιλογές:</string>
-    <string name="feat_quick_toggle">Γρήγορη Εναλλαγή:</string>
     <string name="feat_danger_zone">Επικίνδυνη Ζώνη:</string>
     <string name="feat_download_folder">Φάκελος Λήψεων:</string>
     <string name="feat_downloader_set_folder">Ορισμός Θέσης Φακέλου Λήψεων</string>
@@ -80,7 +79,6 @@
     <string name="ig_dialog_section_ghost_mode">Αόρατη Λειτουργία</string>
     <string name="ig_dialog_section_distraction_free">Instagram Χωρίς Περισπασμούς</string>
     <string name="ig_dialog_section_downloader">Λήψη</string>
-    <string name="ig_dialog_section_downloader_settings">Ρυθμίσεις Λήψης</string>
     <string name="ig_dialog_section_backup_restore">Δημιουργία Αντιγράφου &amp; Επαναφορά</string>
     <string name="ig_dialog_section_about">Σχετικά</string>
     <string name="ig_dialog_section_restart">Επανεκκίνηση Instagram</string>
@@ -110,7 +108,6 @@
     <string name="json_target_not_specified">Δεν ορίστηκε πακέτο προορισμού.</string>
     <string name="json_sent">Στάλθηκε στο Instagram.</string>
     <string name="json_not_valid">Μη έγκυρο αρχείο JSON.</string>
-    <string name="json_read_failed">Αποτυχία ανάγνωσης αρχείου: %1$s</string>
     <string name="json_cancelled">Ακυρώθηκε ή δεν επιλέχθηκε αρχείο.</string>
 
     <!-- Ghost Mode options -->
@@ -196,7 +193,6 @@
     <string name="ig_dialog_misc_viewer_search">Αναζήτηση στους Θεατές του Story σας</string>
     <string name="ig_viewer_search_hint">Αναζήτηση θεατών</string>
     <string name="ig_dialog_misc_like_undo">Παράθυρο Αναίρεσης για Likes (4 δ)</string>
-    <string name="ig_like_undo_bar">Σας αρέσει · ΑΝΑΙΡΕΣΗ</string>
     <string name="ig_like_undo_cancelled">Το like ακυρώθηκε: ανανεώστε για να ενημερωθεί η καρδιά</string>
     <string name="ig_dialog_misc_exact_timestamps">Εμφάνιση Ακριβών Ημερομηνιών αντί για «πριν από 2 ώρες»</string>
     <string name="ig_timestamp_format">Μορφή ημερομηνίας</string>
@@ -239,7 +235,6 @@
 
     <!-- Restart -->
     <string name="ig_dialog_restart_message">Εκκαθάριση cache εφαρμογής και επανεκκίνηση;</string>
-    <string name="ig_dialog_clear_cache">Εκκαθάριση Cache Hooks</string>
     <string name="ig_dialog_section_clear_cache">Εκκαθάριση Cache Hooks</string>
     <string name="ig_dialog_clear_cache_message">Αυτό θα αναγκάσει το InstaEclipse να επανασαρώσει το Instagram κατά την επόμενη εκκίνηση. Η εφαρμογή θα επανεκκινηθεί.</string>
     <string name="ig_dialog_clear_cache_now">Εκκαθάριση Cache &amp; Επανεκκίνηση</string>
@@ -248,7 +243,6 @@
     <string name="ig_dialog_restart_failed">Αποτυχία επανεκκίνησης: %1$s</string>
 
     <!-- Toast: Ghost mode quick toggle -->
-    <string name="ig_toast_ghost_no_options">Δεν επιλέχθηκαν επιλογές Αόρατης Λειτουργίας!</string>
     <string name="ig_toast_ghost_pick">Διάλεξε τι καλύπτει η λειτουργία φάντασμα και μετά κράτησε πατημένο ξανά το κουμπί μηνυμάτων για να την ανοίξεις ή να την κλείσεις.</string>
     <string name="ig_toast_ghost_enabled">Αόρατη Λειτουργία Ενεργοποιήθηκε</string>
     <string name="ig_toast_ghost_disabled">Αόρατη Λειτουργία Απενεργοποιήθηκε</string>
@@ -336,7 +330,6 @@
     <string name="theme_section_presets">Προεπιλογές</string>
     <string name="theme_section_custom">Προσαρμοσμένα Χρώματα</string>
     <string name="theme_reset_custom">Επαναφορά στα Προεπιλεγμένα</string>
-    <string name="theme_saved">Το θέμα αποθηκεύτηκε</string>
     <string name="theme_pick_color">Επιλέξτε χρώμα</string>
     <string name="theme_apply_color">Εφαρμογή</string>
     <string name="theme_rgba_format">R %1$d  G %2$d  B %3$d  A %4$d</string>
@@ -396,7 +389,6 @@
     <string name="ig_dialog_unsent_export">Εξαγωγή ως JSON</string>
     <string name="ig_dialog_unsent_exported">Αποθηκεύτηκε στο %1$s</string>
     <string name="ig_dialog_auto_clear_cache">Αυτόματη εκκαθάριση cache όταν μεγαλώνει</string>
-    <string name="ig_dialog_auto_clear_cache_size">Εκκαθάριση άνω των: %1$d MB (πατήστε για αλλαγή)</string>
     <string name="ig_dialog_section_auto_clear_cache">Αυτόματη Εκκαθάριση Cache</string>
     <string name="ig_dialog_auto_clear_cache_desc">Εκκαθαρίζει την cache πολυμέσων του Instagram όταν βγαίνετε από την εφαρμογή, εάν ξεπερνά το επιλεγμένο μέγεθος. Εκκαθαρίζεται μόνο η cache (το Instagram την ξαναδημιουργεί): τα δεδομένα, οι συνδέσεις και οι λήψεις σας δεν θίγονται ποτέ.</string>
     <string name="ig_dialog_misc_remove_meta_ai">Αφαίρεση Meta AI</string>
@@ -410,7 +402,6 @@
     <string name="ig_dialog_misc_lock_dms_disable">Εισαγάγετε τον κωδικό για απενεργοποίηση του κλειδώματος</string>
     <string name="ig_dialog_misc_lock_dms_always">Επανακλείδωμα κάθε φορά που φεύγετε</string>
     <string name="ig_dialog_misc_lock_whole_app">Κλείδωμα ολόκληρης της εφαρμογής</string>
-    <string name="ig_dialog_misc_lock_section">Κλείδωμα</string>
     <string name="ig_dialog_misc_lock_fingerprint">Χρήση δακτυλικού αποτυπώματος για ξεκλείδωμα</string>
     <string name="ig_hide_chats_title">Απόκρυψη Συγκεκριμένων Συνομιλιών</string>
     <string name="ig_translate_text">Μετάφραση</string>
@@ -505,7 +496,6 @@
     <string name="ig_dialog_ghost_chat_export">Κουμπί Εξαγωγής Συνομιλίας στις Συνομιλίες</string>
     <string name="ig_chat_export">Εξαγωγή συνομιλίας</string>
     <string name="ig_locked_coll_setting">Κλειδωνόμενες συλλογές Αποθηκευμένων</string>
-    <string name="ig_locked_coll_setting_short">Κλειδωνόμενες συλλογές Αποθηκευμένων (🔒 σε μια συλλογή)</string>
     <string name="ig_locked_coll_title">Κλειδωμένη συλλογή</string>
     <string name="ig_locked_coll_open">Άνοιγμα</string>
     <string name="ig_locked_coll_hint">Κωδικός</string>
@@ -589,8 +579,6 @@
     <string name="ie_pacing_stop">Διακοπή</string>
     <string name="ie_pacing_hide">Απόκρυψη</string>
     <string name="ie_pacing_stopped">Διακόπηκε μετά από %1$d από %2$d</string>
-    <string name="ig_dialog_confirm_follow">Ερώτηση πριν την ακολούθηση</string>
-    <string name="ig_dialog_confirm_unfollow">Ερώτηση πριν την κατάργηση ακολούθησης ή ακύρωση αιτήματος</string>
     <string name="ig_confirm_follow_title">Ακολούθηση αυτού του προφίλ;</string>
     <string name="mc_menu_people_all">Εμφάνιση όλων (%1$d άτομα)</string>
     <string name="mc_menu_people_fewer">Εμφάνιση λιγότερων</string>
@@ -661,4 +649,15 @@
     <string name="sb_look_plain_note">Αυτό το σχεδιάζει το Instagram, οπότε δεν τρέχει κανένας χαρακτήρας εδώ. Διάλεξε 3D ή Επίπεδο για να επιλέξεις έναν.</string>
     <string name="sb_pack_open">Ανοιχτό</string>
     <string name="sb_pack_closed">Κλειστό</string>
+    <string name="discord_soon">Ανοίγει σύντομα</string>
+    <string name="nav_theme_switch_dark">Switch to dark theme</string>
+    <string name="nav_theme_switch_light">Switch to light theme</string>
+    <string name="glass_kpi_no_value">\u2014</string>
+    <string name="glass_v6_checked_on">Checked on %1$s</string>
+    <string name="about_telegram_channel">Telegram channel</string>
+    <string name="about_upstream">Built on InstaEclipse</string>
+    <string name="about_upstream_sub">The upstream project, by ReSo7200 and Abdul</string>
+    <string name="look_style">Style</string>
+    <string name="glass_design">Glass design (Eclipse 2 style)</string>
+    <string name="glass_design_sub">Brings back the old Eclipse 2 glass look: glass cards, a floating glass navigation pill, backdrop blur, iOS-style switches and glass dialogs. Off keeps the stock Eclipse 2 interface.</string>
 </resources>

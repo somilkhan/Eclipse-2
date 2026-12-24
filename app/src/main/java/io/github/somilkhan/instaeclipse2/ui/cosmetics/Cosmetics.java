@@ -479,6 +479,7 @@ public final class Cosmetics {
         return left.isEmpty();
     }
 
+    @android.annotation.SuppressLint("MissingPermission") // runs inside Instagram, which holds ACCESS_NETWORK_STATE; elsewhere it counts as metered
     private static boolean metered(Context ctx) {
         try {
             ConnectivityManager cm = ctx.getSystemService(ConnectivityManager.class);

@@ -34,7 +34,6 @@
     <string name="feat_features">Özellikler:</string>
     <string name="feat_config">Yapılandırma:</string>
     <string name="feat_options">Seçenekler:</string>
-    <string name="feat_quick_toggle">Hızlı Geçiş:</string>
     <string name="feat_danger_zone">Tehlikeli Bölge:</string>
     <string name="feat_download_folder">İndirme Klasörü:</string>
     <string name="feat_downloader_set_folder">İndirme Klasörü Konumunu Ayarla</string>
@@ -114,7 +113,6 @@
     <string name="theme_section_colors">Renkler</string>
     <string name="theme_section_fonts">Yazı Tipleri &amp; Emoji</string>
     <string name="theme_reset_custom">Varsayılana Sıfırla</string>
-    <string name="theme_saved">Tema kaydedildi</string>
     <string name="theme_pick_color">Bir renk seçin</string>
     <string name="theme_apply_color">Uygula</string>
     <string name="theme_rgba_format">R %1$d  G %2$d  B %3$d  A %4$d</string>
@@ -145,7 +143,6 @@
     <string name="loc_picker_search_failed">Konum bulunamadı</string>
     <string name="loc_picker_search_error">Arama başarısız: %1$s</string>
     <string name="ig_dialog_section_downloader">İndirici</string>
-    <string name="ig_dialog_section_downloader_settings">İndirici Ayarları</string>
     <string name="ig_dialog_section_backup_restore">Yedekleme ve Geri Yükleme</string>
     <string name="ig_dialog_section_about">Hakkında</string>
     <string name="ig_dialog_section_restart">Instagram\'ı yeniden başlat</string>
@@ -159,7 +156,6 @@
     <string name="ig_dialog_dev_restore_default_config_confirm">Bu, mevcut Geliştirici Yapılandırmasının yerini yerleşik varsayılan ile alacaktır. Devam edilsin mi?</string>
     <string name="ig_toast_default_config_restored">Varsayılan yapılandırma geri yüklendi.</string>
     <string name="ig_dialog_dev_remove_build_expired">Süresi Dolmuş Derleme Uyarısını Kaldır</string>
-    <string name="ig_dialog_clear_cache">Hook Önbelleğini Temizle</string>
     <string name="ig_dialog_section_clear_cache">Hook Önbelleğini Temizle</string>
     <string name="ig_dialog_clear_cache_message">Bu, InstaEclipse\'i bir sonraki başlatmada Instagram\'ı yeniden taramaya zorlayacak. Uygulama yeniden başlatılacak.</string>
     <string name="ig_dialog_clear_cache_now">Önbelleği Temizle &amp; Yeniden Başlat</string>
@@ -179,7 +175,6 @@
     <string name="json_target_not_specified">Hedef paket belirtilmedi.</string>
     <string name="json_sent">Instagram\'a gönderildi.</string>
     <string name="json_not_valid">Geçerli bir JSON dosyası değil.</string>
-    <string name="json_read_failed">Dosya okunamadı: %1$s</string>
     <string name="json_cancelled">İptal edildi veya dosya seçilmedi.</string>
 
     <!-- Ghost Mode options -->
@@ -198,7 +193,6 @@
     <string name="ig_dialog_unsent_export">JSON Olarak Dışa Aktar</string>
     <string name="ig_dialog_unsent_exported">%1$s konumuna kaydedildi</string>
     <string name="ig_dialog_auto_clear_cache">Önbellek büyüdüğünde otomatik temizle</string>
-    <string name="ig_dialog_auto_clear_cache_size">Şu boyutun üzerinde temizle: %1$d MB (değiştirmek için dokun)</string>
     <string name="ig_dialog_section_auto_clear_cache">Otomatik Önbellek Temizleme</string>
     <string name="ig_dialog_auto_clear_cache_desc">Uygulamadan çıktığınızda, seçilen boyutu aştığında Instagram\'ın medya önbelleğini temizler. Yalnızca önbellek temizlenir (Instagram bunu yeniden oluşturur): verileriniz, oturumlarınız ve indirmeleriniz asla etkilenmez.</string>
     <string name="ig_dialog_misc_remove_meta_ai">Meta AI\'yı Kaldır</string>
@@ -212,7 +206,6 @@
     <string name="ig_dialog_misc_lock_dms_disable">Kilidi kapatmak için kodu girin</string>
     <string name="ig_dialog_misc_lock_dms_always">Her çıkışta yeniden kilitle</string>
     <string name="ig_dialog_misc_lock_whole_app">Tüm uygulamayı kilitle</string>
-    <string name="ig_dialog_misc_lock_section">Kilit</string>
     <string name="ig_dialog_misc_lock_fingerprint">Kilidi açmak için parmak izini kullan</string>
     <string name="ig_hide_chats_title">Belirli Sohbetleri Gizle</string>
     <string name="ig_dialog_misc_hide_chats">Belirli Sohbetleri Gizle</string>
@@ -348,7 +341,6 @@
     <string name="ig_dialog_restart_failed">Yeniden başlatma başarısız: %1$s</string>
 
     <!-- Toast: Ghost mode quick toggle -->
-    <string name="ig_toast_ghost_no_options">Hayalet modu seçeneği seçilmedi!</string>
     <string name="ig_toast_ghost_pick">Hayalet modunun neleri kapsayacağını seç, sonra açıp kapatmak için DM düğmesine yeniden basılı tut.</string>
     <string name="ig_toast_ghost_enabled">Hayalet modu etkinleştirildi</string>
     <string name="ig_toast_ghost_disabled">Hayalet modu devre dışı bırakıldı</string>
@@ -468,7 +460,6 @@
     <string name="ig_dialog_misc_viewer_search">Hikaye İzleyicilerinde Ara</string>
     <string name="ig_viewer_search_hint">İzleyicilerde ara</string>
     <string name="ig_dialog_misc_like_undo">Beğeniler İçin Geri Alma Süresi (4 sn)</string>
-    <string name="ig_like_undo_bar">Beğenildi · GERİ AL</string>
     <string name="ig_like_undo_cancelled">Beğeni iptal edildi: kalbi güncellemek için yenileyin</string>
     <string name="ig_dialog_misc_exact_timestamps">\"2 sa önce\" Yerine Tam Tarihleri Göster</string>
     <string name="ig_timestamp_format">Tarih biçimi</string>
@@ -520,7 +511,6 @@
     <string name="ig_dialog_ghost_chat_export">Sohbetlerde Sohbeti Dışa Aktar Düğmesi</string>
     <string name="ig_chat_export">Sohbeti dışa aktar</string>
     <string name="ig_locked_coll_setting">Kilitlenebilir Kaydedilen koleksiyonlar</string>
-    <string name="ig_locked_coll_setting_short">Kilitlenebilir Kaydedilen koleksiyonlar (koleksiyonda 🔒)</string>
     <string name="ig_locked_coll_title">Kilitli koleksiyon</string>
     <string name="ig_locked_coll_open">Aç</string>
     <string name="ig_locked_coll_hint">Şifre</string>
@@ -603,8 +593,6 @@
     <string name="ie_pacing_stop">Durdur</string>
     <string name="ie_pacing_hide">Gizle</string>
     <string name="ie_pacing_stopped">%2$d öğeden %1$d sonra durduruldu</string>
-    <string name="ig_dialog_confirm_follow">Takip etmeden önce sor</string>
-    <string name="ig_dialog_confirm_unfollow">Takipten çıkmadan veya isteği iptal etmeden önce sor</string>
     <string name="ig_confirm_follow_title">Bu profili takip et?</string>
     <string name="mc_menu_people_all">%1$d kişinin tümünü göster</string>
     <string name="mc_menu_people_fewer">Daha az göster</string>
@@ -675,4 +663,15 @@
     <string name="sb_look_plain_note">Bunu Instagram kendisi çiziyor, bu yüzden burada hiçbir karakter çalışmaz. Birini seçmek için 3D veya Düz\'ü seçin.</string>
     <string name="sb_pack_open">Açık</string>
     <string name="sb_pack_closed">Kapalı</string>
+    <string name="discord_soon">Yakında açılıyor</string>
+    <string name="nav_theme_switch_dark">Switch to dark theme</string>
+    <string name="nav_theme_switch_light">Switch to light theme</string>
+    <string name="glass_kpi_no_value">\u2014</string>
+    <string name="glass_v6_checked_on">Checked on %1$s</string>
+    <string name="about_telegram_channel">Telegram channel</string>
+    <string name="about_upstream">Built on InstaEclipse</string>
+    <string name="about_upstream_sub">The upstream project, by ReSo7200 and Abdul</string>
+    <string name="look_style">Style</string>
+    <string name="glass_design">Glass design (Eclipse 2 style)</string>
+    <string name="glass_design_sub">Brings back the old Eclipse 2 glass look: glass cards, a floating glass navigation pill, backdrop blur, iOS-style switches and glass dialogs. Off keeps the stock Eclipse 2 interface.</string>
 </resources>

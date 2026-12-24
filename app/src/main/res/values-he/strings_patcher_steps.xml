@@ -34,12 +34,10 @@
     <string name="patch_storage_ok">המשך</string>
     <string name="patch_storage_denied">בלי זה, בחר תיקייה לעותק במקום.</string>
     <string name="patch_log">הצג את היומן</string>
-    <string name="patch_log_sub">כל שלב בזמן שהוא קורה</string>
     <string name="patch_stop_title">לעצור את התיקון?</string>
     <string name="patch_stop_body">מה שנעשה עד עכשיו יימחק. ה-Instagram שלך נשאר כמו שהוא.</string>
     <string name="patch_stop_ok">עצור</string>
     <string name="patch_keep_going">המשך לתקן</string>
-    <string name="patch_stage_copy">שומר עותק…</string>
     <string name="patch_ready_size">%1$s, מוכן להתקנה</string>
     <string name="patch_saved_to">נשמר ב-%1$s</string>
     <string name="patch_saved_sub">%1$s. הקש כדי לפתוח את התיקייה.</string>

@@ -48,4 +48,12 @@
     <string name="cos_get_download">下载</string>
     <string name="cos_get_later">稍后</string>
     <string name="wp_get_more">获取更多壁纸</string>
+    <string name="cos_store_retry">重试</string>
+    <string name="cos_store_pictures_offline">没有网络时部分图片无法加载。</string>
+    <string name="cos_store_preview_of">%1$s 的预览</string>
+    <string name="cos_store_done">%1$s 已下载</string>
+    <string name="cos_studio_offline_pictures">你处于离线状态，部分图片无法加载。联网后就会显示。</string>
+    <string name="cos_studio_offline_list">你处于离线状态，此列表无法加载。请联网后重试。</string>
+    <string name="cos_studio_downloading">正在下载</string>
+    <string name="cos_studio_more_count">可下载：%1$d</string>
 </resources>

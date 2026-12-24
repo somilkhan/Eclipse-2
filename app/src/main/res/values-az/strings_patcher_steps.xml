@@ -34,12 +34,10 @@
     <string name="patch_storage_ok">Davam et</string>
     <string name="patch_storage_denied">İcazə olmadan surət üçün qovluq seçin.</string>
     <string name="patch_log">Jurnalı göstər</string>
-    <string name="patch_log_sub">Hər addım baş verdikcə</string>
     <string name="patch_stop_title">Yamaqlama dayandırılsın?</string>
     <string name="patch_stop_body">İndiyə qədər edilənlər atılır. Instagram-ınız olduğu kimi qalır.</string>
     <string name="patch_stop_ok">Dayandır</string>
     <string name="patch_keep_going">Yamaqlamağa davam et</string>
-    <string name="patch_stage_copy">Surət saxlanılır…</string>
     <string name="patch_ready_size">%1$s, quraşdırmağa hazırdır</string>
     <string name="patch_saved_to">%1$s yerində saxlanıldı</string>
     <string name="patch_saved_sub">%1$s. Qovluğu açmaq üçün toxunun.</string>

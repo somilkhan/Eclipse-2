@@ -737,7 +737,7 @@ public final class GlassChatHook {
                 });
                 Class<?> rc;
                 try { rc = Class.forName("android.graphics.BaseRecordingCanvas"); }
-                catch (Throwable t) { rc = RecordingCanvas.class; }
+                catch (Throwable t) { rc = Class.forName("android.graphics.RecordingCanvas"); }
                 Method rr = rc.getDeclaredMethod("drawRoundRect", float.class, float.class, float.class,
                         float.class, float.class, float.class, Paint.class);
                 XposedBridge.hookMethod(rr, new XC_MethodHook() {
@@ -1635,7 +1635,7 @@ public final class GlassChatHook {
                 }
             }
 
-            dumpBottomChain(target);
+            if (io.github.somilkhan.instaeclipse2.BuildConfig.VERBOSE_LOG) dumpBottomChain(target); // tester diagnostic, test builds only
             if (target.getBackground() != pill) target.setBackground(pill);
             if (pillIsImage && target instanceof ImageView iv) {
                 if (iv.getImageAlpha() != 0) iv.setImageAlpha(0);
@@ -2024,7 +2024,7 @@ public final class GlassChatHook {
                     if (target != null && target.isShown()) target.invalidate();
                 }
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ " + t);
+                ModuleLog.once(TAG + "⚠️ " + t);
             }
             return true;
         }

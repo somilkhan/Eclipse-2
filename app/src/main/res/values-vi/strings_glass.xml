@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ig_glass_customize">Tùy chỉnh giao diện</string>
-    <string name="ig_glass_customize_sub">Xem trước trực tiếp, kiểu, độ mờ, màu sắc và bố cục</string>
     <string name="ig_glass_menu_desc">Thanh điều hướng, thanh trên cùng, bảng, menu, đoạn chat và tin</string>
     <string name="ig_glass_studio_title">Kính lỏng</string>
-    <string name="ig_glass_studio_note">Thay đổi áp dụng ngay trong Instagram</string>
     <string name="ig_glass_reset">Đặt lại</string>
     <string name="ig_glass_reset_confirm_title">Đặt lại Kính lỏng?</string>
     <string name="ig_glass_reset_confirm_body">Đặt lại kiểu kính, thanh trượt và cài đặt từng màn hình về mặc định.</string>
@@ -35,7 +33,6 @@
     <string name="ig_glass_turn_on_hint">Bật các màn hình kính ở menu trước để dùng trong Instagram.</string>
     <string name="ig_glass_section_style">Kiểu kính</string>
     <string name="ig_glass_section_nav">Thanh điều hướng</string>
-    <string name="ig_glass_section_surfaces">Màn hình khác</string>
     <string name="ig_glass_section_basics">Độ mờ &amp; tông màu</string>
     <string name="ig_glass_section_advanced">Tinh chỉnh kính &amp; chuyển động</string>
     <string name="ig_glass_section_advanced_sub">Khúc xạ, ánh sáng, viền và thấu kính chọn</string>
@@ -83,7 +80,6 @@
     <string name="ig_glass_tint_custom">Tùy chỉnh</string>
     <string name="ig_glass_tint_pick_desc">Chọn màu phủ tùy chỉnh</string>
     <string name="ig_glass_override_toggle">Tùy chỉnh %1$s riêng</string>
-    <string name="ig_glass_override_following">Đang dùng cài đặt chung. Bật để tùy chỉnh riêng màn hình này.</string>
     <string name="ig_glass_override_reset">Dùng cài đặt chung</string>
     <string name="ig_glass_lens_api_note">Khúc xạ quang học và quang sai màu chạy trên Android 13 trở lên. Độ mờ, màu phủ, ánh sáng, đổ bóng và hiệu ứng vẫn hoạt động tại đây.</string>
     <string name="ig_glass_percent">%1$d%%</string>

@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.Typeface;
+import android.graphics.drawable.InsetDrawable;
 import android.os.Build;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -14,15 +15,22 @@ import android.widget.EditText;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import io.github.somilkhan.instaeclipse2.BuildConfig;
@@ -32,6 +40,7 @@ import io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine;
 import io.github.somilkhan.instaeclipse2.ui.cosmetics.CosmeticCatalog;
 import io.github.somilkhan.instaeclipse2.ui.cosmetics.CosmeticStore;
 import io.github.somilkhan.instaeclipse2.ui.cosmetics.Cosmetics;
+import io.github.somilkhan.instaeclipse2.ui.cosmetics.PreviewWindow;
 import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 import io.github.somilkhan.instaeclipse2.utils.toast.IeToast;
@@ -39,10 +48,12 @@ import io.github.somilkhan.instaeclipse2.utils.toast.IeToast;
 /**
  * Cosmetics > Get more: the hosted cosmetics catalog (COSMETICS-CATALOG.md) as a grouped list with
  * a search field and kind chips. Each row shows the preview, the size and the licence, and one
- * button that follows the state: Download, Use, In use, Update. Holding a downloaded row (or its
- * "..." action) removes it. Downloads stay in Instagram's files and work offline; the list itself
- * comes from the cache when the catalog can't be reached, so downloaded items can still be used
- * and removed.
+ * button that follows the state: Download, Use, Stop using, Update. The bin removes a download.
+ * Downloads stay in Instagram's files and work offline; the list itself comes from the cache when
+ * the catalog can't be reached, so downloaded items can still be used and removed.
+ *
+ * <p>Previews are small stills loaded only for the rows near the screen; rows that scroll far
+ * away drop theirs. A download goes on when the list is closed and says when it is done.
  */
 public final class CosmeticsStorePage {
 
@@ -70,11 +81,25 @@ public final class CosmeticsStorePage {
     private final TextView status;
     private int filter;
     private String query = "";
+    private final LinearLayout statusBox;
+    private final TextView retry;
     private List<CosmeticCatalog.Item> items = new ArrayList<>();
+    /** Row pictures of the rows near the screen only (PreviewWindow). */
     private final Map<String, Bitmap> previews = new HashMap<>();
-    private final Map<String, AtomicBoolean> running = new HashMap<>();
-    private final Map<String, Integer> percent = new HashMap<>();
-    private boolean offline;
+    /** Ids near the screen, ids being loaded, ids whose picture couldn't be fetched. */
+    private final Set<String> wanted = new HashSet<>(), loading = new HashSet<>(), failed = new HashSet<>();
+    private ScrollView scroll;
+    private boolean windowPosted;
+    /** Downloads keep going after the list closes; a list opened again shows them. */
+    private static final Map<String, AtomicBoolean> RUNNING = new ConcurrentHashMap<>();
+    private static final Map<String, Integer> PERCENT = new ConcurrentHashMap<>();
+    private static WeakReference<CosmeticsStorePage> open = new WeakReference<>(null);
+    private static final ExecutorService PREVIEWS = Executors.newSingleThreadExecutor(r -> {
+        Thread th = new Thread(r, "ie-cosmetics-previews");
+        th.setDaemon(true);
+        return th;
+    });
+    private boolean offline, catalogStale;
 
     private CosmeticsStorePage(Activity act, int filter, Runnable onChanged) {
         this.act = act;
@@ -99,14 +124,26 @@ public final class CosmeticsStorePage {
         hs.addView(chipRow);
         hs.setPadding(0, sheet.dp(8), 0, sheet.dp(4));
         sheet.view(hs);
+        statusBox = IgColorRemapEngine.withBypass(() -> new LinearLayout(sheet.ctx));
+        statusBox.setOrientation(LinearLayout.VERTICAL);
         status = text(t(R.string.cos_store_loading), 14, sheet.sub, false);
         status.setPadding(sheet.dp(4), sheet.dp(8), sheet.dp(4), sheet.dp(8));
-        sheet.view(status);
+        statusBox.addView(status);
+        retry = button(t(R.string.cos_store_retry), true);
+        retry.setOnClickListener(v -> tryAgain());
+        retry.setVisibility(View.GONE);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, sheet.dp(48));
+        rlp.gravity = Gravity.START;
+        statusBox.addView(retry, rlp);
+        sheet.view(statusBox);
         list = IgColorRemapEngine.withBypass(() -> new LinearLayout(sheet.ctx));
         list.setOrientation(LinearLayout.VERTICAL);
         sheet.view(list);
         sheet.onDismiss(() -> {
-            for (AtomicBoolean c : running.values()) c.set(true);
+            // downloads go on (they say when they are done); the pictures are let go
+            if (open.get() == this) open = new WeakReference<>(null);
+            previews.clear();
+            wanted.clear();
             if (onChanged != null) onChanged.run();
         });
         buildChips();
@@ -116,14 +153,23 @@ public final class CosmeticsStorePage {
     public static void show(Activity act, int filter, Runnable onChanged) {
         CosmeticsStorePage p = new CosmeticsStorePage(act, filter, onChanged);
         p.sheet.show();
-        p.load();
+        open = new WeakReference<>(p);
+        p.load(false);
     }
 
     private String t(int id) { return I18n.t(act, id); }
 
-    private void load() {
+    private void load(boolean now) {
         new Thread(() -> {
-            CosmeticCatalog.Catalog c = CosmeticCatalog.available() ? CosmeticCatalog.load(act, true) : null;
+            CosmeticCatalog.Catalog c = CosmeticCatalog.available() ? CosmeticCatalog.load(act, true, now) : null;
+            boolean stale = c != null && CosmeticCatalog.lastFetchFailed;
+            if (c != null && !stale) {
+                try {
+                    CosmeticCatalog.prunePreviews(act, c);
+                } catch (Throwable t) {
+                    ModuleLog.line(TAG + "prune: " + t);
+                }
+            }
             List<CosmeticCatalog.Item> all = new ArrayList<>();
             Map<String, CosmeticCatalog.Item> byId = new LinkedHashMap<>();
             if (c != null) for (CosmeticCatalog.Item it : c.items) byId.put(it.id, it);
@@ -135,31 +181,135 @@ public final class CosmeticsStorePage {
                 if (!sheet.isShowing()) return;
                 items = all;
                 offline = off;
+                catalogStale = stale;
                 fillList();
-                loadPreviews(all);
             });
         }, "ie-cosmetics-catalog").start();
     }
 
-    private void loadPreviews(List<CosmeticCatalog.Item> all) {
-        new Thread(() -> {
-            for (CosmeticCatalog.Item it : all) {
-                if (!sheet.isShowing()) return;
-                Bitmap b = null;
+    /** Try again: the catalog from the server now, and the pictures that couldn't load. */
+    private void tryAgain() {
+        failed.clear();
+        status.setText(t(R.string.cos_store_loading));
+        retry.setVisibility(View.GONE);
+        load(true);
+    }
+
+    // ── previews: only rows near the screen ──
+
+    /** Looks at which rows are near the screen once the layout settles. */
+    private void postWindow() {
+        if (windowPosted) return;
+        windowPosted = true;
+        list.post(() -> {
+            windowPosted = false;
+            updateWindow();
+        });
+    }
+
+    private void updateWindow() {
+        if (!sheet.isShowing()) return;
+        if (scroll == null) {
+            for (android.view.ViewParent v = list.getParent(); v != null; v = v.getParent()) {
+                if (v instanceof ScrollView sv) {
+                    scroll = sv;
+                    sv.getViewTreeObserver().addOnScrollChangedListener(this::postWindow);
+                    break;
+                }
+            }
+            if (scroll == null) return;
+        }
+        int y = scroll.getScrollY(), h = scroll.getHeight();
+        if (h <= 0) {
+            postWindow();
+            return;
+        }
+        int minSide = sheet.dp(64);
+        Set<String> near = new HashSet<>();
+        for (ImageView iv : rowPictures()) {
+            Object rowTag = iv.getParent() instanceof View r ? r.getTag() : null;
+            if (!(rowTag instanceof String rt) || !rt.startsWith("row:")) continue;
+            String id = rt.substring(4);
+            int top = offsetIn(iv, scroll);
+            if (PreviewWindow.near(top, top + iv.getHeight(), y, h)) {
+                near.add(id);
+                Bitmap b = previews.get(id);
+                if (b != null) {
+                    if (iv.getDrawable() == null) iv.setImageBitmap(b);
+                } else if (!loading.contains(id) && !failed.contains(id)) {
+                    CosmeticCatalog.Item it = itemById(id);
+                    if (it != null && it.preview() != null) loadPreview(it, minSide);
+                }
+            } else if (iv.getDrawable() != null || previews.containsKey(id)) {
+                iv.setImageDrawable(null);          // far away: let the bitmap go
+                previews.remove(id);
+            }
+        }
+        wanted.clear();
+        wanted.addAll(near);
+    }
+
+    private List<ImageView> rowPictures() {
+        List<ImageView> out = new ArrayList<>();
+        collectPictures(list, out);
+        return out;
+    }
+
+    private static void collectPictures(ViewGroup g, List<ImageView> out) {
+        for (int i = 0; i < g.getChildCount(); i++) {
+            View c = g.getChildAt(i);
+            if (c instanceof ImageView iv && "pv".equals(iv.getTag())) out.add(iv);
+            else if (c instanceof ViewGroup vg) collectPictures(vg, out);
+        }
+    }
+
+    /** The top of {@code v} in {@code scroll}'s content. */
+    private static int offsetIn(View v, View scroll) {
+        int y = 0;
+        View c = v;
+        while (c != null && c != scroll) {
+            y += c.getTop();
+            if (!(c.getParent() instanceof View p)) break;
+            if (p == scroll) break;
+            c = p;
+        }
+        return y;
+    }
+
+    private CosmeticCatalog.Item itemById(String id) {
+        for (CosmeticCatalog.Item it : items) if (it.id.equals(id)) return it;
+        return null;
+    }
+
+    private void loadPreview(CosmeticCatalog.Item it, int minSide) {
+        loading.add(it.id);
+        PREVIEWS.execute(() -> {
+            Bitmap b = null;
+            boolean gone = !sheet.isShowing();
+            if (!gone) {
                 try {
-                    b = CosmeticCatalog.preview(act, it);
+                    b = CosmeticCatalog.previewThumb(act, it, minSide, true);
                 } catch (Throwable t) {
                     ModuleLog.line(TAG + "preview " + it.id + ": " + t);
                 }
-                if (b == null) continue;
-                Bitmap done = b;
-                act.runOnUiThread(() -> {
-                    previews.put(it.id, done);
-                    View row = list.findViewWithTag("row:" + it.id);
-                    if (row != null && row.findViewWithTag("pv") instanceof ImageView iv) iv.setImageBitmap(done);
-                });
             }
-        }, "ie-cosmetics-previews").start();
+            Bitmap done = b;
+            act.runOnUiThread(() -> {
+                loading.remove(it.id);
+                if (!sheet.isShowing()) return;
+                if (done == null) {
+                    if (it.preview() != null) {
+                        failed.add(it.id);
+                        showStatus();
+                    }
+                    return;
+                }
+                if (!wanted.contains(it.id)) return;    // scrolled away meanwhile
+                previews.put(it.id, done);
+                View row = list.findViewWithTag("row:" + it.id);
+                if (row != null && row.findViewWithTag("pv") instanceof ImageView iv) iv.setImageBitmap(done);
+            });
+        });
     }
 
     // ── chips ──
@@ -206,17 +356,8 @@ public final class CosmeticsStorePage {
             if (!matches(it)) continue;
             (CosmeticStore.isInstalled(act, it.id) ? mine : more).add(it);
         }
-        if (items.isEmpty()) {
-            status.setText(t(offline ? R.string.cos_store_offline : R.string.cos_store_empty));
-            status.setVisibility(View.VISIBLE);
-            return;
-        }
-        if (offline) {
-            status.setText(t(R.string.cos_store_offline));
-            status.setVisibility(View.VISIBLE);
-        } else {
-            status.setVisibility(View.GONE);
-        }
+        showStatus();
+        if (items.isEmpty()) return;
         if (!mine.isEmpty()) group(t(R.string.cos_store_downloaded), mine);
         if (!more.isEmpty()) group(t(R.string.cos_store_catalog), more);
         if (mine.isEmpty() && more.isEmpty()) {
@@ -230,6 +371,19 @@ public final class CosmeticsStorePage {
             u.setPadding(sheet.dp(4), sheet.dp(12), sheet.dp(4), sheet.dp(4));
             list.addView(u);
         }
+        postWindow();
+    }
+
+    /** The line over the list: offline (with Try again), pictures that couldn't load, or nothing. */
+    private void showStatus() {
+        boolean noNet = offline || catalogStale;
+        String msg = null;
+        if (items.isEmpty()) msg = t(offline ? R.string.cos_store_offline : R.string.cos_store_empty);
+        else if (noNet) msg = t(R.string.cos_store_offline);
+        else if (!failed.isEmpty()) msg = t(R.string.cos_store_pictures_offline);
+        status.setText(msg == null ? "" : msg);
+        status.setVisibility(msg == null ? View.GONE : View.VISIBLE);
+        retry.setVisibility(noNet || !failed.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
     private void group(String title, List<CosmeticCatalog.Item> rows) {
@@ -265,19 +419,21 @@ public final class CosmeticsStorePage {
             row.setTag("row:" + it.id);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setMinimumHeight(sheet.dp(88));
-            row.setPaddingRelative(sheet.dp(12), sheet.dp(10), sheet.dp(12), sheet.dp(10));
+            row.setPaddingRelative(sheet.dp(12), sheet.dp(10), sheet.dp(8), sheet.dp(10));
 
             ImageView pv = new ImageView(sheet.ctx);
             pv.setTag("pv");
             pv.setScaleType(ImageView.ScaleType.CENTER_CROP);
             pv.setBackground(sheet.round(sheet.dark ? 0xFF2A2A2E : 0xFFE6E6EA, 14));
             pv.setClipToOutline(true);
-            pv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            // TalkBack reaches the preview as its own button
+            pv.setContentDescription(String.format(t(R.string.cos_store_preview_of), it.title));
+            pv.setFocusable(true);
             Bitmap b = previews.get(it.id);
             if (b != null) pv.setImageBitmap(b);
             pv.setOnClickListener(v -> showPreview(it));
             LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(sheet.dp(64), sheet.dp(64));
-            plp.setMarginEnd(sheet.dp(14));
+            plp.setMarginEnd(sheet.dp(12));
             row.addView(pv, plp);
 
             LinearLayout col = new LinearLayout(sheet.ctx);
@@ -292,21 +448,22 @@ public final class CosmeticsStorePage {
             String credit = String.format(t(R.string.cos_store_by), it.author) + "  ·  " + it.licence;
             if (tooNew) credit = t(R.string.cos_store_needs_newer);
             else if (needs13) credit = t(R.string.cos_store_needs_13);
+            if (used) credit = t(R.string.cos_btn_in_use) + "  ·  " + credit;
             TextView cr = text(credit, 13, sheet.sub, false);
             cr.setMaxLines(2);
             col.addView(cr);
             row.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
             TextView btn;
-            AtomicBoolean run = running.get(it.id);
+            AtomicBoolean run = RUNNING.get(it.id);
             if (run != null) {
-                Integer pc = percent.get(it.id);
+                Integer pc = PERCENT.get(it.id);
                 btn = button(pc == null ? "…" : pc + "%", false);
                 btn.setContentDescription(t(R.string.cos_store_cancel));
                 btn.setOnClickListener(v -> run.set(true));
                 btn.setTag("btn:" + it.id);
-            } else if (tooNew) {
-                btn = null;
+            } else if (tooNew || needs13 && !installed && !it.isWallpaper()) {   // a live wallpaper still shows as a picture
+                btn = null;                          // the line under the name says why
             } else if (!installed) {
                 btn = button(t(R.string.cos_btn_download), true);
                 btn.setOnClickListener(v -> download(it));
@@ -314,12 +471,12 @@ public final class CosmeticsStorePage {
                 btn = button(t(R.string.cos_btn_update), true);
                 btn.setOnClickListener(v -> download(it));
             } else if (used) {
-                btn = button(t(R.string.cos_btn_in_use), false);
+                // tapping stops the look, so the button says that (the name in the accent colour shows it is in use)
+                btn = button(t(R.string.cos_btn_stop), false);
                 btn.setOnClickListener(v -> {
                     Cosmetics.stop(act, it, dark);
                     applied();
                 });
-                btn.setContentDescription(t(R.string.cos_btn_stop));
             } else {
                 btn = button(t(R.string.cos_btn_use), true);
                 btn.setEnabled(!needs13 || it.isWallpaper());
@@ -329,19 +486,19 @@ public final class CosmeticsStorePage {
                 });
             }
             if (btn != null) {
-                LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, sheet.dp(36));
-                blp.setMarginStart(sheet.dp(10));
+                LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, sheet.dp(48));
+                blp.setMarginStart(sheet.dp(8));
                 row.addView(btn, blp);
             }
             if (installed && run == null) {
                 ImageView more = new ImageView(sheet.ctx);
                 more.setImageDrawable(I18n.drawable(sheet.ctx, R.drawable.ic_delete));
                 more.setImageTintList(ColorStateList.valueOf(sheet.sub));
-                more.setPadding(sheet.dp(8), sheet.dp(8), sheet.dp(8), sheet.dp(8));
+                more.setPadding(sheet.dp(12), sheet.dp(12), sheet.dp(12), sheet.dp(12));
                 more.setContentDescription(t(R.string.cos_btn_remove));
                 more.setOnClickListener(v -> confirmRemove(it));
-                LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(sheet.dp(40), sheet.dp(40));
-                mlp.setMarginStart(sheet.dp(4));
+                LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(sheet.dp(48), sheet.dp(48));
+                mlp.setMarginStart(0);
                 row.addView(more, mlp);
             }
             row.setContentDescription(it.title + ", " + line + ", " + credit);
@@ -352,9 +509,13 @@ public final class CosmeticsStorePage {
     private TextView button(String label, boolean filled) {
         TextView b = text(label, 14, filled ? sheet.onAccent : sheet.text, true);
         b.setGravity(Gravity.CENTER);
-        b.setMinWidth(sheet.dp(76));
-        b.setPadding(sheet.dp(14), 0, sheet.dp(14), 0);
-        b.setBackground(sheet.round(filled ? sheet.accent : sheet.dark ? 0xFF3A3A3F : 0xFFDCDCE0, 18));
+        b.setMinWidth(sheet.dp(64));
+        b.setPadding(sheet.dp(12), 0, sheet.dp(12), 0);
+        // 48 dp to touch, 40 dp to see
+        android.graphics.drawable.GradientDrawable bg = sheet.round(filled ? sheet.accent : 0x00000000, 20);
+        if (!filled) bg.setStroke(Math.max(1, sheet.dp(1)), sheet.sub);   // outlined: visible on the row's colour
+        b.setBackground(new InsetDrawable(bg, 0, sheet.dp(4), 0, sheet.dp(4)));
+        b.setMinHeight(sheet.dp(48));
         b.setClickable(true);
         b.setFocusable(true);
         return b;
@@ -367,20 +528,23 @@ public final class CosmeticsStorePage {
     }
 
     private void download(CosmeticCatalog.Item it) {
+        if (RUNNING.containsKey(it.id)) return;
         AtomicBoolean cancel = new AtomicBoolean();
-        running.put(it.id, cancel);
-        percent.remove(it.id);
+        RUNNING.put(it.id, cancel);
+        PERCENT.remove(it.id);
         fillList();
+        Runnable changed = onChanged;
         new Thread(() -> {
             String error = null;
             try {
                 CosmeticStore.download(act, it, (done, total) -> {
                     int pc = total <= 0 ? 0 : (int) Math.min(99, done * 100 / total);
+                    Integer old = PERCENT.put(it.id, pc);
+                    if (old != null && old == pc) return;
                     act.runOnUiThread(() -> {
-                        Integer old = percent.put(it.id, pc);
-                        if (old != null && old == pc) return;
                         // only the button's text changes: rebuilding the list on every percent is slow
-                        View v = list.findViewWithTag("btn:" + it.id);
+                        CosmeticsStorePage p = shown();
+                        View v = p == null ? null : p.list.findViewWithTag("btn:" + it.id);
                         if (v instanceof TextView tv) tv.setText(pc + "%");
                     });
                 }, cancel);
@@ -393,14 +557,28 @@ public final class CosmeticsStorePage {
             }
             String err = error;
             act.runOnUiThread(() -> {
-                running.remove(it.id);
-                percent.remove(it.id);
+                RUNNING.remove(it.id);
+                PERCENT.remove(it.id);
                 Cosmetics.changed();
-                if (err != null) IeToast.makeText(act, err, Toast.LENGTH_LONG).show();
-                else if (!cancel.get()) ChatBackdropHook.refresh();
-                if (sheet.isShowing()) fillList();
+                if (!cancel.get() && err == null) ChatBackdropHook.refresh();
+                CosmeticsStorePage p = shown();
+                if (p != null) {
+                    if (err != null) IeToast.makeText(act, err, Toast.LENGTH_LONG).show();
+                    p.fillList();
+                } else if (!cancel.get()) {
+                    // the list was closed while it downloaded: say how it ended
+                    IeToast.makeText(act, err != null ? err : String.format(t(R.string.cos_store_done), it.title),
+                            Toast.LENGTH_LONG).show();
+                    if (changed != null && err == null) changed.run();
+                }
             });
         }, "ie-cosmetics-download").start();
+    }
+
+    /** The store list that is open now, or null. */
+    private static CosmeticsStorePage shown() {
+        CosmeticsStorePage p = open.get();
+        return p != null && p.sheet.isShowing() ? p : null;
     }
 
     private void confirmRemove(CosmeticCatalog.Item it) {
@@ -420,8 +598,23 @@ public final class CosmeticsStorePage {
         d.show();
     }
 
+    /** The preview at full size (from the cache, or fetched once) in a dialog with the details. */
     private void showPreview(CosmeticCatalog.Item it) {
-        Bitmap b = previews.get(it.id);
+        new Thread(() -> {               // not behind the list's queue: the tapped picture comes first
+            Bitmap full = null;
+            try {
+                full = CosmeticCatalog.preview(act, it);
+            } catch (Throwable t) {
+                ModuleLog.line(TAG + "preview " + it.id + ": " + t);
+            }
+            Bitmap b = full;
+            act.runOnUiThread(() -> {
+                if (sheet.isShowing()) showPreview(it, b);
+            });
+        }, "ie-cosmetics-preview").start();
+    }
+
+    private void showPreview(CosmeticCatalog.Item it, Bitmap b) {
         IeDialog d = new IeDialog(act);
         d.title(it.title);
         if (b != null) {
@@ -430,6 +623,7 @@ public final class CosmeticsStorePage {
             iv.setImageBitmap(b);
             iv.setBackground(d.round(0x00000000, 20));
             iv.setClipToOutline(true);
+            iv.setContentDescription(String.format(t(R.string.cos_store_preview_of), it.title));
             d.view(iv);
         }
         StringBuilder sb = new StringBuilder();

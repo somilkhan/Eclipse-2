@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ig_glass_customize">התאמת מראה</string>
-    <string name="ig_glass_customize_sub">תצוגה חיה, סגנון, טשטוש, גוון ופריסה</string>
     <string name="ig_glass_menu_desc">סרגל ניווט, סרגלים עליונים, חלוניות, תפריטים, צ׳אטים וסטוריז</string>
     <string name="ig_glass_studio_title">זכוכית נוזלית</string>
-    <string name="ig_glass_studio_note">השינויים חלים מיד באינסטגרם</string>
     <string name="ig_glass_reset">איפוס</string>
     <string name="ig_glass_reset_confirm_title">לאפס את הזכוכית הנוזלית?</string>
     <string name="ig_glass_reset_confirm_body">מאפס את הסגנון, המחוונים וההתאמות לכל מסך לברירת המחדל.</string>
@@ -35,7 +33,6 @@
     <string name="ig_glass_turn_on_hint">הפעל מסכי זכוכית בתפריט הקודם כדי להשתמש בהם באינסטגרם.</string>
     <string name="ig_glass_section_style">סגנון זכוכית</string>
     <string name="ig_glass_section_nav">סרגל ניווט</string>
-    <string name="ig_glass_section_surfaces">מסכים נוספים</string>
     <string name="ig_glass_section_basics">טשטוש וגוון</string>
     <string name="ig_glass_section_advanced">כוונון עדין של זכוכית ותנועה</string>
     <string name="ig_glass_section_advanced_sub">שבירה, זוהר, מסגרת ועדשת בחירה</string>
@@ -83,7 +80,6 @@
     <string name="ig_glass_tint_custom">מותאם אישית</string>
     <string name="ig_glass_tint_pick_desc">בחירת צבע גוון מותאם</string>
     <string name="ig_glass_override_toggle">התאם את %1$s בנפרד</string>
-    <string name="ig_glass_override_following">משתמש בהגדרות המשותפות. הפעל כדי להתאים מסך זה בנפרד.</string>
     <string name="ig_glass_override_reset">שימוש בהגדרות משותפות</string>
     <string name="ig_glass_lens_api_note">שבירת אור ואברציה כרומטית פועלות ב-Android 13 ומעלה. טשטוש, גוון, זוהר, צללים והנפשות פועלים גם כאן.</string>
     <string name="ig_glass_percent">%1$d%%</string>

@@ -16,7 +16,6 @@
     <string name="feat_features">Funzionalità:</string>
     <string name="feat_config">Configurazione:</string>
     <string name="feat_options">Opzioni:</string>
-    <string name="feat_quick_toggle">Interruttore rapido:</string>
     <string name="feat_danger_zone">Zona di pericolo:</string>
     <string name="feat_download_folder">Cartella di download:</string>
     <string name="feat_downloader_set_folder">Imposta la posizione della cartella di download</string>
@@ -62,7 +61,6 @@
     <string name="theme_section_colors">Colori</string>
     <string name="theme_section_fonts">Font &amp; Emoji</string>
     <string name="theme_reset_custom">Ripristina predefiniti</string>
-    <string name="theme_saved">Tema salvato</string>
     <string name="theme_pick_color">Scegli un colore</string>
     <string name="theme_apply_color">Applica</string>
     <string name="theme_rgba_format">R %1$d  G %2$d  B %3$d  A %4$d</string>
@@ -93,7 +91,6 @@
     <string name="loc_picker_search_failed">Posizione non trovata</string>
     <string name="loc_picker_search_error">Ricerca non riuscita: %1$s</string>
     <string name="ig_dialog_section_downloader">Downloader</string>
-    <string name="ig_dialog_section_downloader_settings">Impostazioni downloader</string>
     <string name="ig_dialog_section_backup_restore">Backup &amp; Ripristino</string>
     <string name="ig_dialog_section_about">Informazioni</string>
     <string name="ig_dialog_section_restart">Riavvia Instagram</string>
@@ -105,7 +102,6 @@
     <string name="ig_dialog_dev_restore_default_config_confirm">Questo sovrascriverà la configurazione sviluppatore attuale con quella predefinita inclusa. Continuare?</string>
     <string name="ig_toast_default_config_restored">Configurazione predefinita ripristinata.</string>
     <string name="ig_dialog_dev_remove_build_expired">Rimuovi popup build scaduta</string>
-    <string name="ig_dialog_clear_cache">Svuota cache degli hook</string>
     <string name="ig_dialog_section_clear_cache">Svuota cache degli hook</string>
     <string name="ig_dialog_clear_cache_message">Questo forzerà InstaEclipse a rieseguire la scansione di Instagram al prossimo avvio. L\'app verrà riavviata.</string>
     <string name="ig_dialog_clear_cache_now">Svuota cache &amp; riavvia</string>
@@ -123,7 +119,6 @@
     <string name="json_target_not_specified">Pacchetto di destinazione non specificato.</string>
     <string name="json_sent">Inviato a Instagram.</string>
     <string name="json_not_valid">File JSON non valido.</string>
-    <string name="json_read_failed">Impossibile leggere il file: %1$s</string>
     <string name="json_cancelled">Annullato o nessun file selezionato.</string>
     <string name="ig_dialog_ghost_hide_dm_seen">Nascondi conferma di lettura DM</string>
     <string name="ig_dialog_ghost_hide_typing">Nascondi indicatore di digitazione</string>
@@ -146,7 +141,6 @@
     <string name="ig_dialog_unsent_export">Esporta come JSON</string>
     <string name="ig_dialog_unsent_exported">Salvato in %1$s</string>
     <string name="ig_dialog_auto_clear_cache">Svuota automaticamente la cache quando è grande</string>
-    <string name="ig_dialog_auto_clear_cache_size">Svuota oltre: %1$d MB (tocca per modificare)</string>
     <string name="ig_dialog_section_auto_clear_cache">Svuotamento automatico cache</string>
     <string name="ig_dialog_auto_clear_cache_desc">Svuota la cache multimediale di Instagram quando esci dall\'app, se supera la dimensione scelta. Viene svuotata solo la cache (Instagram la ricrea): i tuoi dati, accessi e download non vengono mai toccati.</string>
     <string name="ig_dialog_misc_remove_meta_ai">Rimuovi Meta AI</string>
@@ -160,7 +154,6 @@
     <string name="ig_dialog_misc_lock_dms_disable">Inserisci il codice per disabilitare il blocco</string>
     <string name="ig_dialog_misc_lock_dms_always">Riblocca ogni volta che esci</string>
     <string name="ig_dialog_misc_lock_whole_app">Blocca l\'intera app</string>
-    <string name="ig_dialog_misc_lock_section">Blocco</string>
     <string name="ig_dialog_misc_lock_fingerprint">Usa l\'impronta per sbloccare</string>
     <string name="ig_hide_chats_title">Nascondi chat specifiche</string>
     <string name="ig_translate_text">Traduci</string>
@@ -283,7 +276,6 @@
     <string name="ig_dialog_misc_viewer_search">Cerca tra gli spettatori della tua storia</string>
     <string name="ig_viewer_search_hint">Cerca spettatori</string>
     <string name="ig_dialog_misc_like_undo">Finestra per annullare i Mi piace (4 s)</string>
-    <string name="ig_like_undo_bar">Ti piace · ANNULLA</string>
     <string name="ig_like_undo_cancelled">Mi piace annullato: aggiorna per aggiornare il cuore</string>
     <string name="ig_dialog_misc_exact_timestamps">Mostra date esatte invece di \"2 ore fa\"</string>
     <string name="ig_timestamp_format">Formato data</string>
@@ -347,7 +339,6 @@
     <string name="ig_dialog_restart_now">Riavvia ora</string>
     <string name="ig_dialog_restart_not_found">Impossibile trovare l\'app da riavviare.</string>
     <string name="ig_dialog_restart_failed">Riavvio non riuscito: %1$s</string>
-    <string name="ig_toast_ghost_no_options">Nessuna opzione della Modalità Fantasma selezionata!</string>
     <string name="ig_toast_ghost_pick">Scegli cosa copre la modalità fantasma, poi tieni premuto di nuovo il pulsante dei messaggi per attivarla o disattivarla.</string>
     <string name="ig_toast_ghost_enabled">Modalità Fantasma abilitata</string>
     <string name="ig_toast_ghost_disabled">Modalità Fantasma disabilitata</string>
@@ -415,7 +406,6 @@
     <string name="ig_dialog_ghost_chat_export">Pulsante \"Esporta chat\" nelle chat</string>
     <string name="ig_chat_export">Esporta chat</string>
     <string name="ig_locked_coll_setting">Raccolte salvate bloccabili</string>
-    <string name="ig_locked_coll_setting_short">Raccolte salvate bloccabili (🔒 in una raccolta)</string>
     <string name="ig_locked_coll_title">Raccolta bloccata</string>
     <string name="ig_locked_coll_open">Apri</string>
     <string name="ig_locked_coll_hint">Codice</string>
@@ -499,8 +489,6 @@ Resta su questa schermata fino al termine.</string>
     <string name="ie_pacing_stop">Ferma</string>
     <string name="ie_pacing_hide">Nascondi</string>
     <string name="ie_pacing_stopped">Fermato dopo %1$d di %2$d</string>
-    <string name="ig_dialog_confirm_follow">Chiedi prima di seguire</string>
-    <string name="ig_dialog_confirm_unfollow">Chiedi prima di smettere di seguire o annullare una richiesta</string>
     <string name="ig_confirm_follow_title">Seguire questo profilo?</string>
     <string name="mc_menu_people_all">Mostra tutte le %1$d persone</string>
     <string name="mc_menu_people_fewer">Mostra meno</string>
@@ -571,4 +559,15 @@ Resta su questa schermata fino al termine.</string>
     <string name="sb_look_plain_note">Questo lo disegna Instagram, quindi qui non gira nessun personaggio. Scegli 3D o Piatto per sceglierne uno.</string>
     <string name="sb_pack_open">Aperto</string>
     <string name="sb_pack_closed">Chiuso</string>
+    <string name="discord_soon">Apertura a breve</string>
+    <string name="nav_theme_switch_dark">Switch to dark theme</string>
+    <string name="nav_theme_switch_light">Switch to light theme</string>
+    <string name="glass_kpi_no_value">\u2014</string>
+    <string name="glass_v6_checked_on">Checked on %1$s</string>
+    <string name="about_telegram_channel">Telegram channel</string>
+    <string name="about_upstream">Built on InstaEclipse</string>
+    <string name="about_upstream_sub">The upstream project, by ReSo7200 and Abdul</string>
+    <string name="look_style">Style</string>
+    <string name="glass_design">Glass design (Eclipse 2 style)</string>
+    <string name="glass_design_sub">Brings back the old Eclipse 2 glass look: glass cards, a floating glass navigation pill, backdrop blur, iOS-style switches and glass dialogs. Off keeps the stock Eclipse 2 interface.</string>
 </resources>

@@ -27,4 +27,6 @@
     <string name="logs_saving">Đang lưu toàn bộ nhật ký…</string>
     <string name="logs_saved">Đã lưu nhật ký</string>
     <string name="logs_save_failed">Không thể lưu nhật ký</string>
+    <string name="logs_status_updated">Đã cập nhật · %1$s</string>
+    <string name="logs_status_updated_only">Đã cập nhật</string>
 </resources>

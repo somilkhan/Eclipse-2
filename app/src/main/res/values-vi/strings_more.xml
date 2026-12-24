@@ -11,7 +11,6 @@
     <string name="ig_dialog_ghost_chat_export">Nút xuất đoạn chat trong cuộc trò chuyện</string>
     <string name="ig_chat_export">Xuất đoạn chat</string>
     <string name="ig_locked_coll_setting">Khóa bộ sưu tập đã lưu</string>
-    <string name="ig_locked_coll_setting_short">Khóa bộ sưu tập đã lưu (🔒 trong bộ sưu tập)</string>
     <string name="ig_locked_coll_title">Bộ sưu tập bị khóa</string>
     <string name="ig_locked_coll_open">Mở</string>
     <string name="ig_locked_coll_hint">Mã khóa</string>
@@ -58,7 +57,6 @@
     <string name="ig_dialog_unsent_export">Xuất dạng JSON</string>
     <string name="ig_dialog_unsent_exported">Đã lưu vào %1$s</string>
     <string name="ig_dialog_auto_clear_cache">Tự xóa bộ nhớ đệm khi quá lớn</string>
-    <string name="ig_dialog_auto_clear_cache_size">Xóa khi vượt: %1$d MB (chạm để đổi)</string>
     <string name="ig_dialog_section_auto_clear_cache">Tự xóa bộ nhớ đệm</string>
     <string name="ig_dialog_auto_clear_cache_desc">Xóa bộ nhớ đệm phương tiện của Instagram khi bạn rời ứng dụng, nếu nó vượt quá dung lượng đã chọn. Chỉ xóa bộ nhớ đệm (Instagram sẽ tạo lại): dữ liệu, đăng nhập và tệp đã tải của bạn không bị ảnh hưởng.</string>
     <string name="ig_dialog_misc_remove_meta_ai">Xóa Meta AI</string>
@@ -72,7 +70,6 @@
     <string name="ig_dialog_misc_lock_dms_disable">Nhập mã để tắt khóa</string>
     <string name="ig_dialog_misc_lock_dms_always">Khóa lại mỗi khi rời đi</string>
     <string name="ig_dialog_misc_lock_whole_app">Khóa toàn bộ ứng dụng</string>
-    <string name="ig_dialog_misc_lock_section">Khóa</string>
     <string name="ig_dialog_misc_lock_fingerprint">Dùng vân tay để mở khóa</string>
     <string name="ig_hide_chats_title">Ẩn đoạn chat cụ thể</string>
     <string name="ig_translate_text">Dịch</string>
@@ -202,7 +199,6 @@
     <string name="ig_follow_export_loading">Đang tải tài khoản… đã có %1$d.\nHãy ở lại màn hình này cho đến khi xong.</string>
     <string name="ig_follow_export_stop">Dừng &amp; lưu</string>
     <string name="ig_dialog_misc_like_undo">Thời gian hoàn tác lượt thích (4 giây)</string>
-    <string name="ig_like_undo_bar">Đã thích · HOÀN TÁC</string>
     <string name="ig_like_undo_cancelled">Đã hủy lượt thích: làm mới để cập nhật trái tim</string>
     <string name="ig_dialog_misc_exact_timestamps">Hiện ngày chính xác thay vì \"2 giờ trước\"</string>
     <string name="ig_timestamp_format">Định dạng ngày</string>

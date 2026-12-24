@@ -97,7 +97,8 @@ public final class AnalyzerReminder extends BroadcastReceiver {
                 .putExtra(AnalyzerActivity.EXTRA_ACCOUNT, account).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(ctx, CHANNEL) : new Notification.Builder(ctx);
-        b.setSmallIcon(R.drawable.ic_ui_chart_analyzer)
+        b.setSmallIcon(R.drawable.ic_stat_instaeclipse)
+                .setColor(ctx.getColor(R.color.ie_notification))
                 .setContentTitle(ctx.getString(title))
                 .setContentText(ctx.getString(R.string.an_notify_text))
                 .setContentIntent(open)

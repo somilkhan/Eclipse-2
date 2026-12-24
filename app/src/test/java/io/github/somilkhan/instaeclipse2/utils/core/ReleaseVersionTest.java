@@ -19,11 +19,11 @@ public class ReleaseVersionTest {
 
     @Test
     public void targetsMatchTheCompatibilityLists() {
-        assertEquals("459.0.0.39.68", ExportBrand.TARGET_INSTAGRAM);
+        assertEquals("460.0.0.30.74", ExportBrand.TARGET_INSTAGRAM);
         assertEquals(ExportBrand.TARGET_INSTAGRAM, IgCompat.CHECKED_OFFLINE[0]);
-        // 459 starts on a phone, but its features haven't all been used yet; don't claim more.
-        assertEquals(0, IgCompat.DEVICE_TESTED.length);
-        assertEquals("https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-459-0-0-39-68-release/",
+        // Only the builds 1.0.0 really ran on with a phone: 460 (rooted) and 459 (no-root copies).
+        assertEquals(java.util.Arrays.asList("460.0.0.30.74", "459.0.0.39.68"), java.util.Arrays.asList(IgCompat.DEVICE_TESTED));
+        assertEquals("https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-460-0-0-30-74-release/",
                 ExportBrand.apkMirrorUrl(ExportBrand.TARGET_INSTAGRAM));
     }
 

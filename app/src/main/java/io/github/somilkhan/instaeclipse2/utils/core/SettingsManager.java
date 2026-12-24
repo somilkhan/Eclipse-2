@@ -70,6 +70,8 @@ public class SettingsManager {
         editor.putString("lockDirectSalt", FeatureFlags.lockDirectSalt);
         editor.putBoolean("lockDirectAlways", FeatureFlags.lockDirectAlways);
         editor.putBoolean("lockWholeApp", FeatureFlags.lockWholeApp);
+        // Not the code, only whether one is set: the app shows a lock without one as not active.
+        if (hostProcess) editor.putBoolean(LockGuard.PASSCODE_SET, passcodeSet());
         editor.putBoolean("hideSpecificChats", FeatureFlags.hideSpecificChats);
         editor.putBoolean("showHideChatButton", FeatureFlags.showHideChatButton);
         editor.putBoolean("showDeletedMessagesButton", FeatureFlags.showDeletedMessagesButton);
@@ -99,6 +101,9 @@ public class SettingsManager {
         editor.putInt("storyBarLook", FeatureFlags.storyBarLook);
         editor.putInt("typingLook", FeatureFlags.typingLook);
         editor.putInt("ringSpeed", FeatureFlags.ringSpeed);
+        // Per-design ring speeds (Sync off) are not fields: a restored backup sets them in RingArt.SPEEDS.
+        int[] ringSpeeds = io.github.somilkhan.instaeclipse2.ui.seekbar.RingArt.SPEEDS;
+        for (int i = 0; i < ringSpeeds.length; i++) if (ringSpeeds[i] >= 0) editor.putInt("ringSpeed_" + i, ringSpeeds[i]);
         editor.putString("storyRingColor", FeatureFlags.storyRingColor);
         editor.putBoolean("backLeavesHome", FeatureFlags.backLeavesHome);
         editor.putBoolean("hideDmSuggestions", FeatureFlags.hideDmSuggestions);
@@ -426,6 +431,27 @@ public class SettingsManager {
         return true;
     }
 
+    /**
+     * "Ask before following" and "ask before refreshing the feed" used to be read from two keys each
+     * and OR-ed on every load (confirmFollows with confirmFollow/confirmUnfollow, confirmFeedRefresh
+     * with confirm_refresh), so a switched-off row came back on while an old key was still true.
+     * Once per prefs file: carry the old keys over, drop them, and from then on only the row's own
+     * key counts.
+     */
+    public static boolean migrateConfirmKeys(SharedPreferences p) {
+        if (p == null || p.getBoolean("confirmKeysMergedV1", false)) return false;
+        boolean follows = p.getBoolean("confirmFollows", false)
+                || p.getBoolean("confirmFollow", false) || p.getBoolean("confirmUnfollow", false);
+        boolean refresh = p.getBoolean("confirmFeedRefresh", false) || p.getBoolean("confirm_refresh", false);
+        p.edit()
+                .putBoolean("confirmFollows", follows)
+                .putBoolean("confirmFeedRefresh", refresh)
+                .remove("confirmFollow").remove("confirmUnfollow").remove("confirm_refresh")
+                .putBoolean("confirmKeysMergedV1", true)
+                .apply();
+        return true;
+    }
+
     /** The design prefs a removed Characters design can be saved in: the synced one, then each place's own. */
     static final String[] DESIGN_PREFS = {"reelSeekBarStyle", "seekBarReels", "seekBarFeed", "seekBarRefresh", "seekBarLike",
             "seekBarStory", "seekBarChat", "seekBarRing", "seekBarVoice", "seekBarTyping"};
@@ -455,6 +481,10 @@ public class SettingsManager {
         }
         e.putBoolean("goneDesignsDroppedV1", true).apply();
         return true;
+    }
+
+    private static boolean passcodeSet() {
+        return FeatureFlags.lockDirectPasscode != null && !FeatureFlags.lockDirectPasscode.isEmpty();
     }
 
     /** The "New" pills already seen (see NewSeen). */
@@ -503,6 +533,7 @@ public class SettingsManager {
         if (prefs == null) {
             prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         }
+        migrateConfirmKeys(prefs);
 
         FeatureFlags.isDevEnabled = prefs.getBoolean("isDevEnabled", false);
 
@@ -533,6 +564,11 @@ public class SettingsManager {
         FeatureFlags.lockDirectSalt = prefs.getString("lockDirectSalt", "");
         FeatureFlags.lockDirectAlways = prefs.getBoolean("lockDirectAlways", false);
         FeatureFlags.lockWholeApp = prefs.getBoolean("lockWholeApp", false);
+        if (hostProcess && (!prefs.contains(LockGuard.PASSCODE_SET)
+                || prefs.getBoolean(LockGuard.PASSCODE_SET, false) != passcodeSet())) {
+            prefs.edit().putBoolean(LockGuard.PASSCODE_SET, passcodeSet())
+                    .putLong("__igts_" + LockGuard.PASSCODE_SET, System.currentTimeMillis()).apply();
+        }
         FeatureFlags.hideSpecificChats = prefs.getBoolean("hideSpecificChats", false);
         FeatureFlags.showHideChatButton = prefs.getBoolean("showHideChatButton", false);
         FeatureFlags.showDeletedMessagesButton = prefs.getBoolean("showDeletedMessagesButton", false);
@@ -859,10 +895,8 @@ public class SettingsManager {
 
         for (String flag : ExtrasFeatures.flags()) ExtrasFeatures.set(flag, prefs.getBoolean(flag, false));
 
-        // Legacy hooks read confirmFollows/confirmFeedRefresh; Eclipse 2's catalog/companion
-        // toggles write confirmFollow/confirmUnfollow/confirm_refresh. Either switch enables it.
-        FeatureFlags.confirmFollows = FeatureFlags.confirmFollows || FeatureFlags.confirmFollow || FeatureFlags.confirmUnfollow;
-        FeatureFlags.confirmFeedRefresh = FeatureFlags.confirmFeedRefresh || prefs.getBoolean("confirm_refresh", false);
+        // confirmFollows / confirmFeedRefresh are the rows' keys; the old confirmFollow,
+        // confirmUnfollow and confirm_refresh were carried over once (migrateConfirmKeys).
         io.github.somilkhan.instaeclipse2.utils.feature.CatalogPrefs.load(prefs);
         expireFocusLock();
 

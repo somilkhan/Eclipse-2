@@ -278,6 +278,8 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
         placeBox.addView(Ui.label(this, sync ? getString(R.string.anim_character) : getString(PLACE_NAMES[place])), llp);
 
         java.util.Map<Integer, Integer> heads = new java.util.HashMap<>();   // option -> the pack heading shown before it (-1: a new row, no heading)
+        hidden.clear();
+        packPicturesMissing = false;
         for (int g = 0; g < PACKS.length; g++) {
             boolean first = true;
             if (g == 1 && !sync) {                       // "Same as the character" opens the row after Your own
@@ -287,6 +289,10 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
             }
             for (int i : PACKS[g]) {
                 if (!SeekBarArt.available(i) || !sync && place == LIKE && i == 0) continue;   // Instagram's like is the switch's off
+                if (!listedHere(i)) {                    // a hosted ring/chat not downloaded: under Get more
+                    hidden.add(i);
+                    continue;
+                }
                 if (first) heads.put(i, PACK_NAMES[g] != 0 ? PACK_NAMES[g] : -1);
                 first = false;
                 options.add(i);
@@ -330,7 +336,27 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
             row.addView(card(options.get(k), night, igLike), clp);
             col++;
         }
+        if (!hidden.isEmpty()) {                                           // the others, at the end of the grid
+            if (col % columns == 0 || row == null || box != placeBox) {
+                padRow(row, col, columns, gap);
+                col = 0;
+                row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                LinearLayout.LayoutParams rlp = Ui.matchWrap();
+                rlp.topMargin = options.isEmpty() ? 0 : Ui.dp(this, 20);
+                placeBox.addView(row, rlp);
+            }
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            if (col % columns > 0) clp.setMarginStart(gap);
+            row.addView(getMoreCard(night), clp);
+            col++;
+        }
         padRow(row, col, columns, gap);
+        offlineNote = Ui.text(this, R.style.TextAppearance_IE_M3_Support, getString(R.string.cos_studio_offline_pictures));
+        offlineNote.setTextColor(Appearance.color(this, com.google.android.material.R.attr.colorOnSurfaceVariant));
+        offlineNote.setPaddingRelative(Ui.dp(this, 4), Ui.dp(this, 12), Ui.dp(this, 4), 0);
+        offlineNote.setVisibility(packPicturesMissing ? View.VISIBLE : View.GONE);
+        placeBox.addView(offlineNote, Ui.matchWrap());
 
         about = Ui.text(this, R.style.TextAppearance_IE_M3_Support, "");
         about.setTextColor(Appearance.color(this, com.google.android.material.R.attr.colorOnSurfaceVariant));
@@ -507,7 +533,16 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
             });
         }
         frame.addView(still, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, h));
-        if (waitsForPack(style)) frame.addView(packBadge(style), new FrameLayout.LayoutParams(Ui.dp(this, 30), Ui.dp(this, 30), Gravity.TOP | Gravity.END));
+        if (waitsForPack(style)) {
+            if (fetching.contains(style)) {                     // downloading: a spinner in the middle of the card
+                android.widget.ProgressBar spin = new android.widget.ProgressBar(this);
+                spin.setIndeterminate(true);
+                spin.setContentDescription(getString(R.string.cos_studio_downloading));
+                frame.addView(spin, new FrameLayout.LayoutParams(Ui.dp(this, 36), Ui.dp(this, 36), Gravity.CENTER));
+            } else {
+                frame.addView(packBadge(style), new FrameLayout.LayoutParams(Ui.dp(this, 30), Ui.dp(this, 30), Gravity.TOP | Gravity.END));
+            }
+        }
         stills.add(still);
         lives.add(null);
         frame.setClickable(!dim);
@@ -818,6 +853,12 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
     }
 
     private final java.util.Set<Integer> fetching = new java.util.HashSet<>();
+    /** Get more's pictures, apart from PACK_BG so downloads don't wait behind them. */
+    private static final java.util.concurrent.ExecutorService PICS = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "ie-pack-pictures");
+        t.setDaemon(true);
+        return t;
+    });
     private static final android.util.SparseArray<android.graphics.Bitmap> PACK_PREVIEWS = new android.util.SparseArray<>();
     private static final java.util.concurrent.ExecutorService PACK_BG = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "ie-pack-studio");
@@ -850,8 +891,14 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
                 }
             }
             android.graphics.Bitmap done = b;
-            if (done != null) runOnUiThread(() -> {
-                if (!isDestroyed()) still.setImageBitmap(done);
+            runOnUiThread(() -> {
+                if (isDestroyed()) return;
+                if (done != null) {
+                    still.setImageBitmap(done);
+                } else if (!packPicturesMissing) {     // offline with no saved picture: say so under the grid
+                    packPicturesMissing = true;
+                    if (offlineNote != null) offlineNote.setVisibility(View.VISIBLE);
+                }
             });
         });
     }
@@ -868,7 +915,6 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
         b.setBackground(bg);
         b.setImageTintList(ColorStateList.valueOf(Appearance.color(this, androidx.appcompat.R.attr.colorPrimary)));
         b.setContentDescription(getString(R.string.cos_get_download));
-        if (fetching.contains(style)) b.setAlpha(0.5f);
         return b;
     }
 
@@ -887,6 +933,7 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
             runOnUiThread(() -> {
                 fetching.remove(style);
                 if (isDestroyed()) return;
+                if (getMore != null) getMore.refresh();
                 if (!done) {
                     io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(this, getString(R.string.cos_store_failed),
                             android.widget.Toast.LENGTH_LONG).show();
@@ -897,6 +944,251 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
         });
         fillPlace();
         mark();
+    }
+
+    // ---- Get more: hosted characters not downloaded yet (only in the places that need the pack) ----
+
+    /** Hosted designs left out of this place's grid; the Get more card lists them. */
+    private final java.util.List<Integer> hidden = new java.util.ArrayList<>();
+    private TextView offlineNote;
+    private boolean packPicturesMissing;
+    @Nullable private GetMoreList getMore;
+
+    /** Whether a design gets a card here: always, unless its pack is needed here, missing and not in use. */
+    private boolean listedHere(int style) {
+        if (!packPlace(style)) return true;
+        return io.github.somilkhan.instaeclipse2.ui.cosmetics.CharacterPacks.listed(
+                io.github.somilkhan.instaeclipse2.ui.cosmetics.CharacterPacks.ready(this, style) || fetching.contains(style),
+                inUse(style));
+    }
+
+    /** The character, or the Ring or Chat place's own design (Sync off), or this place's choice. */
+    private boolean inUse(int style) {
+        SharedPreferences prefs = CompanionPrefs.get(this);
+        if (style == selected || style == chosen()) return true;
+        if (sync) return false;
+        return prefs.getInt(PLACES[RING], -1) == style || prefs.getInt(PLACES[PlacePreviewView.CHAT], -1) == style;
+    }
+
+    /** The last card of the grid: how many more designs can be downloaded here; it opens their list. */
+    private View getMoreCard(boolean night) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout frame = new LinearLayout(this);
+        frame.setOrientation(LinearLayout.VERTICAL);
+        frame.setGravity(Gravity.CENTER);
+        int ring = Ui.dp(this, 3) + Ui.dp(this, 2);
+        GradientDrawable bg = stage(night);
+        bg.setCornerRadius(Ui.dp(this, 23));
+        bg.setStroke(Ui.dp(this, 1), Appearance.color(this, com.google.android.material.R.attr.colorOutlineVariant));
+        android.util.TypedValue tv = new android.util.TypedValue();
+        getTheme().resolveAttribute(android.R.attr.selectableItemBackground, tv, true);
+        frame.setBackground(bg);
+        frame.setForeground(getDrawable(tv.resourceId));
+        frame.setMinimumHeight(Ui.dp(this, CARD_DP[place]) + 2 * ring);
+        ImageView icon = new ImageView(this);
+        icon.setImageResource(R.drawable.ic_download);
+        icon.setImageTintList(ColorStateList.valueOf(Appearance.color(this, androidx.appcompat.R.attr.colorPrimary)));
+        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        frame.addView(icon, new LinearLayout.LayoutParams(Ui.dp(this, 28), Ui.dp(this, 28)));
+        String more = getString(R.string.cos_studio_more_count, hidden.size());
+        TextView count = Ui.text(this, R.style.TextAppearance_IE_M3_Support, more);
+        count.setTextColor(Appearance.color(this, com.google.android.material.R.attr.colorOnSurfaceVariant));
+        count.setGravity(Gravity.CENTER);
+        count.setPadding(Ui.dp(this, 8), Ui.dp(this, 6), Ui.dp(this, 8), 0);
+        frame.addView(count, Ui.matchWrap());
+        frame.setClickable(true);
+        frame.setFocusable(true);
+        frame.setContentDescription(getString(R.string.cos_get_more) + ", " + more);
+        frame.setOnClickListener(v -> openGetMore());
+        box.addView(frame, Ui.matchWrap());
+        TextView name = Ui.text(this, R.style.TextAppearance_IE_M3_Support, getString(R.string.cos_get_more));
+        name.setTextColor(Appearance.color(this, com.google.android.material.R.attr.colorOnSurface));
+        name.setGravity(Gravity.CENTER_HORIZONTAL);
+        name.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+        name.setPadding(Ui.dp(this, 4), Ui.dp(this, 6), Ui.dp(this, 4), 0);
+        name.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        box.addView(name, Ui.matchWrap());
+        return box;
+    }
+
+    private void openGetMore() {
+        if (hidden.isEmpty()) return;
+        getMore = new GetMoreList(new java.util.ArrayList<>(hidden));
+        getMore.show();
+    }
+
+    /**
+     * The list behind Get more: each hosted design with its catalog picture (loaded only now),
+     * its size and a Download button that turns into a spinner, then into Use. Offline it says
+     * why the pictures are missing and offers Try again.
+     */
+    private final class GetMoreList {
+        private final java.util.List<Integer> styles;
+        private final LinearLayout rows;
+        private final TextView note;
+        private final com.google.android.material.button.MaterialButton retry;
+        private final java.util.Map<Integer, io.github.somilkhan.instaeclipse2.ui.cosmetics.CosmeticCatalog.Item> items = new java.util.HashMap<>();
+        private final java.util.Map<Integer, android.graphics.Bitmap> pictures = new java.util.HashMap<>();
+        private boolean loaded, offline;
+        private androidx.appcompat.app.AlertDialog dialog;
+
+        GetMoreList(java.util.List<Integer> styles) {
+            this.styles = styles;
+            LinearLayout body = new LinearLayout(SeekBarStudioActivity.this);
+            body.setOrientation(LinearLayout.VERTICAL);
+            int pad = Ui.dp(SeekBarStudioActivity.this, 20);
+            body.setPadding(pad, Ui.dp(SeekBarStudioActivity.this, 4), pad, 0);
+            note = Ui.text(SeekBarStudioActivity.this, R.style.TextAppearance_IE_M3_Support, getString(R.string.cos_store_loading));
+            note.setTextColor(Appearance.color(SeekBarStudioActivity.this, com.google.android.material.R.attr.colorOnSurfaceVariant));
+            body.addView(note, Ui.matchWrap());
+            retry = Ui.button(SeekBarStudioActivity.this, getString(R.string.cos_store_retry), false, () -> load(true));
+            retry.setVisibility(View.GONE);
+            body.addView(retry, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            rows = new LinearLayout(SeekBarStudioActivity.this);
+            rows.setOrientation(LinearLayout.VERTICAL);
+            body.addView(rows, Ui.matchWrap());
+            android.widget.ScrollView sv = new android.widget.ScrollView(SeekBarStudioActivity.this);
+            sv.addView(body);
+            dialog = GlassDialogs.builder(SeekBarStudioActivity.this).setTitle(R.string.cos_get_more).setView(sv)
+                    .setNegativeButton(R.string.cos_store_close, null).create();
+            dialog.setOnDismissListener(d -> {
+                if (getMore == this) getMore = null;
+                pictures.clear();                     // the pictures go with the list
+            });
+        }
+
+        void show() {
+            fill();
+            dialog.show();
+            load(false);
+        }
+
+        /** The catalog entries, then each picture (small stills, from the cache after the first time). */
+        private void load(boolean now) {
+            note.setText(R.string.cos_store_loading);
+            note.setVisibility(View.VISIBLE);
+            retry.setVisibility(View.GONE);
+            android.content.Context app = getApplicationContext();
+            int side = Ui.dp(SeekBarStudioActivity.this, 56);
+            PACK_BG.execute(() -> {
+                io.github.somilkhan.instaeclipse2.ui.cosmetics.CosmeticCatalog.Catalog c = !io.github.somilkhan.instaeclipse2.ui.cosmetics.CosmeticCatalog.available() ? null
+                        : io.github.somilkhan.instaeclipse2.ui.cosmetics.CosmeticCatalog.load(app, true, now);
+                java.util.Map<Integer, io.github.somilkhan.instaeclipse2.ui.cosmetics.CosmeticCatalog.Item> found = new java.util.HashMap<>();
+                if (c != null) for (io.github.somilkhan.instaeclipse2.ui.cosmetics.CosmeticCatalog.Item it : c.items) {
+                    int st = io.github.somilkhan.instaeclipse2.ui.cosmetics.CharacterPacks.style(it.id);
+                    if (st != 0 && styles.contains(st)) found.put(st, it);
+                }
+                boolean net = c != null && !io.github.somilkhan.instaeclipse2.ui.cosmetics.CosmeticCatalog.lastFetchFailed;
+                runOnUiThread(() -> {
+                    if (isDestroyed() || !dialog.isShowing()) return;
+                    items.putAll(found);
+                    loaded = true;
+                    offline = !net;
+                    fill();
+                });
+                // one task per picture on their own thread, so a Download tapped meanwhile isn't kept waiting
+                for (int st : styles) {
+                    io.github.somilkhan.instaeclipse2.ui.cosmetics.CosmeticCatalog.Item it = found.get(st);
+                    if (it == null) continue;
+                    PICS.execute(() -> {
+                        if (!dialog.isShowing()) return;
+                        android.graphics.Bitmap b = null;
+                        try {
+                            b = io.github.somilkhan.instaeclipse2.ui.cosmetics.CosmeticCatalog.previewThumb(app, it, side, true);
+                        } catch (Throwable ignored) {
+                        }
+                        android.graphics.Bitmap done = b;
+                        runOnUiThread(() -> {
+                            if (isDestroyed() || !dialog.isShowing()) return;
+                            if (done == null) {
+                                offline = true;
+                                showNote();
+                                return;
+                            }
+                            pictures.put(st, done);
+                            View r = rows.findViewWithTag("gm:" + st);
+                            if (r != null && r.findViewWithTag("pic") instanceof ImageView iv) iv.setImageBitmap(done);
+                        });
+                    });
+                }
+            });
+        }
+
+        private void showNote() {
+            if (!loaded) return;
+            boolean none = items.isEmpty();
+            if (offline) note.setText(none ? R.string.cos_studio_offline_list : R.string.cos_studio_offline_pictures);
+            note.setVisibility(offline ? View.VISIBLE : View.GONE);
+            retry.setVisibility(offline ? View.VISIBLE : View.GONE);
+        }
+
+        /** Rows again (after a download the button changes). */
+        void refresh() {
+            if (dialog.isShowing()) fill();
+        }
+
+        private void fill() {
+            rows.removeAllViews();
+            showNote();
+            for (int st : styles) rows.addView(row(st), Ui.matchWrap());
+        }
+
+        private View row(int style) {
+            android.content.Context c = SeekBarStudioActivity.this;
+            LinearLayout r = new LinearLayout(c);
+            r.setTag("gm:" + style);
+            r.setGravity(Gravity.CENTER_VERTICAL);
+            r.setMinimumHeight(Ui.dp(c, 88));
+            r.setPadding(0, Ui.dp(c, 8), 0, Ui.dp(c, 8));
+            ImageView pic = new ImageView(c);
+            pic.setTag("pic");
+            pic.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            GradientDrawable st = stage(true);
+            st.setCornerRadius(Ui.dp(c, 12));
+            pic.setBackground(st);
+            pic.setClipToOutline(true);
+            pic.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            android.graphics.Bitmap b = pictures.get(style);
+            if (b != null) pic.setImageBitmap(b);
+            LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(Ui.dp(c, 56), Ui.dp(c, 72));
+            plp.setMarginEnd(Ui.dp(c, 14));
+            r.addView(pic, plp);
+
+            LinearLayout col = new LinearLayout(c);
+            col.setOrientation(LinearLayout.VERTICAL);
+            TextView name = Ui.text(c, R.style.TextAppearance_IE_M3_Row, getString(SeekBarArt.NAMES[style]));
+            col.addView(name);
+            io.github.somilkhan.instaeclipse2.ui.cosmetics.CosmeticCatalog.Item it = items.get(style);
+            String size = it == null ? "" : android.text.format.Formatter.formatShortFileSize(c, it.downloadSize());
+            if (!size.isEmpty()) {
+                TextView sub = Ui.text(c, R.style.TextAppearance_IE_M3_Support, size);
+                sub.setTextColor(Appearance.color(c, com.google.android.material.R.attr.colorOnSurfaceVariant));
+                col.addView(sub);
+            }
+            r.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+
+            boolean ready = io.github.somilkhan.instaeclipse2.ui.cosmetics.CharacterPacks.ready(c, style);
+            if (fetching.contains(style)) {
+                android.widget.ProgressBar spin = new android.widget.ProgressBar(c);
+                spin.setIndeterminate(true);
+                spin.setContentDescription(getString(R.string.cos_studio_downloading));
+                LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(Ui.dp(c, 48), Ui.dp(c, 48));
+                r.addView(spin, slp);
+            } else if (ready) {
+                r.addView(Ui.button(c, getString(R.string.cos_btn_use), true, () -> {
+                    dialog.dismiss();
+                    pick(style);
+                }));
+            } else if (it != null) {
+                r.addView(Ui.button(c, getString(R.string.cos_btn_download), true, () -> {
+                    fetchPack(style);
+                    fill();
+                }));
+            }
+            r.setContentDescription(getString(SeekBarArt.NAMES[style]) + (size.isEmpty() ? "" : ", " + size));
+            return r;
+        }
     }
 
     private void choose(int style) {

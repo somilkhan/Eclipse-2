@@ -1222,7 +1222,8 @@ public class CommentSearchHook {
                                 return;
                             }
                             new android.os.Handler(android.os.Looper.getMainLooper()).post(() ->
-                                    io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, error, Toast.LENGTH_LONG).show());
+                                    io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx,
+                                            io.github.somilkhan.instaeclipse2.utils.ipc.CompanionBridge.userMessage(ctx, error), Toast.LENGTH_LONG).show());
                         });
                         delegated = true;
                         ModuleLog.line(TAG + "delegated comment export (" + cCount + " comments, "

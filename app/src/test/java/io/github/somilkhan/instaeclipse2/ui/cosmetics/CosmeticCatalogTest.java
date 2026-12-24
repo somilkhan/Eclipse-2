@@ -269,4 +269,36 @@ public class CosmeticCatalogTest {
         assertTrue(CosmeticCatalog.needsNewerModule("x", "1.0.0"));
         assertFalse(CosmeticCatalog.needsNewerModule("1.0.0", "1.0.0-beta1"));
     }
+
+    @Test public void versionIgnoresANewPreview() throws Exception {
+        CosmeticCatalog.Item a = CosmeticCatalog.parseItem(ring());
+        JSONObject r = ring();
+        files(r).put("preview", file("preview/Halo-99aa88bb.webp", "99aa88bb" + "e".repeat(56), 12000));
+        CosmeticCatalog.Item b = CosmeticCatalog.parseItem(r);
+        assertNotNull(a);
+        assertNotNull(b);
+        assertEquals(a.version(), b.version());
+    }
+
+    @Test public void cachedPreviewIsKeptWhileThePathStays() {
+        assertTrue(CosmeticCatalog.usableCached(true, 12000, 12000));
+        assertFalse(CosmeticCatalog.usableCached(false, 0, 12000));
+        assertFalse(CosmeticCatalog.usableCached(true, 11999, 12000));   // cut short
+        assertFalse(CosmeticCatalog.usableCached(true, 0, 0));
+        assertFalse(CosmeticCatalog.usableCached(true, CosmeticCatalog.PREVIEW_MAX + 1, CosmeticCatalog.PREVIEW_MAX + 1));
+    }
+
+    @Test public void stalePreviewsAreTheOnesNotNamed() {
+        java.util.Set<String> keep = new java.util.HashSet<>(java.util.Arrays.asList("preview_A-1a2b3c4d.webp"));
+        assertEquals(java.util.Arrays.asList("preview_A-00000000.png", "preview_A-1a2b3c4d.webp.1.tmp"),
+                CosmeticCatalog.stalePreviews(new String[]{"preview_A-00000000.png", "preview_A-1a2b3c4d.webp",
+                        "preview_A-1a2b3c4d.webp.1.tmp"}, keep));
+    }
+
+    @Test public void thumbSampleKeepsTheShortSideBigEnough() {
+        assertEquals(1, CosmeticCatalog.thumbSample(270, 480, 168));
+        assertEquals(4, CosmeticCatalog.thumbSample(1080, 1920, 270));
+        assertEquals(4, CosmeticCatalog.thumbSample(1080, 1920, 168));
+        assertEquals(1, CosmeticCatalog.thumbSample(100, 100, 0));
+    }
 }

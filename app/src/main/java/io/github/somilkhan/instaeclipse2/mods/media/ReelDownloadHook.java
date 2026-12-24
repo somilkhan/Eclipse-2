@@ -349,7 +349,7 @@ public class ReelDownloadHook {
                         }
                         SHEET.set(new Object[]{media, controller, Boolean.FALSE});
                         if (SHEET_TRACE_COUNT.getAndIncrement() < 20) {
-                            ModuleLog.line("(Eclipse 2 | Reel | DEBUG) sheet builder fired method=" + param.method
+                            ModuleLog.probe("(Eclipse 2 | Reel | DEBUG) sheet builder fired method=" + param.method
                                     + " args=" + describeArgs(param.args)
                                     + " media=" + (media == null ? "null" : media.getClass().getName())
                                     + " flags=reel:" + FeatureFlags.enableReelDownload);
@@ -389,7 +389,7 @@ public class ReelDownloadHook {
                             Object[] sheet = SHEET.get();
                             Object holder = param.args[holderIdx];
                             if (SHEET_TRACE_COUNT.getAndIncrement() < 20) {
-                                ModuleLog.line("(Eclipse 2 | Reel | DEBUG) row-adder fired method=" + param.method
+                                ModuleLog.probe("(Eclipse 2 | Reel | DEBUG) row-adder fired method=" + param.method
                                         + " enum=" + (param.args[optIdx] == null ? "null" : ((Enum<?>) param.args[optIdx]).name())
                                         + " sheet=" + (sheet != null)
                                         + " holder=" + (holder == null ? "null" : holder.getClass().getName()));
@@ -661,7 +661,7 @@ public class ReelDownloadHook {
         XC_MethodHook hook = new XC_MethodHook() {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                ModuleLog.line("(Eclipse 2 | Reel | DEBUG) gate fired: " + cacheKey + " enabled=" + FeatureFlags.enableReelDownload);
+                ModuleLog.probe("(Eclipse 2 | Reel | DEBUG) gate fired: " + cacheKey + " enabled=" + FeatureFlags.enableReelDownload);
                 if (FeatureFlags.enableReelDownload) param.setResult(forcedResult);
             }
         };

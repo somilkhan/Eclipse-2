@@ -452,7 +452,7 @@ public class JumpToFirstMessageHook {
                 int prevCount = lastCount;
                 if (snap.count != lastCount || olderPage) {
                     if (prevCount >= 0 && snap.count != prevCount) {
-                        ModuleLog.line("(Eclipse 2 | JumpFirst) paging progress: tick=" + tickNo
+                        ModuleLog.probe("(Eclipse 2 | JumpFirst) paging progress: tick=" + tickNo
                                 + " count=" + prevCount + "->" + snap.count
                                 + " oldestPos=" + snap.oldestPos + " olderPage=" + olderPage);
                     }
@@ -524,7 +524,7 @@ public class JumpToFirstMessageHook {
             if (snap.boundView != null) lastBoundView = snap.boundView;
             if (snap.boundStamp > 0) lastBoundStamp = snap.boundStamp;
             if (progressed) {
-                ModuleLog.line("(Eclipse 2 | JumpFirst) count-free progress: tick=" + tickNo
+                ModuleLog.probe("(Eclipse 2 | JumpFirst) count-free progress: tick=" + tickNo
                         + " firstVisible=" + snap.firstVisiblePos
                         + " boundStamp=" + snap.boundStamp);
                 stalls = 0;
@@ -637,7 +637,7 @@ public class JumpToFirstMessageHook {
                 composeBaselineSet = true;
                 stalls = 0;
             } else if (progressed) {
-                ModuleLog.line("(Eclipse 2 | JumpFirst) compose progress: tick=" + tickNo
+                ModuleLog.probe("(Eclipse 2 | JumpFirst) compose progress: tick=" + tickNo
                         + " firstVisible=" + snap.composeFirstVisible
                         + " minIndex=" + snap.composeMinIndex
                         + " firstKey=" + io.github.somilkhan.instaeclipse2.utils.log.LogRedact.id(snap.composeFirstKey)

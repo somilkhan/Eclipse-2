@@ -143,9 +143,48 @@ public class CommonUtils {
         } catch (Throwable ignored) {}
     }
 
+    /**
+     * Many settings at once (a restore): stamped in one write, as {@link #stampSetting} does per key,
+     * then sent as {@link io.github.somilkhan.instaeclipse2.utils.ipc.PrefBatch} broadcasts instead of one per
+     * setting. Disk and Binder work: call it off the main thread.
+     */
+    public static void broadcastBatchToInstagram(Context context, java.util.Map<String, Object> values) {
+        if (values == null || values.isEmpty()) return;
+        String to = null;
+        long now = System.currentTimeMillis();
+        try {
+            synchronized (InstagramCopies.LOCK) {
+                android.content.SharedPreferences.Editor e = companionCache(context).edit();
+                for (java.util.Map.Entry<String, Object> en : values.entrySet()) {
+                    Object v = en.getValue();
+                    if (v instanceof Boolean) e.putBoolean(en.getKey(), (Boolean) v);
+                    else if (v instanceof Integer) e.putInt(en.getKey(), (Integer) v);
+                    else if (v instanceof String) e.putString(en.getKey(), (String) v);
+                    else continue;
+                    e.putLong("__ts_" + en.getKey(), now);
+                }
+                e.commit();
+                // With several Instagrams a change goes to the picked one only.
+                to = InstagramCopies.target(context);
+                InstagramCopies.sentAll(context, values, now, to);
+            }
+        } catch (Throwable ignored) {}
+        for (java.util.Map<String, Object> part : io.github.somilkhan.instaeclipse2.utils.ipc.PrefBatch.chunks(values)) {
+            Intent intent = new Intent(io.github.somilkhan.instaeclipse2.utils.ipc.PrefBatch.ACTION)
+                    .putExtra(io.github.somilkhan.instaeclipse2.utils.ipc.PrefBatch.EXTRA_PREFS, io.github.somilkhan.instaeclipse2.utils.ipc.PrefBatch.pack(part))
+                    .putExtra("ts", now);
+            if (to != null) intent.setPackage(to);
+            sendToTrustedInstagram(context, intent);
+        }
+    }
+
     /** Sends commands only to an explicitly trusted installed host signing identity. */
     public static void broadcastToInstagram(Context context, Intent intent) {
         stampSetting(context, intent);
+        sendToTrustedInstagram(context, intent);
+    }
+
+    private static void sendToTrustedInstagram(Context context, Intent intent) {
         PackageManager pm = context.getPackageManager();
         for (String pkg : SUPPORTED_PACKAGES) {
             try {

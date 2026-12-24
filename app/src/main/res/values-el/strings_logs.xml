@@ -27,4 +27,6 @@
     <string name="logs_saving">Αποθήκευση πλήρους αρχείου καταγραφής…</string>
     <string name="logs_saved">Το αρχείο καταγραφής αποθηκεύτηκε</string>
     <string name="logs_save_failed">Δεν ήταν δυνατή η αποθήκευση του αρχείου καταγραφής</string>
+    <string name="logs_status_updated">Ενημερώθηκε · %1$s</string>
+    <string name="logs_status_updated_only">Ενημερώθηκε</string>
 </resources>

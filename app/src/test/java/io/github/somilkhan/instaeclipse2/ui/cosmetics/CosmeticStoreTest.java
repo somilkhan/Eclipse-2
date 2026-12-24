@@ -245,6 +245,10 @@ public class CosmeticStoreTest {
         JSONObject newer = CosmeticCatalogTest.good();
         newer.getJSONObject("files").put("preview", CosmeticCatalogTest.file("preview/DuneNight-5e6f7a8b.webp",
                 "5e6f7a8b" + "e".repeat(56), 40211));
+        // a new list picture alone is not an update of the look (small stills, 2026-12-24)
+        assertFalse(CosmeticStore.hasUpdate(ctx, CosmeticCatalog.parseItem(newer)));
+        newer.getJSONObject("files").put("main", CosmeticCatalogTest.file("wallpaper/DuneNight-99aa88bb.webp",
+                "99aa88bb" + "e".repeat(56), it.main().size));
         assertTrue(CosmeticStore.hasUpdate(ctx, CosmeticCatalog.parseItem(newer)));
 
         CosmeticStore.remove(ctx, it.id);

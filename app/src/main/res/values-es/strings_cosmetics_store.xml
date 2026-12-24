@@ -48,4 +48,12 @@
     <string name="cos_get_download">Descargar</string>
     <string name="cos_get_later">Más tarde</string>
     <string name="wp_get_more">Conseguir más fondos</string>
+    <string name="cos_store_retry">Reintentar</string>
+    <string name="cos_store_pictures_offline">Algunas imágenes no se cargan sin conexión.</string>
+    <string name="cos_store_preview_of">Vista previa de %1$s</string>
+    <string name="cos_store_done">%1$s está descargado</string>
+    <string name="cos_studio_offline_pictures">No tienes conexión, así que algunas imágenes no se cargan. Aparecerán cuando te conectes.</string>
+    <string name="cos_studio_offline_list">No tienes conexión, así que esta lista no se carga. Conéctate y vuelve a intentarlo.</string>
+    <string name="cos_studio_downloading">Descargando</string>
+    <string name="cos_studio_more_count">Para descargar: %1$d</string>
 </resources>

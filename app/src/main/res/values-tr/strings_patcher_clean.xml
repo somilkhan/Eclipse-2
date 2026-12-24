@@ -6,7 +6,6 @@
     <string name="patch_delete_original">Orijinal Instagram dosyasını sil</string>
     <string name="patch_delete_original_sub">Seçtiğin dosya, Instagram yüklenince</string>
     <string name="patch_keep_copy">Yamalı dosyanın bir kopyasını tut</string>
-    <string name="patch_keep_copy_sub">Seçtiğin bir klasöre kaydeder</string>
     <string name="patch_clear_files">Yamalayıcı dosyalarını temizle</string>
     <string name="patch_clear_size">%1$s kullanımda</string>
     <string name="patch_clear_none">Temizlenecek bir şey yok</string>
@@ -14,7 +13,6 @@
     <string name="patch_cleared">%1$s temizlendi</string>
     <string name="patch_original_kept">Orijinal dosya silinemedi. Kendin silebilirsin.</string>
     <string name="patch_started">Yamalama başladı</string>
-    <string name="patch_pill">Yamalanıyor %%%1$d</string>
     <string name="patch_pill_wait">Yamalanıyor…</string>
     <string name="patch_pill_installing">Yükleniyor %%%1$d</string>
     <string name="patch_pill_installing_wait">Yükleniyor…</string>

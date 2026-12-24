@@ -27,4 +27,6 @@
     <string name="logs_saving">Tam jurnal saxlanılır…</string>
     <string name="logs_saved">Jurnal saxlanıldı</string>
     <string name="logs_save_failed">Jurnalı saxlamaq alınmadı</string>
+    <string name="logs_status_updated">Yeniləndi · %1$s</string>
+    <string name="logs_status_updated_only">Yeniləndi</string>
 </resources>

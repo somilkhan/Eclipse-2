@@ -9,4 +9,5 @@
     <string name="ig_dialog_unsent_clear_all">مسح كل الرسائل المحذوفة</string>
     <string name="ig_dialog_unsent_clear_all_confirm">حذف الرسائل المحذوفة المحفوظة لكل المحادثات؟ لا يمكن التراجع عن ذلك.</string>
     <string name="ig_menu_open_full_settings">فتح الإعدادات الكاملة</string>
+    <string name="menu_health_title">حالة الميزات</string>
 </resources>

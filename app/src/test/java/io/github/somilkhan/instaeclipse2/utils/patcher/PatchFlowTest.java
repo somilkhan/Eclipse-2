@@ -36,7 +36,7 @@ public class PatchFlowTest {
         @Override public void changed() { events.add("changed"); }
         @Override public void onProgress(int percent) { events.add("install " + percent); }
         @Override public void onResult(@Nullable InstallProblem problem) { events.add("result " + (problem == null)); }
-        @Override public void onProgress(int statusRes, float fraction) { events.add("progress"); }
+        @Override public void onStep(PatchSteps.Step step, @Nullable String detail, int percent) { events.add("progress"); }
         @Override public void onSuccess(File apk, String pkg, String v, long code, @Nullable PatchedCopy.Result copy) { events.add("success " + v); }
         @Override public void onFailure(int statusRes, String detail) { events.add("failure"); }
         @Override public void onCancelled() { events.add("cancelled"); }
@@ -67,5 +67,44 @@ public class PatchFlowTest {
         f.installing = false;
         PatchFlow.end();
         assertTrue(f != PatchFlow.get(ApplicationProvider.getApplicationContext()));
+    }
+
+    @Test public void aFailureGoesOnTheRunningStepWithWhatToDoNext() {
+        android.content.Context ctx = ApplicationProvider.getApplicationContext();
+        PatchFlow f = PatchFlow.get(ctx);
+        f.begin(new ApkPatchWorker(ctx, f), true, false, List.of("Phone: test"));
+        assertEquals("Phone: test", f.log.get(0).substring(10));
+        org.junit.Assert.assertNotNull(PatchFlow.interrupted(ctx));
+        f.onStep(PatchSteps.Step.CHECK, null, -1);
+        assertEquals(PatchSteps.State.RUNNING, f.checks.state(PatchSteps.Step.CHECK));
+        assertEquals(PatchSteps.State.DONE, f.checks.state(PatchSteps.Step.COPY));
+        f.onFailure(io.github.somilkhan.instaeclipse2.R.string.patch_err_key, null);
+        assertEquals(PatchSteps.State.FAILED, f.checks.state(PatchSteps.Step.CHECK));
+        assertEquals(ctx.getString(io.github.somilkhan.instaeclipse2.R.string.patch_err_key), f.checks.detail(PatchSteps.Step.CHECK));
+        assertEquals(InstallProblem.Next.RESTORE_KEY, f.problemNext);
+        assertNull(f.worker);
+        // Ended on its own: nothing to explain on the next start.
+        assertNull(PatchFlow.interrupted(ctx));
+    }
+
+    @Test public void stepEventsAfterTheEndAreIgnored() {
+        android.content.Context ctx = ApplicationProvider.getApplicationContext();
+        PatchFlow f = PatchFlow.get(ctx);
+        f.begin(new ApkPatchWorker(ctx, f), false, false, List.of());
+        f.onStep(PatchSteps.Step.PATCH, "Reading", -1);
+        f.onCancelled();
+        f.onStep(PatchSteps.Step.SIGN, null, 50);
+        assertEquals(PatchSteps.State.STOPPED, f.checks.state(PatchSteps.Step.PATCH));
+        assertEquals(PatchSteps.State.WAITING, f.checks.state(PatchSteps.Step.SIGN));
+        assertEquals(-1, f.percent);
+    }
+
+    @Test public void spaceAndMemoryGetPlainReasons() {
+        android.content.Context ctx = ApplicationProvider.getApplicationContext();
+        assertEquals(ctx.getString(io.github.somilkhan.instaeclipse2.R.string.patcher_err_memory),
+                PatchFlow.reason(ctx, io.github.somilkhan.instaeclipse2.R.string.patcher_err_memory, "OutOfMemoryError"));
+        assertEquals(InstallProblem.Next.FREE_SPACE, PatchFlow.next(io.github.somilkhan.instaeclipse2.R.string.patcher_err_full));
+        assertEquals(InstallProblem.Next.TRY_AGAIN, PatchFlow.next(io.github.somilkhan.instaeclipse2.R.string.patcher_err_memory));
+        assertEquals(InstallProblem.Next.OTHER_FILE, PatchFlow.next(io.github.somilkhan.instaeclipse2.R.string.patcher_err_file_gone));
     }
 }

@@ -396,7 +396,7 @@ public final class GlassTopBarHook {
                     if (page != null && page.isAttachedToWindow()) page.invalidate();
                 }
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ " + t);
+                ModuleLog.once(TAG + "⚠️ " + t);
             }
             return true;
         }
@@ -849,7 +849,7 @@ public final class GlassTopBarHook {
                     redraw(false);
                 }
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ " + t);
+                ModuleLog.once(TAG + "⚠️ " + t);
             }
             return true;
         }

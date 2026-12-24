@@ -34,12 +34,10 @@
     <string name="patch_storage_ok">Tiếp tục</string>
     <string name="patch_storage_denied">Nếu không cho phép, hãy chọn một thư mục cho bản sao.</string>
     <string name="patch_log">Hiện nhật ký</string>
-    <string name="patch_log_sub">Từng bước khi diễn ra</string>
     <string name="patch_stop_title">Dừng vá?</string>
     <string name="patch_stop_body">Những gì đã làm sẽ bị bỏ. Instagram của bạn vẫn giữ nguyên.</string>
     <string name="patch_stop_ok">Dừng</string>
     <string name="patch_keep_going">Tiếp tục vá</string>
-    <string name="patch_stage_copy">Đang lưu bản sao…</string>
     <string name="patch_ready_size">%1$s, sẵn sàng cài</string>
     <string name="patch_saved_to">Đã lưu vào %1$s</string>
     <string name="patch_saved_sub">%1$s. Chạm để mở thư mục.</string>

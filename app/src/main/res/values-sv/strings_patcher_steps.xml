@@ -34,12 +34,10 @@
     <string name="patch_storage_ok">Fortsätt</string>
     <string name="patch_storage_denied">Utan det, välj en mapp för kopian i stället.</string>
     <string name="patch_log">Visa loggen</string>
-    <string name="patch_log_sub">Varje steg medan det sker</string>
     <string name="patch_stop_title">Avbryta patchningen?</string>
     <string name="patch_stop_body">Det som gjorts hittills kastas. Ditt Instagram förblir som det är.</string>
     <string name="patch_stop_ok">Avbryt</string>
     <string name="patch_keep_going">Fortsätt patcha</string>
-    <string name="patch_stage_copy">Sparar en kopia…</string>
     <string name="patch_ready_size">%1$s, redo att installera</string>
     <string name="patch_saved_to">Sparad i %1$s</string>
     <string name="patch_saved_sub">%1$s. Tryck för att öppna mappen.</string>

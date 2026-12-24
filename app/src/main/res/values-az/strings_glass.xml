@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ig_glass_customize">Görünüşü fərdiləşdir</string>
-    <string name="ig_glass_customize_sub">Canlı önizləmə, üslub, bulanıqlıq, rəng və düzən</string>
     <string name="ig_glass_menu_desc">Naviqasiya zolağı, üst zolaqlar, panellər, menyular, söhbətlər və hekayələr</string>
     <string name="ig_glass_studio_title">Maye şüşə</string>
-    <string name="ig_glass_studio_note">Dəyişikliklər Instagram-da dərhal tətbiq olunur</string>
     <string name="ig_glass_reset">Sıfırla</string>
     <string name="ig_glass_reset_confirm_title">Maye şüşə sıfırlansın?</string>
     <string name="ig_glass_reset_confirm_body">Şüşə üslubu, sürgü parametrləri və ekran fərdiləşdirmələri standart hala qaytarılacaq.</string>
@@ -35,7 +33,6 @@
     <string name="ig_glass_turn_on_hint">Instagram-da görmək üçün əvvəlki menyudan şüşə ekranları aktiv edin.</string>
     <string name="ig_glass_section_style">Şüşə üslubu</string>
     <string name="ig_glass_section_nav">Naviqasiya paneli</string>
-    <string name="ig_glass_section_surfaces">Digər ekranlar</string>
     <string name="ig_glass_section_basics">Bulanıqlıq və rəng</string>
     <string name="ig_glass_section_advanced">Şüşə və hərəkət incə tənzimləməsi</string>
     <string name="ig_glass_section_advanced_sub">Sınma, parıltı, kənar və seçim linzası</string>
@@ -83,7 +80,6 @@
     <string name="ig_glass_tint_custom">Fərdi</string>
     <string name="ig_glass_tint_pick_desc">Xüsusi rəng seç</string>
     <string name="ig_glass_override_toggle">%1$s üçün ayrıca fərdiləşdir</string>
-    <string name="ig_glass_override_following">Ortaq ayarlar işlənir. Bu ekranı ayrıca tənzimləmək üçün aktiv edin.</string>
     <string name="ig_glass_override_reset">Ortaq ayarları işlət</string>
     <string name="ig_glass_lens_api_note">Optik sınma və xromatik aberasiya Android 13 və daha yeni versiyalarda işləyir. Bulanıqlıq, ton, parıltı, kölgə və animasiyalar burada da işləyir.</string>
     <string name="ig_glass_percent">%1$d%%</string>

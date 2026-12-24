@@ -25,7 +25,11 @@ public final class MenuHoldTip {
 
     private static final long FIRST_TRY_MS = 2500;
     private static final long RETRY_MS = 2500;
-    private static final int MAX_TRIES = 6;
+    /** Quick tries first (about 15 s), then slower ones: signing in can take minutes. */
+    private static final int QUICK_TRIES = 6;
+    private static final long SLOW_RETRY_MS = 10_000;
+    /** About 15 minutes in all; after that the next start of the main screen tries again. */
+    private static final int MAX_TRIES = QUICK_TRIES + 90;
     private static final long SHOW_FOR_MS = 10000;
     /** The card IeToast keeps for one with a button (the feature summary uses it too). */
     private static final String ACTION_CARD_TAG = "io.github.somilkhan.instaeclipse2.toast.action";
@@ -62,16 +66,27 @@ public final class MenuHoldTip {
         try {
             Activity activity = UIHookManager.getLastResumedActivity();
             if (activity == null) activity = host.get();
-            if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+            if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
+                scheduled = false; // the next main screen schedules it again
+                return;
+            }
             SharedPreferences p = prefs(activity);
             if (p == null || p.getBoolean(KEY_SHOWN, false)) return;
             // Wait for the tab bar on screen and for another card with a button (the feature
             // summary) to go, so the two don't stack.
-            boolean ready = activity.hasWindowFocus() && searchTabShown(activity)
-                    && activity.getWindow().getDecorView().findViewWithTag(ACTION_CARD_TAG) == null;
+            boolean focus = activity.hasWindowFocus(), tab = searchTabShown(activity);
+            boolean card = activity.getWindow().getDecorView().findViewWithTag(ACTION_CARD_TAG) != null;
+            boolean ready = focus && tab && !card;
             if (!ready) {
-                if (attempt < MAX_TRIES) {
-                    new Handler(Looper.getMainLooper()).postDelayed(() -> tryShow(host, attempt + 1), RETRY_MS);
+                if (attempt == QUICK_TRIES) {
+                    ModuleLog.line("(Eclipse 2 | Tip) menu tip still waiting (focus=" + focus + ", search tab="
+                            + tab + ", other card=" + card + "), trying more slowly");
+                }
+                long delay = nextDelay(attempt);
+                if (delay > 0) {
+                    new Handler(Looper.getMainLooper()).postDelayed(() -> tryShow(host, attempt + 1), delay);
+                } else {
+                    scheduled = false; // not shown yet: the next main screen start tries again
                 }
                 return;
             }
@@ -85,6 +100,12 @@ public final class MenuHoldTip {
         } catch (Throwable t) {
             ModuleLog.line("(Eclipse 2 | Tip) menu tip failed: " + t);
         }
+    }
+
+    /** How long to wait before try {@code attempt + 1}; 0 to stop for now. */
+    static long nextDelay(int attempt) {
+        if (attempt >= MAX_TRIES) return 0;
+        return attempt < QUICK_TRIES ? RETRY_MS : SLOW_RETRY_MS;
     }
 
     /** The Search tab (or the Search button of the top bar) is on screen. */

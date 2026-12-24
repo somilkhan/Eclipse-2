@@ -2,7 +2,6 @@
 <resources>
     <string name="wp_pick_title">Escolha uma foto, GIF ou vídeo curto</string>
     <string name="wp_picker_failed">Não foi possível abrir a galeria</string>
-    <string name="wp_importing">Adicionando seu fundo…</string>
     <string name="wp_too_big_image">Essa imagem é grande demais (mais de %1$d MB)</string>
     <string name="wp_too_big_gif">Esse GIF é grande demais (mais de %1$d MB)</string>
     <string name="wp_too_big_video">Esse vídeo é grande demais (mais de %1$d MB)</string>

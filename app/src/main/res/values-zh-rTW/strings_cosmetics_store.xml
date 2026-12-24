@@ -48,4 +48,12 @@
     <string name="cos_get_download">下載</string>
     <string name="cos_get_later">稍後</string>
     <string name="wp_get_more">取得更多桌布</string>
+    <string name="cos_store_retry">重試</string>
+    <string name="cos_store_pictures_offline">沒有網路時部分圖片無法載入。</string>
+    <string name="cos_store_preview_of">%1$s 的預覽</string>
+    <string name="cos_store_done">%1$s 已下載</string>
+    <string name="cos_studio_offline_pictures">你目前離線，部分圖片無法載入。連上網路後就會顯示。</string>
+    <string name="cos_studio_offline_list">你目前離線，此清單無法載入。請連上網路後重試。</string>
+    <string name="cos_studio_downloading">正在下載</string>
+    <string name="cos_studio_more_count">可下載：%1$d</string>
 </resources>

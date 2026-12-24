@@ -27,4 +27,6 @@
     <string name="logs_saving">Menyimpan log lengkap…</string>
     <string name="logs_saved">Log disimpan</string>
     <string name="logs_save_failed">Tidak dapat menyimpan log</string>
+    <string name="logs_status_updated">Diperbarui · %1$s</string>
+    <string name="logs_status_updated_only">Diperbarui</string>
 </resources>

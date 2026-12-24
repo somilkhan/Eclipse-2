@@ -1,6 +1,7 @@
 package io.github.somilkhan.instaeclipse2.mods.devops.config;
 
 import android.content.Context;
+import android.content.Intent;
 import android.os.Handler;
 import android.os.Looper;
 import android.widget.Toast;
@@ -16,6 +17,7 @@ import java.util.zip.ZipFile;
 import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
 import io.github.somilkhan.instaeclipse2.R;
 import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
+import io.github.somilkhan.instaeclipse2.utils.ipc.HostCommands;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 public class ConfigManager {
@@ -25,11 +27,23 @@ public class ConfigManager {
 
     /** Always restores the bundled default config. */
     public static void restoreDefaultConfig(Context context, String moduleApkPath) {
+        restoreDefaultConfig(context, moduleApkPath, null);
+    }
+
+    /**
+     * Same, answering the companion's {@code request} (if it waits for one) instead of showing
+     * this process's own message.
+     */
+    public static void restoreDefaultConfig(Context context, String moduleApkPath, Intent request) {
         new Thread(() -> {
             try {
                 String json = readAssetFromApk(moduleApkPath, "assets/default_mc_overrides.json");
-                if (json == null || json.isEmpty()) return;
+                if (json == null || json.isEmpty()) throw new IllegalStateException("no bundled default config");
                 writeConfigJson(context, json);
+                if (HostCommands.answerConfig(request, true)) {
+                    ModuleLog.line("Eclipse 2 | ✅ Default config restored (answered the app).");
+                    return;
+                }
                 new Handler(Looper.getMainLooper()).post(() ->
                         io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context.getApplicationContext(),
                                 I18n.t(context, R.string.ig_toast_default_config_restored), Toast.LENGTH_SHORT).show()
@@ -37,6 +51,7 @@ public class ConfigManager {
                 ModuleLog.line("Eclipse 2 | ✅ Default config restored.");
             } catch (Exception e) {
                 ModuleLog.line("Eclipse 2 | ❌ Default config restore failed: " + e.getMessage());
+                if (HostCommands.answerConfig(request, false)) return;
                 new Handler(Looper.getMainLooper()).post(() ->
                         io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context.getApplicationContext(),
                                 I18n.t(context, R.string.ig_toast_config_import_failed), Toast.LENGTH_LONG).show()
@@ -46,15 +61,25 @@ public class ConfigManager {
     }
 
     public static void importConfigFromJson(Context context, String json) {
+        importConfigFromJson(context, json, null);
+    }
+
+    /** Same, answering the companion's {@code request} (if it waits for one) instead of a toast here. */
+    public static void importConfigFromJson(Context context, String json, Intent request) {
         new Thread(() -> {
             try {
                 writeConfigJson(context, json);
+                if (HostCommands.answerConfig(request, true)) {
+                    ModuleLog.line("Eclipse 2 | ✅ JSON imported into mc_overrides.json (answered the app)");
+                    return;
+                }
                 new Handler(Looper.getMainLooper()).post(() -> {
                     io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context.getApplicationContext(), I18n.t(context, R.string.ig_toast_config_imported), Toast.LENGTH_LONG).show();
                     ModuleLog.line("Eclipse 2 | ✅ JSON imported into mc_overrides.json");
                 });
             } catch (Exception e) {
                 ModuleLog.line("Eclipse 2 | ❌ Import failed: " + e.getMessage());
+                if (HostCommands.answerConfig(request, false)) return;
                 new Handler(Looper.getMainLooper()).post(() ->
                         io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context.getApplicationContext(), I18n.t(context, R.string.ig_toast_config_import_failed), Toast.LENGTH_LONG).show()
                 );

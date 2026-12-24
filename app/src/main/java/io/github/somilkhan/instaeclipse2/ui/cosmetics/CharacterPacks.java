@@ -69,6 +69,14 @@ public final class CharacterPacks {
         return id == null || (ctx != null && CosmeticStore.isInstalled(ctx, id));
     }
 
+    /**
+     * Whether the Characters studio gives a design its own card in a place that needs its pack:
+     * when the pack is here (or downloading) or the design is in use. The others wait behind Get more.
+     */
+    public static boolean listed(boolean readyOrFetching, boolean inUse) {
+        return readyOrFetching || inUse;
+    }
+
     /** Designs the ring and chat places (and Character chat wallpapers) use now. */
     public static Set<Integer> stylesInUse() {
         Set<Integer> s = new HashSet<>();

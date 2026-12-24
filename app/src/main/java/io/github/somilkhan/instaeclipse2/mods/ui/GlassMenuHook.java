@@ -220,6 +220,7 @@ public final class GlassMenuHook {
     }
 
     /** Adds the window's own background blur (cross-window blur, Android 12+) under the glass. */
+    @android.annotation.SuppressLint("NewApi") // only while on() (Android 12+)
     private static void attachBlur(PopupWindow pw, MenuGlass g) {
         View content = pw.getContentView();
         if (content == null || g.blur != null) return;
@@ -266,6 +267,7 @@ public final class GlassMenuHook {
         }
     }
 
+    @android.annotation.SuppressLint("NewApi") // only while on() (Android 12+)
     static int fillColor(Drawable d) {
         if (d instanceof InsetDrawable id && id.getDrawable() != null) d = id.getDrawable();
         int c = 0;

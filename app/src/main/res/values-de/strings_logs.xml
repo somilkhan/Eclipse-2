@@ -27,4 +27,6 @@
     <string name="logs_saving">Vollständiges Protokoll wird gespeichert…</string>
     <string name="logs_saved">Protokoll gespeichert</string>
     <string name="logs_save_failed">Protokoll konnte nicht gespeichert werden</string>
+    <string name="logs_status_updated">Aktualisiert · %1$s</string>
+    <string name="logs_status_updated_only">Aktualisiert</string>
 </resources>

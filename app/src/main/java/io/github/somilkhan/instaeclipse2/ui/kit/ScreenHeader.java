@@ -36,6 +36,7 @@ public final class ScreenHeader {
         lp.setMarginStart(Ui.dp(ctx, 12));
         lp.setMarginEnd(Ui.dp(ctx, 12));
         line.addView(t, lp);
+        fitLongestWord(t);
         box.addView(line, Ui.matchWrap());
         if (note != null && note.length() > 0) {
             TextView n = Ui.text(ctx, R.style.TextAppearance_IE_M3_Note, note);
@@ -45,6 +46,32 @@ public final class ScreenHeader {
             box.addView(n, nlp);
         }
         return box;
+    }
+
+    /**
+     * Long single words (German "Mediencenter" next to three icons) were split in the middle.
+     * Shrink the title until its longest word fits on one line; titles may still wrap between words.
+     */
+    static void fitLongestWord(@NonNull TextView t) {
+        final float full = t.getTextSize();
+        t.addOnLayoutChangeListener((v, l, top, r, b, ol, ot, or, ob) -> {
+            int room = t.getWidth() - t.getTotalPaddingLeft() - t.getTotalPaddingRight();
+            if (room <= 0 || r - l == or - ol) return;
+            float size = shrunkSize(t.getText().toString(), room, full, t.getPaint());
+            if (Math.abs(size - t.getTextSize()) > 0.5f) {
+                // After this layout pass: a size change inside it keeps the old two-line height.
+                t.post(() -> t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size));
+            }
+        });
+    }
+
+    static float shrunkSize(@NonNull String text, int room, float full, @NonNull android.graphics.Paint paint) {
+        android.graphics.Paint p = new android.graphics.Paint(paint);
+        p.setTextSize(full);
+        float widest = 0f;
+        for (String w : text.split("\\s+")) widest = Math.max(widest, p.measureText(w));
+        if (widest <= room) return full;
+        return Math.max(full * 0.6f, full * room / widest);
     }
 
     /** 48dp icon button with a spoken label and a long-press tooltip. */

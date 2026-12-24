@@ -441,6 +441,7 @@ public class Module {
 
     /** Debug bisect switch: `setprop debug.instaeclipse.skip A,B` skips those hook installs. */
     public static boolean skip(String name) {
+        if (!io.github.somilkhan.instaeclipse2.BuildConfig.VERBOSE_LOG) return false;
         if (skipped == null) {
             skipped = new java.util.HashSet<>();
             for (String prop : new String[]{"skip", "skip2", "skip3", "skip4", "skip5", "skip6"}) // props max 91 chars each
@@ -458,8 +459,12 @@ public class Module {
         return skipped.contains(name);
     }
 
-    /** Reads a system property (debug switches); empty string when unavailable. */
+    /**
+     * Reads a system property (debug switches); empty string when unavailable. Test builds only:
+     * in the stable build every switch reads as unset, and the check below is compiled out.
+     */
     public static String debugProp(String key) {
+        if (!io.github.somilkhan.instaeclipse2.BuildConfig.VERBOSE_LOG) return "";
         try {
             Object v = Class.forName("android.os.SystemProperties").getMethod("get", String.class).invoke(null, key);
             return v instanceof String ? (String) v : "";
@@ -541,7 +546,7 @@ public class Module {
                     // DexKit work. A startup failure must not make diagnostics and settings IPC
                     // silently unavailable.
                     registerSyncReceiver(context);
-                    io.github.somilkhan.instaeclipse2.utils.i18n.ResourceDiagnostics.runOnce(context);
+                    if (io.github.somilkhan.instaeclipse2.BuildConfig.VERBOSE_LOG) io.github.somilkhan.instaeclipse2.utils.i18n.ResourceDiagnostics.runOnce(context);
                     // Keep our own strings and icons open, so updating the module while Instagram
                     // runs doesn't leave the menu blank.
                     io.github.somilkhan.instaeclipse2.compat.XModuleResources.preload(moduleSourceDir);
@@ -1538,7 +1543,7 @@ public class Module {
                         ModuleLog.line("(Eclipse 2 | GlassTabBar): ❌ Failed to hook: " + t);
                     }
 
-                    // Download a post/reel link shared to Eclipse 2 from another app (#236)
+                    // Download a post/reel link shared to InstaEclipse from another app (#236)
                     try {
                         if (!skip("ShareLinkDownloadHook")) new io.github.somilkhan.instaeclipse2.mods.media.ShareLinkDownloadHook().install(hostClassLoader);
                     } catch (Throwable ignored) {
@@ -1734,7 +1739,7 @@ public class Module {
                         }
                         ModuleLog.line("(Eclipse 2): background hook installation took "
                                 + (android.os.SystemClock.elapsedRealtime() - start) + " ms");
-                    }, "Eclipse 2-Init");
+                    }, "InstaEclipse-Init");
                     t.setPriority(Thread.NORM_PRIORITY - 1);
                     t.start();
                 }
@@ -1781,7 +1786,7 @@ public class Module {
                 io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.getHealthStatus();
         int runtime = 0, installed = 0, pending = 0, failed = 0;
         StringBuilder out = new StringBuilder();
-        out.append("Eclipse 2 Instagram-side patch diagnostics\n")
+        out.append("InstaEclipse Instagram-side patch diagnostics\n")
                 .append("package: ").append(context.getPackageName()).append('\n')
                 .append("module: ").append(io.github.somilkhan.instaeclipse2.ota.OtaVersion.running(context))
                 .append(" (").append(io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_CODE).append(")\n")
@@ -1869,7 +1874,7 @@ public class Module {
 
     /**
      * Injects a dynamic receiver into Instagram to listen for settings changes
-     * sent from the Eclipse 2 companion app (FeaturesFragment staging system).
+     * sent from the InstaEclipse companion app (FeaturesFragment staging system).
      */
     private void registerSyncReceiver(Context context) {
         io.github.somilkhan.instaeclipse2.utils.ipc.CompanionReceiver receiver = new io.github.somilkhan.instaeclipse2.utils.ipc.CompanionReceiver() {
@@ -1878,12 +1883,16 @@ public class Module {
                 if (intent == null) return;
                 String action = intent.getAction();
                 if (action != null && action.startsWith("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF")
+                        && !io.github.somilkhan.instaeclipse2.utils.ipc.PrefBatch.ACTION.equals(action)
                         && !io.github.somilkhan.instaeclipse2.utils.ipc.ModuleReplies.isPreferenceUpdate(action,
                             intent.getStringExtra("key"), intent.getExtras() == null ? null : intent.getExtras().get("value"))) return;
                 if ("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF".equals(action)) {
                     String key = intent.getStringExtra("key");
                     io.github.somilkhan.instaeclipse2.utils.core.CompanionSync.markApplied(ctx, key, intent.getLongExtra("ts", 0));
                     boolean value = intent.getBooleanExtra("value", false);
+                    // A lock switched off in the app only goes off after the passcode in here.
+                    if (!io.github.somilkhan.instaeclipse2.mods.ui.LockOffPrompt.allowFromCompanion(ctx, key, value,
+                            intent.getLongExtra("ts", System.currentTimeMillis()))) return;
 
                     ModuleLog.line("(Eclipse 2) Sync: Updating " + key + " to " + value);
 
@@ -1940,6 +1949,53 @@ public class Module {
                         io.github.somilkhan.instaeclipse2.ui.cosmetics.Cosmetics.ensureChosen(ctx);
                     }
 
+                } else if (io.github.somilkhan.instaeclipse2.utils.ipc.PrefBatch.ACTION.equals(action)) {
+                    // Many settings at once (a restore in the app): each applied as its single
+                    // update would be, then one refresh instead of one per setting.
+                    Map<String, Object> values = io.github.somilkhan.instaeclipse2.utils.ipc.PrefBatch.unpack(
+                            intent.getBundleExtra(io.github.somilkhan.instaeclipse2.utils.ipc.PrefBatch.EXTRA_PREFS));
+                    if (values.isEmpty()) return;
+                    long ts = intent.getLongExtra("ts", 0);
+                    long lockTs = intent.getLongExtra("ts", System.currentTimeMillis());
+                    android.content.SharedPreferences prefs = ctx.getSharedPreferences(io.github.somilkhan.instaeclipse2.utils.core.SettingsManager.PREF_NAME, Context.MODE_PRIVATE);
+                    android.content.SharedPreferences.Editor edit = prefs.edit();
+                    boolean airplane = false, glass = false, cosmetics = false;
+                    int applied = 0;
+                    for (Map.Entry<String, Object> en : values.entrySet()) {
+                        String key = en.getKey();
+                        Object value = en.getValue();
+                        io.github.somilkhan.instaeclipse2.utils.core.CompanionSync.markApplied(edit, key, ts);
+                        if (value instanceof Boolean) {
+                            // A lock switched off in the app only goes off after the passcode in here.
+                            if (!io.github.somilkhan.instaeclipse2.mods.ui.LockOffPrompt.allowFromCompanion(ctx, key, value, lockTs)) continue;
+                            edit.putBoolean(key, (Boolean) value);
+                            if ("airplaneMode".equals(key)) airplane = true;
+                        } else if (value instanceof Integer) {
+                            edit.putInt(key, (Integer) value);
+                            if (key.startsWith("seekBar") || "reelSeekBarStyle".equals(key)) cosmetics = true;
+                        } else {
+                            String text = (String) value;
+                            // Seen "New" pills are a union of both sides, never replaced.
+                            if (io.github.somilkhan.instaeclipse2.utils.feature.NewSeen.KEY.equals(key)) text = io.github.somilkhan.instaeclipse2.utils.feature.NewSeen.merge(prefs.getString(key, ""), text);
+                            edit.putString(key, text);
+                        }
+                        if (io.github.somilkhan.instaeclipse2.mods.ui.GlassLive.isGlassKey(key)) glass = true;
+                        applied++;
+                    }
+                    edit.apply();
+                    ModuleLog.line("(Eclipse 2) Sync: Updating " + applied + " settings at once");
+
+                    SettingsManager.loadAllFlags(ctx);
+                    io.github.somilkhan.instaeclipse2.mods.ui.ProfileMenuHook.refreshAllBars();
+                    if (airplane) io.github.somilkhan.instaeclipse2.mods.extras.AirplaneModeHook.apply();
+                    if (glass) io.github.somilkhan.instaeclipse2.mods.ui.GlassLive.notifyChanged();
+                    FeatureManager.refreshFeatureStatus();
+                    IgThemeHook.ensureInstalled();
+                    IgThemeEngine.invalidate();
+                    IgThemeHook.refreshCurrentActivity();
+                    // a character whose ring and chat are a downloaded pack: fetch it now, not on the next start
+                    if (cosmetics) io.github.somilkhan.instaeclipse2.ui.cosmetics.Cosmetics.ensureChosen(ctx);
+
                 } else if (CommonUtils.ACTION_REQUEST_LOGS.equals(action)) {
                     // Re-attach/rewrite the companion-side mirror file first (covers the companion
                     // having cleared its data), then reply; the companion re-reads the file on
@@ -1969,6 +2025,10 @@ public class Module {
                 } else if (io.github.somilkhan.instaeclipse2.utils.ipc.HostCommands.ACTION_RESTART.equals(action)) {
                     // The app's "Restart Instagram": Instagram quits itself and the app opens it again.
                     io.github.somilkhan.instaeclipse2.utils.ipc.HostCommands.onRestart(ctx, intent);
+
+                } else if (io.github.somilkhan.instaeclipse2.utils.ipc.LockCommands.ACTION_LOCK_OFF.equals(action)) {
+                    // The app's "turn this lock off": Instagram asks for its own passcode first.
+                    io.github.somilkhan.instaeclipse2.utils.ipc.LockCommands.onLockOff(ctx, intent);
 
                 } else if (io.github.somilkhan.instaeclipse2.utils.ipc.HostCommands.ACTION_FLUSH_CRASHES.equals(action)) {
                     io.github.somilkhan.instaeclipse2.utils.ipc.HostCommands.onFlushCrashes(ctx, intent);
@@ -2074,6 +2134,7 @@ public class Module {
         filter.addAction("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF");
         filter.addAction("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF_STRING");
         filter.addAction("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF_INT");
+        filter.addAction(io.github.somilkhan.instaeclipse2.utils.ipc.PrefBatch.ACTION);
         filter.addAction(CommonUtils.ACTION_REQUEST_LOGS);
         filter.addAction(CommonUtils.ACTION_CLEAR_LOGS);
         filter.addAction(CommonUtils.ACTION_REQUEST_DIAGNOSTICS);
@@ -2082,6 +2143,7 @@ public class Module {
         filter.addAction("io.github.somilkhan.instaeclipse2.ACTION_BACKUP_SETTINGS");
         filter.addAction(io.github.somilkhan.instaeclipse2.utils.ipc.HostCommands.ACTION_RESTART);
         filter.addAction(io.github.somilkhan.instaeclipse2.utils.ipc.HostCommands.ACTION_FLUSH_CRASHES);
+        filter.addAction(io.github.somilkhan.instaeclipse2.utils.ipc.LockCommands.ACTION_LOCK_OFF);
         filter.addAction(io.github.somilkhan.instaeclipse2.mods.misc.OwnUpdate.ACTION);
 
         // Only the companion (holding the signature permission) can reach this receiver.

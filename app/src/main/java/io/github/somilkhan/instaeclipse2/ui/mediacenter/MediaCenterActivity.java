@@ -237,7 +237,7 @@ public final class MediaCenterActivity extends AppCompatActivity implements Medi
     @SuppressWarnings("deprecation")
     @Override
     public void onBackPressed() {
-        if (drawer.isDrawerOpen(Gravity.START)) { drawer.closeDrawer(Gravity.START); return; }
+        if (drawer.isDrawerOpen(androidx.core.view.GravityCompat.START)) { drawer.closeDrawer(androidx.core.view.GravityCompat.START); return; }
         if (!selected.isEmpty()) { clearSelection(); return; }
         if (searchBox.getVisibility() == View.VISIBLE) { closeSearch(); return; }
         if (placeName() != null) { place(new MediaQuery.Options()); return; }
@@ -252,7 +252,7 @@ public final class MediaCenterActivity extends AppCompatActivity implements Medi
 
         header = ScreenHeader.sub(this, getString(R.string.mc_title), " ", this::finish);
         LinearLayout line = (LinearLayout) header.getChildAt(0);
-        line.addView(ScreenHeader.iconButton(this, R.drawable.m3_menu, R.string.mc_menu, () -> drawer.openDrawer(Gravity.START)),
+        line.addView(ScreenHeader.iconButton(this, R.drawable.m3_menu, R.string.mc_menu, () -> drawer.openDrawer(androidx.core.view.GravityCompat.START)),
                 new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48)));
         line.addView(ScreenHeader.iconButton(this, R.drawable.m3_search, R.string.mc_search, this::openSearch),
                 new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48)));
@@ -307,7 +307,7 @@ public final class MediaCenterActivity extends AppCompatActivity implements Medi
         placeChip.setCloseIconVisible(true);
         placeChip.setCloseIconContentDescription(getString(R.string.mc_menu_all));
         placeChip.setOnCloseIconClickListener(v -> place(new MediaQuery.Options()));
-        placeChip.setOnClickListener(v -> drawer.openDrawer(Gravity.START));
+        placeChip.setOnClickListener(v -> drawer.openDrawer(androidx.core.view.GravityCompat.START));
         placeBar.addView(placeChip);
         placeBar.setVisibility(View.GONE);
         column.addView(placeBar, Ui.matchWrap());
@@ -541,7 +541,7 @@ public final class MediaCenterActivity extends AppCompatActivity implements Medi
         opts.filter = place.filter;
         Chip c = filterChips.get(opts.filter);
         if (c != null) c.setChecked(true);
-        drawer.closeDrawer(Gravity.START);
+        drawer.closeDrawer(androidx.core.view.GravityCompat.START);
         clearSelection();
         show();
         refreshMenu();
@@ -575,13 +575,13 @@ public final class MediaCenterActivity extends AppCompatActivity implements Medi
                         on -> CommonUtils.companionCache(this).edit().putBoolean(MediaViewerActivity.PREF_MINI, on).apply()), Ui.matchWrap());
         g.addView(new io.github.somilkhan.instaeclipse2.ui.kit.Row(this).dense().icon(R.drawable.ic_ui_search).title(R.string.mc_find)
                 .support(R.string.mc_find_sub).tap(() -> {
-                    drawer.closeDrawer(Gravity.START);
+                    drawer.closeDrawer(androidx.core.view.GravityCompat.START);
                     if (MediaFolders.trees(this).isEmpty()) pickFolder.launch(MediaFolders.DEFAULT_FOLDER);
                     else rescan(true);
                 }), Ui.matchWrap());
         g.addView(new io.github.somilkhan.instaeclipse2.ui.kit.Row(this).dense().icon(R.drawable.ic_ui_folder).title(R.string.mc_move_old)
                 .support(R.string.mc_move_old_sub).tap(() -> {
-                    drawer.closeDrawer(Gravity.START);
+                    drawer.closeDrawer(androidx.core.view.GravityCompat.START);
                     GlassDialogs.builder(this)
                             .setTitle(R.string.mc_move_old)
                             .setMessage(R.string.mc_move_old_text)

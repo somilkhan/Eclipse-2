@@ -171,6 +171,59 @@ public final class HostCommands {
         t.start();
     }
 
+    // ── Config commands (developer config import / default restore, settings restore) ──
+
+    /** Result of {@link #sendConfig}. */
+    public enum Applied { DONE, FAILED, NO_ANSWER }
+
+    static final String EXTRA_APPLIED = "applied";
+    /** Writing a config file takes a moment on a slow phone; a running Instagram answers well within this. */
+    private static final long CONFIG_ANSWER_MS = 6000;
+
+    /**
+     * Companion: sends a config command to {@code command}'s package and reports only what Instagram
+     * confirmed. A closed Instagram (or an older InstaEclipse inside it that never answers) gives
+     * {@link Applied#NO_ANSWER}, never a success. {@code done} runs on the main thread.
+     */
+    public static void sendConfig(Context ctx, Intent command, Consumer<Applied> done) {
+        Context app = ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx;
+        boolean[] over = {false};
+        ModuleReplies.Pending[] pending = {null};
+        Runnable noAnswer = () -> {
+            if (over[0]) return;
+            over[0] = true;
+            if (pending[0] != null) pending[0].cancel();
+            ModuleLog.line("(Eclipse 2) config command " + command.getAction() + ": no answer from " + command.getPackage());
+            done.accept(Applied.NO_ANSWER);
+        };
+        Intent request = new Intent(command);
+        if (request.getStringExtra(IpcSecurity.EXTRA_NONCE) == null)
+            request.putExtra(IpcSecurity.EXTRA_NONCE, IpcSecurity.newNonce());
+        try {
+            pending[0] = ModuleReplies.request(app, request, data -> {
+                if (over[0]) return;
+                over[0] = true;
+                MAIN.removeCallbacks(noAnswer);
+                done.accept(data.getBoolean(EXTRA_APPLIED, false) ? Applied.DONE : Applied.FAILED);
+            });
+        } catch (RuntimeException ignored) { }
+        if (pending[0] == null) MAIN.post(noAnswer);
+        else MAIN.postDelayed(noAnswer, CONFIG_ANSWER_MS);
+    }
+
+    /**
+     * Instagram side: tells the companion whether a config command worked. False when nobody waits
+     * for the answer (the command came from an older app or from Instagram's own menu): the caller
+     * then shows its own message as before.
+     */
+    public static boolean answerConfig(@Nullable Intent request, boolean applied) {
+        if (request == null) return false;
+        Bundle b = new Bundle();
+        b.putBoolean(EXTRA_APPLIED, applied);
+        echo(request, b);
+        return ModuleReplies.reply(request, b);
+    }
+
     private static void echo(Intent intent, Bundle b) {
         String nonce = intent.getStringExtra(IpcSecurity.EXTRA_NONCE);
         if (nonce != null && nonce.matches("[0-9a-f]{32}")) b.putString(IpcSecurity.EXTRA_NONCE, nonce);

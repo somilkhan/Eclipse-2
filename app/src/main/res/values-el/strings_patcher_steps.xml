@@ -34,12 +34,10 @@
     <string name="patch_storage_ok">Συνέχεια</string>
     <string name="patch_storage_denied">Χωρίς αυτό, επιλέξτε έναν φάκελο για το αντίγραφο.</string>
     <string name="patch_log">Εμφάνιση αρχείου καταγραφής</string>
-    <string name="patch_log_sub">Κάθε βήμα την ώρα που γίνεται</string>
     <string name="patch_stop_title">Διακοπή του patch;</string>
     <string name="patch_stop_body">Ό,τι έχει γίνει ως τώρα απορρίπτεται. Το Instagram σας μένει όπως είναι.</string>
     <string name="patch_stop_ok">Διακοπή</string>
     <string name="patch_keep_going">Συνέχεια του patch</string>
-    <string name="patch_stage_copy">Αποθήκευση αντιγράφου…</string>
     <string name="patch_ready_size">%1$s, έτοιμο για εγκατάσταση</string>
     <string name="patch_saved_to">Αποθηκεύτηκε σε %1$s</string>
     <string name="patch_saved_sub">%1$s. Πατήστε για άνοιγμα του φακέλου.</string>
