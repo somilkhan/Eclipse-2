@@ -37,7 +37,12 @@ logged as usual, but nobody checked every feature.
 | verify (after, order swapped) | 4039 3695 4271 4149 2201 | 10.4% 6.3% 4.4% |
 
 On the VM the start barely changes (the host CPU is fast); scrolling gets smoother. The owner saw 4.7 s to
-1.2-1.5 s on an S24 Ultra (one run before). A phone measurement is in the case notes when it was possible.
+1.2-1.5 s on an S24 Ultra (one run before).
+
+S20 FE (Android 13, patched copy): `cmd package compile -m speed -f --secondary-dex` answers Success, but the
+odex header says `compiler-filter = verify` and only the vdex is mapped: Android 13 does not compile a secondary
+dex with a variable class loader context, even by command. Its two runs (both really verify) show the noise:
+cold start 3542 4554 3280 5737 6583 vs 4718 7453 8388 4232 5520 ms, janky 36/27/40% vs 21/16/38%.
 
 ## Options
 
