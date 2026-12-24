@@ -48,7 +48,8 @@ public final class ModuleLog {
     /** Like {@link #line(String)}, but the same text is written only once per process: for failures
      *  caught in draw or pre-draw callbacks, which would otherwise repeat on every frame. */
     public static void once(String msg) {
-        if (onceSeen.size() < 256 && onceSeen.add(msg)) line(msg);
+        // Numbers (sizes, hashes) don't make a failure new, so they don't fill the set.
+        if (onceSeen.size() < 256 && onceSeen.add(msg.replaceAll("\\d+", "#"))) line(msg);
     }
 
     public static void line(String msg) {
