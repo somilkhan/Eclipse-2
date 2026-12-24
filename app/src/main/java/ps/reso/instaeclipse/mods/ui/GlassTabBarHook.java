@@ -581,8 +581,15 @@ public final class GlassTabBarHook {
             float sx = scale * sizeW, sy = scale * sizeH;
             if (Math.abs(bar.getScaleX() - sx) > 0.001f) bar.setScaleX(sx);
             if (Math.abs(bar.getScaleY() - sy) > 0.001f) bar.setScaleY(sy);
-            // Height scales about the bottom (or top) like Compact; move it back so the icon row stays put.
-            float sizeShift = sizeH == 1f ? 0f : scale * (iconRowCenter(bar) - pivotY) * (1f - sizeH);
+            // Height scales about the bottom (or top) like Compact: first move it back so the pill
+            // grows around the icon row, then by half the growth so its outer edge stays where
+            // Instagram put it (a taller bar grows away from the gesture line, not into it).
+            float sizeShift = 0f;
+            if (sizeH != 1f) {
+                float[] row = iconRow(bar);
+                float half = scale * row[1] * (sizeH - 1f);
+                sizeShift = scale * (row[0] - pivotY) * (1f - sizeH) + (topPos ? half : -half);
+            }
             keepIconSize(bar, sizeW, sizeH);
 
             float tuck = 3f * density * compactProgress;
@@ -604,7 +611,7 @@ public final class GlassTabBarHook {
                 float targetZ = Math.max(savedZ, 12f * density);
                 if (bar.getTranslationZ() < targetZ) bar.setTranslationZ(targetZ);
                 setShadowVisible(bar, false);
-                shiftHomeTopBar(bar, Math.round(bar.getHeight() * Math.max(1f, sizeH) + 4f * density));
+                shiftHomeTopBar(bar, Math.round(bar.getHeight() + Math.max(0f, 2f * scale * row[1] * (sizeH - 1f)) + 4f * density));
             } else {
                 wantTy = tuck + sizeShift;
                 if (appliedTopZ) {
@@ -626,15 +633,23 @@ public final class GlassTabBarHook {
             }
         }
 
-        /** Middle of the tab buttons, in the bar's own coordinates. */
-        private float iconRowCenter(View bar) {
+        private final float[] row = new float[2];
+
+        /** Middle and half height of the tab buttons, in the bar's own coordinates. */
+        private float[] iconRow(View bar) {
+            row[0] = bar.getHeight() / 2f;
+            row[1] = bar.getHeight() / 4f;
             if (bar instanceof ViewGroup g) {
                 for (int i = 0; i < g.getChildCount(); i++) {
                     View c = g.getChildAt(i);
-                    if (c.getVisibility() == View.VISIBLE && c.getHeight() > 0) return c.getTop() + c.getHeight() / 2f;
+                    if (c.getVisibility() == View.VISIBLE && c.getHeight() > 0) {
+                        row[0] = c.getTop() + c.getHeight() / 2f;
+                        row[1] = c.getHeight() / 2f;
+                        break;
+                    }
                 }
             }
-            return bar.getHeight() / 2f;
+            return row;
         }
 
         // What we set on each tab's content, so Instagram's own press animations are left alone.
