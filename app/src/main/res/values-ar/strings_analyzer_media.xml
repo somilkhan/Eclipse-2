@@ -36,7 +36,7 @@
     <string name="mc_type_profile">صورة الملف الشخصي</string>
     <string name="mc_type_other">ملف</string>
     <string name="mc_access_title">عرض ما حفظه Instagram بنفسه</string>
-    <string name="mc_access_text">بدون مجلد تنزيل، يحفظ Instagram في Download/InstaEclipse. اسمح لـ InstaEclipse بفتح هذا المجلد مرة واحدة وستظهر تلك الملفات هنا أيضًا.</string>
+    <string name="mc_access_text">بدون مجلد تنزيل، يحفظ Instagram في ⁨Download/InstaEclipse⁩. اسمح لـ InstaEclipse بفتح هذا المجلد مرة واحدة وستظهر تلك الملفات هنا أيضًا.</string>
     <string name="mc_access_button">اختيار المجلد</string>
     <string name="mc_rescan">البحث عن الملفات مجددًا</string>
     <string name="mc_scanning">جارٍ البحث عن الملفات…</string>

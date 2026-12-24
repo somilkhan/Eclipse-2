@@ -33,7 +33,7 @@
     <string name="mc_type_profile">תמונת פרופיל</string>
     <string name="mc_type_other">קובץ</string>
     <string name="mc_access_title">להציג גם מה ש-Instagram שמרה בעצמה</string>
-    <string name="mc_access_text">בלי תיקיית הורדות, Instagram שומרת ל-Download/InstaEclipse. אפשרו ל-InstaEclipse לפתוח את התיקייה הזו פעם אחת, והקבצים האלה יופיעו גם כאן.</string>
+    <string name="mc_access_text">בלי תיקיית הורדות, Instagram שומרת ל-⁨Download/InstaEclipse⁩. אפשרו ל-InstaEclipse לפתוח את התיקייה הזו פעם אחת, והקבצים האלה יופיעו גם כאן.</string>
     <string name="mc_access_button">בחירת התיקייה</string>
     <string name="mc_rescan">חיפוש קבצים מחדש</string>
     <string name="mc_scanning">מחפש קבצים…</string>
