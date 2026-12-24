@@ -166,8 +166,10 @@ public final class GlassTabBarHook {
                 @Override
                 protected void afterHookedMethod(MethodHookParam param) {
                     JitGuard.tick(param.method);
-                    if (param.getResult() instanceof Integer i && i > 0)
+                    if (param.getResult() instanceof Integer i && i > 0) {
+                        ModuleLog.once(TAG + "bar inset " + i + " + nav " + EdgeToEdgeHook.navigationHeight());
                         param.setResult(i + EdgeToEdgeHook.navigationHeight());
+                    }
                 }
             });
         }

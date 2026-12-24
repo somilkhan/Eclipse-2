@@ -53,6 +53,38 @@ public final class EdgeToEdgeHook {
 
     private EdgeToEdgeHook() {}
 
+    private static final LayoutFights fights = new LayoutFights();
+    /** {@code setprop debug.instaeclipse.e2etrace 1}: log every change made here (read once). */
+    private static Boolean trace;
+
+    /**
+     * Asked before each change to a view: false when the same change keeps coming back (Instagram
+     * sets its own value on every layout), then it is left alone so frames are never held for it.
+     */
+    static boolean may(View v, String what, int from, int to) {
+        int r = fights.note(v, what + " " + from + ">" + to, android.os.SystemClock.uptimeMillis());
+        if (trace == null) trace = "1".equals(ps.reso.instaeclipse.Xposed.Module.debugProp("debug.instaeclipse.e2etrace"));
+        if (r == LayoutFights.STOPPED_NOW || (trace && r == LayoutFights.OK))
+            ModuleLog.line(TAG + (r == LayoutFights.OK ? "change " : "layout fight, left alone: ") + name(v) + " " + what + " " + from + " -> " + to);
+        return r == LayoutFights.OK;
+    }
+
+    /** True when the tab bar's own bottom padding already keeps it clear of the navigation buttons. */
+    static boolean padsForButtons(int padding, int nav) {
+        return nav > 0 && padding >= nav;
+    }
+
+    /** A view's id name and class, for the log. */
+    static String name(View v) {
+        String id = "no-id";
+        try {
+            if (v.getId() != View.NO_ID) id = v.getResources().getResourceEntryName(v.getId());
+        } catch (Throwable ignored) {
+            id = "0x" + Integer.toHexString(v.getId());
+        }
+        return id + "(" + v.getClass().getSimpleName() + ")";
+    }
+
     /** Called on every resume of the main activity (UIHookManager.setupHooks). */
     public static void watchActivity(Activity a) {
         if (a == null || !FeatureFlags.edgeToEdge) return;
@@ -142,7 +174,7 @@ public final class EdgeToEdgeHook {
                 r.set(0, 0, t.getWidth(), t.getHeight());
                 d.offsetDescendantRectToMyCoords(t, r);
                 int want = base + Math.max(0, Math.min(nav, r.bottom - (d.getHeight() - nav)));
-                if (want == pad) continue;
+                if (want == pad || !may(t, "story toolbar bottom padding", pad, want)) continue;
                 storyBase.put(t, base);
                 storyPads.put(t, want);
                 t.setPadding(t.getPaddingLeft(), t.getPaddingTop(), t.getPaddingRight(), want);
@@ -286,6 +318,8 @@ public final class EdgeToEdgeHook {
         final Map<View, Page> pages = new WeakHashMap<>();
         /** Views raised by {@link #lift}, with the margin set there. */
         final Map<View, Integer> lifted = new WeakHashMap<>();
+        /** The margin each of them had before. */
+        final Map<View, Integer> liftBase = new WeakHashMap<>();
         /** Those of them raised while the tab bar was hidden. */
         final java.util.Set<View> alone = java.util.Collections.newSetFromMap(new WeakHashMap<>());
         final int[] at = new int[2];
@@ -345,7 +379,7 @@ public final class EdgeToEdgeHook {
                 // Instagram cuts its pages off at this padding.
                 if (coordinator instanceof ViewGroup g && g.getClipToPadding()) g.setClipToPadding(false);
                 // The keyboard sets its own, larger margin here: leave that one alone.
-                if (margin(coordinator).bottomMargin == bottom && bottom > 0) {
+                if (margin(coordinator).bottomMargin == bottom && bottom > 0 && may(coordinator, "bottom margin", bottom, 0)) {
                     margin(coordinator).bottomMargin = 0;
                     move(coordinator);
                 }
@@ -354,7 +388,7 @@ public final class EdgeToEdgeHook {
                 if (panel.isLaidOut() && (off == top || off == -top) && off != 0) {
                     // Within these limits, as the position can still be the one before the last change.
                     int to = Math.max(-top, Math.min(top, margin(panel).topMargin - off));
-                    if (to != margin(panel).topMargin) {
+                    if (to != margin(panel).topMargin && may(panel, "top margin", margin(panel).topMargin, to)) {
                         margin(panel).topMargin = to;
                         move(panel);
                     }
@@ -414,14 +448,14 @@ public final class EdgeToEdgeHook {
                 now = -1;
             }
             if (bottom == 0) {
-                if (now == -1) {
+                if (now == -1 && may(sheet, "bottom margin", now, 0)) {
                     margin(sheet).bottomMargin = 0;
                     move(sheet);
                 }
                 return;
             }
             int want = margin(coordinator).bottomMargin == 0 ? bottom : 0;
-            if (now == want || (now != 0 && now != bottom && now != -1)) return;
+            if (now == want || (now != 0 && now != bottom && now != -1) || !may(sheet, "bottom margin", now, want)) return;
             margin(sheet).bottomMargin = want;
             move(sheet);
         }
@@ -525,7 +559,17 @@ public final class EdgeToEdgeHook {
             int screen = window.getDecorView().getHeight();
             bar.getLocationInWindow(at);
             int start = at[1] - Math.round(bar.getTranslationY()), end = start + bar.getHeight();
-            if (end > screen - bottom && end <= screen) {
+            if (padsForButtons(bar.getPaddingBottom(), bottom)) {
+                // Instagram (459+ on Android 15+) keeps its icons above the buttons by itself with
+                // this padding. Lifting the bar as well counted the buttons twice: a tall box with
+                // empty space under the icons, high above the buttons.
+                if (unlift(bar)) {
+                    ModuleLog.line(TAG + "tab bar padded for the buttons by Instagram (" + bar.getPaddingBottom() + ", nav " + bottom + "): not lifted");
+                    return;
+                }
+            } else if (end > screen - bottom && end <= screen) {
+                ModuleLog.once(TAG + "tab bar " + start + ".." + end + " padding " + bar.getPaddingTop() + "/" + bar.getPaddingBottom()
+                        + ", screen " + screen + ", nav " + bottom + ", margin " + margin(bar).bottomMargin);
                 if (lift(bar, end - (screen - bottom))) return;
             }
             boolean floating = bar.getBackground() instanceof android.graphics.drawable.InsetDrawable;
@@ -563,8 +607,21 @@ public final class EdgeToEdgeHook {
         boolean lift(View v, int by) {
             Integer ours = lifted.get(v);
             if (ours != null && ours == margin(v).bottomMargin) return false;
+            if (!may(v, "bottom margin", margin(v).bottomMargin, margin(v).bottomMargin + by)) return false;
+            liftBase.put(v, margin(v).bottomMargin);
             margin(v).bottomMargin += by;
             lifted.put(v, margin(v).bottomMargin);
+            move(v);
+            return true;
+        }
+
+        /** Takes back what {@link #lift} added, if the margin is still ours. True when it moved. */
+        boolean unlift(View v) {
+            Integer ours = lifted.get(v), base = liftBase.get(v);
+            if (ours == null || base == null || ours != margin(v).bottomMargin) return false;
+            lifted.remove(v);
+            liftBase.remove(v);
+            margin(v).bottomMargin = base;
             move(v);
             return true;
         }
@@ -633,7 +690,17 @@ public final class EdgeToEdgeHook {
                 if (p == null) pages.put(v, p = new Page(g));
                 p.find(a, first);
             }
-            if (p.layout(top, cutout, bottom, pageColor)) moved = true;
+            // A page off screen (Search kept beside Home in the pager) is set up, but frames are
+            // never held back for it.
+            if (p.layout(top, cutout, bottom, pageColor) && onScreen(v)) moved = true;
+        }
+
+        /** True while some of {@code v} is on screen. */
+        boolean onScreen(View v) {
+            if (!v.isShown()) return false;
+            v.getLocationInWindow(at);
+            int w = window.getDecorView().getWidth();
+            return at[0] < w && at[0] + v.getWidth() > 0;
         }
 
         void follow() {
@@ -707,6 +774,8 @@ public final class EdgeToEdgeHook {
         int finds;
         /** The space set above each list. The same list comes back when a page over it is closed. */
         final Map<View, Integer> listTop = new WeakHashMap<>();
+        /** Lists whose padding Instagram sets on every layout: they get a top margin instead. */
+        final java.util.Set<View> movedLists = java.util.Collections.newSetFromMap(new WeakHashMap<>());
         /** Frames left to bring a list that was at its start back there after it got more room. */
         int toTop;
         final java.util.Set<View> shifted = java.util.Collections.newSetFromMap(new WeakHashMap<>());
@@ -826,7 +895,21 @@ public final class EdgeToEdgeHook {
             moved |= layers(top);
             scrim.set(view.getWidth(), top, reels ? Color.BLACK : color, reels);
             if (reels) scrim.above(bar.getBackground());
-            if (list instanceof ViewGroup l && !Integer.valueOf(l.getPaddingTop()).equals(listTop.get(l))) {
+            if (list instanceof ViewGroup l && movedLists.contains(l)) {
+                moved |= setTop(l, top);
+            } else if (list instanceof ViewGroup l && listTop.get(l) != null
+                    && l.getPaddingTop() == listTop.get(l) - top && top > 0
+                    && l.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+                // Instagram put its own padding back (Search on 459 and 460 does on every layout).
+                // Adding the gap to it again fought Instagram on every frame: every frame was laid
+                // out and drawn twice, on all pages, once Search had been opened. The list itself
+                // starts the gap lower instead, and its padding is left to Instagram.
+                listTop.remove(l);
+                movedLists.add(l);
+                ModuleLog.line(TAG + name(l) + " padding is set by Instagram (" + l.getPaddingTop() + "): the list starts " + top + " px lower instead");
+                moved |= setTop(l, top);
+            } else if (list instanceof ViewGroup l && !Integer.valueOf(l.getPaddingTop()).equals(listTop.get(l))
+                    && may(l, "top padding", l.getPaddingTop(), l.getPaddingTop() + top)) {
                 boolean atTop = !l.canScrollVertically(-1);
                 int to = l.getPaddingTop() + top;
                 listTop.put(l, to);
@@ -848,7 +931,8 @@ public final class EdgeToEdgeHook {
                         || !(v.getLayoutParams() instanceof android.widget.FrameLayout.LayoutParams lp)
                         || lp.height == ViewGroup.LayoutParams.MATCH_PARENT
                         || (lp.gravity != -1 && (lp.gravity & android.view.Gravity.VERTICAL_GRAVITY_MASK) != android.view.Gravity.TOP
-                            && (lp.gravity & android.view.Gravity.VERTICAL_GRAVITY_MASK) != 0)) continue;
+                            && (lp.gravity & android.view.Gravity.VERTICAL_GRAVITY_MASK) != 0)
+                        || !may(v, "layer top margin", lp.topMargin, lp.topMargin + top)) continue;
                 shifted.add(v);
                 lp.topMargin += top;
                 v.setLayoutParams(lp);
@@ -925,7 +1009,8 @@ public final class EdgeToEdgeHook {
                 background = page.getBackground();
             }
             boolean moved = false;
-            if (page.getPaddingTop() != top || page.getPaddingBottom() != bottom) {
+            if ((page.getPaddingTop() != top || page.getPaddingBottom() != bottom)
+                    && may(page, "story padding", page.getPaddingTop() * 10000 + page.getPaddingBottom(), top * 10000 + bottom)) {
                 page.setPadding(page.getPaddingLeft(), top, page.getPaddingRight(), bottom);
                 moved = true;
             }
@@ -951,7 +1036,8 @@ public final class EdgeToEdgeHook {
     }
 
     private static boolean setTop(View v, int top) {
-        if (!(v.getLayoutParams() instanceof ViewGroup.MarginLayoutParams lp) || lp.topMargin == top) return false;
+        if (!(v.getLayoutParams() instanceof ViewGroup.MarginLayoutParams lp) || lp.topMargin == top
+                || !may(v, "top margin", lp.topMargin, top)) return false;
         lp.topMargin = top;
         v.setLayoutParams(lp);
         return true;
