@@ -28,7 +28,6 @@ import ps.reso.instaeclipse.ui.kit.Row;
 import ps.reso.instaeclipse.ui.kit.RowGroup;
 import ps.reso.instaeclipse.ui.kit.SubScreenActivity;
 import ps.reso.instaeclipse.ui.kit.Ui;
-import ps.reso.instaeclipse.utils.core.CommonUtils;
 import ps.reso.instaeclipse.utils.core.ExportBrand;
 import ps.reso.instaeclipse.utils.core.IgCompat;
 import ps.reso.instaeclipse.utils.ipc.CompanionBridge;
@@ -200,7 +199,7 @@ public final class GetInstagramActivity extends SubScreenActivity implements Ses
         new Thread(() -> {
             List<String> copies = OutdatedCopies.patched(app);
             if (copies.isEmpty()) return;
-            String label = CommonUtils.getVariantLabel(copies.get(0));
+            String label = ps.reso.instaeclipse.utils.core.KnownInstagrams.label(app, copies.get(0));
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed() || versionRow != row || installedVersion() != null) return;
                 row.support(getString(R.string.qa_get_patched_copy, label));

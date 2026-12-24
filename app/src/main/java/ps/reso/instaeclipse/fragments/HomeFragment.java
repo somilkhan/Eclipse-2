@@ -735,7 +735,7 @@ public class HomeFragment extends Fragment {
     private void showStale() {
         stale.setVisibility(outdated.isEmpty() ? View.GONE : View.VISIBLE);
         if (outdated.size() == 1) {
-            staleTitle.setText(getString(R.string.home_repatch_one, CommonUtils.getVariantLabel(outdated.get(0))));
+            staleTitle.setText(getString(R.string.home_repatch_one, ps.reso.instaeclipse.utils.core.KnownInstagrams.label(getContext(), outdated.get(0))));
         } else if (!outdated.isEmpty()) {
             staleTitle.setText(getString(R.string.home_repatch_many, outdated.size()));
         }
@@ -761,7 +761,7 @@ public class HomeFragment extends Fragment {
         if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).openFeatureSection("app", getString(R.string.clone_section));
         if (!outdated.isEmpty()) {
             List<String> names = new ArrayList<>();
-            for (String pkg : outdated) names.add(CommonUtils.getVariantLabel(pkg));
+            for (String pkg : outdated) names.add(ps.reso.instaeclipse.utils.core.KnownInstagrams.label(getContext(), pkg));
             ps.reso.instaeclipse.utils.toast.IeToast.makeText(ctx,
                     getString(R.string.home_repatch_pick, String.join(", ", names)), android.widget.Toast.LENGTH_LONG).show();
         }
@@ -786,7 +786,7 @@ public class HomeFragment extends Fragment {
 
     private void showStatus() {
         which.setVisibility(instagram != null && installed.size() > 1 ? View.VISIBLE : View.GONE);
-        if (instagram != null) which.support(getString(R.string.home_which_now, CommonUtils.getVariantLabel(instagram), installed.size()));
+        if (instagram != null) which.support(getString(R.string.home_which_now, ps.reso.instaeclipse.utils.core.KnownInstagrams.label(getContext(), instagram), installed.size()));
         boolean has = instagram != null;
         HomeStatus.Facts facts = new HomeStatus.Facts();
         facts.checked = checked;
@@ -953,7 +953,7 @@ public class HomeFragment extends Fragment {
             PackageManager pm = requireContext().getPackageManager();
             String[] names = new String[installed.size()];
             for (int i = 0; i < names.length; i++) {
-                names[i] = CommonUtils.getVariantLabel(installed.get(i)) + " " + versionOf(pm, installed.get(i));
+                names[i] = ps.reso.instaeclipse.utils.core.KnownInstagrams.label(getContext(), installed.get(i)) + " " + versionOf(pm, installed.get(i));
             }
             GlassDialogs.builder(requireContext()).setTitle(R.string.glass_v7_detected_title)
                     .setSingleChoiceItems(names, installed.indexOf(instagram), (d, which) -> {
