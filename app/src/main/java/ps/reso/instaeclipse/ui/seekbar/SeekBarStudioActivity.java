@@ -998,6 +998,7 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
         TextView name = Ui.text(this, R.style.TextAppearance_IE_M3_Support, getString(R.string.cos_get_more));
         name.setTextColor(Appearance.color(this, com.google.android.material.R.attr.colorOnSurface));
         name.setGravity(Gravity.CENTER_HORIZONTAL);
+        name.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
         name.setPadding(Ui.dp(this, 4), Ui.dp(this, 6), Ui.dp(this, 4), 0);
         name.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         box.addView(name, Ui.matchWrap());

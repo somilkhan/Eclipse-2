@@ -419,7 +419,7 @@ public final class CosmeticsStorePage {
             row.setTag("row:" + it.id);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setMinimumHeight(sheet.dp(88));
-            row.setPaddingRelative(sheet.dp(12), sheet.dp(10), sheet.dp(12), sheet.dp(10));
+            row.setPaddingRelative(sheet.dp(12), sheet.dp(10), sheet.dp(8), sheet.dp(10));
 
             ImageView pv = new ImageView(sheet.ctx);
             pv.setTag("pv");
@@ -433,7 +433,7 @@ public final class CosmeticsStorePage {
             if (b != null) pv.setImageBitmap(b);
             pv.setOnClickListener(v -> showPreview(it));
             LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(sheet.dp(64), sheet.dp(64));
-            plp.setMarginEnd(sheet.dp(14));
+            plp.setMarginEnd(sheet.dp(12));
             row.addView(pv, plp);
 
             LinearLayout col = new LinearLayout(sheet.ctx);
@@ -487,7 +487,7 @@ public final class CosmeticsStorePage {
             }
             if (btn != null) {
                 LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, sheet.dp(48));
-                blp.setMarginStart(sheet.dp(10));
+                blp.setMarginStart(sheet.dp(8));
                 row.addView(btn, blp);
             }
             if (installed && run == null) {
@@ -498,7 +498,7 @@ public final class CosmeticsStorePage {
                 more.setContentDescription(t(R.string.cos_btn_remove));
                 more.setOnClickListener(v -> confirmRemove(it));
                 LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(sheet.dp(48), sheet.dp(48));
-                mlp.setMarginStart(sheet.dp(4));
+                mlp.setMarginStart(0);
                 row.addView(more, mlp);
             }
             row.setContentDescription(it.title + ", " + line + ", " + credit);
@@ -509,10 +509,12 @@ public final class CosmeticsStorePage {
     private TextView button(String label, boolean filled) {
         TextView b = text(label, 14, filled ? sheet.onAccent : sheet.text, true);
         b.setGravity(Gravity.CENTER);
-        b.setMinWidth(sheet.dp(76));
-        b.setPadding(sheet.dp(14), 0, sheet.dp(14), 0);
+        b.setMinWidth(sheet.dp(64));
+        b.setPadding(sheet.dp(12), 0, sheet.dp(12), 0);
         // 48 dp to touch, 40 dp to see
-        b.setBackground(new InsetDrawable(sheet.round(filled ? sheet.accent : sheet.dark ? 0xFF3A3A3F : 0xFFDCDCE0, 20), 0, sheet.dp(4), 0, sheet.dp(4)));
+        android.graphics.drawable.GradientDrawable bg = sheet.round(filled ? sheet.accent : 0x00000000, 20);
+        if (!filled) bg.setStroke(Math.max(1, sheet.dp(1)), sheet.sub);   // outlined: visible on the row's colour
+        b.setBackground(new InsetDrawable(bg, 0, sheet.dp(4), 0, sheet.dp(4)));
         b.setMinHeight(sheet.dp(48));
         b.setClickable(true);
         b.setFocusable(true);
