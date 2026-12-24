@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Locale;
 
 import io.github.somilkhan.instaeclipse2.BuildConfig;
-import io.github.somilkhan.instaeclipse2.utils.core.CommonUtils;
+import io.github.somilkhan.instaeclipse2.utils.core.KnownInstagrams;
 import io.github.somilkhan.instaeclipse2.utils.patcher.PatchKey;
 
 /**
@@ -35,31 +35,44 @@ public final class CloneTrust {
 
     /**
      * Installed supported packages whose signer the user has to approve: every clone, plus
-     * com.instagram.android when it is not signed by Meta (LSPatch-patched or unclone builds).
+     * com.instagram.android when it is not signed by Meta (LSPatch-patched or unclone builds), plus
+     * the copies made here under their own names ({@link KnownInstagrams#clones}).
      */
     public static List<String> installedClones(Context context) {
         List<String> out = new ArrayList<>();
         PackageManager pm = context.getPackageManager();
-        for (String pkg : CommonUtils.SUPPORTED_PACKAGES) {
+        for (String pkg : KnownInstagrams.all(context)) {
             try { pm.getPackageInfo(pkg, 0); } catch (Exception ignored) { continue; }
             if (isPinnable(context, pkg)) out.add(pkg);
         }
         return out;
     }
 
+    /**
+     * Same rule for every name, fixed or chosen by the user: this phone's own patch key, or the
+     * signer the user approved. Being on {@link KnownInstagrams#clones} never counts.
+     */
     public static boolean isTrusted(Context context, String pkg) {
         if (!isPinnable(context, pkg) || !inCompanion(context)) return false;
         String installed = signerSha256(context, pkg);
-        // Patched here with this phone's own key: trusted without a separate step.
-        if (installed != null && !PatchKey.SHARED_SHA256.equals(installed)
-                && installed.equals(ownKeySha256(context))) return true;
         SharedPreferences prefs = prefs(context);
         String pinned = prefs.getString(pkg, null);
         boolean consent = pinned != null && pinned.equals(prefs.getString(SHARED_CONSENT + pkg, null));
-        if (!acceptable(pinned, installed, PatchKey.REQUIRE_OWN_KEY, consent)) return false;
+        Trust t = decide(installed, ownKeySha256(context), pinned, consent, PatchKey.REQUIRE_OWN_KEY);
+        if (t != Trust.PINNED) return t == Trust.OWN_KEY;
         try {
             return context.getPackageManager().hasSigningCertificate(pkg, hex(pinned), PackageManager.CERT_INPUT_SHA256);
         } catch (RuntimeException e) { return false; }
+    }
+
+    /** Why a copy is trusted; PINNED still needs Android to confirm the installed signer. */
+    enum Trust { NONE, OWN_KEY, PINNED }
+
+    /** The trust rule without Android: the installed signer, this phone's key, and the user's pin. */
+    static Trust decide(String installed, String ownKey, String pinned, boolean sharedConsent, boolean requireOwnKey) {
+        // Patched here with this phone's own key: trusted without a separate step.
+        if (installed != null && !PatchKey.SHARED_SHA256.equals(installed) && installed.equals(ownKey)) return Trust.OWN_KEY;
+        return acceptable(pinned, installed, requireOwnKey, sharedConsent) ? Trust.PINNED : Trust.NONE;
     }
 
     /**
@@ -169,8 +182,29 @@ public final class CloneTrust {
      * isn't Meta-signed (a Meta-signed install is trusted by its certificate and needs no pin).
      */
     static boolean isPinnable(Context context, String pkg) {
-        if (pkg == null || !CommonUtils.SUPPORTED_PACKAGES.contains(pkg)) return false;
+        if (!isInstagramPackage(context, pkg)) return false;
         return !BrokerPayload.HOST.equals(pkg) || !CompanionBridge.isOfficialHostSigner(context);
+    }
+
+    /**
+     * A {@link KnownInstagrams#FIXED} name, or (in the companion) an installed app under another
+     * name whose application class is Instagram's. Only says what the app looks like, never that
+     * it is trusted.
+     */
+    static boolean isInstagramPackage(Context context, String pkg) {
+        if (pkg == null) return false;
+        if (KnownInstagrams.FIXED.contains(pkg)) return true;
+        if (!inCompanion(context) || !KnownInstagrams.validName(pkg)) return false;
+        try {
+            return KnownInstagrams.isInstagramHost(pkg, context.getPackageManager().getApplicationInfo(pkg, 0));
+        } catch (Exception notThereOrHidden) { return false; }
+    }
+
+    /** Tests only: this phone's own key as if it had been made. */
+    static synchronized void ownKeyForTest(Context context, String sha) {
+        java.io.File file = new java.io.File(io.github.somilkhan.instaeclipse2.utils.patcher.InstalledInstagram.keyDir(context), "patch-key.p12");
+        ownKeyStamp = file.isFile() ? file.lastModified() ^ (file.length() << 32) : -1;
+        ownKeySha = sha;
     }
 
     private static boolean inCompanion(Context context) {

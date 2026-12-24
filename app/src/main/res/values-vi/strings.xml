@@ -419,4 +419,21 @@
     <string name="look_style">Style</string>
     <string name="glass_design">Glass design (Eclipse 2 style)</string>
     <string name="glass_design_sub">Brings back the old Eclipse 2 glass look: glass cards, a floating glass navigation pill, backdrop blur, iOS-style switches and glass dialogs. Off keeps the stock Eclipse 2 interface.</string>
+    <string name="patch_clone">Cài thành ứng dụng riêng</string>
+    <string name="patch_clone_sub">Giữ Instagram chính thức và thêm một bản thứ hai</string>
+    <string name="patch_clone_limits">Một số thứ vẫn thuộc về ứng dụng chính thức: Đăng nhập bằng Facebook và khóa truy cập không hoạt động (hãy dùng tên người dùng và mật khẩu), và trình quản lý mật khẩu có thể yêu cầu bạn tự chọn mật khẩu Instagram. Liên kết cần bật một công tắc sau khi cài đặt.</string>
+    <string name="patch_clone_root">Trên điện thoại đã root, bản sao dùng Eclipse 2 có sẵn bên trong, nên không cần thay đổi gì trong LSPosed.</string>
+    <string name="patch_clone_pkg">Tên gói</string>
+    <string name="patch_clone_label">Tên trên màn hình chính</string>
+    <string name="patch_clone_label_hint">Instagram 2</string>
+    <string name="patch_clone_label_sub">Để trống để giữ tên của Instagram</string>
+    <string name="patch_clone_err_empty">Nhập tên gói</string>
+    <string name="patch_clone_err_invalid">Dùng chữ, số và dấu chấm, như com.example.instagram</string>
+    <string name="patch_clone_err_official">Đó là Instagram chính thức. Hãy chọn tên khác.</string>
+    <string name="patch_clone_err_ours">Tên này thuộc về Eclipse 2.</string>
+    <string name="patch_clone_err_taken">Một ứng dụng khác trên điện thoại đã dùng tên này.</string>
+    <string name="patch_clone_update">Cập nhật bản sao mang tên này. Bạn vẫn đăng nhập.</string>
+    <string name="patch_clone_links">Liên kết trong bản sao này</string>
+    <string name="patch_clone_links_sub">Android mở liên kết instagram.com trong ứng dụng chính thức. Để mở chúng ở đây, hãy bật Mở các đường liên kết được hỗ trợ cho bản sao này.</string>
+    <string name="patch_clone_links_button">Mở cài đặt</string>
 </resources>

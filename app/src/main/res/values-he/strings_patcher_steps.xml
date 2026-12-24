@@ -53,6 +53,7 @@
     <string name="patch_note_remove">לגרסה המתוקנת יש חתימה אחרת, לכן Android מסיר קודם את זו שיש לך. אחר כך מתחברים מחדש.</string>
     <string name="patch_note_restore_title">חזרה למקור</string>
     <string name="patch_note_restore">הסר את ה-Instagram המתוקן והתקן שוב את Instagram מ-Play Store.</string>
+    <string name="patch_note_restore_clone">הסר את ההעתק. אינסטגרם הרשמי נשאר כמו שהוא.</string>
     <string name="patch_note_protect_title">אם Play Protect מזהיר</string>
     <string name="patch_note_protect">הוא לא מכיר אפליקציות שנחתמו בטלפון שלך. הקש על פרטים נוספים ואז על להתקין בכל זאת.</string>
     <string name="patch_copy_label">העותק שלך</string>

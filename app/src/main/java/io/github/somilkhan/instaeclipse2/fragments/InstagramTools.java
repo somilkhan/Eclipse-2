@@ -25,7 +25,7 @@ final class InstagramTools {
     static List<String> installedTargets(Context ctx, boolean trustedOnly) {
         PackageManager pm = ctx.getPackageManager();
         List<String> out = new ArrayList<>();
-        for (String pkg : CommonUtils.SUPPORTED_PACKAGES) {
+        for (String pkg : io.github.somilkhan.instaeclipse2.utils.core.KnownInstagrams.all(ctx)) {
             try {
                 pm.getPackageInfo(pkg, 0);
             } catch (PackageManager.NameNotFoundException e) {

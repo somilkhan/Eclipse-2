@@ -659,4 +659,21 @@
     <string name="look_style">Style</string>
     <string name="glass_design">Glass design (Eclipse 2 style)</string>
     <string name="glass_design_sub">Brings back the old Eclipse 2 glass look: glass cards, a floating glass navigation pill, backdrop blur, iOS-style switches and glass dialogs. Off keeps the stock Eclipse 2 interface.</string>
+    <string name="patch_clone">作为独立应用安装</string>
+    <string name="patch_clone_sub">保留官方 Instagram，再添加一个</string>
+    <string name="patch_clone_limits">有些功能仍属于官方应用：“使用 Facebook 登录”和通行密钥无法使用（请用用户名和密码登录），密码管理器可能需要你自己选择 Instagram 密码。链接需要在安装后打开一个开关。</string>
+    <string name="patch_clone_root">在已 root 的手机上，副本使用其内置的 Eclipse 2，因此 LSPosed 中无需任何更改。</string>
+    <string name="patch_clone_pkg">包名</string>
+    <string name="patch_clone_label">主屏幕上的名称</string>
+    <string name="patch_clone_label_hint">Instagram 2</string>
+    <string name="patch_clone_label_sub">留空则沿用 Instagram 的名称</string>
+    <string name="patch_clone_err_empty">请输入包名</string>
+    <string name="patch_clone_err_invalid">请使用字母、数字和点，例如 com.example.instagram</string>
+    <string name="patch_clone_err_official">这是官方 Instagram 的包名，请换一个。</string>
+    <string name="patch_clone_err_ours">这个名称属于 Eclipse 2。</string>
+    <string name="patch_clone_err_taken">此手机上已有其他应用使用这个名称。</string>
+    <string name="patch_clone_update">将更新使用此名称的副本，登录状态会保留。</string>
+    <string name="patch_clone_links">此副本中的链接</string>
+    <string name="patch_clone_links_sub">Android 会在官方应用中打开 instagram.com 链接。要在这里打开，请为此副本开启“打开支持的链接”。</string>
+    <string name="patch_clone_links_button">打开设置</string>
 </resources>

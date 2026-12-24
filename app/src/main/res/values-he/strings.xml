@@ -660,4 +660,21 @@
     <string name="look_style">Style</string>
     <string name="glass_design">Glass design (Eclipse 2 style)</string>
     <string name="glass_design_sub">Brings back the old Eclipse 2 glass look: glass cards, a floating glass navigation pill, backdrop blur, iOS-style switches and glass dialogs. Off keeps the stock Eclipse 2 interface.</string>
+    <string name="patch_clone">התקנה כאפליקציה נפרדת</string>
+    <string name="patch_clone_sub">Instagram הרשמי נשאר ונוסף עותק שני</string>
+    <string name="patch_clone_limits">חלק מהדברים נשארים עם האפליקציה הרשמית: התחברות עם פייסבוק ומפתחות גישה לא עובדים (השתמש בשם משתמש וסיסמה), ומנהל הסיסמאות עשוי לבקש ממך לבחור בעצמך את סיסמת Instagram. קישורים דורשים הפעלה של מתג אחד אחרי ההתקנה.</string>
+    <string name="patch_clone_root">בטלפון עם רוט העותק משתמש ב-Eclipse 2 שמובנה בו, כך ששום דבר לא משתנה ב-LSPosed.</string>
+    <string name="patch_clone_pkg">שם החבילה</string>
+    <string name="patch_clone_label">השם במסך הבית</string>
+    <string name="patch_clone_label_hint">Instagram 2</string>
+    <string name="patch_clone_label_sub">השאר ריק כדי לשמור על השם של Instagram</string>
+    <string name="patch_clone_err_empty">הזן שם חבילה</string>
+    <string name="patch_clone_err_invalid">השתמש באותיות, מספרים ונקודות, כמו com.example.instagram</string>
+    <string name="patch_clone_err_official">זה Instagram הרשמי. בחר שם אחר.</string>
+    <string name="patch_clone_err_ours">השם הזה שייך ל-Eclipse 2.</string>
+    <string name="patch_clone_err_taken">אפליקציה אחרת בטלפון כבר משתמשת בשם הזה.</string>
+    <string name="patch_clone_update">מעדכן את העותק שלך בשם הזה. ההתחברות נשמרת.</string>
+    <string name="patch_clone_links">קישורים בעותק הזה</string>
+    <string name="patch_clone_links_sub">Android פותח קישורי instagram.com באפליקציה הרשמית. כדי לפתוח אותם כאן, הפעל את פתיחת קישורים נתמכים לעותק הזה.</string>
+    <string name="patch_clone_links_button">פתח הגדרות</string>
 </resources>

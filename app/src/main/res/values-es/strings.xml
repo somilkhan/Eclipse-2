@@ -639,4 +639,21 @@
     <string name="look_style">Style</string>
     <string name="glass_design">Glass design (Eclipse 2 style)</string>
     <string name="glass_design_sub">Brings back the old Eclipse 2 glass look: glass cards, a floating glass navigation pill, backdrop blur, iOS-style switches and glass dialogs. Off keeps the stock Eclipse 2 interface.</string>
+    <string name="patch_clone">Instalar como app aparte</string>
+    <string name="patch_clone_sub">Mantiene el Instagram oficial y añade un segundo</string>
+    <string name="patch_clone_limits">Algunas cosas se quedan con la app oficial: Iniciar sesión con Facebook y las llaves de acceso no funcionan (usa tu usuario y contraseña) y tu gestor de contraseñas puede pedirte que elijas tú la contraseña de Instagram. Los enlaces necesitan activar una opción tras instalar.</string>
+    <string name="patch_clone_root">En un teléfono con root, la copia usa el Eclipse 2 que lleva dentro, así que no cambia nada en LSPosed.</string>
+    <string name="patch_clone_pkg">Nombre del paquete</string>
+    <string name="patch_clone_label">Nombre en la pantalla de inicio</string>
+    <string name="patch_clone_label_hint">Instagram 2</string>
+    <string name="patch_clone_label_sub">Déjalo vacío para mantener el nombre de Instagram</string>
+    <string name="patch_clone_err_empty">Escribe un nombre de paquete</string>
+    <string name="patch_clone_err_invalid">Usa letras, números y puntos, como com.example.instagram</string>
+    <string name="patch_clone_err_official">Ese es el Instagram oficial. Elige otro nombre.</string>
+    <string name="patch_clone_err_ours">Ese nombre es de Eclipse 2.</string>
+    <string name="patch_clone_err_taken">Otra app de este teléfono ya usa ese nombre.</string>
+    <string name="patch_clone_update">Actualiza tu copia con este nombre. Mantienes la sesión.</string>
+    <string name="patch_clone_links">Enlaces en esta copia</string>
+    <string name="patch_clone_links_sub">Android abre los enlaces de instagram.com en la app oficial. Para abrirlos aquí, activa Abrir enlaces compatibles para esta copia.</string>
+    <string name="patch_clone_links_button">Abrir ajustes</string>
 </resources>

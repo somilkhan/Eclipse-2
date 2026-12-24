@@ -660,4 +660,21 @@
     <string name="look_style">Style</string>
     <string name="glass_design">Glass design (Eclipse 2 style)</string>
     <string name="glass_design_sub">Brings back the old Eclipse 2 glass look: glass cards, a floating glass navigation pill, backdrop blur, iOS-style switches and glass dialogs. Off keeps the stock Eclipse 2 interface.</string>
+    <string name="patch_clone">Εγκατάσταση ως ξεχωριστή εφαρμογή</string>
+    <string name="patch_clone_sub">Κρατά το επίσημο Instagram και προσθέτει ένα δεύτερο</string>
+    <string name="patch_clone_limits">Κάποια πράγματα μένουν στην επίσημη εφαρμογή: η σύνδεση με Facebook και τα passkeys δεν λειτουργούν (χρησιμοποίησε όνομα χρήστη και κωδικό), και η διαχείριση κωδικών μπορεί να σου ζητήσει να διαλέξεις μόνος σου τον κωδικό του Instagram. Οι σύνδεσμοι θέλουν έναν διακόπτη μετά την εγκατάσταση.</string>
+    <string name="patch_clone_root">Σε τηλέφωνο με root το αντίγραφο χρησιμοποιεί το ενσωματωμένο Eclipse 2, οπότε τίποτα δεν αλλάζει στο LSPosed.</string>
+    <string name="patch_clone_pkg">Όνομα πακέτου</string>
+    <string name="patch_clone_label">Όνομα στην αρχική οθόνη</string>
+    <string name="patch_clone_label_hint">Instagram 2</string>
+    <string name="patch_clone_label_sub">Αφήστε το κενό για να μείνει το όνομα του Instagram</string>
+    <string name="patch_clone_err_empty">Γράψτε ένα όνομα πακέτου</string>
+    <string name="patch_clone_err_invalid">Χρησιμοποιήστε γράμματα, αριθμούς και τελείες, π.χ. com.example.instagram</string>
+    <string name="patch_clone_err_official">Αυτό είναι το επίσημο Instagram. Διαλέξτε άλλο όνομα.</string>
+    <string name="patch_clone_err_ours">Αυτό το όνομα ανήκει στο Eclipse 2.</string>
+    <string name="patch_clone_err_taken">Άλλη εφαρμογή σε αυτό το τηλέφωνο χρησιμοποιεί ήδη αυτό το όνομα.</string>
+    <string name="patch_clone_update">Ενημερώνει το αντίγραφό σας με αυτό το όνομα. Μένετε συνδεδεμένοι.</string>
+    <string name="patch_clone_links">Σύνδεσμοι σε αυτό το αντίγραφο</string>
+    <string name="patch_clone_links_sub">Το Android ανοίγει τους συνδέσμους instagram.com στην επίσημη εφαρμογή. Για να ανοίγουν εδώ, ενεργοποίησε το Άνοιγμα υποστηριζόμενων συνδέσμων για αυτό το αντίγραφο.</string>
+    <string name="patch_clone_links_button">Άνοιγμα ρυθμίσεων</string>
 </resources>

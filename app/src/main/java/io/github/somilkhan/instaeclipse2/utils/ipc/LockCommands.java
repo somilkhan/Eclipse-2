@@ -105,7 +105,7 @@ public final class LockCommands {
     }
 
     private static boolean installed(Context ctx, String pkg) {
-        if (pkg == null || !io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.SUPPORTED_PACKAGES.contains(pkg)) return false;
+        if (pkg == null || !io.github.somilkhan.instaeclipse2.utils.core.KnownInstagrams.isKnown(ctx, pkg)) return false;
         try {
             ctx.getPackageManager().getPackageInfo(pkg, 0);
             return true;

@@ -53,6 +53,7 @@
     <string name="patch_note_remove">للنسخة المرقّعة توقيع مختلف، لذا يزيل Android النسخة الموجودة لديك أولًا. ثم تسجّل الدخول من جديد.</string>
     <string name="patch_note_restore_title">العودة إلى الأصل</string>
     <string name="patch_note_restore">أزل Instagram المرقّع ثم ثبّت Instagram من Play Store مرة أخرى.</string>
+    <string name="patch_note_restore_clone">أزل تثبيت النسخة. يبقى إنستغرام الرسمي كما هو.</string>
     <string name="patch_note_protect_title">إذا حذّرك Play Protect</string>
     <string name="patch_note_protect">لا يعرف التطبيقات الموقّعة على هاتفك. اضغط على مزيد من التفاصيل، ثم التثبيت على أي حال.</string>
     <string name="patch_copy_label">نسختك</string>

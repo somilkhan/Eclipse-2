@@ -366,6 +366,8 @@ Download the latest Eclipse 2 APK from [**GitHub Releases**](https://github.com/
 ### No root, in one tap (built in)
 
 > No extra app needed. Eclipse 2 patches Instagram for you. The patched app has its own signature, so the official Instagram has to be removed first.
+>
+> **Want to keep the official Instagram?** Turn on **Install as a separate app** and pick a name for the copy (the app suggests one). The copy installs next to the official Instagram, has its own login and settings, and patching again updates the same copy. In a copy, push notifications, sharing and downloads work; Log in with Facebook and passkeys don't work (use your username and password), and instagram.com links need the **Open supported links** switch for the copy. On a rooted phone a copy also uses the Eclipse 2 built into it, so nothing changes in LSPosed or Vector.
 
 1. **Install Eclipse 2** from the APK.
 2. **Open Patch Instagram.** In the Eclipse 2 app, go to Help and tap **No root: patch Instagram**.

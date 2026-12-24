@@ -659,4 +659,21 @@ Tetap di layar ini sampai selesai.</string>
     <string name="look_style">Style</string>
     <string name="glass_design">Glass design (Eclipse 2 style)</string>
     <string name="glass_design_sub">Brings back the old Eclipse 2 glass look: glass cards, a floating glass navigation pill, backdrop blur, iOS-style switches and glass dialogs. Off keeps the stock Eclipse 2 interface.</string>
+    <string name="patch_clone">Pasang sebagai aplikasi terpisah</string>
+    <string name="patch_clone_sub">Instagram resmi tetap ada, ditambah yang kedua</string>
+    <string name="patch_clone_limits">Beberapa hal tetap di aplikasi resmi: Masuk dengan Facebook dan kunci sandi tidak berfungsi (pakai nama pengguna dan kata sandi), dan pengelola kata sandi mungkin memintamu memilih sendiri kata sandi Instagram. Tautan butuh satu tombol dinyalakan setelah dipasang.</string>
+    <string name="patch_clone_root">Di ponsel yang di-root, salinan memakai Eclipse 2 bawaannya, jadi tidak ada yang berubah di LSPosed.</string>
+    <string name="patch_clone_pkg">Nama paket</string>
+    <string name="patch_clone_label">Nama di layar utama</string>
+    <string name="patch_clone_label_hint">Instagram 2</string>
+    <string name="patch_clone_label_sub">Biarkan kosong agar tetap memakai nama Instagram</string>
+    <string name="patch_clone_err_empty">Masukkan nama paket</string>
+    <string name="patch_clone_err_invalid">Pakai huruf, angka, dan titik, seperti com.example.instagram</string>
+    <string name="patch_clone_err_official">Itu Instagram resmi. Pilih nama lain.</string>
+    <string name="patch_clone_err_ours">Nama itu milik Eclipse 2.</string>
+    <string name="patch_clone_err_taken">Aplikasi lain di ponsel ini sudah memakai nama itu.</string>
+    <string name="patch_clone_update">Memperbarui salinan Anda dengan nama ini. Anda tetap masuk.</string>
+    <string name="patch_clone_links">Tautan di salinan ini</string>
+    <string name="patch_clone_links_sub">Android membuka tautan instagram.com di aplikasi resmi. Agar terbuka di sini, aktifkan Buka link yang didukung untuk salinan ini.</string>
+    <string name="patch_clone_links_button">Buka setelan</string>
 </resources>

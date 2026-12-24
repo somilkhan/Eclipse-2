@@ -53,6 +53,7 @@
     <string name="patch_note_remove">El parcheado tiene otra firma, así que Android quita primero el que tienes. Luego vuelves a iniciar sesión.</string>
     <string name="patch_note_restore_title">Volver atrás</string>
     <string name="patch_note_restore">Quita el Instagram parcheado e instala Instagram de nuevo desde Play Store.</string>
+    <string name="patch_note_restore_clone">Desinstala la copia. El Instagram oficial se queda como está.</string>
     <string name="patch_note_protect_title">Si Play Protect te avisa</string>
     <string name="patch_note_protect">No conoce las apps firmadas en tu propio teléfono. Toca Más detalles y luego Instalar de todos modos.</string>
     <string name="patch_copy_label">Tu copia</string>

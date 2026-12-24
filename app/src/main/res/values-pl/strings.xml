@@ -676,4 +676,21 @@ Pozostań na tym ekranie do zakończenia.</string>
     <string name="look_style">Style</string>
     <string name="glass_design">Glass design (Eclipse 2 style)</string>
     <string name="glass_design_sub">Brings back the old Eclipse 2 glass look: glass cards, a floating glass navigation pill, backdrop blur, iOS-style switches and glass dialogs. Off keeps the stock Eclipse 2 interface.</string>
+    <string name="patch_clone">Zainstaluj jako osobną aplikację</string>
+    <string name="patch_clone_sub">Zostawia oficjalny Instagram i dodaje drugi</string>
+    <string name="patch_clone_limits">Niektóre rzeczy zostają przy oficjalnej aplikacji: Logowanie przez Facebooka i klucze dostępu nie działają (użyj nazwy użytkownika i hasła), a menedżer haseł może poprosić cię o samodzielne wybranie hasła do Instagrama. Linki wymagają włączenia jednego przełącznika po instalacji.</string>
+    <string name="patch_clone_root">Na telefonie z rootem kopia używa wbudowanego Eclipse 2, więc w LSPosed nic się nie zmienia.</string>
+    <string name="patch_clone_pkg">Nazwa pakietu</string>
+    <string name="patch_clone_label">Nazwa na ekranie głównym</string>
+    <string name="patch_clone_label_hint">Instagram 2</string>
+    <string name="patch_clone_label_sub">Zostaw puste, by zachować nazwę Instagrama</string>
+    <string name="patch_clone_err_empty">Wpisz nazwę pakietu</string>
+    <string name="patch_clone_err_invalid">Użyj liter, cyfr i kropek, np. com.example.instagram</string>
+    <string name="patch_clone_err_official">To oficjalny Instagram. Wybierz inną nazwę.</string>
+    <string name="patch_clone_err_ours">Ta nazwa należy do Eclipse 2.</string>
+    <string name="patch_clone_err_taken">Inna aplikacja na tym telefonie już używa tej nazwy.</string>
+    <string name="patch_clone_update">Aktualizuje Twoją kopię o tej nazwie. Pozostajesz zalogowany.</string>
+    <string name="patch_clone_links">Linki w tej kopii</string>
+    <string name="patch_clone_links_sub">Android otwiera linki instagram.com w oficjalnej aplikacji. Aby otwierały się tutaj, włącz Otwieraj obsługiwane linki dla tej kopii.</string>
+    <string name="patch_clone_links_button">Otwórz ustawienia</string>
 </resources>

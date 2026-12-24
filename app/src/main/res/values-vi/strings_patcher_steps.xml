@@ -53,6 +53,7 @@
     <string name="patch_note_remove">Bản đã vá có chữ ký khác, nên Android gỡ bản bạn đang có trước. Sau đó bạn đăng nhập lại.</string>
     <string name="patch_note_restore_title">Quay lại bản gốc</string>
     <string name="patch_note_restore">Gỡ Instagram đã vá và cài lại Instagram từ Play Store.</string>
+    <string name="patch_note_restore_clone">Gỡ cài đặt bản sao. Instagram chính thức vẫn giữ nguyên.</string>
     <string name="patch_note_protect_title">Nếu Play Protect cảnh báo</string>
     <string name="patch_note_protect">Nó không biết các ứng dụng được ký trên chính điện thoại của bạn. Chạm Thông tin chi tiết khác, rồi Vẫn cài đặt.</string>
     <string name="patch_copy_label">Bản sao của bạn</string>

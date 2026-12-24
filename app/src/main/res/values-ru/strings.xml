@@ -636,4 +636,21 @@
     <string name="look_style">Style</string>
     <string name="glass_design">Glass design (Eclipse 2 style)</string>
     <string name="glass_design_sub">Brings back the old Eclipse 2 glass look: glass cards, a floating glass navigation pill, backdrop blur, iOS-style switches and glass dialogs. Off keeps the stock Eclipse 2 interface.</string>
+    <string name="patch_clone">Установить как отдельное приложение</string>
+    <string name="patch_clone_sub">Официальный Instagram остаётся, добавляется второй</string>
+    <string name="patch_clone_limits">Кое-что остаётся за официальным приложением: вход через Facebook и ключи доступа не работают (входите по имени пользователя и паролю), а менеджер паролей может попросить выбрать пароль Instagram вручную. Для ссылок после установки нужно включить один переключатель.</string>
+    <string name="patch_clone_root">На телефоне с root копия использует встроенный в неё Eclipse 2, поэтому в LSPosed ничего менять не нужно.</string>
+    <string name="patch_clone_pkg">Имя пакета</string>
+    <string name="patch_clone_label">Название на главном экране</string>
+    <string name="patch_clone_label_hint">Instagram 2</string>
+    <string name="patch_clone_label_sub">Оставьте пустым, чтобы сохранить название Instagram</string>
+    <string name="patch_clone_err_empty">Введите имя пакета</string>
+    <string name="patch_clone_err_invalid">Буквы, цифры и точки, например com.example.instagram</string>
+    <string name="patch_clone_err_official">Это официальный Instagram. Выберите другое имя.</string>
+    <string name="patch_clone_err_ours">Это имя принадлежит Eclipse 2.</string>
+    <string name="patch_clone_err_taken">Другое приложение на этом телефоне уже использует это имя.</string>
+    <string name="patch_clone_update">Обновит вашу копию с этим именем. Вход сохранится.</string>
+    <string name="patch_clone_links">Ссылки в этой копии</string>
+    <string name="patch_clone_links_sub">Android открывает ссылки instagram.com в официальном приложении. Чтобы они открывались здесь, включите Открывать поддерживаемые ссылки для этой копии.</string>
+    <string name="patch_clone_links_button">Открыть настройки</string>
 </resources>

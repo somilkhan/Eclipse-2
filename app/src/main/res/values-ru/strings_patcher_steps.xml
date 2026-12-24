@@ -53,6 +53,7 @@
     <string name="patch_note_remove">У пропатченного другая подпись, поэтому Android сначала удаляет ваш. Затем войдите снова.</string>
     <string name="patch_note_restore_title">Как вернуться</string>
     <string name="patch_note_restore">Удалите пропатченный Instagram и снова установите Instagram из Play Store.</string>
+    <string name="patch_note_restore_clone">Удалите копию. Официальный Instagram останется как есть.</string>
     <string name="patch_note_protect_title">Если Play Protect предупреждает</string>
     <string name="patch_note_protect">Он не знает приложений, подписанных на вашем телефоне. Нажмите «Подробнее», затем «Все равно установить».</string>
     <string name="patch_copy_label">Ваша копия</string>

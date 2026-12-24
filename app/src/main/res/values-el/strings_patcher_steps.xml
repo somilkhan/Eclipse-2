@@ -53,6 +53,7 @@
     <string name="patch_note_remove">Αυτό με patch έχει άλλη υπογραφή, οπότε το Android αφαιρεί πρώτα αυτό που έχετε. Μετά συνδέεστε ξανά.</string>
     <string name="patch_note_restore_title">Επιστροφή στο αρχικό</string>
     <string name="patch_note_restore">Αφαιρέστε το Instagram με patch και εγκαταστήστε ξανά το Instagram από το Play Store.</string>
+    <string name="patch_note_restore_clone">Απεγκατέστησε το αντίγραφο. Το επίσημο Instagram μένει όπως είναι.</string>
     <string name="patch_note_protect_title">Αν σας προειδοποιήσει το Play Protect</string>
     <string name="patch_note_protect">Δεν γνωρίζει εφαρμογές υπογεγραμμένες στο δικό σας τηλέφωνο. Πατήστε Περισσότερες λεπτομέρειες και μετά Εγκατάσταση ούτως ή άλλως.</string>
     <string name="patch_copy_label">Το αντίγραφό σας</string>

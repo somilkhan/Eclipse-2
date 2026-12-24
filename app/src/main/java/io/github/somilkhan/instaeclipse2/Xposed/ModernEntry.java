@@ -13,7 +13,7 @@ import dalvik.system.PathClassLoader;
 import io.github.libxposed.api.XposedModule;
 import io.github.somilkhan.instaeclipse2.ota.HostBridge;
 import io.github.somilkhan.instaeclipse2.ota.Ota;
-import io.github.somilkhan.instaeclipse2.utils.core.CommonUtils;
+import io.github.somilkhan.instaeclipse2.utils.core.KnownInstagrams;
 
 /**
  * Entry for libxposed API 101/102 frameworks (Vector 2.2+), listed in
@@ -33,16 +33,31 @@ public class ModernEntry extends XposedModule {
     public void onModuleLoaded(@NonNull ModuleLoadedParam param) {
         processName = param.getProcessName();
         BackgroundVerifier.turnOff(this);
-        PatchedAppInfoGuard.install(this);
+        // Only the built-in copy: under LSPosed/Vector (a patched copy that is also ticked there)
+        // the hook would come before the first factory is made and keep Android's empty default,
+        // so the patch loader and Instagram's own classes would never load.
+        if (KnownInstagrams.builtIn(getModuleApplicationInfo().sourceDir)) PatchedAppInfoGuard.install(this);
     }
 
     @Override
     public void onPackageReady(@NonNull PackageReadyParam param) {
         String pkg = param.getPackageName();
-        // Only Instagram's main process; the helpers never show our features.
-        if (started || !CommonUtils.SUPPORTED_PACKAGES.contains(pkg) || (processName != null && !processName.equals(pkg))) return;
+        // Only Instagram's main process (any package name, see KnownInstagrams); the helpers
+        // never show our features.
+        if (started || !KnownInstagrams.isInstagramHost(pkg, param.getApplicationInfo())
+                || (processName != null && !processName.equals(pkg))) return;
         started = true;
         ApplicationInfo self = getModuleApplicationInfo();
+        // A patched copy (module built in) that is also ticked in LSPosed/Vector: the framework's
+        // copy of us only sees the patch loader's class loader, not Instagram's code, so the
+        // built-in one starts and this one stays out (no claim, no hooks).
+        if (KnownInstagrams.patchedHost(param.getApplicationInfo()) && !KnownInstagrams.builtIn(self.sourceDir)) {
+            android.util.Log.i("Eclipse 2", "patched copy " + pkg + ": its built-in Eclipse 2 starts, not this one");
+            return;
+        }
+        // Two class loaders can still both get here (two built-in loads): only the first starts;
+        // an update loaded below runs under this claim.
+        if (!KnownInstagrams.claimProcess("ModernEntry " + pkg)) return;
         Ota.Picked update = Ota.pick(param.getApplicationInfo());
         if (update != null && !startUpdate(update, self, param)) update = null;
         if (update == null) Boot.start(this, processName, self.sourceDir, self.nativeLibraryDir,

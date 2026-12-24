@@ -48,7 +48,7 @@ public final class ConversationMenuHook {
         XposedBridge.hookAllMethods(Activity.class, "onPostResume", new XC_MethodHook() {
             @Override protected void afterHookedMethod(MethodHookParam p) {
                 Activity a = (Activity) p.thisObject;
-                if (!io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.SUPPORTED_PACKAGES.contains(a.getPackageName())) return;
+                if (!io.github.somilkhan.instaeclipse2.utils.core.KnownInstagrams.isInstagramHost(a.getPackageName(), a.getApplicationInfo())) return;
                 register(a);
             }
         });

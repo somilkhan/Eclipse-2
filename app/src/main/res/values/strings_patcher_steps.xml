@@ -53,6 +53,7 @@
     <string name="patch_note_remove">The patched one has a different signature, so Android removes the one you have first. You then sign in again.</string>
     <string name="patch_note_restore_title">Going back</string>
     <string name="patch_note_restore">Remove the patched Instagram and install Instagram from the Play Store again.</string>
+    <string name="patch_note_restore_clone">Uninstall the copy. The official Instagram stays as it is.</string>
     <string name="patch_note_protect_title">If Play Protect warns you</string>
     <string name="patch_note_protect">It doesn\'t know apps signed on your own phone. Tap More details, then Install anyway.</string>
     <string name="patch_copy_label">Your copy</string>

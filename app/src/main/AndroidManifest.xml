@@ -278,6 +278,13 @@
         <package android:name="com.instagram2.android" />
         <package android:name="com.instagramclone.android" />
         <package android:name="com.instaclone.android" />
+        <!-- Instagram under a name the user picked ("Install as a separate app"): Android doesn't
+             let us see an app just because we installed it, so look for Instagram's own story
+             share screen, which only Instagram has. No package list and no QUERY_ALL_PACKAGES. -->
+        <intent>
+            <action android:name="com.instagram.share.ADD_TO_STORY" />
+            <data android:mimeType="image/*" />
+        </intent>
     </queries>
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Reads whether the network is metered before downloading cosmetics or an update. -->

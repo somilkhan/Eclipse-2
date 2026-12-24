@@ -637,4 +637,21 @@
     <string name="look_style">Style</string>
     <string name="glass_design">Glass design (Eclipse 2 style)</string>
     <string name="glass_design_sub">Brings back the old Eclipse 2 glass look: glass cards, a floating glass navigation pill, backdrop blur, iOS-style switches and glass dialogs. Off keeps the stock Eclipse 2 interface.</string>
+    <string name="patch_clone">Ayrı tətbiq kimi quraşdır</string>
+    <string name="patch_clone_sub">Rəsmi Instagram qalır, ikincisi əlavə olunur</string>
+    <string name="patch_clone_limits">Bəzi şeylər rəsmi tətbiqdə qalır: Facebook ilə giriş və giriş açarları işləmir (istifadəçi adı və şifrədən istifadə edin), şifrə meneceriniz Instagram şifrəsini özünüz seçməyinizi istəyə bilər. Keçidlər üçün quraşdırmadan sonra bir seçimi yandırmaq lazımdır.</string>
+    <string name="patch_clone_root">Root olunmuş telefonda nüsxə öz içindəki Eclipse 2-dən istifadə edir, ona görə LSPosed-də heç nə dəyişmir.</string>
+    <string name="patch_clone_pkg">Paket adı</string>
+    <string name="patch_clone_label">Əsas ekrandakı ad</string>
+    <string name="patch_clone_label_hint">Instagram 2</string>
+    <string name="patch_clone_label_sub">Instagram-ın öz adı qalsın deyə boş buraxın</string>
+    <string name="patch_clone_err_empty">Paket adını daxil edin</string>
+    <string name="patch_clone_err_invalid">Hərf, rəqəm və nöqtədən istifadə edin, məsələn com.example.instagram</string>
+    <string name="patch_clone_err_official">Bu, rəsmi Instagram-dır. Başqa ad seçin.</string>
+    <string name="patch_clone_err_ours">Bu ad Eclipse 2-ə məxsusdur.</string>
+    <string name="patch_clone_err_taken">Bu telefonda başqa tətbiq artıq bu addan istifadə edir.</string>
+    <string name="patch_clone_update">Bu adlı nüsxənizi yeniləyir. Girişiniz qalır.</string>
+    <string name="patch_clone_links">Bu nüsxədə keçidlər</string>
+    <string name="patch_clone_links_sub">Android instagram.com keçidlərini rəsmi tətbiqdə açır. Onları burada açmaq üçün bu nüsxə üçün Dəstəklənən keçidləri aç seçimini yandırın.</string>
+    <string name="patch_clone_links_button">Ayarları aç</string>
 </resources>

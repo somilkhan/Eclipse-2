@@ -570,4 +570,21 @@ Resta su questa schermata fino al termine.</string>
     <string name="look_style">Style</string>
     <string name="glass_design">Glass design (Eclipse 2 style)</string>
     <string name="glass_design_sub">Brings back the old Eclipse 2 glass look: glass cards, a floating glass navigation pill, backdrop blur, iOS-style switches and glass dialogs. Off keeps the stock Eclipse 2 interface.</string>
+    <string name="patch_clone">Installa come app separata</string>
+    <string name="patch_clone_sub">Tiene l\'Instagram ufficiale e ne aggiunge un secondo</string>
+    <string name="patch_clone_limits">Alcune cose restano all\'app ufficiale: Accedi con Facebook e le passkey non funzionano (usa nome utente e password) e il gestore delle password potrebbe chiederti di scegliere tu la password di Instagram. I link richiedono un interruttore dopo l\'installazione.</string>
+    <string name="patch_clone_root">Su un telefono con root la copia usa l\'Eclipse 2 integrato, quindi in LSPosed non cambia nulla.</string>
+    <string name="patch_clone_pkg">Nome del pacchetto</string>
+    <string name="patch_clone_label">Nome nella schermata Home</string>
+    <string name="patch_clone_label_hint">Instagram 2</string>
+    <string name="patch_clone_label_sub">Lascia vuoto per tenere il nome di Instagram</string>
+    <string name="patch_clone_err_empty">Inserisci un nome del pacchetto</string>
+    <string name="patch_clone_err_invalid">Usa lettere, numeri e punti, come com.example.instagram</string>
+    <string name="patch_clone_err_official">Questo è l\'Instagram ufficiale. Scegli un altro nome.</string>
+    <string name="patch_clone_err_ours">Questo nome appartiene a Eclipse 2.</string>
+    <string name="patch_clone_err_taken">Un\'altra app su questo telefono usa già questo nome.</string>
+    <string name="patch_clone_update">Aggiorna la tua copia con questo nome. Resti connesso.</string>
+    <string name="patch_clone_links">Link in questa copia</string>
+    <string name="patch_clone_links_sub">Android apre i link di instagram.com nell\'app ufficiale. Per aprirli qui, attiva Apri link supportati per questa copia.</string>
+    <string name="patch_clone_links_button">Apri impostazioni</string>
 </resources>

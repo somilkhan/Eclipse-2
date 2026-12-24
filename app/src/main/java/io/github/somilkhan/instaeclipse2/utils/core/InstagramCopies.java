@@ -84,7 +84,7 @@ public final class InstagramCopies {
     private static int show(Context ctx, String pkg) {
         SharedPreferences store = store(ctx);
         Set<String> others = new HashSet<>();
-        for (String other : CommonUtils.SUPPORTED_PACKAGES)
+        for (String other : KnownInstagrams.all(ctx))
             if (!other.equals(pkg)) others.addAll(part(store, other + "|").keySet());
         String before = store.getString(FOLLOWING, null);
         SharedPreferences cache = CommonUtils.companionCache(ctx);
@@ -139,7 +139,7 @@ public final class InstagramCopies {
         synchronized (LOCK) {
             SharedPreferences store = store(ctx);
             int known = 0;
-            for (String pkg : CommonUtils.SUPPORTED_PACKAGES)
+            for (String pkg : KnownInstagrams.all(ctx))
                 if (!part(store, pkg + "|").isEmpty() && ++known > 1) return CommonUtils.activeInstagramPackage(ctx);
             return null;
         }

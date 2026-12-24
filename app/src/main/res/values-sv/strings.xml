@@ -636,4 +636,21 @@ Stanna på den här skärmen tills det är klart.</string>
     <string name="look_style">Style</string>
     <string name="glass_design">Glass design (Eclipse 2 style)</string>
     <string name="glass_design_sub">Brings back the old Eclipse 2 glass look: glass cards, a floating glass navigation pill, backdrop blur, iOS-style switches and glass dialogs. Off keeps the stock Eclipse 2 interface.</string>
+    <string name="patch_clone">Installera som separat app</string>
+    <string name="patch_clone_sub">Behåller officiella Instagram och lägger till ett till</string>
+    <string name="patch_clone_limits">Vissa saker stannar hos den officiella appen: Logga in med Facebook och nyckelkoder fungerar inte (använd användarnamn och lösenord), och din lösenordshanterare kan be dig välja Instagram-lösenordet själv. Länkar kräver ett reglage efter installationen.</string>
+    <string name="patch_clone_root">På en rootad telefon använder kopian sitt inbyggda Eclipse 2, så inget ändras i LSPosed.</string>
+    <string name="patch_clone_pkg">Paketnamn</string>
+    <string name="patch_clone_label">Namn på hemskärmen</string>
+    <string name="patch_clone_label_hint">Instagram 2</string>
+    <string name="patch_clone_label_sub">Lämna tomt för att behålla Instagrams namn</string>
+    <string name="patch_clone_err_empty">Ange ett paketnamn</string>
+    <string name="patch_clone_err_invalid">Använd bokstäver, siffror och punkter, som com.example.instagram</string>
+    <string name="patch_clone_err_official">Det är officiella Instagram. Välj ett annat namn.</string>
+    <string name="patch_clone_err_ours">Det namnet tillhör Eclipse 2.</string>
+    <string name="patch_clone_err_taken">En annan app på telefonen använder redan det namnet.</string>
+    <string name="patch_clone_update">Uppdaterar din kopia med det här namnet. Du förblir inloggad.</string>
+    <string name="patch_clone_links">Länkar i den här kopian</string>
+    <string name="patch_clone_links_sub">Android öppnar instagram.com-länkar i den officiella appen. För att öppna dem här, slå på Öppna länkar som stöds för den här kopian.</string>
+    <string name="patch_clone_links_button">Öppna inställningar</string>
 </resources>

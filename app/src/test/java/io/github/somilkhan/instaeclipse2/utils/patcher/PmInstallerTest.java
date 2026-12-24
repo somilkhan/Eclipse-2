@@ -57,7 +57,7 @@ public class PmInstallerTest {
 
     @Test public void allPartsGoIntoOneSession() throws Exception {
         assertNull(install());
-        assertEquals(Arrays.asList("pm install-create -r --user 10 -S 400", "write 77 base.apk 0.apk",
+        assertEquals(Arrays.asList("pm install-create -r -i io.github.somilkhan.instaeclipse2 --user 10 -S 400", "write 77 base.apk 0.apk",
                 "write 77 split.apk 1.apk", "pm install-commit 77"), ran);
         assertEquals(Arrays.asList(75, 100), percents);
     }
