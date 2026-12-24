@@ -56,6 +56,8 @@ public final class VoiceWaveHook {
     private static float shadeW;
     private static PowerManager pm;
     private static volatile boolean loggedDraw, loggedFailure;
+    /** True while our own recorded draw runs: some frameworks run the hook again for it, which must not touch the shared recorder. */
+    private static boolean recording;
 
     static {
         for (Paint p : new Paint[]{SHADOW, BODY, SHADE, GLINT}) {
@@ -73,9 +75,11 @@ public final class VoiceWaveHook {
                 protected void beforeHookedMethod(MethodHookParam param) {
                     int style = FeatureFlags.seekBarDesign(FeatureFlags.seekBarVoice);
                     if (style <= 0 || !(param.args[0] instanceof Canvas)) return;
+                    if (recording || param.args[0] == REC) return;   // re-entered from our own replay: let the original run
                     JitGuard.tick(param.method);
                     View v = (View) param.thisObject;
                     Canvas real = (Canvas) param.args[0];
+                    recording = true;
                     try {
                         REC.begin(real);
                         XposedBridge.invokeOriginalMethod(param.method, v, new Object[]{REC});
@@ -88,6 +92,8 @@ public final class VoiceWaveHook {
                             loggedFailure = true;
                             ModuleLog.line(TAG + "draw failed, using Instagram's wave: " + t);
                         }
+                    } finally {
+                        recording = false;
                     }
                 }
             });
