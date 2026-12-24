@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="feat_group_social">Socialt</string>
     <string name="menu_feed">Flöde</string>
     <string name="menu_navigation">Navigering</string>
     <string name="menu_messages">Meddelanden</string>

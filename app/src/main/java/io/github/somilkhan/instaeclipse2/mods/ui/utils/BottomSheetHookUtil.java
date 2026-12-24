@@ -61,13 +61,13 @@ public class BottomSheetHookUtil {
             }
 
         } catch (Throwable e) {
-            ModuleLog.line("(Eclipse 2 | BottomSheet): ❌ DexKit exception: " + e.getMessage());
+            ModuleLog.error("(Eclipse 2 | BottomSheet): ❌ DexKit exception: " + e.getMessage());
         }
     }
 
     private static void hookMethod(Method reflectMethod) {
         // This getter is called on every navigation action, layout pass, and scroll
-        // event — it is a hot path. We do NOT post any work to the main thread here.
+        // event - it is a hot path. We do NOT post any work to the main thread here.
         // onCreate and onResume hooks are responsible for all UI setup and ghost emoji
         // updates. This hook exists only to locate the method; its body is intentionally
         // empty to avoid any per-call overhead.
@@ -75,8 +75,8 @@ public class BottomSheetHookUtil {
             XposedBridge.hookMethod(reflectMethod, new XC_MethodHook() { });
         } catch (Throwable t) {
             // Never let a failed hook install kill the host process (this runs
-            // on the background InstaEclipse-Init thread during startup).
-            ModuleLog.line("(Eclipse 2 | BottomSheet): ❌ Hook failed: " + t);
+            // on the background Eclipse 2-Init thread during startup).
+            ModuleLog.error("(Eclipse 2 | BottomSheet): ❌ Hook failed: " + t);
             return;
         }
         ModuleLog.line("(Eclipse 2 | BottomSheet): ✅ Hooked: " + reflectMethod.getDeclaringClass().getName() + "." + reflectMethod.getName());

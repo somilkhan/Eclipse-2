@@ -50,7 +50,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 public final class StoryTrayHook {
 
     private static final String SPINNER = "com.instagram.ui.widget.gradientspinner.GradientSpinner";
-    private static final String TAG = "(Eclipse2|StoryTray) ";
+    private static final String TAG = "(Eclipse 2 | StoryTray) ";
     /** Precompiled colour shape for {@link #parseColors}; {@code String.matches} recompiles per call. */
     private static final Pattern COLOR_VALUE = Pattern.compile("#?[0-9A-Fa-f]{6}");
     /** Tag on the tray list: its height before scaling. */
@@ -110,9 +110,9 @@ public final class StoryTrayHook {
             if (hooked > 0) FeatureStatusTracker.setHooked("StoryRingColor");
             else ModuleLog.line(TAG + "❌ ring gradient factory not found");
             // NOTE (457 dex xref): the View ring's measured path does not go through the
-            // LinearGradient-returning factory above. Its void twin — same parameter shape
+            // LinearGradient-returning factory above. Its void twin - same parameter shape
             // (float[], float[], float[], int[], int, int), building the gradient itself and
-            // storing it — is called from onMeasure and the ring-spec setters on every layout,
+            // storing it - is called from onMeasure and the ring-spec setters on every layout,
             // while the factory is reached only from a rare state setter and one onDraw branch.
             // The twin is matched by that exact shape (exactly one hit, otherwise inert above).
             // The Compose brush factories that build their gradients are hooked in
@@ -120,7 +120,7 @@ public final class StoryTrayHook {
             // home tray on device (0 diag hits across cold starts), which is why this View
             // apply path is the layer that replaces colours there.
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ ring: " + t);
+            ModuleLog.error(TAG + "❌ ring: " + t);
         }
     }
 
@@ -157,7 +157,7 @@ public final class StoryTrayHook {
      * every skip logs one first-hit diagnostic.
      */
     private static void applyLegacyRingColors(XC_MethodHook.MethodHookParam param, int arg, String label) {
-        int[] custom = parseColors(FeatureFlags.storyRingColor);
+        int[] custom = customColors();
         if (custom == null) {
             if (trayWasApplied) {
                 trayWasApplied = false;
@@ -169,11 +169,11 @@ public final class StoryTrayHook {
             return;
         }
         if (arg < 0 || arg >= param.args.length || !(param.args[arg] instanceof int[] colors) || colors.length == 0) {
-            logTrayDiag("colors-shape", label + " arg=" + arg + " value=" + shapeOf(arg >= 0 && arg < param.args.length ? param.args[arg] : null));
+            if (!trayDiagSeen.contains("colors-shape")) logTrayDiag("colors-shape", label + " arg=" + arg + " value=" + shapeOf(arg >= 0 && arg < param.args.length ? param.args[arg] : null));
             return;
         }
         if (isCloseFriends(colors)) {
-            logTrayDiag("close-friends", label + " count=" + colors.length);
+            if (!trayDiagSeen.contains("close-friends")) logTrayDiag("close-friends", label + " count=" + colors.length);
             return;
         }
         param.args[arg] = spread(custom, colors.length);
@@ -202,8 +202,8 @@ public final class StoryTrayHook {
     // the shader on the brush, so swapping colours only inside the shader factory can miss
     // the tray entirely (the cached shader is reused on every later draw). The node hook
     // below therefore runs on every draw: it rewrites the colour elements of the brush's
-    // spec — the spec is the brush field whose class holds exactly two list fields (colours
-    // and stops) and two long fields — to the user's colours, keeping each element's low
+    // spec - the spec is the brush field whose class holds exactly two list fields (colours
+    // and stops) and two long fields - to the user's colours, keeping each element's low
     // bits, and clears the brush's cached shader/size/holder so the next draw rebuilds the
     // shader from the rewritten spec. Close Friends greens are left alone, and clearing the
     // setting restores the saved original element values.
@@ -220,9 +220,10 @@ public final class StoryTrayHook {
 
     private static volatile boolean composeFailureLogged;
     private static volatile boolean composeReplacementLogged;
-    private static final Set<String> factoryDiagSeen = Collections.synchronizedSet(new HashSet<String>());
+    private static final Set<String> factoryDiagSeen = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static volatile String cachedRingValue;
     private static volatile int[] cachedRingColors;
+    private static volatile boolean cachedRingParsed;
 
     private static void installCompose(DexKitBridge bridge, ClassLoader cl) {
         try {
@@ -242,7 +243,7 @@ public final class StoryTrayHook {
             }
             installComposeNode(cl);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "compose ring: " + t);
+            ModuleLog.error(TAG + "compose ring: " + t);
         }
     }
 
@@ -272,7 +273,7 @@ public final class StoryTrayHook {
                 } catch (Throwable t) {
                     if (!composeFailureLogged) {
                         composeFailureLogged = true;
-                        ModuleLog.line(TAG + "compose ring brush skipped: " + t);
+                        ModuleLog.error(TAG + "compose ring brush skipped: " + t);
                     }
                 }
             }
@@ -291,17 +292,20 @@ public final class StoryTrayHook {
      * colour-element shape, or Close Friends greens are left as they were.
      */
     private static void applyComposeColors(XC_MethodHook.MethodHookParam param, String label) {
-        if (label != null && factoryDiagSeen.add(label)) {
+        if (label != null && !factoryDiagSeen.contains(label) && factoryDiagSeen.add(label)) {
             Object c0 = param.args.length > 0 ? param.args[0] : null;
             Object c1 = param.args.length > 1 ? param.args[1] : null;
             ModuleLog.line(TAG + "compose ring brush factory call " + label
                     + " colors=" + shapeOf(c0) + " stops=" + shapeOf(c1));
         }
+        // Every Compose gradient in the app is built here (chat theme headers too), so only
+        // calls made while a story ring node draws are recoloured.
+        if (!inRingDraw()) return;
         int[] custom = customColors();
         if (custom == null || param.args.length < 2) return;
         if (!(param.args[0] instanceof List<?> colors) || colors.isEmpty()) return;
         // Stops sanity only: a present stops argument must be a non-empty list. Its values
-        // and size are not compared — the factory identity already identifies the call, and
+        // and size are not compared - the factory identity already identifies the call, and
         // the replacement preserves the colour count/shape, so the stops stay as passed.
         if (param.args[1] != null
                 && !(param.args[1] instanceof List<?> stops && !stops.isEmpty())) return;
@@ -317,7 +321,7 @@ public final class StoryTrayHook {
     }
 
     /** ARGB per element, or null when an element is not a boxed/wrapped packed color understood here. */
-    private static int[] toArgbColors(List<?> colors) {
+    public static int[] toArgbColors(List<?> colors) {
         int[] out = new int[colors.size()];
         for (int i = 0; i < colors.size(); i++) {
             Integer argb = toArgbColor(colors.get(i));
@@ -380,8 +384,8 @@ public final class StoryTrayHook {
     //
     // Dex evidence on the current build: the ring node class is the one named in NODE_CLASS
     // (its descriptor appears in the app's dex string pools). Its draw method is its only
-    // non-static void method with one parameter; it reads the node's brush field — the one
-    // field whose type declares a Shader field — and passes that brush to the draw lambda.
+    // non-static void method with one parameter; it reads the node's brush field - the one
+    // field whose type declares a Shader field - and passes that brush to the draw lambda.
     // The brush's spec field is the one whose type holds exactly two list fields and two
     // long fields; of those lists the colours are the one whose elements parse as packed
     // colours (the stops list holds floating point numbers). Node, brush, spec and colour
@@ -404,7 +408,7 @@ public final class StoryTrayHook {
     private static volatile boolean nodeRestoreLogged;
     private static volatile boolean nodeShapeLogged;
     /** One diagnostic line per skip reason per process, so a device retest shows why the node path was skipped instead of passing silently. */
-    private static final Set<String> nodeDiagSeen = Collections.synchronizedSet(new HashSet<String>());
+    private static final Set<String> nodeDiagSeen = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static volatile Class<?> nodeBrushClass;
     private static volatile Field nodeBrushField;
     private static volatile Field brushSpecField;
@@ -417,10 +421,11 @@ public final class StoryTrayHook {
     private static int[] customColors() {
         String value = FeatureFlags.storyRingColor;
         int[] cached = cachedRingColors;
-        if (value != null && cached != null && value.equals(cachedRingValue)) return cached;
+        if (java.util.Objects.equals(value, cachedRingValue) && cachedRingParsed) return cached;   // also "no colours"
         int[] parsed = parseColors(value);
         cachedRingValue = value;
         cachedRingColors = parsed;
+        cachedRingParsed = true;
         return parsed;
     }
 
@@ -432,6 +437,13 @@ public final class StoryTrayHook {
             return "List" + list.size() + "/" + elem;
         }
         return value.getClass().getSimpleName();
+    }
+
+    /** Story ring node draws in progress on this thread; the shared Compose gradient hooks only act inside one. */
+    private static final ThreadLocal<int[]> RING_DRAW_DEPTH = ThreadLocal.withInitial(() -> new int[1]);
+
+    private static boolean inRingDraw() {
+        return RING_DRAW_DEPTH.get()[0] > 0;
     }
 
     private static void installComposeNode(ClassLoader cl) {
@@ -477,11 +489,19 @@ public final class StoryTrayHook {
             XposedBridge.hookMethod(drawMethod, new XC_MethodHook() {
                 @Override
                 protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
+                    int[] depth = RING_DRAW_DEPTH.get();
+                    depth[0]++;
                     try {
                         applyNodeColors(param.thisObject);
                     } catch (Throwable t) {
                         logNodeFailure(t);
                     }
+                }
+
+                @Override
+                protected void afterHookedMethod(MethodHookParam param) {
+                    int[] depth = RING_DRAW_DEPTH.get();
+                    if (depth[0] > 0) depth[0]--;
                 }
             });
             FeatureStatusTracker.setHooked("StoryRingColor");
@@ -489,14 +509,14 @@ public final class StoryTrayHook {
                     + nodeClass.getSimpleName() + "." + drawMethod.getName() + ")");
             installComposeShaderHook(brushField.getType());
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "compose ring node: " + t);
+            ModuleLog.error(TAG + "compose ring node: " + t);
         }
     }
 
     private static void logNodeFailure(Throwable t) {
         if (!nodeFailureLogged) {
             nodeFailureLogged = true;
-            ModuleLog.line(TAG + "compose ring node skipped: " + t);
+            ModuleLog.error(TAG + "compose ring node skipped: " + t);
         }
     }
 
@@ -621,22 +641,25 @@ public final class StoryTrayHook {
             ModuleLog.line(TAG + "compose ring node shader hook=1 ("
                     + create.getDeclaringClass().getSimpleName() + "." + create.getName() + ")");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "compose ring node shader hook: " + t);
+            ModuleLog.error(TAG + "compose ring node shader hook: " + t);
         }
     }
 
-    /** Shader-create entry: same spec rewriting as the draw hook, but no cache clearing — the create step itself is about to rebuild and store the shader. */
+    /** Shader-create entry: same spec rewriting as the draw hook, but no cache clearing - the create step itself is about to rebuild and store the shader. */
     private static void applyBrushFromShaderHook(Object brush) {
-        logNodeDiag("shader-entry", "brush=" + (brush == null ? "null" : brush.getClass().getSimpleName()));
+        // The brush class is Compose's shared linear gradient brush, also used by chat theme
+        // headers; only shaders built during a story ring node draw are touched.
+        if (!inRingDraw()) return;
+        if (!nodeDiagSeen.contains("shader-entry")) logNodeDiag("shader-entry", "brush=" + (brush == null ? "null" : brush.getClass().getSimpleName()));
         Field specField = brushSpecField;
         Class<?> brushClass = nodeBrushClass;
         if (brush == null || specField == null || brushClass == null) {
-            logNodeDiag("shader-unresolved", "brush=" + (brush != null)
+            if (!nodeDiagSeen.contains("shader-unresolved")) logNodeDiag("shader-unresolved", "brush=" + (brush != null)
                     + " specField=" + (specField != null) + " brushClass=" + (brushClass != null));
             return;
         }
         if (brush.getClass() != brushClass) {
-            logNodeDiag("shader-other-brush", "brush=" + brush.getClass().getSimpleName()
+            if (!nodeDiagSeen.contains("shader-other-brush")) logNodeDiag("shader-other-brush", "brush=" + brush.getClass().getSimpleName()
                     + " want=" + brushClass.getSimpleName());
             return;
         }
@@ -649,7 +672,7 @@ public final class StoryTrayHook {
             return;
         }
         if (spec == null) {
-            logNodeDiag("shader-spec-null", "brush=" + brush.getClass().getSimpleName());
+            if (!nodeDiagSeen.contains("shader-spec-null")) logNodeDiag("shader-spec-null", "brush=" + brush.getClass().getSimpleName());
             return;
         }
         applyBrushColors(brush, spec, false);
@@ -665,11 +688,13 @@ public final class StoryTrayHook {
      * first-hit {@code compose ring node diag ...} line so a device retest shows the reason.
      */
     private static void applyNodeColors(Object node) {
-        logNodeDiag("avb-entry", "node=" + (node == null ? "null" : node.getClass().getSimpleName()));
+        // Runs on every ring draw: nothing to do without own colours unless old ones need putting back.
+        if (customColors() == null && nodeOriginals.isEmpty()) return;
+        if (!nodeDiagSeen.contains("avb-entry")) logNodeDiag("avb-entry", "node=" + (node == null ? "null" : node.getClass().getSimpleName()));
         Field brushField = nodeBrushField;
         Field specField = brushSpecField;
         if (node == null || brushField == null || specField == null) {
-            logNodeDiag("unresolved", "node=" + (node != null)
+            if (!nodeDiagSeen.contains("unresolved")) logNodeDiag("unresolved", "node=" + (node != null)
                     + " brushField=" + (brushField != null) + " specField=" + (specField != null));
             return;
         }
@@ -683,7 +708,7 @@ public final class StoryTrayHook {
             return;
         }
         if (brush == null) {
-            logNodeDiag("brush-null", "node=" + node.getClass().getSimpleName());
+            if (!nodeDiagSeen.contains("brush-null")) logNodeDiag("brush-null", "node=" + node.getClass().getSimpleName());
             return;
         }
         try {
@@ -694,17 +719,17 @@ public final class StoryTrayHook {
             return;
         }
         if (spec == null) {
-            logNodeDiag("spec-null", "brush=" + brush.getClass().getSimpleName());
+            if (!nodeDiagSeen.contains("spec-null")) logNodeDiag("spec-null", "brush=" + brush.getClass().getSimpleName());
             return;
         }
-        logNodeDiag("entry", "brush=" + brush.getClass().getSimpleName()
+        if (!nodeDiagSeen.contains("entry")) logNodeDiag("entry", "brush=" + brush.getClass().getSimpleName()
                 + " spec=" + spec.getClass().getSimpleName());
         applyBrushColors(brush, spec, true);
     }
 
     /**
      * Rewrites one brush spec's colour elements in place (shared by the draw hook, which
-     * then clears the brush's shader caches, and the shader-create hook, which must not —
+     * then clears the brush's shader caches, and the shader-create hook, which must not - 
      * the create step rebuilds the shader itself). Close Friends greens are judged on the
      * saved effective originals, never on already-rewritten values.
      */
@@ -713,7 +738,7 @@ public final class StoryTrayHook {
         if (colorsField == null) {
             colorsField = resolveSpecColorsField(spec);
             if (colorsField == null) {
-                logNodeDiag("colors-field", "spec=" + spec.getClass().getSimpleName()
+                if (!nodeDiagSeen.contains("colors-field")) logNodeDiag("colors-field", "spec=" + spec.getClass().getSimpleName()
                         + " lists=" + listShapesOf(spec));
                 return;
             }
@@ -727,12 +752,12 @@ public final class StoryTrayHook {
             return;
         }
         if (!(colorsValue instanceof List<?> colors) || colors.isEmpty()) {
-            logNodeDiag("colors-value", "value=" + shapeOf(colorsValue));
+            if (!nodeDiagSeen.contains("colors-value")) logNodeDiag("colors-value", "value=" + shapeOf(colorsValue));
             return;
         }
         int[] custom = customColors();
         if (custom == null) {
-            logNodeDiag("custom-null", "count=" + colors.size());
+            if (!nodeDiagSeen.contains("custom-null")) logNodeDiag("custom-null", "count=" + colors.size());
             restoreNodeColors(brush, colors, invalidateCaches);
             return;
         }
@@ -771,11 +796,11 @@ public final class StoryTrayHook {
             if (current != wanted[i]) same = false;
         }
         if (isCloseFriends(originalArgb)) {
-            logNodeDiag("close-friends", "count=" + count);
+            if (!nodeDiagSeen.contains("close-friends")) logNodeDiag("close-friends", "count=" + count);
             return;
         }
         if (same) {
-            logNodeDiag("already-custom", "count=" + count);
+            if (!nodeDiagSeen.contains("already-custom")) logNodeDiag("already-custom", "count=" + count);
             return;
         }
         for (int i = 0; i < count; i++) {
@@ -889,7 +914,7 @@ public final class StoryTrayHook {
     private static final ThreadLocal<float[]> HSV_SCRATCH = ThreadLocal.withInitial(() -> new float[3]);
 
     /** Close Friends' ring: every color a clear green. */
-    private static boolean isCloseFriends(int[] colors) {
+    public static boolean isCloseFriends(int[] colors) {
         float[] hsv = HSV_SCRATCH.get();
         for (int c : colors) {
             Color.colorToHSV(c, hsv);
@@ -911,7 +936,7 @@ public final class StoryTrayHook {
     public static void watchActivity(Activity a) {
         if (a == null) return;
         try {
-            if (FeatureFlags.storyTrayScale >= 100 && scaledContainers.isEmpty()) return;
+            if (!sizeActive() && scaledContainers.isEmpty()) return;
             if (trayId == 0) {
                 @SuppressLint("DiscouragedApi")
                 int id = a.getResources().getIdentifier("reels_tray_container", "id", a.getPackageName());
@@ -923,19 +948,19 @@ public final class StoryTrayHook {
             apply(decor);
             if (!watched.add(decor)) return;
             decor.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
-                if (FeatureFlags.storyTrayScale >= 100 && scaledContainers.isEmpty()) return;
+                if (!sizeActive() && scaledContainers.isEmpty()) return;
                 if (!pending.add(decor)) return;
                 MAIN.postDelayed(() -> {
                     pending.remove(decor);
                     try {
                         apply(decor);
                     } catch (Throwable t) {
-                        ModuleLog.line(TAG + "⚠️ " + t);
+                        ModuleLog.error(TAG + "⚠️ " + t);
                     }
                 }, 150);
             });
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ " + t);
+            ModuleLog.error(TAG + "⚠️ " + t);
         }
     }
 
@@ -943,21 +968,97 @@ public final class StoryTrayHook {
         // Single-id lookup instead of a full-tree walk on every resume/layout.
         View tray = trayId != 0 ? decor.findViewById(trayId) : null;
         if (tray instanceof ViewGroup g) {
-            scale(g, FeatureFlags.storyTrayScale);
+            scale(g, targetPercent(g));
             return;
         }
         // Tray id changed / not in this window yet: restore anything we scaled before.
         for (View v : new ArrayList<>(scaledContainers)) {
-            if (v instanceof ViewGroup g && g.getRootView() == decor) scale(g, FeatureFlags.storyTrayScale);
+            if (v instanceof ViewGroup g && g.getRootView() == decor) scale(g, targetPercent(g));
         }
+    }
+
+    // ---- custom avatar size (StoryRingSize) ----
+    //
+    // Instagram sizes the tray avatar itself (459 X.01BB / 460 X.04nU constructor: the screen
+    // width split into slots, clamped to 66..100 dp). Instead of changing that math, the measured
+    // avatar is compared with the chosen size and the tray list is scaled by the ratio, with the
+    // same machinery as the tray size above, so it can also grow.
+
+    /** Tag on the tray list: the measured avatar (ring) size in px, at Instagram's own scale. */
+    private static final int AVATAR_PX_TAG = 0x7e1e0284;
+    /** Unknown target: leave the tray as it is for now (avatar not laid out yet). */
+    private static final int PERCENT_UNKNOWN = -1;
+    public static final int RING_MIN_DP = 40, RING_MAX_DP = 160;
+
+    /** Either size option wants the tray changed. */
+    private static boolean sizeActive() {
+        return FeatureFlags.customStoryRingSize || FeatureFlags.storyTrayScale < 100;
+    }
+
+    /**
+     * Percent to scale the tray list by: the custom avatar size over the measured one when
+     * customStoryRingSize is on, else storyTrayScale (which only shrinks).
+     */
+    private static int targetPercent(ViewGroup container) {
+        if (!FeatureFlags.customStoryRingSize) return FeatureFlags.storyTrayScale;
+        int dp = Math.max(RING_MIN_DP, Math.min(RING_MAX_DP, FeatureFlags.storyRingSizeDp));
+        int avatar = avatarPx(container);
+        if (avatar <= 0) return PERCENT_UNKNOWN;
+        float density = container.getResources().getDisplayMetrics().density;
+        int percent = Math.round(dp * density * 100f / avatar);
+        if (Math.abs(percent - 100) <= 2) return 100;
+        return Math.max(30, Math.min(300, percent));
+    }
+
+    /**
+     * Instagram's avatar size in the tray: the largest square view in the first laid-out tray
+     * item (the ring around the avatar). Unscaled layout size, so scaling never feeds back.
+     */
+    private static int avatarPx(ViewGroup container) {
+        if (container.getChildCount() == 0) return 0;
+        View list = container.getChildAt(0);
+        if (list.getTag(AVATAR_PX_TAG) instanceof Integer cached) return cached;
+        if (!(list instanceof ViewGroup lg)) return 0;
+        float density = container.getResources().getDisplayMetrics().density;
+        int min = Math.round(30 * density);
+        int best = 0;
+        for (int i = 0; i < lg.getChildCount() && best == 0; i++) {
+            View item = lg.getChildAt(i);
+            if (item.getWidth() <= 0 || item.getHeight() <= 0) continue;
+            best = largestSquare(item, min, item.getWidth());
+            if (best == 0 && i == lg.getChildCount() - 1) {
+                // Compose / custom-drawn item: no square child. Its width is the avatar plus
+                // Instagram's side padding (about 12%).
+                best = Math.round(item.getWidth() * 0.88f);
+            }
+        }
+        if (best > 0) {
+            list.setTag(AVATAR_PX_TAG, best);
+            ModuleLog.line(TAG + "tray avatar " + Math.round(best / density) + "dp");
+        }
+        return best;
+    }
+
+    private static int largestSquare(View v, int min, int max) {
+        int best = 0;
+        int w = v.getWidth(), h = v.getHeight();
+        if (w >= min && w <= max && Math.abs(w - h) <= 2 && v.getVisibility() == View.VISIBLE) best = w;
+        if (v instanceof ViewGroup g) {
+            for (int i = 0; i < g.getChildCount(); i++) {
+                best = Math.max(best, largestSquare(g.getChildAt(i), min, max));
+            }
+        }
+        return best;
     }
 
     /** Scales the tray's list to {@code percent} of its size; 100 puts Instagram's layout back. */
     private static void scale(ViewGroup container, int percent) {
         if (container.getChildCount() == 0) return;
         View list = container.getChildAt(0);
+        if (percent == PERCENT_UNKNOWN) return;
         Object saved = list.getTag(ORIGINAL_HEIGHT_TAG);
-        if (percent >= 100 || percent < 30) {
+        boolean custom = FeatureFlags.customStoryRingSize;
+        if (percent < 30 || (custom ? percent == 100 : percent >= 100)) {
             if (saved == null) return;
             list.setScaleX(1f);
             list.setScaleY(1f);
@@ -992,6 +1093,6 @@ public final class StoryTrayHook {
         container.setLayoutParams(clp);
         container.setClipChildren(true);
         scaledContainers.add(container);
-        FeatureStatusTracker.setHooked("StoryTraySize");
+        FeatureStatusTracker.setHooked(custom ? "StoryRingSize" : "StoryTraySize");
     }
 }

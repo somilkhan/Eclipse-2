@@ -63,15 +63,9 @@ public final class EmployeeConfigOverride {
         return devEnabled && known != 0 && id == known;
     }
 
-    /** Hooks the (long)->boolean getters of every MobileConfigUnsafeContext implementation.
-     *  Called from the startup sweep and again when Developer mode is switched on mid-session
-     *  (synchronized: those two can race). */
-    public static synchronized void install(DexKitBridge bridge) {
+    /** Hooks the (long)->boolean getters of every MobileConfigUnsafeContext implementation. */
+    public static void install(DexKitBridge bridge) {
         if (installed) return;
-        if (bridge == null) {
-            ModuleLog.line(TAG + "⚠️ DexKit unavailable; employee config override not installed");
-            return;
-        }
         try {
             String cached = DexKitCache.isCacheValid() ? DexKitCache.loadString(CACHE_KEY) : null;
             if (cached != null) {
@@ -121,7 +115,7 @@ public final class EmployeeConfigOverride {
             ModuleLog.line(TAG + (installed ? "✅ " : "❌ ") + "hooked " + targets.size()
                     + " MobileConfig getter(s); id " + (employeeId == 0 ? "learned on first gate call" : employeeId));
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 }

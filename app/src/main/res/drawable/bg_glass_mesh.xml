@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backdrop of the Glass design: the palette's base with a soft vertical wash, so the
+     translucent rows and the nav bar have something to sit on. Colours come from the
+     theme attrs, never from literals. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:startColor="?attr/ieMeshBase"
+        android:centerColor="?attr/ieSurfaceLow"
+        android:endColor="?attr/ieSurfaceContainer" />
+</shape>

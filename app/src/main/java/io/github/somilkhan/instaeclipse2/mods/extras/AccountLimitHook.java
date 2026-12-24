@@ -14,7 +14,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 /**
  * Lifts the logged-in account limit (5). The account switcher's "add account" handler (the method
  * logging "account_switcher_max_limit_reached") asks a static {@code canAddAccount(session, max)}
- * check — {@code loggedInCount < max} — and forcing it true lets the add-account flow continue.
+ * check - {@code loggedInCount < max} - and forcing it true lets the add-account flow continue.
  */
 public class AccountLimitHook {
 
@@ -27,7 +27,10 @@ public class AccountLimitHook {
             }
             return null;
         });
-        if (check == null) return;
+        if (check == null) {
+            FeatureStatusTracker.setMissing("unlimitedAccounts");
+            return;
+        }
         XposedBridge.hookMethod(check, new XC_MethodHook() {
             @Override
             protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);

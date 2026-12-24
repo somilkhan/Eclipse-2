@@ -28,14 +28,14 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  *     static boolean A00(session) { return prefs.getInt("high_quality_media_upload", 0) == 1; }
  *
  * Every upload path consults that helper, so forcing its boolean result to true makes Instagram
- * behave exactly as if the user had enabled the switch — no transcode internals touched, the
+ * behave exactly as if the user had enabled the switch - no transcode internals touched, the
  * app's own highest-quality code path does the work. The helper is matched by the literal
  * preference string plus its (one-arg → boolean) shape, never an obfuscated class name, so it
  * survives version bumps as long as the preference key is unchanged.
  */
 public class MaxUploadQualityHook {
 
-    private static final String TAG = "(Eclipse2|MaxUploadQuality) ";
+    private static final String TAG = "(Eclipse 2 | MaxUploadQuality) ";
     private static final String PREF_KEY = "high_quality_media_upload";
 
     public void install(DexKitBridge bridge, ClassLoader classLoader) {
@@ -76,15 +76,16 @@ public class MaxUploadQualityHook {
 
             if (n == 0) {
                 ModuleLog.line(TAG + "❌ highest-quality-upload getter not found");
-                if (FeatureFlags.maxUploadQuality) FeatureStatusTracker.setBroken("MaxUploadQuality");
+                if (methods.isEmpty()) FeatureStatusTracker.setMissing("MaxUploadQuality");
+                else FeatureStatusTracker.setBroken("MaxUploadQuality");
                 return;
             }
 
             FeatureStatusTracker.setHooked("MaxUploadQuality");
             ModuleLog.line(TAG + "✅ hooked " + n + " method(s)");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ install – " + t);
-            if (FeatureFlags.maxUploadQuality) FeatureStatusTracker.setBroken("MaxUploadQuality");
+            ModuleLog.error(TAG + "❌ install – " + t);
+            FeatureStatusTracker.setBroken("MaxUploadQuality");
         }
     }
 }

@@ -16,7 +16,8 @@ import java.security.SecureRandom;
  *
  * <ul>
  *   <li><b>Companion → Instagram</b>: receivers inside Instagram are registered with
- *   {@link #PERMISSION}, a signature-level permission only the companion APK holds. Other
+ *   {@link #PERMISSION}, a signature-level permission only the companion APK holds, and check at
+ *   every command that it is (see {@code CompanionTrust}). Other
  *   installed apps can no longer flip settings, overwrite mc_overrides.json or restore
  *   arbitrary backups by broadcasting to Instagram.</li>
  *   <li><b>Instagram → companion</b>: Instagram receives a private, expiring Binder reply capability.
@@ -33,8 +34,8 @@ public final class IpcSecurity {
 
     private IpcSecurity() {}
 
-    /** Registers a receiver in the hooked app that only accepts broadcasts from the companion. */
-    public static void registerCompanionOnlyReceiver(Context context, BroadcastReceiver receiver,
+    /** Registers a receiver in the hooked app that only accepts broadcasts from the genuine companion. */
+    public static void registerCompanionOnlyReceiver(Context context, io.github.somilkhan.instaeclipse2.utils.ipc.CompanionReceiver receiver,
                                                      IntentFilter filter) {
         ContextCompat.registerReceiver(context, receiver, filter, PERMISSION, null,
                 ContextCompat.RECEIVER_EXPORTED);
@@ -53,6 +54,15 @@ public final class IpcSecurity {
     public static String supportedCallerPackage(Context context, int callingUid) {
         if (context == null || callingUid == android.os.Process.myUid()) return null;
         return io.github.somilkhan.instaeclipse2.utils.ipc.CompanionBridge.trustedCallerPackage(context, callingUid);
+    }
+
+    /** Marker in the SecurityException text so Instagram can explain a refusal in plain words. */
+    public static final String DENIAL_MARK = "ie-denied:";
+
+    /** The exception a provider throws for a refused caller; the reason crosses the process boundary. */
+    public static SecurityException denied(Context context, int callingUid) {
+        return new SecurityException("caller is not a supported Instagram package ("
+                + DENIAL_MARK + io.github.somilkhan.instaeclipse2.utils.ipc.CompanionBridge.denialReason(context, callingUid) + ")");
     }
 
     public static String newNonce() {

@@ -32,7 +32,7 @@ public final class ThemePresets {
     public static final int MYINSTA_FIRST_ID = 31;
 
     /**
-     * MyInsta 27.1.1 theme library, read from its ThemeResolver bytecode (not generated):
+     * MyInsta 27.1.1 theme library, shared with us by the MyInsta developers (hand-tuned, not generated):
      * { dark bg, surface, text, secondary text, accent, light bg, surface, text, secondary text, accent }.
      */
     private static final int[][] MYINSTA_THEMES = {
@@ -224,7 +224,7 @@ public final class ThemePresets {
 
     /**
      * Values for the light-mode picker (#251): "same as dark" (0), "stock Instagram" (-1), then the
-     * full light set — a dark theme in light mode renders half-themed/illegible, so it is not offered.
+     * full light set - a dark theme in light mode renders half-themed/illegible, so it is not offered.
      */
     public static int[] lightModeChoices() {
         List<Integer> ids = new ArrayList<>();

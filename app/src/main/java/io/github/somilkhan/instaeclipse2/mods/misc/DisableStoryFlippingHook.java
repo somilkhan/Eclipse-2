@@ -38,7 +38,7 @@ public class DisableStoryFlippingHook {
         try {
             findAndHookMethod(bridge);
         } catch (Exception e) {
-            ModuleLog.line("(Eclipse 2 | StoryFlipping): ❌ Error handling Story Flipping hook: " + e.getMessage());
+            ModuleLog.error("(Eclipse 2 | StoryFlipping): ❌ Error handling Story Flipping hook: " + e.getMessage());
         }
     }
 
@@ -90,7 +90,7 @@ public class DisableStoryFlippingHook {
 
             if (methods.isEmpty()) {
                 ModuleLog.line("(Eclipse 2 | StoryFlipping): ❌ story-advance method not found (end_scene / userSession / comment).");
-                io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setBroken("DisableStoryFlipping", "story-advance method not found");
+                io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setMissing("DisableStoryFlipping", "story-advance method not found");
                 return;
             }
 
@@ -107,11 +107,11 @@ public class DisableStoryFlippingHook {
                     return;
 
                 } catch (Exception e) {
-                    ModuleLog.line("(Eclipse 2 | StoryFlipping): ❌ Error hooking method: " + e.getMessage());
+                    ModuleLog.error("(Eclipse 2 | StoryFlipping): ❌ Error hooking method: " + e.getMessage());
                 }
             }
         } catch (Exception e) {
-            ModuleLog.line("(Eclipse 2 | StoryFlipping): ❌ Error during dynamic method discovery: " + e.getMessage());
+            ModuleLog.error("(Eclipse 2 | StoryFlipping): ❌ Error during dynamic method discovery: " + e.getMessage());
         }
     }
 }

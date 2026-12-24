@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 
 import io.github.somilkhan.instaeclipse2.utils.version.VersionComparator;
 
-/** Pure parsing/selection of GitHub Releases API data. All input is untrusted. */
+/** Pure parsing/selection of releases in the shape of GitHub's releases API. All input is untrusted. */
 public final class ReleaseParser {
     private ReleaseParser() {}
 
@@ -41,7 +41,7 @@ public final class ReleaseParser {
                 String tag = str(o, "tag_name");
                 if (tag == null || tag.isEmpty()) continue;
                 String html = str(o, "html_url");
-                if (!UrlPolicy.isAllowed(html)) html = null;
+                if (!UrlPolicy.isOwnLink(html)) html = null;
                 String apkName = null, apkUrl = null, shaUrl = null;
                 long apkSize = 0;
                 JsonArray assets = o.has("assets") && o.get("assets").isJsonArray() ? o.getAsJsonArray("assets") : new JsonArray();
@@ -49,7 +49,7 @@ public final class ReleaseParser {
                     if (!a.isJsonObject()) continue;
                     JsonObject ao = a.getAsJsonObject();
                     String n = str(ao, "name"), u = str(ao, "browser_download_url");
-                    if (n == null || !UrlPolicy.isAllowed(u)) continue;
+                    if (n == null || !UrlPolicy.isOwnLink(u)) continue;
                     if (apkUrl == null && n.toLowerCase(Locale.ROOT).endsWith(".apk")) {
                         apkName = n; apkUrl = u;
                         apkSize = ao.has("size") && ao.get("size").isJsonPrimitive() ? ao.get("size").getAsLong() : 0;
@@ -60,13 +60,13 @@ public final class ReleaseParser {
                         if (!a.isJsonObject()) continue;
                         JsonObject ao = a.getAsJsonObject();
                         String n = str(ao, "name"), u = str(ao, "browser_download_url");
-                        if ((apkName + ".sha256").equalsIgnoreCase(n) && UrlPolicy.isAllowed(u)) shaUrl = u;
+                        if ((apkName + ".sha256").equalsIgnoreCase(n) && UrlPolicy.isOwnLink(u)) shaUrl = u;
                     }
                 }
                 String body = str(o, "body");
                 if (body != null && body.length() > MAX_BODY_CHARS) body = body.substring(0, MAX_BODY_CHARS);
                 out.add(new ReleaseInfo(tag, str(o, "name"), bool(o, "prerelease"), body, html,
-                        str(o, "published_at"), apkName, apkUrl, apkSize, shaUrl));
+                        str(o, "published_at"), apkName, apkUrl, apkSize, shaUrl, number(o, "version_code")));
             } catch (RuntimeException ignored) {
                 // one malformed release must not hide the others
             }
@@ -74,12 +74,22 @@ public final class ReleaseParser {
         return out;
     }
 
+    /** False for anything that isn't a list, such as the sign-in page of a public Wi-Fi. An empty list is fine. */
+    static boolean isList(String json) {
+        try {
+            return json != null && JsonParser.parseString(json).isJsonArray();
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
     /** Newest release for the channel: stable only, or stable + prerelease when opted in. */
     public static ReleaseInfo latest(List<ReleaseInfo> releases, boolean includePrerelease) {
         ReleaseInfo best = null;
         for (ReleaseInfo r : releases) {
             if (r.prerelease && !includePrerelease) continue;
-            if (best == null || VersionComparator.compare(r.version, best.version) > 0) best = r;
+            int c = best == null ? 1 : VersionComparator.compare(r.version, best.version);
+            if (c > 0 || c == 0 && r.versionCode > best.versionCode) best = r;
         }
         return best;
     }
@@ -92,8 +102,19 @@ public final class ReleaseParser {
         return out;
     }
 
-    public static boolean isNewer(ReleaseInfo r, String installedVersion) {
-        return r != null && VersionComparator.compare(r.version, installedVersion) > 0;
+    /**
+     * Goes by the versionCode where the list gives one, like Android itself: a build can be replaced
+     * under the same name, and a debug build's name isn't a plain version number.
+     */
+    public static boolean isNewer(ReleaseInfo r, String installedVersion, long installedCode) {
+        if (r != null && r.versionCode > 0 && installedCode > 0) return r.versionCode > installedCode;
+        return isNewer(r, installedVersion);
+    }
+
+    static boolean isNewer(ReleaseInfo r, String installedVersion) {
+        // "1.0.0 Debug" counts as 1.0.0.
+        String installed = installedVersion == null ? null : installedVersion.split(" ", 2)[0];
+        return r != null && VersionComparator.compare(r.version, installed) > 0;
     }
 
     /**
@@ -117,6 +138,13 @@ public final class ReleaseParser {
     private static String str(JsonObject o, String k) {
         JsonElement e = o.get(k);
         return e != null && e.isJsonPrimitive() ? e.getAsString() : null;
+    }
+
+    /** A whole positive number, or 0. */
+    private static long number(JsonObject o, String k) {
+        JsonElement e = o.get(k);
+        if (e == null || !e.isJsonPrimitive() || !e.getAsString().matches("[0-9]{1,18}")) return 0;
+        return Long.parseLong(e.getAsString());
     }
 
     private static boolean bool(JsonObject o, String k) {

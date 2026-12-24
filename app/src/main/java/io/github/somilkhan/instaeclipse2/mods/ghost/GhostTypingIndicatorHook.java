@@ -46,7 +46,7 @@ public class GhostTypingIndicatorHook {
 
             if (methods.isEmpty()) {
                 ModuleLog.line("(Eclipse 2 | TypingBlock): ❌ No methods found containing 'is_typing_indicator_enabled'");
-                if (FeatureFlags.isGhostTyping) FeatureStatusTracker.setBroken("GhostTyping");
+                FeatureStatusTracker.setMissing("GhostTyping");
                 return;
             }
 
@@ -66,7 +66,7 @@ public class GhostTypingIndicatorHook {
                 int modifiers = reflectMethod.getModifiers();
 
                 // Old shape (<= 429): static final void method(ClassType, boolean)
-                // New shape (437+): instance final void method(boolean) — the string is now
+                // New shape (437+): instance final void method(boolean) - the string is now
                 // just a QuickPerformanceLogger marker label, not a functional flag key, and
                 // the leading ClassType param was dropped entirely.
                 boolean matchesOldShape = Modifier.isStatic(modifiers) &&
@@ -90,16 +90,17 @@ public class GhostTypingIndicatorHook {
                         return;
 
                     } catch (Throwable e) {
-                        ModuleLog.line("(Eclipse 2 | TypingBlock): ❌ Hook error: " + e.getMessage());
+                        ModuleLog.error("(Eclipse 2 | TypingBlock): ❌ Hook error: " + e.getMessage());
+                        FeatureStatusTracker.setBroken("GhostTyping", String.valueOf(e));
                     }
                 }
             }
 
             ModuleLog.line("(Eclipse 2 | TypingBlock): ❌ No candidate matched the expected method shape");
-            if (FeatureFlags.isGhostTyping) FeatureStatusTracker.setBroken("GhostTyping");
+            FeatureStatusTracker.setMissing("GhostTyping");
 
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | TypingBlock): ❌ Exception: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | TypingBlock): ❌ Exception: " + t.getMessage());
         }
     }
 }

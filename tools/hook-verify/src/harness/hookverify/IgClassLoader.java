@@ -23,8 +23,8 @@ import static org.objectweb.asm.Opcodes.*;
 /**
  * Stands in for Instagram's PathClassLoader on a host JVM. Every class defined in the APK's
  * dex files is synthesised on demand as a JVM class with the same name, superclass, interfaces,
- * fields and method signatures (bodies just throw), so reflection — {@code Class.forName},
- * {@code getDeclaredMethods}, DexKit's {@code getMethodInstance} — behaves as on the device.
+ * fields and method signatures (bodies just throw), so reflection - {@code Class.forName},
+ * {@code getDeclaredMethods}, DexKit's {@code getMethodInstance} - behaves as on the device.
  * Framework classes ({@code android.*}, {@code java.*}) come from the parent (mockable android.jar
  * + JDK), mirroring ART's boot-classpath-first delegation.
  */
@@ -39,7 +39,7 @@ public final class IgClassLoader extends ClassLoader {
         this.framework = framework;
         MultiDexContainer<? extends DexFile> container = DexFileFactory.loadDexContainer(apk, Opcodes.forApi(34));
         List<String> names = new ArrayList<>(container.getDexEntryNames());
-        // classes.dex, classes2.dex, ... — ART resolves duplicates in this order.
+        // classes.dex, classes2.dex, ... - ART resolves duplicates in this order.
         names.sort((a, b) -> Integer.compare(dexIndex(a), dexIndex(b)));
         for (String n : names) {
             DexFile dex = container.getEntry(n).getDexFile();

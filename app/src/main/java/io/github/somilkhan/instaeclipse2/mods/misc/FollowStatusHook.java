@@ -86,7 +86,7 @@ public class FollowStatusHook {
                             Boolean followedBy = parseFollowedBy(arg);
                             if (followedBy != null) {
                                 sPendingCallbacks.remove(hash);
-                                io.github.somilkhan.instaeclipse2.mods.ui.ProfileFollowsYouHook.onFollowResult(uid, followedBy);
+                                io.github.somilkhan.instaeclipse2.mods.ui.ProfileFollowsYouHook.onFollowResult(uid, followedBy, parseFollowing(arg));
                                 showFollowToast(uid, followedBy);
                                 return;
                             }
@@ -97,7 +97,7 @@ public class FollowStatusHook {
                         Boolean followedByFromObj = parseFollowedBy(p.thisObject);
                         if (followedByFromObj != null) {
                             sPendingCallbacks.remove(hash);
-                            io.github.somilkhan.instaeclipse2.mods.ui.ProfileFollowsYouHook.onFollowResult(uid, followedByFromObj);
+                            io.github.somilkhan.instaeclipse2.mods.ui.ProfileFollowsYouHook.onFollowResult(uid, followedByFromObj, parseFollowing(p.thisObject));
                             showFollowToast(uid, followedByFromObj);
                         }
                     }
@@ -122,10 +122,22 @@ public class FollowStatusHook {
         }
     }
 
+    /** "following" (you follow them) from the same friendship answer, or null. */
+    private static Boolean parseFollowing(Object arg) {
+        String body = toJsonString(arg, 3);
+        if (body == null || !body.contains("\"following\"")) return null;
+        try {
+            org.json.JSONObject o = new org.json.JSONObject(body);
+            return o.has("following") ? o.optBoolean("following") : null;
+        } catch (Throwable ignored) {
+            return body.contains("\"following\":true") || body.contains("\"following\": true");
+        }
+    }
+
     /**
      * Converts {@code obj} to a JSON string containing "followed_by", or null.
      * Checks the value itself, common accessor methods, and up to 2 levels of
-     * declared fields — covers both arg-based and thisObject-based responses.
+     * declared fields - covers both arg-based and thisObject-based responses.
      */
     private static String toJsonString(Object obj) {
         return toJsonString(obj, 2);

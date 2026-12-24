@@ -22,7 +22,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.CommonUtils;
  *
  * <p>Instagram's {@link Logging} keeps that descriptor open and writes every log line into it,
  * so the companion's Logs tab can read Instagram's log straight from disk even when Instagram
- * is backgrounded, frozen or dead — no live request/reply round-trip needed.
+ * is backgrounded, frozen or dead - no live request/reply round-trip needed.
  *
  * <p>Only the supported Instagram packages may open it, and only for writing.
  */

@@ -48,6 +48,7 @@ public class GhostScreenshotDetectionHook {
 
             if (classes.isEmpty()) {
                 ModuleLog.line("(Eclipse 2 | ScreenshotBlock): ❌ No class found containing 'ScreenshotNotificationManager'");
+                FeatureStatusTracker.setMissing("GhostScreenshot");
                 return;
             }
 
@@ -78,14 +79,16 @@ public class GhostScreenshotDetectionHook {
                             return;
 
                         } catch (Throwable e) {
-                            ModuleLog.line("(Eclipse 2 | ScreenshotBlock): ❌ Hook error: " + e.getMessage());
+                            ModuleLog.error("(Eclipse 2 | ScreenshotBlock): ❌ Hook error: " + e.getMessage());
+                            FeatureStatusTracker.setBroken("GhostScreenshot", String.valueOf(e));
                         }
                     }
                 }
             }
+            FeatureStatusTracker.setMissing("GhostScreenshot");
 
         } catch (Throwable e) {
-            ModuleLog.line("(Eclipse 2 | ScreenshotBlock): ❌ Exception: " + e.getMessage());
+            ModuleLog.error("(Eclipse 2 | ScreenshotBlock): ❌ Exception: " + e.getMessage());
         }
     }
 }

@@ -38,19 +38,21 @@ final class ExtrasLookup {
         try {
             m = finder.find();
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | Extras): " + key + " lookup failed: " + t);
+            ModuleLog.error("(Eclipse 2 | Extras): " + key + " lookup failed: " + t);
+            io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.lookupFailed();
+            return null; // not remembered: the next start looks again
         }
         if (m != null) {
             DexKitCache.saveMethod(key, m);
         } else {
-            DexKitCache.saveString(key, "missing");
+            DexKitCache.saveMissing(key);
             ModuleLog.line("(Eclipse 2 | Extras): " + key + " not found in this Instagram version");
         }
         return m;
     }
 
     /**
-     * Methods whose body references every given string — inline (older builds) or through a
+     * Methods whose body references every given string - inline (older builds) or through a
      * 457-style shared string table ({@link StringTables#findMethodUsingStrings}).
      */
     static List<MethodData> byStrings(DexKitBridge bridge, String... strings) {

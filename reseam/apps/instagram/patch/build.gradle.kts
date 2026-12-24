@@ -1,4 +1,4 @@
-reseamStrings { objectName = "app.eclipse2.patches.instagram.InstagramStrings" }
+reseamStrings { objectName = "app.instaeclipse.patches.instagram.InstagramStrings" }
 
 // LSPatch embeds the module APK into the app at patch time. Pinned by SHA-256 because the patch
 // ships the result: an asset swapped upstream must fail the build, not end up in the bundle.

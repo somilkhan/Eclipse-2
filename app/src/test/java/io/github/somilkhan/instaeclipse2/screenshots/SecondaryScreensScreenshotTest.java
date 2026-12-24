@@ -49,7 +49,6 @@ public class SecondaryScreensScreenshotTest {
 
     @Before
     public void setUp() {
-        io.github.somilkhan.instaeclipse2.fragments.HomeFragment.autoScrollEnabled = false;
         io.github.somilkhan.instaeclipse2.MainActivity.prewarmTabs = false;
         org.robolectric.shadows.ShadowChoreographer.setPaused(true);
         org.robolectric.shadows.ShadowChoreographer.setFrameDelay(java.time.Duration.ofMillis(16));
@@ -70,6 +69,27 @@ public class SecondaryScreensScreenshotTest {
     // ---- Home dialog ----
     @Test public void shortcutsDialogLight() { shortcutsDialog("dialog_shortcuts_light"); }
     @Test @Config(qualifiers = "+night") public void shortcutsDialogDark() { shortcutsDialog("dialog_shortcuts_dark"); }
+
+    // ---- screens opened from a tab ----
+    @Test public void getInstagramLight() { screen("get_instagram_light", io.github.somilkhan.instaeclipse2.ui.screens.GetInstagramActivity.class); }
+    @Test @Config(qualifiers = "+night") public void getInstagramDark() { screen("get_instagram_dark", io.github.somilkhan.instaeclipse2.ui.screens.GetInstagramActivity.class); }
+    @Test @Config(qualifiers = "+night") public void defaultLinksDark() { screen("default_links_dark", io.github.somilkhan.instaeclipse2.ui.screens.DefaultLinksActivity.class); }
+    @Test @Config(qualifiers = "+night") public void patcherDark() { screen("patcher_dark", io.github.somilkhan.instaeclipse2.utils.patcher.PatcherActivity.class); }
+    @Test public void patcherLight() { screen("patcher_light", io.github.somilkhan.instaeclipse2.utils.patcher.PatcherActivity.class); }
+    @Test public void setupLight() { screen("setup_light", io.github.somilkhan.instaeclipse2.ui.screens.SetupActivity.class); }
+    @Test @Config(qualifiers = "+night") public void setupDark() { screen("setup_dark", io.github.somilkhan.instaeclipse2.ui.screens.SetupActivity.class); }
+    @Test public void appearanceLight() { screen("appearance_light", io.github.somilkhan.instaeclipse2.ui.glass.AppearanceActivity.class); }
+    @Test public void aboutLight() { screen("about_light", io.github.somilkhan.instaeclipse2.ui.screens.AboutActivity.class); }
+
+    private <T extends FragmentActivity> void screen(String name, Class<T> type) {
+        ScreenshotSupport.installFakeInstagram();
+        ActivityController<T> c = Robolectric.buildActivity(type).setup();
+        idle();
+        applyInsets(c.get());
+        idle();
+        save(name, c.get(), null);
+        c.pause().stop().destroy();
+    }
 
     // ---- RTL ----
     @Test @Config(qualifiers = "ar-w393dp-h852dp-xxhdpi") public void homeRtl() { tab("home_rtl_light", 0); }
@@ -126,7 +146,10 @@ public class SecondaryScreensScreenshotTest {
         idle();
         ScreenshotSupport.applyPhoneInsets(a);
         idle();
-        a.findViewById(R.id.home_shortcuts_edit).performClick();
+        java.util.ArrayList<View> change = new java.util.ArrayList<>();
+        a.getWindow().getDecorView().findViewsWithText(change, a.getString(R.string.home_quick_edit),
+                View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
+        change.get(0).performClick();
         idle();
         save(name, a, ShadowDialog.getLatestDialog());
         c.pause().stop().destroy();

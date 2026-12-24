@@ -14,7 +14,10 @@ import org.luckypray.dexkit.query.matchers.MethodMatcher;
 import org.luckypray.dexkit.result.MethodData;
 
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.Set;
 import java.util.WeakHashMap;
 
@@ -23,23 +26,11 @@ import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
 import io.github.somilkhan.instaeclipse2.compat.XposedHelpers;
 import io.github.somilkhan.instaeclipse2.Xposed.Module;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
+import io.github.somilkhan.instaeclipse2.utils.core.StringTables;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 public class DisableVideoAutoPlayHook {
-    /**
-     * Strings that have anchored the autoplay toggle across Instagram builds. Each is queried
-     * separately (DexKit's usingStrings matches all given strings, not any), and a hit only
-     * counts when it is a one-arg boolean method. New builds may drop the old preference keys
-     * entirely; then the overlay hooks below still do the work and this lookup fails open.
-     */
-    private static final String[] AUTOPLAY_DISABLE_ANCHORS = {
-            "ig_disable_video_autoplay",
-            "ig_olympus_disable_video_autoplay",
-            "is_autoplay_disabled",
-            "IG_VIDEO_DISABLE_AUTOPLAY",
-            "DISABLE_VIDEO_AUTOPLAY",
-    };
     private static final String PLAY_DRAWABLE_FIELD = "InstaEclipseManualVideoPlayDrawable";
     private static final Set<Drawable> sPlayDrawables =
             Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
@@ -61,23 +52,34 @@ public class DisableVideoAutoPlayHook {
                 return;
             }
         }
+        if (DexKitCache.isCacheValid()) {
+            List<Method> checks = DexKitCache.loadMethods(CHECKER_KEY, Module.hostClassLoader);
+            if (checks != null && !checks.isEmpty()) {
+                hookChecker(checks);
+                return;
+            }
+        }
         try {
             findAndHookDynamicMethod(bridge);
         } catch (Exception e) {
-            ModuleLog.line("(Eclipse 2 | AutoPlayDisable): Error: " + e.getMessage());
+            ModuleLog.error("(Eclipse 2 | AutoPlayDisable): Error: " + e.getMessage());
         }
     }
 
     private void findAndHookDynamicMethod(DexKitBridge bridge) {
         try {
-            // Step 1: Find methods referencing any known autoplay-toggle anchor.
-            java.util.LinkedHashSet<MethodData> methods = new java.util.LinkedHashSet<>();
-            for (String anchor : AUTOPLAY_DISABLE_ANCHORS) {
-                methods.addAll(DexKitQueryCache.findMethod(bridge, FindMethod.create()
-                        .matcher(MethodMatcher.create()
-                                .usingStrings(anchor)
-                        )
-                ));
+            // Step 1: Find methods referencing "ig_disable_video_autoplay"
+            List<MethodData> methods = DexKitQueryCache.findMethod(bridge, FindMethod.create()
+                    .matcher(MethodMatcher.create()
+                            .usingStrings("ig_disable_video_autoplay")
+                    )
+            );
+
+            if (methods.isEmpty()) {
+                if (findAndHookChecker(bridge)) return;
+                ModuleLog.line("(Eclipse 2 | AutoPlayDisable): ❌ No matching methods found.");
+                io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setMissing("DisableVideoAutoPlay", "No matching methods found");
+                return;
             }
 
             // Step 2: Find the correct method: boolean return type, 1 parameter
@@ -91,12 +93,59 @@ public class DisableVideoAutoPlayHook {
                 }
             }
 
-            // Fail open: the autoplay preference moved or disappeared in this build. The manual
-            // play overlay hooks stay installed and the feature is not reported as broken.
-            ModuleLog.line("(Eclipse 2 | AutoPlayDisable): autoplay toggle anchor unavailable in this build; overlay hooks remain active.");
+            ModuleLog.line("(Eclipse 2 | AutoPlayDisable): ❌ No matching methods with correct signature.");
+            io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setMissing("DisableVideoAutoPlay", "No matching methods with correct signature");
         } catch (Exception e) {
-            ModuleLog.line("(Eclipse 2 | AutoPlayDisable): Error during method discovery: " + e.getMessage());
+            ModuleLog.error("(Eclipse 2 | AutoPlayDisable): ❌ Error during method discovery: " + e.getMessage());
         }
+    }
+
+    private static final String CHECKER_KEY = "AutoPlayChecker";
+
+    /**
+     * Instagram 459 dropped the "ig_disable_video_autoplay" experiment. Its VideoAutoplayChecker now
+     * answers "may videos autoplay?" for every surface, and the feed player carries its own copy of
+     * the check that answers the opposite question ("wait for a tap?").
+     */
+    private boolean findAndHookChecker(DexKitBridge bridge) throws Exception {
+        List<Method> checks = new ArrayList<>();
+        for (MethodData md : StringTables.findMethodUsingStrings(bridge, m -> m.returnType("boolean").paramCount(0),
+                "VideoAutoplayChecker", "Video autoplay not allowed, reason: %s")) {
+            if (md.isMethod()) checks.add(md.getMethodInstance(Module.hostClassLoader));
+        }
+        if (checks.isEmpty()) return false;
+        DexKitCache.saveMethods(CHECKER_KEY, checks);
+        hookChecker(checks);
+        return true;
+    }
+
+    private void hookChecker(List<Method> checks) {
+        for (Method check : checks) {
+            Object blocked = !answersAllowed(check);
+            XposedBridge.hookMethod(check, new XC_MethodHook() {
+                @Override
+                protected void beforeHookedMethod(MethodHookParam param) {
+                    io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
+                    if (FeatureFlags.disableVideoAutoPlay) param.setResult(blocked);
+                }
+            });
+            ModuleLog.line("(Eclipse 2 | AutoPlayDisable): ✅ Hooked autoplay check: "
+                    + check.getDeclaringClass().getName() + "." + check.getName() + " -> " + blocked);
+        }
+        io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setHooked("DisableVideoAutoPlay");
+    }
+
+    /**
+     * True for the checker's own "is autoplay allowed" method. Only the checker class has the static
+     * helper that turns a checker into the reason text; the copy in the player calls that helper.
+     */
+    static boolean answersAllowed(Method check) {
+        Class<?> owner = check.getDeclaringClass();
+        for (Method m : owner.getDeclaredMethods()) {
+            if (Modifier.isStatic(m.getModifiers()) && m.getReturnType() == String.class
+                    && m.getParameterCount() == 1 && m.getParameterTypes()[0] == owner) return true;
+        }
+        return false;
     }
 
     private void hookMethod(MethodData method) {
@@ -107,7 +156,7 @@ public class DisableVideoAutoPlayHook {
             ModuleLog.line("(Eclipse 2 | AutoPlayDisable): ✅ Hooked (dynamic check): " +
                     method.getClassName() + "." + method.getName());
         } catch (Exception e) {
-            ModuleLog.line("(Eclipse 2 | AutoPlayDisable): ❌ Error hooking method: " + e.getMessage());
+            ModuleLog.error("(Eclipse 2 | AutoPlayDisable): ❌ Error hooking method: " + e.getMessage());
         }
     }
 
@@ -134,7 +183,7 @@ public class DisableVideoAutoPlayHook {
             hookPlayOverlayClicks();
             ModuleLog.line("(Eclipse 2 | AutoPlayDisable): Hooked manual play overlay lifecycle.");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | AutoPlayDisable): Error hooking play overlay lifecycle: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | AutoPlayDisable): Error hooking play overlay lifecycle: " + t.getMessage());
         }
     }
 

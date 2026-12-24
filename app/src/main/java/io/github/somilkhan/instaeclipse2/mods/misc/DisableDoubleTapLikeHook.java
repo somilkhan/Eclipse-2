@@ -56,7 +56,7 @@ public class DisableDoubleTapLikeHook {
                 String methodName = frame.getMethodName();
                 String className = frame.getClassName();
                 // IG 457 routes feed (and clips) double-taps through the purge_26_q3
-                // GestureActionHandler, whose frames are obfuscated names — the old
+                // GestureActionHandler, whose frames are obfuscated names - the old
                 // onDoubleTap-only gate missed them and the like went through.
                 if ("onDoubleTap".equals(methodName) || "onDoubleTapEvent".equals(methodName)
                         || className.contains("GestureActionHandler")
@@ -153,8 +153,8 @@ public class DisableDoubleTapLikeHook {
         try {
             findAndHook(bridge, classLoader, cachedFeedHooked, cachedReelsHooked);
         } catch (Exception e) {
-            ModuleLog.line("(Eclipse 2 | DoubleTapLike): " + e.getMessage());
-            if (FeatureFlags.disableDoubleTapLike) FeatureStatusTracker.setBroken("DisableDoubleTapLike");
+            ModuleLog.error("(Eclipse 2 | DoubleTapLike): " + e.getMessage());
+            FeatureStatusTracker.setBroken("DisableDoubleTapLike");
         }
     }
 
@@ -171,7 +171,7 @@ public class DisableDoubleTapLikeHook {
             boolean splitAnchors = false;
             if (feedMethods.isEmpty()) {
                 splitAnchors = true;
-                // IG 447+/451: the two strings were split across two methods — the like/unlike
+                // IG 447+/451: the two strings were split across two methods - the like/unlike
                 // toggle (X.0GAJ.A01 on 451: "like","unlike","double_tap_on_liked") and the like
                 // request builder (X.0A0e.A04 on 451: "used_double_tap"). Both are void and run
                 // synchronously under GestureDetector.onDoubleTap, so the same stack-gated HOOK
@@ -198,7 +198,7 @@ public class DisableDoubleTapLikeHook {
                         splitHooked.add(method);
                     }
                 } catch (Exception e) {
-                    ModuleLog.line("(Eclipse 2 | DoubleTapLike): Feed: " + e.getMessage());
+                    ModuleLog.error("(Eclipse 2 | DoubleTapLike): Feed: " + e.getMessage());
                 }
             }
             if (!splitHooked.isEmpty()) DexKitCache.saveMethods(CACHE_FEED_SPLIT, splitHooked);
@@ -223,12 +223,13 @@ public class DisableDoubleTapLikeHook {
                     reelsHooked = true;
                 }
             } catch (Throwable e) {
-                ModuleLog.line("(Eclipse 2 | DoubleTapLike): Reels like action: " + e.getMessage());
+                ModuleLog.error("(Eclipse 2 | DoubleTapLike): Reels like action: " + e.getMessage());
+                FeatureStatusTracker.setBroken("DisableDoubleTapLike", String.valueOf(e));
             }
         }
 
         if (!sFeedGestureHooked) {
-            // IG 457 feed double-tap: blocking the like-toggle methods is not enough — the
+            // IG 457 feed double-tap: blocking the like-toggle methods is not enough - the
             // like still goes out through the gesture handler's own path. Block at the
             // source: feed OnDoubleTap listeners that invoke the like toggle.
             try {
@@ -243,7 +244,8 @@ public class DisableDoubleTapLikeHook {
                     sFeedGestureHooked = true;
                 }
             } catch (Throwable e) {
-                ModuleLog.line("(Eclipse 2 | DoubleTapLike): Feed gesture search: " + e.getMessage());
+                ModuleLog.error("(Eclipse 2 | DoubleTapLike): Feed gesture search: " + e.getMessage());
+                FeatureStatusTracker.setBroken("DisableDoubleTapLike", String.valueOf(e));
             }
         }
 
@@ -278,7 +280,7 @@ public class DisableDoubleTapLikeHook {
                             ModuleLog.line("(Eclipse 2 | DoubleTapLike): Reels legacy hooked on " + cd.getName() + "." + md.getMethodName());
                         }
                     } catch (Exception e) {
-                        ModuleLog.line("(Eclipse 2 | DoubleTapLike): Reels: " + e.getMessage());
+                        ModuleLog.error("(Eclipse 2 | DoubleTapLike): Reels: " + e.getMessage());
                     }
                 }
             }
@@ -288,8 +290,10 @@ public class DisableDoubleTapLikeHook {
         }
         if (feedHooked && reelsHooked) {
             FeatureStatusTracker.setHooked("DisableDoubleTapLike");
-        } else if (FeatureFlags.disableDoubleTapLike) {
-            FeatureStatusTracker.setBroken("DisableDoubleTapLike");
+        } else if (feedHooked || reelsHooked) {
+            FeatureStatusTracker.setBroken("DisableDoubleTapLike"); // one half works: stays usable
+        } else {
+            FeatureStatusTracker.setMissing("DisableDoubleTapLike");
         }
     }
 
@@ -361,7 +365,7 @@ public class DisableDoubleTapLikeHook {
             ModuleLog.line("(Eclipse 2 | DoubleTapLike): Reels like action bound");
             return true;
         } catch (Throwable ignored) {
-            ModuleLog.line("(Eclipse 2 | DoubleTapLike): Scoped Reels action unavailable");
+            ModuleLog.error("(Eclipse 2 | DoubleTapLike): Scoped Reels action unavailable");
             return false;
         }
     }
@@ -450,11 +454,11 @@ public class DisableDoubleTapLikeHook {
                     .returnType("boolean")))) {
                 try { out.add(md.getMethodInstance(classLoader)); }
                 catch (Throwable e) {
-                    ModuleLog.line("(Eclipse 2 | DoubleTapLike): Gesture candidate skipped: " + e.getMessage());
+                    ModuleLog.error("(Eclipse 2 | DoubleTapLike): Gesture candidate skipped: " + e.getMessage());
                 }
             }
         } catch (Throwable e) {
-            ModuleLog.line("(Eclipse 2 | DoubleTapLike): Gesture search failed: " + e.getMessage());
+            ModuleLog.error("(Eclipse 2 | DoubleTapLike): Gesture search failed: " + e.getMessage());
         }
         return out;
     }
@@ -476,11 +480,11 @@ public class DisableDoubleTapLikeHook {
                         methods.add(method);
                     }
                 } catch (Throwable e) {
-                    ModuleLog.line("(Eclipse 2 | DoubleTapLike): Reels gesture candidate skipped: " + e.getMessage());
+                    ModuleLog.error("(Eclipse 2 | DoubleTapLike): Reels gesture candidate skipped: " + e.getMessage());
                 }
             }
         } catch (Throwable e) {
-            ModuleLog.line("(Eclipse 2 | DoubleTapLike): Reels gesture search failed: " + e.getMessage());
+            ModuleLog.error("(Eclipse 2 | DoubleTapLike): Reels gesture search failed: " + e.getMessage());
         }
         return methods;
     }
@@ -495,7 +499,7 @@ public class DisableDoubleTapLikeHook {
             hookedMethods.add(key);
             return true;
         } catch (Throwable e) {
-            ModuleLog.line("(Eclipse 2 | DoubleTapLike): Hook failed: " + e.getMessage());
+            ModuleLog.error("(Eclipse 2 | DoubleTapLike): Hook failed: " + e.getMessage());
             return false;
         }
     }

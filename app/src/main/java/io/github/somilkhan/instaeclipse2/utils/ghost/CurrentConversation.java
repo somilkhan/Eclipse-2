@@ -78,8 +78,8 @@ public final class CurrentConversation {
                 });
                 hooked++;
             }
-        } catch (Throwable failure) { status("fragment lifecycle unavailable"); }
-        ModuleLog.line("(Eclipse2|Conversation) lifecycle dispatchers resolved=" + hooked);
+        } catch (Throwable failure) { statusError("fragment lifecycle unavailable"); }
+        ModuleLog.line("(Eclipse 2 | Conversation) lifecycle dispatchers resolved=" + hooked);
         // igThreadIgid is also an ephemeral-removal path in this build. It is telemetry only:
         // neither a true boolean nor a background store callback proves a foreground conversation.
         try {
@@ -90,12 +90,12 @@ public final class CurrentConversation {
                     @Override protected void beforeHookedMethod(MethodHookParam param) {
                         if (!logged) {
                             logged = true;
-                            ModuleLog.line("(Eclipse2|Conversation) igThreadIgid callback observed; not used as foreground authority");
+                            ModuleLog.line("(Eclipse 2 | Conversation) igThreadIgid callback observed; not used as foreground authority");
                         }
                     }
                 });
             }
-        } catch (Throwable ignored) { status("igThreadIgid telemetry unavailable"); }
+        } catch (Throwable ignored) { statusError("igThreadIgid telemetry unavailable"); }
     }
     /** Called with the actual attach receiver: currentApplication may still be null at attach. */
     public static synchronized void registerApplication(Application application) {
@@ -118,6 +118,8 @@ public final class CurrentConversation {
         });
         lifecycleRegistered = true;
     }
+    /** The resumed activity, or null. A chat runs in its own one, above the main activity. */
+    public static Activity foreground() { return foreground.get(); }
     private static void resolveKeyFormatter(DexKitBridge bridge, ClassLoader loader) {
         // Version-scoped cache plus an algorithm revision; descriptors are checked before reuse.
         String cacheKey = "ConversationKeyFormatter_v2";
@@ -279,7 +281,7 @@ public final class CurrentConversation {
                 }
             });
             rebindHooks.add(method);
-            ModuleLog.line("(Eclipse2|Conversation) owned controller rebind method resolved");
+            ModuleLog.line("(Eclipse 2 | Conversation) owned controller rebind method resolved");
             return true;
         } catch (Throwable failure) { return false; }
     }
@@ -359,6 +361,11 @@ public final class CurrentConversation {
     }
     private static Snapshot unresolved(String reason) { state.invalidate(); status(reason); return null; }
     private static void status(String status) {
-        if (!status.equals(lastStatus)) { lastStatus = status; ModuleLog.line("(Eclipse2|Conversation) " + status); }
+        if (!status.equals(lastStatus)) { lastStatus = status; ModuleLog.line("(Eclipse 2 | Conversation) " + status); }
+    }
+
+    /** A caught failure: written also in the release build. */
+    private static void statusError(String status) {
+        if (!status.equals(lastStatus)) { lastStatus = status; ModuleLog.error("(Eclipse 2 | Conversation) " + status); }
     }
 }

@@ -109,6 +109,46 @@ final class PermanentViewModel {
         return false;
     }
 
+    /**
+     * True if the model carries a picture link from Instagram's servers. The sender of a view once
+     * photo gets none for it: shown as normal media it would be an empty bubble, so it stays as is.
+     */
+    static boolean hasPicture(Object model) {
+        return hasPicture(model, 0, java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>()));
+    }
+
+    private static boolean hasPicture(Object o, int depth, java.util.Set<Object> seen) {
+        if (o == null || depth > 6 || !seen.add(o)) return false;
+        if (o instanceof String str) return isPictureUrl(str);
+        if (o instanceof Iterable<?> it) {
+            int i = 0;
+            for (Object e : it) { if (hasPicture(e, depth + 1, seen)) return true; if (++i > 40) break; }
+            return false;
+        }
+        if (o instanceof Map<?, ?> m) return hasPicture(m.values(), depth, seen);
+        if (o instanceof Object[] arr) {
+            for (int i = 0; i < arr.length && i < 40; i++) if (hasPicture(arr[i], depth + 1, seen)) return true;
+            return false;
+        }
+        String cn = o.getClass().getName();
+        if (!cn.startsWith("X.") && !cn.startsWith("com.instagram.")) return false;
+        for (Class<?> c = o.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+            for (Field f : c.getDeclaredFields()) {
+                if (Modifier.isStatic(f.getModifiers()) || f.getType().isPrimitive()) continue;
+                try {
+                    f.setAccessible(true);
+                    if (hasPicture(f.get(o), depth + 1, seen)) return true;
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean isPictureUrl(String s) {
+        return s.startsWith("http") && (s.contains("cdninstagram") || s.contains("fbcdn"));
+    }
+
     /** Rewrites every instance view_mode String field of {@code model} to {@code value}. */
     static int rewriteViewModes(Object model, String value) {
         int n = 0;

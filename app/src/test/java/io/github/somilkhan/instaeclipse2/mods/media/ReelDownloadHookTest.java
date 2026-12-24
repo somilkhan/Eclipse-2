@@ -67,4 +67,18 @@ public class ReelDownloadHookTest {
     }
 
     static class Old { void add(String t, int i, View.OnClickListener l) { } }
+
+    /** 455 and 459: all simple adders end in this full one; the first boolean draws the row in red. */
+    static class FullHolder {
+        public final void A01(Context c, View.OnClickListener l, View.OnClickListener m, String t, String u, float f,
+                              int i, int j, boolean red, boolean first, boolean b, boolean on, boolean d) { }
+        public final void A07(View.OnClickListener l, View.OnClickListener m, View.OnClickListener n, String t,
+                              String u, int a, int b, int c, int d, int e, boolean z) { }
+    }
+
+    @Test public void redFlagIsFoundOnlyInTheFullAdder() {
+        for (Method m : FullHolder.class.getDeclaredMethods())
+            if (!m.isSynthetic()) assertEquals(m.getName(), "A01".equals(m.getName()) ? 8 : -1, ReelDownloadHook.redFlagIndex(m));
+        for (Method m : Holder.class.getDeclaredMethods()) assertEquals(-1, ReelDownloadHook.redFlagIndex(m));
+    }
 }

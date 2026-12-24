@@ -6,8 +6,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * Caller-thread guard for lazy (runtime) DexKit lookups.
  *
  * <p>The startup sweep already runs on a background thread, so its scans never touch
- * Instagram's main thread. The few lookups that resolve at runtime — on a cache miss,
- * from a hook callback or tap handler on the main thread — must not scan inline
+ * Instagram's main thread. The few lookups that resolve at runtime - on a cache miss,
+ * from a hook callback or tap handler on the main thread - must not scan inline
  * either: a scan walks the whole APK (~90 ms each) and the ANR audit traced exactly
  * that shape to startup/runtime ANRs. Instead:
  *
@@ -16,13 +16,13 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *       caller returns its graceful null/empty for this tap;</li>
  *   <li>main thread + cache miss + flag on → {@link Decision#SKIP}: schedule one
  *       background resolve (deduped by the caller's {@code kickScheduled} flag) and
- *       return null this time — the next call finds the filled cache;</li>
+ *       return null this time - the next call finds the filled cache;</li>
  *   <li>background thread → {@link Decision#RUN_INLINE}: resolving inline is safe
  *       here, it is off the main thread already.</li>
  * </ul>
  *
  * <p>The {@code kick} runnable runs synchronously on the calling thread, so it must
- * only hand work to a background executor/thread — never scan itself.
+ * only hand work to a background executor/thread - never scan itself.
  */
 public final class LazyScanGuard {
 

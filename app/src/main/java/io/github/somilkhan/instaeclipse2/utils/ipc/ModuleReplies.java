@@ -1,10 +1,7 @@
 package io.github.somilkhan.instaeclipse2.utils.ipc;
 
-import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.content.IntentFilter;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -35,15 +32,6 @@ public final class ModuleReplies {
 
     public interface Callback { void onReply(Bundle data); }
 
-    /** The permission applies to the broadcaster, not to the hooked host's UID. */
-    public static void registerControlReceiver(Context context, BroadcastReceiver receiver, IntentFilter filter) {
-        if (Build.VERSION.SDK_INT >= 33) {
-            context.registerReceiver(receiver, filter, CONTROL_PERMISSION, null, Context.RECEIVER_EXPORTED);
-        } else {
-            context.registerReceiver(receiver, filter, CONTROL_PERMISSION, null);
-        }
-    }
-
     /** Sends a capability only to an explicitly selected, certificate-verified host. */
     public static Pending request(Context context, Intent request, Callback callback) {
         String target = request.getPackage();
@@ -51,6 +39,9 @@ public final class ModuleReplies {
         Pending pending = new Pending(callback);
         try {
             Intent addressed = new Intent(request);
+            // A foreground broadcast is delivered at once: Android 14+ otherwise holds broadcasts
+            // for an Instagram cached in the background for minutes, so it "did not reply".
+            addressed.addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
             pending.attachTo(addressed);
             context.sendBroadcast(addressed);
             return pending;
@@ -141,6 +132,7 @@ public final class ModuleReplies {
         // SettingsManager persists these double-valued flags as strings.
         types.put("spoofLat", String.class);
         types.put("spoofLng", String.class);
+        types.put(io.github.somilkhan.instaeclipse2.utils.feature.NewSeen.KEY, String.class);
         return Collections.unmodifiableMap(types);
     }
 
@@ -153,9 +145,29 @@ public final class ModuleReplies {
         return actionType && isPreferenceValue(key, value);
     }
 
+    /** The profile picture is a whole photo as text; every other setting is short. */
+    private static int maxChars(String key) {
+        return "spoofAvatar".equals(key) ? io.github.somilkhan.instaeclipse2.utils.profile.SpoofAvatar.MAX_CHARS
+                : MAX_PREFERENCE_STRING_CHARS;
+    }
+
     public static boolean isPreferenceValue(String key, Object value) {
+        if (ringSpeedDesign(key) >= 0) return value instanceof Integer && (Integer) value >= -1 && (Integer) value <= 1000;
         Class<?> type = PREFERENCE_TYPES.get(key);
         return type != null && type.isInstance(value)
-                && (!(value instanceof String) || ((String) value).length() <= MAX_PREFERENCE_STRING_CHARS);
+                && (!(value instanceof String) || ((String) value).length() <= maxChars(key));
+    }
+
+    /** Prefix of the story ring speed of one design ("ringSpeed_<design>", Sync off; -1 = the shared one). */
+    public static final String RING_SPEED_PREFIX = "ringSpeed_";
+
+    /** The design number of a per-design ring speed key, else -1. Not a FeatureFlags field, so listed here. */
+    public static int ringSpeedDesign(String key) {
+        if (key == null || !key.startsWith(RING_SPEED_PREFIX)) return -1;
+        String n = key.substring(RING_SPEED_PREFIX.length());
+        if (n.isEmpty() || n.length() > 3) return -1;
+        for (int i = 0; i < n.length(); i++) if (n.charAt(i) < '0' || n.charAt(i) > '9') return -1;
+        if (n.length() > 1 && n.charAt(0) == '0') return -1;
+        return Integer.parseInt(n);
     }
 }

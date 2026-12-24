@@ -31,7 +31,7 @@ import io.github.somilkhan.instaeclipse2.fragments.LoggingFragment;
 /**
  * Renders each companion screen with Robolectric native graphics (hardware PixelCopy, so
  * RenderNode / RenderEffect paths run) in light and dark. Always asserts the render is non-blank;
- * writes PNGs to docs/screenshots/ only when run with -Pie.screenshots=true.
+ * writes PNGs to build/screenshots/ only when run with -Pie.screenshots=true.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, qualifiers = "w393dp-h852dp-xxhdpi")
@@ -46,9 +46,6 @@ public class ScreenshotTest {
     @Test @Config(qualifiers = "+night") public void featuresDark() { render("features_dark", new FeaturesFragment(), true); }
     @Test public void featuresScrolledLight() { render("features_scrolled_light", new FeaturesFragment(), false, 700); }
     @Test @Config(qualifiers = "+night") public void featuresScrolledDark() { render("features_scrolled_dark", new FeaturesFragment(), true, 700); }
-    @Test public void featuresGridLight() { setGridPref(); render("features_grid_light", new FeaturesFragment(), false); }
-    @Test @Config(qualifiers = "+night") public void featuresGridDark() { setGridPref(); render("features_grid_dark", new FeaturesFragment(), true); }
-    @Test public void featuresGridLargeFontLight() { org.robolectric.RuntimeEnvironment.setFontScale(1.3f); setGridPref(); render("features_grid_largefont_light", new FeaturesFragment(), false); }
     @Test public void logsLight() { render("logs_light", new LoggingFragment(), false); }
     @Test @Config(qualifiers = "+night") public void logsDark() { render("logs_dark", new LoggingFragment(), true); }
     @Test public void helpLight() { render("help_light", new HelpFragment(), false); }
@@ -67,18 +64,9 @@ public class ScreenshotTest {
     public void setUp() {
         // Infinite animations (auto-scrolling carousels, indeterminate progress) would otherwise
         // keep the paused looper busy forever: give frames a real 16 ms cadence.
-        io.github.somilkhan.instaeclipse2.fragments.HomeFragment.autoScrollEnabled = false;
         io.github.somilkhan.instaeclipse2.MainActivity.prewarmTabs = false;
         org.robolectric.shadows.ShadowChoreographer.setPaused(true);
         org.robolectric.shadows.ShadowChoreographer.setFrameDelay(java.time.Duration.ofMillis(16));
-    }
-
-    private static void setGridPref() {
-        androidx.test.core.app.ApplicationProvider.getApplicationContext()
-                .getSharedPreferences(io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.MENU_UI_PREFS,
-                        android.content.Context.MODE_PRIVATE)
-                .edit().putBoolean(io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.MENU_GRID, true)
-                .commit();
     }
 
     private void render(String name, Fragment fragment, boolean dark) {

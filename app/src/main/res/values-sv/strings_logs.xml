@@ -2,9 +2,9 @@
 <resources>
     <!-- Logs tab (0.8) -->
     <string name="logs_filter_all">Alla</string>
-    <string name="logs_filter_hooked">Lyckade ✅</string>
-    <string name="logs_filter_errors">Fel ❌</string>
-    <string name="logs_filter_warnings">Varningar ⚠️</string>
+    <string name="logs_filter_hooked">Lyckade</string>
+    <string name="logs_filter_errors">Fel</string>
+    <string name="logs_filter_warnings">Varningar</string>
     <string name="logs_filter_count">%1$s · %2$d</string>
     <string name="logs_refresh">Uppdatera</string>
     <string name="logs_copy">Kopiera</string>
@@ -15,7 +15,7 @@
     <string name="logs_status_saved">Sparad logg · Instagram körs inte</string>
     <string name="logs_status_none">Ingen Instagram-app som stöds är installerad</string>
     <string name="logs_empty_title">Inga loggar än</string>
-    <string name="logs_empty_body">Öppna Instagram en gång med Eclipse 2 aktiverat i LSPosed, gå sedan tillbaka hit och tryck på Uppdatera. Instagrams logg sparas här automatiskt, även efter att Instagram har stängts.</string>
+    <string name="logs_empty_body">Öppna Instagram en gång med Eclipse 2 aktiverat i Vector, gå sedan tillbaka hit och tryck på Uppdatera. Instagrams logg sparas här automatiskt, även efter att Instagram har stängts.</string>
     <string name="logs_empty_filter_title">Inget matchar det här filtret</string>
     <string name="logs_empty_filter_body">Gå tillbaka till Alla för att se alla poster.</string>
     <string name="logs_nothing_to_copy">Inga loggar att kopiera</string>
@@ -27,4 +27,8 @@
     <string name="logs_saving">Sparar hela loggen…</string>
     <string name="logs_saved">Loggen sparad</string>
     <string name="logs_save_failed">Kunde inte spara loggen</string>
+    <string name="logs_status_updated">Uppdaterad · %1$s</string>
+    <string name="logs_status_updated_only">Uppdaterad</string>
+    <string name="logs_empty_release_title">Inga problem loggade</string>
+    <string name="logs_empty_release_body">Den här versionen loggar bara fel. Om något går fel i Instagram visas det här. Tryck på Uppdatera för att kolla igen.</string>
 </resources>

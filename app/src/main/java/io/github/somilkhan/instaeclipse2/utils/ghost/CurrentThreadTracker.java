@@ -13,6 +13,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 
 import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
 import io.github.somilkhan.instaeclipse2.compat.XposedHelpers;
@@ -24,12 +25,12 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * Every DM thread screen is an androidx Fragment that receives its DirectThreadKey in its arguments
  * (e.g. "DirectFragment.DIRECT_FRAGMENT_ARGUMENT_THREAD_KEY"). androidx.fragment.app.Fragment keeps
  * its public lifecycle names and m* field names in every IG build (verified 436 / 447 / 451), and every
- * subclass must chain to super.onResume()/onPause() — so hooking the base methods sees every
+ * subclass must chain to super.onResume()/onPause() - so hooking the base methods sees every
  * fragment. A resumed fragment whose mArguments hold a DirectThreadKey is the open thread.
  *
  * Replaces two fragile id sources: the "igThreadIgid" (DirectThreadKey, boolean) tracker (string moved
  * off that method on IG 451) and the activity intent-extra scan (only works when the thread is hosted
- * in its own ModalActivity, not when it is a fragment inside InstagramMainActivity — issue #254).
+ * in its own ModalActivity, not when it is a fragment inside InstagramMainActivity - issue #254).
  * Listeners are notified on the main thread after a thread fragment resumes, which also gives the
  * header-button hooks a reliable "thread opened" signal (a fragment transaction fires no activity
  * onResume).
@@ -43,6 +44,8 @@ public final class CurrentThreadTracker {
     private static final String DTK = "com.instagram.model.direct.DirectThreadKey";
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final List<Listener> LISTENERS = new CopyOnWriteArrayList<>();
+
+    private static final List<Consumer<View>> SCREENS = new CopyOnWriteArrayList<>();
 
     private static volatile boolean sInstalled;
 
@@ -73,6 +76,12 @@ public final class CurrentThreadTracker {
         LISTENERS.add(l);
     }
 
+    /** Called on the main thread with the view of any fragment that resumed. {@link Listener} needs the
+     *  thread and the activity, and a chat's fragment on 459 gives neither. */
+    public static void addScreenListener(Consumer<View> l) {
+        SCREENS.add(l);
+    }
+
     public static synchronized void install(ClassLoader classLoader) {
         if (sInstalled) return;
         try {
@@ -81,6 +90,7 @@ public final class CurrentThreadTracker {
                 @Override
                 protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                     onFragmentResumed(param.thisObject);
+                    notifyScreens(param.thisObject);
                 }
             });
             XposedHelpers.findAndHookMethod(fragment, "onPause", new XC_MethodHook() {
@@ -92,9 +102,9 @@ public final class CurrentThreadTracker {
                 }
             });
             sInstalled = true;
-            ModuleLog.line("(Eclipse2|ThreadTracker) ✅ Fragment onResume/onPause hooked");
+            ModuleLog.line("(Eclipse 2 | ThreadTracker) ✅ Fragment onResume/onPause hooked");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|ThreadTracker) ❌ install: " + t);
+            ModuleLog.error("(Eclipse 2 | ThreadTracker) ❌ install: " + t);
         }
     }
 
@@ -122,6 +132,20 @@ public final class CurrentThreadTracker {
                         l.onThreadResumed(a, id);
                     } catch (Throwable ignored) {
                     }
+                }
+            });
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void notifyScreens(Object fragment) {
+        if (SCREENS.isEmpty()) return;
+        try {
+            Object view = XposedHelpers.getObjectField(fragment, "mView");
+            if (!(view instanceof View screen)) return;
+            MAIN.post(() -> {
+                for (Consumer<View> l : SCREENS) {
+                    try { l.accept(screen); } catch (Throwable ignored) {}
                 }
             });
         } catch (Throwable ignored) {

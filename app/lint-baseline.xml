@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Lint baseline -- MissingTranslation ONLY (plan B7 in docs/audit/master-fix-plan-1.0.0.md).
+  Lint baseline -- MissingTranslation ONLY.
   Why: 947 default strings x 19 locale folders; Android falls back to English for a
   missing locale string at runtime, so users are not broken. This file pins the
   current translation debt (471 entries; 158 pins whose strings were
@@ -274,7 +274,7 @@
     <issue
         id="MissingTranslation"
         message="&quot;community_title&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;community_title&quot;>Support Eclipse 2&lt;/string>"
+        errorLine1="    &lt;string name=&quot;community_title&quot;>Support InstaEclipse&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
@@ -284,7 +284,7 @@
     <issue
         id="MissingTranslation"
         message="&quot;community_body&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;community_body&quot;>A star on GitHub helps more people find Eclipse 2 and keeps the project going. Join the Telegram group for news, help and test builds.&lt;/string>"
+        errorLine1="    &lt;string name=&quot;community_body&quot;>A star on GitHub helps more people find InstaEclipse and keeps the project going. Join the Telegram group for news, help and test builds.&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
@@ -304,7 +304,7 @@
     <issue
         id="MissingTranslation"
         message="&quot;community_star_cd&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;community_star_cd&quot;>Star Eclipse 2 on GitHub&lt;/string>"
+        errorLine1="    &lt;string name=&quot;community_star_cd&quot;>Star InstaEclipse on GitHub&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
@@ -724,7 +724,7 @@
     <issue
         id="MissingTranslation"
         message="&quot;update_err_signature&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;update_err_signature&quot;>The downloaded APK is not signed by the Eclipse 2 developer. It was deleted.&lt;/string>"
+        errorLine1="    &lt;string name=&quot;update_err_signature&quot;>The downloaded APK is not signed by InstaEclipse developer. It was deleted.&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
@@ -764,7 +764,7 @@
     <issue
         id="MissingTranslation"
         message="&quot;update_perm_message&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;update_perm_message&quot;>Android needs your permission for Eclipse 2 to open the installer. Turn on \&quot;Allow from this source\&quot;, then come back. Nothing is installed without your confirmation.&lt;/string>"
+        errorLine1="    &lt;string name=&quot;update_perm_message&quot;>Android needs your permission for InstaEclipse to open the installer. Turn on \&quot;Allow from this source\&quot;, then come back. Nothing is installed without your confirmation.&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
@@ -2484,7 +2484,7 @@
     <issue
         id="MissingTranslation"
         message="&quot;ig_profile_spoofer_photo_in_app&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_profile_spoofer_photo_in_app&quot;>Opens the Eclipse 2 app to choose the photo.&lt;/string>"
+        errorLine1="    &lt;string name=&quot;ig_profile_spoofer_photo_in_app&quot;>Opens InstaEclipse app to choose the photo.&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
@@ -3784,7 +3784,7 @@
     <issue
         id="MissingTranslation"
         message="&quot;home_framework_unsupported_message&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;home_framework_unsupported_message&quot;>Eclipse 2 needs a modern framework (libxposed API 102) in 1.0.0. Update your framework app, then reopen Instagram. No features are active inside Instagram right now.&lt;/string>"
+        errorLine1="    &lt;string name=&quot;home_framework_unsupported_message&quot;>InstaEclipse needs a modern framework (libxposed API 102) in 1.0.0. Update your framework app, then reopen Instagram. No features are active inside Instagram right now.&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings_home.xml"
@@ -3924,7 +3924,7 @@
     <issue
         id="MissingTranslation"
         message="&quot;glass_v6_contributors_note&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;glass_v6_contributors_note&quot;>Maintained by @somilkhan · Original by @reso7200&lt;/string>"
+        errorLine1="    &lt;string name=&quot;glass_v6_contributors_note&quot;>Created by @reso7200&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings_home.xml"
@@ -4124,7 +4124,7 @@
     <issue
         id="MissingTranslation"
         message="&quot;logs_empty_no_target_body&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;logs_empty_no_target_body&quot;>Install a supported Instagram app, open it once with Eclipse 2 enabled in LSPosed, then come back here and tap Refresh.&lt;/string>"
+        errorLine1="    &lt;string name=&quot;logs_empty_no_target_body&quot;>Install a supported Instagram app, open it once with InstaEclipse enabled in LSPosed, then come back here and tap Refresh.&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings_logs.xml"
@@ -4144,7 +4144,7 @@
     <issue
         id="MissingTranslation"
         message="&quot;logs_clear_confirm_body&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;logs_clear_confirm_body&quot;>This permanently clears saved Instagram and Eclipse 2 logs. Export anything you need first.&lt;/string>"
+        errorLine1="    &lt;string name=&quot;logs_clear_confirm_body&quot;>This permanently clears saved Instagram and InstaEclipse logs. Export anything you need first.&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings_logs.xml"
@@ -4164,7 +4164,7 @@
     <issue
         id="MissingTranslation"
         message="&quot;menu_chip_eclipse&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;menu_chip_eclipse&quot;>Eclipse 2 %1$s&lt;/string>"
+        errorLine1="    &lt;string name=&quot;menu_chip_eclipse&quot;>InstaEclipse %1$s&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings_menu.xml"
@@ -4234,7 +4234,7 @@
     <issue
         id="MissingTranslation"
         message="&quot;menu_health_note&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;menu_health_note&quot;>Working means Instagram has successfully used this feature. Hook attached means it is set up but has not reported a use yet. Not checked means there is no success signal yet; try it in Instagram. Failed means setup did not complete—open Logs for the reason.&lt;/string>"
+        errorLine1="    &lt;string name=&quot;menu_health_note&quot;>Working means Instagram has successfully used this feature. Hook attached means it is set up but has not reported a use yet. Not checked means there is no success signal yet; try it in Instagram. Failed means setup did not complete-open Logs for the reason.&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings_menu.xml"
@@ -4394,7 +4394,7 @@
     <issue
         id="MissingTranslation"
         message="&quot;patch_diagnostics_no_reply&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;patch_diagnostics_no_reply&quot;>Instagram did not reply. Force-stop and restart Instagram with Eclipse 2 enabled, then try again.&lt;/string>"
+        errorLine1="    &lt;string name=&quot;patch_diagnostics_no_reply&quot;>Instagram did not reply. Force-stop and restart Instagram with InstaEclipse enabled, then try again.&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings_menu.xml"

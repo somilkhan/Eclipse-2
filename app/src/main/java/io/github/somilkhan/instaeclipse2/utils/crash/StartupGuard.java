@@ -25,15 +25,15 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * a leftover marker after a user kill / low-memory exit is not counted, because the previous
  * process did not crash.
  *
- * <p>State lives in Instagram's files dir ({@code eclipse2/hook_guard.txt} +
- * {@code eclipse2/hook_inflight.txt}), keyed by Instagram versionCode + module build inside
+ * <p>State lives in Instagram's files dir ({@code instaeclipse/hook_guard.txt} +
+ * {@code instaeclipse/hook_inflight.txt}), keyed by Instagram versionCode + module build inside
  * the policy. Every failure here is swallowed: the guard must never become a startup risk
  * of its own. Java crashes are reported through {@link #onJavaCrash} from
  * {@link CrashReporter}; there is no second crash pipeline.
  */
 public final class StartupGuard {
 
-    private static final String DIR = "eclipse2";
+    private static final String DIR = "instaeclipse";
     private static final String STATE_FILE = "hook_guard.txt";
     private static final String INFLIGHT_FILE = "hook_inflight.txt";
 
@@ -74,8 +74,8 @@ public final class StartupGuard {
             write(new File(d, INFLIGHT_FILE), "");
             persist();
             initialized = true;
-            if (p.isSafeMode()) ModuleLog.line("(Eclipse 2 | StartupGuard): safe mode is on, only core hooks install");
-            for (String q : p.describe()) ModuleLog.line("(Eclipse 2 | StartupGuard): " + q);
+            if (p.isSafeMode()) ModuleLog.error("(Eclipse 2 | StartupGuard): safe mode is on, only core hooks install");
+            for (String q : p.describe()) ModuleLog.error("(Eclipse 2 | StartupGuard): " + q);
             try {
                 new Handler(Looper.getMainLooper()).postDelayed(() -> {
                     policy.onSurvivedEarlyWindow();
@@ -85,7 +85,7 @@ public final class StartupGuard {
                 // No main looper here: the early-crash count simply is not forgiven early.
             }
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | StartupGuard): init failed: " + t);
+            ModuleLog.error("(Eclipse 2 | StartupGuard): init failed: " + t);
         }
     }
 
@@ -125,7 +125,7 @@ public final class StartupGuard {
                 }
                 blamed = policy.onCrash(classes, uptimeMs);
             }
-            if (blamed != null) ModuleLog.line("(Eclipse 2 | StartupGuard): crash blamed on " + blamed);
+            if (blamed != null) ModuleLog.error("(Eclipse 2 | StartupGuard): crash blamed on " + blamed);
             persist();
         } catch (Throwable ignored) { }
     }
@@ -154,7 +154,7 @@ public final class StartupGuard {
     /**
      * User-initiated reset from the in-Instagram menu: clears every strike, quarantine
      * and safe mode for the current build and persists that, so the next start retries
-     * the paused work. Runs in this process — the menu is reachable in safe mode
+     * the paused work. Runs in this process - the menu is reachable in safe mode
      * because the lifecycle hooks install before the guard is ever consulted.
      */
     public static synchronized void resetAll() {
@@ -166,7 +166,7 @@ public final class StartupGuard {
             persist();
             ModuleLog.line("(Eclipse 2 | StartupGuard): user reset all pauses (strikes, quarantine, safe mode)");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | StartupGuard): reset failed: " + t);
+            ModuleLog.error("(Eclipse 2 | StartupGuard): reset failed: " + t);
         }
     }
 

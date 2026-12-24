@@ -22,19 +22,19 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 /**
  * Forces reel/video playback to a specific quality by hooking LiveTreeMediaDict's
  * video_versions getter and collapsing the list of available qualities down to whichever
- * one best matches the desired height — Instagram's player has no other choice left once
+ * one best matches the desired height - Instagram's player has no other choice left once
  * only one option remains.
  *
  * An earlier attempt at this feature rewrote raw Tigon network response bytes mid-stream,
  * but never actually fed the rewritten bytes back into what Instagram parses (the mutated
- * JSON was built and then only logged, never applied) — so it silently did nothing. This
+ * JSON was built and then only logged, never applied) - so it silently did nothing. This
  * version instead manipulates Instagram's own already-parsed model object, the same
  * approach HideSuggestedFeedItemsHook already uses successfully elsewhere in this codebase.
  *
  * The per-item height field is found without depending on any obfuscated name at all: the
  * concrete video-version class's height accessor calls Pando's getOptionalIntValueByHashCode
  * with a hardcoded hash constant that is simply Java's standard String.hashCode() of the
- * literal string "height" — a value fixed by the JDK spec, not by Instagram's build, so it's
+ * literal string "height" - a value fixed by the JDK spec, not by Instagram's build, so it's
  * computed locally and matched via DexKit rather than guessed from a stale reference.
  */
 public class ForceReelQualityHook {
@@ -77,6 +77,9 @@ public class ForceReelQualityHook {
     }
 
     public void install(DexKitBridge bridge, ClassLoader classLoader) {
+        // IG 458+ plays Reels from the DASH manifest and never reads video_versions while
+        // playing, so the player's own ABR evaluator is the reliable place to pick a track.
+        AbrQualityHook.install(bridge, classLoader);
         try {
             Method videoVersionsGetter;
             String heightGetterName;
@@ -115,25 +118,26 @@ public class ForceReelQualityHook {
             XposedBridge.hookMethod(videoVersionsGetter, new XC_MethodHook() {
                 @Override
                 protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                    if (FeatureFlags.forceReelQuality <= 0 || RAW.get() != null) return;
+                    int want = target();
+                    if (want == 0 || RAW.get() != null) return;
                     try {
                         Object result = param.getResult();
                         if (!(result instanceof List)) return;
                         List<?> versions = (List<?>) result;
                         if (versions.size() <= 1) return;
 
-                        Object chosen = pickBestQuality(versions, FeatureFlags.forceReelQuality, finalHeightGetterName);
+                        Object chosen = pickBestQuality(versions, want, finalHeightGetterName);
                         Object one = chosen == null ? null
                                 : singleton(chosen, ((Method) param.method).getReturnType());
                         if (one != null) param.setResult(one);
                     } catch (Throwable t) {
-                        ModuleLog.line("(Eclipse 2 | ForceReelQuality): ❌ hook body – " + t);
+                        ModuleLog.error("(Eclipse 2 | ForceReelQuality): ❌ hook body – " + t);
                     }
                 }
             });
 
             // Mark hooked as soon as the hook is successfully attached, not only once a reel
-            // with multiple qualities is actually intercepted — the status toast is built
+            // with multiple qualities is actually intercepted - the status toast is built
             // ~1.5s after launch, before any video is guaranteed to have loaded yet.
             FeatureStatusTracker.setHooked("ForceReelQuality");
             ModuleLog.line("(Eclipse 2 | ForceReelQuality): ✅ Hooked "
@@ -141,7 +145,7 @@ public class ForceReelQualityHook {
                     + "#" + videoVersionsGetter.getName()
                     + " (height=" + heightGetterName + ")");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | ForceReelQuality): ❌ install – " + t);
+            ModuleLog.error("(Eclipse 2 | ForceReelQuality): ❌ install – " + t);
         }
     }
 
@@ -178,22 +182,23 @@ public class ForceReelQualityHook {
                     @Override
                     protected void afterHookedMethod(MethodHookParam param) {
                         if ((Integer) param.args[0] != VIDEO_VERSIONS_HASH) return;
-                        if (FeatureFlags.forceReelQuality <= 0 || RAW.get() != null) return;
+                        int want = target();
+                        if (want == 0 || RAW.get() != null) return;
                         try {
                             Object result = param.getResult();
                             if (!(result instanceof List<?> versions) || versions.size() <= 1) return;
-                            Object chosen = pickBestQuality(versions, FeatureFlags.forceReelQuality, heightGetterName);
+                            Object chosen = pickBestQuality(versions, want, heightGetterName);
                             Object one = chosen == null ? null
                                     : singleton(chosen, ((Method) param.method).getReturnType());
                             if (one != null) param.setResult(one);
                         } catch (Throwable t) {
-                            ModuleLog.line("(Eclipse 2 | ForceReelQuality): ❌ hashed hook body – " + t);
+                            ModuleLog.error("(Eclipse 2 | ForceReelQuality): ❌ hashed hook body – " + t);
                         }
                     }
                 });
                 hooked++;
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | ForceReelQuality): ⚠️ hook " + m.getName() + " – " + t);
+                ModuleLog.error("(Eclipse 2 | ForceReelQuality): ⚠️ hook " + m.getName() + " – " + t);
             }
         }
         if (hooked == 0) {
@@ -239,7 +244,7 @@ public class ForceReelQualityHook {
                     } catch (Throwable ignored) {}
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | ForceReelQuality): ❌ resolveVideoVersionsGetter[" + dictClass + "] – " + t);
+                ModuleLog.error("(Eclipse 2 | ForceReelQuality): ❌ resolveVideoVersionsGetter[" + dictClass + "] – " + t);
             }
         }
         return null;
@@ -257,10 +262,48 @@ public class ForceReelQualityHook {
 
                 if (!results.isEmpty()) return results.get(0).getName();
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse 2 | ForceReelQuality): ❌ resolveHeightGetterName[" + versionClass + "] – " + t);
+                ModuleLog.error("(Eclipse 2 | ForceReelQuality): ❌ resolveHeightGetterName[" + versionClass + "] – " + t);
             }
         }
         return null;
+    }
+
+    /** Data saver: the smallest version Instagram offers. */
+    static final int LOWEST = Integer.MIN_VALUE;
+    static final String DATA_SAVER_KEY = "data_saver_mobile";
+
+    private static volatile boolean metered;
+    private static volatile long meteredCheckedAt;
+
+    /**
+     * The height to play: the lowest one on a metered network (mobile data) when the data saver
+     * is on, else the Reels quality setting; 0 leaves Instagram's own choice.
+     */
+    static int target() {
+        if (io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.on(DATA_SAVER_KEY) && isMetered()) return LOWEST;
+        int q = FeatureFlags.forceReelQuality;
+        return q > 0 ? q : 0;
+    }
+
+    /** Whether the active network is metered, asked at most every few seconds (this runs per video). */
+    @android.annotation.SuppressLint("MissingPermission") // runs inside Instagram, under its own permissions; guarded below
+    private static boolean isMetered() {
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (now - meteredCheckedAt < 5000) return metered;
+        meteredCheckedAt = now;
+        try {
+            android.content.Context ctx = io.github.somilkhan.instaeclipse2.compat.AndroidAppHelper.currentApplication();
+            android.net.ConnectivityManager cm = ctx == null ? null
+                    : ctx.getSystemService(android.net.ConnectivityManager.class);
+            @android.annotation.SuppressLint("MissingPermission") // inside Instagram, which holds ACCESS_NETWORK_STATE
+            boolean now2 = cm != null && cm.isActiveNetworkMetered();
+            if (now2 != metered) ModuleLog.line("(Eclipse 2 | ForceReelQuality): data saver "
+                    + (now2 ? "on (metered network): lowest quality" : "off (unmetered network)"));
+            metered = now2;
+        } catch (Throwable t) {
+            metered = false;
+        }
+        return metered;
     }
 
     private static Object pickBestQuality(List<?> items, int desired, String heightGetterName) {
@@ -278,6 +321,8 @@ public class ForceReelQualityHook {
 
                 if (desired == Integer.MAX_VALUE) {
                     if (h > bestHeight) { bestHeight = h; best = item; }
+                } else if (desired == LOWEST) {
+                    if (best == null || h < bestHeight) { bestHeight = h; best = item; }
                 } else {
                     int delta = Math.abs(h - desired);
                     if (delta < bestDelta) { bestDelta = delta; best = item; }

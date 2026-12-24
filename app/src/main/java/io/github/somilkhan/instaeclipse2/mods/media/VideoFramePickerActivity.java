@@ -2,23 +2,31 @@ package io.github.somilkhan.instaeclipse2.mods.media;
 
 import android.content.Context;
 import android.content.ContextWrapper;
+import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
-import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.slider.LabelFormatter;
+import com.google.android.material.slider.Slider;
 import java.io.File;
 import java.util.Collections;
 import java.util.Locale;
@@ -27,6 +35,9 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import io.github.somilkhan.instaeclipse2.R;
+import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
+import io.github.somilkhan.instaeclipse2.ui.kit.ScreenHeader;
+import io.github.somilkhan.instaeclipse2.ui.kit.Ui;
 import io.github.somilkhan.instaeclipse2.utils.download.DownloadEngine;
 import io.github.somilkhan.instaeclipse2.utils.download.DownloadRequest;
 import io.github.somilkhan.instaeclipse2.utils.download.VideoFrameExtractor;
@@ -48,7 +59,7 @@ public final class VideoFramePickerActivity extends AppCompatActivity {
     private DownloadRequest request;
     private ImageView preview;
     private TextView status, position;
-    private SeekBar slider;
+    private Slider slider;
     private Button save;
     private ProgressBar progress;
     private Bitmap shownBitmap;
@@ -58,8 +69,15 @@ public final class VideoFramePickerActivity extends AppCompatActivity {
     private boolean ready, saving;
     private Runnable pendingPreview;
 
+    @Override protected void attachBaseContext(Context base) {
+        super.attachBaseContext(Appearance.wrapBase(base));
+    }
+
     @Override protected void onCreate(Bundle state) {
+        Appearance.applyTheme(this);
         super.onCreate(state);
+        Appearance.apply(this);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         Logging.init(this, "instaeclipse_companion.log");
         buildUi();
         if (state != null) { failMessage(getString(R.string.ie_frame_reopen)); return; }
@@ -72,49 +90,146 @@ public final class VideoFramePickerActivity extends AppCompatActivity {
         worker.execute(this::prepare);
     }
 
+    /** One frame at the usual 30 fps: the step buttons move the selection by this much. */
+    private static final long FRAME_US = 1_000_000 / 30;
+    private View stepBack, stepForward;
+
     private void buildUi() {
+        int surface = Appearance.color(this, com.google.android.material.R.attr.colorSurface);
+        int onSurface = Appearance.color(this, com.google.android.material.R.attr.colorOnSurface);
+        int outline = Appearance.color(this, com.google.android.material.R.attr.colorOutlineVariant);
+
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        int pad = dp(20);
+        root.setBackgroundColor(surface);
         ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
-            view.setPadding(pad + bars.left, pad + bars.top, pad + bars.right, pad + bars.bottom);
-            return insets;
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return WindowInsetsCompat.CONSUMED;
         });
-        root.setPadding(pad, pad, pad, pad);
-        TextView title = new TextView(this);
-        title.setText(R.string.ie_save_video_frame); title.setTextSize(23);
-        title.setAccessibilityHeading(true); root.addView(title);
-        TextView help = new TextView(this);
-        help.setText(R.string.ie_frame_help); help.setTextSize(14);
-        help.setPadding(0, dp(10), 0, dp(12)); root.addView(help);
+
+        root.addView(ScreenHeader.sub(this, getString(R.string.ie_save_video_frame), null, this::finish),
+                Ui.matchWrap());
+
+        int pad = Ui.dp(this, 16);
+        LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setPadding(pad, Ui.dp(this, 4), pad, pad);
+        root.addView(body, new LinearLayout.LayoutParams(-1, 0, 1));
+
+        // The frame, on a rounded 28dp media card; spinner in the middle, status pill at the bottom.
+        FrameLayout card = new FrameLayout(this);
+        GradientDrawable cardBg = new GradientDrawable();
+        cardBg.setColor(0xFF000000);
+        cardBg.setCornerRadius(Ui.dp(this, 28));
+        cardBg.setStroke(Math.max(1, Ui.dp(this, 1)), outline);
+        card.setBackground(cardBg);
+        card.setClipToOutline(true);
         preview = new ImageView(this);
         preview.setContentDescription(getString(R.string.ie_frame_preview));
         preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        root.addView(preview, new LinearLayout.LayoutParams(-1, 0, 1));
-        status = new TextView(this); status.setText(R.string.ie_frame_preparing);
-        status.setPadding(0, dp(8), 0, dp(8)); root.addView(status);
-        progress = new ProgressBar(this); root.addView(progress);
-        position = new TextView(this); position.setGravity(Gravity.CENTER); root.addView(position);
-        slider = new SeekBar(this); slider.setMax(10_000); slider.setEnabled(false);
-        slider.setContentDescription(getString(R.string.ie_frame_position)); root.addView(slider);
-        slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override public void onProgressChanged(SeekBar bar, int value, boolean fromUser) {
-                if (!fromUser || !ready || saving) return;
-                long end = Math.max(0, durationUs - 1);
-                selectedUs = end / 10_000 * value + end % 10_000 * value / 10_000;
-                updatePosition(); schedulePreview();
-            }
-            @Override public void onStartTrackingTouch(SeekBar bar) { }
-            @Override public void onStopTrackingTouch(SeekBar bar) { }
+        card.addView(preview, new FrameLayout.LayoutParams(-1, -1));
+        progress = new ProgressBar(this);
+        progress.setIndeterminateTintList(ColorStateList.valueOf(0xFFFFFFFF));
+        card.addView(progress, new FrameLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 44), Gravity.CENTER));
+        status = new TextView(this);
+        status.setText(R.string.ie_frame_preparing);
+        status.setTextColor(0xFFFFFFFF);
+        status.setTextSize(13);
+        status.setPadding(Ui.dp(this, 14), Ui.dp(this, 6), Ui.dp(this, 14), Ui.dp(this, 6));
+        GradientDrawable chip = new GradientDrawable();
+        chip.setColor(0xB8000000);
+        chip.setCornerRadius(Ui.dp(this, 24));
+        status.setBackground(chip);
+        FrameLayout.LayoutParams chipLp = new FrameLayout.LayoutParams(-2, -2,
+                Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        chipLp.bottomMargin = Ui.dp(this, 12);
+        card.addView(status, chipLp);
+        body.addView(card, new LinearLayout.LayoutParams(-1, 0, 1));
+
+        // Time, then the M3 scrubber with 48dp one-frame step buttons on each side.
+        position = Ui.text(this, R.style.TextAppearance_IE_M3_Status, "");
+        position.setGravity(Gravity.CENTER);
+        position.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+        position.setTypeface(Typeface.MONOSPACE);
+        position.setPadding(0, Ui.dp(this, 14), 0, Ui.dp(this, 4));
+        body.addView(position, Ui.matchWrap());
+
+        LinearLayout scrub = new LinearLayout(this);
+        scrub.setGravity(Gravity.CENTER_VERTICAL);
+        stepBack = stepButton(onSurface, true);
+        stepForward = stepButton(onSurface, false);
+        slider = new Slider(this);
+        slider.setValueFrom(0f);
+        slider.setValueTo(10_000f);
+        slider.setValue(0f);
+        slider.setLabelBehavior(LabelFormatter.LABEL_GONE);
+        slider.setEnabled(false);
+        slider.setContentDescription(getString(R.string.ie_frame_position));
+        int btnSize = Ui.dp(this, 48);
+        scrub.addView(stepBack, new LinearLayout.LayoutParams(btnSize, btnSize));
+        scrub.addView(slider, new LinearLayout.LayoutParams(0, -2, 1));
+        scrub.addView(stepForward, new LinearLayout.LayoutParams(btnSize, btnSize));
+        body.addView(scrub, Ui.matchWrap());
+        slider.addOnChangeListener((s, value, fromUser) -> {
+            if (!fromUser || !ready || saving) return;
+            long end = Math.max(0, durationUs - 1);
+            int v = Math.round(value);
+            selectedUs = end / 10_000 * v + end % 10_000 * v / 10_000;
+            updatePosition();
+            schedulePreview();
         });
-        save = new Button(this); save.setText(R.string.ie_frame_save); save.setEnabled(false);
-        save.setOnClickListener(view -> saveSelected()); root.addView(save);
-        Button cancel = new Button(this); cancel.setText(android.R.string.cancel);
-        cancel.setOnClickListener(view -> finish()); root.addView(cancel);
+
+        TextView help = Ui.text(this, R.style.TextAppearance_IE_M3_Support, getString(R.string.ie_frame_help));
+        help.setGravity(Gravity.CENTER);
+        help.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+        help.setPadding(Ui.dp(this, 8), Ui.dp(this, 6), Ui.dp(this, 8), Ui.dp(this, 14));
+        body.addView(help, Ui.matchWrap());
+
+        MaterialButton saveButton = Ui.button(this, getString(R.string.ie_frame_save), true, this::saveSelected);
+        saveButton.setIconResource(R.drawable.m3_save);
+        saveButton.setIconGravity(MaterialButton.ICON_GRAVITY_TEXT_START);
+        saveButton.setCornerRadius(Ui.dp(this, 28));
+        saveButton.setMinHeight(Ui.dp(this, 56));
+        saveButton.setEnabled(false);
+        save = saveButton;
+        body.addView(save, Ui.matchWrap());
+
         setContentView(root);
-        io.github.somilkhan.instaeclipse2.ui.glass.Appearance.applySystemBars(this);
-        io.github.somilkhan.instaeclipse2.ui.glass.Appearance.applySystemBars(this);
+        Appearance.applySystemBars(this);
+        Appearance.applyStatusBarVisibility(this);
+    }
+
+    private View stepButton(int tint, boolean back) {
+        ImageButton b = new ImageButton(this);
+        b.setImageResource(R.drawable.m3_go);
+        b.setScaleType(ImageView.ScaleType.CENTER);
+        if (back) b.setRotation(180f);
+        b.setImageTintList(ColorStateList.valueOf(tint));
+        b.setBackgroundResource(R.drawable.ie_icon_ripple);
+        b.setPadding(0, 0, 0, 0);
+        b.setContentDescription(getString(R.string.ie_frame_position) + (back ? " −" : " +"));
+        b.setEnabled(false);
+        b.setAlpha(0.4f);
+        b.setOnClickListener(view -> step(back ? -FRAME_US : FRAME_US));
+        return b;
+    }
+
+    /** Moves the selection by one frame and keeps the slider in step. */
+    private void step(long deltaUs) {
+        if (!ready || saving) return;
+        long end = Math.max(0, durationUs - 1);
+        selectedUs = Math.max(0, Math.min(end, selectedUs + deltaUs));
+        slider.setValue(end == 0 ? 0f : (float) (selectedUs * 10_000 / end));
+        updatePosition(); schedulePreview();
+    }
+
+    private void setStepsEnabled(boolean on) {
+        for (View v : new View[]{stepBack, stepForward}) {
+            if (v == null) continue;
+            v.setEnabled(on);
+            v.setAlpha(on ? 1f : 0.4f);
+        }
     }
 
     private void prepare() {
@@ -139,7 +254,7 @@ public final class VideoFramePickerActivity extends AppCompatActivity {
             main.post(() -> {
                 if (!alive()) return;
                 durationUs = duration; exportWidth = width; exportHeight = height;
-                ready = true; slider.setEnabled(true);
+                ready = true; slider.setEnabled(true); setStepsEnabled(true);
                 updatePosition(); schedulePreview();
             });
         } catch (Exception | OutOfMemoryError failure) { failed(failure); }
@@ -176,7 +291,7 @@ public final class VideoFramePickerActivity extends AppCompatActivity {
 
     private void saveSelected() {
         if (!ready || saving || !save.isEnabled()) return;
-        saving = true; slider.setEnabled(false); save.setEnabled(false);
+        saving = true; slider.setEnabled(false); setStepsEnabled(false); save.setEnabled(false);
         status.setText(R.string.ie_frame_saving); progress.setVisibility(View.VISIBLE);
         long time = selectedUs;
         worker.execute(() -> {
@@ -187,12 +302,12 @@ public final class VideoFramePickerActivity extends AppCompatActivity {
                 String filename = DownloadFiles.segment(base, 180) + "_frame_" + saved.timeUs / 1000 + "ms.png";
                 DownloadPublisher.saveFrame(this, png, filename, request.owner, cancellation);
                 boolean cleaned = cleanup();
-                ModuleLog.line("(Eclipse2|Frame) PNG published width=" + saved.width + " height=" + saved.height
+                ModuleLog.line("(Eclipse 2 | Frame) PNG published width=" + saved.width + " height=" + saved.height
                         + " timeUs=" + saved.timeUs + " temporaryCleanup=" + cleaned);
                 Logging.flush();
                 main.post(() -> {
                     if (!alive()) return;
-                    Toast.makeText(this, getString(cleaned ? R.string.ie_frame_saved : R.string.ie_frame_cleanup_pending,
+                    io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(this, getString(cleaned ? R.string.ie_frame_saved : R.string.ie_frame_cleanup_pending,
                             saved.width, saved.height), Toast.LENGTH_LONG).show();
                     finish();
                 });
@@ -205,7 +320,7 @@ public final class VideoFramePickerActivity extends AppCompatActivity {
         boolean cleaned = cleanup();
         String code = failure instanceof VideoFrameExtractor.FrameFailure
                 ? ((VideoFrameExtractor.FrameFailure) failure).code : "PREPARE_OR_SAVE";
-        ModuleLog.line("(Eclipse2|Frame) failed cause=" + code + " temporaryCleanup=" + cleaned);
+        ModuleLog.line("(Eclipse 2 | Frame) failed cause=" + code + " temporaryCleanup=" + cleaned);
         Logging.flush();
         main.post(() -> {
             if (!alive()) return;
@@ -233,7 +348,7 @@ public final class VideoFramePickerActivity extends AppCompatActivity {
 
     private void failMessage(String message) {
         if (pendingPreview != null) main.removeCallbacks(pendingPreview);
-        ready = false; slider.setEnabled(false); save.setEnabled(false);
+        ready = false; slider.setEnabled(false); setStepsEnabled(false); save.setEnabled(false);
         progress.setVisibility(View.GONE); status.setText(message);
     }
     private boolean alive() { return !closed.get() && !isFinishing() && !isDestroyed(); }
@@ -242,7 +357,6 @@ public final class VideoFramePickerActivity extends AppCompatActivity {
         long ms = Math.max(0, us / 1000);
         return String.format(Locale.getDefault(), "%d:%02d.%03d", ms / 60_000, ms / 1000 % 60, ms % 1000);
     }
-    private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
     @Override protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
         // No request, URLs, media identifiers, filenames or file paths are saved here.
@@ -252,7 +366,7 @@ public final class VideoFramePickerActivity extends AppCompatActivity {
         if (pendingPreview != null) main.removeCallbacks(pendingPreview);
         preview.setImageDrawable(null);
         if (shownBitmap != null) { shownBitmap.recycle(); shownBitmap = null; }
-        worker.execute(() -> { if (!cleanup()) ModuleLog.line("(Eclipse2|Frame) temporary cleanup pending"); Logging.flush(); });
+        worker.execute(() -> { if (!cleanup()) ModuleLog.line("(Eclipse 2 | Frame) temporary cleanup pending"); Logging.flush(); });
         worker.shutdown();
         super.onDestroy();
     }

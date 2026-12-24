@@ -2,9 +2,9 @@
 <resources>
     <!-- Logs tab (0.8) -->
     <string name="logs_filter_all">Semua</string>
-    <string name="logs_filter_hooked">Berhasil ✅</string>
-    <string name="logs_filter_errors">Kesalahan ❌</string>
-    <string name="logs_filter_warnings">Peringatan ⚠️</string>
+    <string name="logs_filter_hooked">Berhasil</string>
+    <string name="logs_filter_errors">Kesalahan</string>
+    <string name="logs_filter_warnings">Peringatan</string>
     <string name="logs_filter_count">%1$s · %2$d</string>
     <string name="logs_refresh">Muat ulang</string>
     <string name="logs_copy">Salin</string>
@@ -15,7 +15,7 @@
     <string name="logs_status_saved">Log tersimpan · Instagram tidak berjalan</string>
     <string name="logs_status_none">Tidak ada aplikasi Instagram yang didukung terpasang</string>
     <string name="logs_empty_title">Belum ada log</string>
-    <string name="logs_empty_body">Buka Instagram sekali dengan Eclipse 2 diaktifkan di LSPosed, lalu kembali ke sini dan ketuk Muat ulang. Log Instagram disimpan di sini secara otomatis, bahkan setelah Instagram ditutup.</string>
+    <string name="logs_empty_body">Buka Instagram sekali dengan Eclipse 2 diaktifkan di Vector, lalu kembali ke sini dan ketuk Muat ulang. Log Instagram disimpan di sini secara otomatis, bahkan setelah Instagram ditutup.</string>
     <string name="logs_empty_filter_title">Tidak ada yang cocok dengan filter ini</string>
     <string name="logs_empty_filter_body">Kembali ke Semua untuk melihat semua entri.</string>
     <string name="logs_nothing_to_copy">Tidak ada log untuk disalin</string>
@@ -27,4 +27,8 @@
     <string name="logs_saving">Menyimpan log lengkap…</string>
     <string name="logs_saved">Log disimpan</string>
     <string name="logs_save_failed">Tidak dapat menyimpan log</string>
+    <string name="logs_status_updated">Diperbarui · %1$s</string>
+    <string name="logs_status_updated_only">Diperbarui</string>
+    <string name="logs_empty_release_title">Tidak ada masalah yang tercatat</string>
+    <string name="logs_empty_release_body">Versi ini hanya mencatat kesalahan. Jika ada yang salah di Instagram, akan muncul di sini. Ketuk Muat ulang untuk memeriksa lagi.</string>
 </resources>

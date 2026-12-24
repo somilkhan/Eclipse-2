@@ -10,8 +10,8 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /**
- * Minimal, dependency-free dex reader for one job: given a "string table" method — a method whose
- * body is {@code switch (index) { case N: return "some_string"; ... }} — find which case index (or
+ * Minimal, dependency-free dex reader for one job: given a "string table" method - a method whose
+ * body is {@code switch (index) { case N: return "some_string"; ... }} - find which case index (or
  * indices) return a given string.
  *
  * <p>Instagram 457+ moved many literal strings out of the methods that use them into shared tables

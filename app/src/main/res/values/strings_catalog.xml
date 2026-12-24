@@ -4,10 +4,6 @@
     <string name="cat_section_privacy">Privacy</string>
     <string name="cat_section_gestures">Gestures</string>
     <string name="cat_section_personal">Personal</string>
-    <string name="cat_group_messages">Messages</string>
-    <string name="cat_group_browsing">Browsing</string>
-    <string name="cat_group_personal">Personal</string>
-    <string name="cat_group_eclipse">Eclipse</string>
     <string name="cat_items_count">%1$d items</string>
     <string name="cat_text_hint">One per line</string>
     <string name="cat_more_options">More options</string>

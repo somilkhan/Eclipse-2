@@ -2,9 +2,9 @@
 <resources>
     <!-- Logs tab (0.8) -->
     <string name="logs_filter_all">Tous</string>
-    <string name="logs_filter_hooked">Réussis ✅</string>
-    <string name="logs_filter_errors">Erreurs ❌</string>
-    <string name="logs_filter_warnings">Avertissements ⚠️</string>
+    <string name="logs_filter_hooked">Réussis</string>
+    <string name="logs_filter_errors">Erreurs</string>
+    <string name="logs_filter_warnings">Avertissements</string>
     <string name="logs_filter_count">%1$s · %2$d</string>
     <string name="logs_refresh">Actualiser</string>
     <string name="logs_copy">Copier</string>
@@ -15,7 +15,7 @@
     <string name="logs_status_saved">Journal enregistré · Instagram n\'est pas lancé</string>
     <string name="logs_status_none">Aucune application Instagram compatible installée</string>
     <string name="logs_empty_title">Aucun journal pour l\'instant</string>
-    <string name="logs_empty_body">Ouvrez Instagram une fois avec Eclipse 2 activé dans LSPosed, puis revenez ici et appuyez sur Actualiser. Le journal d\'Instagram est enregistré ici automatiquement, même après la fermeture d\'Instagram.</string>
+    <string name="logs_empty_body">Ouvrez Instagram une fois avec Eclipse 2 activé dans Vector, puis revenez ici et appuyez sur Actualiser. Le journal d\'Instagram est enregistré ici automatiquement, même après la fermeture d\'Instagram.</string>
     <string name="logs_empty_filter_title">Aucun résultat pour ce filtre</string>
     <string name="logs_empty_filter_body">Revenez à Tous pour voir toutes les entrées.</string>
     <string name="logs_nothing_to_copy">Aucun journal à copier</string>
@@ -27,4 +27,8 @@
     <string name="logs_saving">Enregistrement du journal complet…</string>
     <string name="logs_saved">Journal enregistré</string>
     <string name="logs_save_failed">Impossible d\'enregistrer le journal</string>
+    <string name="logs_status_updated">Mis à jour · %1$s</string>
+    <string name="logs_status_updated_only">Mis à jour</string>
+    <string name="logs_empty_release_title">Aucun problème enregistré</string>
+    <string name="logs_empty_release_body">Cette version n\'enregistre que les erreurs. Si quelque chose ne va pas dans Instagram, cela s\'affichera ici. Appuie sur Actualiser pour vérifier à nouveau.</string>
 </resources>

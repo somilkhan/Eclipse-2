@@ -33,6 +33,7 @@ public class LogExportTest {
         i.manufacturer = "Google";
         i.model = "Pixel 8";
         i.device = "shiba";
+        i.build = "abc1234";
         return i;
     }
 
@@ -42,6 +43,7 @@ public class LogExportTest {
         assertTrue(h, h.startsWith("Eclipse 2 log export\n"));
         assertTrue(h, h.contains("Exported: 2026-11-27 10:00:00 +0530\n"));
         assertTrue(h, h.contains("App version: 0.8.4 (22) release\n"));
+        assertTrue(h, h.contains("Build: abc1234\n"));
         assertTrue(h, h.contains("Instagram version: 457.0.0.55.73 (386314341) [com.instagram.android]\n"));
         assertTrue(h, h.contains("Checked Instagram versions: 458.0.0.0.67, 457.0.0.55.73 (offline hook check; no device test)\n"));
         assertTrue(h, h.contains("Android version: 14 (API 34)\n"));
@@ -57,6 +59,7 @@ public class LogExportTest {
         assertTrue(h, h.contains("Android version: unknown\n"));
         assertTrue(h, h.contains("Device model: unknown\n"));
         assertTrue(h, !h.contains("Checked Instagram"));
+        assertTrue(h, !h.contains("Build:"));
     }
 
     @Test
@@ -76,7 +79,7 @@ public class LogExportTest {
 
     @Test
     public void fileNameIsTimestampedTxt() {
-        assertEquals("instaeclipse-log-20261127-100000.txt", LogExport.fileName(WHEN, IST));
+        assertEquals("eclipse2-log-20261127-100000.txt", LogExport.fileName(WHEN, IST));
     }
 
     @Test
@@ -114,5 +117,14 @@ public class LogExportTest {
         String emoji = "abcd\uD83D\uDE00xyz"; // surrogate pair at index 4..5
         String c = LogExport.clampEntry(emoji, 5);
         assertEquals("abcd [truncated]", c);
+    }
+
+    @org.junit.Test public void oldLinesAreRedactedOnTheWayOut() throws Exception {
+        String old = "12:00 analyze (@some.user)\n12:01 plain\n";
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        LogExport.copyRedacted(new java.io.ByteArrayInputStream(old.getBytes("UTF-8")), out);
+        org.junit.Assert.assertEquals("12:00 analyze (@\u2026)\n12:01 plain\n", out.toString("UTF-8"));
+        org.junit.Assert.assertEquals("12:00 analyze (@\u2026)\n12:01 plain\n", LogExport.redacted(old));
+        org.junit.Assert.assertEquals("", LogExport.redacted(""));
     }
 }

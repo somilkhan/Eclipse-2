@@ -39,7 +39,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * obfuscated send pipeline, so we don't build the payload. Instead:
  *   1. Detect the camera is open (a QuickSnapCameraViewModel instance method fires) and inject a
  *      floating "Gallery" chip onto the hosting Activity's decor (the module's decor-overlay
- *      pattern — works regardless of the Compose content).
+ *      pattern - works regardless of the Compose content).
  *   2. The chip launches the system image picker.
  *   3. We receive the pick by hooking base Activity.onActivityResult (filtered by a unique request
  *      code, so IG's Activity subclassing doesn't matter), decode it to a Bitmap, and mark it
@@ -81,8 +81,8 @@ public class InstantUploadHook {
             Class<?> vm = XposedHelpers.findClass(VM_CLASS, cl);
             SwapBinding binding = SwapBinding.resolve(vm, android.content.Context.class, Bitmap.class);
             if (binding == null) {
-                ModuleLog.line("(Eclipse2|InstantUpload) photo handoff unresolved or ambiguous");
-                if (FeatureFlags.uploadInstants) FeatureStatusTracker.setBroken("UploadInstants");
+                ModuleLog.line("(Eclipse 2 | InstantUpload) photo handoff unresolved or ambiguous");
+                FeatureStatusTracker.setBroken("UploadInstants");
                 return;
             }
             XC_MethodHook swap = new XC_MethodHook() {
@@ -105,20 +105,20 @@ public class InstantUploadHook {
                             if (!binding.replace(p.args, selected, secondary)) return;
                             if (pendingBitmap == selected) pendingBitmap = null;
                             FeedVideoDownloadHook.mainHandler.post(InstantUploadHook::removeChip);
-                            ModuleLog.line("(Eclipse2|InstantUpload) ✅ swapped in gallery bitmap");
+                            ModuleLog.line("(Eclipse 2 | InstantUpload) ✅ swapped in gallery bitmap");
                         }
                     } catch (Throwable t) {
-                        ModuleLog.line("(Eclipse2|InstantUpload) ❌ swap: " + t);
+                        ModuleLog.error("(Eclipse 2 | InstantUpload) ❌ swap: " + t);
                     }
                 }
             };
             binding.method.setAccessible(true);
             XposedBridge.hookMethod(binding.method, swap);
             FeatureStatusTracker.setHooked("UploadInstants");
-            ModuleLog.line("(Eclipse2|InstantUpload) ✅ capture handler hooked");
+            ModuleLog.line("(Eclipse 2 | InstantUpload) ✅ capture handler hooked");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|InstantUpload) ⚠️ swap install: " + t.getMessage());
-            if (FeatureFlags.uploadInstants) FeatureStatusTracker.setBroken("UploadInstants");
+            ModuleLog.error("(Eclipse 2 | InstantUpload) ⚠️ swap install: " + t.getMessage());
+            FeatureStatusTracker.setBroken("UploadInstants");
         }
     }
 
@@ -218,7 +218,7 @@ public class InstantUploadHook {
         try {
             Class<?> vm = XposedHelpers.findClass(VM_CLASS, cl);
             // Hook the VM's no-arg void instance methods structurally (not a hardcoded letter like
-            // "A15") — any one firing means the quicksnap camera VM is live, i.e. the camera is
+            // "A15") - any one firing means the quicksnap camera VM is live, i.e. the camera is
             // on screen. Injection is idempotent + gated to the modal, so hooking several is safe.
             XC_MethodHook onActive = new XC_MethodHook() {
                 @Override protected void afterHookedMethod(MethodHookParam p) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(p.method);
@@ -236,9 +236,9 @@ public class InstantUploadHook {
                 if (m.isSynthetic() || m.isBridge()) continue;
                 try { XposedBridge.hookMethod(m, onActive); n++; } catch (Throwable ignored) {}
             }
-            ModuleLog.line("(Eclipse2|InstantUpload) ✅ camera-open hooked (" + n + " VM methods)");
+            ModuleLog.line("(Eclipse 2 | InstantUpload) ✅ camera-open hooked (" + n + " VM methods)");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|InstantUpload) ⚠️ camera-open: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | InstantUpload) ⚠️ camera-open: " + t.getMessage());
         }
     }
 
@@ -258,7 +258,7 @@ public class InstantUploadHook {
                     io.github.somilkhan.instaeclipse2.compat.AndroidAppHelper.currentApplication();
             if (app == null) {
                 if (attempt < 30) FeedVideoDownloadHook.mainHandler.postDelayed(() -> registerLifecycle(attempt + 1), 1000);
-                else ModuleLog.line("(Eclipse2|InstantUpload) ⚠️ no Application; chip lifecycle not registered");
+                else ModuleLog.line("(Eclipse 2 | InstantUpload) ⚠️ no Application; chip lifecycle not registered");
                 return;
             }
             app.registerActivityLifecycleCallbacks(new android.app.Application.ActivityLifecycleCallbacks() {
@@ -271,7 +271,7 @@ public class InstantUploadHook {
                     if (a == watchHost) stopWatch();
                     if (a == chipHost) { pickerOpen = false; removeChip(); }
                 }
-                // If focus moves to any other screen, the chip must not follow — kill it. It is
+                // If focus moves to any other screen, the chip must not follow - kill it. It is
                 // re-injected only when the quicksnap camera signals open again (A15).
                 @Override public void onActivityResumed(Activity a) {
                     if (chip != null && a != chipHost) removeChip();
@@ -284,9 +284,9 @@ public class InstantUploadHook {
                 @Override public void onActivitySaveInstanceState(Activity a, android.os.Bundle b) {}
             });
             lifecycleRegistered = true;
-            ModuleLog.line("(Eclipse2|InstantUpload) ✅ lifecycle registered");
+            ModuleLog.line("(Eclipse 2 | InstantUpload) ✅ lifecycle registered");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|InstantUpload) ❌ lifecycle: " + t);
+            ModuleLog.error("(Eclipse 2 | InstantUpload) ❌ lifecycle: " + t);
         }
     }
 
@@ -301,26 +301,28 @@ public class InstantUploadHook {
             if (decor instanceof ViewGroup) {
                 TextView hint = new TextView(act);
                 hint.setText(cleanLabel(I18n.t(act, R.string.ig_instant_upload_chip_ready)));
-                hint.setTextColor(Color.WHITE);
-                hint.setTextSize(13);
-                hint.setSingleLine(true);
-                hint.setGravity(Gravity.CENTER_VERTICAL);
-                int padH = dp(act, 12), padV = dp(act, 6);
-                hint.setPaddingRelative(dp(act, 8), padV, padH, padV);
-                Drawable check = moduleDrawable(act, R.drawable.ic_check_circle);
-                if (check != null) {
-                    check = check.mutate();
-                    check.setTint(GREEN);
-                    int s = dp(act, 16);
-                    check.setBounds(0, 0, s, s);
-                    hint.setCompoundDrawablesRelative(check, null, null, null);
-                    hint.setCompoundDrawablePadding(dp(act, 6));
-                }
-                GradientDrawable bg = new GradientDrawable();
-                bg.setColor(Color.parseColor("#A6000000"));
-                bg.setStroke(dp(act, 1), Color.parseColor("#26FFFFFF"));
-                bg.setCornerRadius(dp(act, 16));
-                hint.setBackground(bg);
+                io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> {
+                    hint.setTextColor(Color.WHITE);
+                    hint.setTextSize(13);
+                    hint.setSingleLine(true);
+                    hint.setGravity(Gravity.CENTER_VERTICAL);
+                    int padH = dp(act, 12), padV = dp(act, 6);
+                    hint.setPaddingRelative(dp(act, 8), padV, padH, padV);
+                    Drawable check = moduleDrawable(act, R.drawable.ic_check_circle);
+                    if (check != null) {
+                        check = check.mutate();
+                        check.setTint(GREEN);
+                        int s = dp(act, 16);
+                        check.setBounds(0, 0, s, s);
+                        hint.setCompoundDrawablesRelative(check, null, null, null);
+                        hint.setCompoundDrawablePadding(dp(act, 6));
+                    }
+                    GradientDrawable bg = new GradientDrawable();
+                    bg.setColor(Color.parseColor("#A6000000"));
+                    bg.setStroke(dp(act, 1), Color.parseColor("#26FFFFFF"));
+                    bg.setCornerRadius(dp(act, 16));
+                    hint.setBackground(bg);
+                });
                 hint.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
                 FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                         ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -345,15 +347,17 @@ public class InstantUploadHook {
     private static void applyChipState(Activity act, Bitmap bmp) {
         if (chip == null || chipBtn == null) return;
         boolean ready = bmp != null;
-        GradientDrawable disc = new GradientDrawable();
-        disc.setShape(GradientDrawable.OVAL);
-        disc.setColor(Color.parseColor("#33FFFFFF"));       // same grey as IG's flash/flip discs
-        disc.setStroke(dp(act, ready ? 2 : 1), ready ? Color.WHITE : Color.parseColor("#26FFFFFF"));
-        GradientDrawable mask = new GradientDrawable();
-        mask.setShape(GradientDrawable.OVAL);
-        mask.setColor(Color.WHITE);
-        chipBtn.setBackground(new RippleDrawable(
-                ColorStateList.valueOf(Color.parseColor("#40FFFFFF")), disc, mask));
+        io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> {
+            GradientDrawable disc = new GradientDrawable();
+            disc.setShape(GradientDrawable.OVAL);
+            disc.setColor(Color.parseColor("#33FFFFFF"));       // same grey as IG's flash/flip discs
+            disc.setStroke(dp(act, ready ? 2 : 1), ready ? Color.WHITE : Color.parseColor("#26FFFFFF"));
+            GradientDrawable mask = new GradientDrawable();
+            mask.setShape(GradientDrawable.OVAL);
+            mask.setColor(Color.WHITE);
+            chipBtn.setBackground(new RippleDrawable(
+                    ColorStateList.valueOf(Color.parseColor("#40FFFFFF")), disc, mask));
+        });
         if (chipThumb != null) {
             chipThumb.setImageBitmap(ready ? bmp : null);
             chipThumb.setVisibility(ready ? View.VISIBLE : View.GONE);
@@ -380,7 +384,7 @@ public class InstantUploadHook {
         preview = null;
     }
 
-    /** Strip the leading emoji/✓ the chip strings carry — the button draws real icons instead. */
+    /** Strip the leading emoji/✓ the chip strings carry - the button draws real icons instead. */
     static String cleanLabel(String s) {
         if (s == null) return "";
         int i = 0;
@@ -393,7 +397,7 @@ public class InstantUploadHook {
     }
 
     /** A drawable from the module APK (R.drawable ids only resolve against the module's Resources). */
-    private static Drawable moduleDrawable(Activity act, int id) {
+    static Drawable moduleDrawable(Activity act, int id) {
         try {
             return I18n.moduleResources(act).getDrawable(id, null);
         } catch (Throwable t) {
@@ -439,7 +443,7 @@ public class InstantUploadHook {
 
     private static void injectChip(Activity act) {
         try {
-            // Only inject on the camera's own modal window — never the long-lived MainTabActivity
+            // Only inject on the camera's own modal window - never the long-lived MainTabActivity
             // (which would glue the chip app-wide). The quicksnap camera runs in a modal activity.
             if (!act.getClass().getName().contains("ModalActivity")) return;
             if (chip != null && chipHost == act) return; // already showing on this screen
@@ -449,7 +453,7 @@ public class InstantUploadHook {
             if (!(decor instanceof ViewGroup)) return;
 
             // A round dark button in IG's own control style (like the flash/flip discs), sitting in
-            // the "Friends" row directly under the flash button — clear of shutter, flash and pill.
+            // the "Friends" row directly under the flash button - clear of shutter, flash and pill.
             int btnSize = dp(act, 48), badgeSize = dp(act, 18), box = btnSize + dp(act, 6);
             FrameLayout c = new FrameLayout(act);
             c.setClipChildren(false);
@@ -492,7 +496,8 @@ public class InstantUploadHook {
             if (glyph != null) {
                 ImageView iv = new ImageView(act);
                 iv.setImageDrawable(glyph);
-                iv.setImageTintList(ColorStateList.valueOf(Color.WHITE));
+                io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(
+                        () -> iv.setImageTintList(ColorStateList.valueOf(Color.WHITE)));
                 int s = dp(act, 24);
                 iv.setLayoutParams(new FrameLayout.LayoutParams(s, s, Gravity.CENTER));
                 icon = iv;
@@ -511,12 +516,14 @@ public class InstantUploadHook {
             ImageView badge = new ImageView(act);
             Drawable check = moduleDrawable(act, R.drawable.ic_check_circle);
             if (check != null) badge.setImageDrawable(check);
-            badge.setImageTintList(ColorStateList.valueOf(GREEN));
-            GradientDrawable badgeBg = new GradientDrawable();
-            badgeBg.setShape(GradientDrawable.OVAL);
-            badgeBg.setColor(Color.WHITE);                // shows through the check cut-out
-            badgeBg.setStroke(dp(act, 1), Color.BLACK);
-            badge.setBackground(badgeBg);
+            io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> {
+                badge.setImageTintList(ColorStateList.valueOf(GREEN));
+                GradientDrawable badgeBg = new GradientDrawable();
+                badgeBg.setShape(GradientDrawable.OVAL);
+                badgeBg.setColor(Color.WHITE);                // shows through the check cut-out
+                badgeBg.setStroke(dp(act, 1), Color.BLACK);
+                badge.setBackground(badgeBg);
+            });
             badge.setLayoutParams(new FrameLayout.LayoutParams(badgeSize, badgeSize, Gravity.TOP | Gravity.END));
             badge.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             badge.setVisibility(View.GONE);
@@ -542,9 +549,9 @@ public class InstantUploadHook {
             chipHost = act;
             applyChipState(act, null);
             watchCamera();
-            ModuleLog.line("(Eclipse2|InstantUpload) ✅ gallery chip injected");
+            ModuleLog.line("(Eclipse 2 | InstantUpload) ✅ gallery chip injected");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|InstantUpload) ❌ chip: " + t);
+            ModuleLog.error("(Eclipse 2 | InstantUpload) ❌ chip: " + t);
         }
     }
 
@@ -666,6 +673,11 @@ public class InstantUploadHook {
                                     restoreChipAfterCancel(act);
                                     return;
                                 }
+                                if (!io.github.somilkhan.instaeclipse2.utils.core.FilePick.acceptsImage(act, uri)) {
+                                    restoreChipAfterCancel(act);
+                                    io.github.somilkhan.instaeclipse2.utils.core.FilePick.wrongFile(act, ".jpg / .png / .webp");
+                                    return;
+                                }
                                 Bitmap bmp = decode(act, uri);
                                 if (bmp == null) {
                                     restoreChipAfterCancel(act);
@@ -679,13 +691,13 @@ public class InstantUploadHook {
                                 io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(act, I18n.t(act, R.string.ig_instant_upload_ready),
                                         Toast.LENGTH_LONG).show();
                             } catch (Throwable t) {
-                                ModuleLog.line("(Eclipse2|InstantUpload) ❌ result: " + t);
+                                ModuleLog.error("(Eclipse 2 | InstantUpload) ❌ result: " + t);
                             }
                         }
                     });
-            ModuleLog.line("(Eclipse2|InstantUpload) ✅ picker-result hooked");
+            ModuleLog.line("(Eclipse 2 | InstantUpload) ✅ picker-result hooked");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|InstantUpload) ⚠️ picker-result: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | InstantUpload) ⚠️ picker-result: " + t.getMessage());
         }
     }
 
@@ -716,7 +728,7 @@ public class InstantUploadHook {
             }
             return bmp;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|InstantUpload) ❌ decode: " + t);
+            ModuleLog.error("(Eclipse 2 | InstantUpload) ❌ decode: " + t);
             return null;
         }
     }
@@ -728,6 +740,13 @@ public class InstantUploadHook {
         float scale = (float) MAX_EDGE / longEdge;
         return Bitmap.createScaledBitmap(in,
                 Math.round(in.getWidth() * scale), Math.round(in.getHeight() * scale), true);
+    }
+
+    /** The picked photo that will replace the next capture, or null (see hookSwap). */
+    static Bitmap photoToSend() {
+        Bitmap picked = pendingBitmap;
+        return FeatureFlags.uploadInstants && picked != null
+                && System.currentTimeMillis() - pendingSetAt <= PENDING_TTL_MS ? picked : null;
     }
 
     private static int dp(Activity a, int v) {

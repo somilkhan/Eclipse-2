@@ -29,14 +29,14 @@ public class DevOptionsUnlockHook {
 
     // Structural-tier tuning. Confirmed against IG 436: among ~140 (UserSession)->boolean
     // methods that read MobileConfig, the real "is employee" gate is the one minimal,
-    // branch-free pass-through (~9 opcodes) reused from 9 unrelated classes — every other
+    // branch-free pass-through (~9 opcodes) reused from 9 unrelated classes - every other
     // candidate is either a bigger cached/branchy check (40+ opcodes) or has 1-2 callers.
     private static final int MAX_GATE_OPCODES = 16;
     private static final int MIN_CALLER_FAN_IN = 3;
 
     // Legacy hardcoded MobileConfig IDs, kept only as a last-resort fallback below the
     // structural tier. Meta regenerates this ID per build and NOT in version order (IG 436
-    // used a higher schema byte than IG 437), so this list is inherently a losing game —
+    // used a higher schema byte than IG 437), so this list is inherently a losing game - 
     // do not add to it; the structural tier (Tier 2) should make it unnecessary going forward.
     private static final long[] IS_EMPLOYEE_CONFIG_IDS = {
             36310834636390667L, // IG 436 (LX/02mx;->A00, 0x8100830000010b)
@@ -51,34 +51,17 @@ public class DevOptionsUnlockHook {
         loggedUnlock.set(false);
     }
 
-    /**
-     * Applies a Developer mode toggle made in the Instagram menu after startup. The gate hook
-     * already checks the flag at call time, but {@link EmployeeConfigOverride} used to be
-     * installed only during the startup sweep, so switching Dev mode on mid-session left the
-     * employee MobileConfig reads unanswered until a restart.
-     */
-    public static void onDevModeChanged(boolean enabled) {
-        resetRuntimeLogForFlagChange();
-        if (!enabled) return;
-        DexKitBridge bridge = Module.dexKitBridge;
-        if (bridge == null) {
-            ModuleLog.line("(Eclipse 2 | DevOptionsEnable): DexKit unavailable; Developer options apply after the next start.");
-            FeatureStatusTracker.setBroken("DevOptions", "DexKit unavailable on this device.");
-            return;
-        }
-        // The toggle runs on Instagram's UI thread; DexKit lookups must not scan there.
-        Thread t = new Thread(() -> EmployeeConfigOverride.install(bridge), "Eclipse2-DevConfig");
-        t.setPriority(Thread.NORM_PRIORITY - 1);
-        t.start();
-    }
-
     public void handleDevOptions(DexKitBridge bridge) {
         // R8 inlines the employee flag read into other gates (e.g. the settings_devoptions deep
         // link gate X.02ua.A00 on 457), so also answer it at the MobileConfig getter. Only while
         // Developer options are on at startup: this hook sits on a hot path.
-        if (bridge != null && FeatureFlags.isDevEnabled) EmployeeConfigOverride.install(bridge);
-        // A warm cache still resolves the gate without the native bridge: it stores
-        // descriptors, and hooking them is plain reflection.
+        if (FeatureFlags.isDevEnabled) EmployeeConfigOverride.install(bridge);
+        // Instagram's own Developer options launcher (and the deep link's gate) for the menu row.
+        try {
+            DevOptionsLauncher.install(bridge);
+        } catch (Throwable t) {
+            ModuleLog.error("(Eclipse 2 | DevOptionsLaunch): install failed: " + t);
+        }
         if (DexKitCache.isCacheValid()) {
             Method cachedMethod = DexKitCache.loadMethod("DevOptionsMethod", Module.hostClassLoader);
             if (cachedMethod != null && hookExactMethod(cachedMethod)) {
@@ -90,18 +73,11 @@ public class DevOptionsUnlockHook {
                 return;
             }
         }
-        if (bridge == null) {
-            if (FeatureFlags.isDevEnabled) {
-                ModuleLog.line("(Eclipse 2 | DevOptionsEnable): ⚠️ DexKit unavailable — cannot resolve the employee gate; skipping.");
-                FeatureStatusTracker.setBroken("DevOptions", "DexKit unavailable on this device.");
-            }
-            return;
-        }
         try {
             findAndHookDynamicMethod(bridge);
         } catch (Exception e) {
-            ModuleLog.line("(Eclipse 2 | DevOptionsEnable): ❌ Error handling Dev Options: " + e.getMessage());
-            if (FeatureFlags.isDevEnabled) FeatureStatusTracker.setBroken("DevOptions", e.toString());
+            ModuleLog.error("(Eclipse 2 | DevOptionsEnable): ❌ Error handling Dev Options: " + e.getMessage());
+            FeatureStatusTracker.setBroken("DevOptions", e.toString());
         }
     }
 
@@ -126,11 +102,11 @@ public class DevOptionsUnlockHook {
                     found = true;
                     break;
                 } catch (Throwable e) {
-                    ModuleLog.line("(Eclipse 2 | DevOptionsEnable): ❌ Employee gate bind failed: " + e.getMessage());
+                    ModuleLog.error("(Eclipse 2 | DevOptionsEnable): ❌ Employee gate bind failed: " + e.getMessage());
                 }
             }
 
-            // Tier 2: Structural discovery — no string, no hardcoded ID. Finds the gate by
+            // Tier 2: Structural discovery - no string, no hardcoded ID. Finds the gate by
             // its shape: a minimal, branch-free (UserSession)->boolean check that reads
             // MobileConfig directly and is reused from many unrelated classes. Survives
             // both string stripping and per-build MobileConfig ID churn.
@@ -147,7 +123,7 @@ public class DevOptionsUnlockHook {
                             found = true;
                         }
                     } catch (Throwable e) {
-                        ModuleLog.line("(Eclipse 2 | DevOptionsEnable): ❌ Structural match failed to bind: " + e.getMessage());
+                        ModuleLog.error("(Eclipse 2 | DevOptionsEnable): ❌ Structural match failed to bind: " + e.getMessage());
                     }
                 }
             }
@@ -182,23 +158,22 @@ public class DevOptionsUnlockHook {
                 for (MethodData m : debugMethods) {
                     ModuleLog.line("(Eclipse 2 | DevOptionsDebug): String 'is_employee' found in: " + m.getClassName() + "." + m.getName());
                 }
-                if (FeatureFlags.isDevEnabled)
-                    FeatureStatusTracker.setBroken("DevOptions", "No supported employee gate method was found in this Instagram build.");
+                FeatureStatusTracker.setMissing("DevOptions", "No supported employee gate method was found in this Instagram build.");
             }
 
         } catch (Exception e) {
-            ModuleLog.line("(Eclipse 2 | DevOptionsEnable): ❌ Error during discovery: " + e.getMessage());
-            if (FeatureFlags.isDevEnabled) FeatureStatusTracker.setBroken("DevOptions", e.toString());
+            ModuleLog.error("(Eclipse 2 | DevOptionsEnable): ❌ Error during discovery: " + e.getMessage());
+            FeatureStatusTracker.setBroken("DevOptions", e.toString());
         }
     }
 
     /**
      * Resolves the "is employee" gate by shape instead of by name/ID:
-     * 1. Find MobileConfig's raw boolean-by-id getter — declaring class is
+     * 1. Find MobileConfig's raw boolean-by-id getter - declaring class is
      *    {@code MobileConfigUnsafeContext}, which keeps its real package name across
      *    builds (shared Meta infra, not app-feature code), and it has exactly one
      *    {@code (long)->boolean} overload, so this step is always unambiguous.
-     * 2. Collect every {@code (UserSession)->boolean} method that calls it directly —
+     * 2. Collect every {@code (UserSession)->boolean} method that calls it directly - 
      *    there are ~140 of these on a typical build, one per MobileConfig-backed flag.
      * 3. Discard anything bigger than a minimal pass-through (cached/branchy checks for
      *    other flags are much larger), then rank survivors by how many distinct classes
@@ -241,7 +216,7 @@ public class DevOptionsUnlockHook {
             }
             return bestFanIn >= MIN_CALLER_FAN_IN ? best : null;
         } catch (Exception e) {
-            ModuleLog.line("(Eclipse 2 | DevOptionsEnable): ❌ Structural discovery error: " + e.getMessage());
+            ModuleLog.error("(Eclipse 2 | DevOptionsEnable): ❌ Structural discovery error: " + e.getMessage());
             return null;
         }
     }
@@ -281,8 +256,8 @@ public class DevOptionsUnlockHook {
                     + m.getDeclaringClass().getName() + "." + m.getName());
             return true;
         } catch (Throwable e) {
-            ModuleLog.line("(Eclipse 2 | DevOptionsEnable): ❌ Failed to hook resolved method: " + e.getMessage());
-            if (FeatureFlags.isDevEnabled) FeatureStatusTracker.setBroken("DevOptions", e.toString());
+            ModuleLog.error("(Eclipse 2 | DevOptionsEnable): ❌ Failed to hook resolved method: " + e.getMessage());
+            FeatureStatusTracker.setBroken("DevOptions", e.toString());
             return false;
         }
     }
@@ -306,7 +281,7 @@ public class DevOptionsUnlockHook {
                 }
             }
         } catch (Exception e) {
-            ModuleLog.line("(Eclipse 2 | DevOptionsEnable): ❌ Error inspecting invoked methods: " + e.getMessage());
+            ModuleLog.error("(Eclipse 2 | DevOptionsEnable): ❌ Error inspecting invoked methods: " + e.getMessage());
         }
         return null;
     }
@@ -327,10 +302,10 @@ public class DevOptionsUnlockHook {
                 ModuleLog.line("(Eclipse 2 | DevOptionsEnable): hook installed (cache): " + className + "." + m.getName());
             }
             if (installed) FeatureStatusTracker.setHooked("DevOptions");
-            else if (FeatureFlags.isDevEnabled) FeatureStatusTracker.setBroken("DevOptions", "Cached gate class had no compatible method.");
+            else FeatureStatusTracker.setBroken("DevOptions", "Cached gate class had no compatible method.");
         } catch (Throwable e) {
-            ModuleLog.line("(Eclipse 2 | DevOptionsEnable): ❌ Reflection fallback failed: " + e.getMessage());
-            if (FeatureFlags.isDevEnabled) FeatureStatusTracker.setBroken("DevOptions", e.toString());
+            ModuleLog.error("(Eclipse 2 | DevOptionsEnable): ❌ Reflection fallback failed: " + e.getMessage());
+            FeatureStatusTracker.setBroken("DevOptions", e.toString());
         }
     }
 
@@ -355,15 +330,15 @@ public class DevOptionsUnlockHook {
                         installed = true;
                         ModuleLog.line("(Eclipse 2 | DevOptionsEnable): ✅ Hooked: " + method.getClassName() + "." + method.getName());
                     } catch (Throwable e) {
-                        ModuleLog.line("(Eclipse 2 | DevOptionsEnable): ❌ Failed to hook " + method.getName() + ": " + e.getMessage());
+                        ModuleLog.error("(Eclipse 2 | DevOptionsEnable): ❌ Failed to hook " + method.getName() + ": " + e.getMessage());
                     }
                 }
             }
             if (installed) FeatureStatusTracker.setHooked("DevOptions");
-            else if (FeatureFlags.isDevEnabled) FeatureStatusTracker.setBroken("DevOptions", "No compatible gate method could be hooked in " + className + ".");
+            else FeatureStatusTracker.setBroken("DevOptions", "No compatible gate method could be hooked in " + className + ".");
         } catch (Exception e) {
-            ModuleLog.line("(Eclipse 2 | DevOptionsEnable): ❌ Error while hooking class: " + className + " → " + e.getMessage());
-            if (FeatureFlags.isDevEnabled) FeatureStatusTracker.setBroken("DevOptions", e.toString());
+            ModuleLog.error("(Eclipse 2 | DevOptionsEnable): ❌ Error while hooking class: " + className + " → " + e.getMessage());
+            FeatureStatusTracker.setBroken("DevOptions", e.toString());
         }
     }
 

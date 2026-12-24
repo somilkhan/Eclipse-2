@@ -45,7 +45,7 @@ public class StoryMentionHook {
     //   -> a converter method that turns each raw entry into an Interactive sticker object,
     //      with the actual mentioned User stored in one of Interactive's own fields.
     // Anchoring on the "reel_mentions" JSON key and the converter's own debug string is far
-    // more stable across IG versions than matching a Media-level method's signature — those
+    // more stable across IG versions than matching a Media-level method's signature - those
     // getters get refactored/renamed/re-typed constantly (see git history of this file), but
     // literal JSON field names and hardcoded log/QPL strings don't change on a version bump.
     private static volatile Method rawMentionsGetter;   // LiveTreeMediaDict -> List (raw entries)
@@ -73,7 +73,7 @@ public class StoryMentionHook {
             if (g != null && c != null) {
                 rawMentionsGetter = g;
                 mentionsConverter = c;
-                ModuleLog.line("(Eclipse2|Mention) ✅ pipeline resolved from cache");
+                ModuleLog.line("(Eclipse 2 | Mention) ✅ pipeline resolved from cache");
                 return;
             }
         }
@@ -83,7 +83,7 @@ public class StoryMentionHook {
             // on LiveTreeMediaDict (<=436), but IG 442+ folded the live-tree model into
             // com.instagram.feed.media.Media, so the same getter now sits directly on Media.
             // Try the current home first, then the legacy class. Only stable
-            // com.instagram.feed.media.* class names + the JSON key are used — never an X.* name.
+            // com.instagram.feed.media.* class names + the JSON key are used - never an X.* name.
             String[] mediaClasses = {
                     IgModels.mediaClassName(),                  // 442+ (renamed on 458+)
                     "com.instagram.feed.media.LiveTreeMediaDict"  // 436 and earlier
@@ -116,11 +116,11 @@ public class StoryMentionHook {
                 Class<?> media = IgModels.mediaClass(classLoader);
                 hashedMentions = media != null && IgModels.accessor(media) != null;
                 ModuleLog.line(hashedMentions
-                        ? "(Eclipse2|Mention) ✅ reel_mentions via hashed accessor"
-                        : "(Eclipse2|Mention) ❌ rawMentionsGetter not found");
+                        ? "(Eclipse 2 | Mention) ✅ reel_mentions via hashed accessor"
+                        : "(Eclipse 2 | Mention) ❌ rawMentionsGetter not found");
             }
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|Mention) ❌ rawMentionsGetter query failed: " + t);
+            ModuleLog.error("(Eclipse 2 | Mention) ❌ rawMentionsGetter query failed: " + t);
         }
 
         try {
@@ -155,13 +155,13 @@ public class StoryMentionHook {
                     } catch (Throwable ignored) {}
                 }
             }
-            if (mentionsConverter == null) ModuleLog.line("(Eclipse2|Mention) ❌ mentionsConverter not found");
+            if (mentionsConverter == null) ModuleLog.line("(Eclipse 2 | Mention) ❌ mentionsConverter not found");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|Mention) ❌ mentionsConverter query failed: " + t);
+            ModuleLog.error("(Eclipse 2 | Mention) ❌ mentionsConverter query failed: " + t);
         }
 
         if ((rawMentionsGetter != null || hashedMentions) && mentionsConverter != null) {
-            ModuleLog.line("(Eclipse2|Mention) ✅ pipeline resolved: "
+            ModuleLog.line("(Eclipse 2 | Mention) ✅ pipeline resolved: "
                     + (rawMentionsGetter != null ? rawMentionsGetter.getName() : "hash(reel_mentions)")
                     + " -> " + mentionsConverter.getName());
         }
@@ -190,7 +190,7 @@ public class StoryMentionHook {
 
     // ── Hook 1: append "View Mentions" to the story options list ─────────────
     //
-    // Same anchor as StoryDownloadHook — CharSequence[] builder with "[INTERNAL] Pause Playback".
+    // Same anchor as StoryDownloadHook - CharSequence[] builder with "[INTERNAL] Pause Playback".
     // Xposed stacks hooks, so both run independently on the same method.
 
     private void installButtonHook(DexKitBridge bridge, ClassLoader classLoader) {
@@ -210,12 +210,12 @@ public class StoryMentionHook {
                 builders = new java.util.ArrayList<>(
                         io.github.somilkhan.instaeclipse2.mods.media.StoryDownloadHook.storyOptionBuilders(methods, classLoader));
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse2|Mention) ❌ button hook DexKit: " + t);
+                ModuleLog.error("(Eclipse 2 | Mention) ❌ button hook DexKit: " + t);
             }
         }
 
         if (builders == null || builders.isEmpty()) {
-            ModuleLog.line("(Eclipse2|Mention) ❌ button builder not found");
+            ModuleLog.line("(Eclipse 2 | Mention) ❌ button builder not found");
             return;
         }
         DexKitCache.saveMethods("MentionButtons", builders);
@@ -239,9 +239,9 @@ public class StoryMentionHook {
         int hooked = 0;
         for (Method m : builders) {
             try { XposedBridge.hookMethod(m, mentionHook); hooked++; }
-            catch (Throwable t) { ModuleLog.line("(Eclipse2|Mention) ❌ button hook: " + t); }
+            catch (Throwable t) { ModuleLog.error("(Eclipse 2 | Mention) ❌ button hook: " + t); }
         }
-        ModuleLog.line("(Eclipse2|Mention) ✅ button hook installed on " + hooked + " builder(s)");
+        ModuleLog.line("(Eclipse 2 | Mention) ✅ button hook installed on " + hooked + " builder(s)");
     }
 
     // ── Hook 2: handle "View Mentions" tap ───────────────────────────────────
@@ -252,7 +252,7 @@ public class StoryMentionHook {
     private void installClickHook(DexKitBridge bridge, ClassLoader classLoader) {
         List<Method> dispatchers = io.github.somilkhan.instaeclipse2.mods.media.StoryDownloadHook.storyClickDispatchers(bridge, classLoader);
         if (dispatchers.isEmpty()) {
-            ModuleLog.line("(Eclipse2|Mention) ❌ click handler not found");
+            ModuleLog.line("(Eclipse 2 | Mention) ❌ click handler not found");
             return;
         }
         try {
@@ -286,30 +286,30 @@ public class StoryMentionHook {
                         }
 
                         if (ctx == null) ctx = io.github.somilkhan.instaeclipse2.mods.ui.UIHookManager.getCurrentActivity();
-                        if (ctx == null) { ModuleLog.line("(Eclipse2|Mention) ❌ context not found"); return; }
-                        if (media == null) { ModuleLog.line("(Eclipse2|Mention) ❌ Media not found"); return; }
+                        if (ctx == null) { ModuleLog.line("(Eclipse 2 | Mention) ❌ context not found"); return; }
+                        if (media == null) { ModuleLog.line("(Eclipse 2 | Mention) ❌ Media not found"); return; }
 
                         showMentionsDialog(ctx, resolveMentions(media));
                     } catch (Throwable t) {
-                        ModuleLog.line("(Eclipse2|Mention) ❌ click handler: " + t);
+                        ModuleLog.error("(Eclipse 2 | Mention) ❌ click handler: " + t);
                     }
                 }
             };
             for (Method m : dispatchers) XposedBridge.hookMethod(m, clickHook);
-            ModuleLog.line("(Eclipse2|Mention) ✅ click hook installed");
+            ModuleLog.line("(Eclipse 2 | Mention) ✅ click hook installed");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|Mention) ❌ click hook: " + t);
+            ModuleLog.error("(Eclipse 2 | Mention) ❌ click hook: " + t);
         }
     }
 
     // ── Mention extraction ────────────────────────────────────────────────────
 
-    // media is already resolved by the caller — passed in directly
+    // media is already resolved by the caller - passed in directly
     private static List<String> resolveMentions(Object media) {
         List<String> usernames = new ArrayList<>();
         try {
             if ((rawMentionsGetter == null && !hashedMentions) || mentionsConverter == null) {
-                ModuleLog.line("(Eclipse2|Mention) ❌ mention pipeline not resolved");
+                ModuleLog.line("(Eclipse 2 | Mention) ❌ mention pipeline not resolved");
                 return usernames;
             }
 
@@ -324,7 +324,7 @@ public class StoryMentionHook {
                 Class<?> owner = rawMentionsGetter.getDeclaringClass();
                 Object receiver = owner.isInstance(media) ? media : findFieldByType(media, owner.getName());
                 if (receiver == null) {
-                    ModuleLog.line("(Eclipse2|Mention) ❌ mention receiver (" + owner.getName() + ") not found on media");
+                    ModuleLog.line("(Eclipse 2 | Mention) ❌ mention receiver (" + owner.getName() + ") not found on media");
                     return usernames;
                 }
                 rawResult = rawMentionsGetter.invoke(receiver);
@@ -336,7 +336,7 @@ public class StoryMentionHook {
 
             for (Object item : list) {
                 if (item == null) continue;
-                // The converter returns Interactive stickers, not raw Users — the mentioned
+                // The converter returns Interactive stickers, not raw Users - the mentioned
                 // User lives in one of Interactive's own fields (unless a future version
                 // returns Users directly, which this also handles).
                 Object user = IgModels.isUser(item)
@@ -346,7 +346,7 @@ public class StoryMentionHook {
                 if (username != null && !username.isEmpty()) usernames.add(username);
             }
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|Mention) resolveMentions exception: " + t);
+            ModuleLog.error("(Eclipse 2 | Mention) resolveMentions exception: " + t);
         }
         return usernames;
     }
@@ -404,11 +404,10 @@ public class StoryMentionHook {
                 for (String username : usernames) {
                     TextView row = new TextView(ctx);
                     row.setText("@" + username);
-                    row.setTextColor(dlg.text);
-                    row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+                    io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> row.setTextColor(dlg.text));
+                    row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
                     row.setTypeface(null, Typeface.BOLD);
-                    row.setPadding(dlg.dp(16), dlg.dp(13), dlg.dp(14), dlg.dp(13));
-                    row.setBackground(dlg.cardBg());
+                    row.setPaddingRelative(dlg.dp(16), dlg.dp(14), dlg.dp(16), dlg.dp(14));
                     row.setOnClickListener(v -> {
                         ClipboardManager cm = (ClipboardManager)
                                 ctx.getSystemService(Context.CLIPBOARD_SERVICE);
@@ -425,11 +424,11 @@ public class StoryMentionHook {
                                     .setPackage(ctx.getPackageName())
                                     .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
                         } catch (Throwable t) {
-                            ModuleLog.line("(Eclipse2|Mention) open profile: " + t);
+                            ModuleLog.error("(Eclipse 2 | Mention) open profile: " + t);
                         }
                         return true;
                     });
-                    dlg.view(row);
+                    dlg.grouped(row);
                 }
 
                 // Copy all button (only shown when more than one mention)
@@ -447,7 +446,7 @@ public class StoryMentionHook {
                 }
                 dlg.show();
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse2|Mention) ❌ showMentionsDialog: " + t);
+                ModuleLog.error("(Eclipse 2 | Mention) ❌ showMentionsDialog: " + t);
             }
         });
     }

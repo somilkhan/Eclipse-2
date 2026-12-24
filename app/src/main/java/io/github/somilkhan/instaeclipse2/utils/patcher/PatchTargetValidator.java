@@ -3,7 +3,6 @@ package io.github.somilkhan.instaeclipse2.utils.patcher;
 import java.util.List;
 import java.util.Locale;
 
-import io.github.somilkhan.instaeclipse2.utils.core.CommonUtils;
 
 /**
  * Pure checks for the non-root patcher flow: which file may be patched and which
@@ -57,7 +56,7 @@ public final class PatchTargetValidator {
         Rejection byName = rejectByName(fileName);
         if (byName != Rejection.NONE) return Verdict.reject(byName);
         if (packageName == null || packageName.isEmpty()) return Verdict.reject(Rejection.MISSING_PACKAGE);
-        if (!isSupported(packageName, CommonUtils.SUPPORTED_PACKAGES)) {
+        if (!isSupported(packageName, io.github.somilkhan.instaeclipse2.utils.core.KnownInstagrams.FIXED)) {
             return Verdict.reject(Rejection.UNSUPPORTED_PACKAGE);
         }
         return Verdict.accept(packageName);
@@ -96,7 +95,7 @@ public final class PatchTargetValidator {
      * enough that the two never collide in the same folder.
      */
     public static String patchedFileName(String sourceName, int patchVersionCode) {
-        return patchedBaseName(sourceName, patchVersionCode) + "-patched.apk";
+        return patchedBaseName(sourceName, patchVersionCode) + "-Eclipse 2.apk";
     }
 
     /**
@@ -106,7 +105,7 @@ public final class PatchTargetValidator {
      * the picked bundle arrived with.
      */
     public static String patchedBundleFileName(String sourceName, int patchVersionCode) {
-        return patchedBaseName(sourceName, patchVersionCode) + "-patched.apks";
+        return patchedBaseName(sourceName, patchVersionCode) + "-Eclipse 2.apks";
     }
 
     private static String patchedBaseName(String sourceName, int patchVersionCode) {

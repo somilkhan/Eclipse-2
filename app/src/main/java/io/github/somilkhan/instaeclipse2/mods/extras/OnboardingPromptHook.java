@@ -47,6 +47,7 @@ public final class OnboardingPromptHook {
             }
             if (launchers.isEmpty()) {
                 ModuleLog.line(TAG + "❌ Bloks screen launcher not found");
+                FeatureStatusTracker.setMissing("hideOnboardingPrompts");
                 return;
             }
             DexKitCache.saveMethods(CACHE, launchers);

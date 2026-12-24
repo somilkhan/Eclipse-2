@@ -23,7 +23,7 @@ import org.junit.Test;
  * }
  * </pre>
  * d8 emits a packed-switch for A00 (with "beta" hoisted into a shared register) and a
- * sparse-switch for sparse — the same two shapes Instagram's string tables use.
+ * sparse-switch for sparse - the same two shapes Instagram's string tables use.
  */
 public class DexSwitchTableTest {
 

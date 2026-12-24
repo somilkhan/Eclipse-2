@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/tv_header"
-    style="@style/IeSectionLabel"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:accessibilityHeading="true"
-    android:paddingStart="@dimen/space_16"
-    android:paddingTop="@dimen/space_20"
-    android:paddingEnd="@dimen/space_16"
-    android:paddingBottom="@dimen/space_6" />
+    android:paddingHorizontal="4dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp"
+    android:textAlignment="viewStart"
+    android:textAppearance="@style/TextAppearance.IE.M3.Section" />

@@ -23,7 +23,7 @@ import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
 import io.github.somilkhan.instaeclipse2.utils.profile.SpoofAvatar;
 
 /**
- * The profile spoofer's editor, shared by Instagram's InstaEclipse menu (in an IeDialog) and the
+ * The profile spoofer's editor, shared by Instagram's Eclipse 2 menu (in an IeDialog) and the
  * companion app (in a Material dialog): a live preview styled like Instagram's profile header
  * (picture, username with the badge, posts / followers / following, name, bio) above grouped
  * inputs (Identity, Stats, Badge, Picture) and "Reset all". An empty field keeps the real value.
@@ -43,7 +43,7 @@ public final class ProfileSpoofEditor {
 
     /** The spoofer's settings; "" / -1 = keep the real value. */
     public static final class Values {
-        public String username = "", name = "", bio = "", avatar = "";
+        public String username = "", name = "", bio = "", avatar = "", targetId = "";
         public int posts = -1, followers = -1, following = -1;
         public boolean verified;
     }
@@ -56,15 +56,16 @@ public final class ProfileSpoofEditor {
     private final String knownUsername;
     private final LinearLayout root;
     private final EditText username, name, bio, posts, followers, following;
-    private final android.widget.Switch verified;
+    private final DialogUtils.PillSwitch verified;
     private final ImageView previewAvatar, pictureThumb;
     private final TextView previewUsername, previewName, previewBio, previewPosts, previewFollowers, previewFollowing;
     private final TextView removePhoto;
     private String avatar;
+    private String targetId;
 
     /**
      * @param onChoosePhoto opens a picker; its result goes to {@link #setAvatar}
-     * @param photoNote     shown under the picture buttons (e.g. "opens the InstaEclipse app"), or null
+     * @param photoNote     shown under the picture buttons (e.g. "opens the Eclipse 2 app"), or null
      * @param knownUsername your real username for the preview, or null
      */
     public ProfileSpoofEditor(Context ctx, Values v, Palette p, Runnable onChoosePhoto, String photoNote, String knownUsername) {
@@ -73,6 +74,7 @@ public final class ProfileSpoofEditor {
         this.d = ctx.getResources().getDisplayMetrics().density;
         this.knownUsername = knownUsername;
         this.avatar = v.avatar == null ? "" : v.avatar;
+        this.targetId = v.targetId == null ? "" : v.targetId;
 
         root = new LinearLayout(ctx);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -119,6 +121,24 @@ public final class ProfileSpoofEditor {
         noteLp.topMargin = dp(10);
         root.addView(note, noteLp);
 
+        // ---- Copy a profile ----
+        LinearLayout copy = section(R.string.ig_profile_spoofer_section_copy);
+        EditText copyUser = field(I18n.t(ctx, R.string.ig_profile_spoofer_copy_hint));
+        copyUser.setSingleLine(true);
+        copyUser.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        copy.addView(copyUser, matchWrap());
+        TextView copyButton = pill(I18n.t(ctx, R.string.ig_profile_spoofer_copy_button), true);
+        LinearLayout.LayoutParams copyLp = wrap();
+        copyLp.topMargin = dp(8);
+        copy.addView(copyButton, copyLp);
+        TextView copyNote = text(12, p.sub, false);
+        copyNote.setText(I18n.t(ctx, R.string.ig_profile_spoofer_copy_note));
+        LinearLayout.LayoutParams copyNoteLp = matchWrap();
+        copyNoteLp.topMargin = dp(6);
+        copyNoteLp.setMarginStart(dp(4));
+        copy.addView(copyNote, copyNoteLp);
+        copyButton.setOnClickListener(x -> openProfile(copyUser.getText().toString()));
+
         // ---- Identity ----
         LinearLayout identity = section(R.string.ig_profile_spoofer_section_identity);
         username = input(identity, R.string.ig_profile_spoofer_username, v.username, false, 30);
@@ -137,7 +157,8 @@ public final class ProfileSpoofEditor {
         LinearLayout badge = section(R.string.ig_profile_spoofer_section_badge);
         LinearLayout badgeRow = new LinearLayout(ctx);
         badgeRow.setGravity(Gravity.CENTER_VERTICAL);
-        badgeRow.setPadding(dp(14), dp(6), dp(8), dp(6));
+        badgeRow.setMinimumHeight(dp(56));
+        badgeRow.setPadding(dp(14), dp(8), dp(14), dp(8));
         badgeRow.setBackground(rounded(p.field, 14, false));
         TextView badgeLabel = text(15, p.text, false);
         badgeLabel.setText(I18n.t(ctx, R.string.ig_profile_spoofer_verified));
@@ -147,34 +168,52 @@ public final class ProfileSpoofEditor {
         sealLp.setMarginEnd(dp(10));
         badgeRow.addView(seal, sealLp);
         badgeRow.addView(badgeLabel, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        verified = new android.widget.Switch(ctx);
-        verified.setChecked(v.verified);
-        int[][] states = {{android.R.attr.state_checked}, {}};
-        verified.setThumbTintList(new ColorStateList(states, new int[]{p.accent, 0xFFF2F2F2}));
-        verified.setTrackTintList(new ColorStateList(states, new int[]{(p.accent & 0x00FFFFFF) | 0x80000000, 0x40808080}));
+        verified = new DialogUtils.PillSwitch(ctx, v.verified, p.field, p.sub, p.accent);
+        verified.setClickable(false);
+        verified.setFocusable(false);
+        verified.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         badgeRow.addView(verified);
-        badgeRow.setOnClickListener(x -> verified.toggle());
+        badgeRow.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override
+            public void onInitializeAccessibilityNodeInfo(View host, android.view.accessibility.AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setClassName("android.widget.Switch");
+                info.setCheckable(true);
+                info.setChecked(verified.isChecked());
+            }
+        });
+        badgeRow.setOnClickListener(x -> verified.setChecked(!verified.isChecked()));
         badge.addView(badgeRow, matchWrap());
         verified.setOnCheckedChangeListener((b, c) -> refresh());
 
         // ---- Picture ----
         LinearLayout picture = section(R.string.ig_profile_spoofer_section_picture);
+        boolean stackPicActions = ctx.getResources().getConfiguration().fontScale >= 1.3f;
         LinearLayout picRow = new LinearLayout(ctx);
-        picRow.setGravity(Gravity.CENTER_VERTICAL);
+        picRow.setOrientation(stackPicActions ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+        picRow.setGravity(stackPicActions ? Gravity.CENTER_HORIZONTAL : Gravity.CENTER_VERTICAL);
         picRow.setPadding(dp(12), dp(10), dp(12), dp(10));
         picRow.setBackground(rounded(p.field, 14, false));
         pictureThumb = new ImageView(ctx);
         LinearLayout.LayoutParams thumbLp = new LinearLayout.LayoutParams(dp(44), dp(44));
-        thumbLp.setMarginEnd(dp(12));
+        if (stackPicActions) thumbLp.bottomMargin = dp(8); else thumbLp.setMarginEnd(dp(12));
         picRow.addView(pictureThumb, thumbLp);
         TextView choose = pill(I18n.t(ctx, R.string.ig_profile_spoofer_choose_photo), true);
         choose.setOnClickListener(x -> { if (onChoosePhoto != null) onChoosePhoto.run(); });
-        picRow.addView(choose, wrap());
         removePhoto = pill(I18n.t(ctx, R.string.ig_profile_spoofer_remove_photo), false);
         removePhoto.setOnClickListener(x -> setAvatar(""));
-        LinearLayout.LayoutParams removeLp = wrap();
-        removeLp.setMarginStart(dp(6));
-        picRow.addView(removePhoto, removeLp);
+        if (stackPicActions) {
+            picRow.addView(choose, matchWrap());
+            LinearLayout.LayoutParams removeLp = matchWrap();
+            removeLp.topMargin = dp(6);
+            picRow.addView(removePhoto, removeLp);
+        } else {
+            LinearLayout.LayoutParams chooseLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            picRow.addView(choose, chooseLp);
+            LinearLayout.LayoutParams removeLp = wrap();
+            removeLp.setMarginStart(dp(6));
+            picRow.addView(removePhoto, removeLp);
+        }
         picture.addView(picRow, matchWrap());
         if (photoNote != null && !photoNote.isEmpty()) {
             TextView pn = text(12, p.sub, false);
@@ -189,7 +228,8 @@ public final class ProfileSpoofEditor {
         TextView reset = text(14, p.accent, true);
         reset.setText(I18n.t(ctx, R.string.ig_profile_spoofer_reset_all));
         reset.setGravity(Gravity.CENTER);
-        reset.setPadding(dp(12), dp(12), dp(12), dp(4));
+        reset.setMinHeight(dp(48));
+        reset.setPadding(dp(12), dp(12), dp(12), dp(8));
         reset.setOnClickListener(x -> reset());
         LinearLayout.LayoutParams resetLp = matchWrap();
         resetLp.topMargin = dp(8);
@@ -217,6 +257,7 @@ public final class ProfileSpoofEditor {
         v.following = DialogUtils.parseSpoofCount(following.getText().toString());
         v.verified = verified.isChecked();
         v.avatar = avatar;
+        v.targetId = targetId;
         return v;
     }
 
@@ -226,9 +267,29 @@ public final class ProfileSpoofEditor {
         refresh();
     }
 
+    private void openProfile(String typed) {
+        String clean = typed == null ? "" : typed.trim().replace("@", "");
+        if (!clean.matches("[A-Za-z0-9._]{1,30}")) {
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx,
+                    I18n.t(ctx, R.string.ig_profile_spoofer_copy_failed), android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
+        try {
+            android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                    android.net.Uri.parse("https://www.instagram.com/" + clean + "/"));
+            i.setPackage(ctx.getPackageName());
+            i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx.startActivity(i);
+        } catch (Throwable t) {
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx,
+                    I18n.t(ctx, R.string.ig_profile_spoofer_copy_failed), android.widget.Toast.LENGTH_LONG).show();
+        }
+    }
+
     public void reset() {
         for (EditText e : new EditText[]{username, name, bio, posts, followers, following}) e.setText("");
         verified.setChecked(false);
+        targetId = "";
         setAvatar("");
     }
 
@@ -356,42 +417,53 @@ public final class ProfileSpoofEditor {
     }
 
     private EditText field(String hint) {
-        EditText e = new EditText(ctx);
-        e.setHint(hint);
-        e.setTextColor(p.text);
-        e.setHintTextColor((p.sub & 0x00FFFFFF) | 0xA0000000);
-        e.setTextSize(16);
-        e.setBackground(rounded(p.field, 14, false));
-        e.setPadding(dp(14), dp(12), dp(14), dp(12));
-        return e;
+        return io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> {
+            EditText e = new EditText(ctx);
+            e.setHint(hint);
+            e.setTextColor(p.text);
+            e.setHintTextColor((p.sub & 0x00FFFFFF) | 0xA0000000);
+            e.setTextSize(16);
+            e.setBackground(rounded(p.field, 14, false));
+            e.setPadding(dp(14), dp(12), dp(14), dp(12));
+            return e;
+        });
     }
 
     private TextView pill(String label, boolean filled) {
-        TextView b = text(14, filled ? 0xFFFFFFFF : p.text, true);
-        b.setText(label);
-        b.setGravity(Gravity.CENTER);
-        b.setSingleLine(true);
-        b.setPadding(dp(16), dp(8), dp(16), dp(8));
-        GradientDrawable g = rounded(filled ? p.accent : 0x00000000, 18, false);
-        if (!filled) g.setStroke(Math.max(1, dp(1)), p.border);
-        b.setBackground(g);
-        return b;
+        return io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> {
+            int fg = filled ? io.github.somilkhan.instaeclipse2.utils.ui.Contrast.on(p.accent) : p.text;
+            TextView b = text(14, fg, true);
+            b.setText(label);
+            b.setGravity(Gravity.CENTER);
+            b.setSingleLine(true);
+            b.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            b.setMinHeight(dp(48));
+            b.setPadding(dp(14), dp(10), dp(14), dp(10));
+            GradientDrawable g = rounded(filled ? p.accent : 0x00000000, 24, false);
+            if (!filled) g.setStroke(Math.max(1, dp(1)), p.border);
+            b.setBackground(g);
+            return b;
+        });
     }
 
     private TextView text(float sp, int color, boolean bold) {
-        TextView t = new TextView(ctx);
-        t.setTextSize(sp);
-        t.setTextColor(color);
-        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
-        return t;
+        return io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> {
+            TextView t = new TextView(ctx);
+            t.setTextSize(sp);
+            t.setTextColor(color);
+            if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+            return t;
+        });
     }
 
     private GradientDrawable rounded(int color, float radiusDp, boolean border) {
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(color);
-        g.setCornerRadius(radiusDp * d);
-        if (border) g.setStroke(Math.max(1, dp(1)), p.border);
-        return g;
+        return io.github.somilkhan.instaeclipse2.mods.ui.theme.IgColorRemapEngine.withBypass(() -> {
+            GradientDrawable g = new GradientDrawable();
+            g.setColor(color);
+            g.setCornerRadius(radiusDp * d);
+            if (border) g.setStroke(Math.max(1, dp(1)), p.border);
+            return g;
+        });
     }
 
     private int dp(float v) { return Math.round(v * d); }

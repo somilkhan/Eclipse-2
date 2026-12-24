@@ -50,7 +50,7 @@ public class HideChatsHook {
     static String resolveThreadId(Activity activity) {
         try {
             // 0. The resumed thread fragment's DirectThreadKey (works for threads hosted in
-            //    InstagramMainActivity as well as ModalActivity — issue #254).
+            //    InstagramMainActivity as well as ModalActivity - issue #254).
             String tracked = CurrentThreadTracker.currentThreadId();
             if (tracked != null) return tracked;
             // 1. Intent extras (thread key usually passed here); depth 4.
@@ -62,7 +62,9 @@ public class HideChatsHook {
                     if (dtk != null) { String id = firstStringField(dtk); if (id != null) return id; }
                 }
             }
-            return null;
+            // 2. 459's chat gives neither: ask the chat screen that is in front.
+            var open = io.github.somilkhan.instaeclipse2.utils.ghost.CurrentConversation.resolve(activity);
+            return open != null ? open.threadId : null;
         } catch (Throwable t) { return null; }
     }
 

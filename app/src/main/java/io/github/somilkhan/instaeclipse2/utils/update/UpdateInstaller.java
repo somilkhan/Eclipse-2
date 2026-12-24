@@ -20,7 +20,7 @@ public final class UpdateInstaller {
 
     private UpdateInstaller() {}
 
-    public static String authority(Activity a) { return a.getPackageName() + ".updates"; }
+    public static String authority(android.content.Context a) { return a.getPackageName() + ".updates"; }
 
     public static boolean canInstall(Activity a) {
         return a.getPackageManager().canRequestPackageInstalls();

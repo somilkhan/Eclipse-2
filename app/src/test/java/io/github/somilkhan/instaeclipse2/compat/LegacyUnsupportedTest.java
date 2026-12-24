@@ -12,11 +12,10 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
 /**
- * B3 item 3.2 loud-unsupported legacy: once the legacy entry marks the dual bridge
+ * Once the legacy entry marks the dual bridge
  * unsupported, {@link XposedBridge#framework()} must fail immediately with the unsupported
- * message — never the "not attached" message that would enter the 8-second attach retry in
- * {@link XposedBridge#hookMethod}. JVM evidence only; a real legacy-framework cold start is
- * B10 device proof (spike: docs/audit/b3-backend-spike.md).
+ * message - never the "not attached" message that would enter the 8-second attach retry in
+ * {@link XposedBridge#hookMethod}. This is checked on the JVM only.
  */
 public class LegacyUnsupportedTest {
 

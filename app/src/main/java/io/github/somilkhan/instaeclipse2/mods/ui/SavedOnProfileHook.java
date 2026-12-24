@@ -37,7 +37,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * that method's invokes. The own profile is the one whose action bar has the create (+) button.
  */
 public class SavedOnProfileHook {
-    private static final String TAG = "(Eclipse2|SavedProfile) ";
+    private static final String TAG = "(Eclipse 2 | SavedProfile) ";
     // IG 457 moved the handler into com.instagram.save.*; older builds keep the first name.
     private static final String[] HANDLERS = {
             "com.instagram.save.urlhandlers.saved.SavedUrlHandlerActivity",
@@ -129,7 +129,7 @@ public class SavedOnProfileHook {
             ModuleLog.line(TAG + "✅ " + factory.getDeclaringClass().getName() + "." + factory.getName()
                     + " / " + (navigator != null ? navigator : navMake));
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 
@@ -185,7 +185,7 @@ public class SavedOnProfileHook {
             bar.addView(btn, 0);
             if (!logged) { logged = true; ModuleLog.line(TAG + "button added"); }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ inject: " + t);
+            ModuleLog.error(TAG + "⚠️ inject: " + t);
         }
     }
 
@@ -234,7 +234,7 @@ public class SavedOnProfileHook {
                 navigator.invoke(null, saved, act, session);
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ open: " + t);
+            ModuleLog.error(TAG + "⚠️ open: " + t);
         }
     }
 }

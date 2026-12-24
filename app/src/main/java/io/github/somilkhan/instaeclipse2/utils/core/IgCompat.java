@@ -34,16 +34,58 @@ public final class IgCompat {
         UNKNOWN
     }
 
-    /** Builds this release was run on with a device. None for 0.9.0, 0.10.0 or 1.0.0. */
-    public static final String[] DEVICE_TESTED = {};
+    /**
+     * Builds this release was run on with a phone (Home, Reels, Search, chats, downloads, the menu
+     * and the patcher). Keep it to builds that really were; the first one is the main target.
+     */
+    public static final String[] DEVICE_TESTED = {ExportBrand.TARGET_INSTAGRAM, "459.0.0.39.68"};
 
     /** Builds every hook lookup was checked on with tools/hook-verify. The first one is the main target. */
     public static final String[] CHECKED_OFFLINE = {
-            ExportBrand.TARGET_INSTAGRAM, // 459.0.0.47.68, also the newest checked stable build
-            "458.0.0.0.67", // alpha checked before 459; report in docs/hook-verify/
-            "457.0.0.55.73", // previous stable; still the 1.0.x release gate
-            "458.0.0.0.57", // alpha the Piko ports were written against; report in docs/hook-verify/
+            ExportBrand.TARGET_INSTAGRAM,
+            "459.0.0.39.68",
+            "455.0.0.8.72", "452.0.0.33.64", "451.0.0.20.80", "447.0.0.1.81",
+            // Checked with earlier builds of the module; there is no baseline for them (no APK at hand).
+            "458.0.0.0.67", "458.0.0.0.57", "457.0.0.55.73",
     };
+
+    /** Versions an over-the-air update added, as Instagram reported them. Empty while none runs. */
+    private static volatile String[] fromUpdate = {};
+
+    /** @param list version names with commas between them; anything else in it is ignored */
+    public static void setFromUpdate(String list) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        if (list != null && list.length() <= 2000)
+            for (String v : list.split(",")) if (v.matches("\\d+(\\.\\d+){1,6}")) out.add(v);
+        fromUpdate = out.toArray(new String[0]);
+    }
+
+    /** Checked builds from the hosted list (get.eclipsemods.com/instaeclipse/instagram.json): phone-tested and offline-only. */
+    private static volatile String[] hostedDevice = {}, hostedOffline = {};
+    /** Newest Instagram builds out there, from the same list: stable, beta and alpha; null when unknown. */
+    private static volatile String releasedStable, releasedBeta, releasedAlpha;
+    /** The list's own pick, used when nothing else fits; null when unknown. */
+    private static volatile String hostedRecommended;
+
+    /** Takes the hosted list's contents (already checked by {@link IgSupportList#parse}); null clears it. */
+    public static void setHosted(IgSupportList.Data d) {
+        hostedDevice = d == null ? new String[0] : d.device.toArray(new String[0]);
+        hostedOffline = d == null ? new String[0] : d.offline.toArray(new String[0]);
+        releasedStable = d == null ? null : d.stable;
+        releasedBeta = d == null ? null : d.beta;
+        releasedAlpha = d == null ? null : d.alpha;
+        hostedRecommended = d == null ? null : d.recommended;
+    }
+
+    /** Test builds only (Home's debug.ie.igreleased): this as the newest released build of its channel. */
+    public static void setReleasedForTest(String v) {
+        if (major(v) < 0) return;
+        if (isAlpha(v)) releasedAlpha = v; else releasedBeta = v;
+    }
+
+    private static String[][] tested() { return new String[][]{DEVICE_TESTED, hostedDevice}; }
+
+    private static String[][] all() { return new String[][]{DEVICE_TESTED, hostedDevice, CHECKED_OFFLINE, hostedOffline, fromUpdate}; }
 
     // Instagram alpha builds look like 458.0.0.0.67: three zero segments after the major.
     private static final Pattern ALPHA = Pattern.compile("^\\d+\\.0\\.0\\.0\\.\\d+$");
@@ -56,10 +98,10 @@ public final class IgCompat {
         String v = versionName.trim();
         int major = major(v);
         if (major < 0) return Status.UNKNOWN;
-        for (String t : DEVICE_TESTED) if (t.equals(v)) return Status.TESTED;
-        for (String t : CHECKED_OFFLINE) if (t.equals(v)) return Status.CHECKED_OFFLINE;
+        for (String[] list : tested()) for (String t : list) if (t.equals(v)) return Status.TESTED;
+        for (String[] list : all()) for (String t : list) if (t.equals(v)) return Status.CHECKED_OFFLINE;
         int min = Integer.MAX_VALUE, max = -1;
-        for (String[] list : new String[][]{DEVICE_TESTED, CHECKED_OFFLINE}) {
+        for (String[] list : all()) {
             for (String t : list) {
                 int m = major(t);
                 if (m < 0) continue;
@@ -90,7 +132,7 @@ public final class IgCompat {
         boolean alpha = isAlpha(v);
         int major = major(v);
         for (int rule = 0; rule < 3; rule++) {
-            for (String[] list : new String[][]{DEVICE_TESTED, CHECKED_OFFLINE}) {
+            for (String[] list : new String[][]{DEVICE_TESTED, hostedDevice, CHECKED_OFFLINE, hostedOffline}) {
                 String best = null;
                 for (String t : list) {
                     boolean sameMajor = major >= 0 && major(t) == major;
@@ -101,7 +143,66 @@ public final class IgCompat {
                 if (best != null) return best;
             }
         }
-        return ExportBrand.TARGET_INSTAGRAM;
+        String r = hostedRecommended;
+        return r != null ? r : ExportBrand.TARGET_INSTAGRAM;
+    }
+
+    /**
+     * The newest checked build (device-tested, offline-checked or added by an over-the-air update)
+     * that is newer than {@code versionName} and on the same channel, or null when there is none.
+     * Alpha (x.0.0.0.y) and stable users are never pointed at the other channel.
+     */
+    public static String newerSupported(String versionName) {
+        if (versionName == null) return null;
+        String v = versionName.trim();
+        if (major(v) < 0) return null;
+        boolean alpha = isAlpha(v);
+        String best = newestSupported(alpha);
+        return best != null && compare(best, v) > 0 ? best : null;
+    }
+
+    /** The newest checked build on the alpha channel or on the other one (stable and beta), or null. */
+    public static String newestSupported(boolean alpha) {
+        String best = null;
+        for (String[] list : all()) {
+            for (String t : list) {
+                if (major(t) < 0 || isAlpha(t) != alpha) continue;
+                if (best == null || compare(t, best) > 0) best = t;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * The newest Instagram released on the channel of {@code versionName} (alpha users: the alpha;
+     * everyone else: the newer of stable and beta), from the hosted list. Null when unknown.
+     */
+    public static String newestReleased(String versionName) {
+        if (isAlpha(versionName)) {
+            String a = releasedAlpha;
+            return a != null && isAlpha(a) ? a : null;
+        }
+        String best = null;
+        for (String t : new String[]{releasedStable, releasedBeta}) {
+            if (t == null || isAlpha(t) || major(t) < 0) continue;
+            if (best == null || compare(t, best) > 0) best = t;
+        }
+        return best;
+    }
+
+    /**
+     * A released Instagram that nothing supports yet, worth a word to someone on {@code versionName}:
+     * newer than the newest supported build of that channel, while they are on that build or newer
+     * (on it, or likely to update to it). Null when there is nothing to say. Someone older than the
+     * newest supported build gets {@link #newerSupported} instead.
+     */
+    public static String releasedUnsupported(String versionName) {
+        if (versionName == null || major(versionName.trim()) < 0) return null;
+        String v = versionName.trim();
+        String out = newestReleased(v);
+        String supported = newestSupported(isAlpha(v));
+        if (out == null || supported == null || compare(out, supported) <= 0) return null;
+        return compare(v, supported) >= 0 ? out : null;
     }
 
     /** One-line summary for log exports, e.g. "458.0.0.0.67, 457.0.0.55.73 (offline hook check; no device test)". */
@@ -122,7 +223,7 @@ public final class IgCompat {
     }
 
     /** Numeric, segment-by-segment comparison of two version names; non-numeric segments count as 0. */
-    static int compare(String a, String b) {
+    public static int compare(String a, String b) {
         String[] x = a.trim().split("\\."), y = b.trim().split("\\.");
         for (int i = 0; i < Math.max(x.length, y.length); i++) {
             long p = i < x.length ? num(x[i]) : 0, q = i < y.length ? num(y[i]) : 0;

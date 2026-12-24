@@ -21,8 +21,8 @@ import java.util.Map;
  *       {@link #EARLY_WINDOW_MS} of process start, put the module in safe mode. Only core hooks
  *       (menu, settings bridge, crash reporter) install until the user resumes.</li>
  *   <li><b>Startup segments.</b> A named segment (the DexKit init + hook sweep) marks itself
- *       in-flight for its whole run. A native death inside it — which no Java handler can
- *       catch — leaves the marker behind, so the next start strikes the segment like a died
+ *       in-flight for its whole run. A native death inside it - which no Java handler can
+ *       catch - leaves the marker behind, so the next start strikes the segment like a died
  *       install; three such consecutive deaths also enter safe mode.</li>
  * </ul>
  *

@@ -1,45 +1,32 @@
 # Security policy
 
-## Reporting a vulnerability
+## Reporting a problem
 
-Please report suspected security vulnerabilities **privately** through GitHub
-Security Advisories — do not open a public issue for them:
+Please report security problems privately. Send Somil Khan a direct message on
+[Discord](https://discord.gg/4WQdnRy5pq) or in the [Telegram group](https://t.me/EclipseMods_Discussion).
+Don't post the details in public before a fix is out.
 
-1. Go to the repository's **Security** tab on GitHub
-   ([somilkhan/Eclipse-2](https://github.com/somilkhan/Eclipse-2)).
-2. Choose **Report a vulnerability** and describe the issue privately.
+Tell us:
 
-This keeps the report private until a fix is ready. There is no separate
-security email address for this project; use the advisory form above so the
-report stays in GitHub's private channel.
+- your Eclipse 2, Instagram and framework versions
+- what an attacker could do, and the steps to reproduce it
+- a log if it helps, with anything private removed
 
-When you report, include what you can:
-
-- Eclipse 2 version (1.0.0), Instagram version and framework + version
-  (for example Vector 2.2 / LSPosed 2.1 / LSPatch 1.0 — 1.0.0 needs API 102).
-- What an attacker could do, and the steps to reproduce it.
-- Relevant logs with anything private removed (companion app → Logs →
-  **Save to storage**). Never include passwords, tokens or private messages.
+Never send passwords, login codes or private messages.
 
 ## Supported versions
 
-Only the latest release receives security fixes. At the time of writing that
-is **1.0.0** (versionCode 27). Older releases should be updated before
-reporting, unless the issue also affects 1.0.0.
+Only the latest release gets security fixes. Please update before you report.
 
-## Scope notes
+## What counts
 
-Eclipse 2 is a user-installed Xposed module: the person who installs it opts
-in, inside their own Instagram app, with their own account. Reports are most
-useful when they show an effect beyond that opt-in — for example data from one
-account/app reaching another, a settings/backup file that can be tampered with
-to execute or escape, or an installed-module boundary that can be crossed
-without the user's own consent. Ordinary feature bugs and hook breakage after
-an Instagram update are reliability issues: report those as normal bug reports
-(see [CONTRIBUTING.md](CONTRIBUTING.md)), not security advisories.
+Eclipse 2 runs inside your own Instagram, because you installed it there. A security problem goes beyond that.
+For example: another app can read or change your settings, a backup or theme file can run code, or data from one
+account reaches another.
 
-## What to expect
+A feature that broke after an Instagram update is a normal bug. Please report it as an issue.
 
-Reports filed through advisories are reviewed by the maintainer. Please give a
-fix a chance to ship before disclosing details publicly. This project has no
-paid bug-bounty programme.
+## What happens next
+
+Every report is read. Please give us time to publish a fix before you share the details.
+There is no paid bug bounty.

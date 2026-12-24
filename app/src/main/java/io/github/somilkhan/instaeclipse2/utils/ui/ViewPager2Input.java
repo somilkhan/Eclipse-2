@@ -21,14 +21,14 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  *
  * <p>The DexKit scan behind the field lookup is lazy: it runs from hook callbacks on the
  * main thread (page bind, tab-pager traversal). A cache miss there must never scan
- * inline — {@link LazyScanGuard} turns a main-thread miss into one deduped background
+ * inline - {@link LazyScanGuard} turns a main-thread miss into one deduped background
  * resolve (see {@link #spawnBgResolve}) and a graceful null for that call; a
  * background-thread miss resolves inline as before. Only a definitive outcome (field
  * found, or the scan completed empty) marks the lookup tried for this process, so a
  * skipped or failed attempt retries on a later call instead of poisoning the process.
  * The scan needs a live pager only to name the inner RecyclerView class
  * ({@link #innerClass}); that name is captured on the calling thread before any kick,
- * so the sweep cannot pre-resolve this query — the runtime kick is the warm-up path.
+ * so the sweep cannot pre-resolve this query - the runtime kick is the warm-up path.
  */
 public final class ViewPager2Input {
 
@@ -50,7 +50,7 @@ public final class ViewPager2Input {
      * onInterceptTouchEvent, so DexKit gives the exact boolean field that method reads.
      * Needs a live pager (the inner RecyclerView class is taken from its children).
      * Cheap paths (direct name, persisted cache) run on any thread; the DexKit scan
-     * itself is guarded by {@link LazyScanGuard} — on the main thread a miss kicks a
+     * itself is guarded by {@link LazyScanGuard} - on the main thread a miss kicks a
      * background resolve and returns null for this call.
      */
     public static Field field(View pager) {
@@ -77,7 +77,7 @@ public final class ViewPager2Input {
         Class<?> inner = innerClass(pager, vp);
         org.luckypray.dexkit.DexKitBridge bridge = io.github.somilkhan.instaeclipse2.Xposed.Module.dexKitBridge;
         if (inner == null || bridge == null) return null; // nothing to scan with yet; retry next call
-        boolean enabled = FeatureFlags.reelsLockScroll || FeatureFlags.disableReels;
+        boolean enabled = FeatureFlags.reelsLockScroll || io.github.somilkhan.instaeclipse2.utils.feature.FocusSchedule.reels();
         LazyScanGuard.Decision decision = LazyScanGuard.gate(enabled, LazyScanGuard.isMainThread(),
                 BG_RESOLVE_SCHEDULED, () -> spawnBgResolve(vp, inner, bridge));
         if (decision == LazyScanGuard.Decision.RUN_INLINE) {
@@ -98,7 +98,7 @@ public final class ViewPager2Input {
 
     /**
      * One-shot background resolve, following the sweep's own one-shot thread pattern
-     * (Module's "InstaEclipse-Init"): no pool is kept for this, the thread ends with
+     * (Module's "Eclipse 2-Init"): no pool is kept for this, the thread ends with
      * the scan. Deduped by {@link #BG_RESOLVE_SCHEDULED}; only the class objects
      * captured on the calling thread cross over, no View is touched off-thread.
      */
@@ -110,7 +110,7 @@ public final class ViewPager2Input {
             } finally {
                 BG_RESOLVE_SCHEDULED.set(false);
             }
-        }, "Eclipse2-ViewPager2Resolve");
+        }, "Eclipse 2-ViewPager2Resolve");
         t.setDaemon(true);
         t.start();
     }
@@ -132,17 +132,17 @@ public final class ViewPager2Input {
                         Field f = vp.getDeclaredField(fd.getFieldName());
                         f.setAccessible(true);
                         DexKitCache.saveString(CACHE_PAGER_INPUT, f.getName());
-                        ModuleLog.line("(Eclipse2|ViewPager2) user-input field = " + f.getName());
+                        ModuleLog.line("(Eclipse 2 | ViewPager2) user-input field = " + f.getName());
                         userInputField = f;
                         userInputFieldTried = true;
                         return f;
                     }
                 }
             }
-            ModuleLog.line("(Eclipse2|ViewPager2) user-input field not found");
+            ModuleLog.line("(Eclipse 2 | ViewPager2) user-input field not found");
             userInputFieldTried = true;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|ViewPager2) user-input field: " + t);
+            ModuleLog.error("(Eclipse 2 | ViewPager2) user-input field: " + t);
         }
         return null;
     }
@@ -179,7 +179,7 @@ public final class ViewPager2Input {
             m.setAccessible(true);
             return setter = m;
         } catch (NoSuchMethodException e) {
-            ModuleLog.line("(Eclipse2|ViewPager2) setUserInputEnabled missing — using the field");
+            ModuleLog.error("(Eclipse 2 | ViewPager2) setUserInputEnabled missing: using the field");
             return null;
         }
     }

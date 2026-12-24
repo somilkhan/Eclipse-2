@@ -31,11 +31,9 @@ import java.util.List;
 import io.github.somilkhan.instaeclipse2.MainActivity;
 import io.github.somilkhan.instaeclipse2.R;
 import io.github.somilkhan.instaeclipse2.fragments.FeaturesFragment;
-import io.github.somilkhan.instaeclipse2.fragments.HomeFragment;
 import io.github.somilkhan.instaeclipse2.utils.core.CommonUtils;
-import io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils;
 
-/** Companion Features tab: staged switches, section navigation and Back, List / Grid view. */
+/** Companion Features tab: switches, section navigation and Back, and a section opened from Home. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, qualifiers = "w393dp-h852dp-xxhdpi")
 public class CompanionFeaturesTest {
@@ -43,8 +41,6 @@ public class CompanionFeaturesTest {
 
     @Before public void setup() {
         MainActivity.prewarmTabs = false;
-        MainActivity.startupEntranceEnabled = false;
-        HomeFragment.autoScrollEnabled = false;
         org.robolectric.shadows.ShadowChoreographer.setPaused(true);
         org.robolectric.shadows.ShadowChoreographer.setFrameDelay(Duration.ofMillis(16));
         ScreenshotSupport.installFakeInstagram();
@@ -53,11 +49,9 @@ public class CompanionFeaturesTest {
     @After public void teardown() {
         if (controller != null) controller.pause().stop().destroy();
         MainActivity.prewarmTabs = true;
-        MainActivity.startupEntranceEnabled = true;
-        HomeFragment.autoScrollEnabled = true;
     }
 
-    @Test public void switchIsStagedThenApplyPersistsAndSendsTheUpdate() {
+    @Test public void switchIsSavedAtOnceAndSendsTheUpdate() {
         FeaturesFragment f = features();
         openSection(f, R.string.menu_ads_tracking);
         RecyclerView list = list(f);
@@ -69,25 +63,12 @@ public class CompanionFeaturesTest {
         View row = holderAt(list, pos).itemView;
         row.findViewById(R.id.sw_toggle).performClick();
         idle();
-        assertEquals("staged only, not written yet", before,
-                cache.getBoolean(key, io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags.defaultOn(key)));
-        View fab = f.requireView().findViewById(R.id.fab_save);
-        assertEquals(View.VISIBLE, fab.getVisibility());
-
-        fab.performClick();
-        idle();
-        AlertDialog review = (AlertDialog) ShadowDialog.getLatestDialog();
-        assertTrue(review.isShowing());
-        review.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
-        idle();
-
         assertEquals(!before, cache.getBoolean(key, before));
         // CommonUtils.broadcastToInstagram stamps every ACTION_UPDATE_PREF it sends (PrefsMerge).
-        assertTrue("apply must go through the IPC update path", cache.contains("__ts_" + key));
+        assertTrue("a switch must go through the IPC update path", cache.contains("__ts_" + key));
         // The fake Instagram is not Meta-signed or pinned, so nothing may leave the app.
         for (android.content.Intent sent : shadowOf((android.app.Application) ApplicationProvider.getApplicationContext()).getBroadcastIntents())
             assertNotEquals("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF", sent.getAction());
-        assertNotEquals("nothing left to apply", View.VISIBLE, fab.getVisibility());
     }
 
     @Test public void sectionNavigationAndBack() {
@@ -144,36 +125,26 @@ public class CompanionFeaturesTest {
         assertEquals(a.getString(R.string.menu_ads_tracking), title.getText().toString());
     }
 
-    @Test public void gridChoiceIsPersistedAndSurvivesRecreation() {
+    @Test public void homeOpensTheDownloaderWithEveryRowItHas() {
         FeaturesFragment f = features();
-        assertFalse(hasTile(list(f)));
-        f.requireView().findViewById(R.id.btn_view_grid).performClick();
+        java.util.Set<String> all = new java.util.HashSet<>();
+        for (Object def : (List<?>) ReflectionHelpers.callInstanceMethod(f, "buildDownloaderDefs"))
+            if (def instanceof List) for (Object o : (List<?>) def)
+                if (((FeaturesFragment.FeatureItem) o).prefKey != null) all.add(((FeaturesFragment.FeatureItem) o).prefKey);
+        controller.get().openFeatureSection("downloader");
         idle();
-        assertTrue(uiPrefs().getBoolean(DialogUtils.MENU_GRID, false));
-        assertTrue(f.requireView().findViewById(R.id.btn_view_grid).isSelected());
-        RecyclerView list = list(f);
-        assertTrue(hasTile(list));
-        assertTwoTilesShareARow(list);
-        assertSceneTileVisible(list);
+        TextView title = f.requireView().findViewById(R.id.tv_header_title);
+        assertEquals(f.getString(R.string.ig_dialog_section_downloader), title.getText().toString());
+        for (FeaturesFragment.FeatureItem i : items(f)) all.remove(i.prefKey);
+        assertTrue("missing from the Downloader screen: " + all, all.isEmpty());
+    }
 
-        recreate();
-        idle();
-        f = currentFeatures();
-        assertTrue("Grid survives recreation", hasTile(list(f)));
-        assertTrue(f.requireView().findViewById(R.id.btn_view_grid).isSelected());
-
-        // A tile still opens its section; sections themselves stay a list.
+    @Test public void theOpenSectionSurvivesRecreation() {
+        FeaturesFragment f = features();
         openSection(f, R.string.menu_ads_tracking);
-        assertFalse(hasTile(list(f)));
-        f.requireView().findViewById(R.id.btn_back).performClick();
-        idle();
-
-        f.requireView().findViewById(R.id.btn_view_list).performClick();
-        idle();
-        assertFalse(uiPrefs().getBoolean(DialogUtils.MENU_GRID, true));
         recreate();
-        idle();
-        assertFalse("List survives recreation", hasTile(list(currentFeatures())));
+        TextView title = currentFeatures().requireView().findViewById(R.id.tv_header_title);
+        assertEquals(controller.get().getString(R.string.menu_ads_tracking), title.getText().toString());
     }
 
     // ---- helpers ----
@@ -203,11 +174,6 @@ public class CompanionFeaturesTest {
         Fragment f = controller.get().getSupportFragmentManager().findFragmentByTag("ie_tab_" + R.id.nav_features);
         assertNotNull(f);
         return (FeaturesFragment) f;
-    }
-
-    private static SharedPreferences uiPrefs() {
-        return ApplicationProvider.<Context>getApplicationContext()
-                .getSharedPreferences(DialogUtils.MENU_UI_PREFS, Context.MODE_PRIVATE);
     }
 
     private static RecyclerView list(FeaturesFragment f) {
@@ -253,45 +219,6 @@ public class CompanionFeaturesTest {
         return h;
     }
 
-    private static boolean hasTile(RecyclerView list) {
-        for (int i = 0; i < list.getChildCount(); i++)
-            if (list.getChildAt(i).findViewById(R.id.tv_count) != null) return true;
-        return false;
-    }
-
-    private static void assertTwoTilesShareARow(RecyclerView list) {
-        for (int i = 0; i + 1 < list.getChildCount(); i++) {
-            View a = list.getChildAt(i), b = list.getChildAt(i + 1);
-            if (a.findViewById(R.id.tv_count) != null && b.findViewById(R.id.tv_count) != null && a.getTop() == b.getTop()) {
-                assertTrue(b.getLeft() >= a.getRight());
-                // Scene tiles do not stretch to their row partner: both clear the floor.
-                int minTilePx = list.getResources().getDimensionPixelSize(R.dimen.glass_feat_card_min_height);
-                assertTrue("tile a clears the Glass min height", a.getHeight() >= minTilePx);
-                assertTrue("tile b clears the Glass min height", b.getHeight() >= minTilePx);
-                assertTrue(a.getHeight() >= Math.round(48 * list.getResources().getDisplayMetrics().density));
-                return;
-            }
-        }
-        fail("no row with two tiles");
-    }
-
-    /** Glass grid category tiles show their line scene (and hide the count line). */
-    private static void assertSceneTileVisible(RecyclerView list) {
-        if (io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isMaterial3(list.getContext())) return;
-        for (int i = 0; i < list.getChildCount(); i++) {
-            View tile = list.getChildAt(i);
-            View scene = tile.findViewById(R.id.iv_scene);
-            if (scene != null && scene.getVisibility() == View.VISIBLE) {
-                assertTrue("scene has measured height", scene.getHeight() > 0);
-                View count = tile.findViewById(R.id.tv_count);
-                assertNotNull(count);
-                assertEquals("scene tile hides the count line", View.GONE, count.getVisibility());
-                return;
-            }
-        }
-        fail("no visible Glass scene tile");
-    }
-
     private static void idle() {
         for (int i = 0; i < 6; i++) shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400));
     }
@@ -330,19 +257,19 @@ public class CompanionFeaturesTest {
         }
     }
 
-    @Test public void appAndAccountOffersPatchDiagnostics() {
+    @Test public void fixProblemsOffersPatchDiagnostics() {
         FeaturesFragment f = features();
         String label = controller.get().getString(R.string.tool_patch_diagnostics);
         String sub = controller.get().getString(R.string.tool_patch_diagnostics_sub);
         assertTrue("the row must be reachable from the app menu", !label.trim().isEmpty() && !sub.trim().isEmpty());
 
-        openSection(f, R.string.menu_app);
+        openSection(f, R.string.qa_fix_problems);
         int row = -1;
         List<FeaturesFragment.FeatureItem> rows = items(f);
         for (int i = 0; i < rows.size(); i++) {
             if (label.equals(rows.get(i).title)) { row = i; break; }
         }
-        assertTrue("App & Account shows \"" + label + "\"", row >= 0);
+        assertTrue("Fix problems shows \"" + label + "\"", row >= 0);
         assertEquals(FeaturesFragment.FeatureItem.TYPE_CLICKABLE, rows.get(row).type);
         assertEquals(sub, rows.get(row).subtitle);
 
@@ -364,8 +291,8 @@ public class CompanionFeaturesTest {
         int m = -1, a = -1;
         for (int i = 0; i < items(f).size(); i++) {
             String t = items(f).get(i).title;
-            if (media.equals(t)) m = i;
-            if (looks.equals(t)) a = i;
+            if (m < 0 && media.equals(t)) m = i;
+            if (a < 0 && looks.equals(t)) a = i;   // Tools has an Appearance row too
         }
         assertTrue("both group headers exist", m >= 0 && a >= 0);
         assertTrue("appearance group comes first (base arrangement)", a < m);

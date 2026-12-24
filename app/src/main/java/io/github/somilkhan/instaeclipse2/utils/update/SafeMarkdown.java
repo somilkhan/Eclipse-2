@@ -56,7 +56,7 @@ public final class SafeMarkdown {
 
     /**
      * Joins wrapped plain-text lines into logical lines (paragraphs), so an inline
-     * span opened on one physical line — e.g. {@code **Not} — still closes on the
+     * span opened on one physical line - e.g. {@code **Not} - still closes on the
      * next. Headings, bullets, fences and blank lines stay separate logical lines.
      * Pure string work, unit-tested on the JVM.
      */

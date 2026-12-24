@@ -52,6 +52,8 @@ public class CrashReportProvider extends ContentProvider {
     public static final int MAX_RAW_BYTES = 256 * 1024;
 
     public static final String PREF_ENABLED = "crashReports";
+    /** The next native crash may bring its raw file, then this is off again. */
+    public static final String PREF_RAW_ONCE = "crashRawOnce";
     public static final String PREF_URI = "crashReportUri";
     public static final String PREF_PATH = "crashReportPath";
     public static final String SUBFOLDER = "Crash reports";
@@ -87,7 +89,7 @@ public class CrashReportProvider extends ContentProvider {
         if (name == null || !NAME.matcher(name).matches() || text == null) return out;
         text = capText(text);
         byte[] body = text.getBytes(StandardCharsets.UTF_8);
-        if (raw != null && raw.length > MAX_RAW_BYTES) raw = null;
+        raw = allowedRaw(raw, prefs.getBoolean(PREF_RAW_ONCE, false));
         if (!allow(caller)) return out;
 
         long token = Binder.clearCallingIdentity();
@@ -96,6 +98,7 @@ public class CrashReportProvider extends ContentProvider {
             if (path != null) {
                 out.putBoolean(RESULT_SAVED, true);
                 out.putString(RESULT_PATH, path);
+                if (raw != null) prefs.edit().putBoolean(PREF_RAW_ONCE, false).apply();
             } else {
                 // Instagram keeps the report pending and retries on its next start.
                 warn("report " + name + " from " + caller + " could not be saved anywhere", null);
@@ -108,26 +111,14 @@ public class CrashReportProvider extends ContentProvider {
         return out;
     }
 
-    /**
-     * Companion-side entry for reports collected with root ({@code RootActions.collectCrashes}):
-     * same name check, size cap and folders as a report handed over by Instagram.
-     *
-     * @return where it was saved, or {@code null} (logged) when it wasn't.
-     */
-    @Nullable
-    public static String saveCollected(Context ctx, String name, String text) {
-        if (ctx == null || name == null || !NAME.matcher(name).matches() || text == null) {
-            warn("collected report rejected: bad name " + name, null);
-            return null;
-        }
-        SharedPreferences prefs = CommonUtils.companionCache(ctx);
-        String path = save(ctx, prefs, name, capText(text).getBytes(StandardCharsets.UTF_8), null);
-        if (path == null) warn("collected report " + name + " could not be saved anywhere", null);
-        return path;
-    }
-
     public static boolean isEnabled(Context ctx) {
         return CommonUtils.companionCache(ctx).getBoolean(PREF_ENABLED, true);
+    }
+
+    /** The raw file only when the user asked for this one: it can hold pieces of Instagram's memory. */
+    @Nullable
+    static byte[] allowedRaw(@Nullable byte[] raw, boolean askedFor) {
+        return askedFor && raw != null && raw.length <= MAX_RAW_BYTES ? raw : null;
     }
 
     /** Caps at MAX_TEXT_CHARS without splitting a surrogate pair. */
@@ -138,9 +129,9 @@ public class CrashReportProvider extends ContentProvider {
     }
 
     private static void warn(String msg, @Nullable Throwable t) {
-        android.util.Log.w("Eclipse2", "[CrashReports] " + msg, t);
+        android.util.Log.w("Eclipse 2", "[CrashReports] " + msg, t);
         try {
-            io.github.somilkhan.instaeclipse2.utils.log.ModuleLog.line("(CrashReports) " + msg, t);
+            io.github.somilkhan.instaeclipse2.utils.log.ModuleLog.error("(CrashReports) " + msg, t);
         } catch (Throwable ignored) {
             // Logging not initialised in this process (provider started without the activity).
         }
@@ -195,7 +186,7 @@ public class CrashReportProvider extends ContentProvider {
                 return null;
             }
             if (raw != null) {
-                DocumentFile pb = dir.createFile("application/octet-stream", name + ".tombstone.pb");
+                DocumentFile pb = dir.createFile("application/octet-stream", name + ".tombstone.pb.gz");
                 if (pb == null || !write(cr, pb.getUri(), raw)) {
                     warn("tombstone for " + name + " not saved (report text was)", null);
                     if (pb != null) pb.delete();
@@ -214,7 +205,7 @@ public class CrashReportProvider extends ContentProvider {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             ContentResolver cr = ctx.getContentResolver();
             if (!insertDownload(cr, rel, name + ".txt", "text/plain", body)) return null;
-            if (raw != null) insertDownload(cr, rel, name + ".tombstone.pb", "application/octet-stream", raw);
+            if (raw != null) insertDownload(cr, rel, name + ".tombstone.pb.gz", "application/octet-stream", raw);
             return rel + "/" + name + ".txt";
         }
         // API 28: no scoped Downloads insert without storage permission; keep it in the companion.
@@ -226,7 +217,7 @@ public class CrashReportProvider extends ContentProvider {
             return null;
         }
         if (raw != null) {
-            try (OutputStream os = new FileOutputStream(new File(dir, name + ".tombstone.pb"))) {
+            try (OutputStream os = new FileOutputStream(new File(dir, name + ".tombstone.pb.gz"))) {
                 os.write(raw);
             } catch (Throwable ignored) { }
         }

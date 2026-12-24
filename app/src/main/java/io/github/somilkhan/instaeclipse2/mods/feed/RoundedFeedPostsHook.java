@@ -6,11 +6,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
 
-import java.util.Collections;
-import java.util.Set;
-import java.util.WeakHashMap;
-import java.util.function.Consumer;
-
 import io.github.somilkhan.instaeclipse2.xposedcompat.XC_MethodHook;
 import io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
@@ -32,33 +27,6 @@ public final class RoundedFeedPostsHook {
     /** Tag on the clipped view: the radius applied, in pixels. */
     private static final int RADIUS_TAG = 0x7e1e0276;
 
-    /** Every view this hook clipped, so turning the corners off restores all of them. */
-    private static final TrackedViews<View> CLIPPED = new TrackedViews<>();
-
-    /**
-     * Weakly tracks what an action was applied to, so the action can be undone on all of it
-     * later. Entries are held weakly: a recycled view that is no longer referenced drops out.
-     */
-    static final class TrackedViews<T> {
-        private final Set<T> items = Collections.synchronizedSet(
-                Collections.newSetFromMap(new WeakHashMap<>()));
-
-        void add(T item) { items.add(item); }
-
-        /**
-         * Runs {@code undo} once for every tracked item and empties the set, so a second call
-         * never undoes the same item twice. Returns how many items were tracked.
-         */
-        int drain(Consumer<T> undo) {
-            synchronized (items) {
-                int count = items.size();
-                for (T item : items) undo.accept(item);
-                items.clear();
-                return count;
-            }
-        }
-    }
-
     private static int videoContainerId = -1;
 
     private RoundedFeedPostsHook() {}
@@ -74,9 +42,9 @@ public final class RoundedFeedPostsHook {
                 }
             });
             FeatureStatusTracker.setHooked("RoundedFeedPosts");
-            ModuleLog.line("(Eclipse2|RoundedPosts) ✅ hooked " + MEDIA_FRAME);
+            ModuleLog.line("(Eclipse 2 | RoundedPosts) ✅ hooked " + MEDIA_FRAME);
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|RoundedPosts) ❌ " + t);
+            ModuleLog.error("(Eclipse 2 | RoundedPosts) ❌ " + t);
         }
     }
 
@@ -97,13 +65,17 @@ public final class RoundedFeedPostsHook {
 
     private static void apply(View frame) {
         try {
-            if (FeatureFlags.feedCornerRadius <= 0) {
-                clearClipped();
+            View v = target(frame);
+            int dp = FeatureFlags.feedCornerRadius;
+            Object applied = v.getTag(RADIUS_TAG);
+            if (dp <= 0) {
+                if (applied == null) return;
+                v.setTag(RADIUS_TAG, null);
+                v.setClipToOutline(false);
+                v.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
                 return;
             }
-            View v = target(frame);
-            float radius = FeatureFlags.feedCornerRadius * v.getResources().getDisplayMetrics().density;
-            Object applied = v.getTag(RADIUS_TAG);
+            float radius = dp * v.getResources().getDisplayMetrics().density;
             if (applied instanceof Float f && f == radius && v.getClipToOutline()) return;
             v.setTag(RADIUS_TAG, radius);
             v.setOutlineProvider(new ViewOutlineProvider() {
@@ -114,22 +86,6 @@ public final class RoundedFeedPostsHook {
             });
             v.setClipToOutline(true);
             v.invalidateOutline();
-            CLIPPED.add(v);
         } catch (Throwable ignored) {}
-    }
-
-    /** A corner setting changed: already laid-out posts are restored the moment it is off. */
-    public static void onSettingsChanged() {
-        if (FeatureFlags.feedCornerRadius <= 0) clearClipped();
-    }
-
-    /** Restores every tracked view to its own outline and forgets them. */
-    private static void clearClipped() {
-        CLIPPED.drain(v -> {
-            if (v.getTag(RADIUS_TAG) == null) return; // already restored by an earlier sweep
-            v.setTag(RADIUS_TAG, null);
-            v.setClipToOutline(false);
-            v.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
-        });
     }
 }

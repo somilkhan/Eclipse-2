@@ -8,7 +8,7 @@ import android.content.Intent;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 /**
- * Hands a piece of text to the user's translation app (#233) — no network or API keys of our own.
+ * Hands a piece of text to the user's translation app (#233) - no network or API keys of our own.
  *
  * Tries, in order: the system translate intent (handled by Google Translate and others), a
  * PROCESS_TEXT chooser (DeepL, Translate, …), then a plain share sheet. Each step is a straight
@@ -31,12 +31,18 @@ public final class TextTranslator {
                 .setType("text/plain")
                 .putExtra(Intent.EXTRA_PROCESS_TEXT, text)
                 .putExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, true);
-        if (start(ctx, Intent.createChooser(process, "Translate"), newTask)) return;
+        if (start(ctx, Intent.createChooser(process, title(ctx)), newTask)) return;
 
         Intent send = new Intent(Intent.ACTION_SEND)
                 .setType("text/plain")
                 .putExtra(Intent.EXTRA_TEXT, text);
-        start(ctx, Intent.createChooser(send, "Translate"), newTask);
+        start(ctx, Intent.createChooser(send, title(ctx)), newTask);
+    }
+
+    /** Runs inside Instagram: the module's own strings, not Instagram's. */
+    private static String title(Context ctx) {
+        String t = io.github.somilkhan.instaeclipse2.utils.i18n.I18n.t(ctx, io.github.somilkhan.instaeclipse2.R.string.qa_translate_chooser);
+        return t == null || t.isEmpty() ? "Translate" : t;
     }
 
     private static boolean start(Context ctx, Intent intent, boolean newTask) {
@@ -47,7 +53,7 @@ public final class TextTranslator {
         } catch (ActivityNotFoundException e) {
             return false;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|Translate) ⚠️ " + t);
+            ModuleLog.error("(Eclipse 2 | Translate) ⚠️ " + t);
             return false;
         }
     }

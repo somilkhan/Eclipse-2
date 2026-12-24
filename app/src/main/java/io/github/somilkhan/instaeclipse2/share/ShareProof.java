@@ -10,10 +10,12 @@ import io.github.somilkhan.instaeclipse2.utils.core.CommonUtils;
 /**
  * Proves that a "download this shared link" intent really comes from the companion.
  *
- * <p>A plain boolean extra can be set by any app, which let any installed app make Instagram fetch
- * and save a post under the user's session. Instead the companion attaches an immutable
- * PendingIntent it created; Android reports a PendingIntent's creator from the system side, so
- * another app can't forge one that names the companion.
+ * <p>The companion attaches an immutable PendingIntent it created. Android reports a PendingIntent's
+ * creator from the system side, so another app can't forge one that names the companion.
+ *
+ * <p>This doesn't prove that the user asked. The companion's share screen takes a link from any app, as
+ * share screens do, and passes it on without a question, so another app can have a post downloaded. It
+ * gets nothing back.
  */
 public final class ShareProof {
     public static final String EXTRA = "io.github.somilkhan.instaeclipse2.SHARE_DOWNLOAD_PROOF";
@@ -30,7 +32,7 @@ public final class ShareProof {
     }
 
     /** Instagram side: true only when the intent carries a proof created by the companion. */
-    public static boolean isFromCompanion(Intent intent) {
+    public static boolean isFromCompanion(Context instagram, Intent intent) {
         if (intent == null) return false;
         Parcelable p;
         try {
@@ -39,6 +41,7 @@ public final class ShareProof {
             return false;
         }
         if (!(p instanceof PendingIntent)) return false;
-        return CommonUtils.MY_PACKAGE_NAME.equals(((PendingIntent) p).getCreatorPackage());
+        return CommonUtils.MY_PACKAGE_NAME.equals(((PendingIntent) p).getCreatorPackage())
+                && io.github.somilkhan.instaeclipse2.utils.ipc.CompanionTrust.isGenuine(instagram);
     }
 }

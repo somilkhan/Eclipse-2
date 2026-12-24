@@ -8,54 +8,34 @@ import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureManager;
 
 public class SettingsManager {
-    /**
-     * Own file name. Inside Instagram's data dir "instaeclipse_prefs" is also the original
-     * InstaEclipse's settings file, so with both modules installed they overwrote each other.
-     */
-    public static final String PREF_NAME = "eclipse2_prefs";
-    static final String LEGACY_PREF_NAME = "instaeclipse_prefs";
+    /** The same file as 0.8.3 and with the same keys, so people coming from there keep their settings. */
+    public static final String PREF_NAME = "instaeclipse_prefs";
     private static SharedPreferences prefs;
     private static Boolean appliedHideState;
     private static boolean hostProcess;
     /** Application context, for pushing in-app changes to the companion (CompanionSync). */
     private static Context appContext;
 
+    /** The application context given to {@link #init} (Instagram's inside Instagram), or null before it. */
+    public static Context appContext() { return appContext; }
+
     public static void init(Context context) {
-        hostProcess = context != null && CommonUtils.SUPPORTED_PACKAGES.contains(context.getPackageName());
+        hostProcess = context != null && KnownInstagrams.isInstagramHost(context.getPackageName(), context.getApplicationInfo());
         if (appContext == null && context != null) {
             appContext = context.getApplicationContext() != null ? context.getApplicationContext() : context;
         }
         if (prefs == null) {
             prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-            // Companion only: carry settings over from builds that used the old name. Inside
-            // Instagram the old file may belong to the original module, and CompanionSync.pull
-            // refills ours from the companion anyway.
-            if (!hostProcess && prefs.getAll().isEmpty()) migrateLegacy(context, prefs);
-        }
-    }
-
-    @SuppressWarnings("unchecked")
-    private static void migrateLegacy(Context context, SharedPreferences target) {
-        try {
-            java.util.Map<String, ?> old = context.getSharedPreferences(LEGACY_PREF_NAME, Context.MODE_PRIVATE).getAll();
-            if (old.isEmpty()) return;
-            SharedPreferences.Editor e = target.edit();
-            for (java.util.Map.Entry<String, ?> en : old.entrySet()) {
-                Object v = en.getValue();
-                String k = en.getKey();
-                if (v instanceof Boolean) e.putBoolean(k, (Boolean) v);
-                else if (v instanceof Integer) e.putInt(k, (Integer) v);
-                else if (v instanceof Long) e.putLong(k, (Long) v);
-                else if (v instanceof Float) e.putFloat(k, (Float) v);
-                else if (v instanceof String) e.putString(k, (String) v);
-                else if (v instanceof java.util.Set) e.putStringSet(k, (java.util.Set<String>) v);
-            }
-            e.apply();
-        } catch (Throwable ignored) {
         }
     }
 
     public static void saveAllFlags() {
+        // A dialog can save before init() ran in this process (the Call Blocker did): don't crash.
+        if (prefs == null && appContext != null) prefs = appContext.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        if (prefs == null) {
+            io.github.somilkhan.instaeclipse2.utils.log.ModuleLog.line("(Eclipse 2) settings not saved: not loaded yet");
+            return;
+        }
         // Snapshot to stamp the keys this save changes (see CompanionSync).
         java.util.Map<String, ?> before = new java.util.HashMap<>(prefs.getAll());
         SharedPreferences.Editor editor = prefs.edit();
@@ -69,12 +49,19 @@ public class SettingsManager {
         editor.putBoolean("isGhostTyping", FeatureFlags.isGhostTyping);
         editor.putBoolean("isGhostScreenshot", FeatureFlags.isGhostScreenshot);
         editor.putBoolean("isGhostViewOnce", FeatureFlags.isGhostViewOnce);
+        editor.putBoolean("unlimitedViewOnceReplays", FeatureFlags.unlimitedViewOnceReplays);
         editor.putBoolean("isGhostStory", FeatureFlags.isGhostStory);
+        editor.putBoolean("storySeenAfterInteraction", FeatureFlags.storySeenAfterInteraction);
         editor.putBoolean("isGhostLive", FeatureFlags.isGhostLive);
         editor.putBoolean("allowScreenshots", FeatureFlags.allowScreenshots);
         editor.putBoolean("keepEphemeralMessages", FeatureFlags.keepEphemeralMessages);
         editor.putBoolean("permanentViewMode", FeatureFlags.permanentViewMode);
         editor.putBoolean("keepUnsentMessages", FeatureFlags.keepUnsentMessages);
+        editor.putBoolean("seenAfterReacting", FeatureFlags.seenAfterReacting);
+        editor.putBoolean("markChatRead", FeatureFlags.markChatRead);
+        editor.putBoolean("markReadEyeButton", FeatureFlags.markReadEyeButton);
+        editor.putBoolean("secretVoiceNotes", FeatureFlags.secretVoiceNotes);
+        editor.putBoolean("hideBlendVisits", FeatureFlags.hideBlendVisits);
         editor.putBoolean("autoClearCache", FeatureFlags.autoClearCache);
         editor.putInt("autoClearCacheSizeMb", FeatureFlags.autoClearCacheSizeMb);
         editor.putBoolean("removeMetaAI", FeatureFlags.removeMetaAI);
@@ -83,6 +70,8 @@ public class SettingsManager {
         editor.putString("lockDirectSalt", FeatureFlags.lockDirectSalt);
         editor.putBoolean("lockDirectAlways", FeatureFlags.lockDirectAlways);
         editor.putBoolean("lockWholeApp", FeatureFlags.lockWholeApp);
+        // Not the code, only whether one is set: the app shows a lock without one as not active.
+        if (hostProcess) editor.putBoolean(LockGuard.PASSCODE_SET, passcodeSet());
         editor.putBoolean("hideSpecificChats", FeatureFlags.hideSpecificChats);
         editor.putBoolean("showHideChatButton", FeatureFlags.showHideChatButton);
         editor.putBoolean("showDeletedMessagesButton", FeatureFlags.showDeletedMessagesButton);
@@ -95,6 +84,26 @@ public class SettingsManager {
         // Ported identity/feed/story tools
         editor.putInt("storyTrayScale", FeatureFlags.storyTrayScale);
         editor.putInt("feedCornerRadius", FeatureFlags.feedCornerRadius);
+        editor.putInt("reelSeekBarStyle", FeatureFlags.reelSeekBarStyle);
+        editor.putInt("characterPicture", FeatureFlags.characterPicture);
+        editor.putInt("characterPictureCrop", FeatureFlags.characterPictureCrop);
+        editor.putInt("seekBarReels", FeatureFlags.seekBarReels);
+        editor.putInt("seekBarFeed", FeatureFlags.seekBarFeed);
+        editor.putInt("seekBarRefresh", FeatureFlags.seekBarRefresh);
+        editor.putInt("seekBarLike", FeatureFlags.seekBarLike);
+        editor.putBoolean("likeFollowsCharacters", FeatureFlags.likeFollowsCharacters);
+        editor.putInt("seekBarStory", FeatureFlags.seekBarStory);
+        editor.putInt("seekBarChat", FeatureFlags.seekBarChat);
+        editor.putInt("seekBarRing", FeatureFlags.seekBarRing);
+        editor.putInt("seekBarVoice", FeatureFlags.seekBarVoice);
+        editor.putInt("seekBarTyping", FeatureFlags.seekBarTyping);
+        editor.putBoolean("syncCharacters", FeatureFlags.syncCharacters);
+        editor.putInt("storyBarLook", FeatureFlags.storyBarLook);
+        editor.putInt("typingLook", FeatureFlags.typingLook);
+        editor.putInt("ringSpeed", FeatureFlags.ringSpeed);
+        // Per-design ring speeds (Sync off) are not fields: a restored backup sets them in RingArt.SPEEDS.
+        int[] ringSpeeds = io.github.somilkhan.instaeclipse2.ui.seekbar.RingArt.SPEEDS;
+        for (int i = 0; i < ringSpeeds.length; i++) if (ringSpeeds[i] >= 0) editor.putInt("ringSpeed_" + i, ringSpeeds[i]);
         editor.putString("storyRingColor", FeatureFlags.storyRingColor);
         editor.putBoolean("backLeavesHome", FeatureFlags.backLeavesHome);
         editor.putBoolean("hideDmSuggestions", FeatureFlags.hideDmSuggestions);
@@ -125,11 +134,15 @@ public class SettingsManager {
         editor.putBoolean("quickToggleTyping", FeatureFlags.quickToggleTyping);
         editor.putBoolean("quickToggleScreenshot", FeatureFlags.quickToggleScreenshot);
         editor.putBoolean("quickToggleViewOnce", FeatureFlags.quickToggleViewOnce);
+        editor.putBoolean("quickToggleUnlimitedReplays", FeatureFlags.quickToggleUnlimitedReplays);
         editor.putBoolean("quickToggleStory", FeatureFlags.quickToggleStory);
         editor.putBoolean("quickToggleLive", FeatureFlags.quickToggleLive);
         editor.putBoolean("quickToggleEphemeral", FeatureFlags.quickToggleEphemeral);
         editor.putBoolean("quickTogglePermanentView", FeatureFlags.quickTogglePermanentView);
         editor.putBoolean("quickToggleAllowScreenshots", FeatureFlags.quickToggleAllowScreenshots);
+        editor.putBoolean("quickToggleSpoofLastSeen", FeatureFlags.quickToggleSpoofLastSeen);
+        editor.putBoolean("quickToggleSecretVoice", FeatureFlags.quickToggleSecretVoice);
+        editor.putBoolean("quickToggleBlendVisits", FeatureFlags.quickToggleBlendVisits);
 
         // Distraction Free
         editor.putBoolean("isExtremeMode", FeatureFlags.isExtremeMode);
@@ -181,7 +194,6 @@ public class SettingsManager {
         editor.putBoolean("openLinksExternally", FeatureFlags.openLinksExternally);
 
         // Misc
-        editor.putBoolean("isMiscEnabled", FeatureFlags.isMiscEnabled);
         editor.putBoolean("disableStoryFlipping", FeatureFlags.disableStoryFlipping);
         editor.putBoolean("disableVideoAutoPlay", FeatureFlags.disableVideoAutoPlay);
         editor.putBoolean("spoofLastSeen", FeatureFlags.spoofLastSeen);
@@ -215,6 +227,12 @@ public class SettingsManager {
         editor.putString("likeAnimation", FeatureFlags.likeAnimation);
         editor.putString("externalDownloaderPackage", FeatureFlags.externalDownloaderPackage);
         editor.putString("focusLockUntil", FeatureFlags.focusLockUntil);
+        editor.putString("focusSchedule", FeatureFlags.focusSchedule);
+        editor.putBoolean("reelsLimitByCount", FeatureFlags.reelsLimitByCount);
+        editor.putBoolean("reelsLimitByTime", FeatureFlags.reelsLimitByTime);
+        editor.putInt("reelsLimitCount", FeatureFlags.reelsLimitCount);
+        editor.putInt("reelsLimitMinutes", FeatureFlags.reelsLimitMinutes);
+        editor.putInt("reelsBreakMinutes", FeatureFlags.reelsBreakMinutes);
         editor.putInt("storyRingSizeDp", FeatureFlags.storyRingSizeDp);
         editor.putBoolean("exactTimestamps", FeatureFlags.exactTimestamps);
         editor.putBoolean("likeUndo", FeatureFlags.likeUndo);
@@ -231,8 +249,15 @@ public class SettingsManager {
         editor.putBoolean("storyInfo", FeatureFlags.storyInfo);
         editor.putBoolean("commentSearch", FeatureFlags.commentSearch);
         editor.putBoolean("safePacing", FeatureFlags.safePacing);
+        editor.putBoolean("autoFixes", FeatureFlags.autoFixes);
         editor.putBoolean("followListExport", FeatureFlags.followListExport);
         editor.putBoolean("followersHistory", FeatureFlags.followersHistory);
+        editor.putBoolean("mediaCenter", FeatureFlags.mediaCenter);
+        editor.putBoolean("mediaCenterByAccount", FeatureFlags.mediaCenterByAccount);
+        editor.putBoolean("ownAnalyzer", FeatureFlags.ownAnalyzer);
+        editor.putBoolean("ownAnalyzerFullUpdate", FeatureFlags.ownAnalyzerFullUpdate);
+        editor.putBoolean("ownAnalyzerRerun", FeatureFlags.ownAnalyzerRerun);
+        editor.putBoolean("ownAnalyzerProfileButton", FeatureFlags.ownAnalyzerProfileButton);
         editor.putBoolean("showFollowerToast", FeatureFlags.showFollowerToast);
         editor.putBoolean("showFeatureToasts", FeatureFlags.showFeatureToasts);
         editor.putBoolean("enableStoryMentions", FeatureFlags.enableStoryMentions);
@@ -242,25 +267,6 @@ public class SettingsManager {
         editor.putBoolean("enableCaptionCopy", FeatureFlags.enableCaptionCopy);
         editor.putBoolean("disableDoubleTapLike", FeatureFlags.disableDoubleTapLike);
         editor.putBoolean("enablePhotoZoom", FeatureFlags.enablePhotoZoom);
-        editor.putBoolean("loopStories", FeatureFlags.loopStories);
-        editor.putBoolean("stopTabSwipe", FeatureFlags.stopTabSwipe);
-        editor.putBoolean("enableCommentPhotoZoom", FeatureFlags.enableCommentPhotoZoom);
-        editor.putBoolean("callBlocker", FeatureFlags.callBlocker);
-        editor.putBoolean("keepHdrUploads", FeatureFlags.keepHdrUploads);
-        editor.putBoolean("enableCommentGifFavorites", FeatureFlags.enableCommentGifFavorites);
-        editor.putBoolean("storyTrayOrder", FeatureFlags.storyTrayOrder);
-        editor.putString("storyTrayPriorityAccounts", FeatureFlags.storyTrayPriorityAccounts);
-        editor.putBoolean("enableProfilePictureViewer", FeatureFlags.enableProfilePictureViewer);
-        editor.putBoolean("notificationGroups", FeatureFlags.notificationGroups);
-        editor.putBoolean("notificationGroupsByType", FeatureFlags.notificationGroupsByType);
-        editor.putBoolean("downloadHistory", FeatureFlags.downloadHistory);
-        editor.putBoolean("highestRefreshRate", FeatureFlags.highestRefreshRate);
-        editor.putInt("refreshRateLimit", FeatureFlags.refreshRateLimit);
-        editor.putBoolean("copyTextViaLens", FeatureFlags.copyTextViaLens);
-        editor.putBoolean("hideReelsCommentBar", FeatureFlags.hideReelsCommentBar);
-        editor.putBoolean("sendKeyboardGifs", FeatureFlags.sendKeyboardGifs);
-        editor.putBoolean("appProxy", FeatureFlags.appProxy);
-        editor.putString("appProxyServer", FeatureFlags.appProxyServer);
         editor.putBoolean("enablePostDownload", FeatureFlags.enablePostDownload);
         editor.putBoolean("enableStoryDownload", FeatureFlags.enableStoryDownload);
         editor.putBoolean("enableReelDownload", FeatureFlags.enableReelDownload);
@@ -269,7 +275,6 @@ public class SettingsManager {
         editor.putBoolean("downloaderAddTimestamp", FeatureFlags.downloaderAddTimestamp);
         editor.putBoolean("copyMediaLink", FeatureFlags.copyMediaLink);
         editor.putBoolean("saveInstants", FeatureFlags.saveInstants);
-        editor.putBoolean("keepViewedInstants", FeatureFlags.keepViewedInstants);
         editor.putBoolean("uploadInstants", FeatureFlags.uploadInstants);
         editor.putBoolean("cacheStories", FeatureFlags.cacheStories);
         editor.putBoolean("customFontEnabled", FeatureFlags.customFontEnabled);
@@ -280,6 +285,14 @@ public class SettingsManager {
         editor.putString("exactTimestampFormat", FeatureFlags.exactTimestampFormat);
         editor.putBoolean("customEmojiEnabled", FeatureFlags.customEmojiEnabled);
         editor.putString("customEmojiPath", FeatureFlags.customEmojiPath);
+        editor.putString("customFontCatalogId", FeatureFlags.customFontCatalogId);
+        editor.putString("cosmeticsInUse", FeatureFlags.cosmeticsInUse);
+        editor.putString("customEmojiCatalogId", FeatureFlags.customEmojiCatalogId);
+        editor.putString("chatWallpaper", FeatureFlags.chatWallpaper);
+        editor.putString("chatWallpaperLight", FeatureFlags.chatWallpaperLight);
+        editor.putBoolean("chatWallpaperSplit", FeatureFlags.chatWallpaperSplit);
+        editor.putString("chatWallpaperChats", FeatureFlags.chatWallpaperChats);
+        editor.putBoolean("chatWallpaperTilt", FeatureFlags.chatWallpaperTilt);
         editor.putString("downloaderCustomPath", FeatureFlags.downloaderCustomPath);
         editor.putString("downloaderCustomUri",  FeatureFlags.downloaderCustomUri);
 
@@ -292,6 +305,88 @@ public class SettingsManager {
         for (String flag : ExtrasFeatures.flags()) editor.putBoolean(flag, ExtrasFeatures.get(flag));
         io.github.somilkhan.instaeclipse2.utils.feature.CatalogPrefs.save(editor);
 
+        editor.putBoolean("roundReelCorners", FeatureFlags.roundReelCorners);
+        editor.putBoolean("keepVideoPlayingBackground", FeatureFlags.keepVideoPlayingBackground);
+        editor.putBoolean("videoPictureInPicture", FeatureFlags.videoPictureInPicture);
+        editor.putBoolean("reelsBlurBars", FeatureFlags.reelsBlurBars);
+        editor.putBoolean("reelsHideFollow", FeatureFlags.reelsHideFollow);
+        editor.putBoolean("reelsHideMetaAi", FeatureFlags.reelsHideMetaAi);
+        editor.putBoolean("reelsHidePills", FeatureFlags.reelsHidePills);
+        editor.putBoolean("reelsHideCommentBar", FeatureFlags.reelsHideCommentBar);
+        editor.putBoolean("hideAiReels", FeatureFlags.hideAiReels);
+        editor.putBoolean("hideReelsByCaption", FeatureFlags.hideReelsByCaption);
+        editor.putString("reelsBlockedWords", FeatureFlags.reelsBlockedWords);
+        editor.putBoolean("hideReelsByLanguage", FeatureFlags.hideReelsByLanguage);
+        editor.putString("reelsBlockedLanguages", FeatureFlags.reelsBlockedLanguages);
+        editor.putBoolean("hideLowViewReels", FeatureFlags.hideLowViewReels);
+        editor.putInt("reelMinViews", FeatureFlags.reelMinViews);
+        editor.putInt("reelMinLikes", FeatureFlags.reelMinLikes);
+        editor.putBoolean("hideSuggestionsInReels", FeatureFlags.hideSuggestionsInReels);
+        editor.putBoolean("hideStorySuggestions", FeatureFlags.hideStorySuggestions);
+        editor.putBoolean("hidePaidPartnerships", FeatureFlags.hidePaidPartnerships);
+        editor.putBoolean("hideFeedFollowButton", FeatureFlags.hideFeedFollowButton);
+        editor.putBoolean("hideFeedLikeButton", FeatureFlags.hideFeedLikeButton);
+        editor.putBoolean("hideFeedActivityBubbles", FeatureFlags.hideFeedActivityBubbles);
+        editor.putBoolean("hideFeedAudioIcon", FeatureFlags.hideFeedAudioIcon);
+        editor.putBoolean("hideFeedMadeWithEdits", FeatureFlags.hideFeedMadeWithEdits);
+        editor.putBoolean("hideFeedCaptions", FeatureFlags.hideFeedCaptions);
+        editor.putBoolean("feedVideoTapPause", FeatureFlags.feedVideoTapPause);
+        editor.putBoolean("feedVideoSeekBar", FeatureFlags.feedVideoSeekBar);
+        editor.putBoolean("feedVideoHold2x", FeatureFlags.feedVideoHold2x);
+        editor.putBoolean("feedVideoDoubleTapSkip", FeatureFlags.feedVideoDoubleTapSkip);
+        editor.putInt("feedVideoSkipSeconds", FeatureFlags.feedVideoSkipSeconds);
+        editor.putBoolean("hideExploreGrid", FeatureFlags.hideExploreGrid);
+        editor.putBoolean("exploreNoPersonalization", FeatureFlags.exploreNoPersonalization);
+        editor.putBoolean("hideSearchSuggestions", FeatureFlags.hideSearchSuggestions);
+        editor.putBoolean("hideUnsentLabel", FeatureFlags.hideUnsentLabel);
+        editor.putBoolean("markSeenReadLocally", FeatureFlags.markSeenReadLocally);
+        editor.putBoolean("voiceMessagesList", FeatureFlags.voiceMessagesList);
+        editor.putInt("callBlockMode", FeatureFlags.callBlockMode);
+        editor.putString("callBlockAccounts", FeatureFlags.callBlockAccounts);
+        editor.putString("callBlockChats", FeatureFlags.callBlockChats);
+        editor.putBoolean("stopBackgroundHeartbeat", FeatureFlags.stopBackgroundHeartbeat);
+        editor.putBoolean("stopUploadAlarm", FeatureFlags.stopUploadAlarm);
+        editor.putBoolean("stopBackgroundPrefetch", FeatureFlags.stopBackgroundPrefetch);
+        editor.putBoolean("groupNotifications", FeatureFlags.groupNotifications);
+        editor.putBoolean("groupNotificationsByType", FeatureFlags.groupNotificationsByType);
+        editor.putString("mutedNotificationChannels", FeatureFlags.mutedNotificationChannels);
+        editor.putBoolean("hideProfileHighlights", FeatureFlags.hideProfileHighlights);
+        editor.putBoolean("hideProfileSong", FeatureFlags.hideProfileSong);
+        editor.putBoolean("hideProfileBioLinks", FeatureFlags.hideProfileBioLinks);
+        editor.putBoolean("hideProfileInterests", FeatureFlags.hideProfileInterests);
+        editor.putBoolean("hideProfileBanners", FeatureFlags.hideProfileBanners);
+        editor.putBoolean("freeAppIcons", FeatureFlags.freeAppIcons);
+        editor.putBoolean("glassTabBar", FeatureFlags.glassTabBar);
+        editor.putBoolean("floatingTabBar", FeatureFlags.floatingTabBar);
+        editor.putBoolean("glassReelsBehind", FeatureFlags.glassReelsBehind);
+        editor.putBoolean("liquidGlass", FeatureFlags.liquidGlass);
+        editor.putBoolean("glassSheets", FeatureFlags.glassSheets);
+        editor.putBoolean("glassTopBar", FeatureFlags.glassTopBar);
+        editor.putBoolean("glassChats", FeatureFlags.glassChats);
+        editor.putBoolean("glassChatBubbles", FeatureFlags.glassChatBubbles);
+        editor.putInt("glassNavHeight", FeatureFlags.glassNavHeight);
+        editor.putInt("glassNavWidth", FeatureFlags.glassNavWidth);
+        editor.putInt("glassNavLens", FeatureFlags.glassNavLens);
+        editor.putInt("glassChatBlur", FeatureFlags.glassChatBlur);
+        editor.putString("glassChatTint", FeatureFlags.glassChatTint);
+        editor.putInt("glassChatTintColor", FeatureFlags.glassChatTintColor);
+        editor.putBoolean("glassReelsButtons", FeatureFlags.glassReelsButtons);
+        editor.putBoolean("glassExploreBar", FeatureFlags.glassExploreBar);
+        editor.putBoolean("glassProfileBar", FeatureFlags.glassProfileBar);
+        editor.putBoolean("glassStoryBar", FeatureFlags.glassStoryBar);
+        editor.putBoolean("glassCalls", FeatureFlags.glassCalls);
+        editor.putBoolean("glassMenus", FeatureFlags.glassMenus);
+        editor.putString("glassConfigJson", FeatureFlags.glassConfigJson != null ? FeatureFlags.glassConfigJson : "");
+        editor.putBoolean("edgeToEdge", FeatureFlags.edgeToEdge);
+        editor.putBoolean("themeDynamicAccent", FeatureFlags.themeDynamicAccent);
+        editor.putBoolean("themeOledSurfaces", FeatureFlags.themeOledSurfaces);
+        editor.putBoolean("themeAccentOnly", FeatureFlags.themeAccentOnly);
+        editor.putInt("themeAccentColor", FeatureFlags.themeAccentColor);
+        editor.putBoolean("keepInstantHistory", FeatureFlags.keepInstantHistory);
+        editor.putString("pinnedStoryUsers", FeatureFlags.pinnedStoryUsers);
+        editor.putInt("pinnedStoryLimit", FeatureFlags.pinnedStoryLimit);
+        editor.putBoolean("spoofPrivate", FeatureFlags.spoofPrivate);
+        editor.putString("spoofTargetId", FeatureFlags.spoofTargetId);
         editor.apply();
         stampChangedKeys(before);
         // Instagram -> companion: so the companion app shows what was just changed here.
@@ -299,9 +394,11 @@ public class SettingsManager {
 
         FeatureManager.refreshFeatureStatus();
         if (hostProcess) {
+            io.github.somilkhan.instaeclipse2.ota.Ota.setEnabled(appContext, FeatureFlags.autoFixes);
             io.github.somilkhan.instaeclipse2.mods.ghost.KeepUnsentMessagesHook.onSettingsChanged();
-            io.github.somilkhan.instaeclipse2.mods.feed.RoundedFeedPostsHook.onSettingsChanged();
             io.github.somilkhan.instaeclipse2.mods.ghost.ConversationMenuHook.refreshAll();
+            io.github.somilkhan.instaeclipse2.mods.ui.ProfileMenuHook.refreshAllBars();
+            io.github.somilkhan.instaeclipse2.mods.ui.GlassLive.notifyChanged();
             if (appliedHideState != null && appliedHideState != FeatureFlags.hideSpecificChats)
                 io.github.somilkhan.instaeclipse2.mods.ghost.HideChatsHook.refreshKnownAccounts();
             appliedHideState = FeatureFlags.hideSpecificChats;
@@ -319,6 +416,93 @@ public class SettingsManager {
         if (!prefs.contains("isGhostModeEnabled") || prefs.getBoolean("isGhostModeEnabled", false) != master) {
             prefs.edit().putBoolean("isGhostModeEnabled", master).apply();
         }
+    }
+
+    /**
+     * "Save Instants when you open them" (keepViewedInstants) was merged into Instants history
+     * (keepInstantHistory). Once per prefs file: the switch is on if either old one was on, and
+     * the old key is dropped. Used for Instagram's prefs and the companion's cache.
+     */
+    public static boolean migrateInstantsHistory(SharedPreferences p) {
+        if (p == null || p.getBoolean("instantsHistoryMergedV1", false)) return false;
+        boolean on = p.getBoolean("keepInstantHistory", false) || p.getBoolean("keepViewedInstants", false);
+        p.edit()
+                .putBoolean("keepInstantHistory", on)
+                .remove("keepViewedInstants")
+                .putBoolean("instantsHistoryMergedV1", true)
+                .apply();
+        return true;
+    }
+
+    /**
+     * "Ask before following" and "ask before refreshing the feed" used to be read from two keys each
+     * and OR-ed on every load (confirmFollows with confirmFollow/confirmUnfollow, confirmFeedRefresh
+     * with confirm_refresh), so a switched-off row came back on while an old key was still true.
+     * Once per prefs file: carry the old keys over, drop them, and from then on only the row's own
+     * key counts.
+     */
+    public static boolean migrateConfirmKeys(SharedPreferences p) {
+        if (p == null || p.getBoolean("confirmKeysMergedV1", false)) return false;
+        boolean follows = p.getBoolean("confirmFollows", false)
+                || p.getBoolean("confirmFollow", false) || p.getBoolean("confirmUnfollow", false);
+        boolean refresh = p.getBoolean("confirmFeedRefresh", false) || p.getBoolean("confirm_refresh", false);
+        p.edit()
+                .putBoolean("confirmFollows", follows)
+                .putBoolean("confirmFeedRefresh", refresh)
+                .remove("confirmFollow").remove("confirmUnfollow").remove("confirm_refresh")
+                .putBoolean("confirmKeysMergedV1", true)
+                .apply();
+        return true;
+    }
+
+    /** The design prefs a removed Characters design can be saved in: the synced one, then each place's own. */
+    static final String[] DESIGN_PREFS = {"reelSeekBarStyle", "seekBarReels", "seekBarFeed", "seekBarRefresh", "seekBarLike",
+            "seekBarStory", "seekBarChat", "seekBarRing", "seekBarVoice", "seekBarTyping"};
+
+    /**
+     * Moves anyone off a removed Characters design once (see SeekBarArt#gone): the synced design goes
+     * back to Instagram's own (0), a place's own design to "same as Characters" (-1), and that design's
+     * ring speed is dropped. Also under a per-copy {@code pkg|} prefix as in the companion's
+     * instagram_copies file. Reading the prefs cleans them too, this keeps syncs and backups tidy.
+     */
+    public static boolean dropGoneDesigns(SharedPreferences p) {
+        if (p == null || p.getBoolean("goneDesignsDroppedV1", false)) return false;
+        SharedPreferences.Editor e = p.edit();
+        for (java.util.Map.Entry<String, ?> en : p.getAll().entrySet()) {
+            String key = en.getKey(), k = key.substring(key.lastIndexOf('|') + 1);
+            if (k.startsWith("ringSpeed_")) {
+                try {
+                    if (io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.gone(Integer.parseInt(k.substring(10)))) e.remove(key);
+                } catch (NumberFormatException ignored) {
+                }
+                continue;
+            }
+            if (!(en.getValue() instanceof Integer v) || !io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.gone(v)) continue;
+            for (int i = 0; i < DESIGN_PREFS.length; i++) {
+                if (DESIGN_PREFS[i].equals(k)) e.putInt(key, i == 0 ? 0 : -1);
+            }
+        }
+        e.putBoolean("goneDesignsDroppedV1", true).apply();
+        return true;
+    }
+
+    private static boolean passcodeSet() {
+        return FeatureFlags.lockDirectPasscode != null && !FeatureFlags.lockDirectPasscode.isEmpty();
+    }
+
+    /** The "New" pills already seen (see NewSeen). */
+    public static String newSeen() {
+        if (prefs == null && appContext != null) prefs = appContext.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        return prefs == null ? "" : prefs.getString(io.github.somilkhan.instaeclipse2.utils.feature.NewSeen.KEY, "");
+    }
+
+    /** Remembers that {@code key}'s "New" pill was seen, here and (merged) in the companion. */
+    public static void markNewSeen(String key) {
+        String next = io.github.somilkhan.instaeclipse2.utils.feature.NewSeen.add(newSeen(), java.util.Collections.singleton(key));
+        if (next == null || prefs == null) return;
+        prefs.edit().putString(io.github.somilkhan.instaeclipse2.utils.feature.NewSeen.KEY, next)
+                .putLong("__igts_" + io.github.somilkhan.instaeclipse2.utils.feature.NewSeen.KEY, System.currentTimeMillis()).apply();
+        if (appContext != null) CompanionSync.pushAsync(appContext);
     }
 
     /** Marks keys whose value this save changed, so an older companion value never overrides them. */
@@ -351,11 +535,8 @@ public class SettingsManager {
     public static void loadAllFlags(Context context) {
         if (prefs == null) {
             prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-            // Companion only: carry settings over from builds that used the old name. Inside
-            // Instagram the old file may belong to the original module, and CompanionSync.pull
-            // refills ours from the companion anyway.
-            if (!hostProcess && prefs.getAll().isEmpty()) migrateLegacy(context, prefs);
         }
+        migrateConfirmKeys(prefs);
 
         FeatureFlags.isDevEnabled = prefs.getBoolean("isDevEnabled", false);
 
@@ -364,11 +545,18 @@ public class SettingsManager {
         FeatureFlags.isGhostTyping = prefs.getBoolean("isGhostTyping", false);
         FeatureFlags.isGhostScreenshot = prefs.getBoolean("isGhostScreenshot", false);
         FeatureFlags.isGhostViewOnce = prefs.getBoolean("isGhostViewOnce", false);
+        FeatureFlags.unlimitedViewOnceReplays = prefs.getBoolean("unlimitedViewOnceReplays", false);
         FeatureFlags.isGhostStory = prefs.getBoolean("isGhostStory", false);
+        FeatureFlags.storySeenAfterInteraction = prefs.getBoolean("storySeenAfterInteraction", false);
         FeatureFlags.isGhostLive = prefs.getBoolean("isGhostLive", false);
         FeatureFlags.allowScreenshots = prefs.getBoolean("allowScreenshots", false);
         FeatureFlags.keepEphemeralMessages = prefs.getBoolean("keepEphemeralMessages", false);
         FeatureFlags.permanentViewMode = prefs.getBoolean("permanentViewMode", false);
+        FeatureFlags.seenAfterReacting = prefs.getBoolean("seenAfterReacting", false);
+        FeatureFlags.markChatRead = prefs.getBoolean("markChatRead", false);
+        FeatureFlags.markReadEyeButton = prefs.getBoolean("markReadEyeButton", true);
+        FeatureFlags.secretVoiceNotes = prefs.getBoolean("secretVoiceNotes", false);
+        FeatureFlags.hideBlendVisits = prefs.getBoolean("hideBlendVisits", false);
         syncGhostMasterState();
         FeatureFlags.keepUnsentMessages = prefs.getBoolean("keepUnsentMessages", false);
         FeatureFlags.autoClearCache = prefs.getBoolean("autoClearCache", false);
@@ -379,6 +567,11 @@ public class SettingsManager {
         FeatureFlags.lockDirectSalt = prefs.getString("lockDirectSalt", "");
         FeatureFlags.lockDirectAlways = prefs.getBoolean("lockDirectAlways", false);
         FeatureFlags.lockWholeApp = prefs.getBoolean("lockWholeApp", false);
+        if (hostProcess && (!prefs.contains(LockGuard.PASSCODE_SET)
+                || prefs.getBoolean(LockGuard.PASSCODE_SET, false) != passcodeSet())) {
+            prefs.edit().putBoolean(LockGuard.PASSCODE_SET, passcodeSet())
+                    .putLong("__igts_" + LockGuard.PASSCODE_SET, System.currentTimeMillis()).apply();
+        }
         FeatureFlags.hideSpecificChats = prefs.getBoolean("hideSpecificChats", false);
         FeatureFlags.showHideChatButton = prefs.getBoolean("showHideChatButton", false);
         FeatureFlags.showDeletedMessagesButton = prefs.getBoolean("showDeletedMessagesButton", false);
@@ -391,6 +584,28 @@ public class SettingsManager {
         // Ported identity/feed/story tools
         FeatureFlags.storyTrayScale = prefs.getInt("storyTrayScale", 100);
         FeatureFlags.feedCornerRadius = prefs.getInt("feedCornerRadius", 0);
+        FeatureFlags.reelSeekBarStyle = io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.clean(prefs.getInt("reelSeekBarStyle", 0), 0);
+        FeatureFlags.characterPictureCrop = prefs.getInt("characterPictureCrop", 0);
+        io.github.somilkhan.instaeclipse2.ui.seekbar.CustomCharacter.crop(FeatureFlags.characterPictureCrop);
+        FeatureFlags.characterPicture = prefs.getInt("characterPicture", 0);
+        io.github.somilkhan.instaeclipse2.ui.seekbar.CustomCharacter.stamp(FeatureFlags.characterPicture);
+        FeatureFlags.seekBarReels = io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.clean(prefs.getInt("seekBarReels", -1), -1);
+        FeatureFlags.seekBarFeed = io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.clean(prefs.getInt("seekBarFeed", -1), -1);
+        FeatureFlags.seekBarRefresh = io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.clean(prefs.getInt("seekBarRefresh", -1), -1);
+        FeatureFlags.seekBarLike = io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.clean(prefs.getInt("seekBarLike", -1), -1);
+        FeatureFlags.likeFollowsCharacters = prefs.getBoolean("likeFollowsCharacters", true);
+        FeatureFlags.seekBarStory = io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.clean(prefs.getInt("seekBarStory", -1), -1);
+        FeatureFlags.seekBarChat = io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.clean(prefs.getInt("seekBarChat", -1), -1);
+        FeatureFlags.seekBarRing = io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.clean(prefs.getInt("seekBarRing", -1), -1);
+        FeatureFlags.seekBarVoice = io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.clean(prefs.getInt("seekBarVoice", -1), -1);
+        FeatureFlags.seekBarTyping = io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.clean(prefs.getInt("seekBarTyping", -1), -1);
+        FeatureFlags.syncCharacters = FeatureFlags.syncCharacters(prefs);
+        FeatureFlags.storyBarLook = prefs.getInt("storyBarLook", 0);
+        FeatureFlags.typingLook = prefs.getInt("typingLook", 0);
+        FeatureFlags.ringSpeed = prefs.getInt("ringSpeed", 100);
+        int[] speeds = new int[io.github.somilkhan.instaeclipse2.ui.seekbar.SeekBarArt.COUNT + 1];
+        for (int i = 0; i < speeds.length; i++) speeds[i] = prefs.getInt("ringSpeed_" + i, -1);
+        io.github.somilkhan.instaeclipse2.ui.seekbar.RingArt.SPEEDS = speeds;
         FeatureFlags.storyRingColor = prefs.getString("storyRingColor", "");
         FeatureFlags.backLeavesHome = prefs.getBoolean("backLeavesHome", false);
         FeatureFlags.hideDmSuggestions = prefs.getBoolean("hideDmSuggestions", false);
@@ -421,11 +636,15 @@ public class SettingsManager {
         FeatureFlags.quickToggleTyping = prefs.getBoolean("quickToggleTyping", false);
         FeatureFlags.quickToggleScreenshot = prefs.getBoolean("quickToggleScreenshot", false);
         FeatureFlags.quickToggleViewOnce = prefs.getBoolean("quickToggleViewOnce", false);
+        FeatureFlags.quickToggleUnlimitedReplays = prefs.getBoolean("quickToggleUnlimitedReplays", false);
         FeatureFlags.quickToggleStory = prefs.getBoolean("quickToggleStory", false);
         FeatureFlags.quickToggleLive = prefs.getBoolean("quickToggleLive", false);
         FeatureFlags.quickToggleEphemeral = prefs.getBoolean("quickToggleEphemeral", false);
         FeatureFlags.quickTogglePermanentView = prefs.getBoolean("quickTogglePermanentView", false);
         FeatureFlags.quickToggleAllowScreenshots = prefs.getBoolean("quickToggleAllowScreenshots", false);
+        FeatureFlags.quickToggleSpoofLastSeen = prefs.getBoolean("quickToggleSpoofLastSeen", false);
+        FeatureFlags.quickToggleSecretVoice = prefs.getBoolean("quickToggleSecretVoice", false);
+        FeatureFlags.quickToggleBlendVisits = prefs.getBoolean("quickToggleBlendVisits", false);
 
         // Distraction Free
         FeatureFlags.isExtremeMode = prefs.getBoolean("isExtremeMode", false);
@@ -477,7 +696,6 @@ public class SettingsManager {
         FeatureFlags.openLinksExternally = prefs.getBoolean("openLinksExternally", false);
 
         // Misc
-        FeatureFlags.isMiscEnabled = prefs.getBoolean("isMiscEnabled", false);
         FeatureFlags.disableStoryFlipping = prefs.getBoolean("disableStoryFlipping", false);
         FeatureFlags.disableVideoAutoPlay = prefs.getBoolean("disableVideoAutoPlay", false);
         FeatureFlags.spoofLastSeen = prefs.getBoolean("spoofLastSeen", false);
@@ -498,6 +716,90 @@ public class SettingsManager {
         FeatureFlags.removeEmptyBottomSpace = prefs.getBoolean("removeEmptyBottomSpace", false);
         FeatureFlags.hideStoryFollowButton = prefs.getBoolean("hideStoryFollowButton", false);
         FeatureFlags.hideReelsFollowButton = prefs.getBoolean("hideReelsFollowButton", false);
+        FeatureFlags.roundReelCorners = prefs.getBoolean("roundReelCorners", false);
+        FeatureFlags.keepVideoPlayingBackground = prefs.getBoolean("keepVideoPlayingBackground", false);
+        FeatureFlags.videoPictureInPicture = prefs.getBoolean("videoPictureInPicture", false);
+        FeatureFlags.reelsBlurBars = prefs.getBoolean("reelsBlurBars", false);
+        FeatureFlags.reelsHideFollow = prefs.getBoolean("reelsHideFollow", false);
+        FeatureFlags.reelsHideMetaAi = prefs.getBoolean("reelsHideMetaAi", false);
+        FeatureFlags.reelsHidePills = prefs.getBoolean("reelsHidePills", false);
+        FeatureFlags.reelsHideCommentBar = prefs.getBoolean("reelsHideCommentBar", false);
+        FeatureFlags.hideAiReels = prefs.getBoolean("hideAiReels", false);
+        FeatureFlags.hideReelsByCaption = prefs.getBoolean("hideReelsByCaption", false);
+        FeatureFlags.reelsBlockedWords = prefs.getString("reelsBlockedWords", "");
+        FeatureFlags.hideReelsByLanguage = prefs.getBoolean("hideReelsByLanguage", false);
+        FeatureFlags.reelsBlockedLanguages = prefs.getString("reelsBlockedLanguages", "");
+        FeatureFlags.hideLowViewReels = prefs.getBoolean("hideLowViewReels", false);
+        FeatureFlags.reelMinViews = prefs.getInt("reelMinViews", 0);
+        FeatureFlags.reelMinLikes = prefs.getInt("reelMinLikes", 0);
+        FeatureFlags.hideSuggestionsInReels = prefs.getBoolean("hideSuggestionsInReels", false);
+        FeatureFlags.hideStorySuggestions = prefs.getBoolean("hideStorySuggestions", false);
+        FeatureFlags.hidePaidPartnerships = prefs.getBoolean("hidePaidPartnerships", false);
+        FeatureFlags.hideFeedFollowButton = prefs.getBoolean("hideFeedFollowButton", false);
+        FeatureFlags.hideFeedLikeButton = prefs.getBoolean("hideFeedLikeButton", false);
+        FeatureFlags.hideFeedActivityBubbles = prefs.getBoolean("hideFeedActivityBubbles", false);
+        FeatureFlags.hideFeedAudioIcon = prefs.getBoolean("hideFeedAudioIcon", false);
+        FeatureFlags.hideFeedMadeWithEdits = prefs.getBoolean("hideFeedMadeWithEdits", false);
+        FeatureFlags.hideFeedCaptions = prefs.getBoolean("hideFeedCaptions", false);
+        FeatureFlags.feedVideoTapPause = prefs.getBoolean("feedVideoTapPause", false);
+        FeatureFlags.feedVideoSeekBar = prefs.getBoolean("feedVideoSeekBar", false);
+        FeatureFlags.feedVideoHold2x = prefs.getBoolean("feedVideoHold2x", false);
+        FeatureFlags.feedVideoDoubleTapSkip = prefs.getBoolean("feedVideoDoubleTapSkip", false);
+        FeatureFlags.feedVideoSkipSeconds = prefs.getInt("feedVideoSkipSeconds", 10);
+        FeatureFlags.hideExploreGrid = prefs.getBoolean("hideExploreGrid", false);
+        FeatureFlags.exploreNoPersonalization = prefs.getBoolean("exploreNoPersonalization", false);
+        FeatureFlags.hideSearchSuggestions = prefs.getBoolean("hideSearchSuggestions", false);
+        FeatureFlags.hideUnsentLabel = prefs.getBoolean("hideUnsentLabel", false);
+        FeatureFlags.markSeenReadLocally = prefs.getBoolean("markSeenReadLocally", true);
+        FeatureFlags.voiceMessagesList = prefs.getBoolean("voiceMessagesList", false);
+        FeatureFlags.callBlockMode = prefs.getInt("callBlockMode", 0);
+        FeatureFlags.callBlockAccounts = prefs.getString("callBlockAccounts", "");
+        FeatureFlags.callBlockChats = prefs.getString("callBlockChats", "");
+        FeatureFlags.stopBackgroundHeartbeat = prefs.getBoolean("stopBackgroundHeartbeat", false);
+        FeatureFlags.stopUploadAlarm = prefs.getBoolean("stopUploadAlarm", false);
+        FeatureFlags.stopBackgroundPrefetch = prefs.getBoolean("stopBackgroundPrefetch", false);
+        FeatureFlags.groupNotifications = prefs.getBoolean("groupNotifications", false);
+        FeatureFlags.groupNotificationsByType = prefs.getBoolean("groupNotificationsByType", false);
+        FeatureFlags.mutedNotificationChannels = prefs.getString("mutedNotificationChannels", "");
+        FeatureFlags.hideProfileHighlights = prefs.getBoolean("hideProfileHighlights", false);
+        FeatureFlags.hideProfileSong = prefs.getBoolean("hideProfileSong", false);
+        FeatureFlags.hideProfileBioLinks = prefs.getBoolean("hideProfileBioLinks", false);
+        FeatureFlags.hideProfileInterests = prefs.getBoolean("hideProfileInterests", false);
+        FeatureFlags.hideProfileBanners = prefs.getBoolean("hideProfileBanners", false);
+        FeatureFlags.freeAppIcons = prefs.getBoolean("freeAppIcons", false);
+        FeatureFlags.glassTabBar = prefs.getBoolean("glassTabBar", false);
+        FeatureFlags.floatingTabBar = prefs.getBoolean("floatingTabBar", false);
+        FeatureFlags.glassReelsBehind = prefs.getBoolean("glassReelsBehind", false);
+        FeatureFlags.liquidGlass = prefs.getBoolean("liquidGlass", false);
+        FeatureFlags.glassSheets = prefs.getBoolean("glassSheets", false);
+        FeatureFlags.glassTopBar = prefs.getBoolean("glassTopBar", false);
+        FeatureFlags.glassChats = prefs.getBoolean("glassChats", false);
+        FeatureFlags.glassChatBubbles = prefs.getBoolean("glassChatBubbles", false);
+        FeatureFlags.glassNavHeight = io.github.somilkhan.instaeclipse2.mods.ui.GlassNavSizePanel.clampHeight(prefs.getInt("glassNavHeight", 100));
+        FeatureFlags.glassNavWidth = io.github.somilkhan.instaeclipse2.mods.ui.GlassNavSizePanel.clampWidth(prefs.getInt("glassNavWidth", 100));
+        FeatureFlags.glassNavLens = io.github.somilkhan.instaeclipse2.mods.ui.GlassNavSizePanel.clampLens(prefs.getInt("glassNavLens", 100));
+        FeatureFlags.glassChatBlur = Math.max(0, Math.min(100, prefs.getInt("glassChatBlur", 60)));
+        FeatureFlags.glassChatTint = "custom".equals(prefs.getString("glassChatTint", "theme")) ? "custom" : "theme";
+        FeatureFlags.glassChatTintColor = prefs.getInt("glassChatTintColor", 0xFF7B4DFF) | 0xFF000000;
+        FeatureFlags.glassReelsButtons = prefs.getBoolean("glassReelsButtons", false);
+        FeatureFlags.glassExploreBar = prefs.getBoolean("glassExploreBar", false);
+        FeatureFlags.glassProfileBar = prefs.getBoolean("glassProfileBar", false);
+        FeatureFlags.glassStoryBar = prefs.getBoolean("glassStoryBar", false);
+        FeatureFlags.glassCalls = prefs.getBoolean("glassCalls", true);
+        FeatureFlags.glassMenus = prefs.getBoolean("glassMenus", false);
+        FeatureFlags.glassConfigJson = prefs.getString("glassConfigJson", "");
+        FeatureFlags.edgeToEdge = prefs.getBoolean("edgeToEdge", false);
+        FeatureFlags.themeDynamicAccent = prefs.getBoolean("themeDynamicAccent", false);
+        FeatureFlags.themeOledSurfaces = prefs.getBoolean("themeOledSurfaces", false);
+        FeatureFlags.themeAccentOnly = prefs.getBoolean("themeAccentOnly", false);
+        FeatureFlags.themeAccentColor = prefs.getInt("themeAccentColor", 0xFF3897F0);
+        migrateInstantsHistory(prefs);
+        dropGoneDesigns(prefs);
+        FeatureFlags.keepInstantHistory = prefs.getBoolean("keepInstantHistory", false);
+        FeatureFlags.pinnedStoryUsers = prefs.getString("pinnedStoryUsers", "");
+        FeatureFlags.pinnedStoryLimit = prefs.getInt("pinnedStoryLimit", 30);
+        FeatureFlags.spoofPrivate = prefs.getBoolean("spoofPrivate", false);
+        FeatureFlags.spoofTargetId = prefs.getString("spoofTargetId", "");
         FeatureFlags.disableDisappearingSwipe = prefs.getBoolean("disableDisappearingSwipe", false);
         FeatureFlags.hideChatCallButtons = prefs.getBoolean("hideChatCallButtons", false);
         FeatureFlags.filterStoryTray = prefs.getBoolean("filterStoryTray", false);
@@ -511,6 +813,12 @@ public class SettingsManager {
         FeatureFlags.likeAnimation = prefs.getString("likeAnimation", "RANDOM");
         FeatureFlags.externalDownloaderPackage = prefs.getString("externalDownloaderPackage", "");
         FeatureFlags.focusLockUntil = prefs.getString("focusLockUntil", "");
+        FeatureFlags.focusSchedule = prefs.getString("focusSchedule", "");
+        FeatureFlags.reelsLimitByCount = prefs.getBoolean("reelsLimitByCount", false);
+        FeatureFlags.reelsLimitByTime = prefs.getBoolean("reelsLimitByTime", false);
+        FeatureFlags.reelsLimitCount = prefs.getInt("reelsLimitCount", 30);
+        FeatureFlags.reelsLimitMinutes = prefs.getInt("reelsLimitMinutes", 15);
+        FeatureFlags.reelsBreakMinutes = prefs.getInt("reelsBreakMinutes", 5);
         FeatureFlags.storyRingSizeDp = prefs.getInt("storyRingSizeDp", 100);
         FeatureFlags.exactTimestamps = prefs.getBoolean("exactTimestamps", false);
         FeatureFlags.likeUndo = prefs.getBoolean("likeUndo", false);
@@ -527,8 +835,15 @@ public class SettingsManager {
         FeatureFlags.storyInfo = prefs.getBoolean("storyInfo", false);
         FeatureFlags.commentSearch = prefs.getBoolean("commentSearch", false);
         FeatureFlags.safePacing = prefs.getBoolean("safePacing", true);
+        FeatureFlags.autoFixes = prefs.getBoolean("autoFixes", true);
         FeatureFlags.followListExport = prefs.getBoolean("followListExport", false);
         FeatureFlags.followersHistory = prefs.getBoolean("followersHistory", false);
+        FeatureFlags.mediaCenter = prefs.getBoolean("mediaCenter", true);
+        FeatureFlags.mediaCenterByAccount = prefs.getBoolean("mediaCenterByAccount", false);
+        FeatureFlags.ownAnalyzer = prefs.getBoolean("ownAnalyzer", false);
+        FeatureFlags.ownAnalyzerFullUpdate = prefs.getBoolean("ownAnalyzerFullUpdate", false);
+        FeatureFlags.ownAnalyzerRerun = prefs.getBoolean("ownAnalyzerRerun", false);
+        FeatureFlags.ownAnalyzerProfileButton = prefs.getBoolean("ownAnalyzerProfileButton", true);
         FeatureFlags.showFollowerToast = prefs.getBoolean("showFollowerToast", false);
         FeatureFlags.showFeatureToasts = prefs.getBoolean("showFeatureToasts", false);
         FeatureFlags.enableStoryMentions = prefs.getBoolean("enableStoryMentions", false);
@@ -538,25 +853,6 @@ public class SettingsManager {
         FeatureFlags.enableCaptionCopy = prefs.getBoolean("enableCaptionCopy", false);
         FeatureFlags.disableDoubleTapLike = prefs.getBoolean("disableDoubleTapLike", false);
         FeatureFlags.enablePhotoZoom = prefs.getBoolean("enablePhotoZoom", false);
-        FeatureFlags.loopStories = prefs.getBoolean("loopStories", false);
-        FeatureFlags.stopTabSwipe = prefs.getBoolean("stopTabSwipe", false);
-        FeatureFlags.enableCommentPhotoZoom = prefs.getBoolean("enableCommentPhotoZoom", false);
-        FeatureFlags.callBlocker = prefs.getBoolean("callBlocker", false);
-        FeatureFlags.keepHdrUploads = prefs.getBoolean("keepHdrUploads", false);
-        FeatureFlags.enableCommentGifFavorites = prefs.getBoolean("enableCommentGifFavorites", false);
-        FeatureFlags.storyTrayOrder = prefs.getBoolean("storyTrayOrder", false);
-        FeatureFlags.storyTrayPriorityAccounts = prefs.getString("storyTrayPriorityAccounts", "");
-        FeatureFlags.enableProfilePictureViewer = prefs.getBoolean("enableProfilePictureViewer", false);
-        FeatureFlags.notificationGroups = prefs.getBoolean("notificationGroups", false);
-        FeatureFlags.notificationGroupsByType = prefs.getBoolean("notificationGroupsByType", false);
-        FeatureFlags.downloadHistory = prefs.getBoolean("downloadHistory", false);
-        FeatureFlags.highestRefreshRate = prefs.getBoolean("highestRefreshRate", false);
-        FeatureFlags.refreshRateLimit = prefs.getInt("refreshRateLimit", 0);
-        FeatureFlags.copyTextViaLens = prefs.getBoolean("copyTextViaLens", false);
-        FeatureFlags.hideReelsCommentBar = prefs.getBoolean("hideReelsCommentBar", false);
-        FeatureFlags.sendKeyboardGifs = prefs.getBoolean("sendKeyboardGifs", false);
-        FeatureFlags.appProxy = prefs.getBoolean("appProxy", false);
-        FeatureFlags.appProxyServer = prefs.getString("appProxyServer", "");
         FeatureFlags.enablePostDownload = prefs.getBoolean("enablePostDownload", false);
         FeatureFlags.enableStoryDownload = prefs.getBoolean("enableStoryDownload", false);
         FeatureFlags.enableReelDownload = prefs.getBoolean("enableReelDownload", false);
@@ -565,7 +861,6 @@ public class SettingsManager {
         FeatureFlags.downloaderAddTimestamp   = prefs.getBoolean("downloaderAddTimestamp", false);
         FeatureFlags.copyMediaLink            = prefs.getBoolean("copyMediaLink", false);
         FeatureFlags.saveInstants             = prefs.getBoolean("saveInstants", false);
-        FeatureFlags.keepViewedInstants       = prefs.getBoolean("keepViewedInstants", false);
         FeatureFlags.uploadInstants           = prefs.getBoolean("uploadInstants", false);
         FeatureFlags.cacheStories             = prefs.getBoolean("cacheStories", false);
         FeatureFlags.customFontEnabled        = prefs.getBoolean("customFontEnabled", false);
@@ -576,6 +871,14 @@ public class SettingsManager {
         FeatureFlags.exactTimestampFormat     = prefs.getString("exactTimestampFormat", "");
         FeatureFlags.customEmojiEnabled       = prefs.getBoolean("customEmojiEnabled", false);
         FeatureFlags.customEmojiPath          = prefs.getString("customEmojiPath", "");
+        FeatureFlags.customFontCatalogId      = prefs.getString("customFontCatalogId", "");
+        FeatureFlags.cosmeticsInUse           = prefs.getString("cosmeticsInUse", "");
+        FeatureFlags.customEmojiCatalogId     = prefs.getString("customEmojiCatalogId", "");
+        FeatureFlags.chatWallpaper            = prefs.getString("chatWallpaper", "");
+        FeatureFlags.chatWallpaperLight       = prefs.getString("chatWallpaperLight", "");
+        FeatureFlags.chatWallpaperSplit       = prefs.getBoolean("chatWallpaperSplit", false);
+        FeatureFlags.chatWallpaperChats       = prefs.getString("chatWallpaperChats", "");
+        FeatureFlags.chatWallpaperTilt        = prefs.getBoolean("chatWallpaperTilt", true);
         FeatureFlags.downloaderCustomPath     = prefs.getString("downloaderCustomPath", "");
         FeatureFlags.downloaderCustomUri      = prefs.getString("downloaderCustomUri",  "");
 
@@ -598,22 +901,24 @@ public class SettingsManager {
 
         for (String flag : ExtrasFeatures.flags()) ExtrasFeatures.set(flag, prefs.getBoolean(flag, false));
 
-        // Legacy hooks read confirmFollows/confirmFeedRefresh; Eclipse2's catalog/companion
-        // toggles write confirmFollow/confirmUnfollow/confirm_refresh. Either switch enables it.
-        FeatureFlags.confirmFollows = FeatureFlags.confirmFollows || FeatureFlags.confirmFollow || FeatureFlags.confirmUnfollow;
-        FeatureFlags.confirmFeedRefresh = FeatureFlags.confirmFeedRefresh || prefs.getBoolean("confirm_refresh", false);
+        // confirmFollows / confirmFeedRefresh are the rows' keys; the old confirmFollow,
+        // confirmUnfollow and confirm_refresh were carried over once (migrateConfirmKeys).
         io.github.somilkhan.instaeclipse2.utils.feature.CatalogPrefs.load(prefs);
         expireFocusLock();
 
         FeatureManager.refreshFeatureStatus();
         if (hostProcess) {
+            io.github.somilkhan.instaeclipse2.ota.Ota.setEnabled(appContext, FeatureFlags.autoFixes);
             io.github.somilkhan.instaeclipse2.mods.ghost.KeepUnsentMessagesHook.onSettingsChanged();
-            io.github.somilkhan.instaeclipse2.mods.feed.RoundedFeedPostsHook.onSettingsChanged();
             io.github.somilkhan.instaeclipse2.mods.ghost.ConversationMenuHook.refreshAll();
+            io.github.somilkhan.instaeclipse2.mods.ui.ProfileMenuHook.refreshAllBars();
+            io.github.somilkhan.instaeclipse2.mods.ui.GlassLive.notifyChanged();
             if (appliedHideState != null && appliedHideState != FeatureFlags.hideSpecificChats)
                 io.github.somilkhan.instaeclipse2.mods.ghost.HideChatsHook.refreshKnownAccounts();
             appliedHideState = FeatureFlags.hideSpecificChats;
         }
+        io.github.somilkhan.instaeclipse2.mods.extras.ReelsLimiter.settingsLoaded();
+        if (hostProcess) io.github.somilkhan.instaeclipse2.mods.media.HistoryCapture.settingsLoaded();
     }
 
     private static double readDoublePref(SharedPreferences p, String key, double fallback) {

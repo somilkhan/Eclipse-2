@@ -21,10 +21,10 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * Disable Repost (feed + reels/clips + profile grid).
  *
  * Repost is created optimistically/client-side, so dropping the network request does NOT stop
- * it — IG applies the repost locally regardless. We neutralise IG's OWN repost code paths.
+ * it - IG applies the repost locally regardless. We neutralise IG's OWN repost code paths.
  * There are two independent paths on 447.0.0.21.81, so this installs two hooks:
  *
- * 1) REELS + PROFILE-GRID — the shared RepostActionHandler. We swallow its void entry points,
+ * 1) REELS + PROFILE-GRID - the shared RepostActionHandler. We swallow its void entry points,
  *    anchored on IG's stable {@code android_purge_26_q3_*} trace-scope markers (never obfuscated
  *    X.* names), so the tap does nothing:
  *      • RepostActionHandler.handleRepostButtonTapped(...)                         (tap entry)
@@ -32,15 +32,15 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  *      • RepostActionHandler.performRepostAction(...)                              (executor)
  *    All void → {@code setResult(null)} is a clean skip.
  *
- * 2) HOME FEED (timeline dense-UFI) — a SEPARATE path that does NOT route through
+ * 2) HOME FEED (timeline dense-UFI) - a SEPARATE path that does NOT route through
  *    RepostActionHandler (proven on-device: the handler hook fires yet the feed repost still
  *    commits). Empirical instrumentation showed the feed tap drives
  *    {@code RepostsRepository.postRepost}, whose coroutine {@code RepostsRepository$postRepost$2}
  *    performs BOTH the optimistic "Reposted"/Undo UI apply (OptimisticPostOperation) AND the
- *    network commit (OptimisticNetworkOperation — the {@code xdt_update_media_note_repost_text}
+ *    network commit (OptimisticNetworkOperation - the {@code xdt_update_media_note_repost_text}
  *    mutation). We skip the repository's VOID launcher that builds+launches that coroutine, so
  *    nothing runs: no optimistic apply, no network. Being VOID, {@code setResult(null)} is a
- *    clean, sentinel-safe skip — unlike the coroutine body itself, whose {@code invokeSuspend}
+ *    clean, sentinel-safe skip - unlike the coroutine body itself, whose {@code invokeSuspend}
  *    must return the exact Kotlin COROUTINE_SUSPENDED / Unit sentinel or the machinery crashes.
  *
  *    The launcher is resolved WITHOUT obfuscated names: load the stably-named coroutine class
@@ -71,17 +71,17 @@ public class DisableRepostHook {
         total += installFeedCommit(classLoader);
 
         if (total > 0) FeatureStatusTracker.setHooked("DisableRepost");
-        ModuleLog.line("(Eclipse2|Repost) ✅ installed: " + total + " method(s)");
+        ModuleLog.line("(Eclipse 2 | Repost) ✅ installed: " + total + " method(s)");
     }
 
-    // Reels + profile path — swallow the shared handler's void entry points entirely.
+    // Reels + profile path - swallow the shared handler's void entry points entirely.
     private int installActionHandler(DexKitBridge bridge, ClassLoader classLoader) {
         XC_MethodHook skip = new XC_MethodHook() {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                 if (FeatureFlags.disableRepost) {
                     param.setResult(null); // void method → skip original entirely
-                    ModuleLog.line("(Eclipse2|Repost) neutralized repost action");
+                    ModuleLog.line("(Eclipse 2 | Repost) neutralized repost action");
                 }
             }
         };
@@ -100,20 +100,20 @@ public class DisableRepostHook {
                     } catch (Throwable ignored) {}
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse2|Repost) ⚠️ anchor " + anchor + ": " + t.getMessage());
+                ModuleLog.error("(Eclipse 2 | Repost) ⚠️ anchor " + anchor + ": " + t.getMessage());
             }
         }
         return total;
     }
 
-    // Home-feed path — skip the VOID RepostsRepository.postRepost launcher (sentinel-safe).
+    // Home-feed path - skip the VOID RepostsRepository.postRepost launcher (sentinel-safe).
     private int installFeedCommit(ClassLoader classLoader) {
         XC_MethodHook skipPostRepost = new XC_MethodHook() {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                 if (FeatureFlags.disableRepost) {
                     param.setResult(null); // void launcher → coroutine never built/launched
-                    ModuleLog.line("(Eclipse2|Repost) neutralized FEED repost (postRepost)");
+                    ModuleLog.line("(Eclipse 2 | Repost) neutralized FEED repost (postRepost)");
                 }
             }
         };
@@ -137,7 +137,7 @@ public class DisableRepostHook {
             }
 
             if (owner == null) {
-                ModuleLog.line("(Eclipse2|Repost) ⚠️ RepostsRepository owner not resolved");
+                ModuleLog.line("(Eclipse 2 | Repost) ⚠️ RepostsRepository owner not resolved");
                 return 0;
             }
 
@@ -149,18 +149,18 @@ public class DisableRepostHook {
                     total++;
                 } catch (Throwable ignored) {}
             }
-            if (total == 0) ModuleLog.line("(Eclipse2|Repost) ⚠️ postRepost launcher not found on "
+            if (total == 0) ModuleLog.line("(Eclipse 2 | Repost) ⚠️ postRepost launcher not found on "
                     + owner.getName());
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|Repost) ⚠️ feed postRepost hook: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | Repost) ⚠️ feed postRepost hook: " + t.getMessage());
         }
-        ModuleLog.line("(Eclipse2|Repost) feed postRepost launcher: " + total + " method(s)");
+        ModuleLog.line("(Eclipse 2 | Repost) feed postRepost launcher: " + total + " method(s)");
         return total;
     }
 
     /**
      * A RepostsRepository.postRepost launcher: {@code void} return, exactly two params, the second
-     * being the Kotlin completion callback ({@code kotlin.jvm.functions.Function1} — kept
+     * being the Kotlin completion callback ({@code kotlin.jvm.functions.Function1} - kept
      * un-obfuscated in signatures). On RepostsRepository this uniquely identifies the postRepost
      * launcher (likeRepost is built from other classes; the 10-arg logging overloads don't match).
      */

@@ -65,7 +65,7 @@ public class DexKitCacheSeedTest {
 
     /**
      * A module update changes the identity in the key, which must drop descriptors the old
-     * build resolved — otherwise an updated hook keeps replaying the old query's results.
+     * build resolved - otherwise an updated hook keeps replaying the old query's results.
      */
     @Test public void moduleUpdateInvalidatesDescriptorsFromTheOldBuild() {
         Context context = ApplicationProvider.getApplicationContext();
@@ -93,7 +93,7 @@ public class DexKitCacheSeedTest {
 
         assertTrue("the plain production shape must seed like the test shape",
                 DexKitCache.isCacheValid());
-        assertEquals(SEEDED_BUILD, context.getSharedPreferences("eclipse2_dexkit_cache",
+        assertEquals(SEEDED_BUILD, context.getSharedPreferences("instaeclipse_dexkit_cache",
                         Context.MODE_PRIVATE).getString("_v", ""));
         assertNotNull("the shipped seed carries the sweep-complete marker",
                 DexKitCache.loadString("InstallComplete"));
@@ -127,5 +127,19 @@ public class DexKitCacheSeedTest {
         DexKitCache.init(context, SEEDED_BUILD);
         assertTrue(DexKitCache.isCacheValid());
         assertNotNull(DexKitCache.loadString("MediaAdapter.bindings"));
+    }
+
+    /** One file carries a seed per Instagram build; each build only ever gets its own. */
+    @Test public void eachInstagramBuildGetsOnlyItsOwnSeed() throws Exception {
+        org.json.JSONObject root = new org.json.JSONObject("{\"seeds\":["
+                + "{\"key\":\"1|s4\",\"entries\":{\"a\":\"one\"}},"
+                + "{\"key\":\"2|s4\",\"entries\":{\"a\":\"two\"}}]}");
+        assertEquals("one", DexKitCache.seedEntries(root, "1|s4").getString("a"));
+        assertEquals("two", DexKitCache.seedEntries(root, "2|s4").getString("a"));
+        assertNull("an unseeded build starts cold", DexKitCache.seedEntries(root, "3|s4"));
+        assertNull("another schema is never used", DexKitCache.seedEntries(root, "1|s3"));
+        org.json.JSONObject single = new org.json.JSONObject("{\"key\":\"1|s4\",\"entries\":{\"a\":\"one\"}}");
+        assertEquals("the older one-seed file still works", "one", DexKitCache.seedEntries(single, "1|s4").getString("a"));
+        assertNull(DexKitCache.seedEntries(single, "2|s4"));
     }
 }

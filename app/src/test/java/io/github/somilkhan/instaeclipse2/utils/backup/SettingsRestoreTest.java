@@ -113,4 +113,35 @@ public class SettingsRestoreTest {
         back.putAll(SettingsRestore.parseCompanionLocal(root.toString()));
         assertEquals(out, back);
     }
+
+    @Test public void oldKeepViewedInstantsRestoresAsInstantsHistory() {
+        Map<String, Object> on = SettingsRestore.parse("{\"keepViewedInstants\":true,\"keepInstantHistory\":false}");
+        assertEquals(Boolean.TRUE, on.get("keepInstantHistory"));
+        assertFalse(on.containsKey("keepViewedInstants"));
+        Map<String, Object> off = SettingsRestore.parse("{\"keepViewedInstants\":false,\"keepInstantHistory\":true}");
+        assertEquals(Boolean.TRUE, off.get("keepInstantHistory"));
+    }
+
+    @Test public void oldConfirmKeysTurnTheRowsOnOnceAndAreNotRestored() {
+        Map<String, Object> on = SettingsRestore.parse("{\"confirmFollow\":true,\"confirmFollows\":false,\"confirm_refresh\":true}");
+        assertEquals(Boolean.TRUE, on.get("confirmFollows"));
+        assertEquals(Boolean.TRUE, on.get("confirmFeedRefresh"));
+        assertFalse(on.containsKey("confirmFollow"));
+        assertFalse(on.containsKey("confirm_refresh"));
+        Map<String, Object> off = SettingsRestore.parse("{\"confirmFollow\":false,\"confirmUnfollow\":false,\"confirmFollows\":false,\"confirmFeedRefresh\":false}");
+        assertEquals(Boolean.FALSE, off.get("confirmFollows"));
+        assertEquals(Boolean.FALSE, off.get("confirmFeedRefresh"));
+    }
+
+    @Test public void newBackupsLeaveTheOldConfirmKeysOut() {
+        Map<String, Object> prefs = new java.util.HashMap<>();
+        prefs.put("confirmFollow", true);
+        prefs.put("confirmUnfollow", true);
+        prefs.put("confirm_refresh", true);
+        prefs.put("confirmFollows", false);
+        Map<String, Object> out = SettingsRestore.backupEntries(prefs);
+        assertFalse(out.containsKey("confirmFollow"));
+        assertFalse(out.containsKey("confirmUnfollow"));
+        assertFalse(out.containsKey("confirm_refresh"));
+    }
 }

@@ -28,7 +28,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * add a View to it via a global-layout listener (thread open is a fragment transaction, so no
  * activity onResume fires). Gated on FeatureFlags.keepUnsentMessages.
  *
- * Current-thread id is read from the thread root's tag key (direct_thread_view_layout_tag_key) —
+ * Current-thread id is read from the thread root's tag key (direct_thread_view_layout_tag_key) - 
  * this build logs what it finds there to confirm the id source on-device.
  */
 public class UnsentThreadButtonHook {
@@ -50,19 +50,24 @@ public class UnsentThreadButtonHook {
                 "com.instagram.mainactivity.InstagramMainActivity"}) {
             try {
                 LifecycleHookUtil.hookAfter(classLoader, act, "onResume", (activity, param) -> {
-                    if (!FeatureFlags.keepUnsentMessages) return;
+                    if (!wanted()) return;
                     activity.runOnUiThread(() -> registerListener(activity));
                 });
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse2|UnsentBtn) ⚠️ hook " + act + ": " + t);
+                ModuleLog.error("(Eclipse 2 | UnsentBtn) ⚠️ hook " + act + ": " + t);
             }
         }
         // Thread opened as a fragment inside the main activity fires no activity onResume.
         CurrentThreadTracker.install(classLoader);
         CurrentThreadTracker.addListener((activity, threadId) -> {
-            if (FeatureFlags.keepUnsentMessages) registerListener(activity);
+            if (wanted()) registerListener(activity);
         });
-        ModuleLog.line("(Eclipse2|UnsentBtn) ✅ installed");
+        ModuleLog.line("(Eclipse 2 | UnsentBtn) ✅ installed");
+    }
+
+    /** The chat menu also holds Jump to first message and the export, which don't need the history. */
+    private static boolean wanted() {
+        return FeatureFlags.keepUnsentMessages || FeatureFlags.jumpToFirstMessage || FeatureFlags.chatExport;
     }
 
     @SuppressLint("DiscouragedApi")
@@ -79,7 +84,7 @@ public class UnsentThreadButtonHook {
         threadSubtitleId = r.getIdentifier("thread_subtitle", "id", pkg);
     }
 
-    /** Best-effort chat name for the export folder — prefer the @username (thread subtitle),
+    /** Best-effort chat name for the export folder - prefer the @username (thread subtitle),
      *  fall back to the display-name title. */
     private String threadTitle(Activity a) {
         // The thread_title/thread_subtitle ids resolve but findViewById returns null here, so scan
@@ -137,7 +142,7 @@ public class UnsentThreadButtonHook {
                 }
             });
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|UnsentBtn) ⚠️ register: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | UnsentBtn) ⚠️ register: " + t.getMessage());
         }
     }
 
@@ -149,7 +154,7 @@ public class UnsentThreadButtonHook {
 
             final View headerRoot = header;
             // Capture the thread id AT INJECTION (thread just opened, before any refresh churn),
-            // bound to THIS button — a stable per-thread fallback if the live read fails.
+            // bound to THIS button - a stable per-thread fallback if the live read fails.
             // Shared with the other header buttons (chat export) so they act on the same thread.
             // Runs even when the header View is absent (457 Compose): export/jump resolve the
             // thread via the tracker, the bound id, and finally the launching intent.
@@ -184,7 +189,7 @@ public class UnsentThreadButtonHook {
             ChatExportHook.inject(activity);
             return true;
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|UnsentBtn) ⚠️ inject: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | UnsentBtn) ⚠️ inject: " + t.getMessage());
             return false;
         }
     }
@@ -193,7 +198,7 @@ public class UnsentThreadButtonHook {
     /**
      * Read the open thread's id from the thread ACTIVITY itself. A DM thread runs in its own
      * ModalActivity, launched with that thread's DirectThreadKey, so the key lives in the
-     * activity's intent extras / object graph for the activity's whole lifetime — immune to
+     * activity's intent extras / object graph for the activity's whole lifetime - immune to
      * background igThreadIgid churn and header rebuilds during a refresh. Name-agnostic (matched by
      * class name containing "DirectThreadKey"), so obfuscation doesn't matter.
      */
@@ -258,7 +263,7 @@ public class UnsentThreadButtonHook {
                 if (tagKeyId != 0) {
                     Object t = v.getTag(tagKeyId);
                     if (t != null) {
-                        ModuleLog.line("(Eclipse2|UnsentBtn|PROBE) tagKey on " + v.getClass().getSimpleName()
+                        ModuleLog.probe("(Eclipse 2 | UnsentBtn | PROBE) tagKey on " + v.getClass().getSimpleName()
                                 + " = " + t.getClass().getName());
                         String id = threadIdFromAny(t);
                         if (id != null && found == null) found = id;

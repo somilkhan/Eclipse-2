@@ -6,8 +6,9 @@ import java.util.Locale;
 import io.github.somilkhan.instaeclipse2.utils.core.RepoLinks;
 
 /**
- * A11 origin policy: HTTPS only, GitHub hosts only. Release asset downloads redirect from
- * github.com to GitHub's asset CDN, so those two CDN hosts are allowed; anything else is refused.
+ * Origin policy for updates: HTTPS on the default port, and only the current
+ * {@link UpdateSource}'s own addresses. For GitHub that includes the CDN hosts its release
+ * downloads redirect to; for a hosted source it is that one folder on that one host.
  */
 public final class UrlPolicy {
     private UrlPolicy() {}
@@ -25,6 +26,8 @@ public final class UrlPolicy {
             if (!"https".equalsIgnoreCase(u.getScheme())) return false;
             if (u.getUserInfo() != null) return false;
             if (u.getPort() != -1 && u.getPort() != 443) return false;
+            if (UpdateSource.hosted()) return UpdateSource.inFolder(u);
+            if (!RepoLinks.hasRepo()) return false;
             String h = u.getHost();
             if (h == null) return false;
             h = h.toLowerCase(Locale.ROOT);
@@ -35,14 +38,15 @@ public final class UrlPolicy {
         }
     }
 
-    /** Release page / asset links must also belong to this repository on github.com. */
-    public static boolean isRepoLink(String url) {
+    /** Release page and file links; on github.com they must also belong to this repository. */
+    public static boolean isOwnLink(String url) {
         if (!isAllowed(url)) return false;
+        if (UpdateSource.hosted()) return true;
         try {
             URI u = new URI(url);
             if (!"github.com".equalsIgnoreCase(u.getHost())) return true; // CDN hosts carry no repo path
             String p = u.getPath() == null ? "" : u.getPath();
-            return p.toLowerCase(Locale.ROOT).startsWith(("/" + RepoLinks.REPO + "/").toLowerCase(Locale.ROOT));
+            return p.toLowerCase(Locale.ROOT).startsWith(("/" + RepoLinks.repo() + "/").toLowerCase(Locale.ROOT));
         } catch (Exception e) {
             return false;
         }

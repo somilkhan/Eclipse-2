@@ -9,7 +9,7 @@ import java.lang.reflect.Modifier;
 import java.lang.reflect.Proxy;
 
 /**
- * Offline stand-in for the libxposed API 102 framework (handoff Phase 1: "adapt the harness so it
+ * Offline stand-in for the libxposed API 102 framework ("adapt the harness so it
  * tests the new abstraction rather than legacy Xposed stubs").
  *
  * <p>Attached to the module's {@code compat.XposedBridge} before any step runs. A hook request

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The moment before totality: the moon a little off-centre and one last point of sunlight. From ops/logo/make_logo.py. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#E2557C" android:pathData="M27.00,54.00a27.00,27.00 0 1,1 54.00,0a27.00,27.00 0 1,1 -54.00,0z" />
+    <path android:fillColor="#15100F" android:pathData="M36.59,50.76a20.66,20.66 0 1,1 41.31,0a20.66,20.66 0 1,1 -41.31,0z" />
+    <path android:fillColor="#15100F" android:pathData="M64.24,35.40a8.36,8.36 0 1,1 16.72,0a8.36,8.36 0 1,1 -16.72,0z" />
+    <path android:fillColor="#FFF3E6" android:pathData="M66.80,35.40a5.80,5.80 0 1,1 11.61,0a5.80,5.80 0 1,1 -11.61,0z" />
+</vector>

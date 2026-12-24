@@ -21,6 +21,7 @@ public final class LinkageShield {
     private static final int STACK_EXCERPT = 1600;
 
     private static final AtomicBoolean INSTALLED = new AtomicBoolean();
+    private static final AtomicBoolean MESSAGE_HOOK = new AtomicBoolean();
     private static final AtomicInteger SWALLOWS = new AtomicInteger();
     private static volatile long windowStart;
     private static final ThreadLocal<int[]> DEPTH = ThreadLocal.withInitial(() -> new int[1]);
@@ -30,24 +31,6 @@ public final class LinkageShield {
     /** Call once per process, as early as possible (next to {@link CrashReporter#install}). */
     public static void install() {
         if (!INSTALLED.compareAndSet(false, true)) return;
-        try {
-            // Primary containment: a message that throws a linkage error is handled here, so the
-            // error never unwinds the loop at all. This covers the main thread too - its
-            // Looper.loop() call predates the module load, but every message still goes through
-            // dispatchMessage. Containing at this level keeps the event loop running with no
-            // re-entry, and therefore no nesting.
-            XposedBridge.hookAllMethods(android.os.Handler.class, "dispatchMessage",
-                    new XC_MethodHook() {
-                        @Override protected void afterHookedMethod(MethodHookParam param) {
-                            Throwable t = param.getThrowable();
-                            if (!(t instanceof LinkageError) || !armed()) return;
-                            swallow(Thread.currentThread(), t, "message");
-                            param.setResult(null); // this message is lost; the loop continues
-                        }
-                    });
-        } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|Shield) message install failed: " + t);
-        }
         try {
             // Fallback for a loop that dies anyway (an error thrown by Looper's own machinery
             // rather than by a message). A loop already running under pumpAgain() leaves its
@@ -66,7 +49,7 @@ public final class LinkageShield {
                 }
             });
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|Shield) looper install failed: " + t);
+            ModuleLog.error("(Eclipse 2 | Shield) looper install failed: " + t);
         }
         try {
 
@@ -82,9 +65,35 @@ public final class LinkageShield {
                 }
             });
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse2|Shield) uncaught install failed: " + t);
+            ModuleLog.error("(Eclipse 2 | Shield) uncaught install failed: " + t);
         }
-        ModuleLog.line("(Eclipse2|Shield) installed: linkage problems on loopers and worker threads are contained");
+        ModuleLog.line("(Eclipse 2 | Shield) installed: linkage problems on loopers and worker threads are contained");
+    }
+
+    /**
+     * Message-level containment: a message that throws a linkage error is handled in
+     * dispatchMessage, so the loop never unwinds. Hooking dispatchMessage makes every message on
+     * every thread go through the hook chain, which at 120 Hz alone pushed frames past their
+     * time (the owner's S24, Android 17: every frame "slow UI thread"). So it goes in only after
+     * the first linkage error was actually seen; until then the loop and uncaught fallbacks,
+     * which cost nothing while nothing throws, do the containing.
+     */
+    private static void installMessageHook() {
+        if (!MESSAGE_HOOK.compareAndSet(false, true)) return;
+        try {
+            XposedBridge.hookAllMethods(android.os.Handler.class, "dispatchMessage",
+                    new XC_MethodHook() {
+                        @Override protected void afterHookedMethod(MethodHookParam param) {
+                            Throwable t = param.getThrowable();
+                            if (!(t instanceof LinkageError) || !armed()) return;
+                            swallow(Thread.currentThread(), t, "message");
+                            param.setResult(null); // this message is lost; the loop continues
+                        }
+                    });
+            ModuleLog.line("(Eclipse 2 | Shield) message containment on after the first linkage error");
+        } catch (Throwable t) {
+            ModuleLog.error("(Eclipse 2 | Shield) message install failed: " + t);
+        }
     }
 
     /**
@@ -108,7 +117,7 @@ public final class LinkageShield {
         }
         int[] depth = DEPTH.get();
         if (depth[0] >= MAX_DEPTH) {
-            ModuleLog.line("(Eclipse2|Shield) re-entry depth " + depth[0] + " reached; letting the error through");
+            ModuleLog.error("(Eclipse 2 | Shield) re-entry depth " + depth[0] + " reached; letting the error through");
             return false;
         }
         depth[0]++;
@@ -142,16 +151,17 @@ public final class LinkageShield {
 
     private static void swallow(Thread thread, Throwable t, String via) {
         int n = SWALLOWS.incrementAndGet();
+        installMessageHook();
         String stack = android.util.Log.getStackTraceString(t);
         if (stack.length() > STACK_EXCERPT) stack = stack.substring(0, STACK_EXCERPT) + "\n…";
-        ModuleLog.line("(Eclipse2|Shield) contained linkage error #" + n + " (" + via + ") on "
+        ModuleLog.error("(Eclipse 2 | Shield) contained linkage error #" + n + " (" + via + ") on "
                 + (thread == null ? "?" : thread.getName()) + ": " + t + "\n" + stack);
         Thread reporter = new Thread(() -> {
             try {
                 CrashReporter.onUncaught(thread, t);
             } catch (Throwable ignored) {
             }
-        }, "Eclipse2-LinkageReport");
+        }, "Eclipse 2-LinkageReport");
         reporter.setDaemon(true);
         reporter.start();
     }

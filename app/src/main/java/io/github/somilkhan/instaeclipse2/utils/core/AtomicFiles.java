@@ -18,7 +18,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 public final class AtomicFiles {
 
     private static final ExecutorService WRITER = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "InstaEclipse-Store");
+        Thread t = new Thread(r, "Eclipse 2-Store");
         t.setDaemon(true);
         return t;
     });
@@ -47,7 +47,7 @@ public final class AtomicFiles {
             try {
                 write(target, content);
             } catch (Throwable t) {
-                ModuleLog.line("(Eclipse2|Store) save " + target.getName() + " failed: " + t.getMessage());
+                ModuleLog.error("(Eclipse 2 | Store) save " + target.getName() + " failed: " + t.getMessage());
             }
         });
     }

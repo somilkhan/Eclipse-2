@@ -2,8 +2,6 @@ package io.github.somilkhan.instaeclipse2.fragments;
 
 import io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs;
 
-import android.animation.ObjectAnimator;
-import android.animation.ValueAnimator;
 import android.content.BroadcastReceiver;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -12,7 +10,6 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
-import android.content.res.ColorStateList;
 import android.net.Uri;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
@@ -23,11 +20,9 @@ import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.LinearInterpolator;
-import android.widget.ImageView;
 import android.view.accessibility.AccessibilityNodeInfo;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -44,6 +39,8 @@ import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.color.MaterialColors;
 import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassChips;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassStyle;
 import io.github.somilkhan.instaeclipse2.ui.glass.Motion;
 
 import java.io.BufferedReader;
@@ -71,6 +68,8 @@ import java.util.regex.Pattern;
 
 import io.github.somilkhan.instaeclipse2.BuildConfig;
 import io.github.somilkhan.instaeclipse2.R;
+import io.github.somilkhan.instaeclipse2.ui.kit.IconSpin;
+import io.github.somilkhan.instaeclipse2.ui.kit.Ui;
 import io.github.somilkhan.instaeclipse2.utils.core.CommonUtils;
 import io.github.somilkhan.instaeclipse2.utils.log.LogExport;
 import io.github.somilkhan.instaeclipse2.utils.log.LogMirrorProvider;
@@ -100,6 +99,8 @@ public class LoggingFragment extends Fragment {
     /** Clipboard only (Binder-limited); Save to storage writes everything. */
     private static final int MAX_COPY_CHARS = 250_000;
     private static final long LIVE_POLL_MS = 1500;
+    /** How long "Updated" stays on the status line after a refresh the user asked for. */
+    private static final long UPDATED_MS = 2500;
 
     static final int KIND_INFO = 0;
     static final int KIND_OK = 1;
@@ -154,8 +155,17 @@ public class LoggingFragment extends Fragment {
     private TextView countView;
     private TextView statusView;
     private View progressView;
-    private View refreshButton;
-    private ObjectAnimator refreshAnimator;
+    private ImageView refreshButton;
+    private IconSpin refreshSpin;
+    /** The user tapped Refresh: say "Updated" when it is done, even if nothing changed. */
+    private boolean userRefresh;
+    /** Show "Updated" once the reload now running has rendered. */
+    private boolean markUpdatedAfterReload;
+    /** Next render goes to the newest entry (filter changed). */
+    private boolean scrollToEnd;
+    private final Runnable clearUpdated = this::updateStatus;
+    /** uptimeMillis until which the status line starts with "Updated". */
+    private long updatedUntil;
     private Chip chipAll, chipHooked, chipErrors, chipWarnings;
 
     private final LogAdapter adapter = new LogAdapter();
@@ -164,9 +174,8 @@ public class LoggingFragment extends Fragment {
     private boolean loadedOnce;
 
     private final Map<String, String> liveReplies = new HashMap<>();
-    /** Logs read with root from Instagram's data dir, for apps whose mirror file is missing. */
-    private final Map<String, String> rootLogs = new HashMap<>();
     private boolean waitingForInstagram;
+    private boolean pendingShare;
     /** Last live request timed out with no reply: the status line says so instead of
      *  claiming Instagram is simply not running. */
     private boolean instagramTimedOut;
@@ -196,11 +205,18 @@ public class LoggingFragment extends Fragment {
             String src = intent.getStringExtra(CommonUtils.EXTRA_LOG_SOURCE);
             if (src == null) src = CommonUtils.IG_PACKAGE_NAME;
             String body = intent.getStringExtra(CommonUtils.EXTRA_LOG_TEXT);
-            liveReplies.put(src, body == null ? "" : body);
+            if (body != null && !body.isEmpty()) liveReplies.put(src, body);
+            else liveReplies.remove(src);
             cancelInstagramTimeout();
             instagramTimedOut = false;
+            boolean wasWaiting = waitingForInstagram;
             waitingForInstagram = false;
+            if (wasWaiting && userRefresh) markUpdatedAfterReload = true;
             reload();
+            if (pendingShare) {
+                pendingShare = false;
+                startShareExport();
+            }
         }
     };
 
@@ -220,6 +236,19 @@ public class LoggingFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        TextView title = view.findViewById(R.id.logs_large_title);
+        // Five 48dp buttons and the padding: in some languages too little is left for the title.
+        int room = Ui.dp(requireContext(), getResources().getConfiguration().screenWidthDp - 5 * 48 - 24);
+        if (Ui.largeText(requireContext())
+                || android.text.Layout.getDesiredWidth(title.getText(), title.getPaint()) > room) {
+            ((LinearLayout) view.findViewById(R.id.logs_header)).setOrientation(LinearLayout.VERTICAL);
+            view.findViewById(R.id.logs_large_title).setLayoutParams(Ui.matchWrap());
+            LinearLayout actions = view.findViewById(R.id.logs_actions);
+            actions.setGravity(android.view.Gravity.START);
+            LinearLayout.LayoutParams line = Ui.matchWrap();
+            line.setMarginStart(-Ui.dp(requireContext(), 12)); // the icons, not their touch areas, line up with the title
+            actions.setLayoutParams(line);
+        }
         listView = view.findViewById(R.id.logs_list);
         emptyView = view.findViewById(R.id.logs_empty);
         emptyTitle = view.findViewById(R.id.logs_empty_title);
@@ -232,31 +261,13 @@ public class LoggingFragment extends Fragment {
         chipHooked = view.findViewById(R.id.logs_chip_hooked);
         chipErrors = view.findViewById(R.id.logs_chip_errors);
         chipWarnings = view.findViewById(R.id.logs_chip_warnings);
+        boolean glass = GlassStyle.enabled(requireContext());
 
         adapter.colorInfo = MaterialColors.getColor(view, com.google.android.material.R.attr.colorOnSurfaceVariant);
         adapter.colorError = MaterialColors.getColor(view, androidx.appcompat.R.attr.colorError);
         adapter.colorWarn = Appearance.color(requireContext(), R.attr.ieLogWarn);
         adapter.colorOk = Appearance.color(requireContext(), R.attr.ieLogOk);
-        // Monochrome Glass: the level label/dot/text is ink (the ERROR/WARN/
-        // OK/INFO label text carries the meaning); Material keeps the semantic
-        // red/amber/green. INFO stays the grey variant in both modes.
-        adapter.glassLevelColor = Appearance.color(requireContext(), R.attr.ieOnSurface);
-        // Level pill containers: error uses the M3 error-container tone; ok/warn/info are
-        // blends of the level color over the surface container so they follow every palette.
-        Context ctx = requireContext();
-        int surfaceContainer = Appearance.color(ctx,
-                com.google.android.material.R.attr.colorSurfaceContainer);
-        adapter.containerInfo = Appearance.color(ctx,
-                com.google.android.material.R.attr.colorSecondaryContainer);
-        adapter.containerOk = blendColors(surfaceContainer, adapter.colorOk, 0.30f);
-        adapter.containerWarn = blendColors(surfaceContainer, adapter.colorWarn, 0.30f);
-        adapter.containerError = Appearance.color(ctx,
-                com.google.android.material.R.attr.colorErrorContainer);
-        adapter.rowMaterialColor = Appearance.color(ctx,
-                com.google.android.material.R.attr.colorSurfaceContainerLow);
-        adapter.materialRows = Appearance.isMaterial3(ctx);
-        adapter.glassPillColor = Appearance.color(ctx, R.attr.ieGlassFillRaised);
-        adapter.glassPillStroke = Appearance.color(ctx, R.attr.ieSeparator);
+        adapter.rowColor = Appearance.color(requireContext(), com.google.android.material.R.attr.colorSurfaceContainer);
 
         LinearLayoutManager lm = new LinearLayoutManager(requireContext());
         listView.setLayoutManager(lm);
@@ -264,43 +275,29 @@ public class LoggingFragment extends Fragment {
         listView.setItemAnimator(null);
 
         ChipGroup group = view.findViewById(R.id.logs_filter_group);
+        // Right to left the first chip is at the far end, and counts arriving later push it out of view.
+        group.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (r - l != or - ol && v.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) {
+                v.post(() -> ((android.widget.HorizontalScrollView) v.getParent()).fullScroll(View.FOCUS_RIGHT));
+            }
+        });
         group.setOnCheckedStateChangeListener((g, ids) -> {
             int id = ids.isEmpty() ? R.id.logs_chip_all : ids.get(0);
             if (id == R.id.logs_chip_hooked) filterKind = KIND_OK;
             else if (id == R.id.logs_chip_errors) filterKind = KIND_ERROR;
             else if (id == R.id.logs_chip_warnings) filterKind = KIND_WARN;
             else filterKind = FILTER_ALL;
-            // Glass only: re-apply chip styling after the filter changes (logic untouched).
-            if (!Appearance.isMaterial3(requireContext())) {
-                io.github.somilkhan.instaeclipse2.ui.glass.GlassChips.styleChipGroup(g);
-            }
+            if (glass) GlassChips.styleChipGroup(group);
             applyFilter();
         });
-        if (!Appearance.isMaterial3(requireContext())) {
-            // Glass only: prototype .chip styling + 48dp touch targets on the tools.
-            io.github.somilkhan.instaeclipse2.ui.glass.GlassChips.styleChipGroup(group);
-            // Monochrome Glass: the empty-state glyph is ink, not the coral XML tint.
-            View emptyIcon = view.findViewById(R.id.logs_empty_icon);
-            if (emptyIcon instanceof ImageView) {
-                ((ImageView) emptyIcon).setImageTintList(ColorStateList.valueOf(
-                        Appearance.color(requireContext(), R.attr.ieOnSurface)));
-            }
-            int minTouch = getResources().getDimensionPixelSize(R.dimen.glass_chip_min_height);
-            for (int id : new int[]{R.id.logs_refresh, R.id.logs_copy,
-                    R.id.logs_save, R.id.logs_clear}) {
-                View button = view.findViewById(id);
-                if (button != null) {
-                    button.setMinimumWidth(minTouch);
-                    button.setMinimumHeight(minTouch);
-                }
-            }
-        }
-
+        if (glass) GlassChips.styleChipGroup(group);
         refreshButton = view.findViewById(R.id.logs_refresh);
-        refreshButton.setOnClickListener(v -> loadLogs());
-        emptyRefresh.setOnClickListener(v -> loadLogs());
+        refreshSpin = new IconSpin(refreshButton, Motion.scaledDuration(900));
+        refreshButton.setOnClickListener(v -> refreshNow());
+        emptyRefresh.setOnClickListener(v -> refreshNow());
         view.findViewById(R.id.logs_copy).setOnClickListener(v -> copyLogs());
         view.findViewById(R.id.logs_save).setOnClickListener(v -> saveLogs());
+        view.findViewById(R.id.logs_share).setOnClickListener(v -> shareLogs());
         view.findViewById(R.id.logs_clear).setOnClickListener(v -> clearLogs());
     }
 
@@ -320,7 +317,7 @@ public class LoggingFragment extends Fragment {
         super.onPause();
         resumed = false;
         mainHandler.removeCallbacks(livePoll);
-        stopRefreshSpin();
+        if (refreshSpin != null) refreshSpin.reset();
     }
 
     @Override
@@ -328,6 +325,7 @@ public class LoggingFragment extends Fragment {
         super.onStop();
         cancelInstagramTimeout();
         waitingForInstagram = false;
+        pendingShare = false;
         cancelLogReplies();
     }
 
@@ -336,7 +334,7 @@ public class LoggingFragment extends Fragment {
     public void onHiddenChanged(boolean hidden) {
         super.onHiddenChanged(hidden);
         if (hidden) {
-            stopRefreshSpin();
+            if (refreshSpin != null) refreshSpin.reset();
         } else if (resumed && progressView != null && progressView.getVisibility() == View.VISIBLE) {
             startRefreshSpin();
         }
@@ -344,10 +342,14 @@ public class LoggingFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-        stopRefreshSpin();
+        if (refreshSpin != null) refreshSpin.reset();
+        refreshSpin = null;
         refreshButton = null;
+        mainHandler.removeCallbacks(clearUpdated);
         super.onDestroyView();
         cancelInstagramTimeout();
+        waitingForInstagram = false;
+        pendingShare = false;
         listView = null;
         emptyView = null;
         emptyTitle = null;
@@ -372,18 +374,36 @@ public class LoggingFragment extends Fragment {
 
     // ---------------------------------------------------------------- loading
 
-    /** Shows the saved log right away, then asks running Instagram processes to re-sync it. */
+    /** Refresh button: like {@link #loadLogs()}, and the status line says "Updated" when done. */
+    private void refreshNow() {
+        userRefresh = true;
+        markUpdatedAfterReload = false;
+        mainHandler.removeCallbacks(clearUpdated);
+        loadLogs();
+        // No running Instagram to ask: the file read just started is all there is.
+        if (!waitingForInstagram) markUpdatedAfterReload = true;
+    }
+
+    /**
+     * Shows the saved log right away, then asks running Instagram processes to re-sync it. The list
+     * on screen stays as it is meanwhile: the last live answers are kept until new ones arrive, so a
+     * refresh never empties the list, hides the status line or jumps the scroll position.
+     */
     private void loadLogs() {
         Context ctx = getContext();
         if (ctx == null || listView == null) return;
-        liveReplies.clear();
         instagramTimedOut = false;
         reload();
 
         List<String> targets = findInstalledTargets(ctx);
         noTargetInstalled = targets.isEmpty();
-        if (noTargetInstalled) return;
-        readMissingWithRoot(ctx.getApplicationContext());
+        if (noTargetInstalled) {
+            cancelInstagramTimeout();
+            waitingForInstagram = false;
+            setProgress(false);
+            if (pendingShare) { pendingShare = false; startShareExport(); }
+            return;
+        }
         cancelLogReplies();
         logsNonce = io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.newNonce();
         for (String pkg : targets) {
@@ -396,7 +416,11 @@ public class LoggingFragment extends Fragment {
         }
         // Nothing was sent (no trusted host): don't show a 3 s spinner waiting for nobody.
         if (logReplies.isEmpty()) {
+            cancelInstagramTimeout();
+            waitingForInstagram = false;
+            setProgress(false);
             updateStatus();
+            if (pendingShare) { pendingShare = false; startShareExport(); }
             return;
         }
         waitingForInstagram = true;
@@ -406,48 +430,17 @@ public class LoggingFragment extends Fragment {
             pendingTimeout = null;
             waitingForInstagram = false;
             instagramTimedOut = true;
+            // No answer: the answer of an earlier request is old now.
+            liveReplies.clear();
             setProgress(false);
             updateStatus();
+            if (userRefresh) showUpdated();
+            if (pendingShare) {
+                pendingShare = false;
+                startShareExport();
+            }
         };
         mainHandler.postDelayed(pendingTimeout, INSTAGRAM_REPLY_TIMEOUT_MS);
-    }
-
-    /**
-     * Root fallback (opt-in): when Instagram can't write the mirror file (started before the
-     * companion was installed or updated, or provider blocked), read its own log file instead.
-     * Only for signer-trusted hosts; never runs su when "Use root" is off.
-     */
-    private void readMissingWithRoot(Context app) {
-        // Automatic load (onResume/refresh) must never trigger a grant prompt: only an already
-        // granted session is reused here. Asking again is the explicit toggle-on / status retry.
-        if (io.github.somilkhan.instaeclipse2.utils.root.RootAccess.session(app).status()
-                != io.github.somilkhan.instaeclipse2.utils.root.RootStatus.GRANTED) {
-            rootLogs.clear();
-            return;
-        }
-        List<String> missing = new ArrayList<>();
-        for (String pkg : io.github.somilkhan.instaeclipse2.utils.root.RootUi.installedTargets(app, true)) {
-            File f = new File(LogMirrorProvider.mirrorDir(app), pkg + ".log");
-            if (!f.isFile() || f.length() == 0) missing.add(pkg);
-        }
-        if (missing.isEmpty()) {
-            rootLogs.clear();
-            return;
-        }
-        io.github.somilkhan.instaeclipse2.utils.root.RootActions actions = io.github.somilkhan.instaeclipse2.utils.root.RootUi.actions(app);
-        io.github.somilkhan.instaeclipse2.utils.root.RootAccess.runAsync(() -> {
-            Map<String, String> got = new HashMap<>();
-            for (String pkg : missing) {
-                String text = actions.readModuleLog(pkg);
-                if (text != null && !text.isEmpty()) got.put(pkg, text);
-            }
-            return got;
-        }, got -> {
-            if (listView == null) return;
-            rootLogs.clear();
-            if (got != null) rootLogs.putAll(got);
-            if (!rootLogs.isEmpty()) reload();
-        });
     }
 
     private void cancelLogReplies() {
@@ -460,8 +453,7 @@ public class LoggingFragment extends Fragment {
         if (ctx == null) return;
         Context app = ctx.getApplicationContext();
         int gen = loadGeneration.incrementAndGet();
-        Map<String, String> replies = new HashMap<>(rootLogs);
-        replies.putAll(liveReplies); // a live answer is newer than the file read with root
+        Map<String, String> replies = new HashMap<>(liveReplies);
         String companionTag = getString(R.string.logs_source_companion);
         if (!loadedOnce) setProgress(true);
         List<Entry> current = allEntries; // treated as immutable; replaced, never mutated
@@ -478,6 +470,7 @@ public class LoggingFragment extends Fragment {
                     if (!waitingForInstagram) setProgress(false);
                     render(p, filter);
                     updateStatus();
+                    if (markUpdatedAfterReload && !waitingForInstagram) showUpdated();
                 });
             });
         } catch (Throwable ignored) {
@@ -704,6 +697,7 @@ public class LoggingFragment extends Fragment {
     /** Filter chip changed: re-filter off the main thread. */
     private void applyFilter() {
         if (listView == null) return;
+        scrollToEnd = true;
         List<Entry> current = allEntries;
         int filter = filterKind;
         int total = totalEntries;
@@ -749,6 +743,11 @@ public class LoggingFragment extends Fragment {
         boolean empty = p.shown.isEmpty();
         emptyView.setVisibility(empty && loadedOnce ? View.VISIBLE : View.GONE);
         listView.setVisibility(empty ? View.INVISIBLE : View.VISIBLE);
+        if (wasEmpty && !empty) {
+            listView.setAlpha(0f);
+            listView.animate().alpha(1f).setDuration(
+                    io.github.somilkhan.instaeclipse2.ui.glass.Motion.scaledDuration(180)).start();
+        }
         if (empty) {
             boolean filtered = !p.all.isEmpty();
             if (filtered) {
@@ -758,30 +757,49 @@ public class LoggingFragment extends Fragment {
                 // No supported Instagram at all: telling the user to open it would be wrong.
                 emptyTitle.setText(R.string.logs_status_none);
                 emptyBody.setText(R.string.logs_empty_no_target_body);
+            } else if (!BuildConfig.VERBOSE_LOG) {
+                // The release writes only errors, so an empty log is the normal, healthy state.
+                emptyTitle.setText(R.string.logs_empty_release_title);
+                emptyBody.setText(R.string.logs_empty_release_body);
             } else {
                 emptyTitle.setText(R.string.logs_empty_title);
                 emptyBody.setText(R.string.logs_empty_body);
             }
             emptyRefresh.setVisibility(filtered ? View.GONE : View.VISIBLE);
-        } else if (atBottom || wasEmpty || p.delta == null) {
-            // Follow the tail unless the user scrolled up to read something.
+        } else if (atBottom || wasEmpty || scrollToEnd) {
+            // Follow the tail unless the user scrolled up to read something (a refresh or a live
+            // update keeps the place they are reading).
             listView.scrollToPosition(p.shown.size() - 1);
         }
+        scrollToEnd = false;
+    }
+
+    /** The status line reads "Updated · <status>" for a moment after a refresh the user asked for. */
+    private void showUpdated() {
+        userRefresh = false;
+        markUpdatedAfterReload = false;
+        if (statusView == null) return;
+        updatedUntil = android.os.SystemClock.uptimeMillis() + UPDATED_MS;
+        updateStatus();
+        statusView.announceForAccessibility(getString(R.string.logs_status_updated_only));
+        mainHandler.removeCallbacks(clearUpdated);
+        mainHandler.postDelayed(clearUpdated, UPDATED_MS);
     }
 
     private void updateStatus() {
         if (statusView == null) return;
+        boolean updated = android.os.SystemClock.uptimeMillis() < updatedUntil;
         int res;
         if (noTargetInstalled) res = R.string.logs_status_none;
         else if (!liveReplies.isEmpty()) res = R.string.logs_status_live;
         else if (instagramTimedOut) res = R.string.logging_instagram_timeout;
-        else if (!rootLogs.isEmpty() && !waitingForInstagram) res = R.string.logs_status_root;
         else if (!waitingForInstagram) res = R.string.logs_status_saved;
         else {
-            statusView.setVisibility(View.GONE);
+            // Waiting for Instagram: keep what the line said (hiding it moved the whole list).
+            if (statusView.getText().length() == 0) statusView.setVisibility(View.GONE);
             return;
         }
-        statusView.setText(res);
+        statusView.setText(updated ? getString(R.string.logs_status_updated, getString(res)) : getString(res));
         statusView.setVisibility(View.VISIBLE);
     }
 
@@ -791,37 +809,19 @@ public class LoggingFragment extends Fragment {
         else stopRefreshSpin();
     }
 
-    /** While a load runs, the circular refresh button's icon spins (the button fill is a
-     *  circle, so only the glyph appears to move). Cancelled with the load, on pause and
-     *  when the view goes away; never starts with screen animations off / reduced motion. */
+    /** While a load runs only the refresh glyph spins (never the button and its highlight); when
+     *  it ends the glyph finishes its turn and stops upright. Reset at once on pause / hide /
+     *  destroy; never spins with screen animations off or reduced motion. */
     private void startRefreshSpin() {
-        if (refreshButton == null || refreshAnimator != null || isHidden()) return;
+        if (refreshSpin == null || isHidden()) return;
         Context ctx = getContext();
         if (ctx == null) return;
         if (!Appearance.screenAnimations(ctx) || Motion.reduceMotion()) return;
-        refreshAnimator = ObjectAnimator.ofFloat(refreshButton, View.ROTATION, 0f, 360f);
-        refreshAnimator.setDuration(Motion.scaledDuration(1000));
-        refreshAnimator.setRepeatCount(ValueAnimator.INFINITE);
-        refreshAnimator.setRepeatMode(ValueAnimator.RESTART);
-        refreshAnimator.setInterpolator(new LinearInterpolator());
-        refreshAnimator.start();
+        refreshSpin.start();
     }
 
     private void stopRefreshSpin() {
-        if (refreshAnimator != null) {
-            refreshAnimator.cancel();
-            refreshAnimator = null;
-        }
-        if (refreshButton != null) refreshButton.setRotation(0f);
-    }
-
-    /** Level-pill container tone: {@code accent} blended into {@code base} (palette-derived). */
-    private static int blendColors(int base, int accent, float t) {
-        float f = Math.max(0f, Math.min(1f, t));
-        int r = Math.round(Color.red(base) + (Color.red(accent) - Color.red(base)) * f);
-        int g = Math.round(Color.green(base) + (Color.green(accent) - Color.green(base)) * f);
-        int b = Math.round(Color.blue(base) + (Color.blue(accent) - Color.blue(base)) * f);
-        return Color.rgb(r, g, b);
+        if (refreshSpin != null) refreshSpin.stop();
     }
 
     private void cancelInstagramTimeout() {
@@ -834,7 +834,7 @@ public class LoggingFragment extends Fragment {
     private static List<String> findInstalledTargets(Context ctx) {
         PackageManager pm = ctx.getPackageManager();
         List<String> out = new ArrayList<>();
-        for (String pkg : CommonUtils.SUPPORTED_PACKAGES) {
+        for (String pkg : io.github.somilkhan.instaeclipse2.utils.core.KnownInstagrams.all(ctx)) {
             try {
                 pm.getPackageInfo(pkg, 0);
                 out.add(pkg);
@@ -858,7 +858,7 @@ public class LoggingFragment extends Fragment {
         }
         StringBuilder sb = new StringBuilder((int) chars);
         for (int i = start; i < items.size(); i++) sb.append(items.get(i).full).append('\n');
-        return sb.toString();
+        return LogExport.redacted(sb.toString());
     }
 
     /** Copies one entry (full timestamp) to the clipboard; shared by the long-press
@@ -866,7 +866,7 @@ public class LoggingFragment extends Fragment {
     private void copyLogEntry(View v, Entry e) {
         ClipboardManager cm = (ClipboardManager) v.getContext().getSystemService(Context.CLIPBOARD_SERVICE);
         if (cm != null) {
-            cm.setPrimaryClip(ClipData.newPlainText("Eclipse 2 log entry", e.full));
+            cm.setPrimaryClip(ClipData.newPlainText("Eclipse 2 log entry", LogExport.redacted(e.full)));
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(v.getContext(), R.string.logs_entry_copied, Toast.LENGTH_SHORT).show();
         }
     }
@@ -881,8 +881,79 @@ public class LoggingFragment extends Fragment {
         }
         ClipboardManager clipboard = (ClipboardManager) ctx.getSystemService(Context.CLIPBOARD_SERVICE);
         if (clipboard == null) return;
-        clipboard.setPrimaryClip(ClipData.newPlainText("InstaEclipse logs", text));
+        clipboard.setPrimaryClip(ClipData.newPlainText("Eclipse 2 logs", text));
         io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, R.string.logs_copied, Toast.LENGTH_SHORT).show();
+    }
+
+    /**
+     * Shares the complete log as a file, the same one "Save to storage" writes. As text a long log
+     * is too big to hand to another app, and Android ends this one for trying.
+     */
+    public void shareLogs() {
+        Context ctx = getContext();
+        if (ctx == null || saving) return;
+        // If we just kicked off ACTION_REQUEST_LOGS (e.g. Home -> "Send log"), wait for
+        // Instagram's mirror flush reply/timeout so export doesn't race a rewrite in progress.
+        if (waitingForInstagram) {
+            pendingShare = true;
+            setProgress(true);
+            return;
+        }
+        startShareExport();
+    }
+
+    private void startShareExport() {
+        Context ctx = getContext();
+        if (ctx == null || saving) return;
+        // An empty log is still worth sending: the release only records errors, and the header
+        // (versions, phone) is what a bug report needs first.
+        Context app = ctx.getApplicationContext();
+        Map<String, String> replies = new HashMap<>(liveReplies);
+        String companionTitle = getString(R.string.logs_export_companion_section);
+        saving = true;
+        setProgress(true);
+        exportExecutor.execute(() -> {
+            File written = logFileToShare(app, replies, companionTitle);
+            mainHandler.post(() -> {
+                saving = false;
+                if (!waitingForInstagram) setProgress(false);
+                Context now = getContext();
+                if (now == null) return;
+                if (written == null) {
+                    io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(now, R.string.logs_save_failed, Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                Uri file = androidx.core.content.FileProvider.getUriForFile(now,
+                        io.github.somilkhan.instaeclipse2.utils.update.UpdateInstaller.authority(now), written);
+                Intent send = new Intent(Intent.ACTION_SEND).setType(LogExport.MIME_TYPE)
+                        .putExtra(Intent.EXTRA_SUBJECT, getString(R.string.logs_share_subject))
+                        .putExtra(Intent.EXTRA_STREAM, file)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                send.setClipData(ClipData.newRawUri(null, file));
+                Ui.start(now, Intent.createChooser(send, getString(R.string.logs_share)));
+            });
+        });
+    }
+
+    /** Background thread. Writes the log to the cache, in place of the ones shared before; null if that failed. */
+    @Nullable
+    static File logFileToShare(Context app, Map<String, String> replies,
+                               String companionTitle) {
+        File dir = new File(app.getCacheDir(), "logs");
+        File[] old = dir.listFiles();
+        // An app may still be reading the last one, so keep those of the past hour.
+        if (old != null) for (File f : old) {
+            if (System.currentTimeMillis() - f.lastModified() > 3_600_000L) f.delete();
+        }
+        if (!dir.isDirectory() && !dir.mkdirs()) return null;
+        File file = new File(dir, LogExport.fileName(new Date(), TimeZone.getDefault()));
+        try (OutputStream raw = new FileOutputStream(file)) {
+            writeFullLog(app, raw, replies, companionTitle);
+            return file;
+        } catch (Exception e) {
+            android.util.Log.w("Eclipse 2", "[Logs] share failed", e);
+            return null;
+        }
     }
 
     // ---------------------------------------------------------------- save to storage
@@ -907,14 +978,13 @@ public class LoggingFragment extends Fragment {
         if (uri == null || ctx == null) return; // picker cancelled
         Context app = ctx.getApplicationContext();
         Map<String, String> replies = new HashMap<>(liveReplies);
-        Map<String, String> fromRoot = new HashMap<>(rootLogs);
         String companionTitle = getString(R.string.logs_export_companion_section);
         saving = true;
         setProgress(true);
         io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, R.string.logs_saving, Toast.LENGTH_SHORT).show();
         try {
             exportExecutor.execute(() -> {
-                boolean ok = writeFullLog(app, uri, replies, fromRoot, companionTitle);
+                boolean ok = writeFullLog(app, uri, replies, companionTitle);
                 mainHandler.post(() -> {
                     saving = false;
                     if (!waitingForInstagram) setProgress(false);
@@ -931,57 +1001,68 @@ public class LoggingFragment extends Fragment {
 
     /** Background thread. Streams every log source completely: no entry or size cap. */
     private static boolean writeFullLog(Context app, Uri uri, Map<String, String> replies,
-                                        Map<String, String> fromRoot, String companionTitle) {
+                                        String companionTitle) {
         try (OutputStream raw = app.getContentResolver().openOutputStream(uri, "wt")) {
             if (raw == null) return false;
-            OutputStream out = new java.io.BufferedOutputStream(raw, 64 * 1024);
-            LogExport.writeText(out, LogExport.header(deviceInfo(app), new Date(), TimeZone.getDefault()));
-            Map<String, Boolean> written = new HashMap<>();
-            File[] files = LogMirrorProvider.mirrorDir(app).listFiles((d, n) -> n.endsWith(".log"));
-            if (files != null) {
-                java.util.Arrays.sort(files);
-                for (File f : files) {
-                    String pkg = f.getName().substring(0, f.getName().length() - 4);
-                    if (f.length() == 0 && replies.get(pkg) == null) continue;
-                    LogExport.writeText(out, LogExport.sectionTitle("Instagram log [" + pkg + "]"));
-                    long n = 0;
-                    try (InputStream in = new FileInputStream(f)) {
-                        n = LogExport.copyAll(in, out);
-                    }
-                    if (n == 0) LogExport.writeText(out, replies.get(pkg));
-                    written.put(pkg, true);
-                }
-            }
-            for (Map.Entry<String, String> r : replies.entrySet()) {
-                if (written.containsKey(r.getKey()) || r.getValue() == null || r.getValue().isEmpty()) continue;
-                LogExport.writeText(out, LogExport.sectionTitle("Instagram log [" + r.getKey() + "] (live reply)"));
-                LogExport.writeText(out, r.getValue());
-                written.put(r.getKey(), true);
-            }
-            for (Map.Entry<String, String> r : fromRoot.entrySet()) {
-                if (written.containsKey(r.getKey()) || r.getValue() == null || r.getValue().isEmpty()) continue;
-                LogExport.writeText(out, LogExport.sectionTitle("Instagram log [" + r.getKey() + "] (read with root)"));
-                LogExport.writeText(out, r.getValue());
-            }
-            LogExport.writeText(out, LogExport.sectionTitle(companionTitle));
-            LogExport.writeText(out, Logging.getSnapshot());
-            out.flush();
+            writeFullLog(app, raw, replies, companionTitle);
             return true;
         } catch (Throwable t) {
-            android.util.Log.w("Eclipse2", "[Logs] save to storage failed", t);
+            android.util.Log.w("Eclipse 2", "[Logs] save to storage failed", t);
             return false;
         }
     }
 
+    private static void writeFullLog(Context app, OutputStream raw, Map<String, String> replies,
+                                     String companionTitle) throws java.io.IOException {
+        OutputStream out = new java.io.BufferedOutputStream(raw, 64 * 1024);
+        LogExport.writeText(out, LogExport.header(deviceInfo(app), new Date(), TimeZone.getDefault()));
+        Map<String, Boolean> written = new HashMap<>();
+        File[] files = LogMirrorProvider.mirrorDir(app).listFiles((d, n) -> n.endsWith(".log"));
+        if (files != null) {
+            java.util.Arrays.sort(files);
+            for (File f : files) {
+                String pkg = f.getName().substring(0, f.getName().length() - 4);
+                // Instagram truncates & rewrites the mirror on flush: retry briefly if 0 bytes.
+                for (int attempt = 0; attempt < 4 && f.length() == 0; attempt++) {
+                    try { Thread.sleep(120); } catch (InterruptedException ignored) { break; }
+                }
+                String reply = replies.get(pkg);
+                boolean hasReply = reply != null && !reply.isEmpty();
+                if (f.length() == 0 && !hasReply) continue;
+                LogExport.writeText(out, LogExport.sectionTitle("Instagram log [" + pkg + "]"));
+                long n = 0;
+                for (int readTry = 0; readTry < 3; readTry++) {
+                    try (InputStream in = new FileInputStream(f)) {
+                        n = LogExport.copyRedacted(in, out);
+                    }
+                    if (n > 0 || hasReply) break;
+                    try { Thread.sleep(120); } catch (InterruptedException ignored) { break; }
+                }
+                if (n == 0 && hasReply) LogExport.writeText(out, LogExport.redacted(reply));
+                written.put(pkg, true);
+            }
+        }
+        for (Map.Entry<String, String> r : replies.entrySet()) {
+            if (written.containsKey(r.getKey()) || r.getValue() == null || r.getValue().isEmpty()) continue;
+            LogExport.writeText(out, LogExport.sectionTitle("Instagram log [" + r.getKey() + "] (live reply)"));
+            LogExport.writeText(out, LogExport.redacted(r.getValue()));
+            written.put(r.getKey(), true);
+        }
+        LogExport.writeText(out, LogExport.sectionTitle(companionTitle));
+        LogExport.writeText(out, Logging.getSnapshot());
+        out.flush();
+    }
+
     private static LogExport.DeviceInfo deviceInfo(Context ctx) {
         LogExport.DeviceInfo info = new LogExport.DeviceInfo();
-        info.appVersionName = BuildConfig.VERSION_NAME;
+        info.appVersionName = io.github.somilkhan.instaeclipse2.utils.core.CompanionPrefs.version(ctx);
         info.appVersionCode = BuildConfig.VERSION_CODE;
         info.buildType = BuildConfig.BUILD_TYPE;
+        info.build = BuildConfig.GIT_SHA;
         info.checkedInstagram = io.github.somilkhan.instaeclipse2.utils.core.IgCompat.evidenceSummary();
         info.instagram = new ArrayList<>();
         PackageManager pm = ctx.getPackageManager();
-        for (String pkg : CommonUtils.SUPPORTED_PACKAGES) {
+        for (String pkg : io.github.somilkhan.instaeclipse2.utils.core.KnownInstagrams.all(ctx)) {
             try {
                 PackageInfo pi = pm.getPackageInfo(pkg, 0);
                 info.instagram.add(new LogExport.TargetApp(pkg, pi.versionName, pi.getLongVersionCode()));
@@ -1014,7 +1095,7 @@ public class LoggingFragment extends Fragment {
         CommonUtils.broadcastToInstagram(ctx, new Intent(CommonUtils.ACTION_CLEAR_LOGS));
         Logging.clear();
         liveReplies.clear();
-        rootLogs.clear();
+        pendingShare = false;
         Context app = ctx.getApplicationContext();
         try {
             loadExecutor.execute(() -> {
@@ -1038,10 +1119,7 @@ public class LoggingFragment extends Fragment {
     private final class LogAdapter extends RecyclerView.Adapter<LogAdapter.VH> {
         List<Entry> items = new ArrayList<>();
         int colorInfo, colorOk, colorWarn, colorError;
-        int containerInfo, containerOk, containerWarn, containerError;
-        int glassPillColor, glassPillStroke, glassLevelColor;
-        int rowMaterialColor;
-        boolean materialRows;
+        int rowColor;
 
         @SuppressWarnings("NotifyDataSetChanged")
         void setItems(List<Entry> list) {
@@ -1059,85 +1137,36 @@ public class LoggingFragment extends Fragment {
         @NonNull
         @Override
         public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            View row = LayoutInflater.from(parent.getContext())
-                    .inflate(R.layout.item_log_entry, parent, false);
-            VH holder = new VH(row);
-            if (materialRows) {
-                // Material mode: each entry is its own surfaceContainerLow card.
-                row.setBackground(holder.rowBg);
-                if (row.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
-                    ViewGroup.MarginLayoutParams lp =
-                            (ViewGroup.MarginLayoutParams) row.getLayoutParams();
-                    float d = parent.getResources().getDisplayMetrics().density;
-                    lp.setMarginStart(Math.round(2 * d));
-                    lp.setMarginEnd(Math.round(2 * d));
-                    lp.bottomMargin = Math.round(6 * d);
-                }
-            } else {
-                // Glass: translucent raised-glass row fill (12dp radius, no stroke);
-                // onBindViewHolder resets the colour on every bind.
-                row.setBackground(holder.rowBg);
-                holder.rowBg.setColor(glassPillColor);
-                holder.rowBg.setStroke(0, 0);
-            }
-            return holder;
+            return new VH(LayoutInflater.from(parent.getContext())
+                    .inflate(R.layout.item_log_entry, parent, false));
         }
 
         @Override
         public void onBindViewHolder(@NonNull VH holder, int position) {
             Entry e = items.get(position);
             holder.text.setText(e.display);
-            int fg;
-            int container;
-            String label;
+            int color;
+            int label;
             switch (e.kind) {
-                case KIND_ERROR: fg = colorError; container = containerError; label = "ERROR"; break;
-                case KIND_WARN: fg = colorWarn; container = containerWarn; label = "WARN"; break;
-                case KIND_OK: fg = colorOk; container = containerOk; label = "OK"; break;
-                default: fg = colorInfo; container = containerInfo; label = "INFO"; break;
+                case KIND_ERROR: color = colorError; label = R.string.log_level_error; break;
+                case KIND_WARN: color = colorWarn; label = R.string.log_level_warning; break;
+                case KIND_OK: color = colorOk; label = R.string.log_level_ok; break;
+                default: color = colorInfo; label = R.string.log_level_info; break;
             }
-            // Monochrome Glass: ERROR/WARN/OK rows read in ink (the label
-            // text carries the level); INFO stays grey. Material keeps the
-            // semantic colours. The pill background is already the grey
-            // glassPillColor in Glass (see below).
-            if (!materialRows && e.kind != KIND_INFO) fg = glassLevelColor;
-            holder.text.setTextColor(fg);
             holder.levelLabel.setText(label);
-            holder.levelLabel.setTextColor(fg);
-            holder.levelDot.setImageTintList(ColorStateList.valueOf(fg));
-            if (materialRows) {
-                holder.pillBg.setColor(container);
-                holder.pillBg.setStroke(0, 0);
-            } else {
-                // Glass level pill: translucent fill + hairline rim, semantic
-                // color stays on the dot and label only.
-                holder.pillBg.setColor(glassPillColor);
-                float pd = holder.itemView.getResources().getDisplayMetrics().density;
-                holder.pillBg.setStroke(Math.max(1, Math.round(0.75f * pd)), glassPillStroke);
-            }
-            if (materialRows) {
-                holder.rowBg.setColor(rowMaterialColor);
-            } else {
-                // Glass row fill, reset on every bind so a recycled row can never
-                // carry the previous row's (or Material's) colour.
-                holder.rowBg.setColor(glassPillColor);
-                holder.rowBg.setStroke(0, 0);
-            }
-            // Visible affordance: long-press opens a small menu with Copy, instead
-            // of a hidden instant copy nobody can discover.
+            holder.levelLabel.setTextColor(color);
+            // Visible affordance: long-press opens a 1.0 Material dialog with the entry and Copy.
             View.OnLongClickListener copyEntry = v -> {
-                PopupMenu menu = new PopupMenu(v.getContext(), v);
-                menu.getMenu().add(0, 1, 0, R.string.logs_copy);
-                menu.setOnMenuItemClickListener(item -> {
-                    copyLogEntry(v, e);
-                    return true;
-                });
-                menu.show();
+                GlassDialogs.builder(v.getContext())
+                        .setTitle(label)
+                        .setMessage(LogExport.redacted(e.full))
+                        .setNegativeButton(R.string.ig_dialog_cancel, null)
+                        .setPositiveButton(R.string.logs_copy, (d, w) -> copyLogEntry(v, e))
+                        .show();
                 return true;
             };
             holder.itemView.setOnLongClickListener(copyEntry);
             holder.text.setOnLongClickListener(copyEntry);
-            holder.pill.setOnLongClickListener(copyEntry);
             // TalkBack affordance: a custom "Copy" action on the row and its text,
             // so screen-reader users can copy an entry without long-pressing.
             View.AccessibilityDelegate copyDelegate = new View.AccessibilityDelegate() {
@@ -1168,23 +1197,15 @@ public class LoggingFragment extends Fragment {
         }
 
         final class VH extends RecyclerView.ViewHolder {
-            final GradientDrawable rowBg;
-            final GradientDrawable pillBg;
-            final LinearLayout pill;
-            final ImageView levelDot;
             final TextView levelLabel;
             final TextView text;
 
             VH(View row) {
                 super(row);
-                float d = row.getResources().getDisplayMetrics().density;
-                rowBg = new GradientDrawable();
-                rowBg.setCornerRadius(12 * d);
-                pillBg = new GradientDrawable();
-                pillBg.setCornerRadius(12 * d);
-                pill = row.findViewById(R.id.log_level_pill);
-                pill.setBackground(pillBg);
-                levelDot = row.findViewById(R.id.log_level_dot);
+                GradientDrawable bg = new GradientDrawable();
+                bg.setCornerRadius(12 * row.getResources().getDisplayMetrics().density);
+                bg.setColor(rowColor);
+                row.setBackground(bg);
                 levelLabel = row.findViewById(R.id.log_level_label);
                 text = row.findViewById(R.id.log_text);
             }

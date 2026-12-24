@@ -3,12 +3,26 @@ plugins {
 }
 
 // Short commit of the source this APK was built from ("unknown" outside a git checkout).
-// Shown in the first log line so a tester can tell which patch they are running.
+// Shown in the first log line so a tester can tell which patch they are running. "-edited" when the
+// app's files differ from that commit; tools/hook-verify/gate.py doesn't vouch for such a build.
 def gitShortSha = {
     try {
-        def proc = ['git', 'rev-parse', '--short', 'HEAD'].execute(null, rootDir)
-        proc.waitFor()
-        proc.exitValue() == 0 ? proc.text.trim() : 'unknown'
+        def git = { String... args -> def p = (['git'] + args.toList()).execute(null, rootDir); def t = p.text.trim(); p.waitFor() == 0 ? t : null }
+        def commit = git('rev-parse', '--short', 'HEAD')
+        commit == null ? 'unknown' : commit + (git('status', '--porcelain', '--', 'app', 'gradle', 'build.gradle', 'settings.gradle') ? '-edited' : '')
+    } catch (ignored) {
+        'unknown'
+    }
+}()
+
+// The last commit that changed how previews draw: card still pictures drawn by an older build stay
+// valid until then, so a new test build doesn't redraw every card (and stall the UI while it does).
+def artSha = {
+    try {
+        def paths = ['app/src/main/java/io/github/somilkhan/instaeclipse2/ui', 'app/src/main/java/io/github/somilkhan/instaeclipse2/mods/extras']
+        def p = (['git', 'log', '-1', '--format=%h', '--'] + paths).execute(null, rootDir); def t = p.text.trim()
+        def d = (['git', 'status', '--porcelain', '--'] + paths).execute(null, rootDir); def dirty = d.text.trim()
+        (p.waitFor() == 0 && t) ? t + (dirty ? '-edited' : '') : 'unknown'
     } catch (ignored) {
         'unknown'
     }
@@ -16,20 +30,48 @@ def gitShortSha = {
 
 android {
     namespace 'io.github.somilkhan.instaeclipse2'
-    compileSdk 34
-    buildFeatures { buildConfig true }
+    compileSdk 35
+    buildFeatures { buildConfig true; resValues true }
 
     defaultConfig {
         applicationId "io.github.somilkhan.instaeclipse2"
         minSdkVersion 28
         targetSdk 36
-        versionCode 28
-        versionName '1.0.1'
+        versionCode 103
+        versionName '1.0.2'
 
-        // Single source of truth for the GitHub "owner/name" of this project.
-        // Everything in code derives its links from RepoLinks, which reads this field.
+        // This project's own public GitHub repository, "owner/name" (see RepoLinks). Empty would hide
+        // the source rows, make no update requests unless UPDATE_URL is set, and send problem reports
+        // to the Telegram group instead of a new issue here.
+        // Never put an account here that the project doesn't control: updates come from it.
         buildConfigField "String", "GITHUB_REPO", "\"somilkhan/Eclipse-2\""
+        // Where updates are hosted, if not on GitHub: an https folder holding releases.json and
+        // the APKs it lists (see UpdateSource). Comes before GITHUB_REPO when both are set.
+        // Empty for Eclipse 2: updates come from the GitHub releases of GITHUB_REPO above. The old
+        // value (the mother repo's get.eclipsemods.com folder) served upstream builds and must not
+        // be offered to Eclipse 2 users.
+        buildConfigField "String", "UPDATE_URL", "\"\""
+        // Discord invite. Empty for now: the About and Help rows say "Coming soon" until it is set.
+        buildConfigField "String", "DISCORD_URL", '""'
+        // Over-the-air updates: the https folder holding updates.json, and the public keys that sign it.
+        // Either one empty = off. OTA_KEY holds two keys, "everyday,spare": either may sign (see docs/OTA.md).
+        // The private keys never go near this repository or the server.
+        // Empty for Eclipse 2 (deliberate): the mother repo's OTA server and signing keys that used
+        // to be here would offer upstream InstaEclipse OTA builds to Eclipse 2 users. Eclipse 2 has
+        // no OTA keys of its own yet; set both fields only when its own OTA server and keypair exist.
+        buildConfigField "String", "OTA_URL", '""'
+        buildConfigField "String", "OTA_KEY", '""'
+        // Over-the-air update number: -Pie.ota=1 is shown as OTA 1. It keeps counting up across
+        // app versions and is 0 in the installed app.
+        buildConfigField "int", "OTA_NUMBER", "${(project.findProperty('ie.ota') ?: '0') as int}"
+        // Also writes ModuleLog.probe lines to the log. On in debug and preview builds; they also have "Send log" on Home.
+        buildConfigField "boolean", "VERBOSE_LOG", "false"
         buildConfigField "String", "GIT_SHA", "\"${gitShortSha}\""
+        buildConfigField "String", "ART_SHA", "\"${artSha}\""
+        // Same stamp in code and texts, so code never reads the texts of another build (see I18n).
+        def buildStamp = "${versionCode}.${project.findProperty('ie.ota') ?: '0'}.${gitShortSha}"
+        buildConfigField "String", "STAMP", "\"${buildStamp}\""
+        resValue "string", "ie_build_stamp", buildStamp
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -58,11 +100,18 @@ android {
     }
 
     buildTypes {
-        // Debug builds use the release key too when it is available (CI), so a debug APK can be
-        // installed over a release one and back without a signature conflict. Without the key
-        // (local builds, pull requests from forks) Gradle's own debug key is used as before.
+        // Debug builds always have Gradle's own debug key (~/.android/debug.keystore), never the
+        // release one: they can be debugged by anyone with the phone on USB and trust the test
+        // update key, so one must not be able to replace a real install.
         debug {
-            if (releaseSigningReady) signingConfig signingConfigs.release
+            // Testers see "1.0.0 Debug" in About and in the menu inside Instagram, and it is in every log.
+            // Never an applicationIdSuffix: the module and Instagram find the app by its id.
+            versionNameSuffix ' Debug'
+            // The name under the icon; see src/debug/AndroidManifest.xml.
+            resValue "string", "app_label_debug", "Eclipse 2 Debug"
+            buildConfigField "boolean", "VERBOSE_LOG", "true"
+            // Test key: debug builds try updates from a folder on the phone (see ota/Ota.java).
+            buildConfigField "String", "OTA_KEY", '"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE+bg3RA5kbgAZzdiW7IPsqdwFDQRYfORl0BQfHlQv+M+bau2YX0knOM0usj3WODUqqScJ3ONUAh2GU25Kshauig=="'
         }
         release {
             if (releaseSigningReady) signingConfig signingConfigs.release
@@ -71,7 +120,19 @@ android {
             // protection. Enabling it later needs narrow keeps plus a full rerun of
             // the test/build/hook-verify gates on the minified artefact.
             minifyEnabled false
+            // The commit is in BuildConfig.GIT_SHA. This file differs between a clone and a worktree
+            // of the same commit, so the same source gave two different APKs.
+            vcsInfo.include false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        // For testers (a name can't start with "test"): the release with more in its log. Signed with the release key and trusting the real
+        // update keys, so it goes over a release and the next release goes over it. Not debuggable for that reason.
+        preview {
+            initWith release
+            matchingFallbacks = ['release']
+            versionNameSuffix ' Debug'
+            resValue "string", "app_label_debug", "Eclipse 2 Debug"
+            buildConfigField "boolean", "VERBOSE_LOG", "true"
         }
     }
 
@@ -101,12 +162,12 @@ android {
                     excludeTestsMatching "*.screenshots.CompanionA11yAuditTest"
                 }
             }
-            // Pass -Pie.screenshots=true to write PNGs to docs/screenshots/0.8.4/, or
-            // -Pie.screenshotSet=final to write them to docs/screenshots/0.8.4/final/.
+            // Pass -Pie.screenshots=true to write PNGs to build/screenshots/, or
+            // -Pie.screenshotSet=final to write them to build/screenshots/final/.
             if (project.hasProperty('ie.screenshots') || project.hasProperty('ie.screenshotSet')) {
                 def set = project.findProperty('ie.screenshotSet')
                 systemProperty 'instaeclipse.screenshotDir',
-                        rootProject.file('docs/screenshots/0.8.4' + (set ? '/' + set : '')).absolutePath
+                        rootProject.file('build/screenshots' + (set ? '/' + set : '')).absolutePath
             }
             systemProperty 'robolectric.pixelCopyRenderMode', 'hardware'
             // Robolectric's RenderEffect doesn't really blur: screenshots use the CPU blur path
@@ -131,6 +192,16 @@ android {
     }
 }
 
+// The same launcher name as a debug build.
+android.sourceSets.preview.manifest.srcFile 'src/debug/AndroidManifest.xml'
+
+// A tester build counts as the version before the release, so phones with one are offered the release.
+androidComponents {
+    onVariants(selector().withBuildType('preview')) { variant ->
+        variant.outputs.each { it.versionCode.set(android.defaultConfig.versionCode - 1) }
+    }
+}
+
 dependencies {
     // Core Android dependencies
     implementation libs.appcompat
@@ -141,20 +212,23 @@ dependencies {
     implementation libs.documentfile
     implementation libs.dynamicanimation
     implementation libs.osmdroid
+    // Default links without root: runs two `pm` commands with adb's rights.
+    implementation 'dev.rikka.shizuku:api:13.1.5'
+    implementation 'dev.rikka.shizuku:provider:13.1.5'
     // Liquid Glass (MIT, View system): lens refraction tab bar, scroll-edge blur, glass buttons (API 33+).
     implementation libs.liquidglass
 
-    // Non-root patcher (GPLv3, same license as this project): official LSPatch v1.2-487
+    // Non-root patcher (GPLv3, same license as this project): official LSPatch v1.2-492
     // release jar with gson classes stripped (already provided by libs.gson above), so
     // the embedded loader/keystore assets ride along as classpath resources. No Maven or
-    // JitPack module exists for the patch library; see docs/PATCHER_DESIGN.md.
-    implementation files('libs/lspatch-v1.2-487-patcher.jar')
+    // JitPack module exists for the patch library.
+    implementation files('libs/lspatch-v1.2-492-patcher.jar')
 
     // External library for shared preferences
     implementation libs.fileprefs
     // Testing dependencies
     testImplementation libs.junit
-    // Test-only: Robolectric native-graphics renders of the companion screens (docs/screenshots).
+    // Test-only: Robolectric native-graphics renders of the companion screens.
     testImplementation 'org.robolectric:robolectric:4.14.1'
     // Robolectric's pinned conscrypt (2.5.2) ships no linux-aarch_64 native; 2.6.0 does.
     // Forcing one consistent version keeps Java classes and JNI natives matched.
@@ -165,7 +239,9 @@ dependencies {
     androidTestImplementation libs.espresso.core.v361
 
     // libxposed API 102 is supplied by the framework at runtime.
-    compileOnly 'io.github.libxposed:api:102.0.0'
+    // An over-the-air build brings its own copy, because it can't link to the framework's (see HostBridge).
+    if (((project.findProperty('ie.ota') ?: '0') as int) > 0) implementation files('libs/modern/libxposed-api-102.0.0.jar')
+    else compileOnly 'io.github.libxposed:api:102.0.0'
     // Same pinned artifact on the JVM test classpath, for the adapter contract tests.
     testImplementation 'io.github.libxposed:api:102.0.0'
 

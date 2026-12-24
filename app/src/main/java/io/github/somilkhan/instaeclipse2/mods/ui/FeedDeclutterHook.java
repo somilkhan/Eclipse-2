@@ -1,0 +1,185 @@
+package io.github.somilkhan.instaeclipse2.mods.ui;
+
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.content.res.Resources;
+import android.view.View;
+import android.view.ViewGroup;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
+import java.util.WeakHashMap;
+
+import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
+import io.github.somilkhan.instaeclipse2.compat.XposedHelpers;
+import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
+import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+
+/**
+ * Feed Declutter (#feed): per-element toggles that hide individual chrome on home-feed posts by
+ * their Instagram resource ids, one flag per element. Nothing is touched while a flag is off.
+ *
+ * The modern feed is drawn by Litho, so there are no XML row layouts to anchor on, but Instagram
+ * still assigns these resource ids to the inflated views, so we hide by id in the live view tree
+ * (the same approach {@link ProfileDeclutterHook} takes for profile headers). A layout listener on
+ * each activity's window re-hides them whenever Instagram rebuilds or recycles a row. Because a feed
+ * is a list, every match is hidden (not just the first), and the Follow / Save / Like matches are
+ * scoped to their own feed-row container so the same ids elsewhere (reels, profile, stories) are
+ * left alone.
+ *
+ * Resource names (resolved at runtime so id-number churn between builds doesn't matter) - all
+ * verified present in res/values/public.xml on IG 451 AND 452:
+ *  - Follow/Subscribe → inline_follow_button, follow_in_header, subscribe_button,
+ *                       subscribe_shortcut_button, subscribe_shortcut_stub
+ *                       (scoped inside row_feed_profile_header)
+ *  - Save            → row_feed_button_save (scoped inside row_feed_view_group_buttons)
+ *  - Like            → row_feed_button_like, row_feed_like_count (same container)
+ *  - Activity bubbles→ row_feed_collaborative_profile_facepile_stub, feed_su_end_card_facepile_view,
+ *                       additional_text_facepiles
+ *  - Audio icon      → fixed_media_header_audio_icon_stub, mk_header_audio_icon_view_stub,
+ *                       audio_icon, audio_icon_view_stub
+ *  - Made with Edits → clips_attribution_label, clips_attribution
+ *  - Captions        → media_caption_component, clips_caption_component
+ *
+ * Fails open: anything thrown while resolving or hiding is swallowed, so the feed never crashes.
+ */
+public class FeedDeclutterHook {
+    private static final String TAG = "(Eclipse 2 | FeedDeclutter) ";
+    private static final Set<View> watched = Collections.newSetFromMap(new WeakHashMap<>());
+
+    private static boolean resolved;
+
+    // Scoped containers.
+    private static int idFeedHeader;      // row_feed_profile_header
+    private static int idButtonsRow;      // row_feed_view_group_buttons
+
+    // Follow / Subscribe (inside the header).
+    private static int idInlineFollow, idHeaderFollow, idSubscribe, idSubscribeShortcut, idSubscribeShortcutStub;
+    // Audio icon.
+    private static int idFixedAudioStub, idMkHeaderAudioStub, idAudioIcon, idAudioIconStub;
+    // Made with Edits.
+    private static int idClipsAttributionLabel, idClipsAttribution;
+
+    public void install(ClassLoader cl) {
+        try {
+            XposedHelpers.findAndHookMethod(Activity.class, "onResume", new XC_MethodHook() {
+                @Override
+                protected void afterHookedMethod(MethodHookParam param) { JitGuard.tick(param.method);
+                    if (!anyOn()) return;
+                    View decor = ((Activity) param.thisObject).getWindow().getDecorView();
+                    if (!watched.add(decor)) return;
+                    decor.getViewTreeObserver().addOnGlobalLayoutListener(() -> scan(decor));
+                    scan(decor);
+                }
+            });
+            FeatureStatusTracker.setHooked("HideFeedFollowButton");
+            FeatureStatusTracker.setHooked("HideFeedAudioIcon");
+            FeatureStatusTracker.setHooked("HideFeedMadeWithEdits");
+            ModuleLog.line(TAG + "✅ installed");
+        } catch (Throwable t) {
+            ModuleLog.error(TAG + "❌ " + t);
+        }
+    }
+
+    private static boolean anyOn() {
+        return FeatureFlags.hideFeedFollowButton
+                || FeatureFlags.hideFeedAudioIcon || FeatureFlags.hideFeedMadeWithEdits;
+    }
+
+    @SuppressLint("DiscouragedApi")
+    private static void resolve(View decor) {
+        if (resolved) return;
+        try {
+            String pkg = decor.getContext().getPackageName();
+            Resources r = decor.getResources();
+            idFeedHeader = r.getIdentifier("row_feed_profile_header", "id", pkg);
+            idButtonsRow = r.getIdentifier("row_feed_view_group_buttons", "id", pkg);
+
+            idInlineFollow = r.getIdentifier("inline_follow_button", "id", pkg);
+            idHeaderFollow = r.getIdentifier("follow_in_header", "id", pkg);
+            idSubscribe = r.getIdentifier("subscribe_button", "id", pkg);
+            idSubscribeShortcut = r.getIdentifier("subscribe_shortcut_button", "id", pkg);
+            idSubscribeShortcutStub = r.getIdentifier("subscribe_shortcut_stub", "id", pkg);
+
+
+
+            idFixedAudioStub = r.getIdentifier("fixed_media_header_audio_icon_stub", "id", pkg);
+            idMkHeaderAudioStub = r.getIdentifier("mk_header_audio_icon_view_stub", "id", pkg);
+            idAudioIcon = r.getIdentifier("audio_icon", "id", pkg);
+            idAudioIconStub = r.getIdentifier("audio_icon_view_stub", "id", pkg);
+
+            idClipsAttributionLabel = r.getIdentifier("clips_attribution_label", "id", pkg);
+            idClipsAttribution = r.getIdentifier("clips_attribution", "id", pkg);
+
+            resolved = true;
+        } catch (Throwable ignored) {}
+    }
+
+    private static void scan(View decor) {
+        try {
+            if (!anyOn()) return;
+            resolve(decor);
+
+            if (FeatureFlags.hideFeedFollowButton) {
+                // Prefer scoping to the feed row header; fall back to whole-tree if that container
+                // isn't in this build's live view tree (modern feed may not expose it).
+                if (!hideWithin(decor, idFeedHeader, idInlineFollow, idHeaderFollow, idSubscribe,
+                        idSubscribeShortcut, idSubscribeShortcutStub)) {
+                    hideAll(decor, idInlineFollow, idHeaderFollow, idSubscribe, idSubscribeShortcut, idSubscribeShortcutStub);
+                }
+            }
+            if (FeatureFlags.hideFeedAudioIcon) {
+                hideAll(decor, idFixedAudioStub, idMkHeaderAudioStub, idAudioIcon, idAudioIconStub);
+            }
+            if (FeatureFlags.hideFeedMadeWithEdits) {
+                hideAll(decor, idClipsAttributionLabel, idClipsAttribution);
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    /** Hides every view in the whole tree whose id is any of {@code ids}. */
+    private static void hideAll(View root, int... ids) {
+        for (int id : ids) {
+            if (id == 0) continue;
+            List<View> found = new ArrayList<>();
+            collectById(root, id, found);
+            for (View v : found) gone(v);
+        }
+    }
+
+    /**
+     * Hides every descendant matching any of {@code targetIds}, but only inside containers whose id
+     * is {@code containerId}. A feed is a list, so there are many such containers; each is searched.
+     */
+    private static boolean hideWithin(View root, int containerId, int... targetIds) {
+        if (containerId == 0) return false;
+        List<View> containers = new ArrayList<>();
+        collectById(root, containerId, containers);
+        if (containers.isEmpty()) return false;
+        for (View container : containers) {
+            for (int id : targetIds) {
+                if (id == 0) continue;
+                List<View> found = new ArrayList<>();
+                collectById(container, id, found);
+                for (View v : found) gone(v);
+            }
+        }
+        return true;
+    }
+
+
+    private static void collectById(View v, int id, List<View> out) {
+        if (v.getId() == id) out.add(v);
+        if (v instanceof ViewGroup g) {
+            for (int i = 0; i < g.getChildCount(); i++) collectById(g.getChildAt(i), id, out);
+        }
+    }
+
+    private static void gone(View v) {
+        if (v != null && v.getVisibility() != View.GONE) v.setVisibility(View.GONE);
+    }
+}

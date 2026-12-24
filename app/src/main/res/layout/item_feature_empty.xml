@@ -2,35 +2,23 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:minHeight="180dp"
     android:orientation="vertical"
-    android:gravity="center"
-    android:paddingStart="@dimen/space_32"
-    android:paddingEnd="@dimen/space_32"
-    android:paddingTop="@dimen/space_24"
-    android:paddingBottom="@dimen/space_24">
-
-    <ImageView
-        android:layout_width="72dp"
-        android:layout_height="72dp"
-        android:layout_marginBottom="@dimen/space_12"
-        android:contentDescription="@null"
-        android:src="@drawable/sticker_search_empty" />
+    android:paddingHorizontal="4dp"
+    android:paddingVertical="24dp">
 
     <TextView
         android:id="@+id/empty_title"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:textAppearance="?attr/textAppearanceTitleLarge"
-        android:textColor="?attr/colorOnSurface" />
+        android:textAlignment="viewStart"
+        android:textAppearance="@style/TextAppearance.IE.M3.Status" />
 
     <TextView
         android:id="@+id/empty_body"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_8"
-        android:gravity="center"
-        android:textAppearance="?attr/textAppearanceBodySmall"
+        android:layout_marginTop="6dp"
+        android:textAlignment="viewStart"
+        android:textAppearance="@style/TextAppearance.IE.M3.Note"
         android:textColor="?attr/colorOnSurfaceVariant" />
 </LinearLayout>

@@ -6,16 +6,20 @@ import java.util.List;
 import org.junit.Test;
 
 public class ReleaseParserTest {
-    static final String R = "https://github.com/somilkhan/Eclipse-2/releases";
+    @org.junit.Before public void withRepo() { io.github.somilkhan.instaeclipse2.utils.core.RepoForTests.set("example/app"); UpdateSource.setForTest(""); }
+
+    @org.junit.After public void thisBuildsRepo() { io.github.somilkhan.instaeclipse2.utils.core.RepoForTests.reset(); UpdateSource.setForTest(null); }
+
+    static final String R = "https://github.com/example/app/releases";
     static String rel(String tag, boolean pre, boolean draft, String assets) {
-        return "{\"tag_name\":\"" + tag + "\",\"name\":\"Eclipse 2 " + tag + "\",\"prerelease\":" + pre + ",\"draft\":" + draft
+        return "{\"tag_name\":\"" + tag + "\",\"name\":\"InstaEclipse " + tag + "\",\"prerelease\":" + pre + ",\"draft\":" + draft
                 + ",\"html_url\":\"" + R + "/tag/" + tag + "\",\"body\":\"## Fixes\\n- one\",\"assets\":[" + assets + "]}";
     }
     static String asset(String name, String url, long size) {
         return "{\"name\":\"" + name + "\",\"size\":" + size + ",\"browser_download_url\":\"" + url + "\"}";
     }
     static String apk(String tag) {
-        String n = "Eclipse2-" + tag + ".apk";
+        String n = "InstaEclipse-" + tag + ".apk";
         return asset(n, R + "/download/" + tag + "/" + n, 17306500) + "," + asset(n + ".sha256", R + "/download/" + tag + "/" + n + ".sha256", 86);
     }
 
@@ -24,7 +28,7 @@ public class ReleaseParserTest {
         assertEquals(1, l.size());
         ReleaseInfo r = l.get(0);
         assertEquals("0.9.1", r.version);
-        assertEquals("Eclipse2-v0.9.1.apk", r.apkName);
+        assertEquals("InstaEclipse-v0.9.1.apk", r.apkName);
         assertTrue(r.installable());
         assertEquals(17306500, r.apkSize);
         assertTrue(r.sha256Url.endsWith(".apk.sha256"));
@@ -37,6 +41,12 @@ public class ReleaseParserTest {
         assertEquals("0.9.1", l.get(0).version);
     }
 
+    @Test public void anEmptyListIsAnAnswerButAnotherPageIsNot() {
+        assertTrue(ReleaseParser.isList("[]\n"));
+        for (String no : new String[]{null, "", "<html>Sign in to this Wi-Fi</html>", "{\"message\":\"Not found\"}"})
+            assertFalse(String.valueOf(no), ReleaseParser.isList(no));
+    }
+
     @Test public void malformedJsonNeverThrows() {
         assertTrue(ReleaseParser.parse("{not json").isEmpty());
         assertTrue(ReleaseParser.parse("{\"message\":\"API rate limit exceeded\"}").isEmpty());
@@ -44,7 +54,7 @@ public class ReleaseParserTest {
     }
 
     @Test public void foreignAssetHostsAreIgnored() {
-        String bad = asset("Eclipse2.apk", "https://evil.example/Eclipse2.apk", 1) + "," + asset("Eclipse2.apk.sha256", "http://github.com/x.sha256", 1);
+        String bad = asset("InstaEclipse.apk", "https://evil.example/InstaEclipse.apk", 1) + "," + asset("InstaEclipse.apk.sha256", "http://github.com/x.sha256", 1);
         ReleaseInfo r = ReleaseParser.parse("[" + rel("v2.0.0", false, false, bad) + "]").get(0);
         assertNull(r.apkUrl);
         assertFalse(r.installable());
@@ -63,15 +73,30 @@ public class ReleaseParserTest {
         assertEquals(1, ReleaseParser.forChannel(l, false).size());
         assertTrue(ReleaseParser.isNewer(ReleaseParser.latest(l, false), "0.9.0"));
         assertFalse(ReleaseParser.isNewer(ReleaseParser.latest(l, false), "0.9.1"));
+        assertFalse("a debug build isn't older than its release", ReleaseParser.isNewer(ReleaseParser.latest(l, false), "0.9.1 Debug"));
+        assertTrue(ReleaseParser.isNewer(ReleaseParser.latest(l, false), "0.9.0 Debug"));
         assertNull(ReleaseParser.latest(ReleaseParser.parse("[]"), true));
+    }
+
+    @Test public void versionCodeDecidesWhenTheListNamesOne() {
+        String old = rel("v1.0.0", false, false, apk("v1.0.0")), coded = old.replaceFirst("\\{", "{\"version_code\":101,");
+        ReleaseInfo r = ReleaseParser.latest(ReleaseParser.parse("[" + old + "," + coded + "]"), false);
+        assertEquals(101, r.versionCode);
+        assertTrue("replaced under the same name", ReleaseParser.isNewer(r, "1.0.0", 100));
+        assertFalse(ReleaseParser.isNewer(r, "1.0.0", 101));
+        assertTrue("the tester build gets the release", ReleaseParser.isNewer(r, "1.0.0 Debug", 100));
+        assertFalse("a tester build's name isn't a version number", ReleaseParser.isNewer(r, "1.0.0 Debug", 102));
+        assertTrue("no code in the list: the name decides", ReleaseParser.isNewer(ReleaseParser.parse("[" + old + "]").get(0), "0.8.3", 24));
+        for (String odd : new String[] { "-5", "1.5", "true", "{}", "99999999999999999999" })
+            assertEquals(0, ReleaseParser.parse("[" + coded.replace(":101,", ":" + odd + ",") + "]").get(0).versionCode);
     }
 
     @Test public void sha256Formats() {
         String h = "44341d8603cf4df745aa3d05d5b36e7719b4fecd07b9e291f82698e05781cf99";
-        assertEquals(h, ReleaseParser.parseSha256(h + "  Eclipse2-v0.9.1.apk\n", "Eclipse2-v0.9.1.apk"));
-        assertEquals(h, ReleaseParser.parseSha256(h.toUpperCase() + " *Eclipse2-v0.9.1.apk", "Eclipse2-v0.9.1.apk"));
+        assertEquals(h, ReleaseParser.parseSha256(h + "  InstaEclipse-v0.9.1.apk\n", "InstaEclipse-v0.9.1.apk"));
+        assertEquals(h, ReleaseParser.parseSha256(h.toUpperCase() + " *InstaEclipse-v0.9.1.apk", "InstaEclipse-v0.9.1.apk"));
         assertEquals(h, ReleaseParser.parseSha256(h, "x.apk"));
-        assertNull(ReleaseParser.parseSha256(h + "  other.apk", "Eclipse2-v0.9.1.apk"));
+        assertNull(ReleaseParser.parseSha256(h + "  other.apk", "InstaEclipse-v0.9.1.apk"));
         assertNull(ReleaseParser.parseSha256("not a hash", "a.apk"));
         assertNull(ReleaseParser.parseSha256(null, "a.apk"));
     }

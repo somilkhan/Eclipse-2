@@ -2,9 +2,9 @@
 <resources>
     <!-- Logs tab (0.8) -->
     <string name="logs_filter_all">Tất cả</string>
-    <string name="logs_filter_hooked">Thành công ✅</string>
-    <string name="logs_filter_errors">Lỗi ❌</string>
-    <string name="logs_filter_warnings">Cảnh báo ⚠️</string>
+    <string name="logs_filter_hooked">Thành công</string>
+    <string name="logs_filter_errors">Lỗi</string>
+    <string name="logs_filter_warnings">Cảnh báo</string>
     <string name="logs_filter_count">%1$s · %2$d</string>
     <string name="logs_refresh">Làm mới</string>
     <string name="logs_copy">Sao chép</string>
@@ -15,7 +15,7 @@
     <string name="logs_status_saved">Nhật ký đã lưu · Instagram không chạy</string>
     <string name="logs_status_none">Chưa cài ứng dụng Instagram được hỗ trợ</string>
     <string name="logs_empty_title">Chưa có nhật ký</string>
-    <string name="logs_empty_body">Hãy mở Instagram một lần khi Eclipse 2 đã được bật trong LSPosed, rồi quay lại đây và nhấn Làm mới. Nhật ký của Instagram được tự động lưu tại đây, kể cả sau khi Instagram đã đóng.</string>
+    <string name="logs_empty_body">Hãy mở Instagram một lần khi Eclipse 2 đã được bật trong Vector, rồi quay lại đây và nhấn Làm mới. Nhật ký của Instagram được tự động lưu tại đây, kể cả sau khi Instagram đã đóng.</string>
     <string name="logs_empty_filter_title">Không có mục nào khớp với bộ lọc này</string>
     <string name="logs_empty_filter_body">Chuyển về Tất cả để xem mọi mục.</string>
     <string name="logs_nothing_to_copy">Không có nhật ký để sao chép</string>
@@ -27,4 +27,8 @@
     <string name="logs_saving">Đang lưu toàn bộ nhật ký…</string>
     <string name="logs_saved">Đã lưu nhật ký</string>
     <string name="logs_save_failed">Không thể lưu nhật ký</string>
+    <string name="logs_status_updated">Đã cập nhật · %1$s</string>
+    <string name="logs_status_updated_only">Đã cập nhật</string>
+    <string name="logs_empty_release_title">Không có sự cố nào được ghi lại</string>
+    <string name="logs_empty_release_body">Phiên bản này chỉ ghi lại lỗi. Nếu có gì sai trong Instagram, nó sẽ hiện ở đây. Nhấn Làm mới để kiểm tra lại.</string>
 </resources>

@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -38,13 +37,13 @@ public class HideSuggestedFeedItemsHook {
     // nested one level down) and the suggested-account rows. Every name was
     // verified present in IG 457's feed-item kind enum (the enum class's
     // <clinit> pairs each JSON key with this constant name).
-    // Threads kinds are deliberately absent — they keep their own flag and
-    // slot check below — as are MEDIA / MIXED_UNCONNECTED and every other
+    // Threads kinds are deliberately absent - they keep their own flag and
+    // slot check below - as are MEDIA / MIXED_UNCONNECTED and every other
     // kind.
     //
     // A kind match alone NEVER nulls a unit. EXPLORE_STORY is also the kind
-    // of regular explore-feed units — a cold first page can be EXPLORE_STORY
-    // throughout — so nulling on the kind alone emptied the whole feed (no
+    // of regular explore-feed units - a cold first page can be EXPLORE_STORY
+    // throughout - so nulling on the kind alone emptied the whole feed (no
     // bound views, pagination never triggered, skeleton forever). A unit is
     // nulled only when the kind matches AND an inner positive marker is
     // present: the mark Instagram itself puts on the post
@@ -77,29 +76,6 @@ public class HideSuggestedFeedItemsHook {
                     "mixed_unconnected", "recommended_in_feed_recs", "explore_story",
                     "explore_unconnected", "recommended_end_of_feed_recs")));
 
-    // Bounded search for the unit's Media. IG 457 returns variant wrappers for
-    // most units, and the Media is not always exactly one level below the
-    // hooked result (a wrapper payload can hold another payload that holds the
-    // post). The walk never enters Media/User, skips scalars and collections,
-    // stops after MAX_MEDIA_SEARCH_NODES objects and MAX_MEDIA_SEARCH_DEPTH
-    // levels, so a cyclic or very large object graph cannot hang the parser
-    // hook. Missing the Media only weakens the predicate (it passes the unit
-    // through), so a bounded miss is the safe answer.
-    private static final int MAX_MEDIA_SEARCH_DEPTH = 3;
-    private static final int MAX_MEDIA_SEARCH_NODES = 64;
-
-    // Text markers of a suggested unit. Instagram labels the header of a
-    // suggested post "Suggested for you" / "Suggested Photo by ..." and names
-    // the unconnected origin in a source field. Captions can also start with
-    // "Suggested", so a Media's own strings only count with the exact
-    // accessibility shape ("Suggested Photo/Reel by ..."), never a bare
-    // prefix; strings of the unit's other payload objects may be any
-    // "Suggested ..." title. Long strings are ignored: a title is short, a
-    // caption is not.
-    private static final String SUGGESTED_MEDIA_PHOTO = "suggested photo by";
-    private static final String SUGGESTED_MEDIA_REEL = "suggested reel by";
-    private static final int MAX_SUGGESTED_TEXT_LENGTH = 96;
-
     // Safety valve (feed-empty guard), above every suggestion rule and always
     // on: after this many suggestion nulls in a row with no intervening
     // pass-through unit, the rest of the burst passes untouched for
@@ -117,26 +93,28 @@ public class HideSuggestedFeedItemsHook {
             Collections.newSetFromMap(new ConcurrentHashMap<>());
 
     // "has_liked" getter: Media.()Boolean on IG 447+, LiveTreeMediaDict.()Boolean on <= 446 (436)
-    // — reached through the Media field of that type. Resolved once at install (#249).
+    // - reached through the Media field of that type. Resolved once at install (#249).
     private static volatile Method hasLikedGetter;
     /** IG 458+: no typed getter; read "has_liked" through the model's generic accessor. */
     private static volatile Class<?> hashedMediaClass;
 
     /**
      * Per-result-class reflection shape, resolved once per class (2.11 cache).
-     * {@code verifiedUnion} is the type guard (2.6) of the post/Threads/liked
-     * rules: only the FeedItem union class declares both Media-typed slots and
-     * Threads/TextApp-typed slots. On IG 457 the hooked parser returns variant
-     * wrapper objects for most units, so unverified result types are only
-     * touched by the suggestion rule, which requires positive evidence.
-     * {@code allFields} caches every accessible declared field for the bounded
-     * nested-Media search (suggestion and liked checks) and the text/marker
-     * scan. {@code enumFields} caches the instance enum-typed slots (the item's
-     * kind lives in one of them); a value whose constant name is in
-     * {@link #SUGGESTION_KINDS} is only the first gate (see
-     * {@link #suggestionEvidence}). The kind alone never nulls a unit; any
-     * other value, a null slot or a reflection failure falls through to the
-     * checks below untouched.
+     * {@code verifiedUnion} is the type guard (2.6): only the FeedItem union
+     * class declares both Media-typed slots and Threads/TextApp-typed slots.
+     * On IG 457 the hooked parser returns variant wrapper objects for most
+     * units (Media nested inside them), so any unverified result type must
+     * pass through untouched - never null it. {@code allFields} caches every
+     * accessible declared field for the one-level nested-Media search the
+     * liked-post check uses on wrapper-form units (same one-level field
+     * unwrap already used inside {@code isLiked}). {@code enumFields} caches
+     * the instance enum-typed slots (the item's kind lives in one of them);
+     * a value whose constant name is in {@link #SUGGESTION_KINDS} is only the
+     * first gate - a suggested post additionally needs Instagram's own
+     * suggestion mark on its Media ({@code suggestionMarker}), and a
+     * suggested-account row additionally needs no Media at all. The kind
+     * alone never nulls a unit; any other value, a null slot or a reflection
+     * failure falls through to the checks below untouched.
      */
     private static final class FeedItemShape {
         final boolean verifiedUnion;
@@ -172,13 +150,13 @@ public class HideSuggestedFeedItemsHook {
         List<Field> enumFields = new ArrayList<>();
         for (Field f : clazz.getDeclaredFields()) {
             String typeName = f.getType().getSimpleName();
-            boolean isMedia = typeName.equals("Media");
+            boolean isMedia = typeName.equals("Media") || IgModels.isMediaClass(f.getType().getName());
             // Instance enum slots only: the kind fields. Static enum slots
             // would be the constants of some other enum, never this item's kind.
             boolean isEnumKind = !Modifier.isStatic(f.getModifiers())
                     && Enum.class.isAssignableFrom(f.getType());
             // Threads-in-feed cross-promo unit types (ThreadsInFeedUnit...,
-            // TextApp...UnitDictImpl, XDTTextApp...UnitDictImpl) — matched by
+            // TextApp...UnitDictImpl, XDTTextApp...UnitDictImpl) - matched by
             // simple name since these are stable, unobfuscated GraphQL-generated
             // class names, unlike the surrounding obfuscated field names.
             boolean isThreadsUnit = typeName.contains("Threads")
@@ -201,37 +179,15 @@ public class HideSuggestedFeedItemsHook {
 
     /**
      * The name of the item's suggestion kind, or null: the first enum slot
-     * whose constant name is in {@link #SUGGESTION_KINDS}, checked on the
-     * hooked result first and then one level down in its wrapper payload.
-     * This is only the gate — it never nulls a unit by itself (see the call
-     * site and {@link #suggestionEvidence}). Null values, non-matching kinds
-     * (MEDIA and the union's other enum slots included) and reflection
-     * failures all answer null.
+     * whose constant name is in {@link #SUGGESTION_KINDS}. This is only the
+     * gate - it never nulls a unit by itself (see the call site). Null
+     * values, non-matching kinds (MEDIA and the union's other enum slots
+     * included) and reflection failures all answer null.
      */
     private static String suggestionKindName(Object result, FeedItemShape shape) {
-        String direct = suggestionKindIn(result, shape);
-        if (direct != null) return direct;
-        // Wrapper-form units keep the FeedItem kind in a payload field rather
-        // than on the hooked result itself. Reading it there lets the same
-        // predicates apply to wrappers; a kind alone still never nulls.
-        for (Field f : shape.allFields) {
-            Object nested;
-            try {
-                nested = f.get(result);
-            } catch (Throwable ignored) {
-                continue;
-            }
-            if (!isWrapperNode(nested)) continue;
-            String kind = suggestionKindIn(nested, shapeFor(nested.getClass()));
-            if (kind != null) return kind;
-        }
-        return null;
-    }
-
-    private static String suggestionKindIn(Object target, FeedItemShape shape) {
         for (Field f : shape.enumFields) {
             try {
-                Object value = f.get(target);
+                Object value = f.get(result);
                 if (value instanceof Enum<?> kind && SUGGESTION_KINDS.contains(kind.name())) {
                     return kind.name();
                 }
@@ -247,29 +203,24 @@ public class HideSuggestedFeedItemsHook {
      * "recommended_" prefix or an "_unconnected" suffix), or its
      * is_ayf_media flag set. Both fields were verified on IG 457's Media
      * (typed getters reading exactly these field-name hashes). A post whose
-     * values cannot be read (no accessor, unset field) answers null — the
+     * values cannot be read (no accessor, unset field) answers null - the
      * caller then passes the unit through untouched (fail-safe).
      */
     private static String suggestionMarker(Object media) {
         if (media == null) return null;
         try {
             String source = IgModels.readString(media, "inventory_source");
-            Boolean ayfMedia = IgModels.readBoolean(media, "is_ayf_media");
-            return suggestionMarkerName(source, ayfMedia);
+            if (source != null) {
+                String s = source.trim().toLowerCase(Locale.ROOT);
+                if (UNCONNECTED_SOURCES.contains(s) || s.startsWith("recommended_")
+                        || s.endsWith("_unconnected")) {
+                    return "inventory_source=" + s;
+                }
+            }
+            if (Boolean.TRUE.equals(IgModels.readBoolean(media, "is_ayf_media"))) {
+                return "is_ayf_media=true";
+            }
         } catch (Throwable ignored) {}
-        return null;
-    }
-
-    /**
-     * Pure marker decision: a source Instagram counts as unconnected (the
-     * exact set, a "recommended_" prefix or an "_unconnected" suffix), else
-     * the is_ayf_media flag. Null for anything else, unreadable values
-     * included (fail-safe: the caller keeps the unit).
-     */
-    static String suggestionMarkerName(String source, Boolean ayfMedia) {
-        String s = unconnectedSourceName(source);
-        if (s != null) return "inventory_source=" + s;
-        if (Boolean.TRUE.equals(ayfMedia)) return "is_ayf_media=true";
         return null;
     }
 
@@ -289,8 +240,8 @@ public class HideSuggestedFeedItemsHook {
     }
 
     /**
-     * Accounts for one suggestion null about to happen. Returns false —
-     * pass the unit through untouched instead — while the safety valve is
+     * Accounts for one suggestion null about to happen. Returns false - 
+     * pass the unit through untouched instead - while the safety valve is
      * latched, and trips the valve (with a WARNING log) when
      * {@link #MAX_CONSECUTIVE_SUGGESTION_NULLS} nulls already happened in a
      * row. The first null of each kind+marker pair logs a diagnostic line
@@ -337,78 +288,12 @@ public class HideSuggestedFeedItemsHook {
     }
 
     /**
-     * Bounded nested Media search for wrapper-form units: breadth-first over
-     * the accessible fields, returning the first Media-typed slot value found
-     * on a descendant. Same slot criterion as the direct scan. Media/User
-     * values are never entered, scalars and collections are skipped, and the
-     * walk is capped ({@link #MAX_MEDIA_SEARCH_DEPTH},
-     * {@link #MAX_MEDIA_SEARCH_NODES}) so a cyclic or huge graph is safe. A
-     * miss only means "not identified" (the unit passes through), never a
-     * wrong null.
+     * One-level nested Media search for wrapper-form units: the first field
+     * value whose own class declares a Media-typed slot holding a non-null
+     * Media. Same slot criterion as the direct scan; depth is exactly one
+     * level (the unwrap {@code isLiked} already performs).
      */
-    private static Object findNestedMedia(Object result) {
-        List<Object> level = new ArrayList<>();
-        level.add(result);
-        Set<Object> seen = Collections.newSetFromMap(new IdentityHashMap<>());
-        seen.add(result);
-        int visited = 0;
-        for (int depth = 0; depth < MAX_MEDIA_SEARCH_DEPTH && !level.isEmpty(); depth++) {
-            List<Object> next = new ArrayList<>();
-            for (Object node : level) {
-                for (Field f : shapeFor(node.getClass()).allFields) {
-                    Object value;
-                    try {
-                        value = f.get(node);
-                    } catch (Throwable ignored) {
-                        continue;
-                    }
-                    if (value == null || isScalarValue(value) || !seen.add(value)) continue;
-                    if (++visited > MAX_MEDIA_SEARCH_NODES) return null;
-                    FeedItemShape nestedShape = shapeFor(value.getClass());
-                    Object media = firstMediaValue(value, nestedShape.mediaFields);
-                    if (media != null) return media;
-                    if (isWrapperNode(value)) next.add(value);
-                }
-            }
-            level = next;
-        }
-        return null;
-    }
-
-    /** Values that never hold a feed payload: strings, boxed primitives, enums, collections. */
-    private static boolean isScalarValue(Object value) {
-        return value instanceof CharSequence || value instanceof Number || value instanceof Boolean
-                || value instanceof Character || value instanceof Enum<?>
-                || value instanceof java.util.Collection || value instanceof java.util.Map;
-    }
-
-    /**
-     * Whether a value is worth walking into: not a scalar, not the Media model
-     * and not the User model. Those two are leaves for this search (their own
-     * fields are post/author data, not feed wrappers).
-     */
-    private static boolean isWrapperNode(Object value) {
-        if (value == null || isScalarValue(value)) return false;
-        if (value.getClass().getSimpleName().equals("Media")) return false;
-        if (IgModels.isUser(value)) return false;
-        return true;
-    }
-
-    /**
-     * Text evidence that the unit is a suggestion, as a diagnostic string, or
-     * null: an unconnected source name in a String field of the unit (or one
-     * level down), a "Suggested ..." title there, or a Media accessibility
-     * caption of the exact "Suggested Photo/Reel by ..." shape. A caption is
-     * only trusted in that exact shape, so an ordinary caption that happens
-     * to start with "Suggested" cannot hide a normal post.
-     */
-    private static String suggestedTextMarker(Object result, FeedItemShape shape, Object media) {
-        String caption = IgModels.readString(media, "accessibility_caption");
-        if (isSuggestedTitle(caption, true)) {
-            return "accessibility_caption=" + shortenForLog(caption);
-        }
-        String direct = suggestedTextIn(result, shape);
-        if (direct != null) return direct;
+    private static Object findNestedMedia(Object result, FeedItemShape shape) {
         for (Field f : shape.allFields) {
             Object nested;
             try {
@@ -416,123 +301,11 @@ public class HideSuggestedFeedItemsHook {
             } catch (Throwable ignored) {
                 continue;
             }
-            if (!isWrapperNode(nested)) continue;
-            String marker = suggestedTextIn(nested, shapeFor(nested.getClass()));
-            if (marker != null) return marker;
+            if (nested == null) continue;
+            Object media = firstMediaValue(nested, shapeFor(nested.getClass()).mediaFields);
+            if (media != null) return media;
         }
         return null;
-    }
-
-    private static String suggestedTextIn(Object target, FeedItemShape shape) {
-        for (Field f : shape.allFields) {
-            if (f.getType() != String.class) continue;
-            String value;
-            try {
-                value = (String) f.get(target);
-            } catch (Throwable ignored) {
-                continue;
-            }
-            String source = unconnectedSourceName(value);
-            if (source != null) return "source=" + source;
-            if (isSuggestedTitle(value, false)) return "title=" + shortenForLog(value);
-        }
-        return null;
-    }
-
-    /**
-     * The unconnected source name {@code value} carries, or null. Shared by
-     * the Media inventory_source read and the unit's text scan so both accept
-     * exactly the same values.
-     */
-    static String unconnectedSourceName(String value) {
-        if (value == null) return null;
-        String s = value.trim().toLowerCase(Locale.ROOT);
-        if (UNCONNECTED_SOURCES.contains(s) || s.startsWith("recommended_")
-                || s.endsWith("_unconnected")) {
-            return s;
-        }
-        return null;
-    }
-
-    /**
-     * Whether a string reads as Instagram's "Suggested" label. A Media's
-     * string must be the exact accessibility shape ("Suggested Photo by ..."
-     * / "Suggested Reel by ..."); any other object's may be a plain
-     * "Suggested ..." title. Long strings (captions) never count.
-     */
-    static boolean isSuggestedTitle(String value, boolean mediaCaption) {
-        if (value == null) return false;
-        String v = value.trim().toLowerCase(Locale.ROOT);
-        if (v.isEmpty() || v.length() > MAX_SUGGESTED_TEXT_LENGTH) return false;
-        if (mediaCaption) {
-            return v.startsWith(SUGGESTED_MEDIA_PHOTO) || v.startsWith(SUGGESTED_MEDIA_REEL);
-        }
-        return v.equals("suggested") || v.startsWith("suggested ");
-    }
-
-    /**
-     * Whether the viewer follows the post's author: TRUE/FALSE when a User
-     * model says, null when unreadable. FALSE is exactly when Instagram draws
-     * the inline Follow button on a suggested post's header; null stays
-     * "unknown" so the caller never hides on a guess.
-     */
-    private static Boolean authorFollowState(Object media) {
-        if (media == null) return null;
-        try {
-            Object user = IgModels.read(media, "user");
-            if (user == null) return null;
-            Boolean following = IgModels.readBoolean(user, "following");
-            if (following == null) {
-                following = IgModels.readBoolean(IgModels.read(user, "friendship_status"), "following");
-            }
-            return following;
-        } catch (Throwable ignored) {
-            return null;
-        }
-    }
-
-    /**
-     * Pure suggestion decision for one unit. Every argument is an observation
-     * already read from the item; null/false means "not observed", never "not
-     * a suggestion", so an unreadable unit is kept (fail-safe).
-     *
-     * <p>Hide only on positive evidence, in this order:
-     * <ul>
-     *   <li>an account-suggestion kind with no Media: the row has no post;</li>
-     *   <li>a Media source marker (unconnected inventory source): Instagram's
-     *       own word for why the post is in the feed, whatever the kind slot
-     *       says. The is_ayf_media flag is only corroborating: its exact
-     *       meaning is not device-verified, so alone it never hides a post;</li>
-     *   <li>a suggested header/source text: Instagram's own label;</li>
-     *   <li>a suggestion kind whose author the viewer does not follow: the
-     *       inline Follow button case. EXPLORE_STORY is also the kind of
-     *       regular explore units, so the kind alone is never enough.</li>
-     * </ul>
-     * Everything else answers null and the unit stays.
-     */
-    static String suggestionEvidence(String kind, boolean hasMedia, String mediaMarker,
-            String textMarker, Boolean authorFollowing) {
-        boolean suggestionKind = kind != null && SUGGESTION_KINDS.contains(kind);
-        if (kind != null && ACCOUNT_SUGGESTION_KINDS.contains(kind) && !hasMedia) {
-            return "kind=" + kind + "+noMedia";
-        }
-        if (mediaMarker != null) {
-            boolean ayfOnly = mediaMarker.startsWith("is_ayf_media");
-            boolean corroborated = suggestionKind || textMarker != null
-                    || Boolean.FALSE.equals(authorFollowing);
-            if (!ayfOnly || corroborated) return "media:" + mediaMarker;
-        }
-        if (hasMedia && textMarker != null) return "text:" + textMarker;
-        if (hasMedia && suggestionKind && Boolean.FALSE.equals(authorFollowing)) {
-            return "kind=" + kind + "+notFollowing";
-        }
-        return null;
-    }
-
-    private static String shortenForLog(String value) {
-        if (value == null) return "null";
-        String v = value.trim();
-        return v.length() <= 40 ? v : v.substring(0, 40) + "…";
     }
 
     public void install(DexKitBridge bridge, ClassLoader classLoader) {
@@ -540,7 +313,7 @@ public class HideSuggestedFeedItemsHook {
             @Override
             protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                 if (!FeatureFlags.hideSuggestionsInFeed && !FeatureFlags.hideThreadsSuggestions
-                        && !FeatureFlags.hideLikedPosts) return;
+                        && !FeatureFlags.hideLikedPosts && !FeatureFlags.hidePaidPartnerships) return;
 
                 Object result = param.getResult();
                 if (result == null) return;
@@ -549,62 +322,82 @@ public class HideSuggestedFeedItemsHook {
                 // untouched (all rules below stand down for the window).
                 if (isValveActive()) return;
 
-                // Per-class field cache (2.11): no per-item reflection scan.
+                // Type guard (2.6): only ever null results of the verified
+                // FeedItem union class. Unverified result types (e.g. the
+                // variant wrappers IG 457 returns instead of the union) are
+                // passed through untouched - nulling them removed every real
+                // post from the cold-parsed feed. Field handles come from the
+                // per-class cache (2.11); no per-item reflection scan.
                 FeedItemShape shape = shapeFor(result.getClass());
+                if (!shape.verifiedUnion) return;
 
                 // Positive identification only (B10b DEV-1 retest): never null
                 // an item merely because its direct Media slot is empty. On
                 // IG 457 most units arrive as variant wrappers whose Media is
-                // nested inside a payload field, so "direct Media == null"
-                // also matches ordinary posts and emptied the whole cold feed.
-                // An item is nulled only when positively identified.
-                //
-                // The suggestion rule runs on every shape, wrappers included:
-                // it nulls only on positive evidence (suggestionEvidence), so
-                // a wrapper it cannot classify passes through. Evidence, in
-                // order: an account-suggestion kind with no Media; a Media
-                // whose inventory_source is an unconnected source (the
-                // is_ayf_media flag only corroborates); a "Suggested ..."
-                // header/source text, or a Media accessibility caption of that
-                // exact shape; a suggestion kind whose author the viewer does
-                // not follow (the inline Follow button case). Kind alone never
-                // nulls: EXPLORE_STORY is also the kind of regular explore
-                // units. Never past the safety valve (8 consecutive suggestion
-                // nulls pass the rest of the burst through untouched).
+                // nested one level down inside a payload field, so "direct
+                // Media == null" also matches ordinary posts - that reading
+                // emptied the whole cold feed. An item is nulled only when
+                // positively identified, in this precedence:
+                //  (s) a suggestion unit, positively marked only - 
+                //      suggested-account kinds: the kind matches AND no Media
+                //      is present direct or nested (account rows carry no
+                //      post, a post wrapper always carries its Media);
+                //      EXPLORE_STORY: the Media inside the unit (direct, else
+                //      nested one level) carries Instagram's own suggestion
+                //      mark (suggestionMarker). The kind alone also names
+                //      regular explore units, so it never nulls by itself;
+                //      hidden only when hideSuggestionsInFeed is on, and
+                //      never past the safety valve (8 consecutive suggestion
+                //      nulls pass the rest of the burst through untouched).
+                //  (a) direct Media slot populated -> a post; hidden only by
+                //      the liked-post rule below.
+                //  (b) a Threads/TextApp unit slot populated -> positively a
+                //      Threads cross-promo unit (the slot's type names it);
+                //      hidden only when hideThreadsSuggestions is on.
+                //  (c) liked post: a Media found direct (a) or nested one
+                //      level in a wrapper field AND has_liked true; hidden
+                //      only when hideLikedPosts is on.
+                // No positive marker (kind enum null or naming any other
+                // kind, no direct/nested liked Media, no Threads slot):
+                // pass untouched (fail-safe) instead of risking an empty feed.
                 if (FeatureFlags.hideSuggestionsInFeed) {
                     String kind = suggestionKindName(result, shape);
-                    Object unitMedia = firstMediaValue(result, shape.mediaFields);
-                    if (unitMedia == null) unitMedia = findNestedMedia(result);
-                    String marker = suggestionEvidence(kind, unitMedia != null,
-                            suggestionMarker(unitMedia),
-                            suggestedTextMarker(result, shape, unitMedia),
-                            authorFollowState(unitMedia));
+                    String marker = null;
+                    String explorePassWhy = null;
+                    if (kind != null) {
+                        if (ACCOUNT_SUGGESTION_KINDS.contains(kind)) {
+                            if (firstMediaValue(result, shape.mediaFields) == null
+                                    && findNestedMedia(result, shape) == null) {
+                                marker = "kind+noMedia";
+                            }
+                        } else {
+                            Object unitMedia = firstMediaValue(result, shape.mediaFields);
+                            if (unitMedia == null) unitMedia = findNestedMedia(result, shape);
+                            marker = suggestionMarker(unitMedia);
+                            if (marker == null) {
+                                explorePassWhy = unitMedia == null ? "noMedia" : "noMarker";
+                            }
+                        }
+                    }
                     if (marker != null && noteSuggestionNull(kind, marker)) {
                         param.setResult(null);
                         return;
                     }
-                    if (kind != null && marker == null) {
-                        String passWhy = unitMedia == null ? "noMedia" : "noMarker";
-                        logFirstHit("PASS|" + kind + "|" + passWhy,
-                                "(Eclipse 2 | HideSuggested): " + kind + " passed (marker absent: "
-                                        + passWhy + ")");
+                    if (explorePassWhy != null) {
+                        logFirstHit("PASS|EXPLORE_STORY|" + explorePassWhy,
+                                "(Eclipse 2 | HideSuggested): EXPLORE_STORY passed (marker absent: "
+                                        + explorePassWhy + ") kind=EXPLORE_STORY");
                     }
                     noteSuggestionPass();
                 }
-
-                // Type guard (2.6) for the remaining rules: only the verified
-                // FeedItem union class is trusted there. Unverified result
-                // types (variant wrappers) pass through untouched; nulling
-                // them on "no direct Media" removed every real post from the
-                // cold-parsed feed. The suggestion rule above already ran on
-                // them, with positive markers only.
-                if (!shape.verifiedUnion) return;
 
                 Object media = firstMediaValue(result, shape.mediaFields);
                 if (media != null) {
                     // Real post: only hidden when "Hide liked posts" is on and you already liked it.
                     // Applied at parse time, so a post liked now disappears on the next refresh.
                     if (FeatureFlags.hideLikedPosts && isLiked(media)) param.setResult(null);
+                    // Paid partnership / sponsored (boosted) posts (#275).
+                    else if (PaidPartnershipFilter.shouldHide(media)) param.setResult(null);
                     return;
                 }
 
@@ -619,17 +412,20 @@ public class HideSuggestedFeedItemsHook {
                     return;
                 }
 
-                if (!FeatureFlags.hideLikedPosts) return;
+                if (!FeatureFlags.hideLikedPosts && !FeatureFlags.hidePaidPartnerships) return;
                 // Wrapper form with no direct Media: a nested Media proves a
-                // post (pass), unless that Media is positively liked (has_liked).
-                Object nestedMedia = findNestedMedia(result);
-                if (nestedMedia != null && isLiked(nestedMedia)) param.setResult(null);
+                // post (pass), unless that Media is positively liked (has_liked)
+                // or positively a paid partnership / sponsored post.
+                Object nestedMedia = findNestedMedia(result, shape);
+                if (nestedMedia != null && ((FeatureFlags.hideLikedPosts && isLiked(nestedMedia))
+                        || PaidPartnershipFilter.shouldHide(nestedMedia))) param.setResult(null);
                 // No Media direct or nested, no Threads slot: unidentified
-                // unit — pass untouched.
+                // unit - pass untouched.
             }
         };
 
         resolveHasLikedGetter(bridge, classLoader);
+        PaidPartnershipFilter.install(bridge, classLoader);
 
         if (DexKitCache.isCacheValid()) {
             String cached = DexKitCache.loadString(CACHE_KEY_PARSER);
@@ -639,7 +435,7 @@ public class HideSuggestedFeedItemsHook {
                     markHookedForEnabledFlags();
                     return;
                 } catch (Throwable t) {
-                    ModuleLog.line("(Eclipse 2 | HideSuggested): ⚠️ Cache hook failed: " + t.getMessage());
+                    ModuleLog.error("(Eclipse 2 | HideSuggested): ⚠️ Cache hook failed: " + t.getMessage());
                 }
             }
         }
@@ -666,6 +462,10 @@ public class HideSuggestedFeedItemsHook {
 
             if (methods.isEmpty()) {
                 ModuleLog.line("(Eclipse 2 | HideSuggested): ❌ FeedItem parser not found.");
+                FeatureStatusTracker.setMissing("HideSuggestionsInFeed");
+                FeatureStatusTracker.setMissing("HideThreadsSuggestions");
+                FeatureStatusTracker.setMissing("HideLikedPosts");
+                FeatureStatusTracker.setMissing("HidePaidPartnerships");
                 return;
             }
 
@@ -679,6 +479,10 @@ public class HideSuggestedFeedItemsHook {
             if (targetClass == null) {
                 ModuleLog.line("(Eclipse 2 | HideSuggested): ❌ FeedItem parser not found ("
                         + methods.size() + " candidates without a parser bridge).");
+                        FeatureStatusTracker.setMissing("HideSuggestionsInFeed");
+                        FeatureStatusTracker.setMissing("HideThreadsSuggestions");
+                        FeatureStatusTracker.setMissing("HideLikedPosts");
+                        FeatureStatusTracker.setMissing("HidePaidPartnerships");
                 return;
             }
             DexKitCache.saveString(CACHE_KEY_PARSER, targetClass);
@@ -687,41 +491,8 @@ public class HideSuggestedFeedItemsHook {
             ModuleLog.line("(Eclipse 2 | HideSuggested): ✅ Hooked: " + targetClass);
 
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | HideSuggested): ❌ Exception: " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | HideSuggested): ❌ Exception: " + t.getMessage());
         }
-    }
-
-    /**
-     * First valid {@code has_liked} getter among {@code candidates}: a non-bridge,
-     * non-synthetic {@code ()Boolean} method declared on {@code owner} (or a subclass).
-     * A variant returning several candidates used to fail outright ({@code size() != 1}
-     * was treated as "not found"), which killed only the Hide-liked sub-rule while the
-     * parser hook installed fine. Now more than one candidate is fine — the first valid
-     * one wins; failure is reserved for zero valid candidates. Pure, unit-tested.
-     */
-    static Method pickHasLikedGetter(List<Method> candidates, Class<?> owner) {
-        if (candidates == null) return null;
-        for (Method m : candidates) {
-            if (m == null || m.isBridge() || m.isSynthetic()) continue;
-            if (m.getReturnType() != Boolean.class) continue;
-            if (m.getParameterCount() != 0) continue;
-            if (owner != null && !owner.isAssignableFrom(m.getDeclaringClass())) continue;
-            return m;
-        }
-        return null;
-    }
-
-    /** Whether the IgModels hashed accessor can read {@code has_liked} on the media class. */
-    private static boolean resolveHashedMedia(ClassLoader classLoader) {
-        try {
-            Class<?> media = IgModels.mediaClass(classLoader);
-            if (media != null && IgModels.accessor(media) != null) {
-                hashedMediaClass = media;
-                return true;
-            }
-        } catch (Throwable ignored) {
-        }
-        return false;
     }
 
     private static void resolveHasLikedGetter(DexKitBridge bridge, ClassLoader classLoader) {
@@ -731,15 +502,8 @@ public class HideSuggestedFeedItemsHook {
                 Method cached = DexKitCache.loadMethod(CACHE_KEY_HAS_LIKED, classLoader);
                 if (cached != null) { hasLikedGetter = cached; return; }
             }
-            // IgModels hashed accessor first where the code path supports it (IG 458+ has no
-            // typed getter at all): resolve it up front so the Hide-liked rule still works
-            // when the typed query below finds nothing usable. A valid typed getter found
-            // afterwards still wins in isLiked(); this only guarantees the fallback exists.
-            boolean hashedReady = resolveHashedMedia(classLoader);
-
-            String[] owners = {IgModels.mediaClassName(),
-                    "com.instagram.feed.media.LiveTreeMediaDict"};
-            for (String owner : owners) {
+            for (String owner : new String[]{IgModels.mediaClassName(),
+                    "com.instagram.feed.media.LiveTreeMediaDict"}) {
                 List<MethodData> found;
                 try {
                     found = DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
@@ -748,42 +512,26 @@ public class HideSuggestedFeedItemsHook {
                             .returnType("java.lang.Boolean")
                             .paramCount(0)));
                 } catch (Throwable t) { continue; }
-                if (found == null || found.isEmpty()) continue;
-                Class<?> ownerClass = null;
-                try {
-                    ownerClass = Class.forName(owner, false, classLoader);
-                } catch (Throwable ignored) {
-                }
-                List<Method> resolved = new ArrayList<>(found.size());
-                for (MethodData md : found) {
-                    try {
-                        Method m = md.getMethodInstance(classLoader);
-                        if (m != null) resolved.add(m);
-                    } catch (Throwable ignored) {
-                    }
-                }
-                Method picked = pickHasLikedGetter(resolved, ownerClass);
-                if (picked == null) {
-                    ModuleLog.line("(Eclipse 2 | HideLiked): ⚠️ has_liked: " + found.size()
-                            + " candidate(s) on " + owner + ", none valid (()Boolean on owner)");
-                    continue;
-                }
-                picked.setAccessible(true);
-                hasLikedGetter = picked;
-                DexKitCache.saveMethod(CACHE_KEY_HAS_LIKED, picked);
-                ModuleLog.line("(Eclipse 2 | HideLiked): ✅ has_liked getter " + owner + "." + picked.getName()
-                        + (found.size() > 1 ? " (picked first valid of " + found.size() + " candidates)" : ""));
+                if (found.size() != 1) continue;
+                Method m = found.get(0).getMethodInstance(classLoader);
+                m.setAccessible(true);
+                hasLikedGetter = m;
+                DexKitCache.saveMethod(CACHE_KEY_HAS_LIKED, m);
+                ModuleLog.line("(Eclipse 2 | HideLiked): ✅ has_liked getter " + owner + "." + m.getName());
                 return;
             }
-            if (hashedReady) {
-                ModuleLog.line("(Eclipse 2 | HideLiked): ✅ has_liked via "
-                        + IgModels.accessor(hashedMediaClass).getName() + "(hash)");
-                return;
+            try {
+                Class<?> media = IgModels.mediaClass(classLoader);
+                if (media != null && IgModels.accessor(media) != null) {
+                    hashedMediaClass = media;
+                    ModuleLog.line("(Eclipse 2 | HideLiked): ✅ has_liked via " + IgModels.accessor(media).getName() + "(hash)");
+                    return;
+                }
+            } catch (Throwable ignored) {
             }
-            ModuleLog.line("(Eclipse 2 | HideLiked): ❌ has_liked getter not found (typed query on "
-                    + String.join(", ", owners) + " found no valid ()Boolean; IgModels hashed accessor unavailable)");
+            ModuleLog.line("(Eclipse 2 | HideLiked): ❌ has_liked getter not found");
         } catch (Throwable t) {
-            ModuleLog.line("(Eclipse 2 | HideLiked): ❌ " + t.getMessage());
+            ModuleLog.error("(Eclipse 2 | HideLiked): ❌ " + t.getMessage());
         }
     }
 
@@ -854,12 +602,14 @@ public class HideSuggestedFeedItemsHook {
 
     // Mark the feature(s) as hooked as soon as the filter is successfully attached, rather
     // than waiting for a matching feed item to actually be filtered at runtime. The status
-    // toast is built ~1.5s after the main activity's onCreate — whether a suggestion/Threads
+    // toast is built ~1.5s after the main activity's onCreate - whether a suggestion/Threads
     // unit has scrolled into the feed by then is essentially random, so gating the status on
     // that produced a false ❌ even when the hook was installed and working correctly.
     private void markHookedForEnabledFlags() {
-        if (FeatureFlags.hideSuggestionsInFeed) FeatureStatusTracker.setHooked("HideSuggestionsInFeed");
-        if (FeatureFlags.hideThreadsSuggestions) FeatureStatusTracker.setHooked("HideThreadsSuggestions");
-        if (FeatureFlags.hideLikedPosts && (hasLikedGetter != null || hashedMediaClass != null)) FeatureStatusTracker.setHooked("HideLikedPosts");
+        FeatureStatusTracker.setHooked("HideSuggestionsInFeed");
+        FeatureStatusTracker.setHooked("HideThreadsSuggestions");
+        if (hasLikedGetter != null || hashedMediaClass != null) FeatureStatusTracker.setHooked("HideLikedPosts");
+        else FeatureStatusTracker.setMissing("HideLikedPosts");
+        if (PaidPartnershipFilter.isReady()) FeatureStatusTracker.setHooked("HidePaidPartnerships");
     }
 }
