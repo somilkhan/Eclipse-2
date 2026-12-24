@@ -434,7 +434,7 @@ public final class GlassBubbleHook {
                 lastTint = tintKey;
                 if ((restyle || tintChanged) && h.getChildCount() > 0) redrawRows(h.getChildAt(0));
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "backdrop: " + t);
+                ModuleLog.once(TAG + "backdrop: " + t);
             }
             return true;
         }
@@ -583,7 +583,7 @@ public final class GlassBubbleHook {
                         ModuleLog.line(TAG + "backdrop drawn " + w + "x" + hh + " dark=" + dark);
                     }
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "backdrop draw: " + t);
+                    ModuleLog.once(TAG + "backdrop draw: " + t);
                     restore();
                 }
             }

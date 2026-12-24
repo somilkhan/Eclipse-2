@@ -43,6 +43,14 @@ public final class ModuleLog {
         return "";
     }
 
+    private static final java.util.Set<String> onceSeen = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** Like {@link #line(String)}, but the same text is written only once per process: for failures
+     *  caught in draw or pre-draw callbacks, which would otherwise repeat on every frame. */
+    public static void once(String msg) {
+        if (onceSeen.size() < 256 && onceSeen.add(msg)) line(msg);
+    }
+
     public static void line(String msg) {
         String formatted = LogRedact.line(getCallerInfo() + msg);
         Logging.append(formatted);

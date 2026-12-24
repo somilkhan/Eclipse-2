@@ -2024,7 +2024,7 @@ public final class GlassChatHook {
                     if (target != null && target.isShown()) target.invalidate();
                 }
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ " + t);
+                ModuleLog.once(TAG + "⚠️ " + t);
             }
             return true;
         }

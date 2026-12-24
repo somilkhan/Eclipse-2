@@ -867,7 +867,7 @@ public final class GlassSheetHook {
         void follow(View v) {
             android.view.ViewTreeObserver.OnPreDrawListener pre = () -> {
                 if (on()) {
-                    try { syncBubbles(); } catch (Throwable t) { ModuleLog.line(TAG + "⚠️ bubbles sync: " + t); }
+                    try { syncBubbles(); } catch (Throwable t) { ModuleLog.once(TAG + "⚠️ bubbles sync: " + t); }
                 }
                 if (on() && v.getBackground() == this) {
                     boolean shown = v.isShown();
