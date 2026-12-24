@@ -128,7 +128,7 @@ public final class PatcherActivity extends SubScreenActivity {
     private Row readyRow, copyRow, removeNote, restoreNote, installProblemRow;
     private MaterialButton copyButton, installProblemButton;
     // Done
-    private Row resultRow, doneCopyRow, spaceRow, allowRow;
+    private Row resultRow, doneCopyRow, spaceRow, allowRow, linksRow;
     private MaterialButton doneShareButton;
     // Bottom bar
     private LinearLayout barView, barButtons;
@@ -769,6 +769,24 @@ public final class PatcherActivity extends SubScreenActivity {
         allowRow = new Row(this).title(R.string.patch_allow).support(R.string.patch_allow_sub);
         allowRow.button(getString(R.string.patch_allow_button), true, this::allow);
         result.addView(allowRow);
+        // A separate app can't be verified for instagram.com, so Android sends links to the
+        // official app until the user turns on "Open supported links" for the copy.
+        linksRow = new Row(this).title(R.string.patch_clone_links).support(R.string.patch_clone_links_sub);
+        linksRow.button(getString(R.string.patch_clone_links_button), false, this::openLinkSettings);
+        result.addView(linksRow);
+    }
+
+    /** Android's "Open by default" page of the copy, where its links are turned on. */
+    private void openLinkSettings() {
+        String pkg = flow.patchedPackage;
+        if (pkg == null || android.os.Build.VERSION.SDK_INT < 31) return;
+        try {
+            startActivity(new Intent(android.provider.Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS,
+                    Uri.parse("package:" + pkg)));
+        } catch (Throwable t) {
+            startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + pkg)));
+        }
     }
 
     /** The bar at the bottom: state, then Back and the page's main action. Always in reach. */
@@ -1872,6 +1890,9 @@ public final class PatcherActivity extends SubScreenActivity {
         allowRow.setVisibility(!busy && flow.patchedPackage != null && !CloneTrust.hasSharedKey(this, flow.patchedPackage)
                 && CloneTrust.installedClones(this).contains(flow.patchedPackage)
                 && !CloneTrust.isTrusted(this, flow.patchedPackage) ? View.VISIBLE : View.GONE);
+        linksRow.setVisibility(!busy && android.os.Build.VERSION.SDK_INT >= 31 && flow.patchedPackage != null
+                && !ps.reso.instaeclipse.utils.core.KnownInstagrams.OFFICIAL.equals(flow.patchedPackage)
+                && CloneTrust.installedClones(this).contains(flow.patchedPackage) ? View.VISIBLE : View.GONE);
 
         refreshBar(stage, running, busy, version, support);
         if (busy) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);

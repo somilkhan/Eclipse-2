@@ -630,7 +630,7 @@
     <string name="sb_pack_closed">已收合</string>
     <string name="patch_clone">安裝為獨立應用程式</string>
     <string name="patch_clone_sub">保留官方 Instagram，再新增一個</string>
-    <string name="patch_clone_limits">以其他名稱安裝的副本可能收不到推播通知，也可能無法用 Facebook 登入、使用已儲存的密碼或密碼金鑰，其他應用程式中的連結會開啟官方 Instagram。</string>
+    <string name="patch_clone_limits">有些功能仍屬於官方應用程式：推播通知可能收不到，「使用 Facebook 登入」和密碼金鑰無法使用（請用使用者名稱和密碼登入），密碼管理工具可能需要你自行選擇 Instagram 密碼。連結需要在安裝後開啟一個開關。</string>
     <string name="patch_clone_pkg">套件名稱</string>
     <string name="patch_clone_label">主畫面上的名稱</string>
     <string name="patch_clone_label_hint">Instagram 2</string>
@@ -641,4 +641,7 @@
     <string name="patch_clone_err_ours">這個名稱屬於 InstaEclipse。</string>
     <string name="patch_clone_err_taken">此手機上已有其他應用程式使用這個名稱。</string>
     <string name="patch_clone_update">將更新使用此名稱的副本，登入狀態會保留。</string>
+    <string name="patch_clone_links">此副本中的連結</string>
+    <string name="patch_clone_links_sub">Android 會在官方應用程式中開啟 instagram.com 連結。若要在這裡開啟，請為此副本開啟「開啟支援的連結」。</string>
+    <string name="patch_clone_links_button">開啟設定</string>
 </resources>

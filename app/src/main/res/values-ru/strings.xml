@@ -631,7 +631,7 @@
     <string name="sb_pack_closed">Закрыто</string>
     <string name="patch_clone">Установить как отдельное приложение</string>
     <string name="patch_clone_sub">Официальный Instagram остаётся, добавляется второй</string>
-    <string name="patch_clone_limits">Копия под другим именем может не получать уведомления, вход через Facebook, сохранённые пароли и ключи доступа, а ссылки из других приложений открывают официальный Instagram.</string>
+    <string name="patch_clone_limits">Кое-что остаётся за официальным приложением: push-уведомления могут не приходить, вход через Facebook и ключи доступа не работают (входите по имени пользователя и паролю), а менеджер паролей может попросить выбрать пароль Instagram вручную. Для ссылок после установки нужно включить один переключатель.</string>
     <string name="patch_clone_pkg">Имя пакета</string>
     <string name="patch_clone_label">Название на главном экране</string>
     <string name="patch_clone_label_hint">Instagram 2</string>
@@ -642,4 +642,7 @@
     <string name="patch_clone_err_ours">Это имя принадлежит InstaEclipse.</string>
     <string name="patch_clone_err_taken">Другое приложение на этом телефоне уже использует это имя.</string>
     <string name="patch_clone_update">Обновит вашу копию с этим именем. Вход сохранится.</string>
+    <string name="patch_clone_links">Ссылки в этой копии</string>
+    <string name="patch_clone_links_sub">Android открывает ссылки instagram.com в официальном приложении. Чтобы они открывались здесь, включите Открывать поддерживаемые ссылки для этой копии.</string>
+    <string name="patch_clone_links_button">Открыть настройки</string>
 </resources>

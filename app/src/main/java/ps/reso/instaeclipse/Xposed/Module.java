@@ -522,6 +522,13 @@ public class Module {
                         ModuleLog.line("(DexKitCache) ❌ init failed: " + e.getMessage());
                     }
 
+                    // A copy under its own name: Instagram's written-out names point at the copy.
+                    try {
+                        if (!skip("CloneSelfHook")) ps.reso.instaeclipse.mods.core.CloneSelfHook.install(context);
+                    } catch (Throwable th) {
+                        ModuleLog.line("(InstaEclipse | Copy): ❌ " + th);
+                    }
+
                     // A link that cold-starts Instagram is handed on before the background sweep.
                     try {
                         if (!skip("SelfTrustHook")) ps.reso.instaeclipse.mods.core.SelfTrustHook.installEarly(lpparam.classLoader);

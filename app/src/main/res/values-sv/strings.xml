@@ -631,7 +631,7 @@ Stanna på den här skärmen tills det är klart.</string>
     <string name="sb_pack_closed">Stängd</string>
     <string name="patch_clone">Installera som separat app</string>
     <string name="patch_clone_sub">Behåller officiella Instagram och lägger till ett till</string>
-    <string name="patch_clone_limits">En kopia med ett annat namn kanske inte får aviseringar, Facebook-inloggning, sparade lösenord eller nycklar, och länkar från andra appar öppnar officiella Instagram.</string>
+    <string name="patch_clone_limits">Vissa saker stannar hos den officiella appen: pushnotiser kanske inte kommer fram, Logga in med Facebook och nyckelkoder fungerar inte (använd användarnamn och lösenord), och din lösenordshanterare kan be dig välja Instagram-lösenordet själv. Länkar kräver ett reglage efter installationen.</string>
     <string name="patch_clone_pkg">Paketnamn</string>
     <string name="patch_clone_label">Namn på hemskärmen</string>
     <string name="patch_clone_label_hint">Instagram 2</string>
@@ -642,4 +642,7 @@ Stanna på den här skärmen tills det är klart.</string>
     <string name="patch_clone_err_ours">Det namnet tillhör InstaEclipse.</string>
     <string name="patch_clone_err_taken">En annan app på telefonen använder redan det namnet.</string>
     <string name="patch_clone_update">Uppdaterar din kopia med det här namnet. Du förblir inloggad.</string>
+    <string name="patch_clone_links">Länkar i den här kopian</string>
+    <string name="patch_clone_links_sub">Android öppnar instagram.com-länkar i den officiella appen. För att öppna dem här, slå på Öppna länkar som stöds för den här kopian.</string>
+    <string name="patch_clone_links_button">Öppna inställningar</string>
 </resources>

@@ -410,7 +410,7 @@
     <string name="sb_pack_closed">Đã đóng</string>
     <string name="patch_clone">Cài thành ứng dụng riêng</string>
     <string name="patch_clone_sub">Giữ Instagram chính thức và thêm một bản thứ hai</string>
-    <string name="patch_clone_limits">Bản sao mang tên khác có thể không nhận được thông báo, đăng nhập bằng Facebook, mật khẩu đã lưu hoặc khóa truy cập, và liên kết từ ứng dụng khác sẽ mở Instagram chính thức.</string>
+    <string name="patch_clone_limits">Một số thứ vẫn thuộc về ứng dụng chính thức: thông báo đẩy có thể không đến, Đăng nhập bằng Facebook và khóa truy cập không hoạt động (hãy dùng tên người dùng và mật khẩu), và trình quản lý mật khẩu có thể yêu cầu bạn tự chọn mật khẩu Instagram. Liên kết cần bật một công tắc sau khi cài đặt.</string>
     <string name="patch_clone_pkg">Tên gói</string>
     <string name="patch_clone_label">Tên trên màn hình chính</string>
     <string name="patch_clone_label_hint">Instagram 2</string>
@@ -421,4 +421,7 @@
     <string name="patch_clone_err_ours">Tên này thuộc về InstaEclipse.</string>
     <string name="patch_clone_err_taken">Một ứng dụng khác trên điện thoại đã dùng tên này.</string>
     <string name="patch_clone_update">Cập nhật bản sao mang tên này. Bạn vẫn đăng nhập.</string>
+    <string name="patch_clone_links">Liên kết trong bản sao này</string>
+    <string name="patch_clone_links_sub">Android mở liên kết instagram.com trong ứng dụng chính thức. Để mở chúng ở đây, hãy bật Mở các đường liên kết được hỗ trợ cho bản sao này.</string>
+    <string name="patch_clone_links_button">Mở cài đặt</string>
 </resources>

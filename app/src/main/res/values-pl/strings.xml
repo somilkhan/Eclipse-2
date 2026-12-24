@@ -671,7 +671,7 @@ Pozostań na tym ekranie do zakończenia.</string>
     <string name="sb_pack_closed">Zamknięte</string>
     <string name="patch_clone">Zainstaluj jako osobną aplikację</string>
     <string name="patch_clone_sub">Zostawia oficjalny Instagram i dodaje drugi</string>
-    <string name="patch_clone_limits">Kopia pod inną nazwą może nie dostawać powiadomień, logowania przez Facebooka, zapisanych haseł ani kluczy dostępu, a linki z innych aplikacji otwierają oficjalny Instagram.</string>
+    <string name="patch_clone_limits">Niektóre rzeczy zostają przy oficjalnej aplikacji: powiadomienia push mogą nie przychodzić, Logowanie przez Facebooka i klucze dostępu nie działają (użyj nazwy użytkownika i hasła), a menedżer haseł może poprosić cię o samodzielne wybranie hasła do Instagrama. Linki wymagają włączenia jednego przełącznika po instalacji.</string>
     <string name="patch_clone_pkg">Nazwa pakietu</string>
     <string name="patch_clone_label">Nazwa na ekranie głównym</string>
     <string name="patch_clone_label_hint">Instagram 2</string>
@@ -682,4 +682,7 @@ Pozostań na tym ekranie do zakończenia.</string>
     <string name="patch_clone_err_ours">Ta nazwa należy do InstaEclipse.</string>
     <string name="patch_clone_err_taken">Inna aplikacja na tym telefonie już używa tej nazwy.</string>
     <string name="patch_clone_update">Aktualizuje Twoją kopię o tej nazwie. Pozostajesz zalogowany.</string>
+    <string name="patch_clone_links">Linki w tej kopii</string>
+    <string name="patch_clone_links_sub">Android otwiera linki instagram.com w oficjalnej aplikacji. Aby otwierały się tutaj, włącz Otwieraj obsługiwane linki dla tej kopii.</string>
+    <string name="patch_clone_links_button">Otwórz ustawienia</string>
 </resources>

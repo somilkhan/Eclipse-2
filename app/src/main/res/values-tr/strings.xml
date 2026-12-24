@@ -669,7 +669,7 @@
     <string name="sb_pack_closed">Kapalı</string>
     <string name="patch_clone">Ayrı uygulama olarak yükle</string>
     <string name="patch_clone_sub">Resmi Instagram kalır, ikinci bir tane eklenir</string>
-    <string name="patch_clone_limits">Başka adla yüklenen kopya bildirim almayabilir, Facebook ile giriş, kayıtlı şifreler veya geçiş anahtarları çalışmayabilir ve diğer uygulamalardan gelen bağlantılar resmi Instagram\'ı açar.</string>
+    <string name="patch_clone_limits">Bazı şeyler resmi uygulamada kalır: anlık bildirimler gelmeyebilir, Facebook ile giriş ve geçiş anahtarları çalışmaz (kullanıcı adı ve şifrenizi kullanın), şifre yöneticiniz Instagram şifresini kendiniz seçmenizi isteyebilir. Bağlantılar için kurulumdan sonra bir anahtarı açmak gerekir.</string>
     <string name="patch_clone_pkg">Paket adı</string>
     <string name="patch_clone_label">Ana ekrandaki ad</string>
     <string name="patch_clone_label_hint">Instagram 2</string>
@@ -680,4 +680,7 @@
     <string name="patch_clone_err_ours">Bu ad InstaEclipse\'e ait.</string>
     <string name="patch_clone_err_taken">Bu telefondaki başka bir uygulama bu adı zaten kullanıyor.</string>
     <string name="patch_clone_update">Bu adlı kopyanı günceller. Oturumun açık kalır.</string>
+    <string name="patch_clone_links">Bu kopyadaki bağlantılar</string>
+    <string name="patch_clone_links_sub">Android, instagram.com bağlantılarını resmi uygulamada açar. Burada açılmaları için bu kopyada Desteklenen bağlantıları aç seçeneğini açın.</string>
+    <string name="patch_clone_links_button">Ayarları aç</string>
 </resources>

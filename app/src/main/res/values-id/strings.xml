@@ -654,7 +654,7 @@ Tetap di layar ini sampai selesai.</string>
     <string name="sb_pack_closed">Tertutup</string>
     <string name="patch_clone">Pasang sebagai aplikasi terpisah</string>
     <string name="patch_clone_sub">Instagram resmi tetap ada, ditambah yang kedua</string>
-    <string name="patch_clone_limits">Salinan dengan nama lain mungkin tidak mendapat notifikasi, login Facebook, sandi tersimpan, atau kunci sandi, dan tautan dari aplikasi lain membuka Instagram resmi.</string>
+    <string name="patch_clone_limits">Beberapa hal tetap di aplikasi resmi: notifikasi push mungkin tidak masuk, Masuk dengan Facebook dan kunci sandi tidak berfungsi (pakai nama pengguna dan kata sandi), dan pengelola kata sandi mungkin memintamu memilih sendiri kata sandi Instagram. Tautan butuh satu tombol dinyalakan setelah dipasang.</string>
     <string name="patch_clone_pkg">Nama paket</string>
     <string name="patch_clone_label">Nama di layar utama</string>
     <string name="patch_clone_label_hint">Instagram 2</string>
@@ -665,4 +665,7 @@ Tetap di layar ini sampai selesai.</string>
     <string name="patch_clone_err_ours">Nama itu milik InstaEclipse.</string>
     <string name="patch_clone_err_taken">Aplikasi lain di ponsel ini sudah memakai nama itu.</string>
     <string name="patch_clone_update">Memperbarui salinan Anda dengan nama ini. Anda tetap masuk.</string>
+    <string name="patch_clone_links">Tautan di salinan ini</string>
+    <string name="patch_clone_links_sub">Android membuka tautan instagram.com di aplikasi resmi. Agar terbuka di sini, aktifkan Buka link yang didukung untuk salinan ini.</string>
+    <string name="patch_clone_links_button">Buka setelan</string>
 </resources>

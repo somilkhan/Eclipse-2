@@ -31,9 +31,12 @@ import java.util.regex.Pattern;
 public final class KnownInstagrams {
     private KnownInstagrams() { }
 
+    /** The official Instagram: the name Instagram's own code writes out in full. */
+    public static final String OFFICIAL = "com.instagram.android";
+
     /** All Instagram packages this module always hooked into, in the order they were added. */
     public static final List<String> FIXED = Collections.unmodifiableList(Arrays.asList(
-            "com.instagram.android",
+            OFFICIAL,
             "com.instagold.android",
             "com.instaflux.app",
             "com.myinsta.android",

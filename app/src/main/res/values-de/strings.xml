@@ -633,7 +633,7 @@ Bleibe auf diesem Bildschirm, bis es fertig ist.</string>
     <string name="sb_pack_closed">Geschlossen</string>
     <string name="patch_clone">Als separate App installieren</string>
     <string name="patch_clone_sub">Das offizielle Instagram bleibt, ein zweites kommt dazu</string>
-    <string name="patch_clone_limits">Eine Kopie unter anderem Namen bekommt eventuell keine Push-Mitteilungen, kein Facebook-Login, keine gespeicherten Passwörter oder Passkeys, und Links aus anderen Apps öffnen das offizielle Instagram.</string>
+    <string name="patch_clone_limits">Manches bleibt bei der offiziellen App: Push-Mitteilungen kommen eventuell nicht an, Mit Facebook anmelden und Passkeys gehen nicht (nimm Benutzername und Passwort), und dein Passwortmanager lässt dich das Instagram-Passwort eventuell selbst auswählen. Für Links musst du nach der Installation einen Schalter umlegen.</string>
     <string name="patch_clone_pkg">Paketname</string>
     <string name="patch_clone_label">Name auf dem Startbildschirm</string>
     <string name="patch_clone_label_hint">Instagram 2</string>
@@ -644,4 +644,7 @@ Bleibe auf diesem Bildschirm, bis es fertig ist.</string>
     <string name="patch_clone_err_ours">Dieser Name gehört zu InstaEclipse.</string>
     <string name="patch_clone_err_taken">Eine andere App auf diesem Telefon nutzt diesen Namen schon.</string>
     <string name="patch_clone_update">Aktualisiert deine Kopie mit diesem Namen. Du bleibst angemeldet.</string>
+    <string name="patch_clone_links">Links in dieser Kopie</string>
+    <string name="patch_clone_links_sub">Android öffnet instagram.com-Links in der offiziellen App. Damit sie hier aufgehen, schalte Unterstützte Links öffnen für diese Kopie ein.</string>
+    <string name="patch_clone_links_button">Einstellungen öffnen</string>
 </resources>
