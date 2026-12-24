@@ -101,13 +101,26 @@ public class IGNetworkInterceptor {
      * status IG itself sends when backgrounded - so others stop seeing "active now" while the
      * stream, and the presence of people you chat with that comes back on it, are untouched.
      */
+    /**
+     * From {@code Application.attach}: Instagram writes its first presence about 3 s after a cold start, before the
+     * background hook sweep gets here, so that first "active now" went out unchanged. Names are stable, no DexKit.
+     */
+    public static void installEarly(ClassLoader classLoader) {
+        hookActiveStatus(classLoader);
+    }
+
+    private static final java.util.concurrent.atomic.AtomicBoolean activeStatusHooked =
+            new java.util.concurrent.atomic.AtomicBoolean();
+
     private static void hookActiveStatus(ClassLoader classLoader) {
+        if (!activeStatusHooked.compareAndSet(false, true)) return;
         try {
             Class<?> writeRequest = XposedHelpers.findClassIfExists(
                     "com.facebook.presence.model.upi.PresenceWriteRequest", classLoader);
             final Class<?> statusEnum = XposedHelpers.findClassIfExists(
                     "com.facebook.presence.model.upi.PresenceStatus", classLoader);
             if (writeRequest == null || statusEnum == null) {
+                activeStatusHooked.set(false);
                 ModuleLog.line("(Eclipse 2 | Interceptor): ⚠️ active-status: presence classes not found");
                 return;
             }
