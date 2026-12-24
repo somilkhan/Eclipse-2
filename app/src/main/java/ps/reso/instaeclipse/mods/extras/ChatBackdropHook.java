@@ -517,7 +517,7 @@ public final class ChatBackdropHook {
                     scene = null;
                 }
             }
-            if (f != null) {
+            if (f != null && canvas.isHardwareAccelerated()) {   // a software canvas (a capture) cannot draw a hardware bitmap
                 dst.set(0, 0, w, h);
                 canvas.drawBitmap(f, null, dst, bitmapPaint);
             }
