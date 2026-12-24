@@ -48,4 +48,12 @@
     <string name="cos_get_download">Herunterladen</string>
     <string name="cos_get_later">Später</string>
     <string name="wp_get_more">Mehr Hintergründe holen</string>
+    <string name="cos_store_retry">Erneut versuchen</string>
+    <string name="cos_store_pictures_offline">Einige Bilder laden ohne Verbindung nicht.</string>
+    <string name="cos_store_preview_of">Vorschau von %1$s</string>
+    <string name="cos_store_done">%1$s ist heruntergeladen</string>
+    <string name="cos_studio_offline_pictures">Du bist offline, daher laden einige Bilder nicht. Sie erscheinen, sobald du verbunden bist.</string>
+    <string name="cos_studio_offline_list">Du bist offline, daher lädt diese Liste nicht. Verbinde dich und versuche es erneut.</string>
+    <string name="cos_studio_downloading">Wird heruntergeladen</string>
+    <string name="cos_studio_more_count">Zum Herunterladen: %1$d</string>
 </resources>

@@ -29,6 +29,13 @@ public class CharacterPacksTest {
     private static final int[] BUILT_IN = {1, 2, 9, 17, 21, 22, 23, 24, 25, 26, 27};
 
     @Test
+    public void studioListsHostedOnlyWhenHereOrInUse() {
+        org.junit.Assert.assertTrue(CharacterPacks.listed(true, false));
+        org.junit.Assert.assertTrue(CharacterPacks.listed(false, true));     // a design someone uses keeps its card
+        org.junit.Assert.assertFalse(CharacterPacks.listed(false, false));   // the rest wait behind Get more
+    }
+
+    @Test
     public void builtInCharactersKeepTheirPrograms() {
         for (int st : BUILT_IN) {
             assertNull("built in " + st, CharacterPacks.id(st));

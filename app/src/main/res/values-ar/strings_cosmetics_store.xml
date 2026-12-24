@@ -48,4 +48,12 @@
     <string name="cos_get_download">تنزيل</string>
     <string name="cos_get_later">لاحقًا</string>
     <string name="wp_get_more">المزيد من الخلفيات</string>
+    <string name="cos_store_retry">حاول مرة أخرى</string>
+    <string name="cos_store_pictures_offline">بعض الصور لا يمكن تحميلها بدون اتصال.</string>
+    <string name="cos_store_preview_of">معاينة %1$s</string>
+    <string name="cos_store_done">تم تنزيل %1$s</string>
+    <string name="cos_studio_offline_pictures">أنت غير متصل، لذلك لا يمكن تحميل بعض الصور. ستظهر عند الاتصال.</string>
+    <string name="cos_studio_offline_list">أنت غير متصل، لذلك لا يمكن تحميل هذه القائمة. اتصل وحاول مرة أخرى.</string>
+    <string name="cos_studio_downloading">جارٍ التنزيل</string>
+    <string name="cos_studio_more_count">للتنزيل: %1$d</string>
 </resources>

@@ -89,7 +89,8 @@ If [skia-python](https://pypi.org/project/skia-python/) is installed (`pip insta
 compiles every shader and shows the compiler's errors. Without it the shader checks are the text checks only.
 
 `tools/render_preview.py items/<Id>` draws a preview for shader items with skia-python (270x480 for
-wallpapers and chat scenes, 256x256 for rings).
+wallpapers and chat scenes, 256x256 for rings). Then `tools/small_still.py items/<Id>` turns it into
+`preview.webp`, a still of 15 KB or less: the app's lists load only these small pictures.
 
 ## What the owner does to publish
 
@@ -114,3 +115,4 @@ Items marked `"example": true` are never published unless the owner asks for it.
 | `retired.json` | ids that were removed and can't come back |
 | `tools/convert_wallshaders.py` | made the built-in live wallpapers into items (one-off, kept for re-runs) |
 | `tools/render_preview.py` | draws previews for shader items |
+| `tools/small_still.py` | turns a drawn preview into the small WebP still the app lists (270x480, 15 KB or less) |

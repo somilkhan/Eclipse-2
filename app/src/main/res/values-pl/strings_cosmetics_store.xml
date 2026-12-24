@@ -48,4 +48,12 @@
     <string name="cos_get_download">Pobierz</string>
     <string name="cos_get_later">Później</string>
     <string name="wp_get_more">Pobierz więcej tapet</string>
+    <string name="cos_store_retry">Spróbuj ponownie</string>
+    <string name="cos_store_pictures_offline">Niektóre obrazy nie wczytają się bez połączenia.</string>
+    <string name="cos_store_preview_of">Podgląd: %1$s</string>
+    <string name="cos_store_done">Pobrano: %1$s</string>
+    <string name="cos_studio_offline_pictures">Jesteś offline, więc niektóre obrazy się nie wczytują. Pojawią się po połączeniu.</string>
+    <string name="cos_studio_offline_list">Jesteś offline, więc ta lista się nie wczytuje. Połącz się i spróbuj ponownie.</string>
+    <string name="cos_studio_downloading">Pobieranie</string>
+    <string name="cos_studio_more_count">Do pobrania: %1$d</string>
 </resources>

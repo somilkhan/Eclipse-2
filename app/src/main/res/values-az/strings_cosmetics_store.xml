@@ -48,4 +48,12 @@
     <string name="cos_get_download">Endir</string>
     <string name="cos_get_later">Sonra</string>
     <string name="wp_get_more">Daha çox divar kağızı əldə et</string>
+    <string name="cos_store_retry">Yenidən cəhd et</string>
+    <string name="cos_store_pictures_offline">Bəzi şəkillər bağlantı olmadan yüklənmir.</string>
+    <string name="cos_store_preview_of">%1$s önizləməsi</string>
+    <string name="cos_store_done">%1$s endirildi</string>
+    <string name="cos_studio_offline_pictures">Oflaynsınız, buna görə bəzi şəkillər yüklənmir. Bağlantı olanda görünəcək.</string>
+    <string name="cos_studio_offline_list">Oflaynsınız, buna görə bu siyahı yüklənmir. Qoşulun və yenidən cəhd edin.</string>
+    <string name="cos_studio_downloading">Endirilir</string>
+    <string name="cos_studio_more_count">Endirmək üçün: %1$d</string>
 </resources>
