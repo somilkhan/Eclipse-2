@@ -139,9 +139,26 @@ public final class PatcherActivity extends SubScreenActivity {
     /** Bytes the patcher files take; -1 until read. */
     private long filesSize = -1;
     private boolean waitingForRemoval;
-    /** The Instagram on this phone; null until it was read. */
+    /** The Instagram this patch goes onto (the copy's name when installing as a separate app); null until read. */
     @Nullable private InstalledInstagram phone;
+    /** The installed Instagram "use the one on this phone" patches; the same as {@link #phone} unless making a copy. */
+    @Nullable private InstalledInstagram source;
     private boolean phoneUsable;
+    /** The Instagram that opens links, as last read. */
+    @Nullable private String linked;
+    /** This phone's patch key certificate, to tell our own copies from other apps; null when there is no key. */
+    @Nullable private byte[] ourCert;
+    // Install as a separate app
+    private CloneOptions clone;
+    /** What is wrong with the copy's name; null until checked. */
+    @Nullable private CloneRename.Problem cloneProblem;
+    /** A copy of ours already has the name: the install updates it. */
+    private boolean cloneUpdates;
+    /** The key was read once, so a copy of ours can be told from another app's. */
+    private boolean keyRead;
+    /** Counts the reads of the phone, so an older one that comes back late changes nothing. */
+    private int phoneReads;
+    private final Runnable readAfterTyping = () -> readPhone(null);
     /** A patched file from an earlier visit that isn't installed yet; null when there is none. */
     @Nullable private LeftoverPatch earlier;
     @Nullable private String keySha;
@@ -274,6 +291,7 @@ public final class PatcherActivity extends SubScreenActivity {
         if (flow.fresh()) {
             if (state != null) restore(state);
             else if (getIntent().getBooleanExtra(EXTRA_USE_INSTALLED, false)) flow.fromPhone = true;
+            if (state == null) presetClone(getIntent());
         }
 
         indicator = new StepIndicator(this);
@@ -433,7 +451,7 @@ public final class PatcherActivity extends SubScreenActivity {
             });
         }
         // The button may have been used meanwhile, so never start a second install.
-        if (removed) Removal.await(this, flow.patchedPackage, () -> {
+        if (removed) Removal.await(this, targetPackage(), () -> {
             if (!flow.installing && !flow.installed) installPatched();
         });
     }
@@ -445,6 +463,51 @@ public final class PatcherActivity extends SubScreenActivity {
         // The notification opens the screen with no wishes: keep the ones it was opened with.
         if (intent.hasExtra(EXTRA_USE_INSTALLED) || intent.hasExtra(EXTRA_PACKAGE)) setIntent(intent);
         if (flow != null && flow.fresh() && intent.getBooleanExtra(EXTRA_USE_INSTALLED, false)) flow.fromPhone = true;
+        if (flow != null && flow.fresh() && intent.hasExtra(EXTRA_PACKAGE)) {
+            presetClone(intent);
+            if (clone != null) clone.sync();
+        }
+    }
+
+    /**
+     * Another screen asked to patch a package again: a copy of ours turns "install as a separate
+     * app" on with its name (and its name on the home screen), any other Instagram turns it off.
+     */
+    private void presetClone(Intent intent) {
+        String asked = intent.getStringExtra(EXTRA_PACKAGE);
+        if (asked == null) return;
+        android.content.SharedPreferences p = prefs();
+        boolean known = ps.reso.instaeclipse.utils.core.KnownInstagrams.isKnown(this, asked)
+                || asked.equals(CloneChoice.pkg(p));
+        boolean ours = !InstagramSignature.PACKAGE.equals(asked)
+                && (ps.reso.instaeclipse.utils.core.KnownInstagrams.clones(this).contains(asked)
+                || asked.equals(CloneChoice.pkg(p)));
+        switch (CloneChoice.preset(asked, known, ours)) {
+            case ON:
+                android.content.SharedPreferences.Editor e = p.edit().putBoolean(CloneChoice.KEY_ON, true);
+                if (!asked.equals(CloneChoice.pkg(p))) {
+                    e.putString(CloneChoice.KEY_PKG, asked).putString(CloneChoice.KEY_LABEL, homeLabel(asked));
+                }
+                e.apply();
+                cloneProblem = null;
+                break;
+            case OFF:
+                p.edit().putBoolean(CloneChoice.KEY_ON, false).apply();
+                break;
+            default:
+                break;
+        }
+    }
+
+    /** The name a copy shows on the home screen now, empty when it is Instagram's own. */
+    private String homeLabel(String pkg) {
+        try {
+            android.content.pm.PackageManager pm = getPackageManager();
+            String label = String.valueOf(pm.getApplicationInfo(pkg, 0).loadLabel(pm)).trim();
+            return label.equals("Instagram") ? "" : label;
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            return "";
+        }
     }
 
     /**
@@ -484,6 +547,7 @@ public final class PatcherActivity extends SubScreenActivity {
             logSheet = null;
             sheet.dismiss();
         }
+        if (barView != null) barView.removeCallbacks(readAfterTyping);
         // Left for good: a later visit starts with the log closed.
         if (isFinishing()) flow.showLog = false;
         flow.detach(patching);
@@ -617,6 +681,9 @@ public final class PatcherActivity extends SubScreenActivity {
         beforeNote = Ui.note(what, getString(R.string.patch_before_body));
         what.addView(new Row(this).title(R.string.links_title)
                 .opens(() -> startActivity(new Intent(this, DefaultLinksActivity.class))));
+
+        RowGroup copy = Ui.section(page, null);
+        clone = new CloneOptions(copy, prefs(), this::cloneChanged);
 
         RowGroup after = Ui.section(page, getString(R.string.patch_after));
         cleanRow = new Row(this).title(R.string.patch_clean).support(R.string.patch_clean_sub)
@@ -837,6 +904,10 @@ public final class PatcherActivity extends SubScreenActivity {
                 if (hasSource()) show(Stage.OPTIONS);
                 break;
             case OPTIONS:
+                if (cloneBad(true)) {
+                    refresh();
+                    return;
+                }
                 patchWithStorage();
                 break;
             case PATCH:
@@ -856,7 +927,72 @@ public final class PatcherActivity extends SubScreenActivity {
     }
 
     private boolean hasSource() {
-        return flow.sourceUri != null || flow.fromPhone && phone != null;
+        return flow.sourceUri != null || flow.fromPhone && source != null;
+    }
+
+    // ------------------------------------------------------------------ install as a separate app
+
+    private boolean cloneOn() {
+        return CloneChoice.on(prefs());
+    }
+
+    /**
+     * The one package the whole flow works on: checks of what is installed, removal, install
+     * problems, the version and key notes and the Done page. While "install as a separate app" is
+     * on it is the copy's name, never the official Instagram.
+     */
+    private String targetPackage() {
+        android.content.SharedPreferences p = prefs();
+        return CloneChoice.targetPackage(CloneChoice.on(p), CloneChoice.pkg(p), flow.patchedPackage,
+                requestedPackage(), linked);
+    }
+
+    /** The package another screen asked to patch again, when it is an Instagram we know. */
+    @Nullable
+    private String requestedPackage() {
+        String asked = getIntent().getStringExtra(EXTRA_PACKAGE);
+        return asked != null && (ps.reso.instaeclipse.utils.core.CommonUtils.SUPPORTED_PACKAGES.contains(asked)
+                || ps.reso.instaeclipse.utils.core.KnownInstagrams.isKnown(this, asked)) ? asked : null;
+    }
+
+    /** The switch or a field changed: check the name again, and drop a file patched for another name. */
+    private void cloneChanged() {
+        checkClone();
+        if (flow.worker == null && !flow.installing && CloneChoice.stale(flow.patchedPackage, targetPackage())) {
+            forgetPatched();
+        }
+        // Typing: read the phone once the user paused.
+        barView.removeCallbacks(readAfterTyping);
+        barView.postDelayed(readAfterTyping, 400);
+        refresh();
+    }
+
+    /** Checks the copy's name now (the package manager answers at once). */
+    private void checkClone() {
+        String pkg = CloneChoice.pkg(prefs());
+        CloneRename.Problem p = CloneRename.checkName(pkg);
+        if (p == CloneRename.Problem.NONE) {
+            p = CloneRename.checkOnPhone(this, pkg, ourCert == null ? new byte[0] : ourCert);
+        }
+        // Until the key was read every copy of ours would look like another app's: say nothing yet.
+        cloneProblem = p == CloneRename.Problem.TAKEN && !keyRead ? null : p;
+        cloneUpdates = p == CloneRename.Problem.NONE && installed(pkg);
+    }
+
+    private boolean installed(String pkg) {
+        try {
+            getPackageManager().getPackageInfo(pkg, 0);
+            return true;
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
+
+    /** True while the switch is on and the name can't be used. @param again check it once more first */
+    private boolean cloneBad(boolean again) {
+        if (!cloneOn()) return false;
+        if (again || cloneProblem == null) checkClone();
+        return cloneProblem != CloneRename.Problem.NONE;
     }
 
     // ------------------------------------------------------------------ the copy
@@ -1067,31 +1203,59 @@ public final class PatcherActivity extends SubScreenActivity {
     private void readPhone(@Nullable Runnable then) {
         android.content.Context app = getApplicationContext();
         String patched = flow.patchedPackage;
-        String asked = getIntent().getStringExtra(EXTRA_PACKAGE);
-        String requested = asked != null && ps.reso.instaeclipse.utils.core.CommonUtils.SUPPORTED_PACKAGES.contains(asked) ? asked : null;
+        String requested = requestedPackage();
+        boolean cloneOn = cloneOn();
+        String clonePkg = CloneChoice.pkg(prefs());
+        int read = ++phoneReads;
         new Thread(() -> {
-            String pkg = patched != null ? patched : requested != null ? requested : AppLinks.instagram(app);
-            InstalledInstagram ig = InstalledInstagram.read(app, pkg == null ? InstagramSignature.PACKAGE : pkg);
-            boolean usable = InstalledInstagram.usable(app, ig);
+            String links = AppLinks.instagram(app);
+            String pkg = CloneChoice.targetPackage(cloneOn, clonePkg, patched, requested, links);
+            InstalledInstagram ig = InstalledInstagram.read(app, pkg);
+            String from = CloneChoice.sourcePackage(cloneOn, pkg, requested, links);
+            InstalledInstagram src = from.equals(pkg) ? ig : InstalledInstagram.read(app, from);
+            boolean usable = InstalledInstagram.usable(app, src);
             String sha = null;
+            byte[] cert = null;
             boolean broken = false;
             try {
                 PatchKey key = PatchKey.load(InstalledInstagram.keyDir(app));
-                if (key != null) sha = key.sha256();
-            } catch (IOException e) {
+                if (key != null) {
+                    sha = key.sha256();
+                    cert = key.certificate.getEncoded();
+                }
+            } catch (IOException | java.security.cert.CertificateEncodingException e) {
                 broken = true;
             }
             String mine = sha;
+            byte[] mineCert = cert;
             boolean bad = broken;
+            // A first copy gets a free name: not used by another app, not one made here before.
+            String suggestion = cloneOn && clonePkg.isEmpty() ? CloneRename.suggest(n ->
+                    ps.reso.instaeclipse.utils.core.KnownInstagrams.isKnown(app, n)
+                            || CloneRename.checkOnPhone(app, n, mineCert == null ? new byte[0] : mineCert)
+                            == CloneRename.Problem.TAKEN) : null;
             LeftoverPatch left = LeftoverPatch.read(app);
             LeftoverPatch.Offer offer = judgeLeftover(app, left, ig);
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
+                // A newer read is on its way with the latest choices.
+                if (read != phoneReads && then == null) return;
                 phone = ig;
+                source = src;
+                linked = links;
                 phoneUsable = usable;
                 keySha = mine;
+                ourCert = mineCert;
+                keyRead = true;
                 keyBroken = bad;
-                leftover(left, offer);
+                if (clone != null && suggestion != null) {
+                    clone.suggest(suggestion);
+                    // The target was read for no name yet: read it again for the suggested one.
+                    if (then == null && !CloneChoice.pkg(prefs()).equals(pkg)) readPhone(null);
+                }
+                if (cloneOn()) checkClone();
+                // While making a copy, only a file patched for the copy's name is offered.
+                leftover(left, cloneOn && left != null && !left.pkg.equals(pkg) ? LeftoverPatch.Offer.NONE : offer);
                 if (flow.fromPhone && !usable && flow.worker == null) flow.fromPhone = false;
                 refresh();
                 if (then != null) then.run();
@@ -1205,6 +1369,10 @@ public final class PatcherActivity extends SubScreenActivity {
     /** @param allowed signer of a mod the user accepted after the warning, else null */
     private void startPatching(@Nullable String allowed) {
         if (flow.worker != null || flow.clearing || isFinishing() || !hasSource()) return;
+        if (cloneBad(true)) {
+            show(Stage.OPTIONS);
+            return;
+        }
         flow.patchedApk = null;
         flow.patchedPackage = null;
         flow.copy = null;
@@ -1220,15 +1388,22 @@ public final class PatcherActivity extends SubScreenActivity {
         PatchVersion.Check answered = allowed != null ? flow.versionYes : null;
         ApkPatchWorker worker = new ApkPatchWorker(this, flow).allow(allowed).allowVersion(answered);
         PatchedCopy.Target copy = copyTarget();
-        boolean phoneSource = flow.fromPhone && phone != null;
-        String what = phoneSource ? phone.pkg + " " + phone.version + " (from the phone)" : flow.sourceName;
+        boolean phoneSource = flow.fromPhone && source != null;
+        String what = phoneSource ? source.pkg + " " + source.version + " (from the phone)" : flow.sourceName;
+        List<String> header = new ArrayList<>(PatchReport.header(this, what, phone));
+        if (cloneOn()) {
+            // The name was checked before Next; the worker renames the file to it before patching.
+            String label = CloneChoice.label(prefs());
+            worker.cloneAs(CloneChoice.pkg(prefs()), label);
+            header.add("Install as a separate app: " + CloneChoice.pkg(prefs())
+                    + (label.isEmpty() ? "" : " (" + label + ")"));
+        }
         flow.begin(worker, phoneSource || flow.sourceName != null
-                && PatchTargetValidator.isBundleFileName(flow.sourceName), copy != null,
-                PatchReport.header(this, what, phone));
+                && PatchTargetValidator.isBundleFileName(flow.sourceName), copy != null, header);
         flow.step(getString(R.string.patch_check_copy));
         show(Stage.PATCH);
         announce(getString(R.string.patch_started));
-        if (flow.fromPhone && phone != null) worker.startInstalled(phone.pkg, phone.version, copy);
+        if (phoneSource) worker.startInstalled(source.pkg, source.version, copy);
         else worker.start(flow.sourceUri, flow.sourceName, copy);
     }
 
@@ -1236,6 +1411,12 @@ public final class PatcherActivity extends SubScreenActivity {
         if (flow.patchedApk == null || !flow.patchedApk.isFile()) {
             flow.patchedApk = null;
             flow.step(getString(R.string.patcher_err_no_output));
+            show(Stage.OPTIONS);
+            return;
+        }
+        if (CloneChoice.stale(flow.patchedPackage, targetPackage())) {
+            // Patched for another name than the one chosen now: patch again.
+            forgetPatched();
             show(Stage.OPTIONS);
             return;
         }
@@ -1247,6 +1428,10 @@ public final class PatcherActivity extends SubScreenActivity {
     private void checkAndInstall() {
         // Read again: the user may have changed something since the screen opened.
         readPhone(() -> {
+            if (cloneBad(true)) {
+                show(Stage.OPTIONS);
+                return;
+            }
             InstalledInstagram.Fit fit = phone.fit(flow.patchedCode);
             if (fit == InstalledInstagram.Fit.OK) install();
             else askToRemove(removeReason());
@@ -1261,11 +1446,14 @@ public final class PatcherActivity extends SubScreenActivity {
 
     /** Android won't replace it, and only the user may remove it: here first, then Android asks again. */
     private void askToRemove(int why) {
+        String pkg = targetPackage();
+        // A separate copy never removes the official Instagram (its name can't be the official one).
+        if (cloneOn() && InstagramSignature.PACKAGE.equals(pkg)) return;
         com.google.android.material.dialog.MaterialAlertDialogBuilder b = GlassDialogs.builder(this)
                 .setTitle(R.string.get_remove_title).setMessage(why)
                 .setPositiveButton(R.string.get_remove, (d, w) -> {
                     waitingForRemoval = true;
-                    Ui.start(this, new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + flow.patchedPackage)));
+                    Ui.start(this, new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + pkg)));
                 })
                 .setNegativeButton(R.string.ui_cancel, null);
         if (why == R.string.patch_remove_other) {
@@ -1330,6 +1518,7 @@ public final class PatcherActivity extends SubScreenActivity {
             // Installed: nothing left to offer next time.
             LeftoverPatch.forget(this);
             earlier = null;
+            rememberClone();
             String done = getString(flow.wasPatched ? R.string.patch_updated : R.string.patch_installed);
             flow.step(done);
             show(Stage.DONE);
@@ -1346,6 +1535,16 @@ public final class PatcherActivity extends SubScreenActivity {
                     && CloneTrust.trust(this, phone.pkg)) refresh();
         });
         refresh();
+    }
+
+    /** A copy under its own name was installed: patching a newer Instagram later updates the same one. */
+    private void rememberClone() {
+        String pkg = flow.patchedPackage;
+        if (!cloneOn() || pkg == null || !pkg.equals(CloneChoice.pkg(prefs()))) return;
+        String label = CloneChoice.label(prefs());
+        ps.reso.instaeclipse.utils.core.KnownInstagrams.remember(this, pkg, label);
+        prefs().edit().putString(CloneChoice.KEY_PKG, pkg).putString(CloneChoice.KEY_LABEL, label).apply();
+        ModuleLog.line("[patcher] installed as a separate app: " + pkg);
     }
 
     /** What went wrong, and one button for what to do about it. */
@@ -1510,7 +1709,7 @@ public final class PatcherActivity extends SubScreenActivity {
     private String sourceVersion() {
         // Read from the file itself once patching got that far.
         if (flow.version != null && flow.version.version != null) return flow.version.version;
-        if (flow.fromPhone && phone != null) return phone.version;
+        if (flow.fromPhone && source != null) return source.version;
         if (flow.sourceName == null) return null;
         Matcher m = VERSION.matcher(flow.sourceName);
         return m.find() ? m.group(1) : null;
@@ -1550,8 +1749,8 @@ public final class PatcherActivity extends SubScreenActivity {
         // Source
         String version = sourceVersion();
         String support = support(version);
-        if (flow.fromPhone && phone != null) {
-            chosenRow.title(getString(R.string.patch_version, phone.version))
+        if (flow.fromPhone && source != null) {
+            chosenRow.title(getString(R.string.patch_version, source.version))
                     .support(getString(R.string.patch_from_phone_sub, support));
         } else if (flow.sourceUri != null) {
             chosenRow.title(version != null ? getString(R.string.patch_version, version)
@@ -1571,9 +1770,9 @@ public final class PatcherActivity extends SubScreenActivity {
                     Formatter.formatShortFileSize(this, e.file.length())));
         }
         phoneRow.setVisibility(phoneUsable && !flow.fromPhone ? View.VISIBLE : View.GONE);
-        if (phone != null) {
-            phoneRow.support(getString(phone.maker == InstalledInstagram.Maker.META
-                    ? R.string.patch_use_phone_meta : R.string.patch_use_phone_again, phone.version));
+        if (source != null) {
+            phoneRow.support(getString(source.maker == InstalledInstagram.Maker.META
+                    ? R.string.patch_use_phone_meta : R.string.patch_use_phone_again, source.version));
         }
         phoneButton.setEnabled(!busy);
         pickButton.setText(flow.sourceUri == null ? R.string.ui_choose : R.string.ui_change);
@@ -1586,7 +1785,11 @@ public final class PatcherActivity extends SubScreenActivity {
         // "The first time, it is removed" is only for a first patch, not for patching our own again.
         // Nothing to remove when that Instagram isn't installed at all.
         boolean first = phone == null || (phone.maker != InstalledInstagram.Maker.NONE && !phone.patched());
-        beforeNote.setVisibility(first ? View.VISIBLE : View.GONE);
+        // A separate copy leaves the Instagram you have alone.
+        beforeNote.setVisibility(first && !cloneOn() ? View.VISIBLE : View.GONE);
+        clone.setEnabled(!busy);
+        clone.verdict(cloneOn() && cloneProblem != null ? CloneChoice.problemText(cloneProblem) : 0,
+                cloneOn() && cloneUpdates);
         boolean keep = keepCopy();
         keepRow.setChecked(keep);
         whereRow.setVisibility(keep ? View.VISIBLE : View.GONE);
@@ -1715,8 +1918,10 @@ public final class PatcherActivity extends SubScreenActivity {
                 break;
             case OPTIONS:
                 nextButton.setText(R.string.patch_start);
-                nextButton.setEnabled(hasSource() && !flow.clearing);
-                status = getString(R.string.patch_state_ready);
+                boolean bad = cloneBad(false);
+                nextButton.setEnabled(hasSource() && !flow.clearing && !bad);
+                status = bad && CloneChoice.problemText(cloneProblem) != 0
+                        ? getString(CloneChoice.problemText(cloneProblem)) : getString(R.string.patch_state_ready);
                 break;
             case PATCH:
                 if (running) {
