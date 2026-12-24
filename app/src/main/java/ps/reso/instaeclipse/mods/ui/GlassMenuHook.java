@@ -95,7 +95,7 @@ public final class GlassMenuHook {
                 try {
                     MenuGlass g;
                     synchronized (styled) { g = styled.get(pw); }
-                    if (g != null && pw.isShowing()) attachBlur(pw, g);
+                    if (g != null && pw.isShowing()) attachBlur(pw.getContentView(), g);
                 } catch (Throwable t) {
                     ModuleLog.line(TAG + "⚠️ blur: " + t);
                 }
@@ -207,22 +207,29 @@ public final class GlassMenuHook {
     }
 
     /** Rows that repeat the menu's own fill would hide the glass: drop those fills. */
-    private static void clearInner(View v, int color, int width, int depth) {
+    static void clearInner(View v, int color, int width, int depth) {
         if (!(v instanceof ViewGroup g) || depth > 4 || width <= 0) return;
         int c0 = color | 0xFF000000;
         for (int i = 0; i < g.getChildCount(); i++) {
             View ch = g.getChildAt(i);
             if (ch.getWidth() < width * 0.9f) continue;
             int c = fillColor(ch.getBackground());
-            if (c != 0 && (c | 0xFF000000) == c0) ch.setBackground(null);
+            if (c != 0 && (c | 0xFF000000) == c0) {
+                // A bordered card keeps its outline: only the fill goes.
+                if (ch.getBackground() instanceof GradientDrawable gd) {
+                    gd.mutate();
+                    gd.setColor(Color.TRANSPARENT);
+                } else {
+                    ch.setBackground(null);
+                }
+            }
             clearInner(ch, color, width, depth + 1);
         }
     }
 
     /** Adds the window's own background blur (cross-window blur, Android 12+) under the glass. */
     @android.annotation.SuppressLint("NewApi") // only while on() (Android 12+)
-    private static void attachBlur(PopupWindow pw, MenuGlass g) {
-        View content = pw.getContentView();
+    static void attachBlur(View content, MenuGlass g) {
         if (content == null || g.blur != null) return;
         Context ctx = content.getContext();
         WindowManager wm = ctx.getSystemService(WindowManager.class);
@@ -291,7 +298,7 @@ public final class GlassMenuHook {
     }
 
     /** The colour in the middle of {@code d} drawn at {@code w x h} (one pixel, once per pop-up). */
-    private static int sampleColor(Drawable d, int w, int h) {
+    static int sampleColor(Drawable d, int w, int h) {
         android.graphics.Rect old = new android.graphics.Rect(d.getBounds());
         try {
             android.graphics.Bitmap px = android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888);
@@ -307,6 +314,19 @@ public final class GlassMenuHook {
         } finally {
             d.setBounds(old);
         }
+    }
+
+    /** Corner radius of a plain shape fill, 0 when it has none. */
+    static float cornerRadius(Drawable d) {
+        if (d instanceof InsetDrawable id && id.getDrawable() != null) d = id.getDrawable();
+        if (d instanceof GradientDrawable gd) {
+            try {
+                float[] radii = gd.getCornerRadii();
+                if (radii != null && radii.length > 0 && radii[0] > 0) return radii[0];
+            } catch (Throwable ignored) {}
+            try { return Math.max(0f, gd.getCornerRadius()); } catch (Throwable ignored) {}
+        }
+        return 0f;
     }
 
     private static float radiusOf(Drawable d, View v, float density) {
@@ -332,6 +352,9 @@ public final class GlassMenuHook {
         private boolean blurEnabled;
         private Method setRadius, setCorner;
         private int lastBlurPx = -1;
+        /** Bottom sheets: round only the top corners (the bottom runs off the screen edge). */
+        boolean topOnly;
+        private final Rect blurBounds = new Rect();
 
         MenuGlass(int color, float radius, Drawable original, float density) {
             this.color = color;
@@ -347,7 +370,7 @@ public final class GlassMenuHook {
                 setRadius = d.getClass().getMethod("setBlurRadius", int.class);
                 setCorner = d.getClass().getMethod("setCornerRadius", float.class);
                 setCorner.invoke(d, radius);
-                d.setBounds(getBounds());
+                d.setBounds(blurRect(getBounds()));
             } catch (Throwable t) {
                 blur = null;
                 ModuleLog.line(TAG + "window blur drawable unusable: " + t);
@@ -360,12 +383,20 @@ public final class GlassMenuHook {
             if (v != null && v.isAttachedToWindow()) v.invalidate();
         }
 
-        private boolean on() { return GlassMenuHook.on(); }
+        /** Bottom sheets in a dialog window follow the glass sheets switch, not the pop-up menus one. */
+        private boolean on() { return topOnly ? GlassSheetHook.on() : GlassMenuHook.on(); }
 
         @Override
         protected void onBoundsChange(Rect b) {
             if (original != null) original.setBounds(b);
-            if (blur != null) blur.setBounds(b);
+            if (blur != null) blur.setBounds(blurRect(b));
+        }
+
+        /** The blur's rounded bottom corners are pushed below the bounds when only the top is round. */
+        private Rect blurRect(Rect b) {
+            blurBounds.set(b);
+            if (topOnly) blurBounds.bottom += Math.round(radius);
+            return blurBounds;
         }
 
         @Override
@@ -375,7 +406,7 @@ public final class GlassMenuHook {
                 return;
             }
             Rect b = getBounds();
-            outline.setRoundRect(b.left, b.top, b.right, b.bottom, radius);
+            outline.setRoundRect(b.left, b.top, b.right, b.bottom + (topOnly ? Math.round(radius) : 0), radius);
             // The elevation shadow would show through the see-through glass as a dark blob.
             outline.setAlpha(0f);
         }
@@ -386,6 +417,11 @@ public final class GlassMenuHook {
             if (!on() || b.isEmpty()) {
                 if (original != null) original.draw(c);
                 return;
+            }
+            int sc = -1;
+            if (topOnly) {
+                sc = c.save();
+                c.clipRect(b);
             }
             try {
                 int base = color;
@@ -407,6 +443,7 @@ public final class GlassMenuHook {
                     blurred = true;
                 }
                 rect.set(b);
+                if (topOnly) rect.bottom += radius;
                 float a = p.tintAlpha(dark, blurred || solid);
                 if (!solid && p.style != GlassConfig.Style.CLEAR && p.tint > 5) a = Math.min(0.95f, a + 0.14f);
                 fill.setColor((tintRgb & 0x00FFFFFF) | (Math.round(255 * a) << 24));
@@ -416,6 +453,8 @@ public final class GlassMenuHook {
             } catch (Throwable t) {
                 blur = null;
                 if (original != null) original.draw(c);
+            } finally {
+                if (sc >= 0) c.restoreToCount(sc);
             }
         }
 

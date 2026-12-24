@@ -79,6 +79,8 @@ public final class GlassSheetHook {
     @SuppressLint("DiscouragedApi")
     public static void watchActivity(Activity a) {
         if (a == null || !on()) return;
+        // Sheets in their own dialog window (account switcher) are styled there.
+        if (!ps.reso.instaeclipse.Xposed.Module.skip("GlassDialogSheetHook")) GlassDialogSheetHook.install();
         try {
             if (!idsResolved) {
                 String pkg = a.getPackageName();
