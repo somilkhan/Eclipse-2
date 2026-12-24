@@ -9,4 +9,5 @@
     <string name="ig_dialog_unsent_clear_all">Xóa mọi tin nhắn đã thu hồi</string>
     <string name="ig_dialog_unsent_clear_all_confirm">Xóa tin nhắn đã thu hồi được lưu của mọi đoạn chat? Không thể hoàn tác.</string>
     <string name="ig_menu_open_full_settings">Mở toàn bộ cài đặt</string>
+    <string name="menu_health_title">Tình trạng tính năng</string>
 </resources>

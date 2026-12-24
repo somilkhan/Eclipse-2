@@ -9,4 +9,5 @@
     <string name="ig_dialog_unsent_clear_all">Hapus semua pesan yang dibatalkan</string>
     <string name="ig_dialog_unsent_clear_all_confirm">Hapus pesan batal yang tersimpan dari semua chat? Ini tidak bisa dibatalkan.</string>
     <string name="ig_menu_open_full_settings">Buka semua pengaturan</string>
+    <string name="menu_health_title">Kesehatan fitur</string>
 </resources>

@@ -27,4 +27,6 @@
     <string name="logs_saving">Zapisywanie pełnego dziennika…</string>
     <string name="logs_saved">Dziennik zapisany</string>
     <string name="logs_save_failed">Nie udało się zapisać dziennika</string>
+    <string name="logs_status_updated">Zaktualizowano · %1$s</string>
+    <string name="logs_status_updated_only">Zaktualizowano</string>
 </resources>

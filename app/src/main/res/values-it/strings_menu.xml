@@ -9,4 +9,5 @@
     <string name="ig_dialog_unsent_clear_all">Cancella tutti i messaggi annullati</string>
     <string name="ig_dialog_unsent_clear_all_confirm">Eliminare i messaggi annullati salvati di tutte le chat? Non si può annullare.</string>
     <string name="ig_menu_open_full_settings">Apri tutte le impostazioni</string>
+    <string name="menu_health_title">Stato delle funzioni</string>
 </resources>

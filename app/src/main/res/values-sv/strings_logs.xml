@@ -27,4 +27,6 @@
     <string name="logs_saving">Sparar hela loggen…</string>
     <string name="logs_saved">Loggen sparad</string>
     <string name="logs_save_failed">Kunde inte spara loggen</string>
+    <string name="logs_status_updated">Uppdaterad · %1$s</string>
+    <string name="logs_status_updated_only">Uppdaterad</string>
 </resources>

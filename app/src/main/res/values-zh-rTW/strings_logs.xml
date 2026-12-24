@@ -27,4 +27,6 @@
     <string name="logs_saving">正在儲存完整記錄…</string>
     <string name="logs_saved">記錄已儲存</string>
     <string name="logs_save_failed">無法儲存記錄</string>
+    <string name="logs_status_updated">已更新 · %1$s</string>
+    <string name="logs_status_updated_only">已更新</string>
 </resources>

@@ -27,4 +27,6 @@
     <string name="logs_saving">Salvataggio del log completo…</string>
     <string name="logs_saved">Log salvato</string>
     <string name="logs_save_failed">Impossibile salvare il log</string>
+    <string name="logs_status_updated">Aggiornato · %1$s</string>
+    <string name="logs_status_updated_only">Aggiornato</string>
 </resources>

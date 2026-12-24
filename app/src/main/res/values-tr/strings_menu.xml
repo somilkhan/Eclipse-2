@@ -9,4 +9,5 @@
     <string name="ig_dialog_unsent_clear_all">Tüm geri alınan mesajları temizle</string>
     <string name="ig_dialog_unsent_clear_all_confirm">Tüm sohbetlerin kayıtlı geri alınan mesajları silinsin mi? Bu geri alınamaz.</string>
     <string name="ig_menu_open_full_settings">Tüm ayarları aç</string>
+    <string name="menu_health_title">Özellik durumu</string>
 </resources>

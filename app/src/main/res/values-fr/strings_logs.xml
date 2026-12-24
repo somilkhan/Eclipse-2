@@ -27,4 +27,6 @@
     <string name="logs_saving">Enregistrement du journal complet…</string>
     <string name="logs_saved">Journal enregistré</string>
     <string name="logs_save_failed">Impossible d\'enregistrer le journal</string>
+    <string name="logs_status_updated">Mis à jour · %1$s</string>
+    <string name="logs_status_updated_only">Mis à jour</string>
 </resources>

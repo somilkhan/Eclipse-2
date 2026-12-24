@@ -9,4 +9,5 @@
     <string name="ig_dialog_unsent_clear_all">Διαγραφή όλων των μηνυμάτων που αναιρέθηκαν</string>
     <string name="ig_dialog_unsent_clear_all_confirm">Να διαγραφούν τα αποθηκευμένα μηνύματα που αναιρέθηκαν από όλες τις συνομιλίες; Δεν αναιρείται.</string>
     <string name="ig_menu_open_full_settings">Άνοιγμα όλων των ρυθμίσεων</string>
+    <string name="menu_health_title">Κατάσταση λειτουργιών</string>
 </resources>

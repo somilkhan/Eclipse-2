@@ -27,4 +27,6 @@
     <string name="logs_saving">Guardando el registro completo…</string>
     <string name="logs_saved">Registro guardado</string>
     <string name="logs_save_failed">No se pudo guardar el registro</string>
+    <string name="logs_status_updated">Actualizado · %1$s</string>
+    <string name="logs_status_updated_only">Actualizado</string>
 </resources>

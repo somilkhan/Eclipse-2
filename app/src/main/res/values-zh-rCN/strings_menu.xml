@@ -9,4 +9,5 @@
     <string name="ig_dialog_unsent_clear_all">清除所有撤回的消息</string>
     <string name="ig_dialog_unsent_clear_all_confirm">删除所有聊天中保存的撤回消息？此操作无法撤销。</string>
     <string name="ig_menu_open_full_settings">打开完整设置</string>
+    <string name="menu_health_title">功能状态</string>
 </resources>
