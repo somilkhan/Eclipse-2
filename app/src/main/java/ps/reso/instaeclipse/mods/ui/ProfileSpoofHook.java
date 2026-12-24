@@ -690,7 +690,7 @@ public final class ProfileSpoofHook {
     private static void messageButton(android.widget.TextView button) {
         try {
             CharSequence now = button.getText();
-            if (now == null || !ps.reso.instaeclipse.utils.i18n.IgLabels.is(button.getContext(), now, ps.reso.instaeclipse.R.string.qa_ig_follow_words, "Follow", "Follow back")) {
+            if (now == null || !(now.toString().equalsIgnoreCase("Follow") || now.toString().equalsIgnoreCase("Follow back"))) {
                 Object[] look = MESSAGE_LOOK.remove(button);
                 if (look != null) {
                     button.setTextColor((Integer) look[0]);
@@ -709,7 +709,7 @@ public final class ProfileSpoofHook {
             if (!(name instanceof android.widget.TextView n)) return;
             String user = n.getText().toString().trim();
             if (!user.matches("[A-Za-z0-9._]{1,30}")) return;
-            setText(button, ps.reso.instaeclipse.utils.i18n.IgLabels.label(button.getContext(), ps.reso.instaeclipse.R.string.qa_ig_message, "Message"));
+            setText(button, "Message");
             boolean dark = (button.getResources().getConfiguration().uiMode
                     & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES;
             MESSAGE_LOOK.putIfAbsent(button, new Object[]{button.getCurrentTextColor(), button.getBackground()});
@@ -741,7 +741,7 @@ public final class ProfileSpoofHook {
                 android.widget.TextView tv = (android.widget.TextView) param.thisObject;
                 if (followButtonId == 0 || tv.getId() != followButtonId || SETTING.get() == Boolean.TRUE
                         || !FeatureFlags.profileSpoofer || FeatureFlags.spoofTargetId.isEmpty()
-                        || !ps.reso.instaeclipse.utils.i18n.IgLabels.is(tv.getContext(), tv.getText(), ps.reso.instaeclipse.R.string.qa_ig_edit_profile, "Edit profile")) return;
+                        || !"Edit profile".contentEquals(tv.getText())) return;
                 tv.post(() -> {
                     SETTING.set(Boolean.TRUE);
                     try { tv.setCompoundDrawablesRelative(null, null, null, null); } finally { SETTING.remove(); }
@@ -798,7 +798,7 @@ public final class ProfileSpoofHook {
             android.view.View options = null;
             for (int i = 0; i < right.getChildCount(); i++) {
                 android.view.View c = right.getChildAt(i);
-                if (c instanceof android.widget.ImageView && c.getTag() == null && ps.reso.instaeclipse.utils.i18n.IgLabels.is(c.getContext(), c.getContentDescription(), ps.reso.instaeclipse.R.string.qa_ig_options_words, "Options", "More options")) options = c;
+                if (c instanceof android.widget.ImageView && c.getTag() == null && "Options".contentEquals(String.valueOf(c.getContentDescription()))) options = c;
             }
             if (options instanceof android.widget.ImageView o) {
                 o.setImageDrawable(ps.reso.instaeclipse.utils.dialog.DialogUtils.moduleIcon(ps.reso.instaeclipse.R.drawable.ie_top_menu, color));
@@ -851,7 +851,7 @@ public final class ProfileSpoofHook {
                 new android.view.ContextThemeWrapper(root.getContext(), android.R.style.Theme_DeviceDefault));
         bubble.setTag(BUBBLE_TAG);
         bubble.setId(android.view.View.generateViewId());
-        bubble.setText(ps.reso.instaeclipse.utils.i18n.IgLabels.label(root.getContext(), ps.reso.instaeclipse.R.string.qa_ig_note_prompt, "Today's vibe..."));
+        bubble.setText("Today's vibe...");
         bubble.setTextSize(13);
         bubble.setGravity(android.view.Gravity.CENTER);
         bubble.setTextColor(dark ? 0xFFA8A8A8 : 0xFF737373);
@@ -903,7 +903,7 @@ public final class ProfileSpoofHook {
             int text = dark ? 0xFFFFFFFF : 0xFF000000;
             android.view.View follow = row.findViewById(followButtonId);
             if (follow instanceof android.widget.TextView f) {
-                setText(f, ps.reso.instaeclipse.utils.i18n.IgLabels.label(f.getContext(), ps.reso.instaeclipse.R.string.qa_ig_edit_profile, "Edit profile"));
+                setText(f, "Edit profile");
                 f.setCompoundDrawablesRelative(null, null, null, null);
                 android.view.View share = buttonContainerId != 0 ? row.findViewById(buttonContainerId) : null;
                 int color = text;
@@ -944,7 +944,7 @@ public final class ProfileSpoofHook {
             android.view.View message = buttonContainerId != 0 ? row.findViewById(buttonContainerId) : null;
             if (message instanceof android.view.ViewGroup mg) {
                 for (int i = 0; i < mg.getChildCount(); i++)
-                    if (mg.getChildAt(i) instanceof android.widget.TextView t) setText(t, ps.reso.instaeclipse.utils.i18n.IgLabels.label(t.getContext(), ps.reso.instaeclipse.R.string.qa_ig_share_profile, "Share profile"));
+                    if (mg.getChildAt(i) instanceof android.widget.TextView t) setText(t, "Share profile");
                 message.setOnClickListener(v -> {
                     String link = "https://www.instagram.com/" + FeatureFlags.spoofUsername + "/";
                     android.content.Intent send = new android.content.Intent(android.content.Intent.ACTION_SEND);
