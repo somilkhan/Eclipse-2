@@ -474,7 +474,7 @@ public class CommentCopyHook {
                 // Show comment GIF names: the GIF / sticker title, shown as its own row that copies it
                 String gif = gifName ? ps.reso.instaeclipse.mods.media.CommentMedia.gifTitle(comment) : null;
                 if (gifName) ModuleLog.line("(InstaEclipse | CommentGifName): long-press media=" + media.size()
-                        + " title=" + (gif == null ? "none" : "\"" + gif + "\""));
+                        + " title=" + (gif == null ? "none" : gif.length() + " chars")); // never the words: they can be what someone wrote
                 if (gif != null && gif.equals(text == null ? null : text.trim())) text = null; // the title, not what they wrote
                 if (!copy) media = java.util.Collections.emptyList(); // download rows belong to Copy comment
                 if (!copy && !select) text = null;
@@ -623,7 +623,7 @@ public class CommentCopyHook {
         if (gif != null && gif.equals(text == null ? null : text.trim())) text = null; // the title, not what they wrote
         final String body = text == null ? "" : text.trim();
         if (gifName) ModuleLog.line("(InstaEclipse | CommentGifName): menu media=" + media.size()
-                + " title=" + (gif == null ? "none" : "\"" + gif + "\""));
+                + " title=" + (gif == null ? "none" : gif.length() + " chars")); // never the words: they can be what someone wrote
 
         if (copy && !media.isEmpty()) {
             String[] names = ps.reso.instaeclipse.mods.media.CommentMedia.names(comment, null, fragment, comment);

@@ -473,7 +473,7 @@ public final class ApkPatchWorker {
                 postFailure(ps.reso.instaeclipse.R.string.patcher_status_verify_failed, signDetail);
                 return;
             }
-            log("patch ok output=" + patched.getAbsolutePath()
+            log("patch ok output=" + patched.getName()
                     + " bytes=" + patched.length() + " bundle=" + isBundle);
 
             File successFile = patched;
@@ -495,7 +495,7 @@ public final class ApkPatchWorker {
                             bundleDetail);
                     return;
                 }
-                log("bundle ok output=" + bundleOutput.getAbsolutePath()
+                log("bundle ok output=" + bundleOutput.getName()
                         + " bytes=" + bundleOutput.length()
                         + " entries=" + inputInspection.entryCount);
                 successFile = bundleOutput;
