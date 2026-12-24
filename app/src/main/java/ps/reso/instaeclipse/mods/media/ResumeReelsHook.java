@@ -199,7 +199,7 @@ public class ResumeReelsHook {
                     + " pause=" + pause.getName() + " release=" + release.getName() + " position=" + position.getName() + " seek=" + (seek == null ? "none" : videoField.getName() + "." + seek.getName()));
 
             installTabHooks(bridge, cl);
-            if ("1".equals(sysProp("debug.ie.reeltrace"))) {
+            if (ps.reso.instaeclipse.BuildConfig.VERBOSE_LOG && "1".equals(sysProp("debug.ie.reeltrace"))) {
                 trace(player);
                 // where the player really is shortly after a prepare (does the start time stick?)
                 XposedBridge.hookMethod(prepare, new XC_MethodHook() {
@@ -267,11 +267,7 @@ public class ResumeReelsHook {
     }
 
     private static String sysProp(String key) {
-        try {
-            return (String) Class.forName("android.os.SystemProperties").getMethod("get", String.class).invoke(null, key);
-        } catch (Throwable t) {
-            return "";
-        }
+        return ps.reso.instaeclipse.Xposed.Module.debugProp(key); // test builds only
     }
 
     /** Test builds: "setprop debug.ie.reeltrace 1" logs every Reels player call with its simple args. */

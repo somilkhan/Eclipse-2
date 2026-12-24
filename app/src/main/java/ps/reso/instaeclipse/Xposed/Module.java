@@ -441,6 +441,7 @@ public class Module {
 
     /** Debug bisect switch: `setprop debug.instaeclipse.skip A,B` skips those hook installs. */
     public static boolean skip(String name) {
+        if (!ps.reso.instaeclipse.BuildConfig.VERBOSE_LOG) return false;
         if (skipped == null) {
             skipped = new java.util.HashSet<>();
             for (String prop : new String[]{"skip", "skip2", "skip3", "skip4", "skip5", "skip6"}) // props max 91 chars each
@@ -458,8 +459,12 @@ public class Module {
         return skipped.contains(name);
     }
 
-    /** Reads a system property (debug switches); empty string when unavailable. */
+    /**
+     * Reads a system property (debug switches); empty string when unavailable. Test builds only:
+     * in the stable build every switch reads as unset, and the check below is compiled out.
+     */
     public static String debugProp(String key) {
+        if (!ps.reso.instaeclipse.BuildConfig.VERBOSE_LOG) return "";
         try {
             Object v = Class.forName("android.os.SystemProperties").getMethod("get", String.class).invoke(null, key);
             return v instanceof String ? (String) v : "";
