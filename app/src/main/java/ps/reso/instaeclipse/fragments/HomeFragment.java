@@ -181,6 +181,7 @@ public class HomeFragment extends Fragment {
     private List<String> outdated = new ArrayList<>(), patchedCopies = new ArrayList<>();
     private RowGroup quick;
     private Row downloader, links, which, trust, repatch, repatchNow, patch, updates;
+    private android.content.SharedPreferences.OnSharedPreferenceChangeListener otaWatch;
 
     private List<String> installed = new ArrayList<>();
     private String instagram, version;
@@ -256,6 +257,8 @@ public class HomeFragment extends Fragment {
         showSettings();
         showTrust();
         showUpdates();
+        // Instagram's answer can change the update in use while this screen is open.
+        otaWatch = CompanionPrefs.watchOta(requireContext(), this::showUpdates);
         ps.reso.instaeclipse.utils.core.RemotePrefsMirror.addConnectListener(onFramework);
         readPhone();
     }
@@ -273,6 +276,8 @@ public class HomeFragment extends Fragment {
         if (diagnostics != null) diagnostics.cancel();
         ping = diagnostics = null;
         ps.reso.instaeclipse.utils.core.RemotePrefsMirror.removeConnectListener(onFramework);
+        CompanionPrefs.unwatchOta(requireContext(), otaWatch);
+        otaWatch = null;
         View v = getView();
         if (v != null) v.removeCallbacks(silence);
     }
@@ -560,7 +565,7 @@ public class HomeFragment extends Fragment {
 
     /** The installed version, and when updates were last looked for if they have been. */
     private void showUpdates() {
-        if (updates == null) return;
+        if (updates == null || getContext() == null) return;
         Context ctx = requireContext();
         String version = CompanionPrefs.version(ctx);
         long checked = ps.reso.instaeclipse.utils.update.UpdateRepository.prefs(ctx).getLong("fetchedAt", 0);

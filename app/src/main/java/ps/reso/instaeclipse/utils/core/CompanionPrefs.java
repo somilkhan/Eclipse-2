@@ -70,11 +70,36 @@ public final class CompanionPrefs {
         return BuildConfig.VERSION_CODE * 100_000L + (p.getInt("app", 0) == BuildConfig.VERSION_CODE ? p.getInt("ota", 0) : 0);
     }
 
+    /**
+     * The over-the-air update Instagram last said it runs on top of this app version, 0 for none
+     * (never seen, switched off, stopped or blocked). Home and the Updates page both show this.
+     */
+    public static int otaInUse(@NonNull Context ctx) {
+        SharedPreferences p = seen(ctx);
+        return p.getInt("app", 0) == BuildConfig.VERSION_CODE ? p.getInt("ota", 0) : 0;
+    }
+
     /** "1.0.0", or "1.0.0 · OTA 1" when Instagram last ran that update on top of this app version. */
     public static String version(@NonNull Context ctx) {
-        SharedPreferences p = seen(ctx);
-        int number = p.getInt("app", 0) == BuildConfig.VERSION_CODE ? p.getInt("ota", 0) : 0;
-        return OtaVersion.join(OtaVersion.build(BuildConfig.VERSION_NAME), number);
+        return OtaVersion.join(OtaVersion.build(BuildConfig.VERSION_NAME), otaInUse(ctx));
+    }
+
+    /**
+     * Calls {@code onChange} on the main thread whenever {@link #otaInUse} may have changed. Keep the
+     * returned listener while it should run (the prefs only hold it weakly) and pass it to
+     * {@link #unwatchOta}.
+     */
+    @NonNull
+    public static SharedPreferences.OnSharedPreferenceChangeListener watchOta(@NonNull Context ctx, @NonNull Runnable onChange) {
+        SharedPreferences.OnSharedPreferenceChangeListener l = (prefs, key) -> {
+            if (key == null || "ota".equals(key) || "app".equals(key)) onChange.run();
+        };
+        seen(ctx).registerOnSharedPreferenceChangeListener(l);
+        return l;
+    }
+
+    public static void unwatchOta(@NonNull Context ctx, @Nullable SharedPreferences.OnSharedPreferenceChangeListener l) {
+        if (l != null) seen(ctx).unregisterOnSharedPreferenceChangeListener(l);
     }
 
     /** The Instagram version that {@link #version} was tested with: the update's own answer while one runs. */
