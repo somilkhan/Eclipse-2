@@ -47,6 +47,7 @@ public final class SceneGpu {
      * The program for {@code style} from {@code cache}, compiled on first use. The compile runs
      * outside any lock: a background warm-up of other designs never holds up the UI thread.
      */
+    @android.annotation.SuppressLint("NewApi") // callers check Android 13 first
     @Nullable
     private static RuntimeShader cached(android.util.SparseArray<Object> cache, int style, String key,
                                         java.util.function.Supplier<String> src) {
@@ -112,6 +113,7 @@ public final class SceneGpu {
     }
 
     /** The chat program if it is already compiled, else null (never compiles on the caller's thread). */
+    @android.annotation.SuppressLint("NewApi") // the cache only fills on Android 13+
     @Nullable
     public static RuntimeShader chatIfReady(int style) {
         synchronized (CHATS) {

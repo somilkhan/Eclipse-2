@@ -353,6 +353,7 @@ public final class GlassChatPanel {
             return GlassBubbleHook.over(s.color, 0.35f, received);
         }
 
+        @android.annotation.SuppressLint("NewApi") // hw is false below Android 12, so drawRenderNode never runs there
         private void glass(Canvas c, boolean hw, RectF box, float radius, int rawTint, String label) {
             int tint = GlassBubbleHook.readableTint(rawTint, p.dark);
             int fg = GlassBubbleHook.textFor(tint, p.dark);

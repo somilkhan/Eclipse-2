@@ -294,6 +294,7 @@ public class ForceReelQualityHook {
             android.content.Context ctx = ps.reso.instaeclipse.compat.AndroidAppHelper.currentApplication();
             android.net.ConnectivityManager cm = ctx == null ? null
                     : ctx.getSystemService(android.net.ConnectivityManager.class);
+            @android.annotation.SuppressLint("MissingPermission") // inside Instagram, which holds ACCESS_NETWORK_STATE
             boolean now2 = cm != null && cm.isActiveNetworkMetered();
             if (now2 != metered) ModuleLog.line("(InstaEclipse | ForceReelQuality): data saver "
                     + (now2 ? "on (metered network): lowest quality" : "off (unmetered network)"));

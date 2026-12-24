@@ -443,6 +443,7 @@ public final class EdgeToEdgeHook {
          * under the keys; the sheet is then raised by what is still covered.
          */
         void keyboardCheck() {
+            if (Build.VERSION.SDK_INT < 30) return; // keyboardOpen() is false there too
             try {
                 View inner = sheetInner == null ? null : sheetInner.get();
                 if (failed || inner == null || !inner.isShown() || !keyboardOpen()) return;

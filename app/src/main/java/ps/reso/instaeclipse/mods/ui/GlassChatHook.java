@@ -737,7 +737,7 @@ public final class GlassChatHook {
                 });
                 Class<?> rc;
                 try { rc = Class.forName("android.graphics.BaseRecordingCanvas"); }
-                catch (Throwable t) { rc = RecordingCanvas.class; }
+                catch (Throwable t) { rc = Class.forName("android.graphics.RecordingCanvas"); }
                 Method rr = rc.getDeclaredMethod("drawRoundRect", float.class, float.class, float.class,
                         float.class, float.class, float.class, Paint.class);
                 XposedBridge.hookMethod(rr, new XC_MethodHook() {

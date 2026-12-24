@@ -187,6 +187,7 @@ public final class FullScreenHomeHook {
         }
 
         @SuppressWarnings("deprecation")
+        @android.annotation.SuppressLint("WrongConstant") // savedBehavior is a value read back from getSystemBarsBehavior()
         void restore() {
             if (!hidden) return;
             hidden = false;

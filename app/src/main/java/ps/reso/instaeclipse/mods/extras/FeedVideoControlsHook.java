@@ -732,6 +732,7 @@ public class FeedVideoControlsHook {
         }, 500);
     }
 
+    @android.annotation.SuppressLint("AppCompatCustomView") // drawn inside Instagram, which has no AppCompat theme for it
     private void tickBar() {
         SeekBar bar = barRef.get();
         if (!FeatureFlags.feedVideoSeekBar || grootSeek == null) {

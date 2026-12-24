@@ -61,6 +61,8 @@ import ps.reso.instaeclipse.utils.log.ModuleLog;
  * worst case under a fill is known without reading pixels, for any wallpaper or living background.
  * Notes (DM inbox) are never touched: only the open chat's list is.
  */
+// Every RenderNode, RenderEffect and BlendMode call here runs only while on() is true (Android 12+).
+@android.annotation.SuppressLint("NewApi")
 public final class GlassBubbleHook {
     private static final String TAG = "(InstaEclipse | GlassBubbles) ";
 
