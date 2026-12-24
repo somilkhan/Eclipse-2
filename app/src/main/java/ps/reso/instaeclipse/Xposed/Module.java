@@ -502,6 +502,12 @@ public class Module {
                     // Before Instagram reads anything about the device; a change applies on the next start.
                     ps.reso.instaeclipse.mods.misc.DeviceSpoofHook.apply(lpparam.classLoader);
                     ps.reso.instaeclipse.mods.misc.DeviceSpoofHook.syncOverrides(context);
+                    // Hidden online status: the first presence write comes before the background sweep.
+                    try {
+                        if (!skip("interceptor")) IGNetworkInterceptor.installEarly(lpparam.classLoader);
+                    } catch (Throwable th) {
+                        ModuleLog.line("(InstaEclipse | Interceptor early): ❌ " + th);
+                    }
 
                     // Init DexKit cache - invalidates when IG *or* the InstaEclipse module
                     // build changes, so new matchers are not skipped via stale descriptors.
