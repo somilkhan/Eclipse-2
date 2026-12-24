@@ -294,6 +294,9 @@ public final class ProfileMenuHook {
             android.graphics.Rect br = new android.graphics.Rect(bl[0], bl[1], bl[0] + bar.getWidth(), bl[1] + bar.getHeight());
             StringBuilder sb = new StringBuilder(TAG + "bar covers: layer=" + bar.getLayerType()
                     + " bg=" + (bar.getBackground() != null ? bar.getBackground().getClass().getSimpleName() : "none")
+                    + " bgColor=" + bgColor(bar) + " parentBg=" + bgColor(bar.getParent() instanceof View pv ? pv : null)
+                    + " night=" + ((bar.getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES)
+                    + " forceDark=" + (android.os.Build.VERSION.SDK_INT >= 29 && bar.isForceDarkAllowed())
                     + " rect=" + br.toShortString() + " ->");
             boolean[] seen = {false};
             int[] count = {0};
@@ -302,6 +305,14 @@ public final class ProfileMenuHook {
         } catch (Throwable e) {
             ModuleLog.line(TAG + "bar covers: " + e);
         }
+    }
+
+    private static String bgColor(View v) {
+        try {
+            if (v != null && v.getBackground() instanceof android.graphics.drawable.ColorDrawable c)
+                return Integer.toHexString(c.getColor());
+        } catch (Throwable ignored) { }
+        return "-";
     }
 
     private static void collectCovers(View v, View bar, android.graphics.Rect br, boolean[] seen, int[] count,
