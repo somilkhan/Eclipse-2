@@ -159,6 +159,73 @@ public final class HistoryStore {
         return n;
     }
 
+    // ---- data backup ----
+
+    /** Every entry of every account, for the data backup. Pictures are left out: they come back on their own. */
+    public synchronized org.json.JSONArray exportRows() throws org.json.JSONException {
+        org.json.JSONArray out = new org.json.JSONArray();
+        try (Cursor c = db.rawQuery("SELECT account, kind, pk, user, highlight, first, last, count FROM seen", null)) {
+            while (c.moveToNext()) {
+                org.json.JSONObject o = new org.json.JSONObject();
+                o.put("a", c.getString(0)).put("k", c.getString(1)).put("p", c.getString(2));
+                if (!c.isNull(3)) o.put("u", c.getString(3));
+                if (!c.isNull(4)) o.put("h", c.getString(4));
+                o.put("f", c.getLong(5)).put("l", c.getLong(6)).put("n", c.getInt(7));
+                out.put(o);
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Adds backed-up entries to what is on the phone. An entry both have keeps the earliest first
+     * visit, the latest last visit and the higher count. Returns how many rows were read.
+     */
+    public synchronized int importRows(org.json.JSONArray rows) {
+        int done = 0;
+        db.beginTransaction();
+        try {
+            for (int i = 0; i < rows.length(); i++) {
+                org.json.JSONObject o = rows.optJSONObject(i);
+                if (o == null) continue;
+                String account = o.optString("a", ""), kind = o.optString("k", ""), pk = o.optString("p", "");
+                long first = o.optLong("f"), last = o.optLong("l");
+                int count = Math.max(1, o.optInt("n", 1));
+                if (account.isEmpty() || kind.isEmpty() || pk.isEmpty() || last <= 0) continue;
+                String user = o.has("u") ? o.optString("u") : null, highlight = o.has("h") ? o.optString("h") : null;
+                String key = HistoryRules.key(kind, pk);
+                ContentValues v = new ContentValues();
+                try (Cursor c = db.rawQuery("SELECT first, last, count, user, highlight FROM seen WHERE account=? AND key=?", new String[]{account, key})) {
+                    if (c.moveToFirst()) {
+                        v.put("first", Math.min(c.getLong(0), first > 0 ? first : c.getLong(0)));
+                        if (last > c.getLong(1)) { v.put("last", last); v.put("kind", kind); }
+                        v.put("count", Math.max(c.getInt(2), count));
+                        if (c.isNull(3) && user != null) v.put("user", user);
+                        if (c.isNull(4) && highlight != null) v.put("highlight", highlight);
+                        db.update("seen", v, "account=? AND key=?", new String[]{account, key});
+                        done++;
+                        continue;
+                    }
+                }
+                v.put("account", account);
+                v.put("key", key);
+                v.put("kind", kind);
+                v.put("pk", pk);
+                if (user != null) v.put("user", user);
+                if (highlight != null) v.put("highlight", highlight);
+                v.put("first", first > 0 ? Math.min(first, last) : last);
+                v.put("last", last);
+                v.put("count", count);
+                db.insert("seen", null, v);
+                done++;
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+        return done;
+    }
+
     // ---- previews ----
 
     private File accountDir(String account) { return new File(previews, account.replaceAll("[^0-9A-Za-z]", "_")); }
