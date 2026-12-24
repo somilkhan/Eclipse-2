@@ -95,7 +95,8 @@ public final class SetupActivity extends SubScreenActivity {
             default: text = getString(R.string.setup_by_us, instagram.version);
         }
         // Said here, before patching, in the same words Home and Get Instagram use.
-        String support = supportText(this, instagram.version);
+        String override = ps.reso.instaeclipse.fragments.HomeFragment.versionOverride();
+        String support = supportText(this, override != null ? override : instagram.version);
         return support == null ? text : text + "\n" + support;
     }
 

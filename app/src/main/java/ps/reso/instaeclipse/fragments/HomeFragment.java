@@ -447,10 +447,10 @@ public class HomeFragment extends Fragment {
 
     /**
      * Test builds only: "adb shell setprop debug.ie.igversion 455.0.0.8.72" makes Home act as if
-     * that Instagram were installed. Empty (the default) means the real version.
+     * that Instagram were installed (Set up reads it too). Empty (the default) means the real version.
      */
     @Nullable
-    private static String versionOverride() {
+    public static String versionOverride() {
         if (!BuildConfig.VERBOSE_LOG) return null;
         try {
             String v = (String) Class.forName("android.os.SystemProperties")
