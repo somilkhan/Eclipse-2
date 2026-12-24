@@ -70,7 +70,9 @@ public final class CloneSelfHook {
         self = pkg;
         try {
             List<String> list = new ArrayList<>();
-            PackageInfo pi = ctx.getPackageManager().getPackageInfo(pkg, PackageManager.GET_PROVIDERS);
+            PackageInfo pi = ctx.getPackageManager().getPackageInfo(pkg, PackageManager.GET_PROVIDERS
+                    | PackageManager.MATCH_DISABLED_COMPONENTS | PackageManager.MATCH_DIRECT_BOOT_AWARE
+                    | PackageManager.MATCH_DIRECT_BOOT_UNAWARE);
             if (pi.providers != null) {
                 for (ProviderInfo p : pi.providers) {
                     if (p.authority == null) continue;
@@ -83,7 +85,8 @@ public final class CloneSelfHook {
         }
         hookAuthorities(ctx);
         hookPackageNames();
-        ModuleLog.line(TAG + "running as " + pkg + ", " + authorities.size() + " provider names point at this copy");
+        ModuleLog.line(TAG + "running as " + pkg + ", " + authorities.size() + " provider names point at this copy"
+                + (authorities.containsKey("com.instagram.fileprovider") ? " (file sharing included)" : " (no file provider)"));
     }
 
     private static void hookAuthorities(Context ctx) {
