@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.0.2 (versionCode 103), for Instagram 460.0.0.30.74 and 459.0.0.39.68
+
+Built on InstaEclipse 1.0. Eclipse 2 now follows the upstream InstaEclipse (IE) releases directly.
+
+### New
+- **Liquid Glass everywhere.** Glass search and profile bars, Explore and Profile top bars, story reply bar, pop-up menus and sheets, glass call screen, and a Bar size control in Liquid glass settings.
+- **Cosmetics.** One menu for characters, like animations, story rings, fonts and emoji, with live previews. Characters on the story bar and double-tap like, typing pearls, chat scenes and more (Duck, Cat, Koi, Reaper and the countries are built in, 25 more come as hosted packs).
+- **Chat wallpapers.** Live shader wallpapers from a hosted catalog, or your own picture, for DMs.
+- **Reels seek bar** designs and like animations, including country designs.
+- **Unsent messages, Instants and History** menus, message box upgrades and a fuller unsent options set.
+- **Fonts and emoji** from the server, with free downloads.
+- **Patch Instagram as a separate app** (no root): a copy under its own name next to the official one, with its own signing key backup.
+- **Home** shows the hosted Instagram list, tells you when a newer supported Instagram is out, and gets the glass dashboard card.
+
+### Fixed
+- Seek bar studio: tapping the Like chip no longer crashes.
+- Links opened from the people strip no longer crash.
+- Settings restore with a passcode set no longer fails on number settings.
+- Online status hiding covers the start of Instagram too.
+
+### Thanks
+- Built on [InstaEclipse](https://git.eclipsemods.com/eclipse/InstaEclipse) by [ReSo7200](https://discord.com/users/921662483712864306) (`reso7200` on Discord) and Abdul.
+
 ## 1.0.0 (versionCode 102), for Instagram 460.0.0.30.74 and 459.0.0.39.68
 
 The first stable release. It installs over 0.8.3 and keeps your settings.
