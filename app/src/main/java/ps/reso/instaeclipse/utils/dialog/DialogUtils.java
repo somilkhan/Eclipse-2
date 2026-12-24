@@ -6534,6 +6534,7 @@ public class DialogUtils {
         private final boolean customColors;
         private final int offTrack, offOutline, onTrack, onKnob;
         private float knobT; // 0 = off, 1 = on
+        private float knobTarget; // where the knob is heading
         private ValueAnimator animator;
 
         PillSwitch(Context context, boolean checked) {
@@ -6558,6 +6559,7 @@ public class DialogUtils {
             setMinHeight(0);
             super.setChecked(checked);
             knobT = checked ? 1f : 0f;
+            knobTarget = knobT;
         }
 
         @Override public CharSequence getAccessibilityClassName() {
@@ -6570,12 +6572,15 @@ public class DialogUtils {
         }
 
         @Override public void setChecked(boolean checked) {
-            boolean changed = isChecked() != checked;
             super.setChecked(checked);
-            if (changed) animateKnob(checked ? 1f : 0f);
+            // A change listener may flip the switch back while super runs (a lock that needs the
+            // passcode first): draw the state it ended in, not the one asked for.
+            float target = isChecked() ? 1f : 0f;
+            if (target != knobTarget) animateKnob(target);
         }
 
         private void animateKnob(float target) {
+            knobTarget = target;
             if (animator != null) animator.cancel();
             if (Motion.reduceMotion()) {
                 knobT = target;
