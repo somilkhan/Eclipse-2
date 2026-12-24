@@ -10,13 +10,13 @@ The first stable release. It installs over 0.8.3 and keeps your settings.
 - Get Instagram from APKMirror, not the Play Store. Home shows which Instagram versions are supported and links to the right one.
 
 ### A new app
-- **A new look** for the app and the menu inside Instagram, light and dark, with search in both. Search also finds the rows inside each page, in your language and in English.
+- **A new look** for the app and the menu inside Instagram, light and dark, with search in both. Search also finds every row inside each page, older switches too, in your language and in English, and opens the page at that row.
 - **Set up InstaEclipse**: looks at your phone and shows the way that fits it, with Vector, Shizuku or neither. Home says honestly whether InstaEclipse is active in Instagram.
 - **Home knows your Instagram**: it shows if your version is supported, tells you when a newer supported one is out and has a Get Instagram button.
 - **Patching the Instagram on your phone**, without downloading anything, in clear steps. It keeps going in the background, checks free space first, and if something goes wrong it says why and what to do next.
 - **Your own signing key** for the patched Instagram, made on your phone. Back it up with a password, so you can always update.
 - **Not supported on your Instagram version?** The switch is greyed out and says so, instead of doing nothing.
-- **Fixes without reinstalling**: small updates can arrive when Instagram starts. You can switch this off under Updates.
+- **Fixes without reinstalling**: small updates can arrive when Instagram starts. You can switch this off under Updates. Home and the Updates page both show the fix in use, and change as soon as Instagram reports a new one.
 - **Backup and restore** keep everything, also your lock, ring speeds and chosen looks. If a file from the backup is missing, the restore tells you which ones to pick again.
 - **Every text in 18 languages**, also the new screens.
 - **Clearer logs**: versions and features that could not start are at the top. Share sends the whole log as a file.
