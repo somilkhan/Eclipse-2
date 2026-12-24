@@ -65,6 +65,8 @@ final class PatchFlow implements ApkPatchWorker.Listener, SessionInstaller.Liste
 
     private final Context app;
     @Nullable private Screen screen;
+    /** The screen that last showed the flow; only it may end the flow. */
+    @Nullable private Screen owner;
     private final List<Consumer<Screen>> missed = new ArrayList<>();
     private final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
 
@@ -81,6 +83,21 @@ final class PatchFlow implements ApkPatchWorker.Listener, SessionInstaller.Liste
     /** True while there is work that a new screen must come back to. */
     static boolean busy() {
         return current != null && (current.worker != null || current.installing);
+    }
+
+    /** The flow now, or null when it ended and none started since. */
+    @Nullable
+    static PatchFlow peek() {
+        return current;
+    }
+
+    /**
+     * Starts over next time, unless something is still running or another screen took the flow
+     * over (a second patcher screen opened on top must not end the one under it).
+     */
+    @MainThread
+    static void end(@NonNull Screen by) {
+        if (current != null && (current.owner == null || current.owner == by)) end();
     }
 
     /** Starts over next time, unless something is still running. */
@@ -101,9 +118,15 @@ final class PatchFlow implements ApkPatchWorker.Listener, SessionInstaller.Liste
     @MainThread
     void attach(@NonNull Screen to) {
         screen = to;
+        owner = to;
         List<Consumer<Screen>> late = new ArrayList<>(missed);
         missed.clear();
         for (Consumer<Screen> e : late) e.accept(to);
+    }
+
+    /** True while {@code s} gets the events. */
+    boolean attached(@NonNull Screen s) {
+        return screen == s;
     }
 
     @MainThread
@@ -193,6 +216,8 @@ final class PatchFlow implements ApkPatchWorker.Listener, SessionInstaller.Liste
         patchedVersion = versionName;
         patchedCode = versionCode;
         copy = saved;
+        // Kept until it is installed or deleted, even when Android closes the app meanwhile.
+        LeftoverPatch.remember(app, apk, pkg, versionName, versionCode);
         deliver(l -> l.onSuccess(apk, pkg, versionName, versionCode, saved));
     }
 

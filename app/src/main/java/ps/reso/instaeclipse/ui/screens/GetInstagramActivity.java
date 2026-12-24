@@ -45,6 +45,8 @@ import ps.reso.instaeclipse.utils.patcher.SessionInstaller;
  * is checked and installed here. This app never downloads Instagram itself.
  */
 public final class GetInstagramActivity extends SubScreenActivity implements SessionInstaller.Listener {
+    /** Opened from the patcher: its patch row goes back there. */
+    public static final String EXTRA_FROM_PATCHER = "from_patcher";
 
     private Row fileRow;
     private MaterialButton choose;
@@ -102,8 +104,21 @@ public final class GetInstagramActivity extends SubScreenActivity implements Ses
                 .support(R.string.get_play_sub).opens(this::playStore));
         after.addView(new Row(this).icon(R.drawable.m3_lock).title(R.string.patch_title)
                 .support(R.string.home_patch_sub)
-                .opens(() -> startActivity(new Intent(this, PatcherActivity.class))));
+                .opens(this::openPatcher));
         showVersion();
+    }
+
+    /**
+     * Opened from the patcher: go back to that screen instead of opening a second one on the same
+     * patch (closing the second one used to leave the first stuck).
+     */
+    private void openPatcher() {
+        if (getIntent().getBooleanExtra(EXTRA_FROM_PATCHER, false)) {
+            finish();
+            return;
+        }
+        startActivity(new Intent(this, PatcherActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
     }
 
     @Override
