@@ -90,7 +90,7 @@ public class RemoveMetaAIHook {
                     if (result == null) return;
                     // PROBE: surface any inflated layout whose name mentions meta/ai, to confirm the
                     // Meta AI surfaces are XML-inflated (vs Litho/Compose, which this hook can't catch).
-                    try {
+                    if (ps.reso.instaeclipse.BuildConfig.VERBOSE_LOG) try { // test builds only
                         String rn = result.getResources().getResourceEntryName(resource);
                         if (rn != null && (rn.contains("meta") || rn.contains("_ai_") || rn.endsWith("_ai")))
                             ModuleLog.line("(InstaEclipse | RemoveMetaAI | PROBE) inflated: " + rn);
@@ -534,7 +534,7 @@ public class RemoveMetaAIHook {
                         lastMenuLog = now;
                         StringBuilder sb = new StringBuilder();
                         for (Object o : src) sb.append(o).append(",");
-                        ModuleLog.line("(InstaEclipse | RemoveMetaAI | PROBE) menu opts=[" + sb + "]");
+                        ModuleLog.probe("(InstaEclipse | RemoveMetaAI | PROBE) menu opts=[" + sb + "]");
                     }
                     List<Object> keep = new java.util.ArrayList<>(src.size());
                     boolean changed = false;

@@ -546,7 +546,7 @@ public class Module {
                     // DexKit work. A startup failure must not make diagnostics and settings IPC
                     // silently unavailable.
                     registerSyncReceiver(context);
-                    ps.reso.instaeclipse.utils.i18n.ResourceDiagnostics.runOnce(context);
+                    if (ps.reso.instaeclipse.BuildConfig.VERBOSE_LOG) ps.reso.instaeclipse.utils.i18n.ResourceDiagnostics.runOnce(context);
                     // Keep our own strings and icons open, so updating the module while Instagram
                     // runs doesn't leave the menu blank.
                     ps.reso.instaeclipse.compat.XModuleResources.preload(moduleSourceDir);

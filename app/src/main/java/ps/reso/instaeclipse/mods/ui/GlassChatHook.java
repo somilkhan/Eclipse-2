@@ -1635,7 +1635,7 @@ public final class GlassChatHook {
                 }
             }
 
-            dumpBottomChain(target);
+            if (ps.reso.instaeclipse.BuildConfig.VERBOSE_LOG) dumpBottomChain(target); // tester diagnostic, test builds only
             if (target.getBackground() != pill) target.setBackground(pill);
             if (pillIsImage && target instanceof ImageView iv) {
                 if (iv.getImageAlpha() != 0) iv.setImageAlpha(0);
