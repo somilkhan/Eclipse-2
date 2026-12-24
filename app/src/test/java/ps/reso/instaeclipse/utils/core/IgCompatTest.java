@@ -10,12 +10,14 @@ import ps.reso.instaeclipse.utils.core.IgCompat.Status;
 
 public class IgCompatTest {
     private static final String TARGET = ExportBrand.TARGET_INSTAGRAM;   // 459.0.0.39.68
-    private static final int MAX = IgCompat.major(TARGET);
+    private static final String NEWEST = "460.0.0.30.74";                // newest checked stable
+    private static final int MAX = IgCompat.major(NEWEST);
     private static final int MIN = 447;
 
     @Test public void checkedBuildsAreCheckedOfflineNotTested() {
         assertEquals(Status.CHECKED_OFFLINE, IgCompat.classify(TARGET));
         assertEquals(Status.CHECKED_OFFLINE, IgCompat.classify(" " + TARGET + " "));
+        assertEquals(Status.CHECKED_OFFLINE, IgCompat.classify(NEWEST));
         assertEquals(Status.CHECKED_OFFLINE, IgCompat.classify("458.0.0.0.67"));
         assertEquals(Status.CHECKED_OFFLINE, IgCompat.classify("457.0.0.55.73"));
         assertEquals(Status.CHECKED_OFFLINE, IgCompat.classify("458.0.0.0.57"));
@@ -54,9 +56,10 @@ public class IgCompatTest {
 
     @Test public void stableUsersAreOfferedTheCheckedStable() {
         assertEquals("457.0.0.55.73", IgCompat.recommendedFor("457.0.0.12.34"));
-        assertEquals(TARGET, IgCompat.recommendedFor((MAX + 1) + ".0.0.40.71"));
+        assertEquals(NEWEST, IgCompat.recommendedFor((MAX + 1) + ".0.0.40.71"));
         assertEquals("455.0.0.8.72", IgCompat.recommendedFor("455.0.0.51.72"));
-        assertEquals(TARGET, IgCompat.recommendedFor("453.0.0.46.80"));
+        assertEquals(NEWEST, IgCompat.recommendedFor("453.0.0.46.80"));
+        assertEquals(TARGET, IgCompat.recommendedFor(TARGET));
     }
 
     @Test public void sameMajorWinsOverChannel() {
@@ -67,12 +70,12 @@ public class IgCompatTest {
     }
 
     @Test public void unknownVersionGetsTheCheckedStable() {
-        assertEquals(TARGET, IgCompat.recommendedFor(null));
+        assertEquals(NEWEST, IgCompat.recommendedFor(null));
     }
 
     @Test public void evidenceSummaryIsHonest() {
         String s = IgCompat.evidenceSummary();
-        assertEquals("459.0.0.39.68, 455.0.0.8.72, 452.0.0.33.64, 451.0.0.20.80, 447.0.0.1.81, "
+        assertEquals("459.0.0.39.68, 460.0.0.30.74, 455.0.0.8.72, 452.0.0.33.64, 451.0.0.20.80, 447.0.0.1.81, "
                 + "458.0.0.0.67, 458.0.0.0.57, 457.0.0.55.73 (offline hook check; no device test)", s);
         assertFalse(s, s.contains("device-tested"));
     }
@@ -103,16 +106,17 @@ public class IgCompatTest {
     }
 
     @Test public void newerSupportedStable() {
-        assertEquals(TARGET, IgCompat.newerSupported("455.0.0.8.72"));
-        assertEquals(TARGET, IgCompat.newerSupported(" 447.0.0.1.81 "));
-        assertEquals(TARGET, IgCompat.newerSupported("440.0.0.12.34"));
+        assertEquals(NEWEST, IgCompat.newerSupported("455.0.0.8.72"));
+        assertEquals(NEWEST, IgCompat.newerSupported(" 447.0.0.1.81 "));
+        assertEquals(NEWEST, IgCompat.newerSupported("440.0.0.12.34"));
         // A stable user is never pointed at the newer 458 alpha builds.
-        assertEquals(TARGET, IgCompat.newerSupported("457.0.0.55.73"));
-        assertEquals(TARGET, IgCompat.newerSupported(MAX + ".0.0.1.1"));
+        assertEquals(NEWEST, IgCompat.newerSupported("457.0.0.55.73"));
+        assertEquals(NEWEST, IgCompat.newerSupported(MAX + ".0.0.1.1"));
     }
 
     @Test public void nothingNewerForTheNewest() {
-        assertEquals(null, IgCompat.newerSupported(TARGET));
+        assertEquals(null, IgCompat.newerSupported(NEWEST));
+        assertEquals(NEWEST, IgCompat.newerSupported(TARGET));
         assertEquals(null, IgCompat.newerSupported((MAX + 1) + ".0.0.40.71"));
         assertEquals(null, IgCompat.newerSupported(MAX + ".0.0.40.1"));
         assertEquals(null, IgCompat.newerSupported(null));
@@ -138,6 +142,7 @@ public class IgCompatTest {
         } finally {
             IgCompat.setFromUpdate(null);
         }
-        assertEquals(null, IgCompat.newerSupported(TARGET));
+        assertEquals(null, IgCompat.newerSupported(NEWEST));
+        assertEquals(NEWEST, IgCompat.newerSupported(TARGET));
     }
 }
