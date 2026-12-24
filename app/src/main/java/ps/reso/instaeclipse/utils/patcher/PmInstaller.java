@@ -32,8 +32,13 @@ final class PmInstaller {
 
     private PmInstaller() { }
 
+    /**
+     * {@code -i}: InstaEclipse is the installer, as with its own installer, so Android keeps the app
+     * visible to it (a copy under its own name isn't in the manifest's queries).
+     */
     static String create(int userId, long bytes) {
-        return String.format(Locale.ROOT, "pm install-create -r --user %d -S %d", userId, bytes);
+        return String.format(Locale.ROOT, "pm install-create -r -i %s --user %d -S %d",
+                ps.reso.instaeclipse.utils.core.CommonUtils.MY_PACKAGE_NAME, userId, bytes);
     }
 
     static String commit(int session) { return "pm install-commit " + session; }

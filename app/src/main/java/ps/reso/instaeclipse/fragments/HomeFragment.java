@@ -661,7 +661,7 @@ public class HomeFragment extends Fragment {
             boolean otherSettings = InstagramCopies.showPicked(app) > 0;
             PackageManager pm = app.getPackageManager();
             List<String> found = new ArrayList<>();
-            for (String pkg : CommonUtils.SUPPORTED_PACKAGES) {
+            for (String pkg : ps.reso.instaeclipse.utils.core.KnownInstagrams.all(app)) {
                 if (versionOf(pm, pkg) != null) found.add(pkg);
             }
             String active = found.isEmpty() ? null : found.contains(chosen) ? chosen

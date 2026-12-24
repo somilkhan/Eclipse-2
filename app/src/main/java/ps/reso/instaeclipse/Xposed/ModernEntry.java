@@ -13,7 +13,7 @@ import dalvik.system.PathClassLoader;
 import io.github.libxposed.api.XposedModule;
 import ps.reso.instaeclipse.ota.HostBridge;
 import ps.reso.instaeclipse.ota.Ota;
-import ps.reso.instaeclipse.utils.core.CommonUtils;
+import ps.reso.instaeclipse.utils.core.KnownInstagrams;
 
 /**
  * Entry for libxposed API 101/102 frameworks (Vector 2.2+), listed in
@@ -39,9 +39,14 @@ public class ModernEntry extends XposedModule {
     @Override
     public void onPackageReady(@NonNull PackageReadyParam param) {
         String pkg = param.getPackageName();
-        // Only Instagram's main process; the helpers never show our features.
-        if (started || !CommonUtils.SUPPORTED_PACKAGES.contains(pkg) || (processName != null && !processName.equals(pkg))) return;
+        // Only Instagram's main process (any package name, see KnownInstagrams); the helpers
+        // never show our features.
+        if (started || !KnownInstagrams.isInstagramHost(pkg, param.getApplicationInfo())
+                || (processName != null && !processName.equals(pkg))) return;
         started = true;
+        // A copy with the module built in can also be ticked in LSPosed/Vector: two class loaders,
+        // two of us. Only the first starts; an update loaded below runs under this claim.
+        if (!KnownInstagrams.claimProcess("ModernEntry " + pkg)) return;
         ApplicationInfo self = getModuleApplicationInfo();
         Ota.Picked update = Ota.pick(param.getApplicationInfo());
         if (update != null && !startUpdate(update, self, param)) update = null;

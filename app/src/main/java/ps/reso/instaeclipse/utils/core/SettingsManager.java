@@ -20,7 +20,7 @@ public class SettingsManager {
     public static Context appContext() { return appContext; }
 
     public static void init(Context context) {
-        hostProcess = context != null && CommonUtils.SUPPORTED_PACKAGES.contains(context.getPackageName());
+        hostProcess = context != null && KnownInstagrams.isInstagramHost(context.getPackageName(), context.getApplicationInfo());
         if (appContext == null && context != null) {
             appContext = context.getApplicationContext() != null ? context.getApplicationContext() : context;
         }

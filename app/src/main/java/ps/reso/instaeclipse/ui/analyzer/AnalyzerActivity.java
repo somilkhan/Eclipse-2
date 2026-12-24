@@ -512,7 +512,7 @@ public final class AnalyzerActivity extends SubScreenActivity {
     static void openProfile(Context ctx, String username) {
         if (!username.matches("[A-Za-z0-9._]{1,64}")) return;
         Intent view = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.instagram.com/" + username + "/"));
-        for (String pkg : CommonUtils.SUPPORTED_PACKAGES) {
+        for (String pkg : ps.reso.instaeclipse.utils.core.KnownInstagrams.all(ctx)) {
             try {
                 ctx.getPackageManager().getPackageInfo(pkg, 0);
                 ctx.startActivity(new Intent(view).setPackage(pkg));

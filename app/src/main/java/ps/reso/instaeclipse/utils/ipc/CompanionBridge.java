@@ -83,7 +83,8 @@ public final class CompanionBridge {
             String[] packages = pm.getPackagesForUid(uid);
             if (packages == null || packages.length != 1) return null;
             String pkg = packages[0];
-            return ps.reso.instaeclipse.utils.core.CommonUtils.SUPPORTED_PACKAGES.contains(pkg)
+            // Any Instagram (also a copy under its own name); isTrustedHost decides on its signer.
+            return CloneTrust.isInstagramPackage(context, pkg)
                     && sameApp(pm.getApplicationInfo(pkg, 0).uid, uid)
                     && isTrustedHost(context, pkg) ? pkg : null;
         } catch (Exception ignored) { return null; }
@@ -106,7 +107,7 @@ public final class CompanionBridge {
         try {
             String[] packages = context.getPackageManager().getPackagesForUid(uid);
             if (packages == null || packages.length != 1
-                    || !ps.reso.instaeclipse.utils.core.CommonUtils.SUPPORTED_PACKAGES.contains(packages[0])) return "unsupported";
+                    || !CloneTrust.isInstagramPackage(context, packages[0])) return "unsupported";
             return CloneTrust.hasSharedKey(context, packages[0]) ? "shared_key" : "untrusted";
         } catch (RuntimeException e) { return "unsupported"; }
     }

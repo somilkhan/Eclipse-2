@@ -67,6 +67,7 @@ import ps.reso.instaeclipse.mods.ui.theme.IgThemeEngine;
 import ps.reso.instaeclipse.mods.ui.theme.IgThemeHook;
 import ps.reso.instaeclipse.utils.core.CommonUtils;
 import ps.reso.instaeclipse.utils.core.DexKitCache;
+import ps.reso.instaeclipse.utils.core.KnownInstagrams;
 import ps.reso.instaeclipse.utils.core.SettingsManager;
 import ps.reso.instaeclipse.utils.feature.FeatureFlags;
 import ps.reso.instaeclipse.utils.feature.FeatureManager;
@@ -80,8 +81,6 @@ import ps.reso.instaeclipse.utils.log.ModuleLog;
  * It references no framework API itself, so it loads on either. See docs/xposed-api-102.
  */
 public class Module {
-    // List of supported Instagram package names (maintained in CommonUtils)
-    private static final List<String> SUPPORTED_PACKAGES = CommonUtils.SUPPORTED_PACKAGES;
     /** Read from hook/runtime threads, written once by the sweep thread: volatile + synchronized init. */
     public static volatile DexKitBridge dexKitBridge;
     /** Cap on DexKit's native parallel query threads (see initDexKitBridge). */
@@ -143,11 +142,15 @@ public class Module {
         // Hook into Instagram and its clones
         // Debug kill switch: `adb shell setprop debug.instaeclipse.off 1` loads the module but
         // installs no hooks (isolates crashes to the framework vs. this module).
-        if (SUPPORTED_PACKAGES.contains(lpparam.packageName) && "1".equals(debugProp("debug.instaeclipse.off"))) {
+        // Any Instagram, also a copy under a name of the user's choice (KnownInstagrams). The one
+        // start per process (KnownInstagrams.claimProcess) is decided by ModernEntry before it
+        // gets here, so an over-the-air update's own copy of this class still runs.
+        boolean host = KnownInstagrams.isInstagramHost(lpparam.packageName, lpparam.appInfo);
+        if (host && "1".equals(debugProp("debug.instaeclipse.off"))) {
             android.util.Log.i("InstaEclipse", "debug.instaeclipse.off=1 -> no hooks installed");
             return;
         }
-        if (SUPPORTED_PACKAGES.contains(lpparam.packageName)) {
+        if (host) {
             // Only the main app process: Instagram's helper processes (":fbns" push, browser,
             // video …) never show our features, so hooking them only costs startup time and memory.
             if (lpparam.processName != null && !lpparam.processName.equals(lpparam.packageName)) {
@@ -165,7 +168,9 @@ public class Module {
                 // Application.attach hook on the dual (xposedcompat) backend - the
                 // same backend LegacyEntry selected. Any failure leaves the
                 // skip-all behaviour above untouched.
-                registerLegacyFrameworkSignal();
+                // Not when another class loader's copy of the module already runs here (a copy
+                // with the module built in): it answers the ping itself.
+                if (KnownInstagrams.claimedBy() == null) registerLegacyFrameworkSignal();
                 return;
             }
             // Earliest point: catches crashes during our own hook setup too.

@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 
-import java.util.Arrays;
 import java.util.List;
 
 public class CommonUtils {
@@ -31,27 +30,8 @@ public class CommonUtils {
     public static final String FRAMEWORK_MODERN = "modern";
     public static final String FRAMEWORK_LEGACY_UNSUPPORTED = "legacy-unsupported";
 
-    /** All Instagram packages this module hooks into. */
-    public static final List<String> SUPPORTED_PACKAGES = Arrays.asList(
-            "com.instagram.android",
-            "com.instagold.android",
-            "com.instaflux.app",
-            "com.myinsta.android",
-            "cc.honista.app",
-            "com.instaprime.android",
-            "com.instafel.android",   // Instafel clone build (unclone uses com.instagram.android)
-            "com.instaalpha.android", // InstaAlpha clone build (unclone uses com.instagram.android)
-            "com.instadm.android",
-            "com.dfistagram.android",
-            "com.Instander.android",
-            "com.aero.instagram",
-            "com.instapro.android",
-            "com.instaflow.android",
-            "com.instagram1.android",
-            "com.instagram2.android",
-            "com.instagramclone.android",
-            "com.instaclone.android"
-    );
+    /** All Instagram packages this module always hooked into: {@link KnownInstagrams#FIXED}. */
+    public static final List<String> SUPPORTED_PACKAGES = KnownInstagrams.FIXED;
 
     /**
      * The Instagram the companion works with: the one picked on Home while it is installed, else
@@ -61,13 +41,13 @@ public class CommonUtils {
     public static String activeInstagramPackage(Context context) {
         PackageManager pm = context.getPackageManager();
         String chosen = CompanionPrefs.get(context).getString(CompanionPrefs.CHOSEN_INSTAGRAM, null);
-        if (chosen != null && SUPPORTED_PACKAGES.contains(chosen)) {
+        if (chosen != null && KnownInstagrams.isKnown(context, chosen)) {
             try {
                 pm.getPackageInfo(chosen, 0);
                 return chosen;
             } catch (Throwable ignored) { }
         }
-        for (String pkg : SUPPORTED_PACKAGES) {
+        for (String pkg : KnownInstagrams.all(context)) {
             try {
                 pm.getPackageInfo(pkg, 0);
                 return pkg;
@@ -186,7 +166,7 @@ public class CommonUtils {
 
     private static void sendToTrustedInstagram(Context context, Intent intent) {
         PackageManager pm = context.getPackageManager();
-        for (String pkg : SUPPORTED_PACKAGES) {
+        for (String pkg : KnownInstagrams.all(context)) {
             try {
                 if (intent.getPackage() != null && !pkg.equals(intent.getPackage())) continue;
                 if (!ps.reso.instaeclipse.utils.ipc.CompanionBridge.isTrustedHost(context, pkg)) continue;

@@ -99,7 +99,10 @@ public final class BrokerPayload {
         if (IMPORT.equals(target) || DATA_IMPORT.equals(target)) {
             String pkg = copy.get("target_package");
             boolean named = pkg != null && !pkg.isEmpty();
-            if (named && !ps.reso.instaeclipse.utils.core.CommonUtils.SUPPORTED_PACKAGES.contains(pkg)) invalid();
+            // Any Instagram's name (also a copy under its own name): the broker puts the verified
+            // caller here, so this only has to be a well-formed package name.
+            if (named && !ps.reso.instaeclipse.utils.core.KnownInstagrams.FIXED.contains(pkg)
+                    && !ps.reso.instaeclipse.utils.core.KnownInstagrams.validName(pkg)) invalid();
             // The broker replaces this with the verified caller package; HOST is only the default.
             copy.put("target_package", named ? pkg : HOST);
         }

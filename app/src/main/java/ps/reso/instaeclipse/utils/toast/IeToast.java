@@ -98,7 +98,7 @@ public final class IeToast {
     public static void relayFromCompanion(Context ctx, CharSequence text, int duration) {
         if (ctx == null || text == null || text.length() == 0) return;
         Context app = ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx;
-        relay(app, text, duration, ps.reso.instaeclipse.utils.core.CommonUtils.SUPPORTED_PACKAGES.iterator());
+        relay(app, text, duration, ps.reso.instaeclipse.utils.core.KnownInstagrams.all(app).iterator());
     }
 
     private static void relay(Context app, CharSequence text, int duration, java.util.Iterator<String> hosts) {

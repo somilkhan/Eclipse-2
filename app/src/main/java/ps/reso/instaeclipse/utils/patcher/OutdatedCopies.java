@@ -12,7 +12,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import ps.reso.instaeclipse.BuildConfig;
-import ps.reso.instaeclipse.utils.core.CommonUtils;
 import ps.reso.instaeclipse.utils.ipc.CloneTrust;
 
 /**
@@ -46,7 +45,7 @@ public final class OutdatedCopies {
     /** True when {@code pkg} is a patched copy with an older InstaEclipse inside. */
     @WorkerThread
     public static boolean outdated(@NonNull Context ctx, @NonNull String pkg) {
-        if (!CommonUtils.SUPPORTED_PACKAGES.contains(pkg)) return false;
+        if (!ps.reso.instaeclipse.utils.core.KnownInstagrams.isKnownOrTrusted(ctx, pkg)) return false;
         if (!CloneTrust.hasOwnKey(ctx, pkg) && !CloneTrust.hasSharedKey(ctx, pkg)) return false;
         PackageManager pm = ctx.getPackageManager();
         long copy = installTime(pm, pkg);
@@ -60,7 +59,7 @@ public final class OutdatedCopies {
     @NonNull
     public static List<String> find(@NonNull Context ctx) {
         List<String> out = new ArrayList<>();
-        for (String pkg : CommonUtils.SUPPORTED_PACKAGES) if (outdated(ctx, pkg)) out.add(pkg);
+        for (String pkg : ps.reso.instaeclipse.utils.core.KnownInstagrams.all(ctx)) if (outdated(ctx, pkg)) out.add(pkg);
         return out;
     }
 
@@ -70,7 +69,7 @@ public final class OutdatedCopies {
     public static List<String> patched(@NonNull Context ctx) {
         List<String> out = new ArrayList<>();
         PackageManager pm = ctx.getPackageManager();
-        for (String pkg : CommonUtils.SUPPORTED_PACKAGES) {
+        for (String pkg : ps.reso.instaeclipse.utils.core.KnownInstagrams.all(ctx)) {
             if (installTime(pm, pkg) <= 0) continue;
             if (CloneTrust.hasOwnKey(ctx, pkg) || CloneTrust.hasSharedKey(ctx, pkg)) out.add(pkg);
         }

@@ -3,7 +3,6 @@ package ps.reso.instaeclipse.utils.patcher;
 import java.util.List;
 import java.util.Locale;
 
-import ps.reso.instaeclipse.utils.core.CommonUtils;
 
 /**
  * Pure checks for the non-root patcher flow: which file may be patched and which
@@ -57,7 +56,7 @@ public final class PatchTargetValidator {
         Rejection byName = rejectByName(fileName);
         if (byName != Rejection.NONE) return Verdict.reject(byName);
         if (packageName == null || packageName.isEmpty()) return Verdict.reject(Rejection.MISSING_PACKAGE);
-        if (!isSupported(packageName, CommonUtils.SUPPORTED_PACKAGES)) {
+        if (!isSupported(packageName, ps.reso.instaeclipse.utils.core.KnownInstagrams.FIXED)) {
             return Verdict.reject(Rejection.UNSUPPORTED_PACKAGE);
         }
         return Verdict.accept(packageName);

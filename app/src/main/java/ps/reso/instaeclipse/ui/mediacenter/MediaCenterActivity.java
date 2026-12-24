@@ -920,7 +920,7 @@ public final class MediaCenterActivity extends AppCompatActivity implements Medi
     /** Opens a link in Instagram when it's there, else in the browser. */
     static void openInInstagram(Context ctx, String link) {
         Intent view = new Intent(Intent.ACTION_VIEW, Uri.parse(link));
-        for (String pkg : CommonUtils.SUPPORTED_PACKAGES) {
+        for (String pkg : ps.reso.instaeclipse.utils.core.KnownInstagrams.all(ctx)) {
             try {
                 ctx.getPackageManager().getPackageInfo(pkg, 0);
                 ctx.startActivity(new Intent(view).setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));

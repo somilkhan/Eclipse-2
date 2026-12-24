@@ -825,7 +825,7 @@ public class LoggingFragment extends Fragment {
     private static List<String> findInstalledTargets(Context ctx) {
         PackageManager pm = ctx.getPackageManager();
         List<String> out = new ArrayList<>();
-        for (String pkg : CommonUtils.SUPPORTED_PACKAGES) {
+        for (String pkg : ps.reso.instaeclipse.utils.core.KnownInstagrams.all(ctx)) {
             try {
                 pm.getPackageInfo(pkg, 0);
                 out.add(pkg);
@@ -1060,7 +1060,7 @@ public class LoggingFragment extends Fragment {
         info.checkedInstagram = ps.reso.instaeclipse.utils.core.IgCompat.evidenceSummary();
         info.instagram = new ArrayList<>();
         PackageManager pm = ctx.getPackageManager();
-        for (String pkg : CommonUtils.SUPPORTED_PACKAGES) {
+        for (String pkg : ps.reso.instaeclipse.utils.core.KnownInstagrams.all(ctx)) {
             try {
                 PackageInfo pi = pm.getPackageInfo(pkg, 0);
                 info.instagram.add(new LogExport.TargetApp(pkg, pi.versionName, pi.getLongVersionCode()));

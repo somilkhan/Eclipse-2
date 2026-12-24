@@ -96,7 +96,7 @@ public final class DiagnosticsMemory {
     /** Provider: keeps what {@code pkg} sent. */
     static void remember(@NonNull Context companion, @NonNull String pkg, @Nullable Bundle extras) {
         String report = extras == null ? null : extras.getString(EXTRA_REPORT);
-        if (report == null || report.isEmpty() || !CommonUtils.SUPPORTED_PACKAGES.contains(pkg)) return;
+        if (report == null || report.isEmpty() || !KnownInstagrams.isKnownOrTrusted(companion, pkg)) return;
         if (report.length() > MAX_CHARS) report = report.substring(0, MAX_CHARS);
         prefs(companion).edit().putString("report:" + pkg, report)
                 .putLong("at:" + pkg, System.currentTimeMillis()).apply();
@@ -123,7 +123,7 @@ public final class DiagnosticsMemory {
         long cutoff = System.currentTimeMillis() - 24L * 60 * 60 * 1000;
         String best = null;
         long bestAt = Math.max(mine, cutoff);
-        for (String other : CommonUtils.SUPPORTED_PACKAGES) {
+        for (String other : KnownInstagrams.all(companion)) {
             if (other.equals(pkg)) continue;
             try { companion.getPackageManager().getPackageInfo(other, 0); } catch (Exception e) { continue; }
             long at = sentAt(companion, other);

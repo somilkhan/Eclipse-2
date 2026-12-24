@@ -21,7 +21,6 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Consumer;
 
-import ps.reso.instaeclipse.utils.core.CommonUtils;
 import ps.reso.instaeclipse.utils.log.ModuleLog;
 
 /**
@@ -41,7 +40,7 @@ public final class AppLinks {
     /** The installed Instagram, the official package first; null when there is none. */
     @Nullable
     public static String instagram(@NonNull Context ctx) {
-        for (String pkg : CommonUtils.SUPPORTED_PACKAGES) {
+        for (String pkg : ps.reso.instaeclipse.utils.core.KnownInstagrams.all(ctx)) {
             try {
                 ctx.getPackageManager().getPackageInfo(pkg, 0);
                 return pkg;

@@ -79,7 +79,11 @@ public class BrokerPayloadTest {
         Map<String, String> validated = BrokerPayload.activity(BrokerPayload.IMPORT, Collections.emptyMap());
         assertEquals(BrokerPayload.HOST, validated.get("target_package"));
         assertEquals(BuildConfig.APPLICATION_ID + ".ACTION_IMPORT_CONFIG", validated.get("broadcast_action"));
-        rejects(() -> BrokerPayload.activity(BrokerPayload.IMPORT, entry("target_package", "com.instagram.clone")));
+        // A copy under its own name may ask; the broker swaps in the verified caller anyway.
+        assertEquals("com.instagram.clone", BrokerPayload.activity(BrokerPayload.IMPORT,
+                entry("target_package", "com.instagram.clone")).get("target_package"));
+        rejects(() -> BrokerPayload.activity(BrokerPayload.IMPORT, entry("target_package", "not a package")));
+        rejects(() -> BrokerPayload.activity(BrokerPayload.IMPORT, entry("target_package", BuildConfig.APPLICATION_ID)));
         assertEquals("com.instaalpha.android", BrokerPayload.activity(BrokerPayload.IMPORT,
                 entry("target_package", "com.instaalpha.android")).get("target_package"));
         rejects(() -> BrokerPayload.activity(BrokerPayload.IMPORT, entry("broadcast_action", "arbitrary.action")));
@@ -89,7 +93,7 @@ public class BrokerPayloadTest {
     @Test public void dataRestoreOnlyTakesAnInstagramToReturnTo() {
         assertEquals(BrokerPayload.HOST, BrokerPayload.activity(BrokerPayload.DATA_IMPORT, Map.of()).get("target_package"));
         assertEquals(Map.of("target_package", BrokerPayload.HOST), BrokerPayload.activity(BrokerPayload.DATA_IMPORT, Map.of("target_package", BrokerPayload.HOST)));
-        rejects(() -> BrokerPayload.activity(BrokerPayload.DATA_IMPORT, Map.of("target_package", "com.example.attacker")));
+        rejects(() -> BrokerPayload.activity(BrokerPayload.DATA_IMPORT, Map.of("target_package", "../evil")));
         rejects(() -> BrokerPayload.activity(BrokerPayload.DATA_IMPORT, Map.of("broadcast_action", "x")));
         assertEquals(ps.reso.instaeclipse.mods.devops.config.DataImportActivity.class.getName(), BrokerPayload.DATA_IMPORT);
     }
