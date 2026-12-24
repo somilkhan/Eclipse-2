@@ -22,11 +22,11 @@
     <string name="qa_ig_options_words">Seçimlər|Digər seçimlər</string>
     <string name="qa_ig_note_prompt">Bugünkü əhval...</string>
     <string name="qa_legacy_hide_save">Yadda saxla düyməsini hər yerdə gizlət</string>
-    <string name="qa_legacy_hide_save_sub">0.8.3-dən qalan köhnə açar. Yadda saxla düyməsini bütün paylaşımlardan götürür, yuxarıdakı iki Yadda saxla sətri kimi.</string>
+    <string name="qa_legacy_hide_save_sub">Köhnə açar. Yadda saxla düyməsini bütün paylaşımlardan götürür, yuxarıdakı iki Yadda saxla sətri kimi.</string>
     <string name="qa_legacy_hide_repost">Repost düyməsini hər yerdə gizlət</string>
-    <string name="qa_legacy_hide_repost_sub">0.8.3-dən qalan köhnə açar. Repost düyməsini bütün paylaşımlardan götürür, yuxarıdakı iki Repost sətri kimi.</string>
+    <string name="qa_legacy_hide_repost_sub">Köhnə açar. Repost düyməsini bütün paylaşımlardan götürür, yuxarıdakı iki Repost sətri kimi.</string>
     <string name="qa_legacy_highlights">Seçilmişləri gizlət (köhnə açar)</string>
-    <string name="qa_legacy_highlights_sub">0.8.3-dən. Yuxarıdakı Seçilmişlər zolağını gizlət kimi işləyir.</string>
+    <string name="qa_legacy_highlights_sub">Köhnə açar. Yuxarıdakı Seçilmişlər zolağını gizlət kimi işləyir.</string>
     <string name="qa_legacy_chat_calls">Zəng düymələrini gizlət (köhnə açar)</string>
-    <string name="qa_legacy_chat_calls_sub">0.8.3-dən. Daha çox seçimdəki Zəng düymələrini gizlət kimi işləyir.</string>
+    <string name="qa_legacy_chat_calls_sub">Köhnə açar. Daha çox seçimdəki Zəng düymələrini gizlət kimi işləyir.</string>
 </resources>

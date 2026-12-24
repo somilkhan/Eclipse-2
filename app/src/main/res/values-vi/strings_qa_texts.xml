@@ -22,11 +22,11 @@
     <string name="qa_ig_options_words">Tùy chọn|Tùy chọn khác</string>
     <string name="qa_ig_note_prompt">Tâm trạng hôm nay...</string>
     <string name="qa_legacy_hide_save">Ẩn nút Lưu ở mọi nơi</string>
-    <string name="qa_legacy_hide_save_sub">Công tắc cũ từ 0.8.3. Bỏ nút Lưu khỏi mọi bài viết, giống cả hai dòng Lưu ở trên.</string>
+    <string name="qa_legacy_hide_save_sub">Công tắc cũ. Bỏ nút Lưu khỏi mọi bài viết, giống cả hai dòng Lưu ở trên.</string>
     <string name="qa_legacy_hide_repost">Ẩn nút Đăng lại ở mọi nơi</string>
-    <string name="qa_legacy_hide_repost_sub">Công tắc cũ từ 0.8.3. Bỏ nút Đăng lại khỏi mọi bài viết, giống cả hai dòng Đăng lại ở trên.</string>
+    <string name="qa_legacy_hide_repost_sub">Công tắc cũ. Bỏ nút Đăng lại khỏi mọi bài viết, giống cả hai dòng Đăng lại ở trên.</string>
     <string name="qa_legacy_highlights">Ẩn tin nổi bật (công tắc cũ)</string>
-    <string name="qa_legacy_highlights_sub">Từ 0.8.3. Hoạt động giống Ẩn thanh tin nổi bật ở trên.</string>
+    <string name="qa_legacy_highlights_sub">Công tắc cũ. Hoạt động giống Ẩn thanh tin nổi bật ở trên.</string>
     <string name="qa_legacy_chat_calls">Ẩn nút gọi (công tắc cũ)</string>
-    <string name="qa_legacy_chat_calls_sub">Từ 0.8.3. Hoạt động giống Ẩn nút gọi trong Tùy chọn khác.</string>
+    <string name="qa_legacy_chat_calls_sub">Công tắc cũ. Hoạt động giống Ẩn nút gọi trong Tùy chọn khác.</string>
 </resources>

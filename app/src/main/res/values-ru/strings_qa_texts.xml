@@ -22,11 +22,11 @@
     <string name="qa_ig_options_words">Параметры|Другие параметры</string>
     <string name="qa_ig_note_prompt">Настроение дня...</string>
     <string name="qa_legacy_hide_save">Скрыть «Сохранить» везде</string>
-    <string name="qa_legacy_hide_save_sub">Старый переключатель из 0.8.3. Убирает кнопку «Сохранить» у всех публикаций, как обе строки «Сохранить» выше.</string>
+    <string name="qa_legacy_hide_save_sub">Старый переключатель. Убирает кнопку «Сохранить» у всех публикаций, как обе строки «Сохранить» выше.</string>
     <string name="qa_legacy_hide_repost">Скрыть «Репост» везде</string>
-    <string name="qa_legacy_hide_repost_sub">Старый переключатель из 0.8.3. Убирает кнопку «Репост» у всех публикаций, как обе строки «Репост» выше.</string>
+    <string name="qa_legacy_hide_repost_sub">Старый переключатель. Убирает кнопку «Репост» у всех публикаций, как обе строки «Репост» выше.</string>
     <string name="qa_legacy_highlights">Скрыть актуальное (старый переключатель)</string>
-    <string name="qa_legacy_highlights_sub">Из 0.8.3. Работает как «Скрыть ленту актуального» выше.</string>
+    <string name="qa_legacy_highlights_sub">Старый переключатель. Работает как «Скрыть ленту актуального» выше.</string>
     <string name="qa_legacy_chat_calls">Скрыть кнопки звонков (старый переключатель)</string>
-    <string name="qa_legacy_chat_calls_sub">Из 0.8.3. Работает как «Скрыть кнопки звонков» в разделе «Другие параметры».</string>
+    <string name="qa_legacy_chat_calls_sub">Старый переключатель. Работает как «Скрыть кнопки звонков» в разделе «Другие параметры».</string>
 </resources>

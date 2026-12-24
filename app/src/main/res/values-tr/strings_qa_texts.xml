@@ -22,11 +22,11 @@
     <string name="qa_ig_options_words">Seçenekler|Diğer seçenekler</string>
     <string name="qa_ig_note_prompt">Bugünün havası...</string>
     <string name="qa_legacy_hide_save">Kaydet\'i her yerde gizle</string>
-    <string name="qa_legacy_hide_save_sub">0.8.3\'ten kalan eski anahtar. Kaydet düğmesini tüm gönderilerden kaldırır, yukarıdaki iki Kaydet satırı gibi.</string>
+    <string name="qa_legacy_hide_save_sub">Eski anahtar. Kaydet düğmesini tüm gönderilerden kaldırır, yukarıdaki iki Kaydet satırı gibi.</string>
     <string name="qa_legacy_hide_repost">Yeniden paylaş\'ı her yerde gizle</string>
-    <string name="qa_legacy_hide_repost_sub">0.8.3\'ten kalan eski anahtar. Yeniden paylaş düğmesini tüm gönderilerden kaldırır, yukarıdaki iki satır gibi.</string>
+    <string name="qa_legacy_hide_repost_sub">Eski anahtar. Yeniden paylaş düğmesini tüm gönderilerden kaldırır, yukarıdaki iki satır gibi.</string>
     <string name="qa_legacy_highlights">Öne çıkanları gizle (eski anahtar)</string>
-    <string name="qa_legacy_highlights_sub">0.8.3\'ten. Yukarıdaki Öne çıkanlar şeridini gizle gibi çalışır.</string>
+    <string name="qa_legacy_highlights_sub">Eski anahtar. Yukarıdaki Öne çıkanlar şeridini gizle gibi çalışır.</string>
     <string name="qa_legacy_chat_calls">Arama düğmelerini gizle (eski anahtar)</string>
-    <string name="qa_legacy_chat_calls_sub">0.8.3\'ten. Diğer seçeneklerdeki Arama düğmelerini gizle gibi çalışır.</string>
+    <string name="qa_legacy_chat_calls_sub">Eski anahtar. Diğer seçeneklerdeki Arama düğmelerini gizle gibi çalışır.</string>
 </resources>

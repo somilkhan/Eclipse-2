@@ -22,11 +22,11 @@
     <string name="qa_ig_options_words">Opsi|Opsi lainnya</string>
     <string name="qa_ig_note_prompt">Suasana hati hari ini...</string>
     <string name="qa_legacy_hide_save">Sembunyikan Simpan di mana saja</string>
-    <string name="qa_legacy_hide_save_sub">Sakelar lama dari 0.8.3. Menghapus tombol Simpan dari semua postingan, seperti kedua baris Simpan di atas.</string>
+    <string name="qa_legacy_hide_save_sub">Sakelar lama. Menghapus tombol Simpan dari semua postingan, seperti kedua baris Simpan di atas.</string>
     <string name="qa_legacy_hide_repost">Sembunyikan Posting Ulang di mana saja</string>
-    <string name="qa_legacy_hide_repost_sub">Sakelar lama dari 0.8.3. Menghapus tombol Posting Ulang dari semua postingan, seperti kedua baris Posting Ulang di atas.</string>
+    <string name="qa_legacy_hide_repost_sub">Sakelar lama. Menghapus tombol Posting Ulang dari semua postingan, seperti kedua baris Posting Ulang di atas.</string>
     <string name="qa_legacy_highlights">Sembunyikan sorotan (sakelar lama)</string>
-    <string name="qa_legacy_highlights_sub">Dari 0.8.3. Bekerja seperti Sembunyikan baris sorotan di atas.</string>
+    <string name="qa_legacy_highlights_sub">Sakelar lama. Bekerja seperti Sembunyikan baris sorotan di atas.</string>
     <string name="qa_legacy_chat_calls">Sembunyikan tombol panggilan (sakelar lama)</string>
-    <string name="qa_legacy_chat_calls_sub">Dari 0.8.3. Bekerja seperti Sembunyikan tombol panggilan di Opsi lainnya.</string>
+    <string name="qa_legacy_chat_calls_sub">Sakelar lama. Bekerja seperti Sembunyikan tombol panggilan di Opsi lainnya.</string>
 </resources>

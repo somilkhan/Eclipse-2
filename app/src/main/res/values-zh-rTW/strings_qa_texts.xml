@@ -22,11 +22,11 @@
     <string name="qa_ig_options_words">選項|更多選項</string>
     <string name="qa_ig_note_prompt">今天的心情...</string>
     <string name="qa_legacy_hide_save">在所有地方隱藏儲存</string>
-    <string name="qa_legacy_hide_save_sub">0.8.3 的舊開關。移除所有貼文的儲存按鈕，效果等同同時開啟上方兩個儲存選項。</string>
+    <string name="qa_legacy_hide_save_sub">舊開關。移除所有貼文的儲存按鈕，效果等同同時開啟上方兩個儲存選項。</string>
     <string name="qa_legacy_hide_repost">在所有地方隱藏轉發</string>
-    <string name="qa_legacy_hide_repost_sub">0.8.3 的舊開關。移除所有貼文的轉發按鈕，效果等同同時開啟上方兩個轉發選項。</string>
+    <string name="qa_legacy_hide_repost_sub">舊開關。移除所有貼文的轉發按鈕，效果等同同時開啟上方兩個轉發選項。</string>
     <string name="qa_legacy_highlights">隱藏精選動態（舊開關）</string>
-    <string name="qa_legacy_highlights_sub">來自 0.8.3。效果與上方的隱藏精選動態列相同。</string>
+    <string name="qa_legacy_highlights_sub">舊開關。效果與上方的隱藏精選動態列相同。</string>
     <string name="qa_legacy_chat_calls">隱藏通話按鈕（舊開關）</string>
-    <string name="qa_legacy_chat_calls_sub">來自 0.8.3。效果與更多選項中的隱藏通話按鈕相同。</string>
+    <string name="qa_legacy_chat_calls_sub">舊開關。效果與更多選項中的隱藏通話按鈕相同。</string>
 </resources>

@@ -23,11 +23,11 @@
     <string name="qa_ig_options_words">Options|More options</string>
     <string name="qa_ig_note_prompt">Today\'s vibe...</string>
     <string name="qa_legacy_hide_save">Hide Save everywhere</string>
-    <string name="qa_legacy_hide_save_sub">Older switch from 0.8.3. Removes the Save button from all posts, like both Save rows above.</string>
+    <string name="qa_legacy_hide_save_sub">Older switch. Removes the Save button from all posts, like both Save rows above.</string>
     <string name="qa_legacy_hide_repost">Hide Repost everywhere</string>
-    <string name="qa_legacy_hide_repost_sub">Older switch from 0.8.3. Removes the Repost button from all posts, like both Repost rows above.</string>
+    <string name="qa_legacy_hide_repost_sub">Older switch. Removes the Repost button from all posts, like both Repost rows above.</string>
     <string name="qa_legacy_highlights">Hide highlights (older switch)</string>
-    <string name="qa_legacy_highlights_sub">From 0.8.3. Works like Hide highlights tray above.</string>
+    <string name="qa_legacy_highlights_sub">Older switch. Works like Hide highlights tray above.</string>
     <string name="qa_legacy_chat_calls">Hide call buttons (older switch)</string>
-    <string name="qa_legacy_chat_calls_sub">From 0.8.3. Works like Hide call buttons under More options.</string>
+    <string name="qa_legacy_chat_calls_sub">Older switch. Works like Hide call buttons under More options.</string>
 </resources>

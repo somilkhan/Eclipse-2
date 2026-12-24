@@ -22,11 +22,11 @@
     <string name="qa_ig_options_words">Opções|Mais opções</string>
     <string name="qa_ig_note_prompt">A vibe de hoje...</string>
     <string name="qa_legacy_hide_save">Ocultar Salvar em todo lugar</string>
-    <string name="qa_legacy_hide_save_sub">Chave antiga da 0.8.3. Remove o botão Salvar de todas as publicações, como as duas linhas Salvar acima.</string>
+    <string name="qa_legacy_hide_save_sub">Chave antiga. Remove o botão Salvar de todas as publicações, como as duas linhas Salvar acima.</string>
     <string name="qa_legacy_hide_repost">Ocultar Repostar em todo lugar</string>
-    <string name="qa_legacy_hide_repost_sub">Chave antiga da 0.8.3. Remove o botão Repostar de todas as publicações, como as duas linhas Repostar acima.</string>
+    <string name="qa_legacy_hide_repost_sub">Chave antiga. Remove o botão Repostar de todas as publicações, como as duas linhas Repostar acima.</string>
     <string name="qa_legacy_highlights">Ocultar destaques (chave antiga)</string>
-    <string name="qa_legacy_highlights_sub">Da 0.8.3. Funciona como Ocultar a barra de destaques acima.</string>
+    <string name="qa_legacy_highlights_sub">Chave antiga. Funciona como Ocultar a barra de destaques acima.</string>
     <string name="qa_legacy_chat_calls">Ocultar botões de chamada (chave antiga)</string>
-    <string name="qa_legacy_chat_calls_sub">Da 0.8.3. Funciona como Ocultar botões de chamada em Mais opções.</string>
+    <string name="qa_legacy_chat_calls_sub">Chave antiga. Funciona como Ocultar botões de chamada em Mais opções.</string>
 </resources>

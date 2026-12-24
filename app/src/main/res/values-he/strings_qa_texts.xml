@@ -22,11 +22,11 @@
     <string name="qa_ig_options_words">אפשרויות|אפשרויות נוספות</string>
     <string name="qa_ig_note_prompt">האווירה של היום...</string>
     <string name="qa_legacy_hide_save">הסתרת השמירה בכל מקום</string>
-    <string name="qa_legacy_hide_save_sub">מתג ישן מ-0.8.3. מסיר את כפתור השמירה מכל הפוסטים, כמו שתי שורות השמירה שלמעלה יחד.</string>
+    <string name="qa_legacy_hide_save_sub">מתג ישן. מסיר את כפתור השמירה מכל הפוסטים, כמו שתי שורות השמירה שלמעלה יחד.</string>
     <string name="qa_legacy_hide_repost">הסתרת השיתוף מחדש בכל מקום</string>
-    <string name="qa_legacy_hide_repost_sub">מתג ישן מ-0.8.3. מסיר את כפתור השיתוף מחדש מכל הפוסטים, כמו שתי שורות השיתוף מחדש שלמעלה יחד.</string>
+    <string name="qa_legacy_hide_repost_sub">מתג ישן. מסיר את כפתור השיתוף מחדש מכל הפוסטים, כמו שתי שורות השיתוף מחדש שלמעלה יחד.</string>
     <string name="qa_legacy_highlights">הסתרת הסטוריז הנבחרים (מתג ישן)</string>
-    <string name="qa_legacy_highlights_sub">מ-0.8.3. פועל כמו הסתרת שורת הסטוריז הנבחרים שלמעלה.</string>
+    <string name="qa_legacy_highlights_sub">מתג ישן. פועל כמו הסתרת שורת הסטוריז הנבחרים שלמעלה.</string>
     <string name="qa_legacy_chat_calls">הסתרת כפתורי השיחה (מתג ישן)</string>
-    <string name="qa_legacy_chat_calls_sub">מ-0.8.3. פועל כמו הסתרת כפתורי השיחה באפשרויות נוספות.</string>
+    <string name="qa_legacy_chat_calls_sub">מתג ישן. פועל כמו הסתרת כפתורי השיחה באפשרויות נוספות.</string>
 </resources>

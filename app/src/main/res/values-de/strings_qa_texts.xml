@@ -22,11 +22,11 @@
     <string name="qa_ig_options_words">Optionen|Weitere Optionen</string>
     <string name="qa_ig_note_prompt">Heutige Stimmung...</string>
     <string name="qa_legacy_hide_save">Speichern überall ausblenden</string>
-    <string name="qa_legacy_hide_save_sub">Älterer Schalter aus 0.8.3. Entfernt den Speichern-Button bei allen Beiträgen, wie beide Speichern-Zeilen oben.</string>
+    <string name="qa_legacy_hide_save_sub">Älterer Schalter. Entfernt den Speichern-Button bei allen Beiträgen, wie beide Speichern-Zeilen oben.</string>
     <string name="qa_legacy_hide_repost">Reposten überall ausblenden</string>
-    <string name="qa_legacy_hide_repost_sub">Älterer Schalter aus 0.8.3. Entfernt den Reposten-Button bei allen Beiträgen, wie beide Reposten-Zeilen oben.</string>
+    <string name="qa_legacy_hide_repost_sub">Älterer Schalter. Entfernt den Reposten-Button bei allen Beiträgen, wie beide Reposten-Zeilen oben.</string>
     <string name="qa_legacy_highlights">Highlights ausblenden (älterer Schalter)</string>
-    <string name="qa_legacy_highlights_sub">Aus 0.8.3. Wirkt wie Highlights-Leiste ausblenden oben.</string>
+    <string name="qa_legacy_highlights_sub">Älterer Schalter. Wirkt wie Highlights-Leiste ausblenden oben.</string>
     <string name="qa_legacy_chat_calls">Anruf-Buttons ausblenden (älterer Schalter)</string>
-    <string name="qa_legacy_chat_calls_sub">Aus 0.8.3. Wirkt wie Anruf-Buttons ausblenden unter Weitere Optionen.</string>
+    <string name="qa_legacy_chat_calls_sub">Älterer Schalter. Wirkt wie Anruf-Buttons ausblenden unter Weitere Optionen.</string>
 </resources>

@@ -22,11 +22,11 @@
     <string name="qa_ig_options_words">Opciones|Más opciones</string>
     <string name="qa_ig_note_prompt">El mood de hoy...</string>
     <string name="qa_legacy_hide_save">Ocultar Guardar en todas partes</string>
-    <string name="qa_legacy_hide_save_sub">Interruptor antiguo de 0.8.3. Quita el botón Guardar de todas las publicaciones, como las dos filas de Guardar de arriba.</string>
+    <string name="qa_legacy_hide_save_sub">Interruptor antiguo. Quita el botón Guardar de todas las publicaciones, como las dos filas de Guardar de arriba.</string>
     <string name="qa_legacy_hide_repost">Ocultar Republicar en todas partes</string>
-    <string name="qa_legacy_hide_repost_sub">Interruptor antiguo de 0.8.3. Quita el botón Republicar de todas las publicaciones, como las dos filas de Republicar de arriba.</string>
+    <string name="qa_legacy_hide_repost_sub">Interruptor antiguo. Quita el botón Republicar de todas las publicaciones, como las dos filas de Republicar de arriba.</string>
     <string name="qa_legacy_highlights">Ocultar historias destacadas (interruptor antiguo)</string>
-    <string name="qa_legacy_highlights_sub">De 0.8.3. Funciona como Ocultar la barra de destacadas de arriba.</string>
+    <string name="qa_legacy_highlights_sub">Interruptor antiguo. Funciona como Ocultar la barra de destacadas de arriba.</string>
     <string name="qa_legacy_chat_calls">Ocultar botones de llamada (interruptor antiguo)</string>
-    <string name="qa_legacy_chat_calls_sub">De 0.8.3. Funciona como Ocultar botones de llamada en Más opciones.</string>
+    <string name="qa_legacy_chat_calls_sub">Interruptor antiguo. Funciona como Ocultar botones de llamada en Más opciones.</string>
 </resources>

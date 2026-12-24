@@ -22,11 +22,11 @@
     <string name="qa_ig_options_words">Opzioni|Altre opzioni</string>
     <string name="qa_ig_note_prompt">Il mood di oggi...</string>
     <string name="qa_legacy_hide_save">Nascondi Salva ovunque</string>
-    <string name="qa_legacy_hide_save_sub">Vecchio interruttore della 0.8.3. Toglie il pulsante Salva da tutti i post, come le due righe Salva qui sopra.</string>
+    <string name="qa_legacy_hide_save_sub">Vecchio interruttore. Toglie il pulsante Salva da tutti i post, come le due righe Salva qui sopra.</string>
     <string name="qa_legacy_hide_repost">Nascondi Ripubblica ovunque</string>
-    <string name="qa_legacy_hide_repost_sub">Vecchio interruttore della 0.8.3. Toglie il pulsante Ripubblica da tutti i post, come le due righe Ripubblica qui sopra.</string>
+    <string name="qa_legacy_hide_repost_sub">Vecchio interruttore. Toglie il pulsante Ripubblica da tutti i post, come le due righe Ripubblica qui sopra.</string>
     <string name="qa_legacy_highlights">Nascondi storie in evidenza (vecchio interruttore)</string>
-    <string name="qa_legacy_highlights_sub">Dalla 0.8.3. Funziona come Nascondi la barra delle storie in evidenza qui sopra.</string>
+    <string name="qa_legacy_highlights_sub">Vecchio interruttore. Funziona come Nascondi la barra delle storie in evidenza qui sopra.</string>
     <string name="qa_legacy_chat_calls">Nascondi pulsanti di chiamata (vecchio interruttore)</string>
-    <string name="qa_legacy_chat_calls_sub">Dalla 0.8.3. Funziona come Nascondi pulsanti di chiamata in Altre opzioni.</string>
+    <string name="qa_legacy_chat_calls_sub">Vecchio interruttore. Funziona come Nascondi pulsanti di chiamata in Altre opzioni.</string>
 </resources>

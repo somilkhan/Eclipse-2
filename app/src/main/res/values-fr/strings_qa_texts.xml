@@ -22,11 +22,11 @@
     <string name="qa_ig_options_words">Options|Plus d’options</string>
     <string name="qa_ig_note_prompt">L’humeur du jour...</string>
     <string name="qa_legacy_hide_save">Masquer Enregistrer partout</string>
-    <string name="qa_legacy_hide_save_sub">Ancien interrupteur de 0.8.3. Retire le bouton Enregistrer de toutes les publications, comme les deux lignes Enregistrer ci-dessus.</string>
+    <string name="qa_legacy_hide_save_sub">Ancien interrupteur. Retire le bouton Enregistrer de toutes les publications, comme les deux lignes Enregistrer ci-dessus.</string>
     <string name="qa_legacy_hide_repost">Masquer Republier partout</string>
-    <string name="qa_legacy_hide_repost_sub">Ancien interrupteur de 0.8.3. Retire le bouton Republier de toutes les publications, comme les deux lignes Republier ci-dessus.</string>
+    <string name="qa_legacy_hide_repost_sub">Ancien interrupteur. Retire le bouton Republier de toutes les publications, comme les deux lignes Republier ci-dessus.</string>
     <string name="qa_legacy_highlights">Masquer les stories à la une (ancien interrupteur)</string>
-    <string name="qa_legacy_highlights_sub">De 0.8.3. Fonctionne comme Masquer la barre des stories à la une ci-dessus.</string>
+    <string name="qa_legacy_highlights_sub">Ancien interrupteur. Fonctionne comme Masquer la barre des stories à la une ci-dessus.</string>
     <string name="qa_legacy_chat_calls">Masquer les boutons d’appel (ancien interrupteur)</string>
-    <string name="qa_legacy_chat_calls_sub">De 0.8.3. Fonctionne comme Masquer les boutons d’appel dans Plus d’options.</string>
+    <string name="qa_legacy_chat_calls_sub">Ancien interrupteur. Fonctionne comme Masquer les boutons d’appel dans Plus d’options.</string>
 </resources>

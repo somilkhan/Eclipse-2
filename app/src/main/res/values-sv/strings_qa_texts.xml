@@ -22,11 +22,11 @@
     <string name="qa_ig_options_words">Alternativ|Fler alternativ</string>
     <string name="qa_ig_note_prompt">Dagens känsla...</string>
     <string name="qa_legacy_hide_save">Dölj Spara överallt</string>
-    <string name="qa_legacy_hide_save_sub">Äldre reglage från 0.8.3. Tar bort Spara-knappen från alla inlägg, som båda Spara-raderna ovan.</string>
+    <string name="qa_legacy_hide_save_sub">Äldre reglage. Tar bort Spara-knappen från alla inlägg, som båda Spara-raderna ovan.</string>
     <string name="qa_legacy_hide_repost">Dölj Återpublicera överallt</string>
-    <string name="qa_legacy_hide_repost_sub">Äldre reglage från 0.8.3. Tar bort Återpublicera-knappen från alla inlägg, som båda raderna ovan.</string>
+    <string name="qa_legacy_hide_repost_sub">Äldre reglage. Tar bort Återpublicera-knappen från alla inlägg, som båda raderna ovan.</string>
     <string name="qa_legacy_highlights">Dölj höjdpunkter (äldre reglage)</string>
-    <string name="qa_legacy_highlights_sub">Från 0.8.3. Fungerar som Dölj raden med höjdpunkter ovan.</string>
+    <string name="qa_legacy_highlights_sub">Äldre reglage. Fungerar som Dölj raden med höjdpunkter ovan.</string>
     <string name="qa_legacy_chat_calls">Dölj samtalsknappar (äldre reglage)</string>
-    <string name="qa_legacy_chat_calls_sub">Från 0.8.3. Fungerar som Dölj samtalsknappar under Fler alternativ.</string>
+    <string name="qa_legacy_chat_calls_sub">Äldre reglage. Fungerar som Dölj samtalsknappar under Fler alternativ.</string>
 </resources>

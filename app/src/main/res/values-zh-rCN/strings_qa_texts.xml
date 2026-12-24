@@ -22,11 +22,11 @@
     <string name="qa_ig_options_words">选项|更多选项</string>
     <string name="qa_ig_note_prompt">今天的心情...</string>
     <string name="qa_legacy_hide_save">在所有地方隐藏收藏</string>
-    <string name="qa_legacy_hide_save_sub">0.8.3 的旧开关。移除所有帖子的收藏按钮，效果等同于同时开启上面两个收藏选项。</string>
+    <string name="qa_legacy_hide_save_sub">旧开关。移除所有帖子的收藏按钮，效果等同于同时开启上面两个收藏选项。</string>
     <string name="qa_legacy_hide_repost">在所有地方隐藏转发</string>
-    <string name="qa_legacy_hide_repost_sub">0.8.3 的旧开关。移除所有帖子的转发按钮，效果等同于同时开启上面两个转发选项。</string>
+    <string name="qa_legacy_hide_repost_sub">旧开关。移除所有帖子的转发按钮，效果等同于同时开启上面两个转发选项。</string>
     <string name="qa_legacy_highlights">隐藏精选快拍（旧开关）</string>
-    <string name="qa_legacy_highlights_sub">来自 0.8.3。效果与上面的隐藏精选栏相同。</string>
+    <string name="qa_legacy_highlights_sub">旧开关。效果与上面的隐藏精选栏相同。</string>
     <string name="qa_legacy_chat_calls">隐藏通话按钮（旧开关）</string>
-    <string name="qa_legacy_chat_calls_sub">来自 0.8.3。效果与更多选项中的隐藏通话按钮相同。</string>
+    <string name="qa_legacy_chat_calls_sub">旧开关。效果与更多选项中的隐藏通话按钮相同。</string>
 </resources>

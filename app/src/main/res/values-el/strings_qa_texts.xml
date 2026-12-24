@@ -22,11 +22,11 @@
     <string name="qa_ig_options_words">Επιλογές|Περισσότερες επιλογές</string>
     <string name="qa_ig_note_prompt">Η διάθεση της ημέρας...</string>
     <string name="qa_legacy_hide_save">Απόκρυψη Αποθήκευσης παντού</string>
-    <string name="qa_legacy_hide_save_sub">Παλιός διακόπτης από το 0.8.3. Αφαιρεί το κουμπί Αποθήκευσης από όλες τις δημοσιεύσεις, όπως και οι δύο γραμμές Αποθήκευσης παραπάνω.</string>
+    <string name="qa_legacy_hide_save_sub">Παλιός διακόπτης. Αφαιρεί το κουμπί Αποθήκευσης από όλες τις δημοσιεύσεις, όπως και οι δύο γραμμές Αποθήκευσης παραπάνω.</string>
     <string name="qa_legacy_hide_repost">Απόκρυψη Αναδημοσίευσης παντού</string>
-    <string name="qa_legacy_hide_repost_sub">Παλιός διακόπτης από το 0.8.3. Αφαιρεί το κουμπί Αναδημοσίευσης από όλες τις δημοσιεύσεις, όπως και οι δύο γραμμές Αναδημοσίευσης παραπάνω.</string>
+    <string name="qa_legacy_hide_repost_sub">Παλιός διακόπτης. Αφαιρεί το κουμπί Αναδημοσίευσης από όλες τις δημοσιεύσεις, όπως και οι δύο γραμμές Αναδημοσίευσης παραπάνω.</string>
     <string name="qa_legacy_highlights">Απόκρυψη highlights (παλιός διακόπτης)</string>
-    <string name="qa_legacy_highlights_sub">Από το 0.8.3. Λειτουργεί όπως η Απόκρυψη της γραμμής highlights παραπάνω.</string>
+    <string name="qa_legacy_highlights_sub">Παλιός διακόπτης. Λειτουργεί όπως η Απόκρυψη της γραμμής highlights παραπάνω.</string>
     <string name="qa_legacy_chat_calls">Απόκρυψη κουμπιών κλήσης (παλιός διακόπτης)</string>
-    <string name="qa_legacy_chat_calls_sub">Από το 0.8.3. Λειτουργεί όπως η Απόκρυψη κουμπιών κλήσης στις Περισσότερες επιλογές.</string>
+    <string name="qa_legacy_chat_calls_sub">Παλιός διακόπτης. Λειτουργεί όπως η Απόκρυψη κουμπιών κλήσης στις Περισσότερες επιλογές.</string>
 </resources>

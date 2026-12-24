@@ -22,11 +22,11 @@
     <string name="qa_ig_options_words">Opcje|Więcej opcji</string>
     <string name="qa_ig_note_prompt">Dzisiejszy nastrój...</string>
     <string name="qa_legacy_hide_save">Ukryj Zapisz wszędzie</string>
-    <string name="qa_legacy_hide_save_sub">Starszy przełącznik z 0.8.3. Usuwa przycisk Zapisz ze wszystkich postów, jak oba wiersze Zapisz powyżej.</string>
+    <string name="qa_legacy_hide_save_sub">Starszy przełącznik. Usuwa przycisk Zapisz ze wszystkich postów, jak oba wiersze Zapisz powyżej.</string>
     <string name="qa_legacy_hide_repost">Ukryj Opublikuj ponownie wszędzie</string>
-    <string name="qa_legacy_hide_repost_sub">Starszy przełącznik z 0.8.3. Usuwa przycisk Opublikuj ponownie ze wszystkich postów, jak oba wiersze powyżej.</string>
+    <string name="qa_legacy_hide_repost_sub">Starszy przełącznik. Usuwa przycisk Opublikuj ponownie ze wszystkich postów, jak oba wiersze powyżej.</string>
     <string name="qa_legacy_highlights">Ukryj wyróżnione relacje (starszy przełącznik)</string>
-    <string name="qa_legacy_highlights_sub">Z 0.8.3. Działa jak Ukryj pasek wyróżnionych powyżej.</string>
+    <string name="qa_legacy_highlights_sub">Starszy przełącznik. Działa jak Ukryj pasek wyróżnionych powyżej.</string>
     <string name="qa_legacy_chat_calls">Ukryj przyciski połączeń (starszy przełącznik)</string>
-    <string name="qa_legacy_chat_calls_sub">Z 0.8.3. Działa jak Ukryj przyciski połączeń w Więcej opcji.</string>
+    <string name="qa_legacy_chat_calls_sub">Starszy przełącznik. Działa jak Ukryj przyciski połączeń w Więcej opcji.</string>
 </resources>

@@ -22,11 +22,11 @@
     <string name="qa_ig_options_words">خيارات|المزيد من الخيارات</string>
     <string name="qa_ig_note_prompt">مزاج اليوم...</string>
     <string name="qa_legacy_hide_save">إخفاء زر الحفظ في كل مكان</string>
-    <string name="qa_legacy_hide_save_sub">مفتاح قديم من 0.8.3. يزيل زر الحفظ من كل المنشورات، مثل خياري الحفظ أعلاه معًا.</string>
+    <string name="qa_legacy_hide_save_sub">مفتاح قديم. يزيل زر الحفظ من كل المنشورات، مثل خياري الحفظ أعلاه معًا.</string>
     <string name="qa_legacy_hide_repost">إخفاء زر إعادة النشر في كل مكان</string>
-    <string name="qa_legacy_hide_repost_sub">مفتاح قديم من 0.8.3. يزيل زر إعادة النشر من كل المنشورات، مثل خياري إعادة النشر أعلاه معًا.</string>
+    <string name="qa_legacy_hide_repost_sub">مفتاح قديم. يزيل زر إعادة النشر من كل المنشورات، مثل خياري إعادة النشر أعلاه معًا.</string>
     <string name="qa_legacy_highlights">إخفاء القصص المميزة (مفتاح قديم)</string>
-    <string name="qa_legacy_highlights_sub">من 0.8.3. يعمل مثل إخفاء شريط القصص المميزة أعلاه.</string>
+    <string name="qa_legacy_highlights_sub">مفتاح قديم. يعمل مثل إخفاء شريط القصص المميزة أعلاه.</string>
     <string name="qa_legacy_chat_calls">إخفاء أزرار الاتصال (مفتاح قديم)</string>
-    <string name="qa_legacy_chat_calls_sub">من 0.8.3. يعمل مثل إخفاء أزرار الاتصال ضمن المزيد من الخيارات.</string>
+    <string name="qa_legacy_chat_calls_sub">مفتاح قديم. يعمل مثل إخفاء أزرار الاتصال ضمن المزيد من الخيارات.</string>
 </resources>
