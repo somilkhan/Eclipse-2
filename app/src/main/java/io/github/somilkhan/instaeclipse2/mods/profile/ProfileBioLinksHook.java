@@ -106,7 +106,7 @@ public final class ProfileBioLinksHook {
      * but still inflate the classic links views: hide those by id instead.
      */
     private static void byIdsOrMissing(Context context) {
-        if (ps.reso.instaeclipse.mods.ui.ProfileDeclutterHook.installBioLinksByIds(context)) {
+        if (io.github.somilkhan.instaeclipse2.mods.ui.ProfileDeclutterHook.installBioLinksByIds(context)) {
             FeatureStatusTracker.setHooked(STATUS);
             ModuleLog.line(TAG + "✅ by view id (profile_links_view)");
         } else {
