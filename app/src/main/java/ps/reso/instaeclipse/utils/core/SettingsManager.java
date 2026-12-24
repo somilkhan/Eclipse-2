@@ -426,6 +426,27 @@ public class SettingsManager {
         return true;
     }
 
+    /**
+     * "Ask before following" and "ask before refreshing the feed" used to be read from two keys each
+     * and OR-ed on every load (confirmFollows with confirmFollow/confirmUnfollow, confirmFeedRefresh
+     * with confirm_refresh), so a switched-off row came back on while an old key was still true.
+     * Once per prefs file: carry the old keys over, drop them, and from then on only the row's own
+     * key counts.
+     */
+    public static boolean migrateConfirmKeys(SharedPreferences p) {
+        if (p == null || p.getBoolean("confirmKeysMergedV1", false)) return false;
+        boolean follows = p.getBoolean("confirmFollows", false)
+                || p.getBoolean("confirmFollow", false) || p.getBoolean("confirmUnfollow", false);
+        boolean refresh = p.getBoolean("confirmFeedRefresh", false) || p.getBoolean("confirm_refresh", false);
+        p.edit()
+                .putBoolean("confirmFollows", follows)
+                .putBoolean("confirmFeedRefresh", refresh)
+                .remove("confirmFollow").remove("confirmUnfollow").remove("confirm_refresh")
+                .putBoolean("confirmKeysMergedV1", true)
+                .apply();
+        return true;
+    }
+
     /** The design prefs a removed Characters design can be saved in: the synced one, then each place's own. */
     static final String[] DESIGN_PREFS = {"reelSeekBarStyle", "seekBarReels", "seekBarFeed", "seekBarRefresh", "seekBarLike",
             "seekBarStory", "seekBarChat", "seekBarRing", "seekBarVoice", "seekBarTyping"};
@@ -503,6 +524,7 @@ public class SettingsManager {
         if (prefs == null) {
             prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         }
+        migrateConfirmKeys(prefs);
 
         FeatureFlags.isDevEnabled = prefs.getBoolean("isDevEnabled", false);
 
@@ -859,10 +881,8 @@ public class SettingsManager {
 
         for (String flag : ExtrasFeatures.flags()) ExtrasFeatures.set(flag, prefs.getBoolean(flag, false));
 
-        // Legacy hooks read confirmFollows/confirmFeedRefresh; InstaEclipse's catalog/companion
-        // toggles write confirmFollow/confirmUnfollow/confirm_refresh. Either switch enables it.
-        FeatureFlags.confirmFollows = FeatureFlags.confirmFollows || FeatureFlags.confirmFollow || FeatureFlags.confirmUnfollow;
-        FeatureFlags.confirmFeedRefresh = FeatureFlags.confirmFeedRefresh || prefs.getBoolean("confirm_refresh", false);
+        // confirmFollows / confirmFeedRefresh are the rows' keys; the old confirmFollow,
+        // confirmUnfollow and confirm_refresh were carried over once (migrateConfirmKeys).
         ps.reso.instaeclipse.utils.feature.CatalogPrefs.load(prefs);
         expireFocusLock();
 

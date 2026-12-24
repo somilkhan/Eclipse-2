@@ -42,6 +42,13 @@ public final class SettingsRestore {
             // Derived from the ghost toggles on every save (FeatureFlags.ghostMasterState).
             "isGhostModeEnabled")));
 
+    /**
+     * Old "ask before" keys, carried over once into confirmFollows / confirmFeedRefresh: left out of
+     * new backups so a stale copy can't turn a switched-off row back on, and read from old ones once.
+     */
+    static final Set<String> OLD_CONFIRM_KEYS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
+            "confirmFollow", "confirmUnfollow", "confirm_refresh")));
+
     /** Distraction switches Extreme Mode locks; a restore must not change them while it is on. */
     public static final Set<String> LOCKED_WHILE_EXTREME = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             "disableStories", "disableFeed", "disableReels", "disableReelsExceptDM",
@@ -80,7 +87,17 @@ public final class SettingsRestore {
                 && oldKeep.getAsBoolean()) {
             out.put("keepInstantHistory", Boolean.TRUE);
         }
+        // Older backups: the old "ask before" keys count once for the rows' keys (as on the phone,
+        // SettingsManager.migrateConfirmKeys) and aren't restored themselves.
+        if (isTrue(settings, "confirmFollow") || isTrue(settings, "confirmUnfollow")) out.put("confirmFollows", Boolean.TRUE);
+        if (isTrue(settings, "confirm_refresh")) out.put("confirmFeedRefresh", Boolean.TRUE);
+        out.keySet().removeAll(OLD_CONFIRM_KEYS);
         return out;
+    }
+
+    private static boolean isTrue(JsonObject settings, String key) {
+        JsonElement v = settings.get(key);
+        return v != null && v.isJsonPrimitive() && v.getAsJsonPrimitive().isBoolean() && v.getAsBoolean();
     }
 
     /**
@@ -126,7 +143,7 @@ public final class SettingsRestore {
         for (Map.Entry<String, ?> e : prefs.entrySet()) {
             String key = e.getKey();
             Object v = e.getValue();
-            if (key == null || v == null || key.startsWith("__") || NEVER_RESTORED.contains(key)) continue;
+            if (key == null || v == null || key.startsWith("__") || NEVER_RESTORED.contains(key) || OLD_CONFIRM_KEYS.contains(key)) continue;
             Class<?> local = COMPANION_LOCAL.get(key);
             if ((local != null && local.isInstance(v)) || ModuleReplies.isPreferenceValue(key, v)) out.put(key, v);
         }
