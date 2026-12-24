@@ -128,7 +128,7 @@ public final class FeedPostPartsHook {
                 return cd.getInstance(cl);
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ ufi state: " + t);
+            ModuleLog.error(TAG + "⚠️ ufi state: " + t);
         }
         return null;
     }
@@ -180,7 +180,7 @@ public final class FeedPostPartsHook {
                                 try { callers.add(caller.getMethodInstance(cl)); } catch (Throwable ignored) { }
                             }
                         } catch (Throwable t) {
-                            ModuleLog.line(TAG + "compose row callers: " + t);
+                            ModuleLog.error(TAG + "compose row callers: " + t);
                         }
                         DexKitCache.saveMethod(ROW_KEY, row);
                         DexKitCache.saveMethods(ROW_CALLERS_KEY, callers);
@@ -191,7 +191,7 @@ public final class FeedPostPartsHook {
                     ModuleLog.line(TAG + "⚠️ compose like button: " + found.size() + " candidates");
                 }
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ compose like button: " + t);
+                ModuleLog.error(TAG + "⚠️ compose like button: " + t);
             }
         }
 
@@ -223,7 +223,7 @@ public final class FeedPostPartsHook {
                 }
             });
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ compose row hook: " + t);
+            ModuleLog.error(TAG + "⚠️ compose row hook: " + t);
             return false;
         }
         int deopt = 0;
@@ -280,7 +280,7 @@ public final class FeedPostPartsHook {
                 ModuleLog.line(TAG + "bubbles use case " + m.getDeclaringClass().getName() + "." + m.getName());
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ bubbles: " + t);
+            ModuleLog.error(TAG + "⚠️ bubbles: " + t);
         }
         if (hooked == 1 || (hooked == 0 && media > 0)) {
             FeatureStatusTracker.setHooked("HideFeedActivityBubbles");
@@ -357,7 +357,7 @@ public final class FeedPostPartsHook {
                             ModuleLog.line(TAG + "media bubbles: left alone " + m.getDeclaringClass().getName() + "." + m.getName());
                         }
                     } catch (Throwable t) {
-                        ModuleLog.line(TAG + "⚠️ media bubbles caller: " + t);
+                        ModuleLog.error(TAG + "⚠️ media bubbles caller: " + t);
                     }
                 }
                 // 459 and 460 have exactly one of each; more means the shape changed: hook nothing.
@@ -369,7 +369,7 @@ public final class FeedPostPartsHook {
                 DexKitCache.saveMethods(NULL_KEY, nullers);
                 DexKitCache.saveMethods(STATE_KEY, states);
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ media bubbles: " + t);
+                ModuleLog.error(TAG + "⚠️ media bubbles: " + t);
                 return 0;
             }
         }
@@ -388,7 +388,7 @@ public final class FeedPostPartsHook {
                 hooked++;
                 ModuleLog.line(TAG + "bubbles (video binder) " + m.getDeclaringClass().getName() + "." + m.getName());
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ bubbles video hook: " + t);
+                ModuleLog.error(TAG + "⚠️ bubbles video hook: " + t);
             }
         }
         Class<?> stateType = builder.getReturnType();
@@ -408,7 +408,7 @@ public final class FeedPostPartsHook {
                             f.set(out, null);   // photo post state without bubbles
                             logOnce("friend bubbles on photo post hidden");
                         } catch (Throwable t) {
-                            logOnce("⚠️ bubbles photo clear: " + t);
+                            logOnceError("⚠️ bubbles photo clear: " + t);
                         }
                     }
                 });
@@ -416,7 +416,7 @@ public final class FeedPostPartsHook {
                 ModuleLog.line(TAG + "bubbles (photo state) " + m.getDeclaringClass().getName() + "." + m.getName()
                         + " field " + f.getName());
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ bubbles photo hook: " + t);
+                ModuleLog.error(TAG + "⚠️ bubbles photo hook: " + t);
             }
         }
         ModuleLog.line(TAG + "media bubbles: builder " + builder.getDeclaringClass().getName() + "." + builder.getName()
@@ -459,11 +459,11 @@ public final class FeedPostPartsHook {
                     Method m = md.getMethodInstance(cl);
                     if (isRender(m, ctxType, outType)) out.add(m);
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "⚠️ candidate: " + t);
+                    ModuleLog.error(TAG + "⚠️ candidate: " + t);
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ query " + number + ": " + t);
+            ModuleLog.error(TAG + "⚠️ query " + number + ": " + t);
         }
         return out;
     }
@@ -483,7 +483,7 @@ public final class FeedPostPartsHook {
             if (found.size() == 1) return found.get(0);
             ModuleLog.line(TAG + "⚠️ '" + string + "': " + found.size() + " render candidates");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ '" + string + "': " + t);
+            ModuleLog.error(TAG + "⚠️ '" + string + "': " + t);
         }
         return null;
     }
@@ -516,7 +516,7 @@ public final class FeedPostPartsHook {
             ModuleLog.line(TAG + what + " component " + m.getDeclaringClass().getName() + "." + m.getName());
             return true;
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ " + what + " hook: " + t);
+            ModuleLog.error(TAG + "⚠️ " + what + " hook: " + t);
             return false;
         }
     }
@@ -535,12 +535,17 @@ public final class FeedPostPartsHook {
             ModuleLog.line(TAG + what + " " + m.getDeclaringClass().getName() + "." + m.getName());
             return true;
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ " + what + " hook: " + t);
+            ModuleLog.error(TAG + "⚠️ " + what + " hook: " + t);
             return false;
         }
     }
 
     private static void logOnce(String msg) {
         if (LOGGED.add(msg)) ModuleLog.line(TAG + msg);
+    }
+
+    /** A caught failure, once: written also in the release build. */
+    private static void logOnceError(String msg) {
+        if (LOGGED.add(msg)) ModuleLog.error(TAG + msg);
     }
 }

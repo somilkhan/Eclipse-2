@@ -203,7 +203,7 @@ final class HistoryScreen {
                     refresh();
                 });
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | History) ⚠️ not read: " + t);
+                ModuleLog.error("(InstaEclipse | History) ⚠️ not read: " + t);
             }
         });
         size();
@@ -268,7 +268,7 @@ final class HistoryScreen {
             dialog.dismiss();
             DialogUtils.closeMenu();
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | History) ⚠️ not opened: " + t);
+            ModuleLog.error("(InstaEclipse | History) ⚠️ not opened: " + t);
         }
     }
 

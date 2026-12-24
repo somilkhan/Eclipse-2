@@ -185,7 +185,7 @@ public final class OwnAnalyzer {
             MediaIndex.report(ctx, "an_action", b);
             ModuleLog.line(TAG + "own " + (follow ? "follow" : "unfollow") + " noted");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "action: " + t.getClass().getSimpleName());
+            ModuleLog.error(TAG + "action: " + t.getClass().getSimpleName());
         }
     }
 
@@ -399,7 +399,7 @@ public final class OwnAnalyzer {
             dlg.primary(I18n.t(ctx, R.string.an_full_update_start), () -> OwnUpdate.startFromList(ctx));
             dlg.show();
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "dialog: " + t);
+            ModuleLog.error(TAG + "dialog: " + t);
         }
     }
 

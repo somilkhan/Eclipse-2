@@ -113,7 +113,7 @@ public final class StoryRingHook {
                     } catch (Throwable t) {
                         if (!loggedFailure) {
                             loggedFailure = true;
-                            ModuleLog.line(TAG + "draw failed, using Instagram's ring: " + t);
+                            ModuleLog.error(TAG + "draw failed, using Instagram's ring: " + t);
                         }
                     }
                 }
@@ -123,7 +123,7 @@ public final class StoryRingHook {
             ps.reso.instaeclipse.ui.seekbar.SceneGpu.prewarm(FeatureFlags.seekBarDesign(FeatureFlags.seekBarRing),
                     FeatureFlags.seekBarDesign(FeatureFlags.seekBarChat));
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
         installCompose(cl);
     }
@@ -222,16 +222,16 @@ public final class StoryRingHook {
                     } catch (Throwable t) {
                         if (!loggedComposeFailure) {
                             loggedComposeFailure = true;
-                            ModuleLog.line(TAG + "compose ring failed, using Instagram's ring: " + t);
+                            ModuleLog.error(TAG + "compose ring failed, using Instagram's ring: " + t);
                         }
                     }
                 }
             });
             ModuleLog.line(TAG + "✅ " + NODE + "." + draw.getName());
         } catch (ClassNotFoundException e) {
-            ModuleLog.line(TAG + "compose ring node not in this Instagram");
+            ModuleLog.error(TAG + "compose ring node not in this Instagram");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ compose ring: " + t);
+            ModuleLog.error(TAG + "❌ compose ring: " + t);
         }
     }
 
@@ -271,7 +271,7 @@ public final class StoryRingHook {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "border rings: invoke lookup failed: " + t);
+            ModuleLog.error(TAG + "border rings: invoke lookup failed: " + t);
         }
         return null;
     }
@@ -300,7 +300,7 @@ public final class StoryRingHook {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "border rings: draw lookup failed: " + t);
+            ModuleLog.error(TAG + "border rings: draw lookup failed: " + t);
         }
         return null;
     }
@@ -392,14 +392,14 @@ public final class StoryRingHook {
                     } catch (Throwable t) {
                         if (!loggedComposeFailure) {
                             loggedComposeFailure = true;
-                            ModuleLog.line(TAG + "border ring failed, using Instagram's ring: " + t);
+                            ModuleLog.error(TAG + "border ring failed, using Instagram's ring: " + t);
                         }
                     }
                 }
             });
             ModuleLog.line(TAG + "✅ border rings " + node.getName() + " draw " + draw.getDeclaringClass().getName() + "." + draw.getName());
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ border rings: " + t);
+            ModuleLog.error(TAG + "❌ border rings: " + t);
         }
     }
 

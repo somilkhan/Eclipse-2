@@ -54,7 +54,7 @@ public class LockDirectMessagesHook {
         try {
             XposedHelpers.findAndHookMethod("com.instagram.modal.ModalActivity",
                     classLoader, "onResume", start);
-        } catch (Throwable t) { ModuleLog.line("(InstaEclipse | LockDMs) ⚠️ modal onResume: " + t.getMessage()); }
+        } catch (Throwable t) { ModuleLog.error("(InstaEclipse | LockDMs) ⚠️ modal onResume: " + t.getMessage()); }
         // Reflect status at startup (the gate only runs when the inbox opens, so mark it hooked
         // now when armed - otherwise the load toast shows a ❌ even though it works).
         FeatureStatusTracker.setHooked("LockDirectMessages");
@@ -114,7 +114,7 @@ public class LockDirectMessagesHook {
             });
             gateIfInbox(a);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | LockDMs) ⚠️ watch: " + t.getMessage());
+            ModuleLog.error("(InstaEclipse | LockDMs) ⚠️ watch: " + t.getMessage());
         }
     }
 
@@ -135,7 +135,7 @@ public class LockDirectMessagesHook {
                         act.runOnUiThread(() -> showOverlay(act, true));
                     } catch (Throwable t) {
                         // The app stays usable without the lock screen: say so instead of failing open silently.
-                        ModuleLog.line("(InstaEclipse | AppLock) ❌ lock screen not shown on " + act.getClass().getName() + ": " + t);
+                        ModuleLog.error("(InstaEclipse | AppLock) ❌ lock screen not shown on " + act.getClass().getName() + ": " + t);
                     }
                 }
                 @Override public void onActivityStarted(Activity act) { appStartedActivities++; }
@@ -150,7 +150,7 @@ public class LockDirectMessagesHook {
             });
             appLockLifecycleRegistered = true;
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | AppLock) ❌ whole-app lock not registered: " + t);
+            ModuleLog.error("(InstaEclipse | AppLock) ❌ whole-app lock not registered: " + t);
             FeatureStatusTracker.setBroken("LockWholeApp");
         }
     }
@@ -429,7 +429,7 @@ public class LockDirectMessagesHook {
                         }
                     });
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | LockDMs) ⚠️ biometric: " + t.getMessage());
+            ModuleLog.error("(InstaEclipse | LockDMs) ⚠️ biometric: " + t.getMessage());
         }
     }
 

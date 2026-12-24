@@ -29,4 +29,6 @@
     <string name="logs_save_failed">Не удалось сохранить журнал</string>
     <string name="logs_status_updated">Обновлено · %1$s</string>
     <string name="logs_status_updated_only">Обновлено</string>
+    <string name="logs_empty_release_title">Проблем не записано</string>
+    <string name="logs_empty_release_body">Эта версия записывает только ошибки. Если в Instagram что-то пойдёт не так, это появится здесь. Нажмите «Обновить», чтобы проверить снова.</string>
 </resources>

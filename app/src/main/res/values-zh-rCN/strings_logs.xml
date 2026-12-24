@@ -29,4 +29,6 @@
     <string name="logs_save_failed">无法保存日志</string>
     <string name="logs_status_updated">已更新 · %1$s</string>
     <string name="logs_status_updated_only">已更新</string>
+    <string name="logs_empty_release_title">未记录到问题</string>
+    <string name="logs_empty_release_body">此版本只记录错误。如果 Instagram 出现问题，会显示在这里。点按“刷新”再次检查。</string>
 </resources>

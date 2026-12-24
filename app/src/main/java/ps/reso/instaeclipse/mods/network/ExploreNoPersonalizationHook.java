@@ -63,7 +63,7 @@ public final class ExploreNoPersonalizationHook {
             FeatureStatusTracker.setMissing("ExploreNoPersonalization", "the Explore request was not found in this Instagram version");
             return;
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
         FeatureStatusTracker.setBroken("ExploreNoPersonalization", "the Explore request could not be hooked");
     }

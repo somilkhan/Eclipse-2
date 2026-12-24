@@ -154,7 +154,7 @@ public final class BulkUnsend {
             ModuleLog.line(TAG + "✅ unsend=" + unsendMethod.getDeclaringClass().getName() + "." + unsendMethod.getName()
                     + " ref=" + refCtor.getDeclaringClass().getName());
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ install: " + t);
+            ModuleLog.error(TAG + "❌ install: " + t);
         }
     }
 
@@ -362,7 +362,7 @@ public final class BulkUnsend {
             return;
         }
         Ctx c;
-        try { c = resolve(lastCache); } catch (Throwable t) { c = null; ModuleLog.line(TAG + "⚠️ resolve: " + t); }
+        try { c = resolve(lastCache); } catch (Throwable t) { c = null; ModuleLog.error(TAG + "⚠️ resolve: " + t); }
         ChatRows list = rowsIn(act);
         if (c != null && !isOpenChat(act, c.threadKey)) c = null;
         if (c == null || c.sender == null || list == null) {
@@ -658,7 +658,7 @@ public final class BulkUnsend {
                     ok++;
                     if (!run.pacer.isEnabled()) Thread.sleep(250); // previous fixed gap when pacing is off
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "⚠️ unsend: " + t + " / " + t.getCause());
+                    ModuleLog.error(TAG + "⚠️ unsend: " + t + " / " + t.getCause());
                 }
                 run.done(i + 1);
             }

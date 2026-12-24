@@ -38,7 +38,7 @@ final class ExtrasLookup {
         try {
             m = finder.find();
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Extras): " + key + " lookup failed: " + t);
+            ModuleLog.error("(InstaEclipse | Extras): " + key + " lookup failed: " + t);
             ps.reso.instaeclipse.utils.feature.FeatureStatusTracker.lookupFailed();
             return null; // not remembered: the next start looks again
         }

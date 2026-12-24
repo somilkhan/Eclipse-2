@@ -52,7 +52,7 @@ public class TerminatedExecutorGuard {
             );
             ModuleLog.line("(InstaEclipse | ExecGuard) ✅ installed");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | ExecGuard) ⚠️ install failed: " + t.getMessage());
+            ModuleLog.error("(InstaEclipse | ExecGuard) ⚠️ install failed: " + t.getMessage());
         }
     }
 }

@@ -29,4 +29,6 @@
     <string name="logs_save_failed">Impossible d\'enregistrer le journal</string>
     <string name="logs_status_updated">Mis à jour · %1$s</string>
     <string name="logs_status_updated_only">Mis à jour</string>
+    <string name="logs_empty_release_title">Aucun problème enregistré</string>
+    <string name="logs_empty_release_body">Cette version n\'enregistre que les erreurs. Si quelque chose ne va pas dans Instagram, cela s\'affichera ici. Appuie sur Actualiser pour vérifier à nouveau.</string>
 </resources>

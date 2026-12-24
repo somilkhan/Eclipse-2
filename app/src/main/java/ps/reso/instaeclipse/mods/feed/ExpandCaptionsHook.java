@@ -107,7 +107,7 @@ public class ExpandCaptionsHook {
             ModuleLog.line(TAG + "❌ caption builder / truncation helper not found");
             FeatureStatusTracker.setMissing("ExpandCaptions");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
         return null;
     }

@@ -122,7 +122,7 @@ public class FollowConfirmHook {
                 DexKitCache.saveMethod(SENDER_KEY, sender);
                 if (statusSetter != null) DexKitCache.saveMethod(SETTER_KEY, statusSetter);
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "❌ " + t);
+                ModuleLog.error(TAG + "❌ " + t);
                 return;
             }
         }
@@ -154,7 +154,7 @@ public class FollowConfirmHook {
                     break;
                 }
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ reset lookup: " + t);
+                ModuleLog.error(TAG + "⚠️ reset lookup: " + t);
             }
         }
         hookDataSource(sender.getDeclaringClass());
@@ -169,7 +169,7 @@ public class FollowConfirmHook {
                     }
                 }
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ status getter: " + t);
+                ModuleLog.error(TAG + "⚠️ status getter: " + t);
             }
         }
         hookProfileButton();
@@ -266,7 +266,7 @@ public class FollowConfirmHook {
             }
             ModuleLog.line(TAG + "⚠️ profile follow method not found");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ profile follow: " + t);
+            ModuleLog.error(TAG + "⚠️ profile follow: " + t);
         }
     }
 
@@ -305,7 +305,7 @@ public class FollowConfirmHook {
             XposedBridge.invokeOriginalMethod(method, self, again);
             ModuleLog.line(TAG + "profile follow sent");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ profile follow: " + t);
+            ModuleLog.error(TAG + "⚠️ profile follow: " + t);
         } finally {
             REPLAYING.remove();
         }
@@ -337,7 +337,7 @@ public class FollowConfirmHook {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ reset: " + t);
+            ModuleLog.error(TAG + "⚠️ reset: " + t);
         }
     }
 
@@ -394,7 +394,7 @@ public class FollowConfirmHook {
             dlg.onDismiss(() -> { if (!followed[0]) onCancel.run(); });
             dlg.show();
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ confirm: " + t);
+            ModuleLog.error(TAG + "⚠️ confirm: " + t);
             onCancel.run();
         }
     }
@@ -405,7 +405,7 @@ public class FollowConfirmHook {
             XposedBridge.invokeOriginalMethod(method, null, args);
             ModuleLog.line(TAG + "follow sent");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ send failed: " + t);
+            ModuleLog.error(TAG + "⚠️ send failed: " + t);
         } finally {
             REPLAYING.remove();
         }
@@ -428,7 +428,7 @@ public class FollowConfirmHook {
             setter.invoke(manager, notFollowing, user, true);
             announce(manager, user, notFollowing);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ undo: " + t);
+            ModuleLog.error(TAG + "⚠️ undo: " + t);
         }
     }
 
@@ -462,7 +462,7 @@ public class FollowConfirmHook {
             }
             ModuleLog.line(TAG + "⚠️ status event not found");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ status event: " + t);
+            ModuleLog.error(TAG + "⚠️ status event: " + t);
         }
     }
 
@@ -483,7 +483,7 @@ public class FollowConfirmHook {
             busPost.setAccessible(true);
             busPost.invoke(bus, statusEvent.newInstance(status, id));
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ announce: " + t);
+            ModuleLog.error(TAG + "⚠️ announce: " + t);
         }
     }
 

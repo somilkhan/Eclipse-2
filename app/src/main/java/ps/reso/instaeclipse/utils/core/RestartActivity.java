@@ -47,7 +47,7 @@ public class RestartActivity extends Activity {
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION));
         } catch (RuntimeException e) {
             // The InstaEclipse app isn't there or is older: all that is left is opening itself.
-            ModuleLog.line("(InstaEclipse) restart without the app: " + e);
+            ModuleLog.error("(InstaEclipse) restart without the app: " + e);
             Intent launch = app.getPackageManager().getLaunchIntentForPackage(pkg);
             if (launch != null) app.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
             wait = 0;

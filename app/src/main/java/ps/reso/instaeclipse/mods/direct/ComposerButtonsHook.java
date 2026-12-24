@@ -65,11 +65,11 @@ public final class ComposerButtonsHook {
     public void install(DexKitBridge bridge, ClassLoader cl) {
         try { composer(bridge, cl); } catch (Throwable t) {
             FeatureStatusTracker.setMissing("ComposerButtons");
-            ModuleLog.line(TAG + "message box: " + t);
+            ModuleLog.error(TAG + "message box: " + t);
         }
         try { header(bridge, cl); } catch (Throwable t) {
             FeatureStatusTracker.setMissing("ChatCallButtons");
-            ModuleLog.line(TAG + "top bar: " + t);
+            ModuleLog.error(TAG + "top bar: " + t);
         }
     }
 

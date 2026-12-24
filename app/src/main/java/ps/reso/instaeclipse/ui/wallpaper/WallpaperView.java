@@ -317,7 +317,7 @@ public final class WallpaperView extends FrameLayout implements ps.reso.instaecl
                     break;
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "setup failed: " + t);
+            ModuleLog.error(TAG + "setup failed: " + t);
             mode = M_NONE;
         }
         applyBlurEffect();
@@ -444,7 +444,7 @@ public final class WallpaperView extends FrameLayout implements ps.reso.instaecl
             float r = spec.blur > 0 && (mode == M_GIF || mode == M_VIDEO) ? blurRadiusPx() : 0f;
             setRenderEffect(r >= 1f ? RenderEffect.createBlurEffect(r, r, Shader.TileMode.CLAMP) : null);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "blur effect: " + t);
+            ModuleLog.error(TAG + "blur effect: " + t);
         }
     }
 
@@ -600,7 +600,7 @@ public final class WallpaperView extends FrameLayout implements ps.reso.instaecl
                         if (run && !player.isPlaying()) player.start();
                         else if (!run && player.isPlaying()) player.pause();
                     } catch (Throwable t) {
-                        ModuleLog.line(TAG + "video play/pause: " + t);
+                        ModuleLog.error(TAG + "video play/pause: " + t);
                     }
                 }
             } else {
@@ -668,7 +668,7 @@ public final class WallpaperView extends FrameLayout implements ps.reso.instaecl
             super.dispatchDraw(canvas);
             IgColorRemapEngine.withBypass(drawOver);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "draw failed, mode " + mode + ": " + t);
+            ModuleLog.error(TAG + "draw failed, mode " + mode + ": " + t);
             mode = M_NONE;
             loadedId = null;
         } finally {
@@ -889,7 +889,7 @@ public final class WallpaperView extends FrameLayout implements ps.reso.instaecl
             luma = averageLuma(b);
             out = b;
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "image decode failed: " + t);
+            ModuleLog.error(TAG + "image decode failed: " + t);
         }
         final Bitmap res = out;
         final float l = luma;
@@ -927,7 +927,7 @@ public final class WallpaperView extends FrameLayout implements ps.reso.instaecl
             }
             small.recycle();
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "gif decode failed: " + t);
+            ModuleLog.error(TAG + "gif decode failed: " + t);
         }
         final Drawable res = d;
         final float l = luma;
@@ -1076,17 +1076,17 @@ public final class WallpaperView extends FrameLayout implements ps.reso.instaecl
                     if (running()) p.start();
                     else p.seekTo(0);              // battery saver: just the first frame
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "video start: " + t);
+                    ModuleLog.error(TAG + "video start: " + t);
                 }
             });
             mp.setOnErrorListener((p, what, extra) -> {
-                ModuleLog.line(TAG + "video error " + what + "/" + extra);
+                ModuleLog.error(TAG + "video error " + what + "/" + extra);
                 if (p == player) releasePlayer();
                 return true;
             });
             mp.prepareAsync();
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "video open failed: " + t);
+            ModuleLog.error(TAG + "video open failed: " + t);
             releasePlayer();
         }
     }
@@ -1143,7 +1143,7 @@ public final class WallpaperView extends FrameLayout implements ps.reso.instaecl
             based = false;
             registered = sm.registerListener(sensorListener, sensor, SensorManager.SENSOR_DELAY_GAME);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "sensor register failed: " + t);
+            ModuleLog.error(TAG + "sensor register failed: " + t);
         }
     }
 
@@ -1241,7 +1241,7 @@ public final class WallpaperView extends FrameLayout implements ps.reso.instaecl
                     try {
                         made = make.call();
                     } catch (Throwable t) {
-                        ModuleLog.line(TAG + "shader " + key + " failed: " + t);
+                        ModuleLog.error(TAG + "shader " + key + " failed: " + t);
                     }
                     if (made == null || made.shader == null) {
                         g.failed = true;                 // the blob stand-in stays; a still doesn't wait for it

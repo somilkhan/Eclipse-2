@@ -64,7 +64,7 @@ public class ShareSheetCleanupHook {
                     });
             hooked++;
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | ShareSheet) ⚠️ onViewCreated: " + t);
+            ModuleLog.error("(InstaEclipse | ShareSheet) ⚠️ onViewCreated: " + t);
         }
 
         XC_MethodHook inflate = new XC_MethodHook() {
@@ -92,7 +92,7 @@ public class ShareSheetCleanupHook {
                     int.class, ViewGroup.class, boolean.class, inflate);
             hooked++;
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | ShareSheet) ⚠️ inflate: " + t);
+            ModuleLog.error("(InstaEclipse | ShareSheet) ⚠️ inflate: " + t);
         }
 
         if (hooked > 0) FeatureStatusTracker.setHooked("HideShareCreateGroup");

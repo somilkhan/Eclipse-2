@@ -314,7 +314,7 @@ public final class LikeAnimationPicker {
                 if (pool != null) icon(R.drawable.ic_ui_sparkle);
                 else if (style != null && !still()) icon(R.drawable.ic_ui_heart);
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "picker: " + t);
+                ModuleLog.error(TAG + "picker: " + t);
             }
         }
 
@@ -375,7 +375,7 @@ public final class LikeAnimationPicker {
                             if (style == null) icon(R.drawable.ic_ui_sparkle);
                             else if (!still()) icon(R.drawable.ic_ui_heart);
                         } catch (Throwable t) {
-                            ModuleLog.line(TAG + "picker: " + t);
+                            ModuleLog.error(TAG + "picker: " + t);
                         }
                         if (loop) main.postDelayed(() -> play(main, true), 900);
                     }
@@ -406,7 +406,7 @@ public final class LikeAnimationPicker {
                         if (style == null) icon(R.drawable.ic_ui_sparkle);
                         else if (!still()) icon(R.drawable.ic_ui_heart);
                     } catch (Throwable t) {
-                        ModuleLog.line(TAG + "picker: " + t);
+                        ModuleLog.error(TAG + "picker: " + t);
                     }
                     if (loop && id == playId && selected && image.isAttachedToWindow())
                         main.postDelayed(() -> { if (id == playId) play(main, true); }, 900);

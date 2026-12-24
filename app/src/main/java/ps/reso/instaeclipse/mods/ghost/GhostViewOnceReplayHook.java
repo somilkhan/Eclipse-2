@@ -111,7 +111,7 @@ public final class GhostViewOnceReplayHook {
             FeatureStatusTracker.setHooked("UnlimitedViewOnceReplays");
             ModuleLog.line(TAG + "✅ Hooked " + target.getDeclaringClass().getSimpleName() + "." + target.getName());
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t.getMessage());
+            ModuleLog.error(TAG + "❌ " + t.getMessage());
             FeatureStatusTracker.setBroken("UnlimitedViewOnceReplays", String.valueOf(t));
         }
     }

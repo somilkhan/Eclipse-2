@@ -76,7 +76,7 @@ public final class MediaInfo {
                 text = build(ctx, media, clickHandler, mediaUrl);
             } catch (Throwable t) {
                 text = String.valueOf(t);
-                ModuleLog.line("(InstaEclipse | MediaInfo) ❌ " + t);
+                ModuleLog.error("(InstaEclipse | MediaInfo) ❌ " + t);
             }
             final String body = text;
             FeedVideoDownloadHook.mainHandler.post(() -> {
@@ -125,7 +125,7 @@ public final class MediaInfo {
                     dlg.primary(I18n.t(ctx, R.string.ig_dialog_ok), null);
                     dlg.show();
                 } catch (Throwable t) {
-                    ModuleLog.line("(InstaEclipse | MediaInfo) dialog: " + t);
+                    ModuleLog.error("(InstaEclipse | MediaInfo) dialog: " + t);
                 }
             });
         });
@@ -143,7 +143,7 @@ public final class MediaInfo {
             if (!(host instanceof android.app.Activity)) chooser.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
             host.startActivity(chooser);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | MediaInfo) open with: " + t);
+            ModuleLog.error("(InstaEclipse | MediaInfo) open with: " + t);
         }
     }
 
@@ -312,7 +312,7 @@ public final class MediaInfo {
                 m = found.get(0).getMethodInstance(Module.hostClassLoader);
             } catch (Throwable t) {
                 // Transient (bridge/class-loader hiccup): mark nothing, next attempt retries.
-                ModuleLog.line("(InstaEclipse | MediaInfo) resolve " + key + ": " + t);
+                ModuleLog.error("(InstaEclipse | MediaInfo) resolve " + key + ": " + t);
                 return null;
             }
             DexKitCache.saveMethod("MediaInfo_" + key, m);
@@ -338,7 +338,7 @@ public final class MediaInfo {
             try {
                 resolveGetter(key, spec.getValue());
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | MediaInfo) ❌ pre-resolve " + key + ": " + t);
+                ModuleLog.error("(InstaEclipse | MediaInfo) ❌ pre-resolve " + key + ": " + t);
             }
         }
     }

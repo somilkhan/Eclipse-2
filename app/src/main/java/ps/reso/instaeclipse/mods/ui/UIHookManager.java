@@ -81,7 +81,7 @@ public class UIHookManager {
                 ps.reso.instaeclipse.mods.ui.theme.IgThemeHook.onResume(activity);
                 setupHooks(activity);
             } catch (Exception e) {
-                ModuleLog.line("(InstaEclipse) UI Error: " + e);
+                ModuleLog.error("(InstaEclipse) UI Error: " + e);
             }
         });
     }
@@ -309,7 +309,7 @@ public class UIHookManager {
                     (activity, param) -> onMainActivityCreated(activity), Bundle.class);
             ModuleLog.line("(InstaEclipse): ✅ main onCreate hooked via " + where);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse): ❌ main onCreate hook failed: " + t);
+            ModuleLog.error("(InstaEclipse): ❌ main onCreate hook failed: " + t);
         }
 
         if (!skipMain) try {
@@ -317,7 +317,7 @@ public class UIHookManager {
                     (activity, param) -> onMainResumed(activity));
             ModuleLog.line("(InstaEclipse): ✅ main onResume hooked via " + where);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse): ❌ main onResume hook failed: " + t);
+            ModuleLog.error("(InstaEclipse): ❌ main onResume hook failed: " + t);
         }
 
         try {
@@ -327,7 +327,7 @@ public class UIHookManager {
                         if (currentActivity == activity) currentActivity = null;
                     });
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse): ❌ main onDestroy hook failed: " + t);
+            ModuleLog.error("(InstaEclipse): ❌ main onDestroy hook failed: " + t);
         }
 
         // The getBottomSheetNavigator DexKit lookup stays out of this early path: a cold
@@ -368,7 +368,7 @@ public class UIHookManager {
                 }
             });
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse): ❌ performLongClick hook failed: " + t);
+            ModuleLog.error("(InstaEclipse): ❌ performLongClick hook failed: " + t);
         }
 
         // Hook onResume - Modal
@@ -380,12 +380,12 @@ public class UIHookManager {
                             try {
                                 setupHooks(activity);
                             } catch (Exception e) {
-                                ModuleLog.line("(InstaEclipse) modal UI error: " + e);
+                                ModuleLog.error("(InstaEclipse) modal UI error: " + e);
                             }
                         });
                     });
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse): ⚠️ ModalActivity onResume hook failed: " + t);
+            ModuleLog.error("(InstaEclipse): ⚠️ ModalActivity onResume hook failed: " + t);
         }
     }
 
@@ -425,7 +425,7 @@ public class UIHookManager {
                                     I18n.t(activity, R.string.ig_toast_features_loaded), status);
                         }
                     } catch (Exception innerE) {
-                        ModuleLog.line("(InstaEclipse): UI Injection Error: " + innerE.getMessage());
+                        ModuleLog.error("(InstaEclipse): UI Injection Error: " + innerE.getMessage());
                     }
                 }, 1500); // 1.5s delay to let the UI settle
 
@@ -433,7 +433,7 @@ public class UIHookManager {
                 MenuHoldTip.maybeSchedule(activity);
 
             } catch (Exception e) {
-                ModuleLog.line("(InstaEclipse): UI logic error in onCreate: " + e);
+                ModuleLog.error("(InstaEclipse): UI logic error in onCreate: " + e);
             }
         });
     }
@@ -483,7 +483,7 @@ public class UIHookManager {
                 String json = intent.getStringExtra("json_content");
                 try { ps.reso.instaeclipse.utils.ipc.BrokerPayload.validateConfig(json); }
                 catch (IllegalArgumentException malformed) {
-                    ModuleLog.line("(InstaEclipse | Config) Invalid or oversized configuration rejected");
+                    ModuleLog.error("(InstaEclipse | Config) Invalid or oversized configuration rejected");
                     ps.reso.instaeclipse.utils.ipc.HostCommands.answerConfig(intent, false);
                     return;
                 }
@@ -516,7 +516,7 @@ public class UIHookManager {
             ps.reso.instaeclipse.utils.core.IpcSecurity.registerCompanionOnlyReceiver(context, receiver,
                     new IntentFilter(ps.reso.instaeclipse.utils.toast.IeToast.ACTION_RELAY));
         } catch (Throwable e) {
-            ModuleLog.line("(InstaEclipse | ToastRelay): ❌ " + e.getMessage());
+            ModuleLog.error("(InstaEclipse | ToastRelay): ❌ " + e.getMessage());
         }
     }
 
@@ -558,7 +558,7 @@ public class UIHookManager {
                 String json = intent.getStringExtra("json_content");
                 try { ps.reso.instaeclipse.utils.ipc.BrokerPayload.validateConfig(json); }
                 catch (IllegalArgumentException malformed) {
-                    ModuleLog.line("(InstaEclipse | Config) Invalid or oversized configuration rejected");
+                    ModuleLog.error("(InstaEclipse | Config) Invalid or oversized configuration rejected");
                     return;
                 }
                 if (json == null || json.isEmpty()) return;
@@ -589,7 +589,7 @@ public class UIHookManager {
             ps.reso.instaeclipse.utils.core.IpcSecurity.registerCompanionOnlyReceiver(context, receiver,
                     new IntentFilter("ps.reso.instaeclipse.ACTION_RESTORE_SETTINGS"));
             } catch (Throwable e) {
-            ModuleLog.line("(InstaEclipse | RestoreReceiver): ❌ " + e.getMessage());
+            ModuleLog.error("(InstaEclipse | RestoreReceiver): ❌ " + e.getMessage());
         }
     }
 

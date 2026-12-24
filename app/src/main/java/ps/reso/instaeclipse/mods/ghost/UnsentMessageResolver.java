@@ -193,7 +193,7 @@ final class UnsentMessageResolver {
             cachedInstance = single;
             return single;
         } catch (Throwable failure) {
-            ModuleLog.line("(InstaEclipse | UnsentBinding-v1) stage=" + stage + " failure=" + failure.getClass().getSimpleName());
+            ModuleLog.error("(InstaEclipse | UnsentBinding-v1) stage=" + stage + " failure=" + failure.getClass().getSimpleName());
             return null;
         }
     }
@@ -532,7 +532,7 @@ final class UnsentMessageResolver {
             if (comparatorField != null) o.put("comparator", DexKitCache.encodeField(comparatorField));
             DexKitCache.saveString("Unsent.resolved", o.toString());
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | UnsentBinding-v1) cache save failed: " + t);
+            ModuleLog.error("(InstaEclipse | UnsentBinding-v1) cache save failed: " + t);
         }
     }
 
@@ -569,7 +569,7 @@ final class UnsentMessageResolver {
             restored.comparatorField = comparatorField;
             return restored;
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | UnsentBinding-v1) cache restore failed: " + t);
+            ModuleLog.error("(InstaEclipse | UnsentBinding-v1) cache restore failed: " + t);
             return null;
         }
     }

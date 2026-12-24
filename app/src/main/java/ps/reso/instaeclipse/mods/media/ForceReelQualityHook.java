@@ -131,7 +131,7 @@ public class ForceReelQualityHook {
                                 : singleton(chosen, ((Method) param.method).getReturnType());
                         if (one != null) param.setResult(one);
                     } catch (Throwable t) {
-                        ModuleLog.line("(InstaEclipse | ForceReelQuality): ❌ hook body – " + t);
+                        ModuleLog.error("(InstaEclipse | ForceReelQuality): ❌ hook body – " + t);
                     }
                 }
             });
@@ -145,7 +145,7 @@ public class ForceReelQualityHook {
                     + "#" + videoVersionsGetter.getName()
                     + " (height=" + heightGetterName + ")");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | ForceReelQuality): ❌ install – " + t);
+            ModuleLog.error("(InstaEclipse | ForceReelQuality): ❌ install – " + t);
         }
     }
 
@@ -192,13 +192,13 @@ public class ForceReelQualityHook {
                                     : singleton(chosen, ((Method) param.method).getReturnType());
                             if (one != null) param.setResult(one);
                         } catch (Throwable t) {
-                            ModuleLog.line("(InstaEclipse | ForceReelQuality): ❌ hashed hook body – " + t);
+                            ModuleLog.error("(InstaEclipse | ForceReelQuality): ❌ hashed hook body – " + t);
                         }
                     }
                 });
                 hooked++;
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | ForceReelQuality): ⚠️ hook " + m.getName() + " – " + t);
+                ModuleLog.error("(InstaEclipse | ForceReelQuality): ⚠️ hook " + m.getName() + " – " + t);
             }
         }
         if (hooked == 0) {
@@ -244,7 +244,7 @@ public class ForceReelQualityHook {
                     } catch (Throwable ignored) {}
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | ForceReelQuality): ❌ resolveVideoVersionsGetter[" + dictClass + "] – " + t);
+                ModuleLog.error("(InstaEclipse | ForceReelQuality): ❌ resolveVideoVersionsGetter[" + dictClass + "] – " + t);
             }
         }
         return null;
@@ -262,7 +262,7 @@ public class ForceReelQualityHook {
 
                 if (!results.isEmpty()) return results.get(0).getName();
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | ForceReelQuality): ❌ resolveHeightGetterName[" + versionClass + "] – " + t);
+                ModuleLog.error("(InstaEclipse | ForceReelQuality): ❌ resolveHeightGetterName[" + versionClass + "] – " + t);
             }
         }
         return null;

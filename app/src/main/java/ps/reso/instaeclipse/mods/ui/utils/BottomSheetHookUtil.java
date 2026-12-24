@@ -61,7 +61,7 @@ public class BottomSheetHookUtil {
             }
 
         } catch (Throwable e) {
-            ModuleLog.line("(InstaEclipse | BottomSheet): ❌ DexKit exception: " + e.getMessage());
+            ModuleLog.error("(InstaEclipse | BottomSheet): ❌ DexKit exception: " + e.getMessage());
         }
     }
 
@@ -76,7 +76,7 @@ public class BottomSheetHookUtil {
         } catch (Throwable t) {
             // Never let a failed hook install kill the host process (this runs
             // on the background InstaEclipse-Init thread during startup).
-            ModuleLog.line("(InstaEclipse | BottomSheet): ❌ Hook failed: " + t);
+            ModuleLog.error("(InstaEclipse | BottomSheet): ❌ Hook failed: " + t);
             return;
         }
         ModuleLog.line("(InstaEclipse | BottomSheet): ✅ Hooked: " + reflectMethod.getDeclaringClass().getName() + "." + reflectMethod.getName());

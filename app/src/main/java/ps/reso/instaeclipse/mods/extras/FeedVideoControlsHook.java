@@ -139,7 +139,7 @@ public class FeedVideoControlsHook {
                 return cd.getInstance(cl);
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ feed player class: " + t);
+            ModuleLog.error(TAG + "⚠️ feed player class: " + t);
         }
         return null;
     }
@@ -216,7 +216,7 @@ public class FeedVideoControlsHook {
                 feedToggle = m;
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ tap pause toggle: " + t);
+            ModuleLog.error(TAG + "⚠️ tap pause toggle: " + t);
         }
     }
 
@@ -261,7 +261,7 @@ public class FeedVideoControlsHook {
                         try {
                             if (onSingleTap(param.thisObject, ev)) param.setResult(true);
                         } catch (Throwable t) {
-                            ModuleLog.line(TAG + "⚠️ tap: " + t);
+                            ModuleLog.error(TAG + "⚠️ tap: " + t);
                         }
                     }
                 });
@@ -270,7 +270,7 @@ public class FeedVideoControlsHook {
             }
             if (!tapHooked) ModuleLog.line(TAG + "⚠️ feed video tap listener not found");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ feed video tap: " + t);
+            ModuleLog.error(TAG + "⚠️ feed video tap: " + t);
         }
     }
 
@@ -463,7 +463,7 @@ public class FeedVideoControlsHook {
             FeatureStatusTracker.setHooked("feedVideoSeekBar");
             ModuleLog.line(TAG + "✅ groot seek " + grootClass.getName() + "." + m.getName());
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ groot seek: " + t);
+            ModuleLog.error(TAG + "⚠️ groot seek: " + t);
         }
     }
 
@@ -477,7 +477,7 @@ public class FeedVideoControlsHook {
             else feedPlay.invoke(null, feedPlayer, "start", false, false, false);
             TAP_PAUSED.remove(feedPlayer);
             return true;
-        } catch (Throwable t) { ModuleLog.line(TAG + "play: " + t); return false; }
+        } catch (Throwable t) { ModuleLog.error(TAG + "play: " + t); return false; }
     }
 
     private boolean pause(Object feedPlayer) {
@@ -487,7 +487,7 @@ public class FeedVideoControlsHook {
             TAP_PAUSED.add(feedPlayer);
             playing = false;
             return true;
-        } catch (Throwable t) { ModuleLog.line(TAG + "pause: " + t); return false; }
+        } catch (Throwable t) { ModuleLog.error(TAG + "pause: " + t); return false; }
     }
 
     /** Seeks the Groot player reachable from the feed player to {@code ms}. */
@@ -504,7 +504,7 @@ public class FeedVideoControlsHook {
             }
             return true;
         }
-        catch (Throwable t) { ModuleLog.line(TAG + "seek: " + t); return false; }
+        catch (Throwable t) { ModuleLog.error(TAG + "seek: " + t); return false; }
     }
 
     private Object reachGroot(Object o, int depth, Set<Object> seen) {
@@ -575,7 +575,7 @@ public class FeedVideoControlsHook {
             });
             ModuleLog.line(TAG + "✅ feed gesture layer");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ gesture layer: " + t);
+            ModuleLog.error(TAG + "⚠️ gesture layer: " + t);
         }
     }
 

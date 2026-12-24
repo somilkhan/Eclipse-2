@@ -551,7 +551,7 @@ public final class CosmeticCatalog {
                 //noinspection ResultOfMethodCallIgnored
                 if (f.isFile()) f.setLastModified(System.currentTimeMillis());
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "catalog fetch: " + t);
+                ModuleLog.error(TAG + "catalog fetch: " + t);
             }
         }
         try {
@@ -559,7 +559,7 @@ public final class CosmeticCatalog {
                 return parse(new String(java.nio.file.Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "catalog cache: " + t);
+            ModuleLog.error(TAG + "catalog cache: " + t);
         }
         return null;
     }

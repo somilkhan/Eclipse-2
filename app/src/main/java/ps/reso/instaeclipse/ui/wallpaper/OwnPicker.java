@@ -102,23 +102,23 @@ public final class OwnPicker {
                                     } catch (Rejected r) {
                                         err = r.getMessage();
                                     } catch (Throwable t) {
-                                        ModuleLog.line("(InstaEclipse | Wallpaper) import: " + t);
+                                        ModuleLog.error("(InstaEclipse | Wallpaper) import: " + t);
                                         err = I18n.t(app, R.string.wp_import_failed);
                                     }
                                     final String done = name, msg = err;
                                     main.post(() -> {
                                         if (done != null) {
-                                            try { cb.accept(done); } catch (Throwable t) { ModuleLog.line("(InstaEclipse | Wallpaper) import callback: " + t); }
+                                            try { cb.accept(done); } catch (Throwable t) { ModuleLog.error("(InstaEclipse | Wallpaper) import callback: " + t); }
                                         } else {
                                             toast(act.isFinishing() || act.isDestroyed() ? app : act, msg);
                                         }
                                     });
                                 }, "ie-wallpaper-import").start();
-                            } catch (Throwable t) { ModuleLog.line("(InstaEclipse | Wallpaper) result: " + t); }
+                            } catch (Throwable t) { ModuleLog.error("(InstaEclipse | Wallpaper) result: " + t); }
                         }
                     });
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Wallpaper) ⚠️ own wallpaper picker result hook failed, picked files won't be saved: " + t);
+            ModuleLog.error("(InstaEclipse | Wallpaper) ⚠️ own wallpaper picker result hook failed, picked files won't be saved: " + t);
         }
     }
 

@@ -37,7 +37,7 @@ public final class HideStorySuggestionsHook {
         try {
             api = Class.forName(API, false, cl);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ midcard API not found");
+            ModuleLog.error(TAG + "❌ midcard API not found");
             FeatureStatusTracker.setMissing(KEY, "the story suggestions loader was not found in this Instagram version");
             return;
         }
@@ -62,7 +62,7 @@ public final class HideStorySuggestionsHook {
                 XposedBridge.hookMethod(m, skip);
                 hooked++;
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "❌ hook " + m.getName() + ": " + t);
+                ModuleLog.error(TAG + "❌ hook " + m.getName() + ": " + t);
             }
         }
         ModuleLog.line(TAG + (hooked > 0 ? "✅" : "❌") + " hooked " + hooked + " midcard queries");

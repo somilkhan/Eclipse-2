@@ -122,14 +122,14 @@ public class VoiceMessagesHook {
                         // IG fills the sections right after onViewCreated: add the row once laid out.
                         root.post(() -> injectRow(root, id, f));
                     } catch (Throwable t) {
-                        ModuleLog.line(TAG + "⚠️ details page: " + t);
+                        ModuleLog.error(TAG + "⚠️ details page: " + t);
                     }
                 }
             });
             FeatureStatusTracker.setHooked("VoiceMessagesList");
             ModuleLog.line(TAG + "✅ chat details page " + page.getName());
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
             FeatureStatusTracker.setBroken("VoiceMessagesList", String.valueOf(t));
         }
     }
@@ -154,7 +154,7 @@ public class VoiceMessagesHook {
                 show(a, id, null, ConversationMenuHook.chatTitle(a));
             });
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ header menu: " + t);
+            ModuleLog.error(TAG + "⚠️ header menu: " + t);
             return true;
         }
     }
@@ -228,7 +228,7 @@ public class VoiceMessagesHook {
             if (index >= 0) parent.addView(row, index, lp); else parent.addView(row, lp);
             ModuleLog.line(TAG + "✅ row added (thread=" + ps.reso.instaeclipse.utils.log.LogRedact.id(threadId) + " fallback=" + ps.reso.instaeclipse.utils.log.LogRedact.id(fallbackId) + ")");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ inject row: " + t);
+            ModuleLog.error(TAG + "⚠️ inject row: " + t);
         }
     }
 
@@ -265,7 +265,7 @@ public class VoiceMessagesHook {
                 ModuleLog.line(TAG + "list thread=" + ps.reso.instaeclipse.utils.log.LogRedact.id(threadId) + " fallback=" + ps.reso.instaeclipse.utils.log.LogRedact.id(fallbackId) + " store=" + (store != null)
                         + " voices=" + (voices != null ? voices.size() : -1));
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ list: " + t);
+                ModuleLog.error(TAG + "⚠️ list: " + t);
             }
             final List<Voice> fv = voices;
             final boolean ok = found;
@@ -297,7 +297,7 @@ public class VoiceMessagesHook {
             shown.setOwnerActivity(a);
         } catch (Throwable t) {
             player.release();
-            ModuleLog.line(TAG + "⚠️ show: " + t);
+            ModuleLog.error(TAG + "⚠️ show: " + t);
         }
     }
 
@@ -480,14 +480,14 @@ public class VoiceMessagesHook {
                     try { x.seekTo(0); } catch (Throwable ignored) {}
                 });
                 p.setOnErrorListener((x, what, extra) -> {
-                    ModuleLog.line(TAG + "⚠️ playback error " + what + "/" + extra);
+                    ModuleLog.error(TAG + "⚠️ playback error " + what + "/" + extra);
                     if (mp == x) stop();
                     ps.reso.instaeclipse.utils.toast.IeToast.makeText(activity, I18n.t(activity, R.string.ig_voice_play_failed), Toast.LENGTH_SHORT).show();
                     return true;
                 });
                 p.prepareAsync();
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ play: " + t);
+                ModuleLog.error(TAG + "⚠️ play: " + t);
                 stop();
                 ps.reso.instaeclipse.utils.toast.IeToast.makeText(activity, I18n.t(activity, R.string.ig_voice_play_failed), Toast.LENGTH_SHORT).show();
             }

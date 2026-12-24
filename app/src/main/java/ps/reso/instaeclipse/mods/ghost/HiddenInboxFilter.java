@@ -50,7 +50,7 @@ final class HiddenInboxFilter {
                     if (validMethod(method)) methods.add(method);
                 }
                 DexKitCache.saveMethods(CACHE, methods);
-            } catch (Throwable failure) { ModuleLog.line("(InstaEclipse | HideChats) inbox discovery failed"); FeatureStatusTracker.lookupFailed(); }
+            } catch (Throwable failure) { ModuleLog.error("(InstaEclipse | HideChats) inbox discovery failed"); FeatureStatusTracker.lookupFailed(); }
         }
         int hooked = 0;
         for (Method method : methods) {
@@ -85,7 +85,7 @@ final class HiddenInboxFilter {
                                 param.setResult(replacement);
                                 if (!filtered) { filtered = true; ModuleLog.line("(InstaEclipse | HideChats) account-scoped inbox result filtered"); }
                             }
-                        } catch (Throwable failure) { ModuleLog.line("(InstaEclipse | HideChats) filter declined incompatible data"); }
+                        } catch (Throwable failure) { ModuleLog.error("(InstaEclipse | HideChats) filter declined incompatible data"); }
                     }
                 });
                 hooked++;
@@ -104,7 +104,7 @@ final class HiddenInboxFilter {
             if (pinned.isEmpty()) return;
             List<Object> ordered = ps.reso.instaeclipse.utils.ghost.PinnedThreads.order(list, pinned, HiddenInboxFilter::threadIdOfRow);
             if (declaredReturn.isInstance(ordered)) param.setResult(ordered);
-        } catch (Throwable failure) { ModuleLog.line("(InstaEclipse | PinnedChats) inbox order left alone"); }
+        } catch (Throwable failure) { ModuleLog.error("(InstaEclipse | PinnedChats) inbox order left alone"); }
     }
     private static void installRefresh(DexKitBridge bridge, ClassLoader loader) {
         try {
@@ -133,7 +133,7 @@ final class HiddenInboxFilter {
                 }
             });
             ModuleLog.line("(InstaEclipse | HideChats) local inbox refresh method resolved");
-        } catch (Throwable failure) { ModuleLog.line("(InstaEclipse | HideChats) local refresh unavailable"); }
+        } catch (Throwable failure) { ModuleLog.error("(InstaEclipse | HideChats) local refresh unavailable"); }
     }
     private static void rememberInboxStore(Object store) {
         if (store == null || inboxStoreClass == null) return;
@@ -169,7 +169,7 @@ final class HiddenInboxFilter {
             return true;
         } catch (Throwable failure) {
             pendingRefresh.remove(account);
-            ModuleLog.line("(InstaEclipse | HideChats) local inbox refresh failed");
+            ModuleLog.error("(InstaEclipse | HideChats) local inbox refresh failed");
             return false;
         }
     }

@@ -117,6 +117,11 @@ public final class ViewOnceDownloadButton {
         if (LOGGED.add(key)) ModuleLog.line(TAG + line);
     }
 
+    /** A caught failure, once per key: written also in the release build. */
+    private static void onceError(String key, String line) {
+        if (LOGGED.add(key)) ModuleLog.error(TAG + line);
+    }
+
     static void install(DexKitBridge bridge, ClassLoader cl) {
         IgModels.ensure(bridge, cl);
         SelectedMediaAdapter.install(bridge, cl);
@@ -124,7 +129,7 @@ public final class ViewOnceDownloadButton {
         try {
             controllerClass = cl.loadClass(CONTROLLER_CLASS);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ controller class missing");
+            ModuleLog.error(TAG + "❌ controller class missing");
             FeatureStatusTracker.setMissing("ViewOnceDownloadButton",
                     "the View Once viewer was not found in this Instagram version");
             return;
@@ -162,7 +167,7 @@ public final class ViewOnceDownloadButton {
                         }
                         bindController(controller);
                     } catch (Throwable t) {
-                        once("bind-err", "bind failed: " + t);
+                        onceError("bind-err", "bind failed: " + t);
                     }
                 }
             });
@@ -172,7 +177,7 @@ public final class ViewOnceDownloadButton {
                     + " pause=" + (pauseMethod != null ? pauseMethod.getName() : "-")
                     + " resume=" + (resumeMethod != null ? resumeMethod.getName() : "-"));
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ hook failed: " + t);
+            ModuleLog.error(TAG + "❌ hook failed: " + t);
             FeatureStatusTracker.setBroken("ViewOnceDownloadButton", String.valueOf(t));
         }
     }
@@ -228,7 +233,7 @@ public final class ViewOnceDownloadButton {
                     }
                 }
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ bind lookup (" + marker + "): " + t);
+                ModuleLog.error(TAG + "⚠️ bind lookup (" + marker + "): " + t);
             }
         }
         return null;
@@ -325,7 +330,7 @@ public final class ViewOnceDownloadButton {
                 DexKitCache.saveMethod(CACHE_RESUME, foundResume);
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ pause/resume lookup: " + t);
+            ModuleLog.error(TAG + "⚠️ pause/resume lookup: " + t);
         }
     }
 
@@ -367,7 +372,7 @@ public final class ViewOnceDownloadButton {
             try {
                 return getter.invoke(null, controller);
             } catch (Throwable t) {
-                once("item-get", "currentItem failed: " + t);
+                onceError("item-get", "currentItem failed: " + t);
             }
         }
         // Fallback: scan for the item-list holder (holds List<Item> + current int index).
@@ -400,7 +405,7 @@ public final class ViewOnceDownloadButton {
             m.invoke(controller, "ie_download");
             return true;
         } catch (Throwable t) {
-            once("pause-err", "pause failed: " + t);
+            onceError("pause-err", "pause failed: " + t);
             return false;
         }
     }
@@ -413,7 +418,7 @@ public final class ViewOnceDownloadButton {
         try {
             m.invoke(controller, "ie_download");
         } catch (Throwable t) {
-            once("resume-err", "resume failed: " + t);
+            onceError("resume-err", "resume failed: " + t);
         }
     }
 
@@ -454,7 +459,7 @@ public final class ViewOnceDownloadButton {
                 }
             } catch (Throwable t) {
                 lastError = t;
-                ModuleLog.line(TAG + "Media capture fallback: " + t.getMessage());
+                ModuleLog.error(TAG + "Media capture fallback: " + t.getMessage());
             }
         }
 
@@ -761,7 +766,7 @@ public final class ViewOnceDownloadButton {
                         return copy;
                     }
                 } catch (Throwable t) {
-                    once("bmp-err", "bitmap fallback failed: " + t);
+                    onceError("bmp-err", "bitmap fallback failed: " + t);
                 }
             }
         }
@@ -783,7 +788,7 @@ public final class ViewOnceDownloadButton {
                 SelectedMediaDownloads.saveLocalFile(app, temp, filename, "image/jpeg", owner, true);
                 temp = null; // owned by saveLocalFile now
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "bitmap save failed: " + t);
+                ModuleLog.error(TAG + "bitmap save failed: " + t);
                 SelectedMediaDownloads.unavailable(app, t);
             } finally {
                 bitmap.recycle();
@@ -957,7 +962,7 @@ public final class ViewOnceDownloadButton {
                 }
                 bringToFront();
             } catch (Throwable t) {
-                once("refresh-err", "refresh failed: " + t);
+                onceError("refresh-err", "refresh failed: " + t);
                 remove();
             } finally {
                 updating = false;

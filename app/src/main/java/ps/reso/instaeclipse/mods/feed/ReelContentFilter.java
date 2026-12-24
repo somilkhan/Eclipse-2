@@ -284,7 +284,7 @@ public final class ReelContentFilter {
             }
             ModuleLog.line(TAG + "⚠️ " + jsonKey + " getter not found");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + jsonKey + ": " + t.getMessage());
+            ModuleLog.error(TAG + "❌ " + jsonKey + ": " + t.getMessage());
         }
         return null;
     }
@@ -311,7 +311,7 @@ public final class ReelContentFilter {
             }
             ModuleLog.line(TAG + "⚠️ " + jsonKey + " getter not found");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + jsonKey + ": " + t.getMessage());
+            ModuleLog.error(TAG + "❌ " + jsonKey + ": " + t.getMessage());
         }
         return null;
     }
@@ -345,7 +345,7 @@ public final class ReelContentFilter {
             else ModuleLog.line(TAG + "⚠️ " + jsonKey + " getter not found");
             return out;
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + jsonKey + ": " + t.getMessage());
+            ModuleLog.error(TAG + "❌ " + jsonKey + ": " + t.getMessage());
             return Collections.emptyList();
         }
     }

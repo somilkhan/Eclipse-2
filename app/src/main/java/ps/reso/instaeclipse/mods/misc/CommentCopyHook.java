@@ -97,7 +97,7 @@ public class CommentCopyHook {
                 }
             });
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | CopyComment): ⚠️ Activity tracker – " + t);
+            ModuleLog.error("(InstaEclipse | CopyComment): ⚠️ Activity tracker – " + t);
         }
 
         // IG 459+: put our rows inside Instagram's own long-press menu. Independent of the
@@ -105,7 +105,7 @@ public class CommentCopyHook {
         try {
             installNativeMenu(bridge, classLoader);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | CopyComment): ⚠️ native menu – " + t);
+            ModuleLog.error("(InstaEclipse | CopyComment): ⚠️ native menu – " + t);
         }
 
         // Cache path - try the new mechanism's cache, then the old mechanism's
@@ -139,14 +139,14 @@ public class CommentCopyHook {
         try {
             if (findAndHookNew(bridge, classLoader)) return;
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | CopyComment): ⚠️ new-architecture path failed, "
+            ModuleLog.error("(InstaEclipse | CopyComment): ⚠️ new-architecture path failed, "
                     + "falling back to legacy – " + t);
         }
 
         try {
             findAndHookOld(bridge, classLoader);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | CopyComment): ❌ install – " + t.getMessage());
+            ModuleLog.error("(InstaEclipse | CopyComment): ❌ install – " + t.getMessage());
         }
     }
 
@@ -214,7 +214,7 @@ public class CommentCopyHook {
                     + "." + resolverMethod.getName() + ")");
             return true;
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | CopyComment): ❌ findAndHookNew – " + t);
+            ModuleLog.error("(InstaEclipse | CopyComment): ❌ findAndHookNew – " + t);
             return false;
         }
     }
@@ -270,7 +270,7 @@ public class CommentCopyHook {
                 ModuleLog.line("(InstaEclipse | CopyComment): ✅ Hooked (legacy) "
                         + md.getClassName() + ".onLongPress");
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | CopyComment): ❌ legacy hook – " + t.getMessage());
+                ModuleLog.error("(InstaEclipse | CopyComment): ❌ legacy hook – " + t.getMessage());
             }
         }
 
@@ -293,7 +293,7 @@ public class CommentCopyHook {
 
                 showCopyPopup(ctx, text.trim());
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | CopyComment): ❌ legacy hook body – " + t);
+                ModuleLog.error("(InstaEclipse | CopyComment): ❌ legacy hook body – " + t);
             }
         }
     };
@@ -370,7 +370,7 @@ public class CommentCopyHook {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | CopyComment): ❌ legacy discover – " + t);
+            ModuleLog.error("(InstaEclipse | CopyComment): ❌ legacy discover – " + t);
         }
         return null;
     }
@@ -498,7 +498,7 @@ public class CommentCopyHook {
                     showCopyPopup(ctx, fText, fMedia, commentId, names, gif);
                 }, 700);
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | CopyComment): ❌ hook body – " + t);
+                ModuleLog.error("(InstaEclipse | CopyComment): ❌ hook body – " + t);
             }
         }
     };
@@ -528,7 +528,7 @@ public class CommentCopyHook {
         try {
             handler = cl.loadClass(EFFECT_HANDLER_CLASS);
         } catch (ClassNotFoundException e) {
-            ModuleLog.line("(InstaEclipse | CopyComment): native menu not available (no effect handler)");
+            ModuleLog.error("(InstaEclipse | CopyComment): native menu not available (no effect handler)");
             return;
         }
         Class<?> fragmentClass = cl.loadClass("androidx.fragment.app.Fragment");
@@ -593,7 +593,7 @@ public class CommentCopyHook {
                     nativeShownAt = android.os.SystemClock.uptimeMillis();
                     ModuleLog.line("(InstaEclipse | CopyComment): added " + extra.size() + " row(s) to Instagram's comment menu");
                 } catch (Throwable t) {
-                    ModuleLog.line("(InstaEclipse | CopyComment): ❌ native rows – " + t);
+                    ModuleLog.error("(InstaEclipse | CopyComment): ❌ native rows – " + t);
                 }
             }
         });
@@ -693,7 +693,7 @@ public class CommentCopyHook {
                 // after IG's popup has closed
                 MAIN.post(() -> {
                     try { action.run(); }
-                    catch (Throwable t) { ModuleLog.line("(InstaEclipse | CopyComment): ❌ row action – " + t); }
+                    catch (Throwable t) { ModuleLog.error("(InstaEclipse | CopyComment): ❌ row action – " + t); }
                 });
                 return null;
             }
@@ -778,7 +778,7 @@ public class CommentCopyHook {
                         icons.stream().mapToInt(Integer::intValue).toArray(), -1, which -> actions.get(which).run());
                 dlg.show();
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | CopyComment): ❌ Popup – " + t.getMessage());
+                ModuleLog.error("(InstaEclipse | CopyComment): ❌ Popup – " + t.getMessage());
             }
         });
     }
@@ -796,7 +796,7 @@ public class CommentCopyHook {
                                 Toast.LENGTH_SHORT).show());
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | CopyComment): ❌ Copy – " + t.getMessage());
+            ModuleLog.error("(InstaEclipse | CopyComment): ❌ Copy – " + t.getMessage());
         }
     }
 }

@@ -96,7 +96,7 @@ public final class ProfileBioLinksHook {
             ModuleLog.line(TAG + "✅ iface=" + iface.getName() + " links=" + names[1] + " none=" + names[2]
                     + " holders=" + (names.length - 3) + " ctors=" + hooked);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
             FeatureStatusTracker.setBroken(STATUS, String.valueOf(t));
         }
     }

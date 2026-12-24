@@ -145,7 +145,7 @@ public final class DeviceSpoofHook {
             ps.reso.instaeclipse.utils.feature.FeatureStatusTracker.setHooked("SpoofDevice");
             ModuleLog.line("(InstaEclipse | DeviceSpoof): ✅ " + p.manufacturer + " " + p.model);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | DeviceSpoof): ❌ " + t);
+            ModuleLog.error("(InstaEclipse | DeviceSpoof): ❌ " + t);
         }
     }
 
@@ -201,7 +201,7 @@ public final class DeviceSpoofHook {
                 marker.delete();
             ModuleLog.line("(InstaEclipse | DeviceSpoof): HDR developer options " + (on ? "added" : "removed"));
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | DeviceSpoof): ❌ overrides: " + t);
+            ModuleLog.error("(InstaEclipse | DeviceSpoof): ❌ overrides: " + t);
         }
     }
 

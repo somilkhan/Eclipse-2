@@ -81,7 +81,7 @@ public class FeedDeclutterHook {
             FeatureStatusTracker.setHooked("HideFeedMadeWithEdits");
             ModuleLog.line(TAG + "✅ installed");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 

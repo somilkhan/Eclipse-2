@@ -131,7 +131,7 @@ public class StoryInfoHook {
                     break;
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | StoryInfo) getter " + key + ": " + t);
+                ModuleLog.error("(InstaEclipse | StoryInfo) getter " + key + ": " + t);
             }
         }
         DexKitCache.saveString("StoryInfoKeys", keys.toString());
@@ -150,7 +150,7 @@ public class StoryInfoHook {
                 builders = new ArrayList<>(
                         ps.reso.instaeclipse.mods.media.StoryDownloadHook.storyOptionBuilders(methods, classLoader));
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | StoryInfo) ❌ builder DexKit: " + t);
+                ModuleLog.error("(InstaEclipse | StoryInfo) ❌ builder DexKit: " + t);
             }
         }
         if (builders == null || builders.isEmpty()) return;
@@ -179,7 +179,7 @@ public class StoryInfoHook {
                     for (int i = 0; i < add.size(); i++) extended[original.length + i] = add.get(i);
                     param.setResult(extended);
                 } catch (Throwable t) {
-                    ModuleLog.line("(InstaEclipse | StoryInfo) builder: " + t);
+                    ModuleLog.error("(InstaEclipse | StoryInfo) builder: " + t);
                 }
             }
         };
@@ -231,18 +231,18 @@ public class StoryInfoHook {
                                 else if (which == 2) showPolls(c, media);
                                 else showSliders(c, media);
                             } catch (Throwable e) {
-                                ModuleLog.line("(InstaEclipse | StoryInfo) dialog: " + e);
+                                ModuleLog.error("(InstaEclipse | StoryInfo) dialog: " + e);
                             }
                         });
                     } catch (Throwable e) {
-                        ModuleLog.line("(InstaEclipse | StoryInfo) click: " + e);
+                        ModuleLog.error("(InstaEclipse | StoryInfo) click: " + e);
                     }
                 }
             };
             for (Method m : dispatchers) XposedBridge.hookMethod(m, clickHook);
             ModuleLog.line("(InstaEclipse | StoryInfo) ✅ click hook installed");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | StoryInfo) ❌ click hook: " + t);
+            ModuleLog.error("(InstaEclipse | StoryInfo) ❌ click hook: " + t);
         }
     }
 

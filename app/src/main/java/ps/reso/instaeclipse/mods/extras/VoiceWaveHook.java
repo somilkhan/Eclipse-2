@@ -90,7 +90,7 @@ public final class VoiceWaveHook {
                         REC.end();
                         if (!loggedFailure) {
                             loggedFailure = true;
-                            ModuleLog.line(TAG + "draw failed, using Instagram's wave: " + t);
+                            ModuleLog.error(TAG + "draw failed, using Instagram's wave: " + t);
                         }
                     } finally {
                         recording = false;
@@ -99,7 +99,7 @@ public final class VoiceWaveHook {
             });
             ModuleLog.line(TAG + "✅ " + VIEW + ".onDraw");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 

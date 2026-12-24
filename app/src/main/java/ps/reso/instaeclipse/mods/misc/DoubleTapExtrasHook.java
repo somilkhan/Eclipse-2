@@ -135,7 +135,7 @@ public class DoubleTapExtrasHook {
         try {
             found = finder.find();
         } catch (Throwable t) {
-            ModuleLog.line(TAG + key + " lookup failed: " + t);
+            ModuleLog.error(TAG + key + " lookup failed: " + t);
         }
         if (found.isEmpty()) DexKitCache.saveMissing(key);
         else DexKitCache.saveMethods(key, found);

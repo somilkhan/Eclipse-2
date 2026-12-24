@@ -77,7 +77,7 @@ public class ViewOnceBadgeHook {
                             + (md.isConstructor() ? ".<init>" : "." + md.getName()));
                     hooked++;
                 } catch (Throwable e) {
-                    ModuleLog.line("(InstaEclipse | VOBadge) ⚠️ skip " + md.getClassName() + ": " + e);
+                    ModuleLog.error("(InstaEclipse | VOBadge) ⚠️ skip " + md.getClassName() + ": " + e);
                 }
             }
             if (hooked == 0) {
@@ -86,7 +86,7 @@ public class ViewOnceBadgeHook {
             }
             FeatureStatusTracker.setHooked("PermanentViewMode");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | VOBadge) ❌ " + t);
+            ModuleLog.error("(InstaEclipse | VOBadge) ❌ " + t);
         }
     }
 
@@ -121,7 +121,7 @@ public class ViewOnceBadgeHook {
                     ModuleLog.probe("(InstaEclipse | VOBadge | PROBE) resolved=" + args[modeIdx]
                             + " match=" + (original != null) + " candLongs=" + candidates.size());
                 } catch (Throwable t) {
-                    ModuleLog.line("(InstaEclipse | VOBadge) ❌ hook body: " + t);
+                    ModuleLog.error("(InstaEclipse | VOBadge) ❌ hook body: " + t);
                 }
             }
         };

@@ -225,7 +225,7 @@ public final class DataBackup {
                             count++;
                         }
                     } catch (Throwable t) {
-                        ModuleLog.line(TAG + "history left out: " + t);
+                        ModuleLog.error(TAG + "history left out: " + t);
                     }
                     JSONObject m = new JSONObject();
                     m.put("app", "InstaEclipse");
@@ -241,7 +241,7 @@ public final class DataBackup {
                 ModuleLog.line(TAG + "backup saved: " + count + " files, " + zip.length() + " bytes");
                 toast(app, I18n.t(app, R.string.ig_data_backup_saved, "Download/InstaEclipse/" + name), true);
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "backup failed: " + t);
+                ModuleLog.error(TAG + "backup failed: " + t);
                 toast(app, I18n.t(app, R.string.ig_data_backup_failed), true);
             } finally {
                 if (zip != null) zip.delete();
@@ -317,7 +317,7 @@ public final class DataBackup {
         try {
             ps.reso.instaeclipse.utils.core.IpcSecurity.registerCompanionOnlyReceiver(context, receiver, new IntentFilter(ACTION_RESTORE));
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ receiver: " + t.getMessage());
+            ModuleLog.error(TAG + "❌ receiver: " + t.getMessage());
         }
     }
 
@@ -346,7 +346,7 @@ public final class DataBackup {
                     }
                     restored++;
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "skipped " + name + ": " + t);
+                    ModuleLog.error(TAG + "skipped " + name + ": " + t);
                 }
             }
             for (String name : PREF_FILES) {
@@ -356,7 +356,7 @@ public final class DataBackup {
                     jsonToPrefs(new JSONObject(new String(data, StandardCharsets.UTF_8)), app.getSharedPreferences(name, Context.MODE_PRIVATE));
                     restored++;
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "skipped " + name + ": " + t);
+                    ModuleLog.error(TAG + "skipped " + name + ": " + t);
                 }
             }
             byte[] history = files.get(HISTORY);
@@ -365,7 +365,7 @@ public final class DataBackup {
                     HistoryStore.get(app).importRows(new JSONArray(new String(history, StandardCharsets.UTF_8)));
                     restored++;
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "skipped history: " + t);
+                    ModuleLog.error(TAG + "skipped history: " + t);
                 }
             }
             ModuleLog.line(TAG + "restored " + restored + " files");
@@ -373,7 +373,7 @@ public final class DataBackup {
             // Every store keeps a copy in memory: restart so they all read the restored files.
             new Handler(Looper.getMainLooper()).postDelayed(() -> restart(app), 1800);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "restore failed: " + t);
+            ModuleLog.error(TAG + "restore failed: " + t);
             toast(app, I18n.t(app, R.string.ig_data_restore_failed), true);
         }
     }

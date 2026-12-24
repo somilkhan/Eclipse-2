@@ -95,7 +95,7 @@ public final class PatcherFiles {
                 return size;
             }
         } catch (Exception e) {
-            ModuleLog.line("[patcher] could not delete the original file: " + e.getClass().getSimpleName());
+            ModuleLog.error("[patcher] could not delete the original file: " + e.getClass().getSimpleName());
         }
         return -1;
     }

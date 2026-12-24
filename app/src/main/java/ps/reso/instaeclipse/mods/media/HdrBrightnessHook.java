@@ -67,7 +67,7 @@ public final class HdrBrightnessHook {
             FeatureStatusTracker.setHooked("HdrBrightness");
             ModuleLog.line(TAG + "✅ ready");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ install – " + t);
+            ModuleLog.error(TAG + "❌ install – " + t);
         }
     }
 }

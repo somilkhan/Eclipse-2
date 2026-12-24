@@ -167,7 +167,7 @@ public final class CosmeticsStorePage {
                 try {
                     CosmeticCatalog.prunePreviews(act, c);
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "prune: " + t);
+                    ModuleLog.error(TAG + "prune: " + t);
                 }
             }
             List<CosmeticCatalog.Item> all = new ArrayList<>();
@@ -290,7 +290,7 @@ public final class CosmeticsStorePage {
                 try {
                     b = CosmeticCatalog.previewThumb(act, it, minSide, true);
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "preview " + it.id + ": " + t);
+                    ModuleLog.error(TAG + "preview " + it.id + ": " + t);
                 }
             }
             Bitmap done = b;
@@ -550,10 +550,10 @@ public final class CosmeticsStorePage {
                 }, cancel);
             } catch (SecurityException e) {
                 error = t(R.string.cos_store_bad_file);
-                ModuleLog.line(TAG + "refused " + it.id + ": " + e.getMessage());
+                ModuleLog.error(TAG + "refused " + it.id + ": " + e.getMessage());
             } catch (Throwable e) {
                 if (!cancel.get()) error = t(R.string.cos_store_failed);
-                ModuleLog.line(TAG + "download " + it.id + ": " + e);
+                ModuleLog.error(TAG + "download " + it.id + ": " + e);
             }
             String err = error;
             act.runOnUiThread(() -> {
@@ -605,7 +605,7 @@ public final class CosmeticsStorePage {
             try {
                 full = CosmeticCatalog.preview(act, it);
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "preview " + it.id + ": " + t);
+                ModuleLog.error(TAG + "preview " + it.id + ": " + t);
             }
             Bitmap b = full;
             act.runOnUiThread(() -> {

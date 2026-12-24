@@ -120,7 +120,7 @@ public final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access 
                     + " in " + (android.os.SystemClock.elapsedRealtime() - t0) + " ms");
         } catch (Throwable ignored) {
             installed = null;
-            ModuleLog.line("(InstaEclipse | MediaAdapter) installation unavailable");
+            ModuleLog.error("(InstaEclipse | MediaAdapter) installation unavailable");
         }
     }
 
@@ -140,7 +140,7 @@ public final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access 
             DexKitCache.saveString(CACHE_STORY_METHOD,
                     adapter.reelItemMedia == null ? "" : DexKitCache.encodeMethod(adapter.reelItemMedia));
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | MediaAdapter) cache save failed: " + t);
+            ModuleLog.error("(InstaEclipse | MediaAdapter) cache save failed: " + t);
         }
     }
 
@@ -170,7 +170,7 @@ public final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access 
             if (storyMethod != null && !storyMethod.isEmpty()) adapter.reelItemMedia = DexKitCache.decodeMethod(storyMethod, loader);
             return adapter;
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | MediaAdapter) cache restore failed: " + t);
+            ModuleLog.error("(InstaEclipse | MediaAdapter) cache restore failed: " + t);
             return null;
         }
     }
@@ -547,7 +547,7 @@ public final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access 
             bindings.clear();
             reelItemClass = null;
             reelItemMedia = null;
-            ModuleLog.line("(InstaEclipse | MediaAdapter) cached bindings unusable: " + t);
+            ModuleLog.error("(InstaEclipse | MediaAdapter) cached bindings unusable: " + t);
         }
     }
 

@@ -26,7 +26,7 @@ final class BackgroundVerifier {
             Method start = Class.forName("dalvik.system.DexPathList")
                     .getDeclaredMethod("maybeRunBackgroundVerification", ClassLoader.class);
             api.hook(start).intercept(chain -> null);
-            android.util.Log.i(TAG, "(InstaEclipse | Start): background class check off");
+            if (ps.reso.instaeclipse.BuildConfig.VERBOSE_LOG) android.util.Log.i(TAG, "(InstaEclipse | Start): background class check off");
         } catch (NoSuchMethodException e) {
             // Android 9 and older have no such thread.
         } catch (Throwable t) {

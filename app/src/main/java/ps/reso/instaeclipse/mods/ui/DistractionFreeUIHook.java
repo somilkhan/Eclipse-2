@@ -105,7 +105,7 @@ public class DistractionFreeUIHook {
             }
             ModuleLog.line("(InstaEclipse | DistractUI) resolved: tray=" + (trayId != 0 ? trayId : "not found") + " clipsTab=" + clipsTabId);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | DistractUI) ⚠️ view id lookup failed: " + t);
+            ModuleLog.error("(InstaEclipse | DistractUI) ⚠️ view id lookup failed: " + t);
         }
     }
 

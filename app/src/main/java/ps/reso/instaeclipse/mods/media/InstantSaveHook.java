@@ -88,7 +88,7 @@ public class InstantSaveHook {
             FeatureStatusTracker.setHooked("KeepInstantHistory");
             ModuleLog.line("(InstaEclipse | InstantSave) ✅ viewer cache hooked: " + lambda.getName());
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | InstantSave) ⚠️ viewer cache: " + t.getMessage());
+            ModuleLog.error("(InstaEclipse | InstantSave) ⚠️ viewer cache: " + t.getMessage());
         }
     }
 
@@ -115,7 +115,7 @@ public class InstantSaveHook {
                 } catch (Throwable ignored) {}
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | InstantSave) ⚠️ viewer lambda search: " + t.getMessage());
+            ModuleLog.error("(InstaEclipse | InstantSave) ⚠️ viewer lambda search: " + t.getMessage());
         }
         return null;
     }
@@ -176,7 +176,7 @@ public class InstantSaveHook {
                 ps.reso.instaeclipse.utils.media.InstantHistory.capture(id, author, url,
                         FeedVideoDownloadHook.isVideoUrl(url), 0);
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | InstantSave) history capture failed: " + t);
+                ModuleLog.error("(InstaEclipse | InstantSave) history capture failed: " + t);
             }
         });
     }
@@ -220,7 +220,7 @@ public class InstantSaveHook {
             FeatureStatusTracker.setHooked("SaveInstants");
             ModuleLog.line("(InstaEclipse | InstantSave) ✅ long-press hooked");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | InstantSave) ⚠️ long-press: " + t.getMessage());
+            ModuleLog.error("(InstaEclipse | InstantSave) ⚠️ long-press: " + t.getMessage());
         }
     }
 
@@ -327,7 +327,7 @@ public class InstantSaveHook {
                             ps.reso.instaeclipse.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_instant_saved), Toast.LENGTH_SHORT).show());
                 }
             } catch (Throwable e) {
-                ModuleLog.line("(InstaEclipse | InstantSave) ❌ save failed: " + e);
+                ModuleLog.error("(InstaEclipse | InstantSave) ❌ save failed: " + e);
             }
         });
     }

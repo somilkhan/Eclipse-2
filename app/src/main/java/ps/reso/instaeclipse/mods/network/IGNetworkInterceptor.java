@@ -85,7 +85,7 @@ public class IGNetworkInterceptor {
             }
             ModuleLog.line("(InstaEclipse | Interceptor): chain-entry hooks: " + n);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Interceptor): ⚠️ chain-entry hook: " + t.getMessage());
+            ModuleLog.error("(InstaEclipse | Interceptor): ⚠️ chain-entry hook: " + t.getMessage());
         }
     }
 
@@ -189,7 +189,7 @@ public class IGNetworkInterceptor {
                 ModuleLog.line("(InstaEclipse | Interceptor): ⚠️ RealtimeClientManager not found");
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Interceptor): ⚠️ active-status hook: " + t.getMessage());
+            ModuleLog.error("(InstaEclipse | Interceptor): ⚠️ active-status hook: " + t.getMessage());
         }
     }
 
@@ -223,7 +223,7 @@ public class IGNetworkInterceptor {
             try {
                 tigonClass = classLoader.loadClass("com.instagram.api.tigon.TigonServiceLayer");
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | Interceptor): ❌ TigonServiceLayer not found, network hook not attached: " + t);
+                ModuleLog.error("(InstaEclipse | Interceptor): ❌ TigonServiceLayer not found, network hook not attached: " + t);
                 markRequestFeaturesBroken("Instagram's network layer (TigonServiceLayer) was not found");
                 return;
             }
@@ -460,7 +460,7 @@ public class IGNetworkInterceptor {
             }
 
         } catch (Throwable e) {
-            ModuleLog.line("(InstaEclipse | Interceptor): ❌ network hook not attached: " + e);
+            ModuleLog.error("(InstaEclipse | Interceptor): ❌ network hook not attached: " + e);
             markRequestFeaturesBroken("The network hook could not attach: " + e.getClass().getSimpleName());
         }
     }
@@ -512,7 +512,7 @@ public class IGNetworkInterceptor {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | ProfileSpoof) body swap failed: " + t.getMessage());
+            ModuleLog.error("(InstaEclipse | ProfileSpoof) body swap failed: " + t.getMessage());
         }
     }
 
@@ -541,7 +541,7 @@ public class IGNetworkInterceptor {
                 return moveRequest(request, uri, path.replace("/" + self + "/", "/" + target + "/"), read);
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | ProfileSpoof) redirect failed: " + t.getMessage());
+            ModuleLog.error("(InstaEclipse | ProfileSpoof) redirect failed: " + t.getMessage());
         }
         return uri;
     }

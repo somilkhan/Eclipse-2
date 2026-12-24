@@ -157,7 +157,7 @@ public final class SceneGpu {
             return new RuntimeShader(src);
         } catch (Throwable t) {
             FAILED.add(key);
-            ModuleLog.line(TAG + "⚠️ " + key + " did not compile, using the shared look: " + t.getMessage());
+            ModuleLog.error(TAG + "⚠️ " + key + " did not compile, using the shared look: " + t.getMessage());
             return null;
         }
     }

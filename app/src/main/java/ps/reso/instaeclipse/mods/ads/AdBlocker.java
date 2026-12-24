@@ -71,7 +71,7 @@ public class AdBlocker {
                         return; // Stop after first successful hook
 
                     } catch (Throwable hookEx) {
-                        ModuleLog.line("(InstaEclipse | AdBlocker): ❌ Failed to hook: " +
+                        ModuleLog.error("(InstaEclipse | AdBlocker): ❌ Failed to hook: " +
                                 method.getName() + " → " + hookEx.getMessage());
                         FeatureStatusTracker.setBroken("AdBlocker");
                     }
@@ -83,7 +83,7 @@ public class AdBlocker {
             FeatureStatusTracker.setBroken("AdBlocker");
 
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | AdBlocker): ❌ Exception: " + t.getMessage());
+            ModuleLog.error("(InstaEclipse | AdBlocker): ❌ Exception: " + t.getMessage());
         }
     }
 }

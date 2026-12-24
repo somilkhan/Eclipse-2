@@ -120,7 +120,7 @@ public class StoryMentionHook {
                         : "(InstaEclipse | Mention) ❌ rawMentionsGetter not found");
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Mention) ❌ rawMentionsGetter query failed: " + t);
+            ModuleLog.error("(InstaEclipse | Mention) ❌ rawMentionsGetter query failed: " + t);
         }
 
         try {
@@ -157,7 +157,7 @@ public class StoryMentionHook {
             }
             if (mentionsConverter == null) ModuleLog.line("(InstaEclipse | Mention) ❌ mentionsConverter not found");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Mention) ❌ mentionsConverter query failed: " + t);
+            ModuleLog.error("(InstaEclipse | Mention) ❌ mentionsConverter query failed: " + t);
         }
 
         if ((rawMentionsGetter != null || hashedMentions) && mentionsConverter != null) {
@@ -210,7 +210,7 @@ public class StoryMentionHook {
                 builders = new java.util.ArrayList<>(
                         ps.reso.instaeclipse.mods.media.StoryDownloadHook.storyOptionBuilders(methods, classLoader));
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | Mention) ❌ button hook DexKit: " + t);
+                ModuleLog.error("(InstaEclipse | Mention) ❌ button hook DexKit: " + t);
             }
         }
 
@@ -239,7 +239,7 @@ public class StoryMentionHook {
         int hooked = 0;
         for (Method m : builders) {
             try { XposedBridge.hookMethod(m, mentionHook); hooked++; }
-            catch (Throwable t) { ModuleLog.line("(InstaEclipse | Mention) ❌ button hook: " + t); }
+            catch (Throwable t) { ModuleLog.error("(InstaEclipse | Mention) ❌ button hook: " + t); }
         }
         ModuleLog.line("(InstaEclipse | Mention) ✅ button hook installed on " + hooked + " builder(s)");
     }
@@ -291,14 +291,14 @@ public class StoryMentionHook {
 
                         showMentionsDialog(ctx, resolveMentions(media));
                     } catch (Throwable t) {
-                        ModuleLog.line("(InstaEclipse | Mention) ❌ click handler: " + t);
+                        ModuleLog.error("(InstaEclipse | Mention) ❌ click handler: " + t);
                     }
                 }
             };
             for (Method m : dispatchers) XposedBridge.hookMethod(m, clickHook);
             ModuleLog.line("(InstaEclipse | Mention) ✅ click hook installed");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Mention) ❌ click hook: " + t);
+            ModuleLog.error("(InstaEclipse | Mention) ❌ click hook: " + t);
         }
     }
 
@@ -346,7 +346,7 @@ public class StoryMentionHook {
                 if (username != null && !username.isEmpty()) usernames.add(username);
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Mention) resolveMentions exception: " + t);
+            ModuleLog.error("(InstaEclipse | Mention) resolveMentions exception: " + t);
         }
         return usernames;
     }
@@ -424,7 +424,7 @@ public class StoryMentionHook {
                                     .setPackage(ctx.getPackageName())
                                     .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
                         } catch (Throwable t) {
-                            ModuleLog.line("(InstaEclipse | Mention) open profile: " + t);
+                            ModuleLog.error("(InstaEclipse | Mention) open profile: " + t);
                         }
                         return true;
                     });
@@ -446,7 +446,7 @@ public class StoryMentionHook {
                 }
                 dlg.show();
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | Mention) ❌ showMentionsDialog: " + t);
+                ModuleLog.error("(InstaEclipse | Mention) ❌ showMentionsDialog: " + t);
             }
         });
     }

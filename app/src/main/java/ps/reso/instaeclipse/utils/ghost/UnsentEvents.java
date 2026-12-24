@@ -119,7 +119,7 @@ public final class UnsentEvents {
             }
             confirmed.remove("");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | KeepUnsent) unsend events could not be read");
+            ModuleLog.error("(InstaEclipse | KeepUnsent) unsend events could not be read");
         }
     }
 

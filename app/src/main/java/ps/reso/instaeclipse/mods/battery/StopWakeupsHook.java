@@ -96,7 +96,7 @@ public final class StopWakeupsHook {
                     });
             ModuleLog.line("(InstaEclipse | StopWakeups): ✅ tagging heartbeat/upload PendingIntents");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | StopWakeups): ⚠️ could not hook PendingIntent.getBroadcast: " + t);
+            ModuleLog.error("(InstaEclipse | StopWakeups): ⚠️ could not hook PendingIntent.getBroadcast: " + t);
         }
     }
 

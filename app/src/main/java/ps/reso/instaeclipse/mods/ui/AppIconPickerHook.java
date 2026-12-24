@@ -100,7 +100,7 @@ public final class AppIconPickerHook {
             FeatureStatusTracker.setHooked("FreeAppIcons");
             ModuleLog.line(TAG + "✅ installed");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
             FeatureStatusTracker.setBroken("FreeAppIcons", String.valueOf(t));
         }
     }
@@ -136,7 +136,7 @@ public final class AppIconPickerHook {
             try {
                 showPicker(v.getContext());
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "picker failed: " + t);
+                ModuleLog.error(TAG + "picker failed: " + t);
                 return original != null && original.onLongClick(v);
             }
             return true;
@@ -277,7 +277,7 @@ public final class AppIconPickerHook {
             }
             ModuleLog.line(TAG + "icon set to " + target);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "switch failed: " + t);
+            ModuleLog.error(TAG + "switch failed: " + t);
         } finally {
             OURS.remove();
         }

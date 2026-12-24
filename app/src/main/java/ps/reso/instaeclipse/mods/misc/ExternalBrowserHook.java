@@ -44,7 +44,7 @@ public class ExternalBrowserHook {
             FeatureStatusTracker.setHooked("OpenLinksExternally");
             ModuleLog.line("(InstaEclipse | ExtBrowser) " + (n > 0 ? "✅" : "⚠️") + " hooked execStartActivity x" + n);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | ExtBrowser) ❌ install: " + t);
+            ModuleLog.error("(InstaEclipse | ExtBrowser) ❌ install: " + t);
             FeatureStatusTracker.setBroken("OpenLinksExternally", "install failed");
         }
     }
@@ -68,7 +68,7 @@ public class ExternalBrowserHook {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             ModuleLog.probe("(InstaEclipse | ExtBrowser) opening externally: " + target.getHost());
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | ExtBrowser) ⚠️ redirect: " + t);
+            ModuleLog.error("(InstaEclipse | ExtBrowser) ⚠️ redirect: " + t);
         }
     }
 

@@ -58,7 +58,7 @@ public final class CallConfirmHook {
             FeatureStatusTracker.setHooked("ConfirmCalls");
             ModuleLog.line(TAG + "✅ hooked View.performClick");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 
@@ -128,7 +128,7 @@ public final class CallConfirmHook {
             });
             dlg.show();
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ dialog: " + t);
+            ModuleLog.error(TAG + "⚠️ dialog: " + t);
         }
     }
 }

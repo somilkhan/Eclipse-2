@@ -44,7 +44,7 @@ public final class PatchService extends Service {
             else app.startService(i);
         } catch (RuntimeException e) {
             // The patch still runs; it may only pause while the app is in the background.
-            ModuleLog.line("[patcher] background service refused: " + e.getClass().getSimpleName());
+            ModuleLog.error("[patcher] background service refused: " + e.getClass().getSimpleName());
         }
     }
 
@@ -119,7 +119,7 @@ public final class PatchService extends Service {
             }
             return true;
         } catch (RuntimeException refused) { // ForegroundServiceStartNotAllowedException (API 31+)
-            ModuleLog.line("[patcher] foreground start refused: " + refused.getClass().getSimpleName());
+            ModuleLog.error("[patcher] foreground start refused: " + refused.getClass().getSimpleName());
             return false;
         }
     }
@@ -130,7 +130,7 @@ public final class PatchService extends Service {
      * Not annotated @Override so it also compiles against older SDKs; Android still calls it.
      */
     public void onTimeout(int startId, int fgsType) {
-        ModuleLog.line("[patcher] Android's time limit for background work was reached; stopping the patch");
+        ModuleLog.error("[patcher] Android's time limit for background work was reached; stopping the patch");
         PatchFlow flow = PatchFlow.peek();
         if (flow != null) flow.timedOut();
         running = false;

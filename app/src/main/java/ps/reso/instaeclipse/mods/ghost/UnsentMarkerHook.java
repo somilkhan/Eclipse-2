@@ -135,7 +135,7 @@ final class UnsentMarkerHook {
             ModuleLog.line(TAG + "✅ bind hooked → " + adapterBase.getName() + "." + bind.getName()
                     + " owner=" + (ownerField != null));
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ install: " + t.getClass().getSimpleName());
+            ModuleLog.error(TAG + "❌ install: " + t.getClass().getSimpleName());
         }
     }
 

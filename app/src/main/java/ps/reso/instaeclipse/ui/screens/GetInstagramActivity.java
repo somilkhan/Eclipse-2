@@ -242,7 +242,7 @@ public final class GetInstagramActivity extends SubScreenActivity implements Ses
             } catch (InstagramFile.Refused e) {
                 problem = e.message;
             } catch (IOException | RuntimeException e) {
-                ModuleLog.line("[install] could not read the picked file", e);
+                ModuleLog.error("[install] could not read the picked file", e);
                 problem = R.string.get_err_space;
             }
             InstagramFile ok = file;
@@ -296,7 +296,7 @@ public final class GetInstagramActivity extends SubScreenActivity implements Ses
                     runOnUiThread(() -> fileRow.support(R.string.get_confirm));
                 }
             } catch (IOException | RuntimeException e) {
-                ModuleLog.line("[install] could not hand Instagram to Android", e);
+                ModuleLog.error("[install] could not hand Instagram to Android", e);
                 runOnUiThread(() -> done(getString(R.string.get_err_space)));
             }
             // Android has its own copy once the session is closed.

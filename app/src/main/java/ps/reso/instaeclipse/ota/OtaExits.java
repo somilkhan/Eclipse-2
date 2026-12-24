@@ -28,7 +28,7 @@ final class OtaExits {
                     return crashed(e.getReason(), e.getStatus(), e.getImportance()) ? OtaStore.End.CRASH : OtaStore.End.OTHER;
             return OtaStore.End.UNKNOWN;
         } catch (Throwable t) {
-            Ota.log("can't tell how Instagram ended: " + t);
+            Ota.error("can't tell how Instagram ended: " + t);
             return OtaStore.End.UNTOLD;
         }
     }

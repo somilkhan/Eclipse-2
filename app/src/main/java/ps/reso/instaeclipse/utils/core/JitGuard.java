@@ -51,7 +51,7 @@ public final class JitGuard {
             scan();
         } catch (Throwable t) {
             broken = true;
-            ModuleLog.line("(InstaEclipse | JitGuard) disabled: " + t);
+            ModuleLog.error("(InstaEclipse | JitGuard) disabled: " + t);
         }
     }
 

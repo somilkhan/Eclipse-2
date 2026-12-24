@@ -61,7 +61,7 @@ public final class ChatSounds {
             if (sound == null) return original;
             return Notification.Builder.recoverBuilder(ctx, original).setChannelId(channel(ctx, original.getChannelId(), sound)).build();
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | ChatSounds): " + t.getClass().getSimpleName());
+            ModuleLog.error("(InstaEclipse | ChatSounds): " + t.getClass().getSimpleName());
             return original;
         }
     }

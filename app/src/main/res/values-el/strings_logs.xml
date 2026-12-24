@@ -29,4 +29,6 @@
     <string name="logs_save_failed">Δεν ήταν δυνατή η αποθήκευση του αρχείου καταγραφής</string>
     <string name="logs_status_updated">Ενημερώθηκε · %1$s</string>
     <string name="logs_status_updated_only">Ενημερώθηκε</string>
+    <string name="logs_empty_release_title">Δεν καταγράφηκαν προβλήματα</string>
+    <string name="logs_empty_release_body">Αυτή η έκδοση καταγράφει μόνο σφάλματα. Αν κάτι πάει στραβά στο Instagram, θα εμφανιστεί εδώ. Πάτησε Ανανέωση για να ελέγξεις ξανά.</string>
 </resources>

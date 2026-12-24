@@ -53,7 +53,7 @@ public final class TextTranslator {
         } catch (ActivityNotFoundException e) {
             return false;
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Translate) ⚠️ " + t);
+            ModuleLog.error("(InstaEclipse | Translate) ⚠️ " + t);
             return false;
         }
     }

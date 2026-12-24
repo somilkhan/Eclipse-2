@@ -86,7 +86,7 @@ public class ProfileDeclutterHook {
         try {
             ok = installHighlightsRow(bridge, cl);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ highlights row: " + t);
+            ModuleLog.error(TAG + "❌ highlights row: " + t);
         }
         if (ok) {
             FeatureStatusTracker.setHooked("HideProfileHighlights");
@@ -118,7 +118,7 @@ public class ProfileDeclutterHook {
             FeatureStatusTracker.setHooked("HideProfileBanners");
             ModuleLog.line(TAG + "✅ installed");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 

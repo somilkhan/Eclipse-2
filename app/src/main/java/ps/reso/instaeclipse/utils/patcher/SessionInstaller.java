@@ -97,7 +97,7 @@ public final class SessionInstaller {
                 new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> tell(problem));
                 return false;
             } catch (IOException | RuntimeException e) {
-                ModuleLog.line("[install] " + way + " did not work, asking Android", e);
+                ModuleLog.error("[install] " + way + " did not work, asking Android", e);
             }
         }
         askAndroid(app, apks, l);
@@ -197,7 +197,7 @@ public final class SessionInstaller {
                 try {
                     ctx.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 } catch (RuntimeException e) {
-                    ModuleLog.line("[install] could not open Android's confirmation", e);
+                    ModuleLog.error("[install] could not open Android's confirmation", e);
                     tell(new InstallProblem(InstallProblem.Kind.OTHER, null));
                 }
                 return;

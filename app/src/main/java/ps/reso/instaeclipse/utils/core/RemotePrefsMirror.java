@@ -57,7 +57,7 @@ public final class RemotePrefsMirror {
                     remote = r;
                     RemotePrefsMirror.service = service;
                     for (Runnable l : CONNECT_LISTENERS) l.run();
-                    Log.i(TAG, "connected to " + service.getFrameworkName() + " " + service.getFrameworkVersion()
+                    if (ps.reso.instaeclipse.BuildConfig.VERBOSE_LOG) Log.i(TAG, "connected to " + service.getFrameworkName() + " " + service.getFrameworkVersion()
                             + " (API " + service.getApiVersion() + "), mirrored " + local.getAll().size() + " values");
                 } catch (Throwable t) {
                     Log.w(TAG, "remote preferences unavailable: " + t);

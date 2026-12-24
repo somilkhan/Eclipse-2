@@ -52,7 +52,7 @@ public final class NoRootBrowserHook {
             }).size();
             ModuleLog.line("(InstaEclipse | NoRootBrowser): ✅ Hooked Helium installer (" + n + ")");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | NoRootBrowser): ⚠️ " + t);
+            ModuleLog.error("(InstaEclipse | NoRootBrowser): ⚠️ " + t);
         }
     }
 }

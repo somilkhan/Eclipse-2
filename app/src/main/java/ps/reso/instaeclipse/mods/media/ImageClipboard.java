@@ -65,7 +65,7 @@ final class ImageClipboard {
     }
 
     private static void fail(Context ctx, Throwable t) {
-        ModuleLog.line("(InstaEclipse | CopyImage) ❌ " + t);
+        ModuleLog.error("(InstaEclipse | CopyImage) ❌ " + t);
         ps.reso.instaeclipse.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_toast_download_failed, String.valueOf(t.getMessage())),
                 Toast.LENGTH_SHORT).show();
     }
@@ -84,7 +84,7 @@ final class ImageClipboard {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | CopyImage) provider lookup: " + t);
+            ModuleLog.error("(InstaEclipse | CopyImage) provider lookup: " + t);
         }
         return null;
     }

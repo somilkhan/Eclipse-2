@@ -40,7 +40,7 @@ public class AirplaneModeHook {
             start.setAccessible(true);
             stop.setAccessible(true);
         } catch (NoSuchMethodException e) {
-            ModuleLog.line(TAG + "❌ MQTT start/stop methods missing");
+            ModuleLog.error(TAG + "❌ MQTT start/stop methods missing");
             return;
         }
 
@@ -88,7 +88,7 @@ public class AirplaneModeHook {
                 }
             });
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "event handler hook failed: " + t);
+            ModuleLog.error(TAG + "event handler hook failed: " + t);
         }
 
         FeatureStatusTracker.setHooked("airplaneMode");
@@ -111,7 +111,7 @@ public class AirplaneModeHook {
             try {
                 m.invoke(o);
             } catch (Throwable t) {
-                ModuleLog.line(TAG + m.getName() + " failed: " + t);
+                ModuleLog.error(TAG + m.getName() + " failed: " + t);
             }
         }
         ModuleLog.line(TAG + m.getName() + " on " + live.size() + " manager(s)");

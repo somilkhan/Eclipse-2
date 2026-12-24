@@ -72,7 +72,7 @@ final class DisappearingMark {
             DexKitCache.saveMethod(KEY + "Method", method);
             return new DisappearingMark(field, method);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | KeepUnsent) disappearing messages: " + t);
+            ModuleLog.error("(InstaEclipse | KeepUnsent) disappearing messages: " + t);
             return null;
         }
     }

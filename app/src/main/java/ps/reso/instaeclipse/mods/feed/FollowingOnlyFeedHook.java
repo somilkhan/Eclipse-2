@@ -117,7 +117,7 @@ public class FollowingOnlyFeedHook {
                     st.paramAdder.invoke(st.builder, KEY, VALUE);
                     ModuleLog.probe("(InstaEclipse | FollowingFeed) pagination_source appended");
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "append failed: " + t);
+                    ModuleLog.error(TAG + "append failed: " + t);
                 }
             }
         });
@@ -160,7 +160,7 @@ public class FollowingOnlyFeedHook {
                     if (builderIndex(m) >= 0) return m;
                 }
             } catch (Throwable t) {
-                ModuleLog.line(TAG + t);
+                ModuleLog.error(TAG + t);
                 FeatureStatusTracker.lookupFailed();
             }
         }

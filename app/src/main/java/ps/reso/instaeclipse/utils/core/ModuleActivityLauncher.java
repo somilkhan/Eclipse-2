@@ -35,7 +35,7 @@ public final class ModuleActivityLauncher {
             if (extras != null) intent.putExtras(extras);
             return ps.reso.instaeclipse.utils.ipc.CompanionBridge.launchActivity(activity, intent);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Launcher): failed " + activityClassName + " -> " + t.getMessage());
+            ModuleLog.error("(InstaEclipse | Launcher): failed " + activityClassName + " -> " + t.getMessage());
             return false;
         }
     }

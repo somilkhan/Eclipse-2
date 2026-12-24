@@ -76,7 +76,7 @@ public final class InlineDownloadButtons {
         try {
             reelItem = cl.loadClass("com.instagram.model.reels.ReelItem");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ ReelItem class missing");
+            ModuleLog.error(TAG + "❌ ReelItem class missing");
             return;
         }
         int hooked = 0;
@@ -98,7 +98,7 @@ public final class InlineDownloadButtons {
                         try {
                             bindStory(param.args, ia);
                         } catch (Throwable t) {
-                            ModuleLog.line(TAG + "story bind: " + t);
+                            ModuleLog.error(TAG + "story bind: " + t);
                         }
                     }
                 });
@@ -106,7 +106,7 @@ public final class InlineDownloadButtons {
                 ModuleLog.line(TAG + "story binder " + m.getDeclaringClass().getName() + "." + m.getName());
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ story binder query: " + t);
+            ModuleLog.error(TAG + "⚠️ story binder query: " + t);
         }
         if (hooked > 0) FeatureStatusTracker.setHooked("InlineDownloadButtons");
         else FeatureStatusTracker.setMissing("InlineDownloadButtons", "the story viewer was not found in this Instagram version");

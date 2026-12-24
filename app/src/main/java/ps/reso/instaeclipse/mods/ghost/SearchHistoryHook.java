@@ -70,7 +70,7 @@ public final class SearchHistoryHook {
             FeatureStatusTracker.setHooked("DisableSearchHistory");
             ModuleLog.line(TAG + "✅ " + add.getDeclaringClass().getName() + "." + add.getName());
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 }

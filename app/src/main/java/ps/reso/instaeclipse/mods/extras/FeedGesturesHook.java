@@ -77,7 +77,7 @@ public final class FeedGesturesHook {
 
     private static void fail(String status, Throwable t) {
         FeatureStatusTracker.setMissing(status);
-        ModuleLog.line(TAG + "❌ " + status + ": " + t);
+        ModuleLog.error(TAG + "❌ " + status + ": " + t);
     }
 
     // ---- 1. pull to refresh ----
@@ -99,7 +99,7 @@ public final class FeedGesturesHook {
             });
             n++;
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ Home/Explore refresh: " + t);
+            ModuleLog.error(TAG + "⚠️ Home/Explore refresh: " + t);
         }
         try {
             final Class<?> clips = cl.loadClass(CLIPS_REFRESH);
@@ -129,7 +129,7 @@ public final class FeedGesturesHook {
             }
             n++;
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ Reels refresh: " + t);
+            ModuleLog.error(TAG + "⚠️ Reels refresh: " + t);
         }
         if (n > 0) {
             FeatureStatusTracker.setHooked("PullToRefresh");

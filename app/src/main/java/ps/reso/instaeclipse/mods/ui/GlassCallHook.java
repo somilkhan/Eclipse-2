@@ -86,7 +86,7 @@ public final class GlassCallHook {
             if (on()) CallScan.scan(root, call, pip(a));
             else restoreAll();
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ watch: " + t);
+            ModuleLog.error(TAG + "⚠️ watch: " + t);
         }
     }
 

@@ -55,7 +55,7 @@ public final class HideHiddenRequestsHook {
             FeatureStatusTracker.setHooked("HideHiddenRequests");
             ModuleLog.line(TAG + "✅ Hooked LayoutInflater.inflate for " + LAYOUT);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
             FeatureStatusTracker.setMissing(STATUS, String.valueOf(t));
         }
     }
@@ -83,7 +83,7 @@ public final class HideHiddenRequestsHook {
                 row.setLayoutParams(lp);
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ collapse: " + t);
+            ModuleLog.error(TAG + "⚠️ collapse: " + t);
         }
     }
 }

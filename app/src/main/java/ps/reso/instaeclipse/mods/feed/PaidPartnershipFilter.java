@@ -180,14 +180,14 @@ public final class PaidPartnershipFilter {
                 } catch (Throwable ignored) {}
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ id getter: " + t.getMessage());
+            ModuleLog.error(TAG + "❌ id getter: " + t.getMessage());
         }
         try {
             Method m = Class.forName(OWNERS[0], false, classLoader).getMethod("getId");
             m.setAccessible(true);
             return m;
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ Media.getId not found");
+            ModuleLog.error(TAG + "⚠️ Media.getId not found");
             return null;
         }
     }
@@ -227,7 +227,7 @@ public final class PaidPartnershipFilter {
             }
             ModuleLog.line(TAG + "❌ " + jsonKey + " getter not found");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + jsonKey + ": " + t.getMessage());
+            ModuleLog.error(TAG + "❌ " + jsonKey + ": " + t.getMessage());
         }
         return null;
     }
@@ -267,7 +267,7 @@ public final class PaidPartnershipFilter {
                     } catch (Throwable ignored) {}
                 }
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ clips_media_ids lookup failed: " + t.getMessage());
+                ModuleLog.error(TAG + "⚠️ clips_media_ids lookup failed: " + t.getMessage());
             }
             if (n > 0) break;
         }

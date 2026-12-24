@@ -137,7 +137,7 @@ public final class MediaIndex {
                 if (inCompanion(app)) MediaIndexProvider.handle(app, method, b, true);
                 else app.getContentResolver().call(MediaIndexProvider.URI, method, null, b);
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | MediaCenter) not indexed: " + t.getClass().getSimpleName());
+                ModuleLog.error("(InstaEclipse | MediaCenter) not indexed: " + t.getClass().getSimpleName());
             }
         });
     }

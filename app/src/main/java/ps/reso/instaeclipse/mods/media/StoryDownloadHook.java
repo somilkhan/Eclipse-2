@@ -187,7 +187,7 @@ public class StoryDownloadHook {
                     if (!run.pacer.isEnabled()) Thread.sleep(400); // previous fixed gap when pacing is off
                 } catch (Throwable t) {
                     tally.failed();
-                    ModuleLog.line("(InstaEclipse | Highlight) item: " + t);
+                    ModuleLog.error("(InstaEclipse | Highlight) item: " + t);
                 }
             }
             run.finish();
@@ -211,7 +211,7 @@ public class StoryDownloadHook {
             }
             ModuleLog.line("(InstaEclipse | Highlight) reel class " + (reelClass != null ? reelClass.getName() : "not found"));
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Highlight) " + t);
+            ModuleLog.error("(InstaEclipse | Highlight) " + t);
         }
         try {
             videoVersionIntfClass = MediaClassNames.loadFirst(classLoader, MediaClassNames.VIDEO_VERSION_INTF);
@@ -279,7 +279,7 @@ public class StoryDownloadHook {
                         try {
                             Context c = AndroidAppHelper.currentApplication();
                             add.invoke(p.thisObject, I18n.t(c, R.string.ig_highlight_download_all), (View.OnClickListener) v -> trayDownload(h));
-                        } catch (Throwable t) { ModuleLog.line("(InstaEclipse | HighlightTray) legacy row: " + t); }
+                        } catch (Throwable t) { ModuleLog.error("(InstaEclipse | HighlightTray) legacy row: " + t); }
                     }
                 });
             }
@@ -303,7 +303,7 @@ public class StoryDownloadHook {
                             @SuppressWarnings("unchecked") List<Object> list = (List<Object>) p.args[0];
                             try { list.addAll(rows); }
                             catch (UnsupportedOperationException e) { List<Object> copy = new ArrayList<>(list); copy.addAll(rows); p.args[0] = copy; }
-                        } catch (Throwable t) { ModuleLog.line("(InstaEclipse | HighlightTray) popup row: " + t); }
+                        } catch (Throwable t) { ModuleLog.error("(InstaEclipse | HighlightTray) popup row: " + t); }
                     }
                 });
             }
@@ -311,7 +311,7 @@ public class StoryDownloadHook {
             ModuleLog.line("(InstaEclipse | HighlightTray) ✅ " + helper.getName() + " legacy=" + (addRow != null && legacyItems != null)
                     + " popup=" + (popupSet != null && rowFactory != null) + " loader=" + (loaderGetter != null && loaderFetch != null));
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | HighlightTray) " + t);
+            ModuleLog.error("(InstaEclipse | HighlightTray) " + t);
         }
     }
 
@@ -362,7 +362,7 @@ public class StoryDownloadHook {
                     if (p.length == 2 && p[0] == loaderRegister.getParameterTypes()[0] && p[1] == String.class) loaderUnregister = m;
                 }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | HighlightTray) loader: " + t);
+            ModuleLog.error("(InstaEclipse | HighlightTray) loader: " + t);
         }
     }
 
@@ -417,7 +417,7 @@ public class StoryDownloadHook {
                 if (pendingLoads.remove(cb)) ps.reso.instaeclipse.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_toast_no_media_for_post), Toast.LENGTH_SHORT).show();
             }, 20000);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | HighlightTray) load: " + t);
+            ModuleLog.error("(InstaEclipse | HighlightTray) load: " + t);
         }
     }
 
@@ -440,7 +440,7 @@ public class StoryDownloadHook {
                     break;
                 } catch (Throwable ignored) {}
             }
-        } catch (Throwable t) { ModuleLog.line("(InstaEclipse | StoryCache) expiring getter: " + t); }
+        } catch (Throwable t) { ModuleLog.error("(InstaEclipse | StoryCache) expiring getter: " + t); }
     }
 
     /**
@@ -467,7 +467,7 @@ public class StoryDownloadHook {
             }
             if (n > 0) FeatureStatusTracker.setHooked("CacheStories");
             ModuleLog.line("(InstaEclipse | StoryCache) capture hook: " + n + " method(s)");
-        } catch (Throwable t) { ModuleLog.line("(InstaEclipse | StoryCache) ⚠️ capture hook: " + t.getMessage()); }
+        } catch (Throwable t) { ModuleLog.error("(InstaEclipse | StoryCache) ⚠️ capture hook: " + t.getMessage()); }
     }
 
     private void captureFromReelItem(Object reelItem) {
@@ -500,7 +500,7 @@ public class StoryDownloadHook {
             final String fid = id, fauthor = author; final long fexp = expiring;
             FeedVideoDownloadHook.executor.submit(() ->
                     ps.reso.instaeclipse.utils.media.StoryCache.capture(fid, fauthor, url, video, fexp));
-        } catch (Throwable t) { ModuleLog.line("(InstaEclipse | StoryCache) captureFromReelItem: " + t); }
+        } catch (Throwable t) { ModuleLog.error("(InstaEclipse | StoryCache) captureFromReelItem: " + t); }
     }
 
     // ── Hook 1: inject "Download" into the story options button list ──────────
@@ -530,7 +530,7 @@ public class StoryDownloadHook {
                 try { out.add(md.getMethodInstance(cl)); } catch (Throwable ignored) {}
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Story) ❌ click dispatchers: " + t);
+            ModuleLog.error("(InstaEclipse | Story) ❌ click dispatchers: " + t);
         }
         if (!out.isEmpty()) ps.reso.instaeclipse.utils.core.DexKitCache.saveMethods("StoryClickDispatchers", out);
         return out;
@@ -636,7 +636,7 @@ public class StoryDownloadHook {
             ModuleLog.line("(InstaEclipse | Story) button injector hooked " + hooked + " builder(s)");
             if (hooked == 0) ModuleLog.line("(InstaEclipse | Story) ❌ No CharSequence[] return type candidate found");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Story) ❌ Button builder DexKit: " + t);
+            ModuleLog.error("(InstaEclipse | Story) ❌ Button builder DexKit: " + t);
         }
     }
 
@@ -723,7 +723,7 @@ public class StoryDownloadHook {
             }
             ModuleLog.line("(InstaEclipse | Story) Highlight injector hooked " + hooked + " builder(s)");
         } catch (Throwable error) {
-            ModuleLog.line("(InstaEclipse | Story) Highlight menu binding failed: " + error.getClass().getSimpleName());
+            ModuleLog.error("(InstaEclipse | Story) Highlight menu binding failed: " + error.getClass().getSimpleName());
         }
     }
 
@@ -743,7 +743,7 @@ public class StoryDownloadHook {
                             .returnType("void")
                             .usingStrings("[INTERNAL] Pause Playback")));
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Story) ❌ Click handler DexKit: " + t);
+            ModuleLog.error("(InstaEclipse | Story) ❌ Click handler DexKit: " + t);
             return;
         }
         if (methods == null || methods.isEmpty()) {
@@ -791,7 +791,7 @@ public class StoryDownloadHook {
                                 if (args[i] instanceof CharSequence) { args[i] = "[INTERNAL] Resume Playback"; break; }
                             ps.reso.instaeclipse.compat.XposedBridge.invokeOriginalMethod(method, self, args);
                         } catch (Throwable t) {
-                            ModuleLog.line("(InstaEclipse | Story) resume after speed: " + t);
+                            ModuleLog.error("(InstaEclipse | Story) resume after speed: " + t);
                         }
                     };
                     if (ctx != null) PlaybackSpeedHook.showChooser(ctx, resume);
@@ -1026,7 +1026,7 @@ public class StoryDownloadHook {
             return new StoryMediaOptions(imageUrl, videoUrl, modelSaysVideo);
 
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Story) extractStoryMediaOptions error: " + t);
+            ModuleLog.error("(InstaEclipse | Story) extractStoryMediaOptions error: " + t);
         }
         return null;
     }
@@ -1438,7 +1438,7 @@ public class StoryDownloadHook {
 
             ModuleLog.line("(InstaEclipse | Story | Username) ❌ username not found on ReelItem methods");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Story | Username) ❌ Exception: " + t);
+            ModuleLog.error("(InstaEclipse | Story | Username) ❌ Exception: " + t);
         }
         return null;
     }
@@ -1511,7 +1511,7 @@ public class StoryDownloadHook {
             dlg.secondary(ctx.getString(android.R.string.cancel), null);
             dlg.show();
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Story) format dialog failed: " + t);
+            ModuleLog.error("(InstaEclipse | Story) format dialog failed: " + t);
             ps.reso.instaeclipse.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_toast_download_failed,
                     t.getMessage()), Toast.LENGTH_SHORT).show();
         }

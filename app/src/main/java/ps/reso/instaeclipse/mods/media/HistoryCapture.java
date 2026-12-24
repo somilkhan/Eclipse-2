@@ -142,7 +142,7 @@ public final class HistoryCapture {
         try {
             if (decor.hasWindowFocus()) look(a, decor, now, passed); // not under our menu or a dialog
         } catch (Throwable t) {
-            if (!failed) ModuleLog.line(TAG + "⚠️ " + t);
+            if (!failed) ModuleLog.error(TAG + "⚠️ " + t);
             failed = true;
         }
         MAIN.postDelayed(HistoryCapture::tick, TICK);
@@ -299,7 +299,7 @@ public final class HistoryCapture {
                     if (url != null) HistoryStore.NET.execute(() -> store.fetchPreview(account, s.kind, s.pk, url));
                 }
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ not saved: " + t);
+                ModuleLog.error(TAG + "⚠️ not saved: " + t);
             }
         });
         return true;

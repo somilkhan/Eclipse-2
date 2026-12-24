@@ -97,7 +97,7 @@ public class ProfilePicDownloadHook {
                 }
             });
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | ProfileDL) ⚠️ profile tracking: " + t);
+            ModuleLog.error("(InstaEclipse | ProfileDL) ⚠️ profile tracking: " + t);
         }
         install();
     }
@@ -129,7 +129,7 @@ public class ProfilePicDownloadHook {
             hdGetter = m;
             ModuleLog.line("(InstaEclipse | ProfileDL) ✅ HD getter User." + m.getName());
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | ProfileDL) ⚠️ HD getter: " + t);
+            ModuleLog.error("(InstaEclipse | ProfileDL) ⚠️ HD getter: " + t);
         }
     }
 
@@ -162,7 +162,7 @@ public class ProfilePicDownloadHook {
             }
             return null;
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | ProfileDL) ⚠️ HD url: " + t);
+            ModuleLog.error("(InstaEclipse | ProfileDL) ⚠️ HD url: " + t);
             return null;
         }
     }
@@ -275,7 +275,7 @@ public class ProfilePicDownloadHook {
             });
 
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | ProfileDL) ❌ injectLongPress: " + t.getMessage());
+            ModuleLog.error("(InstaEclipse | ProfileDL) ❌ injectLongPress: " + t.getMessage());
         }
     }
 
@@ -408,7 +408,7 @@ public class ProfilePicDownloadHook {
                 byte[] bytes = buf.toByteArray();
                 bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | ProfileDL) ⚠️ viewer load: " + t);
+                ModuleLog.error("(InstaEclipse | ProfileDL) ⚠️ viewer load: " + t);
             }
             final Bitmap b = bmp;
             mainHandler.post(() -> {
@@ -434,7 +434,7 @@ public class ProfilePicDownloadHook {
                             I18n.t(ctx, R.string.ig_toast_profile_pic_saved), Toast.LENGTH_SHORT).show());
                 }
             } catch (Throwable e) {
-                ModuleLog.line("(InstaEclipse | ProfileDL) ❌ download: " + e.getMessage());
+                ModuleLog.error("(InstaEclipse | ProfileDL) ❌ download: " + e.getMessage());
                 mainHandler.post(() -> ps.reso.instaeclipse.utils.toast.IeToast.makeText(ctx,
                         I18n.t(ctx, R.string.ig_toast_download_failed, e.getMessage()), Toast.LENGTH_SHORT).show());
             }

@@ -83,7 +83,7 @@ public class IgThemeHook {
             FeatureStatusTracker.setHooked("CustomTheme");
             ModuleLog.line("(InstaEclipse | Theme): hooks installed enabled=" + FeatureFlags.customThemeEnabled);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Theme): hook failed", t);
+            ModuleLog.error("(InstaEclipse | Theme): hook failed", t);
         }
     }
 

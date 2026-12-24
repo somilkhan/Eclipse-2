@@ -827,7 +827,7 @@ final class SelectedMediaDownloads {
     }
 
     static void unavailable(Context ctx, Throwable error) {
-        ModuleLog.line("(InstaEclipse | MediaAdapter) capture unavailable"
+        ModuleLog.error("(InstaEclipse | MediaAdapter) capture unavailable"
                 + (error == null ? "" : " (" + error.getClass().getSimpleName()
                 + (error.getMessage() == null ? "" : ": " + error.getMessage()) + ")"));
         toast(ctx, I18n.t(ctx, R.string.ie_download_unavailable));

@@ -53,7 +53,7 @@ public final class CopyProfileUsernameHook {
             try {
                 bar = Class.forName(BAR, false, cl);
             } catch (ClassNotFoundException e) {
-                ModuleLog.line(TAG + "❌ ProfileActionBar not found");
+                ModuleLog.error(TAG + "❌ ProfileActionBar not found");
                 FeatureStatusTracker.setMissing(STATUS, "the profile top bar was not found in this Instagram version");
                 return;
             }
@@ -79,7 +79,7 @@ public final class CopyProfileUsernameHook {
             FeatureStatusTracker.setHooked("CopyProfileUsername");
             ModuleLog.line(TAG + "✅ installed on " + BAR + " (" + n + " hooks)");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
             FeatureStatusTracker.setBroken(STATUS, String.valueOf(t));
         }
     }
@@ -96,7 +96,7 @@ public final class CopyProfileUsernameHook {
                 ModuleLog.line(TAG + "attached to profile title (previous listener=" + (current != null) + ")");
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ attach: " + t);
+            ModuleLog.error(TAG + "⚠️ attach: " + t);
         }
     }
 
@@ -177,7 +177,7 @@ public final class CopyProfileUsernameHook {
                             return true;
                         }
                     } catch (Throwable t) {
-                        ModuleLog.line(TAG + "⚠️ copy: " + t);
+                        ModuleLog.error(TAG + "⚠️ copy: " + t);
                     }
                 }
             }

@@ -74,7 +74,7 @@ public class ReelsFollowButtonHook {
             FeatureStatusTracker.setMissing(STATUS, "no FollowButtonBase class in this Instagram");
         } catch (Throwable t) {
             FeatureStatusTracker.setBroken(STATUS, String.valueOf(t));
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 

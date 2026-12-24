@@ -105,14 +105,14 @@ public final class TypingDotsHook {
                         }
                     } catch (Throwable t) {
                         broken = true;
-                        ModuleLog.line(TAG + "⚠️ AndroidView failed, Instagram's dots from now on: " + t);
+                        ModuleLog.error(TAG + "⚠️ AndroidView failed, Instagram's dots from now on: " + t);
                     }
                 }
             });
             ModuleLog.line(TAG + "✅ " + dots.getDeclaringClass().getName() + "." + dots.getName()
                     + " via " + view.getDeclaringClass().getName() + "." + view.getName());
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 

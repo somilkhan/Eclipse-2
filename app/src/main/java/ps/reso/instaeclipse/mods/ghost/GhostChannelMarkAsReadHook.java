@@ -66,7 +66,7 @@ public class GhostChannelMarkAsReadHook {
                 }
             });
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse): Channel seen hook failed: " + t.getMessage());
+            ModuleLog.error("(InstaEclipse): Channel seen hook failed: " + t.getMessage());
         }
     }
 
@@ -131,7 +131,7 @@ public class GhostChannelMarkAsReadHook {
                 }, 400);
             }
         } catch (Exception e) {
-            ModuleLog.line("(InstaEclipse): mark as read failed: " + e);
+            ModuleLog.error("(InstaEclipse): mark as read failed: " + e);
         }
     }
 }

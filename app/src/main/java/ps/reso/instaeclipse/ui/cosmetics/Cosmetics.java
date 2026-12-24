@@ -208,7 +208,7 @@ public final class Cosmetics {
             String src = new String(b, StandardCharsets.US_ASCII);
             return CosmeticShader.compile(sha(b), src, kind, tex);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "read " + f.getName() + ": " + t);
+            ModuleLog.error(TAG + "read " + f.getName() + ": " + t);
             return null;
         }
     }
@@ -245,7 +245,7 @@ public final class Cosmetics {
             try {
                 p = make(app, id, place);
             } catch (Throwable t) {
-                ModuleLog.line(TAG + place + " " + id + ": " + t);
+                ModuleLog.error(TAG + place + " " + id + ": " + t);
             }
             // only if nobody cleared the cache meanwhile (a newer choice compiles on its own)
             PARTS.replace(key, BUSY, p != null ? p : NONE);
@@ -274,7 +274,7 @@ public final class Cosmetics {
             try {
                 p = make(app, id, place);
             } catch (Throwable t) {
-                ModuleLog.line(TAG + place + " " + id + ": " + t);
+                ModuleLog.error(TAG + place + " " + id + ": " + t);
             }
             PARTS.replace(key, BUSY, p != null ? p : NONE);
         });
@@ -292,7 +292,7 @@ public final class Cosmetics {
             try {
                 fetchMissing(app, false);
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "fetch: " + t);
+                ModuleLog.error(TAG + "fetch: " + t);
             }
         });
     }
@@ -400,7 +400,7 @@ public final class Cosmetics {
                 if (!ids.isEmpty()) ModuleLog.line(TAG + "in use: " + ids);
                 fetchMissing(app, false);
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "start: " + t);
+                ModuleLog.error(TAG + "start: " + t);
             }
         }), 8000);
     }
@@ -464,7 +464,7 @@ public final class Cosmetics {
                 ModuleLog.line(TAG + "downloaded the chosen " + it.id);
                 any = true;
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "couldn't download the chosen " + it.id + ": " + t);
+                ModuleLog.error(TAG + "couldn't download the chosen " + it.id + ": " + t);
             }
         }
         if (any) {
@@ -505,7 +505,7 @@ public final class Cosmetics {
                 d.primary(I18n.t(a, R.string.cos_get_download), () -> BG.execute(() -> fetchMissing(ctx, true)));
                 d.show();
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "ask: " + t);
+                ModuleLog.error(TAG + "ask: " + t);
             }
         }, tries == 0 ? 2000 : 3000);
     }

@@ -29,4 +29,6 @@
     <string name="logs_save_failed">Kunde inte spara loggen</string>
     <string name="logs_status_updated">Uppdaterad · %1$s</string>
     <string name="logs_status_updated_only">Uppdaterad</string>
+    <string name="logs_empty_release_title">Inga problem loggade</string>
+    <string name="logs_empty_release_body">Den här versionen loggar bara fel. Om något går fel i Instagram visas det här. Tryck på Uppdatera för att kolla igen.</string>
 </resources>

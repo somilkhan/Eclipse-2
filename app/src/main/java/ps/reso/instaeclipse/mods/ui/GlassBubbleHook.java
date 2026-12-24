@@ -111,7 +111,7 @@ public final class GlassBubbleHook {
             if (watched.add(root)) root.getViewTreeObserver().addOnGlobalLayoutListener(() -> find(root));
             find(root);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "watch: " + t);
+            ModuleLog.error(TAG + "watch: " + t);
         }
     }
 
@@ -169,7 +169,7 @@ public final class GlassBubbleHook {
             Fills.hookGradients();
             ModuleLog.line(TAG + "hooked");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "install failed: " + t);
+            ModuleLog.error(TAG + "install failed: " + t);
         }
     }
 
@@ -436,7 +436,7 @@ public final class GlassBubbleHook {
                 lastTint = tintKey;
                 if ((restyle || tintChanged) && h.getChildCount() > 0) redrawRows(h.getChildAt(0));
             } catch (Throwable t) {
-                ModuleLog.once(TAG + "backdrop: " + t);
+                ModuleLog.errorOnce(TAG + "backdrop: " + t);
             }
             return true;
         }
@@ -585,7 +585,7 @@ public final class GlassBubbleHook {
                         ModuleLog.line(TAG + "backdrop drawn " + w + "x" + hh + " dark=" + dark);
                     }
                 } catch (Throwable t) {
-                    ModuleLog.once(TAG + "backdrop draw: " + t);
+                    ModuleLog.errorOnce(TAG + "backdrop draw: " + t);
                     restore();
                 }
             }
@@ -680,7 +680,7 @@ public final class GlassBubbleHook {
                     int n = hookCanvas();
                     ModuleLog.line(TAG + "canvas hooks on (" + n + ")");
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "canvas hooks: " + t);
+                    ModuleLog.error(TAG + "canvas hooks: " + t);
                 }
             } else {
                 for (XC_MethodHook.Unhook u : canvasHooks) {
@@ -740,7 +740,7 @@ public final class GlassBubbleHook {
                 }));
                 return 1;
             } catch (Throwable t) {
-                ModuleLog.line(TAG + name + ": " + t);
+                ModuleLog.error(TAG + name + ": " + t);
                 return 0;
             }
         }
@@ -767,7 +767,7 @@ public final class GlassBubbleHook {
             try {
                 XposedBridge.hookAllConstructors(LinearGradient.class, remember);
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "gradients: " + t);
+                ModuleLog.error(TAG + "gradients: " + t);
             }
         }
 

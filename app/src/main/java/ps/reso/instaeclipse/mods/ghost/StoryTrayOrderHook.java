@@ -322,7 +322,7 @@ public final class StoryTrayOrderHook {
             }
             return out;
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ resolve: " + t);
+            ModuleLog.error(TAG + "⚠️ resolve: " + t);
             return null;
         }
     }

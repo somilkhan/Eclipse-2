@@ -92,7 +92,7 @@ public class GhostPermanentViewHook {
                 try {
                     target = methods.get(0).getMethodInstance(classLoader);
                 } catch (Throwable t) {
-                    ModuleLog.line("(InstaEclipse | ViewOnceMedia) ❌ Could not resolve method: " + t);
+                    ModuleLog.error("(InstaEclipse | ViewOnceMedia) ❌ Could not resolve method: " + t);
                     return;
                 }
             }
@@ -107,7 +107,7 @@ public class GhostPermanentViewHook {
             ModuleLog.line("(InstaEclipse | ViewOnceMedia) ✅ hooked");
 
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | ViewOnceMedia) ❌ " + t);
+            ModuleLog.error("(InstaEclipse | ViewOnceMedia) ❌ " + t);
         }
     }
 

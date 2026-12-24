@@ -84,7 +84,7 @@ public class MaxUploadQualityHook {
             FeatureStatusTracker.setHooked("MaxUploadQuality");
             ModuleLog.line(TAG + "✅ hooked " + n + " method(s)");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ install – " + t);
+            ModuleLog.error(TAG + "❌ install – " + t);
             FeatureStatusTracker.setBroken("MaxUploadQuality");
         }
     }

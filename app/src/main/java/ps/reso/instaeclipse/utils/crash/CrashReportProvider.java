@@ -131,7 +131,7 @@ public class CrashReportProvider extends ContentProvider {
     private static void warn(String msg, @Nullable Throwable t) {
         android.util.Log.w("InstaEclipse", "[CrashReports] " + msg, t);
         try {
-            ps.reso.instaeclipse.utils.log.ModuleLog.line("(CrashReports) " + msg, t);
+            ps.reso.instaeclipse.utils.log.ModuleLog.error("(CrashReports) " + msg, t);
         } catch (Throwable ignored) {
             // Logging not initialised in this process (provider started without the activity).
         }

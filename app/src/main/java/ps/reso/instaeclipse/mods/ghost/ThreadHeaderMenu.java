@@ -87,7 +87,7 @@ final class ThreadHeaderMenu {
             lastEntries.put(a, m);
             return true;
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | ThreadMenu) ⚠️ add " + key + ": " + t);
+            ModuleLog.error("(InstaEclipse | ThreadMenu) ⚠️ add " + key + ": " + t);
             return false;
         }
     }
@@ -115,7 +115,7 @@ final class ThreadHeaderMenu {
                 if (btn.getParent() instanceof ViewGroup parent) parent.removeView(btn);
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | ThreadMenu) ⚠️ remove " + key + ": " + t);
+            ModuleLog.error("(InstaEclipse | ThreadMenu) ⚠️ remove " + key + ": " + t);
         }
     }
 
@@ -167,7 +167,7 @@ final class ThreadHeaderMenu {
                     });
             ModuleLog.line("(InstaEclipse | ThreadMenu) header long-press fallback installed");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | ThreadMenu) ⚠️ long-press install: " + t);
+            ModuleLog.error("(InstaEclipse | ThreadMenu) ⚠️ long-press install: " + t);
         }
     }
 
@@ -213,7 +213,7 @@ final class ThreadHeaderMenu {
             }
             menu.group(labels, null, pics, -1, which -> {
                 try { list.get(which).action().run(); }
-                catch (Throwable t) { ModuleLog.line("(InstaEclipse | ThreadMenu) ⚠️ action: " + t); }
+                catch (Throwable t) { ModuleLog.error("(InstaEclipse | ThreadMenu) ⚠️ action: " + t); }
             });
         }
         openMenu = new WeakReference<>(menu);
@@ -442,7 +442,7 @@ final class ThreadHeaderMenu {
                 ModuleLog.line("(InstaEclipse | ThreadMenu) button back after the chat was shown again");
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | ThreadMenu) ⚠️ restore: " + t);
+            ModuleLog.error("(InstaEclipse | ThreadMenu) ⚠️ restore: " + t);
         }
     }
 

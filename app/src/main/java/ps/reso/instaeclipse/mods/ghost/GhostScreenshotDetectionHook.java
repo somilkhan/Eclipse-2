@@ -79,7 +79,7 @@ public class GhostScreenshotDetectionHook {
                             return;
 
                         } catch (Throwable e) {
-                            ModuleLog.line("(InstaEclipse | ScreenshotBlock): ❌ Hook error: " + e.getMessage());
+                            ModuleLog.error("(InstaEclipse | ScreenshotBlock): ❌ Hook error: " + e.getMessage());
                             FeatureStatusTracker.setBroken("GhostScreenshot", String.valueOf(e));
                         }
                     }
@@ -88,7 +88,7 @@ public class GhostScreenshotDetectionHook {
             FeatureStatusTracker.setMissing("GhostScreenshot");
 
         } catch (Throwable e) {
-            ModuleLog.line("(InstaEclipse | ScreenshotBlock): ❌ Exception: " + e.getMessage());
+            ModuleLog.error("(InstaEclipse | ScreenshotBlock): ❌ Exception: " + e.getMessage());
         }
     }
 }

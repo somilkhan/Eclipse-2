@@ -50,7 +50,7 @@ final class ReelColor {
         } catch (Throwable t) {
             busy = false;
             nextAt = now + 10_000;
-            if (!logged) ModuleLog.line("(InstaEclipse | ReelSeekBar): reel colour not readable: " + t);
+            if (!logged) ModuleLog.error("(InstaEclipse | ReelSeekBar): reel colour not readable: " + t);
             logged = true;
         }
         return color;

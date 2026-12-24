@@ -113,7 +113,7 @@ public final class WallpaperCatalog {
                     return c;
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | Wallpaper) catalog fetch: " + t);
+                ModuleLog.error("(InstaEclipse | Wallpaper) catalog fetch: " + t);
             }
         }
         try {
@@ -121,7 +121,7 @@ public final class WallpaperCatalog {
                 return parse(new String(java.nio.file.Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Wallpaper) catalog cache: " + t);
+            ModuleLog.error("(InstaEclipse | Wallpaper) catalog cache: " + t);
         }
         return null;
     }

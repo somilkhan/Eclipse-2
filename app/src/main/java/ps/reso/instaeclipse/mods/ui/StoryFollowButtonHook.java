@@ -116,7 +116,7 @@ public final class StoryFollowButtonHook {
             out.add(bind);
             out.add(base);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ resolve: " + t);
+            ModuleLog.error(TAG + "⚠️ resolve: " + t);
             return null;
         }
         return out;
@@ -176,7 +176,7 @@ public final class StoryFollowButtonHook {
                 });
                 n++;
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ hook " + m.getName() + ": " + t);
+                ModuleLog.error(TAG + "⚠️ hook " + m.getName() + ": " + t);
             }
         }
         ModuleLog.line(TAG + "component binders hooked=" + n);

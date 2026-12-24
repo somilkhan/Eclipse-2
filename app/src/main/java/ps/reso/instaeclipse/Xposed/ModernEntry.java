@@ -52,7 +52,7 @@ public class ModernEntry extends XposedModule {
         // copy of us only sees the patch loader's class loader, not Instagram's code, so the
         // built-in one starts and this one stays out (no claim, no hooks).
         if (KnownInstagrams.patchedHost(param.getApplicationInfo()) && !KnownInstagrams.builtIn(self.sourceDir)) {
-            android.util.Log.i("InstaEclipse", "patched copy " + pkg + ": its built-in InstaEclipse starts, not this one");
+            if (ps.reso.instaeclipse.BuildConfig.VERBOSE_LOG) android.util.Log.i("InstaEclipse", "patched copy " + pkg + ": its built-in InstaEclipse starts, not this one");
             return;
         }
         // Two class loaders can still both get here (two built-in loads): only the first starts;
@@ -87,7 +87,7 @@ public class ModernEntry extends XposedModule {
             // Take its hooks back out so the installed code runs instead. If one won't come off,
             // running the installed code too would double them, so this start stays as it is.
             boolean back = bridge.rollBack();
-            Ota.log(back ? "update failed to start, rolled back to the installed code" : "update failed to start, couldn't roll back");
+            Ota.error(back ? "update failed to start, rolled back to the installed code" : "update failed to start, couldn't roll back");
             return !back;
         }
         return true;

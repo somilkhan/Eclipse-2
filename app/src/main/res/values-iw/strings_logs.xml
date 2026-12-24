@@ -29,4 +29,6 @@
     <string name="logs_save_failed">לא ניתן לשמור את היומן</string>
     <string name="logs_status_updated">עודכן · %1$s</string>
     <string name="logs_status_updated_only">עודכן</string>
+    <string name="logs_empty_release_title">לא נרשמו בעיות</string>
+    <string name="logs_empty_release_body">גרסה זו רושמת שגיאות בלבד. אם משהו משתבש באינסטגרם, זה יופיע כאן. הקש על רענון כדי לבדוק שוב.</string>
 </resources>

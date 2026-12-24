@@ -59,7 +59,7 @@ public final class XModuleResources {
             try {
                 createInstance(apkPath, null);
             } catch (Throwable t) {
-                ps.reso.instaeclipse.utils.log.ModuleLog.line("(InstaEclipse | Resources) preload failed: " + t);
+                ps.reso.instaeclipse.utils.log.ModuleLog.error("(InstaEclipse | Resources) preload failed: " + t);
             }
         }, "IE-ResPreload").start();
     }

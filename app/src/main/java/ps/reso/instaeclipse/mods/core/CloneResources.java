@@ -76,7 +76,7 @@ public final class CloneResources {
                     });
             ModuleLog.line("(InstaEclipse | Clone) ✅ views of " + packageName + " are also looked up under the original name");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Clone) ❌ resource lookup not hooked: " + t);
+            ModuleLog.error("(InstaEclipse | Clone) ❌ resource lookup not hooked: " + t);
         }
     }
 

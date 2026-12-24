@@ -79,7 +79,7 @@ public class ReelsBlurBarsHook {
         try {
             placeholder = layout.getMethod("getImagePlaceHolder");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ getImagePlaceHolder missing on " + layout.getName());
+            ModuleLog.error(TAG + "❌ getImagePlaceHolder missing on " + layout.getName());
             FeatureStatusTracker.setMissing("reelsBlurBars", "the reel cover was not found in this Instagram version");
             return;
         }
@@ -93,7 +93,7 @@ public class ReelsBlurBarsHook {
                     host.addView(new BackdropView(host.getContext(), cover));
                     FeatureStatusTracker.setHooked("reelsBlurBars");
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "attach failed: " + t);
+                    ModuleLog.error(TAG + "attach failed: " + t);
                 }
             }
         });
@@ -137,7 +137,7 @@ public class ReelsBlurBarsHook {
                     }
                 }
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "lookup failed: " + t);
+                ModuleLog.error(TAG + "lookup failed: " + t);
                 FeatureStatusTracker.lookupFailed();
             }
             if (name != null) DexKitCache.saveString(CACHE_KEY, name);
@@ -150,7 +150,7 @@ public class ReelsBlurBarsHook {
         try {
             return cl.loadClass(name);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + name + ": " + t);
+            ModuleLog.error(TAG + "❌ " + name + ": " + t);
             FeatureStatusTracker.lookupFailed();
             return null;
         }
@@ -164,7 +164,7 @@ public class ReelsBlurBarsHook {
                 if (md.isConstructor()) return md.getClassName();
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "marker lookup failed (" + marker + "): " + t);
+            ModuleLog.error(TAG + "marker lookup failed (" + marker + "): " + t);
         }
         return null;
     }

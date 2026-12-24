@@ -44,7 +44,7 @@ public final class RoundedFeedPostsHook {
             FeatureStatusTracker.setHooked("RoundedFeedPosts");
             ModuleLog.line("(InstaEclipse | RoundedPosts) ✅ hooked " + MEDIA_FRAME);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | RoundedPosts) ❌ " + t);
+            ModuleLog.error("(InstaEclipse | RoundedPosts) ❌ " + t);
         }
     }
 

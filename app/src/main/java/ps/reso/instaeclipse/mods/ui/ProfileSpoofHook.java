@@ -372,7 +372,7 @@ public final class ProfileSpoofHook {
                 }
             });
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "list arguments hook failed: " + t);
+            ModuleLog.error(TAG + "list arguments hook failed: " + t);
         }
     }
 
@@ -499,7 +499,7 @@ public final class ProfileSpoofHook {
             refreshNow();
             return true;
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "copy failed: " + t);
+            ModuleLog.error(TAG + "copy failed: " + t);
             return false;
         }
     }
@@ -586,7 +586,7 @@ public final class ProfileSpoofHook {
             });
             return true;
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ account tracking: " + t);
+            ModuleLog.error(TAG + "⚠️ account tracking: " + t);
             return false;
         }
     }
@@ -827,7 +827,7 @@ public final class ProfileSpoofHook {
             avatarPlus(root, d);
             noteBubble(root, d, color);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "top bar: " + t);
+            ModuleLog.error(TAG + "top bar: " + t);
         }
     }
 
@@ -1046,7 +1046,7 @@ public final class ProfileSpoofHook {
             };
             h.post(watch);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "mutual page lock failed: " + t);
+            ModuleLog.error(TAG + "mutual page lock failed: " + t);
         }
     }
 

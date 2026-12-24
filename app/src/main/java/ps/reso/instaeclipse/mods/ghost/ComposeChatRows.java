@@ -96,7 +96,7 @@ final class ComposeChatRows {
             ModuleLog.line(TAG + "✅ row lookup → " + visibleRows.getDeclaringClass().getName() + "." + visibleRows.getName());
             return true;
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ row lookup: " + t.getClass().getSimpleName());
+            ModuleLog.error(TAG + "❌ row lookup: " + t.getClass().getSimpleName());
             return false;
         }
     }

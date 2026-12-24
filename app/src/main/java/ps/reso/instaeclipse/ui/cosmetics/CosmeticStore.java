@@ -165,7 +165,7 @@ public final class CosmeticStore {
             try {
                 writeInstalled(ctx, all);
             } catch (IOException e) {
-                ModuleLog.line(TAG + "remove " + id + ": " + e);
+                ModuleLog.error(TAG + "remove " + id + ": " + e);
                 return;
             }
             deleteUnused(ctx, old, all.values());
@@ -199,7 +199,7 @@ public final class CosmeticStore {
                         }
                     }
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "installed.json: " + t);
+                    ModuleLog.error(TAG + "installed.json: " + t);
                 }
             }
             memo = Collections.unmodifiableMap(out);
@@ -345,7 +345,7 @@ public final class CosmeticStore {
             }
             ModuleLog.line(TAG + "installed " + it.id + " (" + it.kind + ", " + all + " bytes)");
         } catch (IOException | RuntimeException e) {
-            ModuleLog.line(TAG + "download " + it.id + ": " + e);
+            ModuleLog.error(TAG + "download " + it.id + ": " + e);
             throw e;
         } finally {
             if (packTmp != null) delete(packTmp);
@@ -617,7 +617,7 @@ public final class CosmeticStore {
             }
             return out;
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "pack " + it.id + ": " + t);
+            ModuleLog.error(TAG + "pack " + it.id + ": " + t);
             return null;
         }
     }

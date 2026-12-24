@@ -101,7 +101,7 @@ public final class WallpaperBrowser {
         try {
             new WallpaperBrowser(act, onChanged).open();
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Wallpaper) page: " + t);
+            ModuleLog.error("(InstaEclipse | Wallpaper) page: " + t);
         }
     }
 
@@ -605,10 +605,10 @@ public final class WallpaperBrowser {
             } catch (InterruptedIOException c) {
                 err = -1;
             } catch (SecurityException bad) {
-                ModuleLog.line("(InstaEclipse | Wallpaper) " + e.id + ": " + bad.getMessage());
+                ModuleLog.error("(InstaEclipse | Wallpaper) " + e.id + ": " + bad.getMessage());
                 err = R.string.wp_download_bad;
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | Wallpaper) download " + e.id + ": " + t);
+                ModuleLog.error("(InstaEclipse | Wallpaper) download " + e.id + ": " + t);
                 err = cancel.get() ? -1 : R.string.wp_download_failed;
             }
             final int error = err;

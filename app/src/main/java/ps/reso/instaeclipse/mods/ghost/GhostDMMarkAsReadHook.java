@@ -62,7 +62,7 @@ public class GhostDMMarkAsReadHook {
                     a.runOnUiThread(() -> registerOnHeaderVisible(a));
                 });
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | GhostMarkRead) ⚠️ hook " + act + ": " + t);
+                ModuleLog.error("(InstaEclipse | GhostMarkRead) ⚠️ hook " + act + ": " + t);
             }
         }
         try {
@@ -101,7 +101,7 @@ public class GhostDMMarkAsReadHook {
                 }
             });
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse): Ghost hook failed: " + t.getMessage());
+            ModuleLog.error("(InstaEclipse): Ghost hook failed: " + t.getMessage());
         }
     }
 
@@ -168,7 +168,7 @@ public class GhostDMMarkAsReadHook {
                     }
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | GhostMarkRead) ⚠️ refresh: " + t);
+                ModuleLog.error("(InstaEclipse | GhostMarkRead) ⚠️ refresh: " + t);
             }
         });
     }
@@ -408,7 +408,7 @@ public class GhostDMMarkAsReadHook {
             }
             ps.reso.instaeclipse.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_toast_seen_sent), Toast.LENGTH_SHORT).show();
         } catch (Exception e) {
-            ModuleLog.line("(InstaEclipse): mark as read failed: " + e);
+            ModuleLog.error("(InstaEclipse): mark as read failed: " + e);
         }
     }
 

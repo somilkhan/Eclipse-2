@@ -224,7 +224,7 @@ public class HideReelsItemsHook {
                 if (!StringTables.withoutTables(List.of(md)).isEmpty()) out.add(md.getClassName());
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ " + typeName + " lookup failed: " + t.getMessage());
+            ModuleLog.error(TAG + "⚠️ " + typeName + " lookup failed: " + t.getMessage());
         }
         return out;
     }
@@ -245,7 +245,7 @@ public class HideReelsItemsHook {
                     } catch (Throwable ignored) {}
                 }
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ query failed: " + t.getMessage());
+                ModuleLog.error(TAG + "⚠️ query failed: " + t.getMessage());
             }
             if (!out.isEmpty()) break;
         }
@@ -274,7 +274,7 @@ public class HideReelsItemsHook {
                     XposedBridge.hookMethod(m, hook);
                     n++;
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "⚠️ hook failed " + c.getName() + "." + m.getName() + ": " + t.getMessage());
+                    ModuleLog.error(TAG + "⚠️ hook failed " + c.getName() + "." + m.getName() + ": " + t.getMessage());
                 }
             }
         }

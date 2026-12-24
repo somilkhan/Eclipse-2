@@ -90,7 +90,7 @@ public class GhostTypingIndicatorHook {
                         return;
 
                     } catch (Throwable e) {
-                        ModuleLog.line("(InstaEclipse | TypingBlock): ❌ Hook error: " + e.getMessage());
+                        ModuleLog.error("(InstaEclipse | TypingBlock): ❌ Hook error: " + e.getMessage());
                         FeatureStatusTracker.setBroken("GhostTyping", String.valueOf(e));
                     }
                 }
@@ -100,7 +100,7 @@ public class GhostTypingIndicatorHook {
             FeatureStatusTracker.setMissing("GhostTyping");
 
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | TypingBlock): ❌ Exception: " + t.getMessage());
+            ModuleLog.error("(InstaEclipse | TypingBlock): ❌ Exception: " + t.getMessage());
         }
     }
 }

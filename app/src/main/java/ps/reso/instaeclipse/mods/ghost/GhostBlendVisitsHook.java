@@ -72,7 +72,7 @@ public final class GhostBlendVisitsHook {
             ModuleLog.line(TAG + "✅ Hooked " + target.getDeclaringClass().getName() + "." + target.getName()
                     + " (boolArg=" + boolIndex + ")");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t.getMessage());
+            ModuleLog.error(TAG + "❌ " + t.getMessage());
             FeatureStatusTracker.setBroken("HideBlendVisits", String.valueOf(t));
         }
     }

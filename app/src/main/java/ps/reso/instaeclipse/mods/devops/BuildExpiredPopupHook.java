@@ -103,7 +103,7 @@ public class BuildExpiredPopupHook {
                         }
                     });
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "⚠️ early execStartActivity hook: " + t);
+                    ModuleLog.error(TAG + "⚠️ early execStartActivity hook: " + t);
                 }
                 try {
                     XposedBridge.hookAllMethods(Instrumentation.class, "callActivityOnCreate", new XC_MethodHook() {
@@ -127,7 +127,7 @@ public class BuildExpiredPopupHook {
                         }
                     });
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "⚠️ early callActivityOnCreate hook: " + t);
+                    ModuleLog.error(TAG + "⚠️ early callActivityOnCreate hook: " + t);
                 }
             }
         }
@@ -171,7 +171,7 @@ public class BuildExpiredPopupHook {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ install: " + t);
+            ModuleLog.error(TAG + "❌ install: " + t);
         } finally {
             waitingCache = false;
         }

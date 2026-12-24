@@ -82,7 +82,7 @@ public class GhostViewOnceHook {
                 return true;
             }
         } catch (Throwable e) {
-            ModuleLog.line("(InstaEclipse | ViewOnce): ❌ Exception (" + tag + "): " + e.getMessage());
+            ModuleLog.error("(InstaEclipse | ViewOnce): ❌ Exception (" + tag + "): " + e.getMessage());
             FeatureStatusTracker.setBroken("GhostViewOnce", String.valueOf(e));
         }
         return false;

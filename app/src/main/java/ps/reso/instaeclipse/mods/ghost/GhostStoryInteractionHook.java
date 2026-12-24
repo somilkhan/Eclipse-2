@@ -103,7 +103,7 @@ public final class GhostStoryInteractionHook {
             ModuleLog.line(TAG + "✅ Hooked " + builder.getDeclaringClass().getName() + "." + builder.getName()
                     + " + setter " + setter.getDeclaringClass().getName() + "." + setter.getName());
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t.getMessage());
+            ModuleLog.error(TAG + "❌ " + t.getMessage());
             FeatureStatusTracker.setBroken("StorySeenAfterInteraction", String.valueOf(t));
         }
     }

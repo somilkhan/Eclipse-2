@@ -53,7 +53,7 @@ public class ReadReceiptWhitelist {
                 map.put(k, o.optString(k, ""));
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | ReadReceipts) load failed: " + t);
+            ModuleLog.error("(InstaEclipse | ReadReceipts) load failed: " + t);
         }
     }
 
@@ -66,7 +66,7 @@ public class ReadReceiptWhitelist {
             // temp file + rename: a crash mid-write keeps the previous version intact
             ps.reso.instaeclipse.utils.core.AtomicFiles.write(f, o.toString());
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | ReadReceipts) save failed: " + t);
+            ModuleLog.error("(InstaEclipse | ReadReceipts) save failed: " + t);
         }
     }
 

@@ -77,7 +77,7 @@ public class StoryCache {
                 cache.add(new Entry(o.optString("id"), o.optString("author"), o.optString("url"),
                         o.optBoolean("video"), o.optString("path"), o.optLong("at"), o.optLong("expiringAt")));
             }
-        } catch (Throwable t) { ModuleLog.line("(InstaEclipse | StoryCache) load failed: " + t); }
+        } catch (Throwable t) { ModuleLog.error("(InstaEclipse | StoryCache) load failed: " + t); }
         prune();
     }
 
@@ -94,7 +94,7 @@ public class StoryCache {
             }
             // temp file + rename: a crash mid-write keeps the previous version intact
             ps.reso.instaeclipse.utils.core.AtomicFiles.write(f, arr.toString());
-        } catch (Throwable t) { ModuleLog.line("(InstaEclipse | StoryCache) save failed: " + t); }
+        } catch (Throwable t) { ModuleLog.error("(InstaEclipse | StoryCache) save failed: " + t); }
     }
 
     /** Drops entries older than 24h, then oldest-first while over the size cap; deletes their files. */
@@ -169,7 +169,7 @@ public class StoryCache {
                 prune();
             }
             ModuleLog.line("(InstaEclipse | StoryCache) cached story " + ps.reso.instaeclipse.utils.log.LogRedact.id(id) + " by " + ps.reso.instaeclipse.utils.log.LogRedact.id(author));
-        } catch (Throwable t) { ModuleLog.line("(InstaEclipse | StoryCache) capture failed: " + t); }
+        } catch (Throwable t) { ModuleLog.error("(InstaEclipse | StoryCache) capture failed: " + t); }
     }
 
     private static boolean download(String urlStr, File out) {
@@ -185,7 +185,7 @@ public class StoryCache {
             }
             return out.length() > 0;
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | StoryCache) download failed: " + t);
+            ModuleLog.error("(InstaEclipse | StoryCache) download failed: " + t);
             //noinspection ResultOfMethodCallIgnored
             out.delete();
             return false;

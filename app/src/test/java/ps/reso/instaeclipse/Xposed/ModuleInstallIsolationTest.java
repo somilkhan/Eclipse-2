@@ -83,7 +83,7 @@ public class ModuleInstallIsolationTest {
             if (l.startsWith("} catch")) {
                 for (int j = i + 1; j < lines.size() && j < i + 4; j++) {
                     String log = lines.get(j).trim();
-                    if (log.contains("ModuleLog.line")) return log;
+                    if ((log.contains("ModuleLog.line") || log.contains("ModuleLog.error"))) return log;
                 }
                 break;
             }
@@ -194,7 +194,7 @@ public class ModuleInstallIsolationTest {
             if (l.contains("ModalActivity")) break;
             if (l.startsWith("} catch")) {
                 for (int j = i + 1; j < lines.size() && j < i + 4; j++) {
-                    if (lines.get(j).contains("ModuleLog.line")) log = lines.get(j).trim();
+                    if ((lines.get(j).contains("ModuleLog.line") || lines.get(j).contains("ModuleLog.error"))) log = lines.get(j).trim();
                 }
                 break;
             }

@@ -78,7 +78,7 @@ public final class CurrentConversation {
                 });
                 hooked++;
             }
-        } catch (Throwable failure) { status("fragment lifecycle unavailable"); }
+        } catch (Throwable failure) { statusError("fragment lifecycle unavailable"); }
         ModuleLog.line("(InstaEclipse | Conversation) lifecycle dispatchers resolved=" + hooked);
         // igThreadIgid is also an ephemeral-removal path in this build. It is telemetry only:
         // neither a true boolean nor a background store callback proves a foreground conversation.
@@ -95,7 +95,7 @@ public final class CurrentConversation {
                     }
                 });
             }
-        } catch (Throwable ignored) { status("igThreadIgid telemetry unavailable"); }
+        } catch (Throwable ignored) { statusError("igThreadIgid telemetry unavailable"); }
     }
     /** Called with the actual attach receiver: currentApplication may still be null at attach. */
     public static synchronized void registerApplication(Application application) {
@@ -362,5 +362,10 @@ public final class CurrentConversation {
     private static Snapshot unresolved(String reason) { state.invalidate(); status(reason); return null; }
     private static void status(String status) {
         if (!status.equals(lastStatus)) { lastStatus = status; ModuleLog.line("(InstaEclipse | Conversation) " + status); }
+    }
+
+    /** A caught failure: written also in the release build. */
+    private static void statusError(String status) {
+        if (!status.equals(lastStatus)) { lastStatus = status; ModuleLog.error("(InstaEclipse | Conversation) " + status); }
     }
 }

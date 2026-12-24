@@ -130,7 +130,7 @@ public class CaptionCopyContextMenuHook {
         try {
             installActivityTracker();
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Caption) ⚠️ activity tracker failed, copy dialog may not open: " + t);
+            ModuleLog.error("(InstaEclipse | Caption) ⚠️ activity tracker failed, copy dialog may not open: " + t);
         }
 
         loadMediaOptionEnum(classLoader);
@@ -143,7 +143,7 @@ public class CaptionCopyContextMenuHook {
         try {
             installReelLabelOverrideHook(bridge, classLoader);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Caption) ❌ installReelLabelOverrideHook: " + t);
+            ModuleLog.error("(InstaEclipse | Caption) ❌ installReelLabelOverrideHook: " + t);
         }
     }
 
@@ -206,7 +206,7 @@ public class CaptionCopyContextMenuHook {
             }
             for (Object v : values) if (enumName(v).equals("COPY_LINK")) copyLinkOptionForLabels = v;
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Caption) ❌ loadMediaOptionEnum: " + t);
+            ModuleLog.error("(InstaEclipse | Caption) ❌ loadMediaOptionEnum: " + t);
         }
     }
 
@@ -265,7 +265,7 @@ public class CaptionCopyContextMenuHook {
                     ? "(InstaEclipse | Caption) ✅ caption via hashed accessor"
                     : "(InstaEclipse | Caption) ❌ captionGetter not found");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Caption) ❌ resolveCaptionGetter: " + t);
+            ModuleLog.error("(InstaEclipse | Caption) ❌ resolveCaptionGetter: " + t);
         }
     }
 
@@ -309,7 +309,7 @@ public class CaptionCopyContextMenuHook {
             String text = IgModels.readString(captionObj, "text");
             return text != null && !text.isEmpty() ? text : bestCaptionString(captionObj);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Caption) ❌ extractCaptionText: " + t);
+            ModuleLog.error("(InstaEclipse | Caption) ❌ extractCaptionText: " + t);
             return null;
         }
     }
@@ -350,7 +350,7 @@ public class CaptionCopyContextMenuHook {
             }
             return bestVal;
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Caption) ❌ extractCaptionText: " + t);
+            ModuleLog.error("(InstaEclipse | Caption) ❌ extractCaptionText: " + t);
             return null;
         }
     }
@@ -457,7 +457,7 @@ public class CaptionCopyContextMenuHook {
             resolveEnumNormalValue(addButtonMethod);
 
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Caption) ❌ findCreatorClassAndAddButtonMethod: " + t);
+            ModuleLog.error("(InstaEclipse | Caption) ❌ findCreatorClassAndAddButtonMethod: " + t);
         }
     }
 
@@ -554,7 +554,7 @@ public class CaptionCopyContextMenuHook {
                     }
                     ps.reso.instaeclipse.mods.ui.MenuIcons.fixSoon();
                 } catch (Throwable t) {
-                    ModuleLog.line("(InstaEclipse | Caption) ❌ addButton invoke failed: " + t);
+                    ModuleLog.error("(InstaEclipse | Caption) ❌ addButton invoke failed: " + t);
                 } finally {
                     sAddingCaptionRow.set(false);
                 }
@@ -611,7 +611,7 @@ public class CaptionCopyContextMenuHook {
                     XposedBridge.hookMethod(m, clickHook);
                     hooked.add(m);
                 } catch (Throwable t) {
-                    ModuleLog.line("(InstaEclipse | Caption) ❌ Failed to hook click candidate: " + t);
+                    ModuleLog.error("(InstaEclipse | Caption) ❌ Failed to hook click candidate: " + t);
                 }
             }
 
@@ -622,7 +622,7 @@ public class CaptionCopyContextMenuHook {
             }
 
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Caption) ❌ installClickHandlerHook: " + t);
+            ModuleLog.error("(InstaEclipse | Caption) ❌ installClickHandlerHook: " + t);
         }
     }
 
@@ -648,7 +648,7 @@ public class CaptionCopyContextMenuHook {
                     if (needSelect) patched.add(selectTextOptionValue);
                     param.setResult(patched);
                 } catch (Throwable t) {
-                    ModuleLog.line("(InstaEclipse | Caption) ❌ allowlist patch failed: " + t);
+                    ModuleLog.error("(InstaEclipse | Caption) ❌ allowlist patch failed: " + t);
                 }
             }
         };
@@ -681,7 +681,7 @@ public class CaptionCopyContextMenuHook {
             XposedBridge.hookMethod(target, allowlistHook);
 
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Caption) ❌ installAllowlistPatchHook: " + t);
+            ModuleLog.error("(InstaEclipse | Caption) ❌ installAllowlistPatchHook: " + t);
         }
     }
 
@@ -716,7 +716,7 @@ public class CaptionCopyContextMenuHook {
                         }
                     }
                 } catch (Throwable t) {
-                    ModuleLog.line("(InstaEclipse | Caption) ❌ reel options-list patch failed: " + t);
+                    ModuleLog.error("(InstaEclipse | Caption) ❌ reel options-list patch failed: " + t);
                 }
             }
         };
@@ -745,7 +745,7 @@ public class CaptionCopyContextMenuHook {
             DexKitCache.saveMethod("ReelOptionsListBuilder", target);
 
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Caption) ❌ installReelOptionsListPatch: " + t);
+            ModuleLog.error("(InstaEclipse | Caption) ❌ installReelOptionsListPatch: " + t);
         }
     }
 
@@ -851,7 +851,7 @@ public class CaptionCopyContextMenuHook {
                 DexKitCache.saveMethods("ReelRowBuilders", hooked);
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Caption) ❌ installReelLabelOverrideHook discovery: " + t);
+            ModuleLog.error("(InstaEclipse | Caption) ❌ installReelLabelOverrideHook discovery: " + t);
         }
     }
 
@@ -878,7 +878,7 @@ public class CaptionCopyContextMenuHook {
                 }
             });
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Caption) ⚠️ reel label resolver: " + t);
+            ModuleLog.error("(InstaEclipse | Caption) ⚠️ reel label resolver: " + t);
         }
     }
 
@@ -957,7 +957,7 @@ public class CaptionCopyContextMenuHook {
                     args[titleIdx] = I18n.t(ctx, extraLabel != null ? extraLabel : R.string.ig_caption_copy_menu_item);
                     ps.reso.instaeclipse.mods.ui.MenuIcons.fixSoon();
                 } catch (Throwable t) {
-                    ModuleLog.line("(InstaEclipse | Caption) ❌ reel label override (builder): " + t);
+                    ModuleLog.error("(InstaEclipse | Caption) ❌ reel label override (builder): " + t);
                 }
             }
         };
@@ -1009,7 +1009,7 @@ public class CaptionCopyContextMenuHook {
             } else if (translate) translateCaption(ctx, caption.trim());
             else showCopyPopup(ctx, caption.trim());
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Caption) ❌ onOptionClicked: " + t);
+            ModuleLog.error("(InstaEclipse | Caption) ❌ onOptionClicked: " + t);
         }
     }
 
@@ -1040,7 +1040,7 @@ public class CaptionCopyContextMenuHook {
                                 .translate(ctx, which == 1 ? withoutTags : caption))
                         .show();
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | Caption) translate chooser: " + t);
+                ModuleLog.error("(InstaEclipse | Caption) translate chooser: " + t);
                 ps.reso.instaeclipse.utils.core.TextTranslator.translate(ctx, caption);
             }
         });
@@ -1206,7 +1206,7 @@ public class CaptionCopyContextMenuHook {
                 dlg.choicesWithIcons(labels.toArray(new CharSequence[0]), icons, -1, which -> actions.get(which).run());
                 dlg.show();
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | Caption) ❌ Popup: " + t);
+                ModuleLog.error("(InstaEclipse | Caption) ❌ Popup: " + t);
             }
         });
     }
@@ -1222,7 +1222,7 @@ public class CaptionCopyContextMenuHook {
                                 Toast.LENGTH_SHORT).show());
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Caption) ❌ Copy: " + t);
+            ModuleLog.error("(InstaEclipse | Caption) ❌ Copy: " + t);
         }
     }
 

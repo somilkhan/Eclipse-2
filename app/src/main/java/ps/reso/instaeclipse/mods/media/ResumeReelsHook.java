@@ -216,7 +216,7 @@ public class ResumeReelsHook {
             FeatureStatusTracker.setHooked("ResumeReels");
         } catch (Throwable t) {
             FeatureStatusTracker.setBroken(STATUS, String.valueOf(t));
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
         }
     }
 
@@ -342,7 +342,7 @@ public class ResumeReelsHook {
             });
             ModuleLog.line(TAG + "✅ tab hooks " + viewer.getName() + "." + navAway.getName() + " / " + navTo.getName());
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ tab hooks: " + t);
+            ModuleLog.error(TAG + "❌ tab hooks: " + t);
         }
     }
 
@@ -380,7 +380,7 @@ public class ResumeReelsHook {
             if (!loggedLost) { loggedLost = true; ModuleLog.line(TAG + "reel you left is no longer in the Reels list (Instagram loaded a new one)"); }
         } catch (Throwable t) {
             leftReelId = null;
-            ModuleLog.line(TAG + "restore failed: " + t);
+            ModuleLog.error(TAG + "restore failed: " + t);
         }
     }
 
@@ -464,7 +464,7 @@ public class ResumeReelsHook {
             m = found.get(0).getMethodInstance(cl);
             if (onClass != null) m = onClass.getDeclaredMethod(m.getName(), m.getParameterTypes());
         } catch (Throwable t) {
-            ModuleLog.line(TAG + key + ": " + t);
+            ModuleLog.error(TAG + key + ": " + t);
             return null;
         }
         DexKitCache.saveMethod(key, m);

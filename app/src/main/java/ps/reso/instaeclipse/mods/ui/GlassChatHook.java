@@ -181,9 +181,9 @@ public final class GlassChatHook {
                         + ", layout " + (layout != null ? layout.getName() : "-")
                         + ", done " + (completed != null ? completed.getName() : "-") + ")");
             } catch (ClassNotFoundException e) {
-                ModuleLog.line(TAG + "message list follow: no " + LM.substring(LM.lastIndexOf('.') + 1));
+                ModuleLog.error(TAG + "message list follow: no " + LM.substring(LM.lastIndexOf('.') + 1));
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ message list follow: " + t);
+                ModuleLog.error(TAG + "⚠️ message list follow: " + t);
             }
         }
 
@@ -314,7 +314,7 @@ public final class GlassChatHook {
                     ModuleLog.line(TAG + "newest message ended " + over + "px below the visible chat, scrolled it up");
                 }
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ message list follow: " + t);
+                ModuleLog.error(TAG + "⚠️ message list follow: " + t);
             }
         }
     }
@@ -413,7 +413,7 @@ public final class GlassChatHook {
                         try {
                             found = resolve(bridge, cl);
                         } catch (Throwable e) {
-                            ModuleLog.line(TAG + "compose header tint: lookup failed: " + e);
+                            ModuleLog.error(TAG + "compose header tint: lookup failed: " + e);
                         }
                         if (found != null) {
                             save(found);
@@ -423,13 +423,13 @@ public final class GlassChatHook {
                         if (found != null) hook(cl, found);
                         else ModuleLog.line(TAG + "compose header tint: IG 459 names not found either, no colour helper on this Instagram");
                     } catch (Throwable e) {
-                        ModuleLog.line(TAG + "compose header tint: " + e);
+                        ModuleLog.error(TAG + "compose header tint: " + e);
                     }
                 }, "InstaEclipse-HeaderTint");
                 t.setPriority(Thread.NORM_PRIORITY - 1);
                 t.start();
             } catch (Throwable e) {
-                ModuleLog.line(TAG + "compose header tint: " + e);
+                ModuleLog.error(TAG + "compose header tint: " + e);
             }
         }
 
@@ -648,7 +648,7 @@ public final class GlassChatHook {
                 ModuleLog.line(TAG + "compose header tint hook on " + s.helper.getDeclaringClass().getName()
                         + "." + s.helper.getName() + ", shadow off in " + shadows + " drawers");
             } catch (Throwable e) {
-                ModuleLog.line(TAG + "compose header tint: hook failed: " + e);
+                ModuleLog.error(TAG + "compose header tint: hook failed: " + e);
             }
         }
 
@@ -760,7 +760,7 @@ public final class GlassChatHook {
                 });
                 ModuleLog.line(TAG + "compose header fills hooked (" + rc.getSimpleName() + " drawRoundRect/drawRect)");
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ compose header fills: " + t);
+                ModuleLog.error(TAG + "⚠️ compose header fills: " + t);
             }
         }
 
@@ -917,7 +917,7 @@ public final class GlassChatHook {
             }
             find(root);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ watch: " + t);
+            ModuleLog.error(TAG + "⚠️ watch: " + t);
         }
     }
 
@@ -950,7 +950,7 @@ public final class GlassChatHook {
             }
             c.keep();
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ find: " + t);
+            ModuleLog.error(TAG + "⚠️ find: " + t);
         }
     }
 
@@ -1951,7 +1951,7 @@ public final class GlassChatHook {
                 l.setAccessible(true);
                 if (l.get(info) == null) return false;
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "insets listener unknown: " + t);
+                ModuleLog.error(TAG + "insets listener unknown: " + t);
             }
             ModuleLog.line(TAG + "page has its own insets listener, header not lifted");
             return true;
@@ -2063,7 +2063,7 @@ public final class GlassChatHook {
                     if (target != null && target.isShown()) target.invalidate();
                 }
             } catch (Throwable t) {
-                ModuleLog.once(TAG + "⚠️ " + t);
+                ModuleLog.errorOnce(TAG + "⚠️ " + t);
             }
             return true;
         }
@@ -2107,7 +2107,7 @@ public final class GlassChatHook {
                 chats.values().remove(this);
                 ModuleLog.line(TAG + "off, chat put back");
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ restore: " + t);
+                ModuleLog.error(TAG + "⚠️ restore: " + t);
             }
         }
     }
@@ -2330,7 +2330,7 @@ public final class GlassChatHook {
                 } catch (Throwable t) {
                     if (!failedLogged) {
                         failedLogged = true;
-                        ModuleLog.line(TAG + "⚠️ capsule: " + t);
+                        ModuleLog.error(TAG + "⚠️ capsule: " + t);
                     }
                 } finally {
                     drawing = false;
@@ -2370,7 +2370,7 @@ public final class GlassChatHook {
                     fx = GlassLook.effect(p, density, lens ? lensShader : null);
                 } catch (Throwable t) {
                     GlassLook.broken = true;
-                    ModuleLog.line(TAG + "⚠️ lens: " + t);
+                    ModuleLog.error(TAG + "⚠️ lens: " + t);
                     return false;
                 }
                 blur.setRenderEffect(fx);

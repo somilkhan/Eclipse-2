@@ -132,14 +132,14 @@ public final class CompanionSync {
                         ps.reso.instaeclipse.mods.ui.theme.IgThemeEngine.invalidate();
                         ps.reso.instaeclipse.mods.ui.theme.IgThemeHook.refreshCurrentActivity();
                     } catch (Throwable t) {
-                        ModuleLog.line("(InstaEclipse) Sync: theme refresh failed: " + t);
+                        ModuleLog.error("(InstaEclipse) Sync: theme refresh failed: " + t);
                     }
                 });
             }
             ModuleLog.line("(InstaEclipse) Sync: applied " + applied + " setting(s) changed in the companion app");
             return true;
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse) Sync: companion pull failed: " + t);
+            ModuleLog.error("(InstaEclipse) Sync: companion pull failed: " + t);
             return false;
         }
     }
@@ -194,7 +194,7 @@ public final class CompanionSync {
             refused(context, denied, "read settings from");
             return null;
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse) Sync: companion pull via provider unavailable: " + t.getClass().getSimpleName());
+            ModuleLog.error("(InstaEclipse) Sync: companion pull via provider unavailable: " + t.getClass().getSimpleName());
             return null;
         }
     }
@@ -266,7 +266,7 @@ public final class CompanionSync {
         } catch (Throwable t) {
             // Companion not installed / too old (no provider): the ACTION_REQUEST_PREFS reply
             // still syncs when the companion is opened while Instagram is running.
-            ModuleLog.line("(InstaEclipse) Sync: companion push failed: " + t);
+            ModuleLog.error("(InstaEclipse) Sync: companion push failed: " + t);
         }
     }
 
@@ -330,7 +330,7 @@ public final class CompanionSync {
                     : ps.reso.instaeclipse.R.string.ig_sync_denied_untrusted);
             ps.reso.instaeclipse.utils.toast.IeToast.makeText(screen, text, android.widget.Toast.LENGTH_LONG).show();
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse) Sync: notice not shown: " + t);
+            ModuleLog.error("(InstaEclipse) Sync: notice not shown: " + t);
         }
         return true;
     }

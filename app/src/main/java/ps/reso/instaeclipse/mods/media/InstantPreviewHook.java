@@ -73,14 +73,14 @@ public class InstantPreviewHook {
                         FeedVideoDownloadHook.mainHandler.post(() -> show(act, run, self, args, shot));
                         p.setResult(unit(cl));
                     } catch (Throwable t) {
-                        ModuleLog.line(TAG + "⚠️ hold: " + t);
+                        ModuleLog.error(TAG + "⚠️ hold: " + t);
                     }
                 }
             });
             FeatureStatusTracker.setHooked("InstantsPreview");
             ModuleLog.line(TAG + "✅ capture step hooked");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ install: " + t);
+            ModuleLog.error(TAG + "⚠️ install: " + t);
             FeatureStatusTracker.setBroken(STATUS);
         }
     }
@@ -105,7 +105,7 @@ public class InstantPreviewHook {
                 if (bind(c)) return c;
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ search: " + t);
+            ModuleLog.error(TAG + "⚠️ search: " + t);
         }
         return null;
     }
@@ -161,7 +161,7 @@ public class InstantPreviewHook {
             dlg.show();
         } catch (Throwable t) {
             // Never send a photo the user could not look at.
-            ModuleLog.line(TAG + "⚠️ dialog: " + t);
+            ModuleLog.error(TAG + "⚠️ dialog: " + t);
             drop(run, step, args);
         }
     }
@@ -191,7 +191,7 @@ public class InstantPreviewHook {
             XposedBridge.invokeOriginalMethod(run, step, args);
             ModuleLog.line(TAG + "sent");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ send: " + t);
+            ModuleLog.error(TAG + "⚠️ send: " + t);
         }
     }
 
@@ -211,12 +211,12 @@ public class InstantPreviewHook {
             XposedBridge.invokeOriginalMethod(run, step, args);
             ModuleLog.line(TAG + "cancelled");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ cancel: " + t);
+            ModuleLog.error(TAG + "⚠️ cancel: " + t);
         } finally {
             try {
                 if (original != null) captured.set(owner, original);
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "⚠️ restore: " + t);
+                ModuleLog.error(TAG + "⚠️ restore: " + t);
             }
         }
         releaseStill(original, step);
@@ -242,7 +242,7 @@ public class InstantPreviewHook {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ release: " + t);
+            ModuleLog.error(TAG + "⚠️ release: " + t);
         }
     }
 }

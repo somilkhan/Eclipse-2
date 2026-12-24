@@ -195,7 +195,7 @@ public final class ProfileDownloadAll {
                                 if (tickFailure != null) {
                                     busy = false;
                                     try { dlg.dismiss(); } catch (Throwable ignored) { }
-                                    ModuleLog.line(TAG + "tick failed: " + tickFailure);
+                                    ModuleLog.error(TAG + "tick failed: " + tickFailure);
                                     return;
                                 }
                                 if (a.isFinishing() || a.isDestroyed() || !grid.isAttachedToWindow()) { busy = false; dlg.dismiss(); return; }
@@ -219,7 +219,7 @@ public final class ProfileDownloadAll {
                                 // Never crash the main looper, and never leave the collector stuck on.
                                 busy = false;
                                 try { dlg.dismiss(); } catch (Throwable ignored) { }
-                                ModuleLog.line(TAG + "tick failed: " + t);
+                                ModuleLog.error(TAG + "tick failed: " + t);
                             }
                         });
                     });
@@ -227,7 +227,7 @@ public final class ProfileDownloadAll {
                     // Never crash the main looper, and never leave the collector stuck on.
                     busy = false;
                     try { dlg.dismiss(); } catch (Throwable ignored) { }
-                    ModuleLog.line(TAG + "tick failed: " + t);
+                    ModuleLog.error(TAG + "tick failed: " + t);
                 }
             }
         };
@@ -282,7 +282,7 @@ public final class ProfileDownloadAll {
                     else for (SelectedMediaDownloads.Captured child : c.children)
                         SelectedMediaDownloads.start(a, child, child.video != null, true);
                 } catch (Throwable t) {
-                    ModuleLog.line(TAG + "skip: " + t.getClass().getSimpleName());
+                    ModuleLog.error(TAG + "skip: " + t.getClass().getSimpleName());
                 }
                 if (last) { downloading = false; busy = false; }
             }, i * SPACING_MS);

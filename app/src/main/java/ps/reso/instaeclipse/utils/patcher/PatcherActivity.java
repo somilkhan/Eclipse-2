@@ -1199,7 +1199,7 @@ public final class PatcherActivity extends SubScreenActivity {
             return;
         } catch (RuntimeException e) {
             // No app shows folders that way: the Downloads list is the next best.
-            ModuleLog.line("[patcher] could not open the copy's folder", e);
+            ModuleLog.error("[patcher] could not open the copy's folder", e);
         }
         Ui.start(this, new Intent(android.app.DownloadManager.ACTION_VIEW_DOWNLOADS)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
@@ -1509,7 +1509,7 @@ public final class PatcherActivity extends SubScreenActivity {
                 }
             } catch (Throwable e) {
                 // The real reason: space, memory, or Android's own words (not "no space" for all).
-                ModuleLog.line("[patcher] could not hand the patched Instagram to Android", e);
+                ModuleLog.error("[patcher] could not hand the patched Instagram to Android", e);
                 InstallProblem problem = InstallProblem.ofHandOver(e);
                 flow.logLine("Install hand-over failed: " + problem.kind + " | " + problem.detail);
                 flow.onResult(problem);
@@ -1682,7 +1682,7 @@ public final class PatcherActivity extends SubScreenActivity {
                 getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(KEY_BACKED_UP, key.sha256()).apply();
                 ok = true;
             } catch (IOException | RuntimeException e) {
-                ModuleLog.line("[patcher] could not back up the key", e);
+                ModuleLog.error("[patcher] could not back up the key", e);
             }
             boolean done = ok;
             runOnUiThread(() -> {
@@ -1700,7 +1700,7 @@ public final class PatcherActivity extends SubScreenActivity {
                 key = PatchKey.read(in, password);
                 if (PatchKey.SHARED_SHA256.equals(key.sha256())) throw new IOException("this key is public");
             } catch (IOException | RuntimeException e) {
-                ModuleLog.line("[patcher] could not read the key backup", e);
+                ModuleLog.error("[patcher] could not read the key backup", e);
             }
             PatchKey read = key;
             runOnUiThread(() -> {
@@ -1723,7 +1723,7 @@ public final class PatcherActivity extends SubScreenActivity {
         try {
             key.save(InstalledInstagram.keyDir(this));
         } catch (IOException e) {
-            ModuleLog.line("[patcher] could not keep the restored key", e);
+            ModuleLog.error("[patcher] could not keep the restored key", e);
             Ui.toast(this, R.string.key_failed);
             return;
         }

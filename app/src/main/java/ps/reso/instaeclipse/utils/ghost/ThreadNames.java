@@ -48,7 +48,7 @@ public class ThreadNames {
                 cache.put(k, o.optString(k, ""));
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | ThreadNames) load failed: " + t.getMessage());
+            ModuleLog.error("(InstaEclipse | ThreadNames) load failed: " + t.getMessage());
         }
         cleanupOnce();
     }
@@ -72,7 +72,7 @@ public class ThreadNames {
             marker.createNewFile();
             ModuleLog.line("(InstaEclipse | ThreadNames) cleanup dropped " + (before - cache.size()) + " ambiguous name(s)");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | ThreadNames) cleanup failed: " + t.getMessage());
+            ModuleLog.error("(InstaEclipse | ThreadNames) cleanup failed: " + t.getMessage());
         }
     }
 
@@ -85,7 +85,7 @@ public class ThreadNames {
             // temp file + rename: a crash mid-write keeps the previous version intact
             ps.reso.instaeclipse.utils.core.AtomicFiles.write(f, o.toString());
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | ThreadNames) persist failed: " + t.getMessage());
+            ModuleLog.error("(InstaEclipse | ThreadNames) persist failed: " + t.getMessage());
         }
     }
 
@@ -159,7 +159,7 @@ public class ThreadNames {
             }
             return names.isEmpty() ? null : String.join(", ", names);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | ThreadNames) db lookup failed: " + t.getMessage());
+            ModuleLog.error("(InstaEclipse | ThreadNames) db lookup failed: " + t.getMessage());
             return null;
         }
     }

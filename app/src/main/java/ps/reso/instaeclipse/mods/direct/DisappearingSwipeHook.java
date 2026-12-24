@@ -90,7 +90,7 @@ public final class DisappearingSwipeHook {
             }
             hook(setup, gate, active, toggle, state);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
             FeatureStatusTracker.setMissing(STATUS, String.valueOf(t));
         }
     }
@@ -183,7 +183,7 @@ public final class DisappearingSwipeHook {
                 ModuleLog.line(TAG + "⚠️ toggle not found (" + toggles.size() + ")");
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ toggle: " + t);
+            ModuleLog.error(TAG + "⚠️ toggle: " + t);
         }
         return f;
     }

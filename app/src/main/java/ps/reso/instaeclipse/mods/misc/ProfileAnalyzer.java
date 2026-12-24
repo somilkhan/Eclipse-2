@@ -311,7 +311,7 @@ public final class ProfileAnalyzer {
                 WatchlistStore.saveIndex(app, self, index);
             } catch (Throwable t) {
                 error = t.toString();
-                ModuleLog.line(TAG + "❌ save: " + t);
+                ModuleLog.error(TAG + "❌ save: " + t);
             }
             ModuleLog.line(TAG + ps.reso.instaeclipse.utils.log.LogRedact.id(s.name()) + ": lists read, "
                     + r.added.size() + " changes" + (r.first ? " (first)" : ""));
@@ -364,7 +364,7 @@ public final class ProfileAnalyzer {
             // 2. Fall back to the whole foreground window, picking the top-most visible match.
             return tryOpenInSubtree(decor, res, pkg, knownIds, metricsId);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ open followers: " + t);
+            ModuleLog.error(TAG + "⚠️ open followers: " + t);
         }
         return false;
     }
@@ -503,7 +503,7 @@ public final class ProfileAnalyzer {
             new IeDialog(ctx).title(I18n.t(ctx, R.string.ig_pa_analyze))
                     .message(I18n.t(ctx, R.string.ig_pa_cant_open, name)).show();
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ dialog: " + t);
+            ModuleLog.error(TAG + "⚠️ dialog: " + t);
         }
     }
 
@@ -554,7 +554,7 @@ public final class ProfileAnalyzer {
             if (!p.events.isEmpty()) dlg.secondary(I18n.t(ctx, R.string.ig_pa_log), () -> showLog(ctx, self, p.id));
             dlg.show();
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ result dialog: " + t);
+            ModuleLog.error(TAG + "⚠️ result dialog: " + t);
         }
     }
 
@@ -676,7 +676,7 @@ public final class ProfileAnalyzer {
             if (p.username != null) dlg.primary(I18n.t(ctx, R.string.ig_pa_open_profile), () -> openProfile(ctx, p.username));
             dlg.show();
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ log dialog: " + t);
+            ModuleLog.error(TAG + "⚠️ log dialog: " + t);
         }
     }
 
@@ -721,7 +721,7 @@ public final class ProfileAnalyzer {
             }
             dlg.show();
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ watchlist dialog: " + t);
+            ModuleLog.error(TAG + "⚠️ watchlist dialog: " + t);
         }
     }
 
@@ -751,7 +751,7 @@ public final class ProfileAnalyzer {
                     .setPackage(ctx.getPackageName())
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "open profile: " + t);
+            ModuleLog.error(TAG + "open profile: " + t);
         }
     }
 

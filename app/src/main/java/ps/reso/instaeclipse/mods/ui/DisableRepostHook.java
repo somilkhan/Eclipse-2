@@ -100,7 +100,7 @@ public class DisableRepostHook {
                     } catch (Throwable ignored) {}
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | Repost) ⚠️ anchor " + anchor + ": " + t.getMessage());
+                ModuleLog.error("(InstaEclipse | Repost) ⚠️ anchor " + anchor + ": " + t.getMessage());
             }
         }
         return total;
@@ -152,7 +152,7 @@ public class DisableRepostHook {
             if (total == 0) ModuleLog.line("(InstaEclipse | Repost) ⚠️ postRepost launcher not found on "
                     + owner.getName());
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Repost) ⚠️ feed postRepost hook: " + t.getMessage());
+            ModuleLog.error("(InstaEclipse | Repost) ⚠️ feed postRepost hook: " + t.getMessage());
         }
         ModuleLog.line("(InstaEclipse | Repost) feed postRepost launcher: " + total + " method(s)");
         return total;

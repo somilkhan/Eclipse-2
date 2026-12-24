@@ -131,7 +131,7 @@ public final class IeToast {
                 else Toast.makeText(ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx,
                         text, duration).show();
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | Toast) fallback: " + t);
+                ModuleLog.error("(InstaEclipse | Toast) fallback: " + t);
                 try { Toast.makeText(ctx, text, duration).show(); } catch (Throwable ignored) {}
             }
         };

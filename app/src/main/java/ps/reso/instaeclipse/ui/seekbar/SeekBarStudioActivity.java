@@ -920,7 +920,7 @@ public final class SeekBarStudioActivity extends SubScreenActivity {
             try {
                 ok = ps.reso.instaeclipse.ui.cosmetics.CharacterPacks.download(app, style);
             } catch (Throwable t) {
-                ps.reso.instaeclipse.utils.log.ModuleLog.line("(InstaEclipse | Studio) pack " + style + ": " + t);
+                ps.reso.instaeclipse.utils.log.ModuleLog.error("(InstaEclipse | Studio) pack " + style + ": " + t);
             }
             boolean done = ok;
             runOnUiThread(() -> {

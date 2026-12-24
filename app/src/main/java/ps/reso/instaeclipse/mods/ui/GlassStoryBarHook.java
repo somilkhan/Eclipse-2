@@ -92,7 +92,7 @@ public final class GlassStoryBarHook {
                 restoreAll();
             }
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ watch: " + t);
+            ModuleLog.error(TAG + "⚠️ watch: " + t);
         }
     }
 

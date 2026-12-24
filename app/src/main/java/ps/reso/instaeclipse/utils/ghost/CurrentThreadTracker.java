@@ -104,7 +104,7 @@ public final class CurrentThreadTracker {
             sInstalled = true;
             ModuleLog.line("(InstaEclipse | ThreadTracker) ✅ Fragment onResume/onPause hooked");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | ThreadTracker) ❌ install: " + t);
+            ModuleLog.error("(InstaEclipse | ThreadTracker) ❌ install: " + t);
         }
     }
 

@@ -29,4 +29,6 @@
     <string name="logs_save_failed">Không thể lưu nhật ký</string>
     <string name="logs_status_updated">Đã cập nhật · %1$s</string>
     <string name="logs_status_updated_only">Đã cập nhật</string>
+    <string name="logs_empty_release_title">Không có sự cố nào được ghi lại</string>
+    <string name="logs_empty_release_body">Phiên bản này chỉ ghi lại lỗi. Nếu có gì sai trong Instagram, nó sẽ hiện ở đây. Nhấn Làm mới để kiểm tra lại.</string>
 </resources>

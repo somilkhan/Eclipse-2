@@ -58,7 +58,7 @@ public final class CustomToast {
         try {
             activity.runOnUiThread(() -> showFeatureSummaryOnUi(activity, title, status));
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Toast) health summary dispatch failed: " + t);
+            ModuleLog.error("(InstaEclipse | Toast) health summary dispatch failed: " + t);
             showFallback(activity, title);
         }
     }
@@ -83,7 +83,7 @@ public final class CustomToast {
                 if (isUsable(current)) showFeatureDetails(current, status);
             }, null, bannerTimeout(activity)).show();
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Toast) compact health summary failed: " + t);
+            ModuleLog.error("(InstaEclipse | Toast) compact health summary failed: " + t);
             showFallback(activity, title);
         }
     }
@@ -101,7 +101,7 @@ public final class CustomToast {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Toast) accessibility timeout unavailable: " + t);
+            ModuleLog.error("(InstaEclipse | Toast) accessibility timeout unavailable: " + t);
         }
         return timeout;
     }
@@ -129,7 +129,7 @@ public final class CustomToast {
         try {
             IeToast.makeText(activity, text, Toast.LENGTH_LONG).show();
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Toast) health summary fallback failed: " + t);
+            ModuleLog.error("(InstaEclipse | Toast) health summary fallback failed: " + t);
         }
     }
 
@@ -322,7 +322,7 @@ public final class CustomToast {
             return true;
         } catch (Throwable t) {
             if (dialog[0] != null && dialog[0].isShowing()) dialog[0].dismiss();
-            ModuleLog.line("(InstaEclipse | Toast) health details failed: " + t);
+            ModuleLog.error("(InstaEclipse | Toast) health details failed: " + t);
             return false;
         }
     }

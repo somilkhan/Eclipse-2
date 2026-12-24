@@ -87,7 +87,7 @@ public final class CallBlockerHook {
             FeatureStatusTracker.setHooked("CallBlocker");
             ModuleLog.line(TAG + "✅ " + ring.getDeclaringClass().getName() + "." + ring.getName() + " (arg " + call + ")");
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "❌ " + t);
+            ModuleLog.error(TAG + "❌ " + t);
             FeatureStatusTracker.setBroken("CallBlocker");
         }
     }
