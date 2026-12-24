@@ -560,11 +560,17 @@ public final class EdgeToEdgeHook {
             // Hidden, its position is an old one: nothing to go by.
             if (!bar.isShown() || !bar.isLaidOut() || bar.getHeight() == 0) return;
             int screen = window.getDecorView().getHeight();
-            bar.getLocationInWindow(at);
-            // The window position includes the glass bar's scale (Compact, Bar size) about its pivot:
-            // take it out, or a taller bar looked higher and was lifted less, into the buttons.
-            int scaleShift = Math.round(bar.getPivotY() * (1f - bar.getScaleY()));
-            int start = at[1] - Math.round(bar.getTranslationY()) - scaleShift, end = start + bar.getHeight();
+            // Where the bar's box is, without the glass bar's translation and scale (Compact, Bar size):
+            // read through those, a taller bar looked higher and a shorter one lower, and was lifted wrong.
+            int start;
+            if (bar.getParent() instanceof View parent) {
+                parent.getLocationInWindow(at);
+                start = at[1] + bar.getTop();
+            } else {
+                bar.getLocationInWindow(at);
+                start = at[1] - Math.round(bar.getTranslationY()) - Math.round(bar.getPivotY() * (1f - bar.getScaleY()));
+            }
+            int end = start + bar.getHeight();
             if (padsForButtons(bar.getPaddingBottom(), bottom)) {
                 // Instagram (459+ on Android 15+) keeps its icons above the buttons by itself with
                 // this padding. Lifting the bar as well counted the buttons twice: a tall box with
