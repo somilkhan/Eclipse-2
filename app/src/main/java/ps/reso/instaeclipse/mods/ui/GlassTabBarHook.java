@@ -575,6 +575,11 @@ public final class GlassTabBarHook {
             // the badges keep their size (their scale is undone below).
             float sizeH = GlassNavSizePanel.clampHeight(FeatureFlags.glassNavHeight) / 100f;
             float sizeW = GlassNavSizePanel.clampWidth(FeatureFlags.glassNavWidth) / 100f;
+            // A new height changes how far pages must end above the bar: let the edge-to-edge pass run again.
+            if (sizeH != laidOutSizeH) {
+                laidOutSizeH = sizeH;
+                bar.getRootView().requestLayout();
+            }
             float pivotY = topPos ? 0f : bar.getHeight();
             bar.setPivotX(bar.getWidth() / 2f);
             bar.setPivotY(pivotY);
@@ -634,6 +639,7 @@ public final class GlassTabBarHook {
         }
 
         private final float[] row = new float[2];
+        private float laidOutSizeH = 1f;
 
         /** Middle and half height of the tab buttons, in the bar's own coordinates. */
         private float[] iconRow(View bar) {
