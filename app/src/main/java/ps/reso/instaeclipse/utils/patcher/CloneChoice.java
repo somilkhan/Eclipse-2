@@ -78,8 +78,9 @@ final class CloneChoice {
     static String sourcePackage(boolean on, @NonNull String target, @Nullable String requested,
                                 @Nullable String linked) {
         if (!on) return target;
-        if (requested != null) return requested;
-        return linked != null ? linked : InstagramSignature.PACKAGE;
+        // The copy itself carries a renamed original that is no longer Meta's file: never patch from it.
+        if (requested != null && !requested.equals(target)) return requested;
+        return linked != null && !linked.equals(target) ? linked : InstagramSignature.PACKAGE;
     }
 
     /**

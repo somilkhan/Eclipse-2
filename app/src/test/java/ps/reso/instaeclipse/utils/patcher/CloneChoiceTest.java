@@ -41,8 +41,10 @@ public class CloneChoiceTest {
     @Test public void theCopyIsMadeFromTheOneOnThePhone() {
         assertEquals(OFFICIAL, CloneChoice.sourcePackage(true, COPY, null, OFFICIAL));
         assertEquals(OFFICIAL, CloneChoice.sourcePackage(true, COPY, null, null));
-        // Patching the copy again (Home's "Patch it again") reads the copy itself.
-        assertEquals(COPY, CloneChoice.sourcePackage(true, COPY, COPY, OFFICIAL));
+        // Patching the copy again (Home's "Patch it again") reads the official app, never the copy:
+        // its original was renamed and no longer carries Meta's signature.
+        assertEquals(OFFICIAL, CloneChoice.sourcePackage(true, COPY, COPY, OFFICIAL));
+        assertEquals(OFFICIAL, CloneChoice.sourcePackage(true, COPY, COPY, COPY));
         // Off: what is patched is what is replaced.
         assertEquals("x.y", CloneChoice.sourcePackage(false, "x.y", COPY, OFFICIAL));
     }
