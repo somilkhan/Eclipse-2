@@ -144,19 +144,6 @@ public final class PlacePreviewView extends View {
         }
     }
 
-    /** How tall the preview card is for a place, in dp. */
-    public static int heightDp(int place) {
-        switch (place) {
-            case FEED: case LIKE: return 200;
-            case REFRESH: case CHAT: return 180;
-            case RING: return 112;
-            case STORY: return 150;
-            case VOICE: return 96;
-            case TYPING: return 120;
-            default: return 132;
-        }
-    }
-
     /** The stage colour behind a place (dark for media, the page's own for app screens). */
     public static int stage(int place, boolean dark) {
         switch (place) {
