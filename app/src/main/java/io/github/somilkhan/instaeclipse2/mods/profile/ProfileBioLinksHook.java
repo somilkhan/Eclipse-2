@@ -63,15 +63,15 @@ public final class ProfileBioLinksHook {
         try {
             String[] names = resolve(bridge, cl);
             if (names == null) {
-                ModuleLog.line(TAG + "❌ links state not found");
-                FeatureStatusTracker.setMissing(STATUS, "the bio links state was not found in this Instagram version");
+                ModuleLog.line(TAG + "no links state here, trying the links views");
+                byIdsOrMissing(context);
                 return;
             }
             linksClass = Class.forName(names[1], false, cl);
             noLinks = singletonOf(Class.forName(names[2], false, cl));
             if (noLinks == null) {
-                ModuleLog.line(TAG + "❌ no-links singleton missing in " + names[2]);
-                FeatureStatusTracker.setMissing(STATUS, "the bio links state was not found in this Instagram version");
+                ModuleLog.line(TAG + "no no-links singleton in " + names[2] + ", trying the links views");
+                byIdsOrMissing(context);
                 return;
             }
             Class<?> iface = Class.forName(names[0], false, cl);
@@ -89,7 +89,7 @@ public final class ProfileBioLinksHook {
                 }).size();
             }
             if (hooked == 0) {
-                FeatureStatusTracker.setMissing(STATUS, "the bio links state was not found in this Instagram version");
+                byIdsOrMissing(context);
                 return;
             }
             FeatureStatusTracker.setHooked("HideProfileBioLinks");
@@ -98,6 +98,20 @@ public final class ProfileBioLinksHook {
         } catch (Throwable t) {
             ModuleLog.error(TAG + "❌ " + t);
             FeatureStatusTracker.setBroken(STATUS, String.valueOf(t));
+        }
+    }
+
+    /**
+     * Instagram 447/451 have no links state to swap (no "ProfileLinksViewBinder.bindLinksButton"),
+     * but still inflate the classic links views: hide those by id instead.
+     */
+    private static void byIdsOrMissing(Context context) {
+        if (ps.reso.instaeclipse.mods.ui.ProfileDeclutterHook.installBioLinksByIds(context)) {
+            FeatureStatusTracker.setHooked(STATUS);
+            ModuleLog.line(TAG + "✅ by view id (profile_links_view)");
+        } else {
+            ModuleLog.line(TAG + "❌ links state and links views not found");
+            FeatureStatusTracker.setMissing(STATUS, "the bio links state was not found in this Instagram version");
         }
     }
 

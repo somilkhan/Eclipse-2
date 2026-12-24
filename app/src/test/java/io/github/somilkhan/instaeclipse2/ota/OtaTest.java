@@ -150,6 +150,17 @@ public class OtaTest {
             assertEquals(10_200_002, two.best(app * OtaManifest.NUMBERS, 1, 459, Collections.emptySet()).build);
     }
 
+    /** The released 1.0.0 (102) meets an Instagram it was never checked on: an update without a range still runs there. */
+    @Test public void theReleaseTakesAnUpdateOnAnInstagramItDoesntKnow() throws Exception {
+        byte[] x = bytes("x");
+        long release = 102L * OtaManifest.NUMBERS;
+        OtaManifest m = OtaManifest.open(list(keys, 3, entry(10_000_001, x, "") + "," + entry(10_200_002, x, "")
+                + "," + entry(10_200_003, x, ""), "10200002"), pub);
+        for (long ig : new long[] { 0, 384_000_000L, 999_999_999L })
+            assertEquals(10_200_003, m.best(release, 1, ig, Collections.emptySet()).build);
+        assertNull(m.best(10_200_003, 1, 999_999_999L, Collections.emptySet()));
+    }
+
     @Test public void meteredNetworkStillBringsTheStopList() throws Exception {
         signedUpdateIsFetchedAndLocked();
         server.put("updates.json", list(keys, 2, entry(10_000_001, bytes("new code"), ""), "10000001"));

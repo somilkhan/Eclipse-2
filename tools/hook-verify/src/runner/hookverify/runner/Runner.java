@@ -260,7 +260,7 @@ public final class Runner {
             case "context.getClassLoader()": return igLoader;
             // The Application context the Module hands to post-attach installs; the mock one is enough
             // for installs that only read resources or prefs from it.
-            case "context": return new android.app.Application();
+            case "context": return new IgContext();
             case "moduleSourceDir": return moduleSource;
             case "hostApplication": return new android.app.Application(); // mockable android.jar
             case "lpparam": {
