@@ -46,7 +46,8 @@ import ps.reso.instaeclipse.utils.log.ModuleLog;
  * churn between builds):
  *  - highlights tray  → highlights_tray (fallback highlights_reel_tray_recycler_view)
  *  - profile song     → profile_header_music
- *  - bio links row    → profile_links_view, profile_links_inset_banner
+ *  - bio links row    → profile_links_view, profile_links_inset_banner (only where
+ *                       {@code ProfileBioLinksHook} finds no links state, see {@link #installBioLinksByIds})
  *  - interests/chips  → interests_row, afi_view_container, profile_header_business_category
  *  - cross-app banner → the parent row of profile_header_banner_item_icon (Threads / Facebook /
  *                       WhatsApp badge under the bio)
@@ -67,6 +68,11 @@ public class ProfileDeclutterHook {
     private static int idMusic;
     private static int idInterestsRow, idAfiContainer, idBusinessCategory;
     private static int idBannerItemIcon, idBannerRow, idProfileHeaderFixedList, idProfileHeaderContainer;
+    private static int idLinksView, idLinksInsetBanner;
+
+    /** Hide bio links by view id: only on Instagram builds where ProfileBioLinksHook finds no links state (447/451). */
+    private static volatile boolean bioLinksByIds;
+    private static boolean resumeHooked;
 
     /** Row type id of ITEM_TYPE_REEL_TRAY in the header binder group (-1 = not resolved). */
     private static volatile int reelTrayType = -1;
@@ -102,16 +108,7 @@ public class ProfileDeclutterHook {
 
     private void installScan(boolean highlightsStatus) {
         try {
-            XposedHelpers.findAndHookMethod(Activity.class, "onResume", new XC_MethodHook() {
-                @Override
-                protected void afterHookedMethod(MethodHookParam param) { JitGuard.tick(param.method);
-                    if (!anyOn()) return;
-                    View decor = ((Activity) param.thisObject).getWindow().getDecorView();
-                    if (!watched.add(decor)) return;
-                    decor.getViewTreeObserver().addOnGlobalLayoutListener(() -> scan(decor));
-                    scan(decor);
-                }
-            });
+            hookResume();
             if (highlightsStatus) FeatureStatusTracker.setHooked("HideProfileHighlights");
             FeatureStatusTracker.setHooked("HideProfileSong");
             FeatureStatusTracker.setHooked("HideProfileInterests");
@@ -122,6 +119,46 @@ public class ProfileDeclutterHook {
         }
     }
 
+    /** One Activity.onResume hook for the whole id scan; it only attaches a listener while an option is on. */
+    private static synchronized void hookResume() {
+        if (resumeHooked) return;
+        XposedHelpers.findAndHookMethod(Activity.class, "onResume", new XC_MethodHook() {
+            @Override
+            protected void afterHookedMethod(MethodHookParam param) { JitGuard.tick(param.method);
+                if (!anyOn()) return;
+                View decor = ((Activity) param.thisObject).getWindow().getDecorView();
+                if (!watched.add(decor)) return;
+                decor.getViewTreeObserver().addOnGlobalLayoutListener(() -> scan(decor));
+                scan(decor);
+            }
+        });
+        resumeHooked = true;
+    }
+
+    /**
+     * Older way to hide bio links (Instagram 447/451, where the links state lookup finds nothing):
+     * hide the classic {@code profile_links_view} / {@code profile_links_inset_banner} views by id.
+     * Returns false (nothing installed) when neither id exists in this Instagram.
+     */
+    @SuppressLint("DiscouragedApi")
+    public static boolean installBioLinksByIds(Context context) {
+        if (context == null) return false;
+        android.content.res.Resources r = context.getResources();
+        String pkg = context.getPackageName();
+        int links = r.getIdentifier("profile_links_view", "id", pkg);
+        int banner = r.getIdentifier("profile_links_inset_banner", "id", pkg);
+        if (links == 0 && banner == 0) return false;
+        idLinksView = links;
+        idLinksInsetBanner = banner;
+        hookResume();
+        bioLinksByIds = true;
+        return true;
+    }
+
+    private static boolean bioLinksOn() {
+        return bioLinksByIds && FeatureFlags.hideProfileBioLinks;
+    }
+
     private static boolean highlightsOn() {
         return FeatureFlags.hideProfileHighlights || FeatureFlags.disableHighlights;
     }
@@ -129,7 +166,7 @@ public class ProfileDeclutterHook {
     private static boolean anyOn() {
         return (highlightsOn() && !rowHooked) || FeatureFlags.hideProfileSong
                 || FeatureFlags.hideProfileInterests
-                || FeatureFlags.hideProfileBanners;
+                || FeatureFlags.hideProfileBanners || bioLinksOn();
     }
 
     @SuppressLint("DiscouragedApi")
@@ -162,6 +199,10 @@ public class ProfileDeclutterHook {
             }
             if (FeatureFlags.hideProfileSong) {
                 hideById(decor, idMusic);
+            }
+            if (bioLinksOn()) {
+                hideById(decor, idLinksView);
+                hideById(decor, idLinksInsetBanner);
             }
             if (FeatureFlags.hideProfileInterests) {
                 hideById(decor, idInterestsRow);
