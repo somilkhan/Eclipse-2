@@ -1878,6 +1878,7 @@ public class Module {
                 if (intent == null) return;
                 String action = intent.getAction();
                 if (action != null && action.startsWith("ps.reso.instaeclipse.ACTION_UPDATE_PREF")
+                        && !ps.reso.instaeclipse.utils.ipc.PrefBatch.ACTION.equals(action)
                         && !ps.reso.instaeclipse.utils.ipc.ModuleReplies.isPreferenceUpdate(action,
                             intent.getStringExtra("key"), intent.getExtras() == null ? null : intent.getExtras().get("value"))) return;
                 if ("ps.reso.instaeclipse.ACTION_UPDATE_PREF".equals(action)) {
