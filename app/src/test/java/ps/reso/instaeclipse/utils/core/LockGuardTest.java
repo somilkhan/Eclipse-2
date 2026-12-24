@@ -65,4 +65,18 @@ public class LockGuardTest {
                 Arrays.asList(kept.keySet().toArray()));
         assertEquals(restored, LockGuard.keepLocksOn(restored, k -> true, false));
     }
+
+    @Test
+    public void keepLocksOn_asksOnlyForLockStates() {
+        Map<String, Object> restored = new LinkedHashMap<>();
+        restored.put("unsent_limit", 1500);
+        restored.put("lockDirectMessages", false);
+        restored.put("customFont", "poppins");
+        // The companion reads a lock's state with getBoolean: a number or text key must never get there.
+        Map<String, Object> kept = LockGuard.keepLocksOn(restored, k -> {
+            if (!LockGuard.isGuarded(k)) throw new ClassCastException(k);
+            return true;
+        }, true);
+        assertEquals(Arrays.asList("unsent_limit", "customFont"), Arrays.asList(kept.keySet().toArray()));
+    }
 }

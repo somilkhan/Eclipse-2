@@ -95,7 +95,8 @@ public final class LockGuard {
                                                   boolean keepLocks) {
         Map<String, Object> out = new LinkedHashMap<>(restored);
         if (!keepLocks) return out;
-        out.entrySet().removeIf(e -> isLockOff(e.getKey(), e.getValue(), currentOn.test(e.getKey())));
+        // Only a lock's current state is asked for: other keys may hold numbers or text.
+        out.entrySet().removeIf(e -> isGuarded(e.getKey()) && isLockOff(e.getKey(), e.getValue(), currentOn.test(e.getKey())));
         return out;
     }
 }
