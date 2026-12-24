@@ -118,7 +118,7 @@ public class ViewOnceBadgeHook {
                         if (hit != null) { original = hit; break; }
                     }
                     args[modeIdx] = (original != null) ? original : "once";
-                    ModuleLog.line("(InstaEclipse | VOBadge | PROBE) resolved=" + args[modeIdx]
+                    ModuleLog.probe("(InstaEclipse | VOBadge | PROBE) resolved=" + args[modeIdx]
                             + " match=" + (original != null) + " candLongs=" + candidates.size());
                 } catch (Throwable t) {
                     ModuleLog.line("(InstaEclipse | VOBadge) ❌ hook body: " + t);

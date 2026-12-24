@@ -925,7 +925,7 @@ public final class GlassTabBarHook {
                     int gap = at[1] + sb.getHeight() - Math.round(host.getTranslationY() - own(host)) - barTop;
                     if (gap != lastSolidGap && Math.abs(gap) < bar.getHeight() * 2) {
                         lastSolidGap = gap;
-                        ModuleLog.line(TAG + "reel seek bar bottom vs solid tab bar: " + gap + " px");
+                        ModuleLog.probe(TAG + "reel seek bar bottom vs solid tab bar: " + gap + " px");
                     }
                     if (gap <= 0 || gap > bar.getHeight()) continue;
                     seen.add(host);

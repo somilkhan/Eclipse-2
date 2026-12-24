@@ -263,7 +263,7 @@ public class UnsentThreadButtonHook {
                 if (tagKeyId != 0) {
                     Object t = v.getTag(tagKeyId);
                     if (t != null) {
-                        ModuleLog.line("(InstaEclipse | UnsentBtn | PROBE) tagKey on " + v.getClass().getSimpleName()
+                        ModuleLog.probe("(InstaEclipse | UnsentBtn | PROBE) tagKey on " + v.getClass().getSimpleName()
                                 + " = " + t.getClass().getName());
                         String id = threadIdFromAny(t);
                         if (id != null && found == null) found = id;

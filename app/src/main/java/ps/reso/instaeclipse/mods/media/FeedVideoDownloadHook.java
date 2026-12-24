@@ -2757,7 +2757,7 @@ public class FeedVideoDownloadHook {
         String videoUrl = bestVideoUrlFromMedia(media);
         if (videoUrl != null) return new ArrayList<>(List.of(videoUrl));
 
-        ModuleLog.line("(InstaEclipse | Post | DEBUG) carousel check: mutableMediaDictIntfClass=" +
+        ModuleLog.probe("(InstaEclipse | Post | DEBUG) carousel check: mutableMediaDictIntfClass=" +
                 (mutableMediaDictIntfClass == null ? "null" : mutableMediaDictIntfClass.getName()) +
                 " carouselCandidates=" + carouselCandidates.size());
 
@@ -2765,14 +2765,14 @@ public class FeedVideoDownloadHook {
         if ((mutableMediaDictIntfClass != null || liveTreeMediaDictClass != null)
                 && !carouselCandidates.isEmpty()) {
             Object dictIntf = findMediaDictionary(media);
-            ModuleLog.line("(InstaEclipse | Post | DEBUG) dictIntf=" +
+            ModuleLog.probe("(InstaEclipse | Post | DEBUG) dictIntf=" +
                     (dictIntf == null ? "null" : dictIntf.getClass().getName()));
             if (dictIntf != null) {
                 for (Method candidate : carouselCandidates) {
                     try {
                         Object listObj = candidate.invoke(dictIntf);
                         int sz = (listObj instanceof List<?> l) ? l.size() : -1;
-                        ModuleLog.line("(InstaEclipse | Post | DEBUG)   candidate=" + candidate.getName() +
+                        ModuleLog.probe("(InstaEclipse | Post | DEBUG)   candidate=" + candidate.getName() +
                                 " resultType=" + (listObj == null ? "null" : listObj.getClass().getName()) +
                                 " size=" + sz);
                         if (!(listObj instanceof List<?> items) || items.size() < 2) continue;
@@ -2822,7 +2822,7 @@ public class FeedVideoDownloadHook {
         }
 
         // Step C: single photo
-        ModuleLog.line("(InstaEclipse | Post | DEBUG) single photo: asking Instagram for its URL");
+        ModuleLog.probe("(InstaEclipse | Post | DEBUG) single photo: asking Instagram for its URL");
         String imageUrl = imageUrlFromMedia(ctx, media);
         if (imageUrl != null) return new ArrayList<>(List.of(imageUrl));
 

@@ -583,7 +583,7 @@ public class StoryDownloadHook {
                     if (!download && !FeatureFlags.isGhostStory && !FeatureFlags.offerPlaybackSpeed) return;
                     if (!(param.getResult() instanceof CharSequence[] original) || original == null) return;
 
-                    ModuleLog.line("(InstaEclipse | Story | DEBUG) builder fired method=" + param.method
+                    ModuleLog.probe("(InstaEclipse | Story | DEBUG) builder fired method=" + param.method
                             + " args=" + describeArgs(param.args)
                             + " original=" + original.length + " label(s)"
                             + " flags=story:" + FeatureFlags.enableStoryDownload
