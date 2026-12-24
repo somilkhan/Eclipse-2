@@ -1884,6 +1884,9 @@ public class Module {
                     String key = intent.getStringExtra("key");
                     ps.reso.instaeclipse.utils.core.CompanionSync.markApplied(ctx, key, intent.getLongExtra("ts", 0));
                     boolean value = intent.getBooleanExtra("value", false);
+                    // A lock switched off in the app only goes off after the passcode in here.
+                    if (!ps.reso.instaeclipse.mods.ui.LockOffPrompt.allowFromCompanion(ctx, key, value,
+                            intent.getLongExtra("ts", System.currentTimeMillis()))) return;
 
                     ModuleLog.line("(InstaEclipse) Sync: Updating " + key + " to " + value);
 
@@ -1969,6 +1972,10 @@ public class Module {
                 } else if (ps.reso.instaeclipse.utils.ipc.HostCommands.ACTION_RESTART.equals(action)) {
                     // The app's "Restart Instagram": Instagram quits itself and the app opens it again.
                     ps.reso.instaeclipse.utils.ipc.HostCommands.onRestart(ctx, intent);
+
+                } else if (ps.reso.instaeclipse.utils.ipc.LockCommands.ACTION_LOCK_OFF.equals(action)) {
+                    // The app's "turn this lock off": Instagram asks for its own passcode first.
+                    ps.reso.instaeclipse.utils.ipc.LockCommands.onLockOff(ctx, intent);
 
                 } else if (ps.reso.instaeclipse.utils.ipc.HostCommands.ACTION_FLUSH_CRASHES.equals(action)) {
                     ps.reso.instaeclipse.utils.ipc.HostCommands.onFlushCrashes(ctx, intent);
@@ -2082,6 +2089,7 @@ public class Module {
         filter.addAction("ps.reso.instaeclipse.ACTION_BACKUP_SETTINGS");
         filter.addAction(ps.reso.instaeclipse.utils.ipc.HostCommands.ACTION_RESTART);
         filter.addAction(ps.reso.instaeclipse.utils.ipc.HostCommands.ACTION_FLUSH_CRASHES);
+        filter.addAction(ps.reso.instaeclipse.utils.ipc.LockCommands.ACTION_LOCK_OFF);
         filter.addAction(ps.reso.instaeclipse.mods.misc.OwnUpdate.ACTION);
 
         // Only the companion (holding the signature permission) can reach this receiver.

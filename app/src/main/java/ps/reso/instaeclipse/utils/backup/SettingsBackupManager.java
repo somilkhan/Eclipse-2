@@ -82,9 +82,23 @@ public class SettingsBackupManager {
         Map<String, Object> parsed = SettingsRestore.parse(json);
         boolean locked = SettingsRestore.isLocked(FeatureFlags.isExtremeMode, FeatureFlags.focusLockUntil,
                 System.currentTimeMillis());
-        Map<String, Object> staged = stage(SettingsRestore.filterLocked(parsed, locked));
+        // A backup never switches a passcode lock off: that needs the passcode, in the Lock menu.
+        boolean passcode = FeatureFlags.lockDirectPasscode != null && !FeatureFlags.lockDirectPasscode.isEmpty();
+        Map<String, Object> kept = ps.reso.instaeclipse.utils.core.LockGuard.keepLocksOn(
+                SettingsRestore.filterLocked(parsed, locked), SettingsBackupManager::lockOn, passcode);
+        Map<String, Object> staged = stage(kept);
         apply(staged);
         return staged.size();
+    }
+
+    /** The lock switch as it is now (FeatureFlags field, else catalog switch). */
+    private static boolean lockOn(String key) {
+        switch (key) {
+            case "lockWholeApp": return FeatureFlags.lockWholeApp;
+            case "lockDirectMessages": return FeatureFlags.lockDirectMessages;
+            case "lockSavedCollections": return FeatureFlags.lockSavedCollections;
+            default: return ps.reso.instaeclipse.utils.feature.FeatureCatalog.raw(key);
+        }
     }
 
     /**

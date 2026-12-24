@@ -187,13 +187,28 @@ public class FeaturesFragment extends Fragment {
                 boolean locked = ps.reso.instaeclipse.utils.backup.SettingsRestore.isLocked(
                         localCache.getBoolean("isExtremeMode", false),
                         localCache.getString("focusLockUntil", ""), System.currentTimeMillis());
-                Map<String, Object> restored = ps.reso.instaeclipse.utils.backup.SettingsRestore.filterLocked(parsed, locked);
+                Map<String, Object> unlocked = ps.reso.instaeclipse.utils.backup.SettingsRestore.filterLocked(parsed, locked);
                 // Keys kept out by Extreme Mode / Focus Lock are reported in the
                 // confirm dialog, before anything is applied.
-                int lockedSkipped = parsed.size() - restored.size();
+                int lockedSkipped = parsed.size() - unlocked.size();
+                // A restore never switches a passcode lock off: that needs the passcode, in Instagram.
+                boolean keepLocks = installedInstagram() != null && !Boolean.FALSE.equals(lockPasscodeSet());
+                Map<String, Object> restored = ps.reso.instaeclipse.utils.core.LockGuard.keepLocksOn(
+                        unlocked, this::getCurrentState, keepLocks);
                 String restoreMessage = getString(R.string.restore_confirm_message, restored.size() + local.size());
                 if (lockedSkipped > 0) {
                     restoreMessage += " " + getString(R.string.restore_locked_skipped, lockedSkipped);
+                }
+                if (restored.size() < unlocked.size()) {
+                    restoreMessage += "\n\n" + getString(R.string.lock_safety_restore_kept);
+                }
+                // The passcode never travels in a backup: a restored lock needs one set in Instagram.
+                boolean restoresLock = false;
+                for (Map.Entry<String, Object> en : restored.entrySet())
+                    if (ps.reso.instaeclipse.utils.core.LockGuard.isGuarded(en.getKey()) && Boolean.TRUE.equals(en.getValue()))
+                        restoresLock = true;
+                if (restoresLock && !Boolean.TRUE.equals(lockPasscodeSet())) {
+                    restoreMessage += "\n\n" + getString(R.string.lock_safety_restore_not_active);
                 }
                 ps.reso.instaeclipse.ui.glass.GlassDialogs.builder(requireContext())
                         .setTitle(R.string.restore_confirm_title)
@@ -652,6 +667,12 @@ public class FeaturesFragment extends Fragment {
                     : getString(R.string.feature_unsupported);
             if (supported && ps.reso.instaeclipse.utils.feature.RestartRequired.isRestartRequired(item.prefKey)) {
                 String note = getString(R.string.ig_feat_restart_needed);
+                subtitle = subtitle == null || subtitle.isEmpty() ? note : subtitle + "\n" + note;
+            }
+            // A lock that is on while Instagram has no passcode protects nothing: say so.
+            if (supported && item.prefKey != null && ps.reso.instaeclipse.utils.core.LockGuard.notActive(
+                    item.prefKey, getCurrentState(item.prefKey), lockPasscodeSet())) {
+                String note = getString(R.string.lock_safety_not_active);
                 subtitle = subtitle == null || subtitle.isEmpty() ? note : subtitle + "\n" + note;
             }
             row.tvSubtitle.setText(subtitle);
@@ -4299,11 +4320,22 @@ public class FeaturesFragment extends Fragment {
     /** A switch takes effect at once: saved here first, then sent to Instagram. */
     private void applySwitches(boolean isChecked, String... keys) {
         Map<String, Boolean> changed = new java.util.LinkedHashMap<>();
+        boolean askedInstagram = false;
         for (String key : keys) {
             // A greyed switch keeps its saved state, also when "enable all" is used.
-            if (getCurrentState(key) != isChecked && !unsupported.contains(key)) changed.put(key, isChecked);
+            if (getCurrentState(key) == isChecked || unsupported.contains(key)) continue;
+            // A passcode lock goes off only after the passcode, which only Instagram can check.
+            if (lockNeedsInstagram(key, isChecked)) {
+                if (!askedInstagram) askInstagramLockOff(key);
+                askedInstagram = true;
+                continue;
+            }
+            changed.put(key, isChecked);
         }
-        if (changed.isEmpty()) return;
+        if (changed.isEmpty()) {
+            if (askedInstagram) refreshVisibleMenu(); // the switch goes back on
+            return;
+        }
         SharedPreferences.Editor editor = localCache.edit();
         for (String key : changed.keySet()) editor.putBoolean(key, isChecked);
         // Instagram derives the Ghost Mode master state on its own, so it is only cached here.
@@ -4319,6 +4351,62 @@ public class FeaturesFragment extends Fragment {
                     new Intent("ps.reso.instaeclipse.ACTION_UPDATE_PREF").putExtra("key", key).putExtra("value", isChecked));
         }
         refreshVisibleMenu();
+    }
+
+    /** What Instagram said about its passcode: true / false, or null before it said anything. */
+    @Nullable
+    private Boolean lockPasscodeSet() {
+        if (localCache == null || !localCache.contains(ps.reso.instaeclipse.utils.core.LockGuard.PASSCODE_SET)) return null;
+        try {
+            return localCache.getBoolean(ps.reso.instaeclipse.utils.core.LockGuard.PASSCODE_SET, false);
+        } catch (ClassCastException e) {
+            return null;
+        }
+    }
+
+    /** The Instagram these settings are for, when it is installed; else null. */
+    @Nullable
+    private String installedInstagram() {
+        String pkg = ps.reso.instaeclipse.utils.core.CommonUtils.activeInstagramPackage(requireContext());
+        try {
+            requireContext().getPackageManager().getPackageInfo(pkg, 0);
+            return pkg;
+        } catch (Exception gone) {
+            return null;
+        }
+    }
+
+    /** True when switching {@code key} to {@code on} must go through Instagram's passcode prompt. */
+    private boolean lockNeedsInstagram(String key, boolean on) {
+        if (!ps.reso.instaeclipse.utils.core.LockGuard.isGuarded(key)) return false;
+        return ps.reso.instaeclipse.utils.core.LockGuard.companion(key, on, getCurrentState(key),
+                installedInstagram() != null, lockPasscodeSet())
+                == ps.reso.instaeclipse.utils.core.LockGuard.Companion.ASK_INSTAGRAM;
+    }
+
+    /** Asks Instagram to turn the lock off after its own passcode prompt; the switch stays on here. */
+    private void askInstagramLockOff(String key) {
+        String pkg = installedInstagram();
+        if (pkg == null) return;
+        Context app = requireContext().getApplicationContext();
+        ps.reso.instaeclipse.utils.ipc.LockCommands.askLockOff(app, pkg, key, outcome -> {
+            Context ui = isAdded() ? requireContext() : app;
+            switch (outcome) {
+                case DONE:
+                    // Instagram had no passcode to check and turned it off itself.
+                    if (localCache != null) localCache.edit().putBoolean(key, false).commit();
+                    if (isAdded()) refreshVisibleMenu();
+                    break;
+                case ASKING:
+                    ps.reso.instaeclipse.utils.toast.IeToast.makeText(ui,
+                            ui.getString(R.string.lock_safety_confirm_in_ig), Toast.LENGTH_LONG).show();
+                    break;
+                default:
+                    ps.reso.instaeclipse.utils.toast.IeToast.makeText(ui,
+                            ui.getString(R.string.lock_safety_open_ig), Toast.LENGTH_LONG).show();
+                    break;
+            }
+        });
     }
 
     /** Applies a confirmed restore: writes first, then tells Instagram. */

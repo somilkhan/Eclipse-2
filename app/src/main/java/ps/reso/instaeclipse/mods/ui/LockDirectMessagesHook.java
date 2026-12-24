@@ -486,6 +486,12 @@ public class LockDirectMessagesHook {
         }
     });
 
+    /** True while the whole-app lock screen is up (or about to be): nothing else should ask over it. */
+    public static boolean appLocked() {
+        return FeatureFlags.lockWholeApp && !appUnlockedThisSession
+                && FeatureFlags.lockDirectPasscode != null && !FeatureFlags.lockDirectPasscode.isEmpty();
+    }
+
     /** Seconds left in the lockout after too many wrong passcodes, or 0. */
     public static int lockoutSecondsLeft() {
         long left = LOCKOUT.left(android.os.SystemClock.elapsedRealtime());

@@ -4008,35 +4008,15 @@ public class DialogUtils {
         // 2. Lock whole app - gate the ENTIRE app (independent of Lock DMs).
         ToggleRow lockApp = createSwitch(context, R.drawable.ic_shield, A_SOCIAL,
                 I18n.t(context, R.string.ig_dialog_misc_lock_whole_app), FeatureFlags.lockWholeApp);
-        lockApp.setOnCheckedChangeListener((b, checked) -> {
-            if (suppressLockToggle) return;
-            if (!checked && FeatureFlags.lockDirectPasscode != null && !FeatureFlags.lockDirectPasscode.isEmpty()) {
-                suppressLockToggle = true;
-                lockApp.setChecked(true);
-                suppressLockToggle = false;
-                promptDisableLock(context, lockApp, true);
-            } else {
-                FeatureFlags.lockWholeApp = checked;
-                SettingsManager.saveAllFlags();
-            }
-        });
+        lockApp.setOnCheckedChangeListener((b, checked) ->
+                lockToggled(context, lockApp, checked, on -> FeatureFlags.lockWholeApp = on));
         cardView.addView(lockApp);
 
         // 3. Lock DMs - gate just the DM inbox.
         ToggleRow lockDms = createSwitch(context, R.drawable.ic_shield, A_SOCIAL,
                 I18n.t(context, R.string.ig_dialog_misc_lock_dms), FeatureFlags.lockDirectMessages);
-        lockDms.setOnCheckedChangeListener((b, checked) -> {
-            if (suppressLockToggle) return;
-            if (!checked && FeatureFlags.lockDirectPasscode != null && !FeatureFlags.lockDirectPasscode.isEmpty()) {
-                suppressLockToggle = true;
-                lockDms.setChecked(true);
-                suppressLockToggle = false;
-                promptDisableLock(context, lockDms, false);
-            } else {
-                FeatureFlags.lockDirectMessages = checked;
-                SettingsManager.saveAllFlags();
-            }
-        });
+        lockDms.setOnCheckedChangeListener((b, checked) ->
+                lockToggled(context, lockDms, checked, on -> FeatureFlags.lockDirectMessages = on));
         cardView.addView(lockDms);
 
         // 4. Re-lock every time - re-prompt whenever you leave the locked surface (not just on close).
@@ -4060,10 +4040,8 @@ public class DialogUtils {
         // 6. Lockable Saved collections (#219) - 🔒 button in a collection; uses the code above.
         ToggleRow lockColl = createSwitch(context, R.drawable.ic_shield, A_SOCIAL,
                 I18n.t(context, R.string.ig_locked_coll_setting), FeatureFlags.lockSavedCollections);
-        lockColl.setOnCheckedChangeListener((b, checked) -> {
-            FeatureFlags.lockSavedCollections = checked;
-            SettingsManager.saveAllFlags();
-        });
+        lockColl.setOnCheckedChangeListener((b, checked) ->
+                lockToggled(context, lockColl, checked, on -> FeatureFlags.lockSavedCollections = on));
         cardView.addView(lockColl);
 
         return cardView;
@@ -4554,23 +4532,50 @@ public class DialogUtils {
                 : I18n.t(context, R.string.ig_dialog_misc_lock_dms_wrong), Toast.LENGTH_SHORT).show();
     }
 
-    /** Turning the Lock-DMs toggle OFF requires the current passcode. */
-    private static void promptDisableLock(Context context, ToggleRow lockSwitch) {
-        promptDisableLock(context, lockSwitch, false);
+    private static boolean hasLockPasscode() {
+        return FeatureFlags.lockDirectPasscode != null && !FeatureFlags.lockDirectPasscode.isEmpty();
     }
 
-    /** Turning a lock toggle OFF requires the current passcode; on success disable + save, otherwise
-     *  the toggle stays on. wholeApp=true disables the whole-app lock, else the DM lock.
-     *  Cancel / ✕ leave the toggle on. */
-    private static void promptDisableLock(Context context, ToggleRow lockSwitch, boolean wholeApp) {
+    private static void setLockSwitch(ToggleRow lockSwitch, boolean on) {
+        suppressLockToggle = true;
+        lockSwitch.setChecked(on);
+        suppressLockToggle = false;
+    }
+
+    /**
+     * A lock switch of the Lock card. Off needs the current passcode. On needs a passcode to exist
+     * (a lock without one protects nothing): with none set, the set-passcode dialog opens first and
+     * the switch only goes on once one is saved; Cancel leaves it off.
+     */
+    private static void lockToggled(Context context, ToggleRow lockSwitch, boolean checked,
+                                    java.util.function.Consumer<Boolean> flag) {
+        if (suppressLockToggle) return;
+        if (!checked && hasLockPasscode()) {
+            setLockSwitch(lockSwitch, true);
+            promptDisableLock(context, lockSwitch, () -> flag.accept(false));
+        } else if (checked && !hasLockPasscode()) {
+            setLockSwitch(lockSwitch, false);
+            promptSetNewDmPasscode(context, I18n.t(context, R.string.lock_safety_set_first), () -> {
+                flag.accept(true);
+                setLockSwitch(lockSwitch, true);
+                SettingsManager.saveAllFlags();
+            });
+        } else {
+            flag.accept(checked);
+            SettingsManager.saveAllFlags();
+        }
+    }
+
+    /** Turning a lock toggle OFF requires the current passcode; on success {@code off} runs and it
+     *  is saved, otherwise the toggle stays on. Cancel / ✕ leave the toggle on. */
+    private static void promptDisableLock(Context context, ToggleRow lockSwitch, Runnable off) {
         try {
             IeDialog dlg = new IeDialog(context).title(I18n.t(context, R.string.ig_dialog_misc_lock_dms_disable));
             final android.widget.EditText cur = pinInput(dlg, I18n.t(context, R.string.ig_dialog_misc_lock_dms_current));
             dlg.secondary(context.getString(android.R.string.cancel), null);
             dlg.primary(context.getString(android.R.string.ok), () -> {
                 if (ps.reso.instaeclipse.mods.ui.LockDirectMessagesHook.checkPass(cur.getText().toString())) {
-                    if (wholeApp) FeatureFlags.lockWholeApp = false;
-                    else          FeatureFlags.lockDirectMessages = false;
+                    off.run();
                     suppressLockToggle = true;
                     lockSwitch.setChecked(false);
                     suppressLockToggle = false;
@@ -4788,12 +4793,22 @@ public class DialogUtils {
 
     /** Prompt for a new passcode (empty clears it). */
     private static void promptSetNewDmPasscode(Context context) {
+        promptSetNewDmPasscode(context, null, null);
+    }
+
+    /**
+     * Prompt for a new passcode (empty clears it). With {@code onSet}: shows {@code message} and
+     * runs {@code onSet} once a passcode was saved (not on Cancel, not when left empty).
+     */
+    private static void promptSetNewDmPasscode(Context context, String message, Runnable onSet) {
         try {
             IeDialog dlg = new IeDialog(context).title(I18n.t(context, R.string.ig_dialog_misc_lock_dms_set));
+            if (message != null) dlg.message(message);
             final android.widget.EditText input = pinInput(dlg, I18n.t(context, R.string.ig_dialog_misc_lock_dms_hint));
             dlg.secondary(context.getString(android.R.string.cancel), null);
             dlg.primary(context.getString(android.R.string.ok), () -> {
                 String pass = input.getText().toString();
+                if (pass.isEmpty() && onSet != null) return; // nothing set: the lock stays off
                 if (pass.isEmpty()) {
                     FeatureFlags.lockDirectPasscode = "";
                     FeatureFlags.lockDirectSalt = "";
@@ -4805,6 +4820,7 @@ public class DialogUtils {
                     ps.reso.instaeclipse.utils.toast.IeToast.makeText(context, I18n.t(context, R.string.ig_dialog_misc_lock_dms_saved), Toast.LENGTH_SHORT).show();
                 }
                 SettingsManager.saveAllFlags();
+                if (onSet != null && !pass.isEmpty()) onSet.run();
             });
             dlg.show();
         } catch (Throwable ignored) {}

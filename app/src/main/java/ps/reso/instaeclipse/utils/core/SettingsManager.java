@@ -70,6 +70,8 @@ public class SettingsManager {
         editor.putString("lockDirectSalt", FeatureFlags.lockDirectSalt);
         editor.putBoolean("lockDirectAlways", FeatureFlags.lockDirectAlways);
         editor.putBoolean("lockWholeApp", FeatureFlags.lockWholeApp);
+        // Not the code, only whether one is set: the app shows a lock without one as not active.
+        if (hostProcess) editor.putBoolean(LockGuard.PASSCODE_SET, passcodeSet());
         editor.putBoolean("hideSpecificChats", FeatureFlags.hideSpecificChats);
         editor.putBoolean("showHideChatButton", FeatureFlags.showHideChatButton);
         editor.putBoolean("showDeletedMessagesButton", FeatureFlags.showDeletedMessagesButton);
@@ -478,6 +480,10 @@ public class SettingsManager {
         return true;
     }
 
+    private static boolean passcodeSet() {
+        return FeatureFlags.lockDirectPasscode != null && !FeatureFlags.lockDirectPasscode.isEmpty();
+    }
+
     /** The "New" pills already seen (see NewSeen). */
     public static String newSeen() {
         if (prefs == null && appContext != null) prefs = appContext.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
@@ -555,6 +561,11 @@ public class SettingsManager {
         FeatureFlags.lockDirectSalt = prefs.getString("lockDirectSalt", "");
         FeatureFlags.lockDirectAlways = prefs.getBoolean("lockDirectAlways", false);
         FeatureFlags.lockWholeApp = prefs.getBoolean("lockWholeApp", false);
+        if (hostProcess && (!prefs.contains(LockGuard.PASSCODE_SET)
+                || prefs.getBoolean(LockGuard.PASSCODE_SET, false) != passcodeSet())) {
+            prefs.edit().putBoolean(LockGuard.PASSCODE_SET, passcodeSet())
+                    .putLong("__igts_" + LockGuard.PASSCODE_SET, System.currentTimeMillis()).apply();
+        }
         FeatureFlags.hideSpecificChats = prefs.getBoolean("hideSpecificChats", false);
         FeatureFlags.showHideChatButton = prefs.getBoolean("showHideChatButton", false);
         FeatureFlags.showDeletedMessagesButton = prefs.getBoolean("showDeletedMessagesButton", false);

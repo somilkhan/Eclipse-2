@@ -64,6 +64,7 @@ public final class CompanionSync {
             SharedPreferences ig = context.getSharedPreferences(ps.reso.instaeclipse.utils.core.SettingsManager.PREF_NAME, Context.MODE_PRIVATE);
             SharedPreferences.Editor e = ig.edit();
             int applied = 0;
+            boolean stampsOnly = false;
             boolean airplaneChanged = false;
             boolean themeChanged = false;
             boolean glassChanged = false;
@@ -72,6 +73,18 @@ public final class CompanionSync {
                 if (!tsKey.startsWith(TS) || !(entry.getValue() instanceof Long)) continue;
                 String key = tsKey.substring(TS.length());
                 long ts = (Long) entry.getValue();
+                // Never taken from the app: Instagram derives it from its own passcode.
+                if (LockGuard.PASSCODE_SET.equals(key)) continue;
+                if (LockGuard.ASK_KEY.equals(key)) {
+                    // The app asked to turn a lock off while this Instagram wasn't listening.
+                    if (ts <= ig.getLong(APPLIED + key, 0)) continue;
+                    e.putLong(APPLIED + key, ts);
+                    stampsOnly = true;
+                    Object v = all.get(key);
+                    if (v instanceof String && LockGuard.isFresh(ts, System.currentTimeMillis()))
+                        ps.reso.instaeclipse.mods.ui.LockOffPrompt.request(context, (String) v);
+                    continue;
+                }
                 if (ps.reso.instaeclipse.utils.feature.NewSeen.KEY.equals(key)) {
                     // Seen "New" pills: always a union, never replaced (see NewSeen).
                     Object v = all.get(key);
@@ -83,6 +96,12 @@ public final class CompanionSync {
                 }
                 if (ts <= ig.getLong(APPLIED + key, 0) || ts <= ig.getLong(IG_TS + key, 0)) continue;
                 Object v = all.get(key);
+                // A lock switched off in the app only goes off after the passcode here.
+                if (!ps.reso.instaeclipse.mods.ui.LockOffPrompt.allowFromCompanion(context, key, v, ts)) {
+                    e.putLong(APPLIED + key, ts);
+                    stampsOnly = true;
+                    continue;
+                }
                 if (v instanceof Boolean) e.putBoolean(key, (Boolean) v);
                 else if (v instanceof Integer) e.putInt(key, (Integer) v);
                 else if (v instanceof String) e.putString(key, (String) v);
@@ -93,7 +112,10 @@ public final class CompanionSync {
                 if (ps.reso.instaeclipse.mods.ui.GlassLive.isGlassKey(key)) glassChanged = true;
                 applied++;
             }
-            if (applied == 0) return false;
+            if (applied == 0) {
+                if (stampsOnly) e.commit();
+                return false;
+            }
             e.commit();
             SettingsManager.loadAllFlags(context);
             FeatureManager.refreshFeatureStatus();
