@@ -112,4 +112,15 @@ public class KnownInstagramsTest {
         assertFalse(KnownInstagrams.validName(null));
         assertFalse(KnownInstagrams.validName(CommonUtils.MY_PACKAGE_NAME));
     }
+
+    @org.junit.Test public void onlyTheBuiltInCopyStartsInAPatchedApp() {
+        org.junit.Assert.assertTrue(KnownInstagrams.builtIn("/data/user/0/com.example.ig/cache/lspatch/ps.reso.instaeclipse/1.apk"));
+        org.junit.Assert.assertFalse(KnownInstagrams.builtIn("/data/app/~~x==/ps.reso.instaeclipse-y==/base.apk"));
+        org.junit.Assert.assertFalse(KnownInstagrams.builtIn(null));
+        android.content.pm.ApplicationInfo ai = new android.content.pm.ApplicationInfo();
+        org.junit.Assert.assertFalse(KnownInstagrams.patchedHost(ai));
+        ai.appComponentFactory = KnownInstagrams.PATCH_START_CLASS;
+        org.junit.Assert.assertTrue(KnownInstagrams.patchedHost(ai));
+        org.junit.Assert.assertFalse(KnownInstagrams.patchedHost(null));
+    }
 }

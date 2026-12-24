@@ -207,4 +207,17 @@ public final class KnownInstagrams {
             return null;
         }
     }
+
+    /** The start class LSPatch puts in a patched app's manifest. */
+    public static final String PATCH_START_CLASS = "org.lsposed.lspatch.metaloader.LSPAppComponentFactoryStub";
+
+    /** True for an app patched with the module built in (its manifest names the patch loader). */
+    public static boolean patchedHost(android.content.pm.ApplicationInfo ai) {
+        return ai != null && PATCH_START_CLASS.equals(ai.appComponentFactory);
+    }
+
+    /** True when this copy of the module was loaded by the patch loader (from the app's own cache), not by LSPosed/Vector. */
+    public static boolean builtIn(String moduleSourceDir) {
+        return moduleSourceDir != null && moduleSourceDir.contains("/cache/lspatch/");
+    }
 }

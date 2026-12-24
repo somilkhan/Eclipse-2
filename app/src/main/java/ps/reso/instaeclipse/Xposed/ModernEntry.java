@@ -44,10 +44,17 @@ public class ModernEntry extends XposedModule {
         if (started || !KnownInstagrams.isInstagramHost(pkg, param.getApplicationInfo())
                 || (processName != null && !processName.equals(pkg))) return;
         started = true;
-        // A copy with the module built in can also be ticked in LSPosed/Vector: two class loaders,
-        // two of us. Only the first starts; an update loaded below runs under this claim.
-        if (!KnownInstagrams.claimProcess("ModernEntry " + pkg)) return;
         ApplicationInfo self = getModuleApplicationInfo();
+        // A patched copy (module built in) that is also ticked in LSPosed/Vector: the framework's
+        // copy of us only sees the patch loader's class loader, not Instagram's code, so the
+        // built-in one starts and this one stays out (no claim, no hooks).
+        if (KnownInstagrams.patchedHost(param.getApplicationInfo()) && !KnownInstagrams.builtIn(self.sourceDir)) {
+            android.util.Log.i("InstaEclipse", "patched copy " + pkg + ": its built-in InstaEclipse starts, not this one");
+            return;
+        }
+        // Two class loaders can still both get here (two built-in loads): only the first starts;
+        // an update loaded below runs under this claim.
+        if (!KnownInstagrams.claimProcess("ModernEntry " + pkg)) return;
         Ota.Picked update = Ota.pick(param.getApplicationInfo());
         if (update != null && !startUpdate(update, self, param)) update = null;
         if (update == null) Boot.start(this, processName, self.sourceDir, self.nativeLibraryDir,
