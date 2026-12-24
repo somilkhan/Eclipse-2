@@ -1433,7 +1433,11 @@ public final class GlassChatHook {
                 pullMisses = 0;
                 return;
             }
-            if (++pullMisses < 2) return;
+            if (++pullMisses < 2) {
+                // no further layout may come once the chat has settled, so look again shortly instead of waiting for one
+                content.postDelayed(this::keep, 300);
+                return;
+            }
             pullFailed = true;
             ModuleLog.line(TAG + "chat content didn't grow with the pull-up (" + gap + "px short, bottom margin "
                     + ((ViewGroup.MarginLayoutParams) content.getLayoutParams()).bottomMargin + ", height "
