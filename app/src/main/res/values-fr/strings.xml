@@ -657,7 +657,7 @@ Restez sur cet écran jusqu\'à la fin.</string>
     <string name="sb_pack_closed">Fermé</string>
     <string name="patch_clone">Installer comme app séparée</string>
     <string name="patch_clone_sub">Garde l\'Instagram officiel et en ajoute un second</string>
-    <string name="patch_clone_limits">Certaines choses restent liées à l\'app officielle : les notifications push peuvent ne pas arriver, Se connecter avec Facebook et les clés d\'accès ne marchent pas (utilise ton nom d\'utilisateur et ton mot de passe), et ton gestionnaire de mots de passe peut te demander de choisir toi-même celui d\'Instagram. Les liens demandent d\'activer une option après l\'installation.</string>
+    <string name="patch_clone_limits">Certaines choses restent liées à l\'app officielle : Se connecter avec Facebook et les clés d\'accès ne marchent pas (utilise ton nom d\'utilisateur et ton mot de passe), et ton gestionnaire de mots de passe peut te demander de choisir toi-même celui d\'Instagram. Les liens demandent d\'activer une option après l\'installation.</string>
     <string name="patch_clone_pkg">Nom du paquet</string>
     <string name="patch_clone_label">Nom sur l\'écran d\'accueil</string>
     <string name="patch_clone_label_hint">Instagram 2</string>

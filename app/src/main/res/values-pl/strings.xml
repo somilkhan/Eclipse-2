@@ -671,7 +671,7 @@ Pozostań na tym ekranie do zakończenia.</string>
     <string name="sb_pack_closed">Zamknięte</string>
     <string name="patch_clone">Zainstaluj jako osobną aplikację</string>
     <string name="patch_clone_sub">Zostawia oficjalny Instagram i dodaje drugi</string>
-    <string name="patch_clone_limits">Niektóre rzeczy zostają przy oficjalnej aplikacji: powiadomienia push mogą nie przychodzić, Logowanie przez Facebooka i klucze dostępu nie działają (użyj nazwy użytkownika i hasła), a menedżer haseł może poprosić cię o samodzielne wybranie hasła do Instagrama. Linki wymagają włączenia jednego przełącznika po instalacji.</string>
+    <string name="patch_clone_limits">Niektóre rzeczy zostają przy oficjalnej aplikacji: Logowanie przez Facebooka i klucze dostępu nie działają (użyj nazwy użytkownika i hasła), a menedżer haseł może poprosić cię o samodzielne wybranie hasła do Instagrama. Linki wymagają włączenia jednego przełącznika po instalacji.</string>
     <string name="patch_clone_pkg">Nazwa pakietu</string>
     <string name="patch_clone_label">Nazwa na ekranie głównym</string>
     <string name="patch_clone_label_hint">Instagram 2</string>

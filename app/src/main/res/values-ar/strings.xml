@@ -628,7 +628,7 @@
     <string name="sb_pack_closed">مغلق</string>
     <string name="patch_clone">تثبيت كتطبيق منفصل</string>
     <string name="patch_clone_sub">يبقى Instagram الرسمي وتُضاف نسخة ثانية</string>
-    <string name="patch_clone_limits">بعض الأشياء تبقى مع التطبيق الرسمي: قد لا تصل الإشعارات، ولا يعمل تسجيل الدخول بفيسبوك ولا مفاتيح المرور (استخدم اسم المستخدم وكلمة المرور)، وقد يطلب منك مدير كلمات المرور اختيار كلمة مرور Instagram بنفسك. الروابط تحتاج إلى تفعيل خيار واحد بعد التثبيت.</string>
+    <string name="patch_clone_limits">بعض الأشياء تبقى مع التطبيق الرسمي: لا يعمل تسجيل الدخول بفيسبوك ولا مفاتيح المرور (استخدم اسم المستخدم وكلمة المرور)، وقد يطلب منك مدير كلمات المرور اختيار كلمة مرور Instagram بنفسك. الروابط تحتاج إلى تفعيل خيار واحد بعد التثبيت.</string>
     <string name="patch_clone_pkg">اسم الحزمة</string>
     <string name="patch_clone_label">الاسم على الشاشة الرئيسية</string>
     <string name="patch_clone_label_hint">Instagram 2</string>

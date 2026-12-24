@@ -631,7 +631,7 @@ Stanna på den här skärmen tills det är klart.</string>
     <string name="sb_pack_closed">Stängd</string>
     <string name="patch_clone">Installera som separat app</string>
     <string name="patch_clone_sub">Behåller officiella Instagram och lägger till ett till</string>
-    <string name="patch_clone_limits">Vissa saker stannar hos den officiella appen: pushnotiser kanske inte kommer fram, Logga in med Facebook och nyckelkoder fungerar inte (använd användarnamn och lösenord), och din lösenordshanterare kan be dig välja Instagram-lösenordet själv. Länkar kräver ett reglage efter installationen.</string>
+    <string name="patch_clone_limits">Vissa saker stannar hos den officiella appen: Logga in med Facebook och nyckelkoder fungerar inte (använd användarnamn och lösenord), och din lösenordshanterare kan be dig välja Instagram-lösenordet själv. Länkar kräver ett reglage efter installationen.</string>
     <string name="patch_clone_pkg">Paketnamn</string>
     <string name="patch_clone_label">Namn på hemskärmen</string>
     <string name="patch_clone_label_hint">Instagram 2</string>

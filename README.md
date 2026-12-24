@@ -366,7 +366,7 @@ Download the latest APK from [**get.eclipsemods.com**](https://get.eclipsemods.c
 
 > No extra app needed. InstaEclipse patches Instagram for you. The patched app has its own signature, so the official Instagram has to be removed first.
 >
-> **Want to keep the official Instagram?** Turn on **Install as a separate app** and pick a name for the copy (the app suggests one). The copy installs next to the official Instagram, has its own login and settings, and patching again updates the same copy. In a copy, push notifications may not arrive, Log in with Facebook and passkeys don't work (use your username and password), and instagram.com links need the **Open supported links** switch for the copy. With root, a copy always uses the InstaEclipse built into it, because Vector only lets InstaEclipse into the Instagram names it lists.
+> **Want to keep the official Instagram?** Turn on **Install as a separate app** and pick a name for the copy (the app suggests one). The copy installs next to the official Instagram, has its own login and settings, and patching again updates the same copy. In a copy, push notifications, sharing and downloads work; Log in with Facebook and passkeys don't work (use your username and password), and instagram.com links need the **Open supported links** switch for the copy. With root, a copy always uses the InstaEclipse built into it, because Vector only lets InstaEclipse into the Instagram names it lists.
 
 1. **Install InstaEclipse** from the APK.
 2. **Open Patch Instagram.** In the InstaEclipse app, go to Help and tap **No root: patch Instagram**.

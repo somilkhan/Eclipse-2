@@ -654,7 +654,7 @@ Tetap di layar ini sampai selesai.</string>
     <string name="sb_pack_closed">Tertutup</string>
     <string name="patch_clone">Pasang sebagai aplikasi terpisah</string>
     <string name="patch_clone_sub">Instagram resmi tetap ada, ditambah yang kedua</string>
-    <string name="patch_clone_limits">Beberapa hal tetap di aplikasi resmi: notifikasi push mungkin tidak masuk, Masuk dengan Facebook dan kunci sandi tidak berfungsi (pakai nama pengguna dan kata sandi), dan pengelola kata sandi mungkin memintamu memilih sendiri kata sandi Instagram. Tautan butuh satu tombol dinyalakan setelah dipasang.</string>
+    <string name="patch_clone_limits">Beberapa hal tetap di aplikasi resmi: Masuk dengan Facebook dan kunci sandi tidak berfungsi (pakai nama pengguna dan kata sandi), dan pengelola kata sandi mungkin memintamu memilih sendiri kata sandi Instagram. Tautan butuh satu tombol dinyalakan setelah dipasang.</string>
     <string name="patch_clone_pkg">Nama paket</string>
     <string name="patch_clone_label">Nama di layar utama</string>
     <string name="patch_clone_label_hint">Instagram 2</string>
