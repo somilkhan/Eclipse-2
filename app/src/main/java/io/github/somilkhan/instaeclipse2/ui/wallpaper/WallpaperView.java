@@ -911,8 +911,10 @@ public final class WallpaperView extends FrameLayout implements io.github.somilk
         Drawable d = null;
         float luma = 0.5f;
         try {
-            d = ImageDecoder.decodeDrawable(ImageDecoder.createSource(f), (dec, info, src) ->
-                    dec.setTargetSampleSize(sampleFor(info.getSize().getWidth(), info.getSize().getHeight(), tw, th)));
+            d = ImageDecoder.decodeDrawable(ImageDecoder.createSource(f), (dec, info, src) -> {
+                dec.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);   // a still GIF is a plain bitmap: hardware ones crash a software capture
+                dec.setTargetSampleSize(sampleFor(info.getSize().getWidth(), info.getSize().getHeight(), tw, th));
+            });
             int iw = Math.max(1, d.getIntrinsicWidth()), ih = Math.max(1, d.getIntrinsicHeight());
             d.setBounds(0, 0, iw, ih);
             Bitmap small = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888);
