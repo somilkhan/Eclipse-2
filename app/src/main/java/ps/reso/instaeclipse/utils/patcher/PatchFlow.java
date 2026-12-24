@@ -28,7 +28,11 @@ final class PatchFlow implements ApkPatchWorker.Listener, SessionInstaller.Liste
         void changed();
     }
 
-    private static final int LOG_LINES = 400;
+    private static final int LOG_LINES = 600;
+    private static final String RUN_PREFS = "instaeclipse_patcher";
+    /** Set while a patch runs; still there on the next start means Android closed the app mid-patch. */
+    private static final String RUN_AT = "runningSince", RUN_URI = "runningUri", RUN_NAME = "runningName",
+            RUN_PHONE = "runningFromPhone";
     @Nullable private static PatchFlow current;
 
     Stage stage = Stage.SOURCE;
@@ -58,6 +62,18 @@ final class PatchFlow implements ApkPatchWorker.Listener, SessionInstaller.Liste
     @Nullable String nowDoing;
     /** The log sheet is open; it opens again after a rotation. */
     boolean showLog;
+    /** The checklist on the Patch page. */
+    final PatchSteps checks = new PatchSteps();
+    /** The version read from the picked file, null until the worker read it. */
+    @Nullable PatchVersion.Check version;
+    /** The worker waits for the user's answer about this version; null when nothing is asked. */
+    @Nullable PatchVersion.Check ask;
+    /** The version the user said to patch anyway, carried into a run started again right after. */
+    @Nullable PatchVersion.Check versionYes;
+    /** The patcher screen is in front (no result notification needed). */
+    boolean visible;
+    /** Android's daily limit for background work ended the run. */
+    boolean timedOut;
     /** Finished steps, then the current one on the last line. */
     final List<String> steps = new ArrayList<>();
     /** Every status as it came, with the time. */
@@ -195,22 +211,183 @@ final class PatchFlow implements ApkPatchWorker.Listener, SessionInstaller.Liste
         problemNext = null;
     }
 
+    // ------------------------------------------------------------------ running
+
+    /** A patch starts: the checklist, the log's first lines, the background service and the marker. */
+    @MainThread
+    void begin(@NonNull ApkPatchWorker w, boolean bundleGuess, boolean save, @NonNull List<String> header) {
+        worker = w;
+        stopping = false;
+        timedOut = false;
+        ask = null;
+        version = null;
+        checks.reset(bundleGuess, save);
+        for (String line : header) logLine(line);
+        app.getSharedPreferences(RUN_PREFS, Context.MODE_PRIVATE).edit()
+                .putLong(RUN_AT, System.currentTimeMillis())
+                .putString(RUN_URI, sourceUri == null ? null : sourceUri.toString())
+                .putString(RUN_NAME, sourceName)
+                .putBoolean(RUN_PHONE, fromPhone).apply();
+        PatchService.start(app);
+    }
+
+    /** Stop, from the screen or the notification. */
+    @MainThread
+    void stopNow() {
+        if (worker == null || stopping) return;
+        stopping = true;
+        ask = null;
+        worker.cancel();
+        step(app.getString(ps.reso.instaeclipse.R.string.patcher_status_cancelling));
+        PatchService.update(app, this, true);
+        changed();
+    }
+
+    /** Android's time limit for background work ran out (Android 15+). */
+    @MainThread
+    void timedOut() {
+        timedOut = true;
+        logLine("Android's time limit for background work was reached");
+        stopNow();
+    }
+
+    /** The user answered the version question. */
+    @MainThread
+    void answer(boolean goOn) {
+        versionYes = goOn ? ask : null;
+        ask = null;
+        if (worker != null) worker.answer(goOn);
+        logLine(goOn ? "Patch anyway: yes" : "Patch anyway: no");
+        PatchService.update(app, this, true);
+        changed();
+    }
+
+    /** A patch that was running when Android closed the app; null when there was none. */
+    @Nullable
+    static Interrupted interrupted(@NonNull Context ctx) {
+        android.content.SharedPreferences p = ctx.getSharedPreferences(RUN_PREFS, Context.MODE_PRIVATE);
+        long at = p.getLong(RUN_AT, 0);
+        if (at <= 0) return null;
+        String uri = p.getString(RUN_URI, null);
+        return new Interrupted(at, uri == null ? null : Uri.parse(uri), p.getString(RUN_NAME, null),
+                p.getBoolean(RUN_PHONE, false));
+    }
+
+    static void forgetInterrupted(@NonNull Context ctx) {
+        ctx.getSharedPreferences(RUN_PREFS, Context.MODE_PRIVATE).edit()
+                .remove(RUN_AT).remove(RUN_URI).remove(RUN_NAME).remove(RUN_PHONE).apply();
+    }
+
+    static final class Interrupted {
+        final long at;
+        @Nullable final Uri uri;
+        @Nullable final String name;
+        final boolean fromPhone;
+
+        Interrupted(long at, @Nullable Uri uri, @Nullable String name, boolean fromPhone) {
+            this.at = at;
+            this.uri = uri;
+            this.name = name;
+            this.fromPhone = fromPhone;
+        }
+    }
+
+    private void ended() {
+        worker = null;
+        stopping = false;
+        ask = null;
+        forgetInterrupted(app);
+    }
+
+    /** The step's name and what it does now, for the bar and the notification. */
+    String nowText(Context ctx) {
+        PatchSteps.Step at = checks.current();
+        if (stopping) return ctx.getString(ps.reso.instaeclipse.R.string.patcher_status_cancelling);
+        if (at == null) return nowDoing != null ? nowDoing : ctx.getString(ps.reso.instaeclipse.R.string.patch_pill_wait);
+        String name = ctx.getString(stepName(at));
+        String detail = checks.detail(at);
+        String line = detail == null ? name : ctx.getString(ps.reso.instaeclipse.R.string.patch_step_detail, name, detail);
+        int p = checks.percent(at);
+        return p < 0 ? line : ctx.getString(ps.reso.instaeclipse.R.string.patch_bar_stage, line, p);
+    }
+
+    static int stepName(PatchSteps.Step step) {
+        switch (step) {
+            case COPY: return ps.reso.instaeclipse.R.string.patch_check_copy;
+            case CHECK: return ps.reso.instaeclipse.R.string.patch_check_check;
+            case PATCH: return ps.reso.instaeclipse.R.string.patch_check_patch;
+            case SIGN: return ps.reso.instaeclipse.R.string.patch_check_sign;
+            case PACK: return ps.reso.instaeclipse.R.string.patch_check_pack;
+            default: return ps.reso.instaeclipse.R.string.patch_check_save;
+        }
+    }
+
+    /** The plain-words reason shown on the failed step, and what to do about it. */
+    static String reason(Context ctx, int statusRes, @Nullable String detail) {
+        int r = statusRes;
+        if (r == ps.reso.instaeclipse.R.string.patcher_err_space) return ctx.getString(r, detail);
+        // The technical words for these are in the log; the plain ones say it all.
+        if (r == ps.reso.instaeclipse.R.string.patcher_err_full || r == ps.reso.instaeclipse.R.string.patcher_err_memory
+                || r == ps.reso.instaeclipse.R.string.patcher_err_file_gone || detail == null || detail.isEmpty()) {
+            return ctx.getString(r);
+        }
+        return ctx.getString(ps.reso.instaeclipse.R.string.patcher_status_failed_detail, ctx.getString(r), detail);
+    }
+
+    static InstallProblem.Next next(int statusRes) {
+        int r = statusRes;
+        if (r == ps.reso.instaeclipse.R.string.patcher_err_space || r == ps.reso.instaeclipse.R.string.patcher_err_full) {
+            return InstallProblem.Next.FREE_SPACE;
+        }
+        if (r == ps.reso.instaeclipse.R.string.patch_err_key) return InstallProblem.Next.RESTORE_KEY;
+        if (r == ps.reso.instaeclipse.R.string.patcher_status_failed || r == ps.reso.instaeclipse.R.string.patcher_status_verify_failed
+                || r == ps.reso.instaeclipse.R.string.patcher_err_memory) return InstallProblem.Next.TRY_AGAIN;
+        if (r == ps.reso.instaeclipse.R.string.patcher_status_module_missing) return InstallProblem.Next.NONE;
+        return InstallProblem.Next.OTHER_FILE;
+    }
+
     // ------------------------------------------------------------------ worker events
 
-    @Override public void onProgress(int statusRes, float fraction) {
-        percent = fraction < 0 ? -1 : Math.round(Math.min(1f, fraction) * 100);
-        String line = app.getString(statusRes);
-        nowDoing = line;
-        // A bundle goes through the same steps for every part; say each one once.
-        if (!steps.contains(line)) step(line);
-        else if (percent >= 0) logLine(line + " " + percent + "%");
-        if (screen != null) screen.onProgress(statusRes, fraction);
+    @Override public void onStep(PatchSteps.Step step, @Nullable String detail, int percent) {
+        if (worker == null) return;
+        boolean moved = checks.current() != step;
+        checks.progress(step, detail, percent);
+        this.percent = checks.barPercent();
+        String name = app.getString(stepName(step));
+        nowDoing = detail == null ? name : app.getString(ps.reso.instaeclipse.R.string.patch_step_detail, name, detail);
+        if (moved) step(name);
+        else if (detail != null && !log.isEmpty() && !log.get(log.size() - 1).endsWith(nowDoing)) logLine(nowDoing);
+        PatchService.update(app, this, moved);
+        changed();
+    }
+
+    @Override public void onPlan(boolean bundle, boolean save) {
+        checks.plan(bundle, save);
+        changed();
+    }
+
+    @Override public void onLog(String line) {
+        logLine(line);
+        if (screen != null) screen.changed();
+    }
+
+    @Override public void onVersion(PatchVersion.Check check) {
+        version = check;
+        changed();
+    }
+
+    @Override public void onAsk(PatchVersion.Check check) {
+        if (worker == null || stopping) return;
+        ask = check;
+        PatchService.update(app, this, true);
+        changed();
     }
 
     @Override public void onSuccess(File apk, String pkg, String versionName, long versionCode,
                                     @Nullable PatchedCopy.Result saved) {
-        worker = null;
-        stopping = false;
+        ended();
+        checks.finish();
+        percent = -1;
         patchedApk = apk;
         patchedPackage = pkg;
         patchedVersion = versionName;
@@ -218,24 +395,44 @@ final class PatchFlow implements ApkPatchWorker.Listener, SessionInstaller.Liste
         copy = saved;
         // Kept until it is installed or deleted, even when Android closes the app meanwhile.
         LeftoverPatch.remember(app, apk, pkg, versionName, versionCode);
+        PatchService.finished(app, this, ps.reso.instaeclipse.R.string.patch_note_ready,
+                app.getString(ps.reso.instaeclipse.R.string.patch_note_ready_sub, versionName));
         deliver(l -> l.onSuccess(apk, pkg, versionName, versionCode, saved));
     }
 
     @Override public void onFailure(int statusRes, String detail) {
-        worker = null;
-        stopping = false;
+        PatchSteps.Step at = checks.current();
+        ended();
+        percent = -1;
+        String text = reason(app, statusRes, detail);
+        checks.fail(text);
+        problemTitle = ps.reso.instaeclipse.R.string.patch_stopped;
+        problemText = text;
+        problemNext = next(statusRes);
+        logLine("Failed at " + (at == null ? "start" : at.name().toLowerCase(Locale.ROOT)) + ": " + text
+                + (detail == null || detail.isEmpty() ? "" : " | " + detail));
+        for (String line : PatchReport.now(app)) logLine(line);
+        PatchService.finished(app, this, ps.reso.instaeclipse.R.string.patch_stopped, text);
         deliver(l -> l.onFailure(statusRes, detail));
     }
 
     @Override public void onCancelled() {
-        worker = null;
-        stopping = false;
+        boolean limit = timedOut;
+        ended();
+        percent = -1;
+        String text = app.getString(limit ? ps.reso.instaeclipse.R.string.patch_time_limit
+                : ps.reso.instaeclipse.R.string.patcher_status_cancelled);
+        checks.stop(text);
+        PatchService.finished(app, this, limit ? ps.reso.instaeclipse.R.string.patch_stopped : 0, text);
         deliver(ApkPatchWorker.Listener::onCancelled);
     }
 
     @Override public void onMod(String packageName, String signer) {
-        worker = null;
-        stopping = false;
+        ended();
+        percent = -1;
+        checks.stop(app.getString(ps.reso.instaeclipse.R.string.patch_mod_title));
+        PatchService.finished(app, this, ps.reso.instaeclipse.R.string.patch_mod_title,
+                app.getString(ps.reso.instaeclipse.R.string.patch_note_open));
         deliver(l -> l.onMod(packageName, signer));
     }
 }

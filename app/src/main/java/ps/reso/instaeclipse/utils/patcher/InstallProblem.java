@@ -16,7 +16,7 @@ import ps.reso.instaeclipse.R;
 public final class InstallProblem {
 
     /** The button shown next to the message. */
-    public enum Next { NONE, TRY_AGAIN, REMOVE_OLD, OTHER_FILE, FREE_SPACE }
+    public enum Next { NONE, TRY_AGAIN, REMOVE_OLD, OTHER_FILE, FREE_SPACE, RESTORE_KEY }
 
     public enum Kind {
         CANCELLED(R.string.install_err_cancelled, Next.TRY_AGAIN),
@@ -26,6 +26,7 @@ public final class InstallProblem {
         MISSING_PART(R.string.install_err_part, Next.OTHER_FILE),
         DAMAGED(R.string.install_err_damaged, Next.OTHER_FILE),
         NO_SPACE(R.string.install_err_storage, Next.FREE_SPACE),
+        NO_MEMORY(R.string.install_err_memory, Next.TRY_AGAIN),
         BLOCKED(R.string.install_err_blocked, Next.TRY_AGAIN),
         CLASH(R.string.install_err_clash, Next.NONE),
         OTHER(R.string.install_err_other, Next.TRY_AGAIN);
@@ -36,6 +37,20 @@ public final class InstallProblem {
         Kind(@StringRes int text, Next next) {
             this.text = text;
             this.next = next;
+        }
+    }
+
+    /**
+     * Handing the patched file to Android failed before Android could answer: the real cause,
+     * not "no space" for everything.
+     */
+    public static InstallProblem ofHandOver(@NonNull Throwable error) {
+        String detail = error.getClass().getSimpleName()
+                + (error.getMessage() == null ? "" : ": " + error.getMessage());
+        switch (PatchErrors.of(error)) {
+            case NO_SPACE: return new InstallProblem(Kind.NO_SPACE, detail);
+            case NO_MEMORY: return new InstallProblem(Kind.NO_MEMORY, detail);
+            default: return new InstallProblem(Kind.OTHER, detail);
         }
     }
 

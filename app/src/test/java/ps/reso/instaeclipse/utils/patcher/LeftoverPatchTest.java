@@ -107,7 +107,7 @@ public class LeftoverPatchTest {
         @Override public void changed() { }
         @Override public void onProgress(int percent) { }
         @Override public void onResult(@Nullable InstallProblem problem) { }
-        @Override public void onProgress(int statusRes, float fraction) { }
+        @Override public void onStep(PatchSteps.Step step, @Nullable String detail, int percent) { }
         @Override public void onSuccess(File apk, String pkg, String v, long code, @Nullable PatchedCopy.Result copy) { }
         @Override public void onFailure(int statusRes, String detail) { }
         @Override public void onCancelled() { }
