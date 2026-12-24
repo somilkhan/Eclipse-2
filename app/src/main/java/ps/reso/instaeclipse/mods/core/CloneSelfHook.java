@@ -1,6 +1,5 @@
 package ps.reso.instaeclipse.mods.core;
 
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
@@ -61,11 +60,13 @@ public final class CloneSelfHook {
         return KnownInstagrams.OFFICIAL.equals(name) && pkg != null ? pkg : name;
     }
 
-    /** Only in an Instagram copy under another name; does nothing in the official app. */
+    /** Only in an Instagram copy under the user's own name; does nothing in any other Instagram. */
     public static void install(Context ctx) {
         if (installed || ctx == null) return;
         String pkg = ctx.getPackageName();
-        if (pkg == null || pkg.equals(KnownInstagrams.OFFICIAL)) return;
+        // Only copies made under the user's own name: the fixed list are other people's builds,
+        // renamed their own way, and they worked before without this.
+        if (pkg == null || KnownInstagrams.FIXED.contains(pkg)) return;
         installed = true;
         self = pkg;
         try {
@@ -130,8 +131,9 @@ public final class CloneSelfHook {
         };
         try {
             // Notification taps and internal hand-offs that name the official package.
+            // Not ComponentName: Android builds those for the real official app too (share
+            // targets, resolve results), and the copy must still be able to open it.
             XposedBridge.hookMethod(Intent.class.getMethod("setPackage", String.class), firstArg);
-            XposedBridge.hookMethod(ComponentName.class.getConstructor(String.class, String.class), firstArg);
         } catch (Throwable t) {
             ModuleLog.line(TAG + "package names: " + t);
         }
