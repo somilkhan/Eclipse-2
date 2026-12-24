@@ -4572,38 +4572,68 @@ public class DialogUtils {
         try {
             IeDialog dlg = new IeDialog(context).title(I18n.t(context, R.string.ig_dialog_misc_lock_dms_disable));
             final android.widget.EditText cur = pinInput(dlg, I18n.t(context, R.string.ig_dialog_misc_lock_dms_current));
+            final boolean[] done = {false};
+            Runnable allowed = () -> {
+                if (done[0]) return;
+                done[0] = true;
+                off.run();
+                suppressLockToggle = true;
+                lockSwitch.setChecked(false);
+                suppressLockToggle = false;
+                SettingsManager.saveAllFlags();
+            };
             dlg.secondary(context.getString(android.R.string.cancel), null);
             dlg.primary(context.getString(android.R.string.ok), () -> {
                 if (ps.reso.instaeclipse.mods.ui.LockDirectMessagesHook.checkPass(cur.getText().toString())) {
-                    off.run();
-                    suppressLockToggle = true;
-                    lockSwitch.setChecked(false);
-                    suppressLockToggle = false;
-                    SettingsManager.saveAllFlags();
+                    allowed.run();
                 } else {
                     toastWrongPass(context);
                 }
             });
             dlg.show();
+            offerFingerprint(context, dlg, allowed);
         } catch (Throwable ignored) {}
     }
 
-    /** If a DM passcode already exists, require the current one before changing it. */
+    /**
+     * The fingerprint counts as the passcode here, as on the lock screen, when "Use fingerprint" is
+     * on and the phone has one: someone who only ever unlocks by fingerprint isn't locked out.
+     */
+    private static void offerFingerprint(Context context, IeDialog dlg, Runnable allowed) {
+        if (!FeatureFlags.lockUseFingerprint) return;
+        Activity a = null;
+        for (Context c = context; c instanceof android.content.ContextWrapper; c = ((android.content.ContextWrapper) c).getBaseContext())
+            if (c instanceof Activity) { a = (Activity) c; break; }
+        if (a == null || !ps.reso.instaeclipse.mods.ui.LockDirectMessagesHook.canAuthenticate(a)) return;
+        ps.reso.instaeclipse.mods.ui.LockDirectMessagesHook.promptBiometric(a, () -> {
+            dlg.dismiss();
+            allowed.run();
+        });
+    }
+
+    /** If a DM passcode already exists, require the current one (or the fingerprint) before changing it. */
     private static void promptChangeDmPasscode(Context context) {
         String existing = FeatureFlags.lockDirectPasscode;
         if (existing == null || existing.isEmpty()) { promptSetNewDmPasscode(context); return; }
         try {
             IeDialog dlg = new IeDialog(context).title(I18n.t(context, R.string.ig_dialog_misc_lock_dms_current));
             final android.widget.EditText cur = pinInput(dlg, I18n.t(context, R.string.ig_dialog_misc_lock_dms_current));
+            final boolean[] done = {false};
+            Runnable allowed = () -> {
+                if (done[0]) return;
+                done[0] = true;
+                promptSetNewDmPasscode(context);
+            };
             dlg.secondary(context.getString(android.R.string.cancel), null);
             dlg.primary(context.getString(android.R.string.ok), () -> {
                 if (ps.reso.instaeclipse.mods.ui.LockDirectMessagesHook.checkPass(cur.getText().toString())) {
-                    promptSetNewDmPasscode(context);
+                    allowed.run();
                 } else {
                     toastWrongPass(context);
                 }
             });
             dlg.show();
+            offerFingerprint(context, dlg, allowed);
         } catch (Throwable ignored) {}
     }
 

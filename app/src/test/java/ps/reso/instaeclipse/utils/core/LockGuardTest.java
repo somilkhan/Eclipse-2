@@ -29,7 +29,8 @@ public class LockGuardTest {
 
     @Test public void theCompanionAsksInstagramUnlessNothingIsLeftToProtect() {
         assertEquals(LockGuard.Companion.ASK_INSTAGRAM, LockGuard.companion("lockWholeApp", false, true, true, true));
-        assertEquals(LockGuard.Companion.ASK_INSTAGRAM, LockGuard.companion("lockWholeApp", false, true, true, null));
+        // Never said (an older InstaEclipse in Instagram): applied as before, it would never answer.
+        assertEquals(LockGuard.Companion.APPLY, LockGuard.companion("lockWholeApp", false, true, true, null));
         assertEquals(LockGuard.Companion.APPLY, LockGuard.companion("lockWholeApp", false, true, true, false));
         assertEquals(LockGuard.Companion.APPLY, LockGuard.companion("lockWholeApp", false, true, false, true));
         assertEquals(LockGuard.Companion.APPLY, LockGuard.companion("lockWholeApp", true, false, true, true));

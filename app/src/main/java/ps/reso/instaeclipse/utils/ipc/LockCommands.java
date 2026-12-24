@@ -89,6 +89,31 @@ public final class LockCommands {
         else MAIN.postDelayed(noAnswer, ANSWER_MS);
     }
 
+    /**
+     * The Instagram whose settings the app shows (with several copies, the one that reported them
+     * last), else the picked one; null when that isn't installed.
+     */
+    @androidx.annotation.Nullable
+    public static String targetInstagram(Context ctx) {
+        String shown = null;
+        try {
+            shown = CompanionPrefs.get(ctx).getString(LockGuard.SHOWN_KEY, null);
+        } catch (ClassCastException ignored) { }
+        if (installed(ctx, shown)) return shown;
+        String picked = ps.reso.instaeclipse.utils.core.CommonUtils.activeInstagramPackage(ctx);
+        return installed(ctx, picked) ? picked : null;
+    }
+
+    private static boolean installed(Context ctx, String pkg) {
+        if (pkg == null || !ps.reso.instaeclipse.utils.core.CommonUtils.SUPPORTED_PACKAGES.contains(pkg)) return false;
+        try {
+            ctx.getPackageManager().getPackageInfo(pkg, 0);
+            return true;
+        } catch (Exception gone) {
+            return false;
+        }
+    }
+
     /** The ask in the app's settings, for an Instagram that only reads it when it comes up. */
     private static long leaveAsk(Context app, String pkg, String key) {
         long now = System.currentTimeMillis();

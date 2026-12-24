@@ -33,6 +33,9 @@ public final class LockOffPrompt {
     private static String pendingKey;
     private static long pendingUntil;
     private static boolean showing;
+    /** The screen the prompt is on and its lock: a screen closed under it gives no callback. */
+    private static java.lang.ref.WeakReference<Activity> showingOn = new java.lang.ref.WeakReference<>(null);
+    private static String showingKey;
     private static final Runnable RETRY = LockOffPrompt::tryShow;
 
     private LockOffPrompt() {}
@@ -91,7 +94,8 @@ public final class LockOffPrompt {
         SharedPreferences p = prefs(ctx);
         if (!currentOn(p, key)) return DONE;
         if (!passcodeSet(p)) {
-            MAIN.post(() -> turnOff(key));
+            Context app = ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx;
+            MAIN.post(() -> turnOff(app, key));
             return DONE;
         }
         ask(key);
@@ -109,7 +113,17 @@ public final class LockOffPrompt {
 
     private static void tryShow() {
         MAIN.removeCallbacks(RETRY);
-        if (pendingKey == null || showing) return;
+        if (showing && gone(showingOn.get())) {
+            // The screen closed with the prompt on it (no dismiss callback): ask again on the next one.
+            showing = false;
+            if (pendingKey == null && showingKey != null) pendingKey = showingKey;
+            showingKey = null;
+        }
+        if (pendingKey == null) return;
+        if (showing) {
+            MAIN.postDelayed(RETRY, RETRY_MS);
+            return;
+        }
         if (SystemClock.elapsedRealtime() > pendingUntil) {
             ModuleLog.line("(InstaEclipse | Lock) passcode prompt for " + pendingKey + " not shown in time, the lock stays on");
             pendingKey = null;
@@ -131,8 +145,14 @@ public final class LockOffPrompt {
         }
     }
 
+    private static boolean gone(Activity a) {
+        return a == null || a.isFinishing() || a.isDestroyed();
+    }
+
     private static void show(Activity a, String key) {
         showing = true;
+        showingKey = key;
+        showingOn = new java.lang.ref.WeakReference<>(a);
         String name = label(a, key);
         final ps.reso.instaeclipse.utils.dialog.IeDialog d = new ps.reso.instaeclipse.utils.dialog.IeDialog(a)
                 .title(I18n.t(a, R.string.lock_safety_ask_title, name))
@@ -144,10 +164,21 @@ public final class LockOffPrompt {
         code.setTextSize(22);
         code.setLetterSpacing(0.2f);
         final boolean[] done = {false};
+        Runnable allowed = () -> {
+            if (done[0]) return;
+            done[0] = true;
+            showing = false;
+            showingKey = null;
+            LockDirectMessagesHook.hideKeyboard(a, code);
+            d.dismiss();
+            turnOff(a.getApplicationContext(), key);
+            toast(a, I18n.t(a, R.string.lock_safety_turned_off, name));
+        };
         Runnable keep = () -> {
             if (done[0]) return;
             done[0] = true;
             showing = false;
+            showingKey = null;
             LockDirectMessagesHook.hideKeyboard(a, code);
             toast(a, I18n.t(a, R.string.lock_safety_kept_on, name));
         };
@@ -155,29 +186,47 @@ public final class LockOffPrompt {
         d.onClose(keep);
         d.primaryKeepOpen(I18n.t(a, R.string.lock_safety_turn_off), () -> {
             if (LockDirectMessagesHook.checkPass(code.getText().toString())) {
-                done[0] = true;
-                showing = false;
-                LockDirectMessagesHook.hideKeyboard(a, code);
-                d.dismiss();
-                turnOff(key);
-                toast(a, I18n.t(a, R.string.lock_safety_turned_off, name));
+                allowed.run();
             } else {
                 code.setText("");
                 code.setError(LockDirectMessagesHook.failureText(a));
             }
         });
-        d.show();
+        // Closed any other way (screen gone, Instagram's own dismiss): free for the next ask.
+        d.onDismiss(() -> {
+            if (done[0]) return;
+            showing = false;
+        });
+        android.app.Dialog shown = d.show();
+        if (shown == null || !shown.isShowing()) {
+            // IeDialog.show() swallows window errors: ask again on the next screen.
+            showing = false;
+            showingKey = null;
+            if (!done[0]) {
+                pendingKey = key;
+                MAIN.postDelayed(RETRY, RETRY_MS);
+            }
+            return;
+        }
+        // The fingerprint unlocks here too (as on the lock screen), so a forgotten code isn't a lockout.
+        if (FeatureFlags.lockUseFingerprint && LockDirectMessagesHook.canAuthenticate(a))
+            LockDirectMessagesHook.promptBiometric(a, () -> { if (!done[0]) allowed.run(); });
     }
 
-    /** Turns the lock off the way the menu does: in memory, saved, and pushed to the app. */
-    private static void turnOff(String key) {
+    /**
+     * Turns the lock off: only that one key is written (with its in-app stamp, so the app takes
+     * it over), not every flag from memory, which could undo settings a sync just stored.
+     */
+    private static void turnOff(Context ctx, String key) {
+        prefs(ctx).edit().putBoolean(key, false)
+                .putLong("__igts_" + key, System.currentTimeMillis()).apply();
         switch (key) {
             case "lockWholeApp": FeatureFlags.lockWholeApp = false; break;
             case "lockDirectMessages": FeatureFlags.lockDirectMessages = false; break;
             case "lockSavedCollections": FeatureFlags.lockSavedCollections = false; break;
             default: FeatureCatalog.set(key, false); break;
         }
-        SettingsManager.saveAllFlags();
+        CompanionSync.pushAsync(ctx);
         ModuleLog.line("(InstaEclipse | Lock) " + key + " turned off from the app after the passcode");
     }
 

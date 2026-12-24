@@ -192,7 +192,7 @@ public class FeaturesFragment extends Fragment {
                 // confirm dialog, before anything is applied.
                 int lockedSkipped = parsed.size() - unlocked.size();
                 // A restore never switches a passcode lock off: that needs the passcode, in Instagram.
-                boolean keepLocks = installedInstagram() != null && !Boolean.FALSE.equals(lockPasscodeSet());
+                boolean keepLocks = installedInstagram() != null && Boolean.TRUE.equals(lockPasscodeSet());
                 Map<String, Object> restored = ps.reso.instaeclipse.utils.core.LockGuard.keepLocksOn(
                         unlocked, this::getCurrentState, keepLocks);
                 String restoreMessage = getString(R.string.restore_confirm_message, restored.size() + local.size());
@@ -4364,16 +4364,10 @@ public class FeaturesFragment extends Fragment {
         }
     }
 
-    /** The Instagram these settings are for, when it is installed; else null. */
+    /** The Instagram whose settings are shown, when it is installed; else null. */
     @Nullable
     private String installedInstagram() {
-        String pkg = ps.reso.instaeclipse.utils.core.CommonUtils.activeInstagramPackage(requireContext());
-        try {
-            requireContext().getPackageManager().getPackageInfo(pkg, 0);
-            return pkg;
-        } catch (Exception gone) {
-            return null;
-        }
+        return ps.reso.instaeclipse.utils.ipc.LockCommands.targetInstagram(requireContext());
     }
 
     /** True when switching {@code key} to {@code on} must go through Instagram's passcode prompt. */

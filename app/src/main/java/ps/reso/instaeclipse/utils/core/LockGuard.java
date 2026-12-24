@@ -33,8 +33,14 @@ public final class LockGuard {
      */
     public static final String ASK_KEY = "lockOffAsk";
 
-    /** An ask older than this is dropped: the user has moved on. */
-    public static final long ASK_TTL_MS = 2 * 60_000L;
+    /**
+     * An ask older than this is dropped: the user has moved on. Long enough for a cold start and
+     * the whole-app lock screen before the prompt can show.
+     */
+    public static final long ASK_TTL_MS = 10 * 60_000L;
+
+    /** Companion settings key naming the Instagram whose settings the companion shows. */
+    public static final String SHOWN_KEY = PrefsMerge.SHOWN;
 
     private LockGuard() {}
 
@@ -59,16 +65,16 @@ public final class LockGuard {
     public enum Companion { APPLY, ASK_INSTAGRAM }
 
     /**
-     * Companion side: turning a lock off goes through Instagram's passcode prompt unless no
-     * Instagram is installed any more (nobody to protect, nobody to ask) or Instagram said no
-     * passcode is set. {@code passcodeSet} null = unknown (not synced yet): ask, Instagram decides.
+     * Companion side: turning a lock off goes through Instagram's passcode prompt only when
+     * Instagram is installed and said a passcode is set. {@code passcodeSet} null = Instagram never
+     * said: an older InstaEclipse (every current one publishes it), which has no guard and doesn't
+     * know the command, so the change is applied as before instead of waiting for an answer.
      */
     public static Companion companion(String key, boolean turnOn, boolean currentOn,
                                       boolean instagramInstalled, Boolean passcodeSet) {
         if (!isLockOff(key, turnOn, currentOn)) return Companion.APPLY;
         if (!instagramInstalled) return Companion.APPLY;
-        if (Boolean.FALSE.equals(passcodeSet)) return Companion.APPLY;
-        return Companion.ASK_INSTAGRAM;
+        return Boolean.TRUE.equals(passcodeSet) ? Companion.ASK_INSTAGRAM : Companion.APPLY;
     }
 
     /** A lock that is on but protects nothing, because Instagram has no passcode set. */
